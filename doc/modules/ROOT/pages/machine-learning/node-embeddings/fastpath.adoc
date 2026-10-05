@@ -117,13 +117,21 @@ The property must be present on all event nodes.
 [[fastpath-considerations-grid]]
 === Grid of random vectors
 
-Event contributions to final embeddings are sourced from randomly generated vectors arranged in a grid.
-The first dimension of this grid is time, containing a number of columns equal to `numTimeAnchors`, evenly distributed from 0 to `lookbackHorizon`.
-Secondly, each categorical event property, each context node, and each position of the event feature space is assigned its own row in the grid.
+Event contributions to final embeddings are sourced from a grid of randomly generated vectors, which we will call anchor embeddings.
+These anchor embeddings are distributed in columns at even intervals over the time axis.
 
-Each cell in the grid is then assigned a randomly generated vector of size `dimension`.
+Each categorical event property, each context node, and each position of the event feature space is assigned its own row in the grid.
+Each cell in the grid is then assigned an anchor embedding, a randomly generated vector of size `dimension`.
 
-An event's contribution to the final embedding is then an aggregation of vectors from rows matching the event information, and columns in the vicinity of the event _elapsed_ time. How many columns are considered is dependent on the `smoothingWindow`.
+An event's contribution to the final embedding is then an aggregation of anchor embeddings from rows matching the event information, and columns in the vicinity of the event _elapsed_ time. How many columns are considered is dependent on the `smoothingWindow`.
+
+The grid can be defined in two ways:
+
+1. Using `timeAnchorInterval` to define the interval between anchor embeddings in the grid.
+`lookbackHorizon` is optional, and may be provided in order to exclude contributions of events whose elapsed time is higher. If `lookbackHorizon` is omitted, all events will contribute to the resulting embeddings.
+
+2. By providing both `numTimeAnchors` and `lookbackHorizon`. In this case, the interval between anchor embeddings will equal `lookbackHorizon` / (`numAnchorTimes` + 1).
+Events whose elapsed time is higher than `lookbackHorizon` will be excluded. If `numAnchorTimes` is 1, the resulting embeddings will be invariant of event elapsed times.
 
 
 [[fastpath-considerations-smoothing]]
@@ -132,7 +140,7 @@ An event's contribution to the final embedding is then an aggregation of vectors
 If `smoothingRate` is large, only a small amount of smoothing is applied and events that are even a small time apart (enough to be closest to different grid points) will generally have very different embeddings.
 
 If `smoothingWindow` is 0, the effect is similar to having a large `smoothingRate`.
-On the other hand, if `smoothingWindow` is large in relation to `numTimeAnchors`, and simultaneously `smoothingRate` is small, identical events will have similar embeddings even when their timestamps differ a lot.
+On the other hand, if `smoothingWindow` is large in relation to the number of anchor embedding columns, and simultaneously `smoothingRate` is small, identical events will have similar embeddings even when their timestamps differ a lot.
 
 
 == Tuning parameters

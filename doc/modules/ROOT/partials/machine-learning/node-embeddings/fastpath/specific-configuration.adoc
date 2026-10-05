@@ -3,8 +3,9 @@
 | baseNodeLabel                   | String         | n/a                  | no  | Node label for which output embeddings are desired.
 | eventNodeLabel                  | String         | n/a                  | no  | Node label of events related to base nodes.
 | embeddingDimension              | Integer        | n/a                  | no  | The output dimension of the embeddings. Must be at least 1.
-| numTimeAnchors                  | Integer        | n/a                  | no  | The number of times in the time grid. Elapsed time from event to output time is rounded to this grid. If set to 1, timestamps of events have no effect. Must be at least 1.
-| lookbackHorizon                 | Float          | n/a                  | no  | The maximum age of events, relative to the output time, that are considered for the embedding. Must be at least 1.
+| timeAnchorInterval              | Float          | n/a                  | yes | The time interval between anchor embeddings in the grid. Exactly one of `timeAnchorInterval` and `numTimeAnchors` must be specified.
+| numTimeAnchors                  | Integer        | n/a                  | yes | The number of anchor embeddings in the time grid. If set to 1, timestamps of events have no effect.
+| lookbackHorizon                 | Float          | n/a                  | yes | The maximum age of events, relative to the output time, that are considered for the embedding.
 | observationTime                 | Float          | n/a                  | yes | The timestamp at which embeddings should be produced. Events at this timestamp or later are not processed. Exactly one of `observationTime` and `baseNodeObservationTimeProperty` must be specified.
 | baseNodeObservationTimeProperty | String         | n/a                  | yes | Name of a node property on base nodes which holds a number indicating for which timestamp an output embedding should be produced. Exactly one of `observationTime` and `baseNodeObservationTimeProperty` must be specified.
 | eventNodeTimeProperty           | String         | n/a                  | yes | Name of a node property representing time on the event nodes. May be int or float. Exactly one of `nextRelationshipType` and `eventNodeTimeProperty` must be specified.
