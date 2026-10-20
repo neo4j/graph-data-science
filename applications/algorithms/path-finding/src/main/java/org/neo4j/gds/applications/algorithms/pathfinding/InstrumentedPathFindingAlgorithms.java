@@ -139,7 +139,7 @@ public final class InstrumentedPathFindingAlgorithms {
             graphName,
             configuration,
             GraphLoadETLBuilder.from(configuration),
-            (graph, __, ___) -> algorithms.bellmanFord(graph, configuration),
+            (graph, __, graphStore) -> algorithms.bellmanFord(graph, graphStore, configuration),
             () -> estimationFacade.bellmanFord(configuration),
             AlgorithmLabel.BellmanFord,
             sideEffect,

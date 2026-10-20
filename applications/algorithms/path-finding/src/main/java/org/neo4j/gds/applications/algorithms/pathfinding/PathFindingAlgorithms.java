@@ -114,7 +114,7 @@ class PathFindingAlgorithms {
         var algorithm = new BellmanFord(
             graph,
             progressTracker,
-            graph.toMappedNodeId(parameters.sourceNode()),
+            parameters.sourceNode(),
             parameters.trackNegativeCycles(),
             parameters.trackPaths(),
             parameters.concurrency(),

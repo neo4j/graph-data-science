@@ -23,6 +23,7 @@ import org.neo4j.gds.PathFindingAlgorithmTasks;
 import org.neo4j.gds.allshortestpaths.AllShortestPathsConfig;
 import org.neo4j.gds.allshortestpaths.AllShortestPathsStreamResult;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerManager;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies;
@@ -91,14 +92,19 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    BellmanFordResult bellmanFord(Graph graph, AllShortestPathsBellmanFordBaseConfig configuration) {
+    BellmanFordResult bellmanFord(
+        Graph graph,
+        GraphStore graphStore,
+        AllShortestPathsBellmanFordBaseConfig configuration
+    ) {
         var task = PathFindingAlgorithmTasks.bellmanFord(configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.bellmanFord(
                 graph,
-                configuration.toParameters(),
+                configuration.toParameters(nodeTranslator),
                 progressTracker,
                 DefaultPool.INSTANCE,
                 requestScopedDependencies.terminationFlag()
