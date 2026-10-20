@@ -29,24 +29,27 @@ import org.neo4j.gds.Orientation;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.ResourceUtil;
 import org.neo4j.gds.TestProgressTrackerHelper;
+import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.ComposedIdMap;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.hsa.HugeSparseLongArray;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.loading.ArrayIdMap;
+import org.neo4j.gds.core.loading.CSRGraphStoreUtil;
 import org.neo4j.gds.core.loading.LabelInformationBuilders;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.core.loading.construction.RelationshipsBuilder;
 import org.neo4j.gds.core.utils.Intersections;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.core.utils.shuffle.ShuffleUtil;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
 import org.neo4j.gds.logging.Log;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.List;
@@ -83,16 +86,24 @@ class HashGNNTest {
     private Graph binaryGraph;
 
     @Inject
+    private GraphStore binaryGraphStore;
+
+    @Inject
     private IdFunction binaryIdFunction;
 
     @Inject
     private Graph doubleGraph;
 
     @Inject
+    private GraphStore doubleGraphStore;
+
+    @Inject
     private IdFunction doubleIdFunction;
 
     @Test
     void binaryLowNeighborInfluence() {
+        var graph = binaryGraph;
+        var nodeSeeder = binaryGraphStore.nodeSeeder(graph.rootNodeMapping());
         int embeddingDensity = 4;
         var parameters = new HashGNNParameters(
             new Concurrency(4),
@@ -108,23 +119,24 @@ class HashGNNTest {
         );
         var result = new HashGNN(
             Log.noOpLog(),
-            binaryGraph,
+            graph,
+            nodeSeeder,
             parameters,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute().embeddings();
         //dimension should be equal to dimension of feature input which is 3
-        assertThat(result.doubleArrayValue(binaryGraph.toMappedNodeId(binaryIdFunction.of("a")))).containsExactly(
+        assertThat(result.doubleArrayValue(graph.toMappedNodeId(binaryIdFunction.of("a")))).containsExactly(
             1.0,
             0.0,
             0.0
         );
-        assertThat(result.doubleArrayValue(binaryGraph.toMappedNodeId(binaryIdFunction.of("b")))).containsExactly(
+        assertThat(result.doubleArrayValue(graph.toMappedNodeId(binaryIdFunction.of("b")))).containsExactly(
             0.0,
             1.0,
             1.0
         );
-        assertThat(result.doubleArrayValue(binaryGraph.toMappedNodeId(binaryIdFunction.of("c")))).containsExactly(
+        assertThat(result.doubleArrayValue(graph.toMappedNodeId(binaryIdFunction.of("c")))).containsExactly(
             0.0,
             0.0,
             1.0
@@ -133,6 +145,8 @@ class HashGNNTest {
 
     @Test
     void binaryHighEmbeddingDensityHighNeighborInfluence() {
+        var graph = binaryGraph;
+        var nodeSeeder = binaryGraphStore.nodeSeeder(graph.rootNodeMapping());
         var parameters = new HashGNNParameters(
             new Concurrency(4),
             10,
@@ -147,23 +161,24 @@ class HashGNNTest {
         );
         var result = new HashGNN(
             Log.noOpLog(),
-            binaryGraph,
+            graph,
+            nodeSeeder,
             parameters,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute().embeddings();
         //dimension should be equal to dimension of feature input which is 3
-        assertThat(result.doubleArrayValue(binaryGraph.toMappedNodeId(binaryIdFunction.of("a")))).containsExactly(
+        assertThat(result.doubleArrayValue(graph.toMappedNodeId(binaryIdFunction.of("a")))).containsExactly(
             1.0,
             0.0,
             0.0
         );
-        assertThat(result.doubleArrayValue(binaryGraph.toMappedNodeId(binaryIdFunction.of("b")))).containsExactly(
+        assertThat(result.doubleArrayValue(graph.toMappedNodeId(binaryIdFunction.of("b")))).containsExactly(
             1.0,
             0.0,
             1.0
         );
-        assertThat(result.doubleArrayValue(binaryGraph.toMappedNodeId(binaryIdFunction.of("c")))).containsExactly(
+        assertThat(result.doubleArrayValue(graph.toMappedNodeId(binaryIdFunction.of("c")))).containsExactly(
             0.0,
             0.0,
             1.0
@@ -176,6 +191,8 @@ class HashGNNTest {
         @CartesianTest.Values(booleans = {true, false}) boolean binarize,
         @CartesianTest.Values(booleans = {true, false}) boolean dimReduce
     ) {
+        var graph = binaryGraph;
+        var nodeSeeder = binaryGraphStore.nodeSeeder(graph.rootNodeMapping());
         var parameters = new HashGNNParameters(
             new Concurrency(concurrency),
             1,
@@ -191,14 +208,16 @@ class HashGNNTest {
 
         var result1 = new HashGNN(
             Log.noOpLog(),
-            binaryGraph,
+            graph,
+            nodeSeeder,
             parameters,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute().embeddings();
         var result2 = new HashGNN(
             Log.noOpLog(),
-            binaryGraph,
+            graph,
+            nodeSeeder,
             parameters,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -214,6 +233,8 @@ class HashGNNTest {
         int embeddingDensity = 100;
         int binarizationDimension = 8;
 
+        var graph = doubleGraph;
+        var nodeSeeder = doubleGraphStore.nodeSeeder(graph.rootNodeMapping());
         // not all random seeds will give b a unique feature
         // this intends to test that if b has a unique feature before the first iteration, then it also has it after the first iteration
         // however we simulate what is before the first iteration by running with neighborInfluence 0
@@ -232,7 +253,8 @@ class HashGNNTest {
         var parametersBefore = parametersMaker.apply(0.0);
         var resultBefore = new HashGNN(
             Log.noOpLog(),
-            doubleGraph,
+            graph,
+            nodeSeeder,
             parametersBefore,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -241,7 +263,8 @@ class HashGNNTest {
         var parameters = parametersMaker.apply(1.0);
         var result = new HashGNN(
             Log.noOpLog(),
-            doubleGraph,
+            graph,
+            nodeSeeder,
             parameters,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -249,9 +272,9 @@ class HashGNNTest {
         // because of equal neighbor and self influence and high embeddingDensity, we expect the node `b` to have the union of features of its neighbors plus some of its own features
         // the neighbors are expected to have the same features as their initial projection
 
-        double[] embeddingB = result.doubleArrayValue(doubleGraph.toMappedNodeId(doubleIdFunction.of("b")));
-        double[] embeddingABefore = resultBefore.doubleArrayValue(doubleGraph.toMappedNodeId(doubleIdFunction.of("a")));
-        double[] embeddingCBefore = resultBefore.doubleArrayValue(doubleGraph.toMappedNodeId(doubleIdFunction.of("c")));
+        double[] embeddingB = result.doubleArrayValue(graph.toMappedNodeId(doubleIdFunction.of("b")));
+        double[] embeddingABefore = resultBefore.doubleArrayValue(graph.toMappedNodeId(doubleIdFunction.of("a")));
+        double[] embeddingCBefore = resultBefore.doubleArrayValue(graph.toMappedNodeId(doubleIdFunction.of("c")));
 
         var bHasUniqueFeature = false;
         for (int component = 0; component < binarizationDimension; component++) {
@@ -272,6 +295,8 @@ class HashGNNTest {
     void shouldRunOnDoublesAndBeDeterministicHighNeighborInfluence() {
         int embeddingDensity = 100;
         int binarizationDimension = 8;
+        var graph = doubleGraph;
+        var nodeSeeder = doubleGraphStore.nodeSeeder(graph.rootNodeMapping());
 
         Function<Double, HashGNNParameters> parametersMaker = (neighborInfluence) -> new HashGNNParameters(
             new Concurrency(4),
@@ -288,7 +313,8 @@ class HashGNNTest {
         var parametersBefore = parametersMaker.apply(0.0);
         var resultBefore = new HashGNN(
             Log.noOpLog(),
-            doubleGraph,
+            graph,
+            nodeSeeder,
             parametersBefore,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -297,7 +323,8 @@ class HashGNNTest {
         var parameters = parametersMaker.apply(1000.0);
         var result = new HashGNN(
             Log.noOpLog(),
-            doubleGraph,
+            graph,
+            nodeSeeder,
             parameters,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -305,9 +332,9 @@ class HashGNNTest {
         // because of high neighbor influence and high embeddingDensity, we expect the node `b` to have the union of features of its neighbors
         // the neighbors are expected to have the same features as their initial projection
 
-        double[] embeddingB = result.doubleArrayValue(doubleGraph.toMappedNodeId(doubleIdFunction.of("b")));
-        double[] embeddingABefore = resultBefore.doubleArrayValue(doubleGraph.toMappedNodeId(doubleIdFunction.of("a")));
-        double[] embeddingCBefore = resultBefore.doubleArrayValue(doubleGraph.toMappedNodeId(doubleIdFunction.of("c")));
+        double[] embeddingB = result.doubleArrayValue(graph.toMappedNodeId(doubleIdFunction.of("b")));
+        double[] embeddingABefore = resultBefore.doubleArrayValue(graph.toMappedNodeId(doubleIdFunction.of("a")));
+        double[] embeddingCBefore = resultBefore.doubleArrayValue(graph.toMappedNodeId(doubleIdFunction.of("c")));
         for (int component = 0; component < binarizationDimension; component++) {
             assertThat(embeddingB[component]).isEqualTo(Math.max(
                 embeddingABefore[component],
@@ -320,6 +347,8 @@ class HashGNNTest {
 
     @Test
     void outputDimensionIsApplied() {
+        var graph = binaryGraph;
+        var nodeSeeder = binaryGraphStore.nodeSeeder(graph.rootNodeMapping());
         int embeddingDensity = 200;
         double avgDegree = binaryGraph.relationshipCount() / (double) binaryGraph.nodeCount();
         var config = HashGNNStreamConfigImpl
@@ -333,7 +362,8 @@ class HashGNNTest {
             .build();
         var result = new HashGNN(
             Log.noOpLog(),
-            binaryGraph,
+            graph,
+            nodeSeeder,
             HashGNNConfigTransformer.toParameters(config),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -346,9 +376,11 @@ class HashGNNTest {
 
     @Test
     void shouldLogProgress() {
+        var graph = binaryGraph;
+        var nodeSeeder = binaryGraphStore.nodeSeeder(graph.rootNodeMapping());
 
         int embeddingDensity = 200;
-        double avgDegree = binaryGraph.relationshipCount() / (double) binaryGraph.nodeCount();
+        double avgDegree = graph.relationshipCount() / (double) graph.nodeCount();
         var configBuilder = HashGNNStreamConfigImpl
             .builder()
             .featureProperties(List.of("f1", "f2"))
@@ -364,14 +396,21 @@ class HashGNNTest {
         var params = HashGNNConfigTransformer.toParameters(config);
 
         var progressTrackerWithLog = TestProgressTrackerHelper.create(
-            NodeEmbeddingsAlgorithmTasks.hashGNN(binaryGraph, params, config.relationshipTypes()),
+            NodeEmbeddingsAlgorithmTasks.hashGNN(graph, params, config.relationshipTypes()),
             new Concurrency(4)
         );
 
         var progressTracker = progressTrackerWithLog.progressTracker();
         var log = progressTrackerWithLog.log();
 
-        var hashGNN = new HashGNN(log, binaryGraph, params, progressTracker, TerminationFlag.RUNNING_TRUE);
+        var hashGNN = new HashGNN(
+            log,
+            graph,
+            nodeSeeder,
+            params,
+            progressTracker,
+            TerminationFlag.RUNNING_TRUE
+        );
         hashGNN.compute();
 
         Assertions.assertThat(log.getMessages(TestLog.INFO))
@@ -381,9 +420,11 @@ class HashGNNTest {
 
     @Test
     void shouldLogProgressForDense() {
+        var graph = doubleGraph;
+        var nodeSeeder = doubleGraphStore.nodeSeeder(graph.rootNodeMapping());
 
         int embeddingDensity = 200;
-        double avgDegree = doubleGraph.relationshipCount() / (double) doubleGraph.nodeCount();
+        double avgDegree = graph.relationshipCount() / (double) graph.nodeCount();
         var configBuilder = HashGNNStreamConfigImpl
             .builder()
             .featureProperties(List.of("f1", "f2"))
@@ -400,14 +441,21 @@ class HashGNNTest {
         var params = HashGNNConfigTransformer.toParameters(config);
 
         var progressTrackerWithLog = TestProgressTrackerHelper.create(
-            NodeEmbeddingsAlgorithmTasks.hashGNN(doubleGraph, params, config.relationshipTypes()),
+            NodeEmbeddingsAlgorithmTasks.hashGNN(graph, params, config.relationshipTypes()),
             new Concurrency(4)
         );
 
         var progressTracker = progressTrackerWithLog.progressTracker();
         var log = progressTrackerWithLog.log();
 
-        var hashGNN = new HashGNN(log, doubleGraph, params, progressTracker, TerminationFlag.RUNNING_TRUE);
+        var hashGNN = new HashGNN(
+            log,
+            graph,
+            nodeSeeder,
+            params,
+            progressTracker,
+            TerminationFlag.RUNNING_TRUE
+        );
         hashGNN.compute();
 
         Assertions.assertThat(log.getMessages(TestLog.INFO))
@@ -478,7 +526,19 @@ class HashGNNTest {
         var secondRelationships = secondRelationshipsBuilder.build();
 
         var firstGraph = GraphFactory.create(firstIdMap, firstRelationships);
+        var firstNodeSeeder = CSRGraphStoreUtil.createFromGraph(
+            DatabaseId.random(),
+            firstGraph,
+            Optional.empty(),
+            new Concurrency(1)
+        ).nodeSeeder(firstGraph.rootNodeMapping());
         var secondGraph = GraphFactory.create(secondIdMap, secondRelationships);
+        var secondNodeSeeder = CSRGraphStoreUtil.createFromGraph(
+            DatabaseId.random(),
+            secondGraph,
+            Optional.empty(),
+            new Concurrency(1)
+        ).nodeSeeder(secondGraph.rootNodeMapping());
 
         var config = HashGNNStreamConfigImpl
             .builder()
@@ -492,6 +552,7 @@ class HashGNNTest {
         var firstEmbeddings = new HashGNN(
             Log.noOpLog(),
             firstGraph,
+            firstNodeSeeder,
             parameters,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -499,6 +560,7 @@ class HashGNNTest {
         var secondEmbeddings = new HashGNN(
             Log.noOpLog(),
             secondGraph,
+            secondNodeSeeder,
             parameters,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE

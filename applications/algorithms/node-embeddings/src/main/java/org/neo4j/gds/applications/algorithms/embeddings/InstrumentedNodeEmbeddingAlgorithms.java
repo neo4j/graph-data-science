@@ -97,7 +97,10 @@ public final class InstrumentedNodeEmbeddingAlgorithms {
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, ___) -> trackedAlgorithms.hashGnn(graph, configuration),
+            (graph, __, graphStore) -> {
+                var nodeSeeder = graphStore.nodeSeeder(graph.rootNodeMapping());
+                return trackedAlgorithms.hashGnn(graph, nodeSeeder, configuration);
+            },
             () -> estimation.hashGnn(configuration),
             AlgorithmLabel.HashGNN,
             sideEffect,

@@ -22,6 +22,7 @@ package org.neo4j.gds.embeddings.hashgnn;
 import org.apache.commons.lang3.mutable.MutableLong;
 import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeSeeder;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.schema.GraphSchema;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
@@ -53,16 +54,25 @@ public class HashGNN implements Algorithm<HashGNNResult> {
     private final Log log;
     private final long randomSeed;
     private final Graph graph;
+    private final NodeSeeder nodeSeeder;
     private final SplittableRandom rng;
     private final HashGNNParameters parameters;
     private final Concurrency concurrency;
     private final MutableLong currentTotalFeatureCount = new MutableLong();
 
-    public HashGNN(Log log, Graph graph, HashGNNParameters parameters, ProgressTracker progressTracker, TerminationFlag terminationFlag) {
+    public HashGNN(
+        Log log,
+        Graph graph,
+        NodeSeeder nodeSeeder,
+        HashGNNParameters parameters,
+        ProgressTracker progressTracker,
+        TerminationFlag terminationFlag
+    ) {
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
         this.log = log;
         this.graph = graph;
+        this.nodeSeeder = nodeSeeder;
         this.parameters = parameters;
         this.concurrency = parameters.concurrency();
 
@@ -196,7 +206,8 @@ public class HashGNN implements Algorithm<HashGNNResult> {
         if (parameters.featureProperties().isEmpty()) {
             return GenerateFeaturesTask.compute(
                 parameters.generateFeatures().get(),
-                graph,
+                graph.nodeCount(),
+                nodeSeeder,
                 partition,
                 concurrency,
                 randomSeed,

@@ -22,9 +22,6 @@ package org.neo4j.gds.embeddings.hashgnn;
 import org.apache.commons.lang3.mutable.MutableLong;
 import org.assertj.core.data.Percentage;
 import org.junit.jupiter.api.Test;
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.beta.generator.RandomGraphGenerator;
-import org.neo4j.gds.beta.generator.RelationshipDistribution;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.partition.Partition;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
@@ -41,15 +38,9 @@ class GenerateFeaturesTaskTest {
         int embeddingDimension = 100;
         int densityLevel = 8;
 
-        Graph graph = RandomGraphGenerator.builder()
-            .nodeCount(1000)
-            .averageDegree(1)
-            .relationshipDistribution(RelationshipDistribution.UNIFORM)
-            .seed(42L)
-            .build()
-            .generate();
+        long nodeCount = 1000;
 
-        var partition = new Partition(0, graph.nodeCount());
+        var partition = new Partition(0, nodeCount);
         var totalFeatureCount = new MutableLong(0);
         var generateParameters =  new GenerateParameters(
             densityLevel,
@@ -58,7 +49,8 @@ class GenerateFeaturesTaskTest {
 
         var output = GenerateFeaturesTask.compute(
             generateParameters,
-            graph,
+            nodeCount,
+            internalNodeId -> internalNodeId,
             List.of(partition),
             new Concurrency(4),
             42L,
@@ -67,13 +59,13 @@ class GenerateFeaturesTaskTest {
             totalFeatureCount
         );
 
-        assertThat(output.size()).isEqualTo(graph.nodeCount());
+        assertThat(output.size()).isEqualTo(nodeCount);
         assertThat(totalFeatureCount.getValue()).isCloseTo(
-            densityLevel * graph.nodeCount(),
+            densityLevel * nodeCount,
             Percentage.withPercentage(10)
         );
 
-        for (int nodeId = 0; nodeId < graph.nodeCount(); nodeId++) {
+        for (int nodeId = 0; nodeId < nodeCount; nodeId++) {
             var features = output.get(nodeId);
             assertThat(features.size()).isEqualTo(embeddingDimension);
             assertThat(features.cardinality()).isGreaterThanOrEqualTo(1);

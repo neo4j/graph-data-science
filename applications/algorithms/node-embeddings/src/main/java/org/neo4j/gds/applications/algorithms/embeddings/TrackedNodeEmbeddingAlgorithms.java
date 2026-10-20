@@ -55,14 +55,14 @@ class TrackedNodeEmbeddingAlgorithms {
         );
     }
 
-    HashGNNResult hashGnn(Graph graph, HashGNNConfig configuration) {
+    HashGNNResult hashGnn(Graph graph, NodeSeeder nodeSeeder, HashGNNConfig configuration) {
         var params = HashGNNConfigTransformer.toParameters(configuration);
 
         var task = NodeEmbeddingsAlgorithmTasks.hashGNN(graph, params, configuration.relationshipTypes());
         var progressTracker = progressTrackerCreator.create(task, configuration);
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
-            () -> algorithms.hashGnn(graph, params, progressTracker),
+            () -> algorithms.hashGnn(graph, nodeSeeder, params, progressTracker),
             progressTracker,
             true
         );

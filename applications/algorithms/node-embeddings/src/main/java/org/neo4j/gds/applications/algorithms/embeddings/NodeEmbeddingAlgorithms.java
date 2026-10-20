@@ -118,8 +118,8 @@ public class NodeEmbeddingAlgorithms {
         return algorithm.compute();
     }
 
-    public HashGNNResult hashGnn(Graph graph, HashGNNParameters parameters, ProgressTracker progressTracker) {
-        var algorithm = new HashGNN(log, graph, parameters, progressTracker, terminationFlag);
+    public HashGNNResult hashGnn(Graph graph, NodeSeeder nodeSeeder, HashGNNParameters parameters, ProgressTracker progressTracker) {
+        var algorithm = new HashGNN(log, graph, nodeSeeder, parameters, progressTracker, terminationFlag);
 
         return algorithm.compute();
     }
