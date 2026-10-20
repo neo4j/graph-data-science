@@ -37,64 +37,52 @@ import java.util.Optional;
  * 3. It may be read from storage. In this case it will have MetaData and FileLocation.
  *    It may be retrieved with or without Data.
  */
-public record Model<DATA, CONFIG extends ModelConfig, INFO extends CustomInfo>(
-    ModelMetaData<CONFIG, INFO> metaData,
-    @Nullable DATA data,
+public record Model(
+    ModelMetaData metaData,
+    @Nullable Object data,
     Optional<Path> fileLocation
 ) {
-    public static <D, C extends ModelConfig, I extends CustomInfo> Model<D, C, I> trained(
-        ModelMetaData<C, I> metaData,
-        D data
-    ) {
-        return new Model<>(metaData, data, Optional.empty());
+    public static Model trained(ModelMetaData metaData, Object data) {
+        return new Model(metaData, data, Optional.empty());
     }
 
-    public static <D, C extends ModelConfig, I extends CustomInfo> Model<D, C, I> stored(
-        ModelMetaData<C, I> metaData,
-        D data,
-        Path fileLocation
-    ) {
-        return new Model<>(metaData, data, Optional.of(fileLocation));
+    public static Model stored(ModelMetaData metaData, Object data, Path fileLocation) {
+        return new Model(metaData, data, Optional.of(fileLocation));
     }
 
-    public static <C extends ModelConfig, I extends CustomInfo> Model<Object, C, I> stored(
-        ModelMetaData<C, I> metaData,
-        Path fileLocation
-    ) {
-        return new Model<>(metaData, null, Optional.of(fileLocation));
+    public static Model stored(ModelMetaData metaData, Path fileLocation) {
+        return new Model(metaData, null, Optional.of(fileLocation));
     }
 
-    public static <C extends ModelConfig, I extends CustomInfo> Model<Object, C, I> metadataOnly(
-        ModelMetaData<C, I> metaData
-    ) {
-        return new Model<>(metaData, null, Optional.empty());
+    public static Model metadataOnly(ModelMetaData metaData) {
+        return new Model(metaData, null, Optional.empty());
     }
 
     public <D, C extends ModelConfig, I extends CustomInfo> TypedModel<D, C, I> as(Class<D> dataClass, Class<C> configClass, Class<I> infoClass) {
         return TypedModel.of(this, dataClass, configClass, infoClass);
     }
 
-    public <D> Model<D, CONFIG, INFO> withData(@Nullable D data) {
-        return new Model<>(metaData, data, fileLocation);
+    public Model withData(@Nullable Object data) {
+        return new Model(metaData, data, fileLocation);
     }
 
-    public Model<DATA, CONFIG, INFO> withFileLocation(Optional<Path> fileLocation) {
-        return new Model<>(metaData, data, fileLocation);
+    public Model withFileLocation(Optional<Path> fileLocation) {
+        return new Model(metaData, data, fileLocation);
     }
 
     public boolean isLoaded() { return data != null; }
     public boolean isStored() { return fileLocation.isPresent(); }
 
-    public Model<DATA, CONFIG, INFO> publish() {
-        return new Model<>(metaData.publish(), data, fileLocation);
+    public Model publish() {
+        return new Model(metaData.publish(), data, fileLocation);
     }
 
     public String creator()              { return metaData.creator(); }
     public String name()                 { return metaData.name(); }
     public ModelType algoType()          { return metaData.algoType(); }
     public GraphSchema graphSchema()     { return metaData.graphSchema(); }
-    public CONFIG trainConfig()          { return metaData.trainConfig(); }
-    public INFO customInfo()             { return metaData.customInfo(); }
+    public ModelConfig trainConfig()     { return metaData.trainConfig(); }
+    public CustomInfo customInfo()       { return metaData.customInfo(); }
     public String gdsVersion()           { return metaData.gdsVersion(); }
     public List<String> sharedWith()     { return metaData.sharedWith(); }
     public ZonedDateTime creationTime()  { return metaData.creationTime(); }
@@ -102,14 +90,14 @@ public record Model<DATA, CONFIG extends ModelConfig, INFO extends CustomInfo>(
     public ModelKey key()                { return metaData.key(); }
 
     @TestOnly
-    public static <D, C extends ModelConfig, I extends CustomInfo> Model<D, C, I> of(
+    public static Model of(
         ModelType algoType,
         GraphSchema graphSchema,
-        D data,
-        C trainConfig,
-        I customInfo
+        Object data,
+        ModelConfig trainConfig,
+        CustomInfo customInfo
     ) {
-        return new Model<>(
+        return new Model(
             ModelMetaData.of("default", algoType, graphSchema, trainConfig, customInfo),
             data,
             Optional.empty()

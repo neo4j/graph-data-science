@@ -56,7 +56,7 @@ public final class OpenModelCatalog implements ModelCatalog {
     }
 
     @Override
-    public void set(Model<?, ?, ?> model) {
+    public void set(Model model) {
         userCatalogs.compute(
             model.creator(), (user, userCatalog) -> {
                 if (userCatalog == null) {
@@ -71,12 +71,12 @@ public final class OpenModelCatalog implements ModelCatalog {
     }
 
     @Override
-    public Model<?, ?, ?> getUntypedOrThrow(String username, String modelName) {
+    public Model getUntypedOrThrow(String username, String modelName) {
         return getUntyped(username, modelName, true);
     }
 
     @Override
-    public @Nullable Model<?, ?, ?> getUntyped(String username, String modelName) {
+    public @Nullable Model getUntyped(String username, String modelName) {
         return getUntyped(username, modelName, false);
     }
 
@@ -85,7 +85,7 @@ public final class OpenModelCatalog implements ModelCatalog {
         return getAllModels().map(ModelMetadata::of);
     }
 
-    public Stream<Model<?, ?, ?>> getAllModels() {
+    public Stream<Model> getAllModels() {
         return userCatalogs
             .entrySet()
             .stream()
@@ -103,17 +103,17 @@ public final class OpenModelCatalog implements ModelCatalog {
     }
 
     @Override
-    public Model<?, ?, ?> dropOrThrow(String username, String modelName) {
+    public Model dropOrThrow(String username, String modelName) {
         return drop(username, modelName, true);
     }
 
     @Override
-    public @Nullable Model<?, ?, ?> drop(String username, String modelName) {
+    public @Nullable Model drop(String username, String modelName) {
         return drop(username, modelName, false);
     }
 
     @Override
-    public Model<?, ?, ?> publish(String username, String modelName) {
+    public Model publish(String username, String modelName) {
         throw new IllegalStateException(
             "Publishing models is not available in openGDS. " +
                 "Please consider licensing the Graph Data Science library. " +
@@ -122,7 +122,7 @@ public final class OpenModelCatalog implements ModelCatalog {
     }
 
     @Override
-    public Model<?, ?, ?> store(String username, String modelName, Path modelDir) {
+    public Model store(String username, String modelName, Path modelDir) {
         throw new IllegalStateException(
             "Storing models is not available in openGDS. " +
                 "Please consider licensing the Graph Data Science library. " +
@@ -149,7 +149,7 @@ public final class OpenModelCatalog implements ModelCatalog {
     }
 
     @Contract(value = "_, _, true -> !null")
-    private @Nullable Model<?, ?, ?> getUntyped(String username, String modelName, boolean failOnMissing) {
+    private @Nullable Model getUntyped(String username, String modelName, boolean failOnMissing) {
         var userCatalog = getUserCatalog(username);
         var model = userCatalog.getUntyped(modelName);
         if (model == null && failOnMissing) {
@@ -164,7 +164,7 @@ public final class OpenModelCatalog implements ModelCatalog {
     }
 
     @Contract(value = "_, _, true -> !null")
-    private @Nullable Model<?, ?, ?> drop(String username, String modelName, boolean failOnMissing) {
+    private @Nullable Model drop(String username, String modelName, boolean failOnMissing) {
         return getUserCatalog(username).drop(modelName, failOnMissing);
     }
 

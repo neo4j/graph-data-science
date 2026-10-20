@@ -56,7 +56,7 @@ public record TypedModel<D, C extends ModelConfig, I extends CustomInfo>(
         }
         var info = infoClass.cast(model.customInfo());
 
-        return new TypedModel<D, C, I>(model, data, config, info);
+        return new TypedModel<>(model, data, config, info);
     }
 
     public static <D, C extends ModelConfig, I extends CustomInfo> TypedModel<D, C, I> trained(
@@ -64,12 +64,6 @@ public record TypedModel<D, C extends ModelConfig, I extends CustomInfo>(
     ) {
         var metadata = ModelMetaData.of(gdsVersion, modelType, schema, config, info);
         return new TypedModel<>(Model.trained(metadata, data), data, config, info);
-    }
-
-    public static <D, C extends ModelConfig, I extends CustomInfo> TypedModel<D, C, I> trained(
-        ModelMetaData<C, I> metadata, D data
-    ) {
-        return new TypedModel<>(Model.trained(metadata, data), data, metadata.trainConfig(), metadata.customInfo());
     }
 
     public ModelMetaData metaData()     { return model.metaData(); }

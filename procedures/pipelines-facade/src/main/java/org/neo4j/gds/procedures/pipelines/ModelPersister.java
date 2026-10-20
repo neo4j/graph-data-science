@@ -38,7 +38,7 @@ class ModelPersister {
         this.modelRepository = modelRepository;
     }
 
-    void persistModel(TypedModel<?, ?, ?> model, boolean persistToDisk) {
+    void persistModel(TypedModel model, boolean persistToDisk) {
         modelCatalog.set(model.model());
 
         if (!persistToDisk) return; // all done

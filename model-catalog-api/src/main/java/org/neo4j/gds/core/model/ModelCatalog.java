@@ -31,11 +31,11 @@ public interface ModelCatalog {
 
     void unregisterListener(ModelCatalogListener listener);
 
-    void set(Model<?, ?, ?> model);
+    void set(Model model);
 
-    Model<?, ?, ?> getUntypedOrThrow(String username, String modelName);
+    Model getUntypedOrThrow(String username, String modelName);
 
-    @Nullable Model<?, ?, ?> getUntyped(String username, String modelName);
+    @Nullable Model getUntyped(String username, String modelName);
 
     Stream<ModelMetadata> getAllMetadata();
 
@@ -47,13 +47,13 @@ public interface ModelCatalog {
 
     boolean exists(String username, String modelName);
 
-    Model<?, ?, ?> dropOrThrow(String username, String modelName);
+    Model dropOrThrow(String username, String modelName);
 
-    @Nullable Model<?, ?, ?> drop(String username, String modelName);
+    @Nullable Model drop(String username, String modelName);
 
-    Model<?, ?, ?> publish(String username, String modelName);
+    Model publish(String username, String modelName);
 
-    Model<?, ?, ?> store(String username, String modelName, Path modelDir);
+    Model store(String username, String modelName, Path modelDir);
 
     boolean isEmpty();
 
@@ -73,17 +73,17 @@ public interface ModelCatalog {
         }
 
         @Override
-        public void set(Model<?, ?, ?> model) {
+        public void set(Model model) {
 
         }
 
         @Override
-        public Model<?, ?, ?> getUntypedOrThrow(String username, String modelName) {
+        public Model getUntypedOrThrow(String username, String modelName) {
             return null;
         }
 
         @Override
-        public @Nullable Model<?, ?, ?> getUntyped(String username, String modelName) {
+        public @Nullable Model getUntyped(String username, String modelName) {
             return null;
         }
 
@@ -103,22 +103,22 @@ public interface ModelCatalog {
         }
 
         @Override
-        public Model<?, ?, ?> dropOrThrow(String username, String modelName) {
+        public Model dropOrThrow(String username, String modelName) {
             return null;
         }
 
         @Override
-        public @Nullable Model<?, ?, ?> drop(String username, String modelName) {
+        public @Nullable Model drop(String username, String modelName) {
             return null;
         }
 
         @Override
-        public Model<?, ?, ?> publish(String username, String modelName) {
+        public Model publish(String username, String modelName) {
             return null;
         }
 
         @Override
-        public Model<?, ?, ?> store(String username, String modelName, Path modelDir) {return null;}
+        public Model store(String username, String modelName, Path modelDir) {return null;}
 
         @Override
         public boolean isEmpty() {

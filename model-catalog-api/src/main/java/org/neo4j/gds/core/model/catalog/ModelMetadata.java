@@ -58,7 +58,7 @@ public record ModelMetadata(
         }
     }
 
-    public static ModelMetadata of(Model<?, ?, ?> model) {
+    public static ModelMetadata of(Model model) {
         return new ModelMetadata(
             model.name(),
             model.creator(),

@@ -25,19 +25,19 @@ import java.util.stream.Stream;
 
 public interface UserCatalog {
 
-    Model<?, ?, ?> getUntyped(String modelName);
+    Model getUntyped(String modelName);
 
-    void set(Model<?, ?, ?> model);
+    void set(Model model);
 
-    Collection<Model<?, ?, ?>> list();
+    Collection<Model> list();
 
-    Stream<Model<?, ?, ?>> streamModels();
+    Stream<Model> streamModels();
 
     Set<String> availableModelNames();
 
     boolean exists(String modelName);
 
-    Model<?, ?, ?> drop(String modelName, boolean failOnMissing);
+    Model drop(String modelName, boolean failOnMissing);
 
     void removeAllLoadedModels();
 

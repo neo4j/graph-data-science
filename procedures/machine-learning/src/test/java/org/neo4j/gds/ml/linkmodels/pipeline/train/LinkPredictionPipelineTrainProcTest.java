@@ -403,7 +403,7 @@ class LinkPredictionPipelineTrainProcTest extends BaseProcTest {
     }
 
     private LogisticRegressionData modelData(String trainedModelName) {
-        Model<?, ?, ?> model = modelCatalog.getUntypedOrThrow(Username.EMPTY_USERNAME.username(), trainedModelName);
+        Model model = modelCatalog.getUntypedOrThrow(Username.EMPTY_USERNAME.username(), trainedModelName);
         return (LogisticRegressionData) model.data();
     }
 }

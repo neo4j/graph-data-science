@@ -35,6 +35,7 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.model.CustomInfo;
 import org.neo4j.gds.core.model.Model;
 import org.neo4j.gds.core.model.ModelType;
+import org.neo4j.gds.core.model.TypedModel;
 import org.neo4j.gds.embeddings.graphsage.GraphSageModelTrainer;
 import org.neo4j.gds.embeddings.graphsage.Layer;
 import org.neo4j.gds.embeddings.graphsage.ModelData;
@@ -502,6 +503,10 @@ class GraphSageAlgorithmFactoryTest {
 
     private record GraphSageTestParameters(
         GraphSageStreamConfig config,
-        Model<ModelData, GraphSageTrainConfig, CustomInfo> model
-    ){}
+        TypedModel<ModelData, GraphSageTrainConfig, CustomInfo> model
+    ){
+        GraphSageTestParameters(GraphSageStreamConfig config, Model model) {
+            this(config, model.as(ModelData.class, GraphSageTrainConfig.class, CustomInfo.class));
+        }
+    }
 }

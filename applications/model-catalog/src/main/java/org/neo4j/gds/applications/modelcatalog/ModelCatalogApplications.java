@@ -26,11 +26,11 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 public interface ModelCatalogApplications {
-    Model<?, ?, ?> drop(ModelName modelName, boolean failIfMissing);
+    Model drop(ModelName modelName, boolean failIfMissing);
 
-    Optional<Model<?, ?, ?>> exists(ModelName modelName);
+    Optional<Model> exists(ModelName modelName);
 
     Stream<ModelMetadata> list();
 
-    Model<?, ?, ?> lookup(ModelName modelName);
+    Model lookup(ModelName modelName);
 }
