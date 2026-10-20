@@ -22,16 +22,16 @@ package org.neo4j.gds.procedures.pipelines;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmProcessingTimings;
 import org.neo4j.gds.applications.algorithms.machinery.ResultRenderer;
 import org.neo4j.gds.core.loading.GraphResources;
-import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionTrainResult;
+import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionModelResult;
 
 import java.util.Optional;
 import java.util.stream.Stream;
 
-class NodeRegressionTrainResultRenderer implements ResultRenderer<NodeRegressionTrainResult.NodeRegressionTrainPipelineResult, Stream<NodeRegressionPipelineTrainResult>, Void> {
+class NodeRegressionTrainResultRenderer implements ResultRenderer<NodeRegressionModelResult, Stream<NodeRegressionPipelineTrainResult>, Void> {
     @Override
     public Stream<NodeRegressionPipelineTrainResult> render(
         GraphResources unused1,
-        Optional<NodeRegressionTrainResult.NodeRegressionTrainPipelineResult> result,
+        Optional<NodeRegressionModelResult> result,
         AlgorithmProcessingTimings timings,
         Optional<Void> unused2
     ) {

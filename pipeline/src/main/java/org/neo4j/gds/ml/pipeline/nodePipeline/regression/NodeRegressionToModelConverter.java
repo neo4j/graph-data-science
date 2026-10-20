@@ -24,9 +24,8 @@ import org.neo4j.gds.compat.GdsVersionInfoProvider;
 import org.neo4j.gds.core.model.TypedModel;
 import org.neo4j.gds.ml.pipeline.ResultToModelConverter;
 import org.neo4j.gds.ml.pipeline.nodePipeline.NodePropertyPredictPipeline;
-import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionTrainResult.NodeRegressionTrainPipelineResult;
 
-public class NodeRegressionToModelConverter implements ResultToModelConverter<NodeRegressionTrainPipelineResult, NodeRegressionTrainResult> {
+public class NodeRegressionToModelConverter implements ResultToModelConverter<NodeRegressionModelResult, NodeRegressionTrainResult> {
     private final NodeRegressionTrainingPipeline pipeline;
     private final NodeRegressionPipelineTrainConfig config;
 
@@ -39,7 +38,7 @@ public class NodeRegressionToModelConverter implements ResultToModelConverter<No
     }
 
     @Override
-    public NodeRegressionTrainPipelineResult toModel(
+    public NodeRegressionModelResult toModel(
         NodeRegressionTrainResult trainResult,
         GraphSchema originalSchema
     ) {
@@ -57,6 +56,6 @@ public class NodeRegressionToModelConverter implements ResultToModelConverter<No
             )
         );
 
-        return new NodeRegressionTrainPipelineResult(catalogModel, trainResult.trainingStatistics());
+        return new NodeRegressionModelResult(catalogModel, trainResult.trainingStatistics());
     }
 }

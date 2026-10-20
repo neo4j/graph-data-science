@@ -21,7 +21,7 @@ package org.neo4j.gds.ml.linkmodels.pipeline.train;
 
 import org.neo4j.gds.applications.algorithms.machinery.MemoryEstimateResult;
 import org.neo4j.gds.procedures.GraphDataScienceProcedures;
-import org.neo4j.gds.procedures.pipelines.LinkPredictionTrainResult;
+import org.neo4j.gds.procedures.pipelines.LinkPredictionPipelineTrainResult;
 import org.neo4j.procedure.Context;
 import org.neo4j.procedure.Description;
 import org.neo4j.procedure.Mode;
@@ -39,7 +39,7 @@ public class LinkPredictionPipelineTrainProc {
 
     @Procedure(name = "gds.beta.pipeline.linkPrediction.train", mode = Mode.READ)
     @Description("Trains a link prediction model based on a pipeline")
-    public Stream<LinkPredictionTrainResult> train(
+    public Stream<LinkPredictionPipelineTrainResult> train(
         @Name(value = "graphName") String graphName,
         @Name(value = "configuration", defaultValue = "{}") Map<String, Object> config
     ) {

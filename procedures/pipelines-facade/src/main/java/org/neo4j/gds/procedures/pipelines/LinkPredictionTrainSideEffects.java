@@ -22,11 +22,11 @@ package org.neo4j.gds.procedures.pipelines;
 import org.neo4j.gds.applications.algorithms.machinery.SideEffect;
 import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.ml.pipeline.linkPipeline.train.LinkPredictionTrainConfig;
-import org.neo4j.gds.ml.pipeline.linkPipeline.train.LinkPredictionTrainPipelineExecutor;
+import org.neo4j.gds.ml.pipeline.linkPipeline.train.LinkPredictionModelResult;
 
 import java.util.Optional;
 
-class LinkPredictionTrainSideEffects implements SideEffect<LinkPredictionTrainPipelineExecutor.LinkPredictionTrainPipelineResult, Void> {
+class LinkPredictionTrainSideEffects implements SideEffect<LinkPredictionModelResult, Void> {
     private final LinkPredictionTrainConfig configuration;
     private final ModelPersister modelPersister;
 
@@ -38,7 +38,7 @@ class LinkPredictionTrainSideEffects implements SideEffect<LinkPredictionTrainPi
     @Override
     public Optional<Void> process(
         GraphResources graphResources,
-        Optional<LinkPredictionTrainPipelineExecutor.LinkPredictionTrainPipelineResult> result
+        Optional<LinkPredictionModelResult> result
     ) {
         if (result.isEmpty()) return Optional.empty();
 

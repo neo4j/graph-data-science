@@ -485,7 +485,7 @@ public class PipelineApplications {
         );
     }
 
-    Stream<LinkPredictionTrainResult> linkPredictionTrain(GraphName graphName, Map<String, Object> rawConfiguration) {
+    Stream<LinkPredictionPipelineTrainResult> linkPredictionTrain(GraphName graphName, Map<String, Object> rawConfiguration) {
         var configuration = pipelineConfigurationParser.parseLinkPredictionTrainConfig(rawConfiguration);
 
         ensureTrainingModelCanBeStored(configuration, LinkPredictionTrainingPipeline.MODEL_TYPE);

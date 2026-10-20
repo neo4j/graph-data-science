@@ -28,6 +28,7 @@ import org.neo4j.gds.applications.algorithms.machinery.Label;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.core.RequestCorrelationId;
 import org.neo4j.gds.core.loading.GraphResources;
+import org.neo4j.gds.ml.pipeline.linkPipeline.train.LinkPredictionModelResult;
 import org.neo4j.gds.progress.registration.TaskRegistryFactory;
 import org.neo4j.gds.core.write.NodePropertyExporterBuilder;
 import org.neo4j.gds.core.write.RelationshipExporterBuilder;
@@ -43,7 +44,7 @@ import org.neo4j.gds.procedures.algorithms.AlgorithmsProcedureFacade;
 import org.neo4j.gds.termination.TerminationFlag;
 import org.neo4j.gds.termination.TerminationMonitor;
 
-final class LinkPredictionTrainComputation implements Computation<LinkPredictionTrainPipelineExecutor.LinkPredictionTrainPipelineResult> {
+final class LinkPredictionTrainComputation implements Computation<LinkPredictionModelResult> {
     private final Log log;
     private final GloballyScopedDependencies globallyScopedDependencies;
     private final PipelineRepository pipelineRepository;
@@ -150,7 +151,7 @@ final class LinkPredictionTrainComputation implements Computation<LinkPrediction
     }
 
     @Override
-    public LinkPredictionTrainPipelineExecutor.LinkPredictionTrainPipelineResult compute(GraphResources graphResources) {
+    public LinkPredictionModelResult compute(GraphResources graphResources) {
         var graphStore = graphResources.graphStore();
         var user = new User(configuration.username(), false);
         var pipelineName = PipelineName.parse(configuration.pipeline());

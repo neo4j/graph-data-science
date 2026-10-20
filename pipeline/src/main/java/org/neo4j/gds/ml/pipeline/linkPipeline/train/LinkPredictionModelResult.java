@@ -17,32 +17,15 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package org.neo4j.gds.procedures.pipelines;
+package org.neo4j.gds.ml.pipeline.linkPipeline.train;
 
 import org.neo4j.gds.core.model.TypedModel;
 import org.neo4j.gds.ml.models.Classifier;
 import org.neo4j.gds.ml.pipeline.linkPipeline.LinkPredictionModelInfo;
-import org.neo4j.gds.ml.pipeline.linkPipeline.train.LinkPredictionTrainConfig;
 import org.neo4j.gds.ml.training.TrainingStatistics;
 
-import java.util.Map;
-
-public record LinkPredictionTrainResult(
-        long trainMillis,
-        Map<String, Object> modelInfo,
-        Map<String, Object> configuration,
-        Map<String, Object> modelSelectionStats
-) implements MLTrainResult {
-    public LinkPredictionTrainResult(
-        TypedModel<Classifier.ClassifierData, LinkPredictionTrainConfig, LinkPredictionModelInfo> model,
-        TrainingStatistics trainingStatistics,
-        long trainMillis
-    ) {
-        this(
-            trainMillis,
-            MLTrainResult.createModelInfo(model.name(), model.algoType(), model.customInfo()),
-            model.trainConfig().toMap(),
-            trainingStatistics.toMap()
-        );
-    }
+public record LinkPredictionModelResult(
+    TypedModel<Classifier.ClassifierData, LinkPredictionTrainConfig, LinkPredictionModelInfo> model,
+    TrainingStatistics trainingStatistics
+) {
 }

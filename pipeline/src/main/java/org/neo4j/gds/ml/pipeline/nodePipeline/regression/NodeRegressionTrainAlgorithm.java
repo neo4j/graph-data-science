@@ -23,11 +23,10 @@ import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.ml.pipeline.PipelineTrainAlgorithm;
 import org.neo4j.gds.ml.pipeline.PipelineTrainer;
 import org.neo4j.gds.ml.pipeline.nodePipeline.NodeFeatureStep;
-import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionTrainResult.NodeRegressionTrainPipelineResult;
 
 public class NodeRegressionTrainAlgorithm extends PipelineTrainAlgorithm<
     NodeRegressionTrainResult,
-    NodeRegressionTrainPipelineResult,
+    NodeRegressionModelResult,
     NodeRegressionPipelineTrainConfig,
     NodeFeatureStep> {
 
