@@ -31,15 +31,16 @@ public record ModelType(String value) {
     public static final ModelType GraphSage =  new ModelType("graphSage");
     public static final ModelType NodeClassification =  new ModelType("NodeClassification");
     public static final ModelType LinkPrediction = new ModelType("LinkPrediction");
-    public static final ModelType None = new ModelType("");
     /*
      * We cannot use the type quite everywhere. When serializing a model we write a String, and when deserializing
      * we therefore need to map back to ModelType from String.
      */
     public static ModelType lookUpFromString(String value) {
-        if (value.equals("graphSage")) return GraphSage;
-        if (value.equals("NodeClassification")) return NodeClassification;
-        if (value.equals("LinkPrediction")) return LinkPrediction;
-        throw new IllegalArgumentException("Unknown model type: " + value);
+        return switch (value) {
+            case "graphSage" -> GraphSage;
+            case "NodeClassification" -> NodeClassification;
+            case "LinkPrediction" -> LinkPrediction;
+            default -> throw new IllegalArgumentException("Unknown model type: " + value);
+        };
     }
 }

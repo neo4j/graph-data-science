@@ -39,6 +39,7 @@ import org.neo4j.gds.applications.algorithms.machinery.WriteNodePropertyService;
 import org.neo4j.gds.applications.modelcatalog.ModelRepository;
 import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.core.RequestCorrelationId;
+import org.neo4j.gds.core.model.ModelType;
 import org.neo4j.gds.core.utils.logging.GdsLoggers;
 import org.neo4j.gds.core.write.NodePropertyExporterBuilder;
 import org.neo4j.gds.core.write.RelationshipExporterBuilder;
@@ -407,12 +408,14 @@ public class PipelineApplications {
             configuration.toGraphParameters(),
             graphNameOrConfiguration,
             memoryEstimation,
-            configuration.concurrency(), dimensionTransformer
+            configuration.concurrency(),
+            dimensionTransformer
         );
     }
 
     MutateResult linkPredictionMutate(GraphName graphName, Map<String, Object> rawConfiguration) {
-        var configuration = pipelineConfigurationParser.parseLinkPredictionPredictPipelineMutateConfig(rawConfiguration);
+        var configuration = pipelineConfigurationParser
+            .parseLinkPredictionPredictPipelineMutateConfig(rawConfiguration);
         var label = new StandardLabel("LinkPredictionPipelineMutate");
         var computation = constructLinkPredictionComputation(configuration, label);
         var mutateStep = new LinkPredictionPipelineMutateStep(
@@ -438,7 +441,8 @@ public class PipelineApplications {
     }
 
     LinkPredictionPredictResult linkPredictionPredict(GraphName graphName, Map<String, Object> rawConfiguration) {
-        var configuration = pipelineConfigurationParser.parseLinkPredictionPredictPipelineComputeConfig(rawConfiguration);
+        var configuration = pipelineConfigurationParser
+            .parseLinkPredictionPredictPipelineComputeConfig(rawConfiguration);
         var label = new StandardLabel("LinkPredictionPipelinePredict");
         var computation = constructLinkPredictionComputation(configuration, label);
         var writeToResultStoreStep = new LinkPredictionPipelineWriteToResultStoreStep(
@@ -463,7 +467,8 @@ public class PipelineApplications {
     }
 
     Stream<StreamResult> linkPredictionStream(GraphName graphName, Map<String, Object> rawConfiguration) {
-        var configuration = pipelineConfigurationParser.parseLinkPredictionPredictPipelineStreamConfig(rawConfiguration);
+        var configuration = pipelineConfigurationParser
+            .parseLinkPredictionPredictPipelineStreamConfig(rawConfiguration);
         var label = new StandardLabel("LinkPredictionPipelineStream");
         var computation = constructLinkPredictionComputation(configuration, label);
         var resultBuilder = new LinkPredictionPipelineStreamResultBuilder(log, trainedLPPipelineModel, configuration);
@@ -483,7 +488,7 @@ public class PipelineApplications {
     Stream<LinkPredictionTrainResult> linkPredictionTrain(GraphName graphName, Map<String, Object> rawConfiguration) {
         var configuration = pipelineConfigurationParser.parseLinkPredictionTrainConfig(rawConfiguration);
 
-        ensureTrainingModelCanBeStored(configuration);
+        ensureTrainingModelCanBeStored(configuration, LinkPredictionTrainingPipeline.MODEL_TYPE);
 
         var label = new StandardLabel("LinkPredictionPipelineTrain");
         var dimensionTransformer = new DimensionTransformerForLinkPredictionTrain(
@@ -614,7 +619,7 @@ public class PipelineApplications {
     ) {
         var configuration = pipelineConfigurationParser.parseNodeClassificationTrainConfig(rawConfiguration);
 
-        ensureTrainingModelCanBeStored(configuration);
+        ensureTrainingModelCanBeStored(configuration, NodeClassificationTrainingPipeline.MODEL_TYPE);
 
         var label = new StandardLabel("NodeClassificationPipelineTrain");
         var computation = constructNodeClassificationTrainComputation(configuration);
@@ -671,7 +676,8 @@ public class PipelineApplications {
     }
 
     PredictMutateResult nodeRegressionPredictMutate(GraphName graphName, Map<String, Object> rawConfiguration) {
-        var configuration = pipelineConfigurationParser.parseNodeRegressionPredictPipelineMutateConfig(rawConfiguration);
+        var configuration = pipelineConfigurationParser
+            .parseNodeRegressionPredictPipelineMutateConfig(rawConfiguration);
         var label = new StandardLabel("NodeRegressionPredictPipelineMutate");
         var computation = constructNodeRegressionPredictComputation(configuration, label);
         var mutateStep = new NodeRegressionPredictPipelineMutateStep(mutateNodePropertyService, configuration);
@@ -716,7 +722,7 @@ public class PipelineApplications {
     ) {
         var configuration = pipelineConfigurationParser.parseNodeRegressionTrainConfig(rawConfiguration);
 
-        ensureTrainingModelCanBeStored(configuration);
+        ensureTrainingModelCanBeStored(configuration, NodeRegressionTrainingPipeline.MODEL_TYPE);
 
         var label = new StandardLabel("NodeRegressionPipelineTrain");
         var computation = nodeRegressionTrainComputationFactory.create(configuration);
@@ -897,12 +903,13 @@ public class PipelineApplications {
      * That could/ should perhaps be built in so that I as the dev won't forget.
      * Not sure why it is like this.
      */
-    private void ensureTrainingModelCanBeStored(ModelConfig configuration) {
-        globallyScopedDependencies.modelCatalog().verifyModelCanBeStored(
-            user.getUsername(),
-            configuration.modelName(),
-            NodeClassificationTrainingPipeline.MODEL_TYPE
-        );
+    private void ensureTrainingModelCanBeStored(ModelConfig configuration, ModelType modelType) {
+        globallyScopedDependencies.modelCatalog()
+            .verifyModelCanBeStored(
+                user.getUsername(),
+                configuration.modelName(),
+                modelType
+            );
     }
 
     private MemoryEstimation linkPredictionMemoryEstimation(LinkPredictionPredictPipelineBaseConfig configuration) {
@@ -935,7 +942,9 @@ public class PipelineApplications {
             .build();
     }
 
-    private MemoryEstimation nodeClassificationPredictMemoryEstimation(NodeClassificationPredictPipelineBaseConfig configuration) {
+    private MemoryEstimation nodeClassificationPredictMemoryEstimation(
+        NodeClassificationPredictPipelineBaseConfig configuration
+    ) {
         var modelName = configuration.modelName();
         var username = configuration.username();
         var model = trainedNCPipelineModel.get(modelName, username);
@@ -990,20 +999,22 @@ public class PipelineApplications {
         if (relationshipProperty.equals(property)) return;
 
         var tasks = pipeline.tasksByRelationshipProperty(
-                globallyScopedDependencies.modelCatalog(),
-                user.getUsername()
-            )
+            globallyScopedDependencies.modelCatalog(),
+            user.getUsername()
+        )
             .get(relationshipProperty)
             .stream()
             .map(s -> "`" + s + "`")
             .collect(Collectors.joining(", "));
 
-        throw new IllegalArgumentException(formatWithLocale(
-            "Node property steps added to a pipeline may not have different non-null values for `%s`. " +
-                "Pipeline already contains tasks %s which use the value `%s`.",
-            RELATIONSHIP_WEIGHT_PROPERTY,
-            tasks,
-            relationshipProperty
-        ));
+        throw new IllegalArgumentException(
+            formatWithLocale(
+                "Node property steps added to a pipeline may not have different non-null values for `%s`. " +
+                    "Pipeline already contains tasks %s which use the value `%s`.",
+                RELATIONSHIP_WEIGHT_PROPERTY,
+                tasks,
+                relationshipProperty
+            )
+        );
     }
 }

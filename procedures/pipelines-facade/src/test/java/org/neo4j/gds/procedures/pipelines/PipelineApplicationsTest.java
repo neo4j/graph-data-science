@@ -29,7 +29,13 @@ import org.neo4j.gds.core.model.ModelCatalog;
 import org.neo4j.gds.domain.services.GloballyScopedDependenciesBuilder;
 import org.neo4j.gds.ml.metrics.regression.RegressionMetrics;
 import org.neo4j.gds.ml.pipeline.RemoteNodePropertyStepExecutor;
+import org.neo4j.gds.ml.pipeline.linkPipeline.LinkPredictionTrainingPipeline;
+import org.neo4j.gds.ml.pipeline.linkPipeline.train.LinkPredictionTrainConfig;
+import org.neo4j.gds.ml.pipeline.nodePipeline.classification.NodeClassificationTrainingPipeline;
+import org.neo4j.gds.ml.pipeline.nodePipeline.classification.train.NodeClassificationPipelineTrainConfig;
+import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionPipelineTrainConfig;
 import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionTrainResult;
+import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionTrainingPipeline;
 import org.neo4j.gds.termination.TerminationMonitor;
 
 import java.util.List;
@@ -38,8 +44,10 @@ import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -100,7 +108,9 @@ class PipelineApplicationsTest {
             "targetProperty",
             "some target property"
         );
-        @SuppressWarnings("unchecked") Computation<NodeRegressionTrainResult.NodeRegressionTrainPipelineResult> computation = mock(Computation.class);
+        @SuppressWarnings("unchecked") Computation<NodeRegressionTrainResult.NodeRegressionTrainPipelineResult> computation = mock(
+            Computation.class
+        );
         when(nodeRegressionTrainComputationFactory.create(any())).thenReturn(computation);
         pipelineApplications.nodeRegressionTrain(null, configuration);
 
@@ -116,6 +126,57 @@ class PipelineApplicationsTest {
             any(),
             any()
         );
+    }
+
+    @Test
+    void shouldCheckLinkPredictionModelTypeBeforeTraining() {
+        var modelCatalog = mock(ModelCatalog.class);
+        var pipelineConfigurationParser = mock(PipelineConfigurationParser.class);
+        var configuration = mock(LinkPredictionTrainConfig.class);
+        when(configuration.modelName()).thenReturn("some model");
+        when(pipelineConfigurationParser.parseLinkPredictionTrainConfig(any())).thenReturn(configuration);
+        stopTrainingAtModelStorageCheck(modelCatalog);
+
+        var applications = pipelineApplications(modelCatalog, pipelineConfigurationParser);
+
+        assertThatThrownBy(() -> applications.linkPredictionTrain(null, Map.of()))
+            .isInstanceOf(IllegalStateException.class);
+
+        verify(modelCatalog).verifyModelCanBeStored("me", "some model", LinkPredictionTrainingPipeline.MODEL_TYPE);
+    }
+
+    @Test
+    void shouldCheckNodeClassificationModelTypeBeforeTraining() {
+        var modelCatalog = mock(ModelCatalog.class);
+        var pipelineConfigurationParser = mock(PipelineConfigurationParser.class);
+        var configuration = mock(NodeClassificationPipelineTrainConfig.class);
+        when(configuration.modelName()).thenReturn("some model");
+        when(pipelineConfigurationParser.parseNodeClassificationTrainConfig(any())).thenReturn(configuration);
+        stopTrainingAtModelStorageCheck(modelCatalog);
+
+        var applications = pipelineApplications(modelCatalog, pipelineConfigurationParser);
+
+        assertThatThrownBy(() -> applications.nodeClassificationTrain(null, Map.of()))
+            .isInstanceOf(IllegalStateException.class);
+
+        verify(modelCatalog).verifyModelCanBeStored("me", "some model", NodeClassificationTrainingPipeline.MODEL_TYPE);
+    }
+
+    @Test
+    void shouldCheckNodeRegressionModelTypeBeforeTraining() {
+        var modelCatalog = mock(ModelCatalog.class);
+        var pipelineConfigurationParser = mock(PipelineConfigurationParser.class);
+        var configuration = mock(NodeRegressionPipelineTrainConfig.class);
+        when(configuration.modelName()).thenReturn("some model");
+        when(pipelineConfigurationParser.parseNodeRegressionTrainConfig(any())).thenReturn(configuration);
+        stopTrainingAtModelStorageCheck(modelCatalog);
+
+        var applications = pipelineApplications(modelCatalog, pipelineConfigurationParser);
+
+        assertThatThrownBy(() -> applications.nodeRegressionTrain(null, Map.of()))
+            .isInstanceOf(IllegalStateException.class);
+
+        verify(modelCatalog).verifyModelCanBeStored("me", "some model", NodeRegressionTrainingPipeline.MODEL_TYPE);
     }
 
     @Test
@@ -211,6 +272,47 @@ class PipelineApplicationsTest {
             null,
             remoteNodePropertyStepExecutor
         );
+    }
+
+    private static PipelineApplications pipelineApplications(
+        ModelCatalog modelCatalog,
+        PipelineConfigurationParser pipelineConfigurationParser
+    ) {
+        return new PipelineApplications(
+            null,
+            new GloballyScopedDependenciesBuilder().with(modelCatalog).build(),
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            new User("me", false),
+            pipelineConfigurationParser,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            RemoteNodePropertyStepExecutor.EMPTY
+        );
+    }
+
+    // Short-circuits training so a test can pin the pre-flight model-storage check without running it.
+    private static void stopTrainingAtModelStorageCheck(ModelCatalog modelCatalog) {
+        doThrow(new IllegalStateException("stop")).when(modelCatalog).verifyModelCanBeStored(any(), any(), any());
     }
 
     private static final class FakeRemoteExecutor implements RemoteNodePropertyStepExecutor {
