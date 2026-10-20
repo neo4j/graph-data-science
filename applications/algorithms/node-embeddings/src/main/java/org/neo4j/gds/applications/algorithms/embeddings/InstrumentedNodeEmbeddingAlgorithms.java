@@ -73,7 +73,10 @@ public final class InstrumentedNodeEmbeddingAlgorithms {
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, ___) -> trackedAlgorithms.fastRP(graph, configuration),
+            (graph, __, graphStore) -> {
+                var nodeSeeder = graphStore.nodeSeeder(graph.rootNodeMapping());
+                return trackedAlgorithms.fastRP(graph, nodeSeeder, configuration);
+            },
             () -> estimation.fastRP(configuration),
             AlgorithmLabel.FastRP,
             sideEffect,

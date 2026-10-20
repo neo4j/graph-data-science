@@ -21,6 +21,7 @@ package org.neo4j.gds.applications.algorithms.embeddings;
 
 import org.neo4j.gds.NodeEmbeddingsAlgorithmTasks;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeSeeder;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerManager;
 import org.neo4j.gds.embeddings.fastrp.FastRPBaseConfig;
@@ -41,14 +42,14 @@ class TrackedNodeEmbeddingAlgorithms {
         this.progressTrackerCreator = progressTrackerCreator;
     }
 
-    FastRPResult fastRP(Graph graph, FastRPBaseConfig configuration) {
+    FastRPResult fastRP(Graph graph, NodeSeeder nodeSeeder, FastRPBaseConfig configuration) {
         var params = FastRPConfigTransformer.toParameters(configuration);
 
         var task = NodeEmbeddingsAlgorithmTasks.fastRP(graph, params);
         var progressTracker = progressTrackerCreator.create(task, configuration);
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
-            () -> algorithms.fastRP(graph, params, progressTracker),
+            () -> algorithms.fastRP(graph, nodeSeeder, params, progressTracker),
             progressTracker,
             true
         );

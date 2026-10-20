@@ -20,6 +20,7 @@
 package org.neo4j.gds.applications.algorithms.embeddings;
 
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeSeeder;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.model.CustomInfo;
 import org.neo4j.gds.core.model.TypedModel;
@@ -61,12 +62,13 @@ public class NodeEmbeddingAlgorithms {
         this.terminationFlag = terminationFlag;
     }
 
-    public FastRPResult fastRP(Graph graph, FastRPParameters parameters, ProgressTracker progressTracker) {
+    public FastRPResult fastRP(Graph graph, NodeSeeder nodeSeeder, FastRPParameters parameters, ProgressTracker progressTracker) {
 
         var featureExtractors = FeatureExtraction.propertyExtractors(graph, parameters.featureProperties());
 
         var algorithm = new FastRP(
             graph,
+            nodeSeeder,
             parameters,
             10_000,
             featureExtractors,

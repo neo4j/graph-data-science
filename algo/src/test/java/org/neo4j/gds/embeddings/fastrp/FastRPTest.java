@@ -27,26 +27,29 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.TestProgressTrackerHelper;
+import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.ComposedIdMap;
+import org.neo4j.gds.api.nodes.NodeSeeder;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.collections.hsa.HugeSparseLongArray;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.loading.ArrayIdMap;
+import org.neo4j.gds.core.loading.CSRGraphStoreUtil;
 import org.neo4j.gds.core.loading.LabelInformationBuilders;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.core.loading.construction.RelationshipsBuilder;
 import org.neo4j.gds.core.utils.Intersections;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.core.utils.shuffle.ShuffleUtil;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
 import org.neo4j.gds.ml.core.features.FeatureExtraction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.List;
@@ -102,15 +105,21 @@ class FastRPTest {
     private Graph arrayGraph;
 
     @Inject
+    private GraphStore arrayGraphStore;
+
+    @Inject
     private GraphStore scalarGraphStore;
 
     @Test
     void shouldYieldSameResultsForScalarAndArrayProperties() {
         assert arrayGraph.nodeCount() == scalarGraph.nodeCount();
+        var arrayGraphSeeder = arrayGraphStore.nodeSeeder(arrayGraph.rootNodeMapping());
+        var scalarGraphSeeder = scalarGraphStore.nodeSeeder(scalarGraph.rootNodeMapping());
+
         var arrayProperties = List.of("f");
-        var arrayEmbeddings = embeddings(arrayGraph, arrayProperties);
+        var arrayEmbeddings = embeddings(arrayGraph, arrayGraphSeeder, arrayProperties);
         var scalarProperties = List.of("f1", "f2", "f3");
-        var scalarEmbeddings = embeddings(scalarGraph, scalarProperties);
+        var scalarEmbeddings = embeddings(scalarGraph, scalarGraphSeeder, scalarProperties);
         for (int i = 0; i < arrayGraph.nodeCount(); i++) {
             assertThat(arrayEmbeddings.get(i)).contains(scalarEmbeddings.get(i));
         }
@@ -140,8 +149,8 @@ class FastRPTest {
 
         FastRP fastRP = new FastRP(
             graph,
+            scalarGraphStore.nodeSeeder(graph.rootNodeMapping()),
             parameters,
-
             minBatchSize,
             FeatureExtraction.propertyExtractors(graph, parameters.featureProperties()),
             ProgressTracker.NULL_TRACKER,
@@ -186,6 +195,7 @@ class FastRPTest {
 
         FastRP fastRP = new FastRP(
             graph,
+            scalarGraphStore.nodeSeeder(graph.rootNodeMapping()),
             parameters,
             minBatchSize,
             FeatureExtraction.propertyExtractors(graph, parameters.featureProperties()),
@@ -235,6 +245,7 @@ class FastRPTest {
 
         FastRP fastRP = new FastRP(
             graph,
+            scalarGraphStore.nodeSeeder(graph.rootNodeMapping()),
             parameters,
             minBatchSize,
             FeatureExtraction.propertyExtractors(graph, parameters.featureProperties()),
@@ -290,6 +301,7 @@ class FastRPTest {
             List.of(RelationshipType.of("REL")),
             Optional.empty()
         );
+        var nodeSeeder = scalarGraphStore.nodeSeeder(graph.rootNodeMapping());
         var concurrency = 4;
         var minBatchSize = 10_000;
 
@@ -307,6 +319,7 @@ class FastRPTest {
 
         FastRP fastRP = new FastRP(
             graph,
+            nodeSeeder,
             parameters,
             minBatchSize,
             FeatureExtraction.propertyExtractors(graph, parameters.featureProperties()),
@@ -749,6 +762,7 @@ class FastRPTest {
             Optional.empty()
         );
         var minBatchSize = 1;
+        var nodeSeeder = scalarGraphStore.nodeSeeder(graph.rootNodeMapping());
 
         var seqParams = new FastRPParameters(
             List.of("f1", "f2", "f3"),
@@ -776,6 +790,7 @@ class FastRPTest {
 
         FastRP concurrentFastRP = new FastRP(
             graph,
+            nodeSeeder,
             concParams,
             minBatchSize,
             FeatureExtraction.propertyExtractors(graph, concParams.featureProperties()),
@@ -788,6 +803,7 @@ class FastRPTest {
 
         FastRP sequentialFastRP = new FastRP(
             graph,
+            nodeSeeder,
             seqParams,
             minBatchSize,
             FeatureExtraction.propertyExtractors(graph, seqParams.featureProperties()),
@@ -813,6 +829,7 @@ class FastRPTest {
         );
         var concurrency = 4;
         var minBatchSize = 10_000;
+        var nodeSeeder = scalarGraphStore.nodeSeeder(graph.rootNodeMapping());
 
         var parameters = new FastRPParameters(
             List.of("f1", "f2", "f3"),
@@ -828,6 +845,7 @@ class FastRPTest {
 
         FastRP fastRP = new FastRP(
             graph,
+            nodeSeeder,
             parameters,
             minBatchSize,
             FeatureExtraction.propertyExtractors(graph, parameters.featureProperties()),
@@ -861,6 +879,7 @@ class FastRPTest {
         );
         var concurrency = 4;
         var minBatchSize = 10_000;
+        var nodeSeeder = scalarGraphStore.nodeSeeder(graph.rootNodeMapping());
 
         var parameters = new FastRPParameters(
             List.of(),
@@ -876,6 +895,7 @@ class FastRPTest {
 
         var fastRP = new FastRP(
             graph,
+            nodeSeeder,
             parameters,
             minBatchSize,
             List.of(),
@@ -918,8 +938,10 @@ class FastRPTest {
 
     @Test
     void shouldYieldEmptyEmbeddingForIsolatedNodes() {
+        var graph = scalarGraph;
         var concurrency = 4;
         var minBatchSize = 10_000;
+        var nodeSeeder = scalarGraphStore.nodeSeeder(graph.rootNodeMapping());
         var parameters = new FastRPParameters(
             List.of("f1", "f2", "f3"),
             List.of(1.0D),
@@ -933,7 +955,8 @@ class FastRPTest {
         );
 
         FastRP fastRP = new FastRP(
-            scalarGraph,
+            graph,
+            nodeSeeder,
             parameters,
             minBatchSize,
             List.of(),
@@ -950,12 +973,12 @@ class FastRPTest {
 
     @Test
     void shouldLogProgress() {
-
         var graph = scalarGraphStore.getGraph(
             List.of(NodeLabel.of("Node1"), NodeLabel.of("Node2")),
             List.of(RelationshipType.of("REL")),
             Optional.empty()
         );
+        var nodeSeeder = scalarGraphStore.nodeSeeder(graph.rootNodeMapping());
         var configuration = FastRPBaseConfigImpl.builder()
             .concurrency(4)
             .embeddingDimension(DEFAULT_EMBEDDING_DIMENSION)
@@ -978,6 +1001,7 @@ class FastRPTest {
 
         var fastRP = new FastRP(
             graph,
+            nodeSeeder,
             params,
             10_000,
             List.of(),
@@ -1029,7 +1053,8 @@ class FastRPTest {
 
         @Test
         void shouldFailWhenNodePropertiesAreMissing() {
-            Graph graph = graphStore.getGraph(NodeLabel.of("N"), RelationshipType.of("REL"), Optional.empty());
+            var graph = graphStore.getGraph(NodeLabel.of("N"), RelationshipType.of("REL"), Optional.empty());
+            var nodeSeeder = graphStore.nodeSeeder(graph.rootNodeMapping());
             var concurrency = 4;
             var minBatchSize = 10_000;
             var parameters = new FastRPParameters(
@@ -1045,6 +1070,7 @@ class FastRPTest {
             );
             FastRP fastRP = new FastRP(
                 graph,
+                nodeSeeder,
                 parameters,
                 minBatchSize,
                 FeatureExtraction.propertyExtractors(graph, List.of("prop")),
@@ -1063,11 +1089,12 @@ class FastRPTest {
 
         @Test
         void shouldFailWhenRelationshipWeightIsMissing() {
-            Graph graph = graphStore.getGraph(
+            var graph = graphStore.getGraph(
                 NodeLabel.of("NaNRelWeight"),
                 RelationshipType.of("REL"),
                 Optional.of("weight")
             );
+            var nodeSeeder = graphStore.nodeSeeder(graph.rootNodeMapping());
             var concurrency = 4;
             var minBatchSize = 10_000;
 
@@ -1085,6 +1112,7 @@ class FastRPTest {
 
             FastRP fastRP = new FastRP(
                 graph,
+                nodeSeeder,
                 parameters,
                 minBatchSize,
                 List.of(),
@@ -1166,10 +1194,24 @@ class FastRPTest {
         var firstRelationships = firstRelationshipsBuilder.build();
         var secondRelationships = secondRelationshipsBuilder.build();
 
+        var concurrency = new Concurrency(1);
         var firstGraph = GraphFactory.create(firstIdMap, firstRelationships);
+        var firstGraphStore = CSRGraphStoreUtil.createFromGraph(
+            DatabaseId.random(),
+            firstGraph,
+            Optional.empty(),
+            concurrency
+        );
+        var firstNodeSeeder = firstGraphStore.nodeSeeder(firstGraph.rootNodeMapping());
         var secondGraph = GraphFactory.create(secondIdMap, secondRelationships);
+        var secondGraphStore = CSRGraphStoreUtil.createFromGraph(
+            DatabaseId.random(),
+            secondGraph,
+            Optional.empty(),
+            concurrency
+        );
+        var secondNodeSeeder = secondGraphStore.nodeSeeder(secondGraph.rootNodeMapping());
 
-        var concurrency = 1;
         var minBatchSize = 10_000;
         var parameters = new FastRPParameters(
             List.of(),
@@ -1179,12 +1221,13 @@ class FastRPTest {
             Optional.empty(),
             0.0F,
             0,
-            new Concurrency(concurrency),
+            concurrency,
             Optional.of(1337L)
         );
 
         var firstEmbeddings = new FastRP(
             firstGraph,
+            firstNodeSeeder,
             parameters,
             minBatchSize,
             List.of(),
@@ -1194,6 +1237,7 @@ class FastRPTest {
 
         var secondEmbeddings = new FastRP(
             secondGraph,
+            secondNodeSeeder,
             parameters,
             minBatchSize,
             List.of(),
@@ -1211,7 +1255,7 @@ class FastRPTest {
         assertThat(cosineSum / nodeCount).isCloseTo(1, Offset.offset(0.000001));
     }
 
-    private HugeObjectArray<float[]> embeddings(Graph graph, List<String> properties) {
+    private HugeObjectArray<float[]> embeddings(Graph graph, NodeSeeder nodeSeeder, List<String> properties) {
         var concurrency = 4;
         var minBatchSize = 10_000;
         var parameters = new FastRPParameters(
@@ -1228,6 +1272,7 @@ class FastRPTest {
 
         var fastRPArray = new FastRP(
             graph,
+            nodeSeeder,
             parameters,
             minBatchSize,
             FeatureExtraction.propertyExtractors(graph, properties),

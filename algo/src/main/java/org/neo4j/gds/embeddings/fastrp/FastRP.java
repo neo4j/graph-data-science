@@ -22,6 +22,7 @@ package org.neo4j.gds.embeddings.fastrp;
 import org.jetbrains.annotations.TestOnly;
 import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeSeeder;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
@@ -61,6 +62,7 @@ public class FastRP implements Algorithm<FastRPResult> {
 
     private final TerminationFlag terminationFlag;
     private final Graph graph;
+    private final NodeSeeder nodeSeeder;
     private final Concurrency concurrency;
     private final float normalizationStrength;
     private final List<FeatureExtractor> featureExtractors;
@@ -84,6 +86,7 @@ public class FastRP implements Algorithm<FastRPResult> {
 
     public FastRP(
         Graph graph,
+        NodeSeeder nodeSeeder,
         FastRPParameters parameters,
         int minBatchSize,
         List<FeatureExtractor> featureExtractors,
@@ -93,6 +96,7 @@ public class FastRP implements Algorithm<FastRPResult> {
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
         this.graph = graph;
+        this.nodeSeeder = nodeSeeder;
         this.featureExtractors = featureExtractors;
         this.relationshipWeightProperty = parameters.relationshipWeightProperty();
         this.relationshipWeightFallback = this.relationshipWeightProperty.map(s -> Double.NaN).orElse(1.0);
@@ -343,7 +347,7 @@ public class FastRP implements Algorithm<FastRPResult> {
                     : (float) Math.pow(degree, normalizationStrength);
 
                 float entryValue = scaling * sqrtSparsity / sqrtEmbeddingDimension;
-                random.reseed(randomSeed ^ graph.toOriginalNodeId(nodeId));
+                random.reseed(randomSeed ^ nodeSeeder.seedValue(nodeId));
                 var randomVector = computeRandomVector(nodeId, random, entryValue, scaling);
                 embeddingB.set(nodeId, randomVector);
                 embeddingA.set(nodeId, new float[embeddingDimension]);
