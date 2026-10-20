@@ -147,8 +147,6 @@ class NodeRegressionTrainAlgorithmTest {
         );
 
         return new NodeRegressionTrainAlgorithm(
-            ProgressTracker.NULL_TRACKER,
-            TerminationFlag.RUNNING_TRUE,
             pipelineTrainer,
             pipeline,
             graphStore,

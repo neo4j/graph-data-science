@@ -143,8 +143,6 @@ class NodeClassificationTrainAlgorithmTest {
         );
 
         return new NodeClassificationTrainAlgorithm(
-            ProgressTracker.NULL_TRACKER,
-            TerminationFlag.RUNNING_TRUE,
             pipelineTrainer,
             pipeline,
             graphStore,

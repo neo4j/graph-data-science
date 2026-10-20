@@ -20,12 +20,10 @@
 package org.neo4j.gds.ml.pipeline.nodePipeline.classification.train;
 
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.ml.pipeline.PipelineTrainAlgorithm;
 import org.neo4j.gds.ml.pipeline.PipelineTrainer;
 import org.neo4j.gds.ml.pipeline.nodePipeline.NodeFeatureStep;
 import org.neo4j.gds.ml.pipeline.nodePipeline.classification.NodeClassificationTrainingPipeline;
-import org.neo4j.gds.termination.TerminationFlag;
 
 public class NodeClassificationTrainAlgorithm extends PipelineTrainAlgorithm<
     NodeClassificationTrainResult,
@@ -34,16 +32,12 @@ public class NodeClassificationTrainAlgorithm extends PipelineTrainAlgorithm<
     NodeFeatureStep> {
 
     public NodeClassificationTrainAlgorithm(
-        ProgressTracker progressTracker,
-        TerminationFlag terminationFlag,
         PipelineTrainer<NodeClassificationTrainResult> pipelineTrainer,
         NodeClassificationTrainingPipeline pipeline,
         GraphStore graphStore,
         NodeClassificationPipelineTrainConfig config
     ) {
         super(
-            progressTracker,
-            terminationFlag,
             pipelineTrainer,
             pipeline,
             new NodeClassificationToModelConverter(pipeline, config),

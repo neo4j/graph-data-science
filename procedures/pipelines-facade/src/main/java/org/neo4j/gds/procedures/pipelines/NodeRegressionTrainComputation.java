@@ -192,8 +192,6 @@ final class NodeRegressionTrainComputation implements Computation<NodeRegression
         );
 
         var algorithm = new NodeRegressionTrainAlgorithm(
-            progressTracker,
-            terminationFlag,
             pipelineTrainer,
             pipeline,
             graphStore,
