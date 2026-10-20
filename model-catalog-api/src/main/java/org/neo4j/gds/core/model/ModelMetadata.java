@@ -30,7 +30,7 @@ import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Objects;
 
-public record ModelMetaData(
+public record ModelMetadata(
     String creator,
     List<String> sharedWith,
     String name,
@@ -41,22 +41,21 @@ public record ModelMetaData(
     CustomInfo customInfo,
     String gdsVersion
 ) {
-    public ModelMetaData {
+    public ModelMetadata {
         sharedWith = List.copyOf(sharedWith);
         Objects.requireNonNull(creationTime);
     }
 
-    public static final String PUBLIC_MODEL_SUFFIX = "_public";
     private static final String ALL_USERS = "*";
 
-    public static  ModelMetaData of(
+    public static ModelMetadata of(
         String gdsVersion,
         ModelType algoType,
         GraphSchema graphSchema,
         ModelConfig trainConfig,
         CustomInfo customInfo
     ) {
-        return new ModelMetaData(
+        return new ModelMetadata(
             trainConfig.username(),
             List.of(),
             trainConfig.modelName(),
@@ -69,13 +68,13 @@ public record ModelMetaData(
         );
     }
 
-    public ModelMetaData withCreationTime(ZonedDateTime creationTime) {
-        return new ModelMetaData(creator, sharedWith, name, algoType, graphSchema, trainConfig, creationTime, customInfo, gdsVersion);
+    public ModelMetadata withCreationTime(ZonedDateTime creationTime) {
+        return new ModelMetadata(creator, sharedWith, name, algoType, graphSchema, trainConfig, creationTime, customInfo, gdsVersion);
     }
 
-    public ModelMetaData publish() {
-        var name = name() + PUBLIC_MODEL_SUFFIX;
-        return new ModelMetaData(creator, List.of(ALL_USERS), name, algoType, graphSchema, trainConfig, creationTime, customInfo, gdsVersion);
+    public ModelMetadata publish() {
+        var name = name() + ModelConstants.PUBLIC_MODEL_SUFFIX;
+        return new ModelMetadata(creator, List.of(ALL_USERS), name, algoType, graphSchema, trainConfig, creationTime, customInfo, gdsVersion);
     }
 
     public boolean isPublished() {

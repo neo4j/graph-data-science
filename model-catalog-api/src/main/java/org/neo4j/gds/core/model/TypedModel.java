@@ -65,11 +65,11 @@ public record TypedModel<D, C extends ModelConfig, I extends CustomInfo>(
     public static <D, C extends ModelConfig, I extends CustomInfo> TypedModel<D, C, I> trained(
         String gdsVersion, ModelType modelType, GraphSchema schema, D data, C config, I info
     ) {
-        var metadata = ModelMetaData.of(gdsVersion, modelType, schema, config, info);
+        var metadata = ModelMetadata.of(gdsVersion, modelType, schema, config, info);
         return new TypedModel<>(Model.trained(metadata, data), data, config, info);
     }
 
-    public ModelMetaData metaData()     { return model.metaData(); }
+    public ModelMetadata metadata()     { return model.metadata(); }
 
     public String creator()              { return model.creator(); }
     public String name()                 { return model.name(); }
