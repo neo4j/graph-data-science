@@ -35,6 +35,9 @@ public record TypedModel<D, C extends ModelConfig, I extends CustomInfo>(
     public static <D, C extends ModelConfig, I extends CustomInfo> TypedModel<D, C, I> of(
         Model model, Class<D> dataClass, Class<C> configClass, Class<I> infoClass
     ) {
+        if (!model.isLoaded()) {
+            throw new IllegalStateException("Model is not loaded."); // Reuse ModelNotLoadedException?
+        }
         var message = "The model `%1$s` has %2$s with different type than expected. " +
             "Expected %2$s type: `%3$s`, invoked with %2$s type: `%4$s`.";
         if (!dataClass.isInstance(model.data())) {
