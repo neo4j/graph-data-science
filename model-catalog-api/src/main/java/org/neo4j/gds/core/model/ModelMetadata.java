@@ -31,9 +31,7 @@ import java.util.List;
 import java.util.Objects;
 
 public record ModelMetadata(
-    String creator,
     List<String> sharedWith,
-    String name,
     ModelType algoType,
     GraphSchema graphSchema,
     ModelConfig trainConfig,
@@ -56,9 +54,7 @@ public record ModelMetadata(
         CustomInfo customInfo
     ) {
         return new ModelMetadata(
-            trainConfig.username(),
             List.of(),
-            trainConfig.modelName(),
             algoType,
             graphSchema,
             trainConfig,
@@ -68,13 +64,19 @@ public record ModelMetadata(
         );
     }
 
+    public String creator()     { return trainConfig.username(); }
+    public String name() {
+        return isPublished()
+            ? trainConfig.modelName() + ModelConstants.PUBLIC_MODEL_SUFFIX
+            : trainConfig.modelName();
+    }
+
     public ModelMetadata withCreationTime(ZonedDateTime creationTime) {
-        return new ModelMetadata(creator, sharedWith, name, algoType, graphSchema, trainConfig, creationTime, customInfo, gdsVersion);
+        return new ModelMetadata(sharedWith, algoType, graphSchema, trainConfig, creationTime, customInfo, gdsVersion);
     }
 
     public ModelMetadata publish() {
-        var name = name() + ModelConstants.PUBLIC_MODEL_SUFFIX;
-        return new ModelMetadata(creator, List.of(ALL_USERS), name, algoType, graphSchema, trainConfig, creationTime, customInfo, gdsVersion);
+        return new ModelMetadata(List.of(ALL_USERS), algoType, graphSchema, trainConfig, creationTime, customInfo, gdsVersion);
     }
 
     public boolean isPublished() {
@@ -82,7 +84,7 @@ public record ModelMetadata(
     }
 
     public ModelKey key() {
-        return new ModelKey(creator, name, creationTime);
+        return new ModelKey(creator(), name(), creationTime);
     }
 
     private static ZonedDateTime now() {
