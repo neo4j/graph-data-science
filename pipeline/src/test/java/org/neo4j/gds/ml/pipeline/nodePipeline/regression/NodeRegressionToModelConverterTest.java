@@ -119,11 +119,11 @@ class NodeRegressionToModelConverterTest {
         assertThat(model.algoType()).isEqualTo(NodeRegressionTrainingPipeline.MODEL_TYPE);
         assertThat(model.trainConfig()).isEqualTo(config);
         assertThat(model.data()).isInstanceOf(Regressor.RegressorData.class);
-        assertThat(model.creator()).isEqualTo(config.username());
-        assertThat(model.graphSchema()).isEqualTo(graphStore.schema());
+        assertThat(model.metadata().creator()).isEqualTo(config.username());
+        assertThat(model.metadata().graphSchema()).isEqualTo(graphStore.schema());
         assertThat(model.name()).isEqualTo(config.modelName());
         assertThat(model.isStored()).isFalse();
-        assertThat(model.isPublished()).isFalse();
+        assertThat(model.metadata().isPublished()).isFalse();
 
         assertThat(model.customInfo().bestCandidate().trainerConfig().toMap()).isEqualTo(modelCandidate.toMap());
         assertThat(model.customInfo().outerTrainMetrics().keySet()).containsExactly(evaluationMetric);

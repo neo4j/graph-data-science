@@ -99,14 +99,14 @@ class NodeClassificationToModelConverterTest {
         var model = converter.toModel(ncResult, originalSchema).model();
 
         // test model meta data
-        assertThat(model.creator()).isEqualTo(USERNAME);
+        assertThat(model.metadata().creator()).isEqualTo(USERNAME);
         assertThat(model.algoType()).isEqualTo(NodeClassificationTrainingPipeline.MODEL_TYPE);
         assertThat(model.data()).isInstanceOf(LogisticRegressionData.class);
         assertThat(model.trainConfig()).isEqualTo(config);
-        assertThat(model.graphSchema()).isEqualTo(originalSchema);
+        assertThat(model.metadata().graphSchema()).isEqualTo(originalSchema);
         assertThat(model.name()).isEqualTo(MODEL_NAME);
         assertThat(model.isStored()).isFalse();
-        assertThat(model.isPublished()).isFalse();
+        assertThat(model.metadata().isPublished()).isFalse();
         assertThat(model.customInfo().bestParameters()).isEqualTo(modelCandidate);
         assertThat(model.customInfo().metrics().keySet()).containsExactly(metric.toString());
         assertThat(((Map<String, Object>) model.customInfo().metrics().get(metric.toString())).keySet())

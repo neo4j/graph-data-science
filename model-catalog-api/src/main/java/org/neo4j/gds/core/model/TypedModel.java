@@ -22,8 +22,6 @@ package org.neo4j.gds.core.model;
 import org.neo4j.gds.api.schema.GraphSchema;
 import org.neo4j.gds.model.ModelConfig;
 
-import java.time.ZonedDateTime;
-
 import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
 public record TypedModel<D, C extends ModelConfig, I extends CustomInfo>(
@@ -71,14 +69,8 @@ public record TypedModel<D, C extends ModelConfig, I extends CustomInfo>(
 
     public ModelMetadata metadata()     { return model.metadata(); }
 
-    public String creator()              { return model.creator(); }
     public String name()                 { return model.name(); }
     public ModelType algoType()          { return model.algoType(); }
-    public GraphSchema graphSchema()     { return model.graphSchema(); }
-    public String gdsVersion()           { return model.gdsVersion(); }
-    public ZonedDateTime creationTime()  { return model.creationTime(); }
-    public boolean isPublished()         { return model.isPublished(); }
-    public ModelKey key()                { return model.key(); }
 
     public boolean isStored()             { return model.isStored(); }
 }

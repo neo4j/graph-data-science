@@ -25,7 +25,6 @@ import org.neo4j.gds.api.schema.GraphSchema;
 import org.neo4j.gds.model.ModelConfig;
 
 import java.nio.file.Path;
-import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -80,14 +79,10 @@ public record Model(
     public String creator()              { return metadata.creator(); }
     public String name()                 { return metadata.name(); }
     public ModelType algoType()          { return metadata.algoType(); }
-    public GraphSchema graphSchema()     { return metadata.graphSchema(); }
     public ModelConfig trainConfig()     { return metadata.trainConfig(); }
     public CustomInfo customInfo()       { return metadata.customInfo(); }
-    public String gdsVersion()           { return metadata.gdsVersion(); }
     public List<String> sharedWith()     { return metadata.sharedWith(); }
-    public ZonedDateTime creationTime()  { return metadata.creationTime(); }
     public boolean isPublished()         { return metadata.isPublished(); }
-    public ModelKey key()                { return metadata.key(); }
 
     @TestOnly
     public static Model of(
