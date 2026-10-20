@@ -395,7 +395,7 @@ class PathFindingAlgorithms {
         var algorithm = new Prim(
             graph,
             parameters.objective(),
-            graph.toMappedNodeId(parameters.sourceNode()),
+            parameters.sourceNode(),
             progressTracker,
             terminationFlag
         );

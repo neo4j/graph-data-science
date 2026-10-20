@@ -479,7 +479,7 @@ public final class InstrumentedPathFindingAlgorithms {
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, ___) -> algorithms.spanningTree(graph, configuration),
+            (graph, __, graphStore) -> algorithms.spanningTree(graphStore, graph, configuration),
             estimationFacade::spanningTree,
             AlgorithmLabel.SpanningTree,
             sideEffect,

@@ -342,14 +342,16 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    public SpanningTree spanningTree(Graph graph, SpanningTreeBaseConfig configuration) {
+    public SpanningTree spanningTree(GraphStore graphStore, Graph graph, SpanningTreeBaseConfig configuration) {
         var task = PathFindingAlgorithmTasks.spanningTree(graph, configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
+
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.spanningTree(
                 graph,
-                configuration.toParameters(),
+                configuration.toParameters(nodeTranslator),
                 progressTracker,
                 requestScopedDependencies.terminationFlag()
             ),
