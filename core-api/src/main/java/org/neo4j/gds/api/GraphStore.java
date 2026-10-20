@@ -23,6 +23,7 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.nodeproperties.ValueType;
 import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeSeeder;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.api.properties.nodes.NodeProperty;
@@ -80,6 +81,16 @@ public interface GraphStore {
             return nodeTranslator();
         }
         return RootNodeMapping.nodeTranslator(nodeTranslator(), rootNodeMapping);
+    }
+
+    /**
+     * Creates stable, non-unique seed values for internal nodes ids.
+     * Supposed to be used by algorithms that require seeding that is
+     * stable across graph projections.
+     */
+    default NodeSeeder nodeSeeder(RootNodeMapping rootNodeMapping) {
+        var nodeTranslator = nodeTranslator(rootNodeMapping);
+        return nodeTranslator::toOriginalNodeId;
     }
 
     Set<NodeLabel> nodeLabels();
