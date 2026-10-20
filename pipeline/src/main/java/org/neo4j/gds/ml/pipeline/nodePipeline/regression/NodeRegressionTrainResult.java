@@ -19,7 +19,6 @@
  */
 package org.neo4j.gds.ml.pipeline.nodePipeline.regression;
 
-import org.neo4j.gds.core.model.CatalogModelContainer;
 import org.neo4j.gds.core.model.TypedModel;
 import org.neo4j.gds.ml.models.Regressor;
 import org.neo4j.gds.ml.training.TrainingStatistics;
@@ -29,5 +28,5 @@ public record NodeRegressionTrainResult(Regressor regressor, TrainingStatistics 
     public record NodeRegressionTrainPipelineResult(
         TypedModel<Regressor.RegressorData, NodeRegressionPipelineTrainConfig, NodeRegressionPipelineModelInfo> model,
         TrainingStatistics trainingStatistics
-    ) implements CatalogModelContainer<Regressor.RegressorData, NodeRegressionPipelineTrainConfig, NodeRegressionPipelineModelInfo> {}
+    ) {}
 }

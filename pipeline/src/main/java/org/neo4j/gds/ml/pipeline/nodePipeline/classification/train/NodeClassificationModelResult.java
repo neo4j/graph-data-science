@@ -19,7 +19,6 @@
  */
 package org.neo4j.gds.ml.pipeline.nodePipeline.classification.train;
 
-import org.neo4j.gds.core.model.CatalogModelContainer;
 import org.neo4j.gds.core.model.TypedModel;
 import org.neo4j.gds.ml.models.Classifier;
 import org.neo4j.gds.ml.training.TrainingStatistics;
@@ -27,4 +26,4 @@ import org.neo4j.gds.ml.training.TrainingStatistics;
 public record NodeClassificationModelResult(
     TypedModel<Classifier.ClassifierData, NodeClassificationPipelineTrainConfig, NodeClassificationPipelineModelInfo> model,
     TrainingStatistics trainingStatistics
-) implements CatalogModelContainer<Classifier.ClassifierData, NodeClassificationPipelineTrainConfig, NodeClassificationPipelineModelInfo> {}
+) {}

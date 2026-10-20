@@ -23,7 +23,6 @@ import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.compat.GdsVersionInfoProvider;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.model.CatalogModelContainer;
 import org.neo4j.gds.core.model.ModelCatalog;
 import org.neo4j.gds.core.model.TypedModel;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
@@ -243,5 +242,5 @@ public class LinkPredictionTrainPipelineExecutor extends PipelineExecutor
     public record LinkPredictionTrainPipelineResult(
         TypedModel<Classifier.ClassifierData, LinkPredictionTrainConfig, LinkPredictionModelInfo> model,
         TrainingStatistics trainingStatistics
-    ) implements CatalogModelContainer<Classifier.ClassifierData, LinkPredictionTrainConfig, LinkPredictionModelInfo> {}
+    ) {}
 }
