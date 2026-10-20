@@ -49,9 +49,9 @@ class NodeClassificationTrainSideEffects implements SideEffect<NodeClassificatio
         if (result.isEmpty()) return Optional.empty();
 
         var nodeClassificationModelResult = result.get();
-        var model = nodeClassificationModelResult.model();
+        var typedModel = nodeClassificationModelResult.model();
 
-        modelPersister.persistModel(model, configuration.storeModelToDisk());
+        modelPersister.persistModel(typedModel.model(), configuration.storeModelToDisk());
 
         return Optional.empty();
     }

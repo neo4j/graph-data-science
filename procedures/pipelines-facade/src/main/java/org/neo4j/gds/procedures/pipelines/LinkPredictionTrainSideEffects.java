@@ -43,9 +43,9 @@ class LinkPredictionTrainSideEffects implements SideEffect<LinkPredictionTrainPi
         if (result.isEmpty()) return Optional.empty();
 
         var linkPredictionTrainPipelineResult = result.get();
-        var model = linkPredictionTrainPipelineResult.model();
+        var typedModel = linkPredictionTrainPipelineResult.model();
 
-        modelPersister.persistModel(model, configuration.storeModelToDisk());
+        modelPersister.persistModel(typedModel.model(), configuration.storeModelToDisk());
 
         return Optional.empty();
     }

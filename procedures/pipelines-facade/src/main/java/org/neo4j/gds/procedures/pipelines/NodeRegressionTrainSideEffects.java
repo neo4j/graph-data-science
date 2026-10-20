@@ -49,9 +49,9 @@ class NodeRegressionTrainSideEffects implements SideEffect<NodeRegressionTrainRe
         if (result.isEmpty()) return Optional.empty();
 
         var nodeRegressionTrainPipelineResult = result.get();
-        var model = nodeRegressionTrainPipelineResult.model();
+        var typedModel = nodeRegressionTrainPipelineResult.model();
 
-        modelPersister.persistModel(model, configuration.storeModelToDisk());
+        modelPersister.persistModel(typedModel.model(), configuration.storeModelToDisk());
 
         return Optional.empty();
     }
