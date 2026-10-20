@@ -23,9 +23,9 @@ package org.neo4j.gds.core.model;
  * ModelType (sometimes called algo type) describes the type of a model.
  * It is used to determine for example whether and how to serialize/deserialize a model.
  * We use a record and define a few instances to provide some usage clarity and type safety.
- * We do not use an ENUM because at the moment the API is rather porous and we don't want to
- * make it super strict all at once. Let anyone who has a String create their own model type--just
- * don't give me your String and tell me it is a model type.
+ * We do not use an ENUM because we do not want to enumerate the complete set here.
+ * Other runtimes that we don't see can produce models that get managed via this runtimes Model Catalog.
+ * Let anyone who has a String create their own model type--just don't give me your String and tell me it is a model type.
  */
 public record ModelType(String value) {
     public static final ModelType GraphSage =  new ModelType("graphSage");
