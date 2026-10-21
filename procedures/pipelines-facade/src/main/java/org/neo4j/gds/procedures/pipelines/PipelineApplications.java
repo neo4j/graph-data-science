@@ -485,7 +485,7 @@ public class PipelineApplications {
         );
     }
 
-    Stream<LinkPredictionPipelineTrainResult> linkPredictionTrain(GraphName graphName, Map<String, Object> rawConfiguration) {
+    Stream<PipelineTrainResult> linkPredictionTrain(GraphName graphName, Map<String, Object> rawConfiguration) {
         var configuration = pipelineConfigurationParser.parseLinkPredictionTrainConfig(rawConfiguration);
 
         ensureTrainingModelCanBeStored(configuration, LinkPredictionTrainingPipeline.MODEL_TYPE);
@@ -613,7 +613,7 @@ public class PipelineApplications {
         );
     }
 
-    Stream<NodeClassificationPipelineTrainResult> nodeClassificationTrain(
+    Stream<PipelineTrainResult> nodeClassificationTrain(
         GraphName graphName,
         Map<String, Object> rawConfiguration
     ) {
@@ -716,7 +716,7 @@ public class PipelineApplications {
         );
     }
 
-    Stream<NodeRegressionPipelineTrainResult> nodeRegressionTrain(
+    Stream<PipelineTrainResult> nodeRegressionTrain(
         GraphName graphName,
         Map<String, Object> rawConfiguration
     ) {

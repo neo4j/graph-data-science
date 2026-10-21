@@ -27,9 +27,9 @@ import org.neo4j.gds.ml.pipeline.linkPipeline.train.LinkPredictionModelResult;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-class LinkPredictionTrainResultRenderer implements ResultRenderer<LinkPredictionModelResult, Stream<LinkPredictionPipelineTrainResult>, Void> {
+class LinkPredictionTrainResultRenderer implements ResultRenderer<LinkPredictionModelResult, Stream<PipelineTrainResult>, Void> {
     @Override
-    public Stream<LinkPredictionPipelineTrainResult> render(
+    public Stream<PipelineTrainResult> render(
         GraphResources graphResources,
         Optional<LinkPredictionModelResult> result,
         AlgorithmProcessingTimings timings,
@@ -40,7 +40,7 @@ class LinkPredictionTrainResultRenderer implements ResultRenderer<LinkPrediction
         var linkPredictionTrainPipelineResult = result.get();
         var model = linkPredictionTrainPipelineResult.model();
 
-        var linkPredictionTrainResult = LinkPredictionPipelineTrainResult.create(
+        var linkPredictionTrainResult = PipelineTrainResult.create(
             timings.computeMillis,
             model.name(),
             model.algoType(),

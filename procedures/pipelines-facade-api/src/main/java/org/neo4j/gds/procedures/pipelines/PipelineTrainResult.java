@@ -23,27 +23,39 @@ import org.neo4j.gds.core.model.CustomInfo;
 import org.neo4j.gds.core.model.ModelType;
 import org.neo4j.gds.ml.training.TrainBaseConfig;
 import org.neo4j.gds.ml.training.TrainingStatistics;
+import org.neo4j.gds.model.ModelConfig;
 
 import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
-public record LinkPredictionPipelineTrainResult(
-        long trainMillis,
-        Map<String, Object> modelInfo,
-        Map<String, Object> configuration,
-        Map<String, Object> modelSelectionStats
-) implements MLTrainResult {
-    public static LinkPredictionPipelineTrainResult create(
+public record PipelineTrainResult(
+    long trainMillis,
+    Map<String, Object> modelInfo,
+    Map<String, Object> configuration,
+    Map<String, Object> modelSelectionStats
+) {
+    public static PipelineTrainResult create(
         long trainMillis,
         String modelName, ModelType modelType, CustomInfo customInfo,
         TrainBaseConfig trainConfig,
         TrainingStatistics trainingStatistics
     ) {
-        var modelInfo = MLTrainResult.createModelInfo(modelName, modelType, customInfo);
-        return new LinkPredictionPipelineTrainResult(
-            trainMillis,
-            modelInfo,
-            trainConfig.toMap(),
-            trainingStatistics.toMap()
+        var modelInfo = createModelInfo(modelName, modelType, customInfo);
+        return new PipelineTrainResult(trainMillis, modelInfo, trainConfig.toMap(), trainingStatistics.toMap());
+    }
+
+    private static Map<String, Object> createModelInfo(String modelName, ModelType modelType, CustomInfo customInfo) {
+        return Stream.concat(
+            Map.of(
+                ModelConfig.MODEL_NAME_KEY, modelName,
+                ModelConfig.MODEL_TYPE_KEY, modelType.value()
+            ).entrySet().stream(),
+            customInfo.toMap().entrySet().stream()
+        ).collect(Collectors.toMap(
+                Map.Entry::getKey,
+                Map.Entry::getValue
+            )
         );
     }
 }

@@ -115,7 +115,7 @@ public interface NodeRegressionFacade {
         return selectFeatures(pipelineName, featureProperties, null);
     }
 
-    Stream<NodeRegressionPipelineTrainResult> train(String graphName, Map<String, Object> configuration);
+    Stream<PipelineTrainResult> train(String graphName, Map<String, Object> configuration);
 
     Stream<WriteResult> write(String graphName, Map<String, Object> configuration);
 }

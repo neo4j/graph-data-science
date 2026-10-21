@@ -21,7 +21,7 @@ package org.neo4j.gds.ml.pipeline.node.classification.predict;
 
 import org.neo4j.gds.applications.algorithms.machinery.MemoryEstimateResult;
 import org.neo4j.gds.procedures.GraphDataScienceProcedures;
-import org.neo4j.gds.procedures.pipelines.NodeClassificationPipelineTrainResult;
+import org.neo4j.gds.procedures.pipelines.PipelineTrainResult;
 import org.neo4j.procedure.Context;
 import org.neo4j.procedure.Description;
 import org.neo4j.procedure.Mode;
@@ -37,7 +37,7 @@ public class NodeClassificationPipelineTrainProc {
 
     @Procedure(name = "gds.beta.pipeline.nodeClassification.train", mode = Mode.READ)
     @Description("Trains a node classification model based on a pipeline")
-    public Stream<NodeClassificationPipelineTrainResult> train(
+    public Stream<PipelineTrainResult> train(
         @Name(value = "graphName") String graphName,
         @Name(value = "configuration", defaultValue = "{}") Map<String, Object> configuration
     ) {

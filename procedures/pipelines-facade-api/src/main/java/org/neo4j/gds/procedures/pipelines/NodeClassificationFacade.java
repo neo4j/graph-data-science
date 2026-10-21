@@ -83,7 +83,7 @@ public interface NodeClassificationFacade {
         Map<String, Object> rawConfiguration
     );
 
-    Stream<NodeClassificationPipelineTrainResult> train(
+    Stream<PipelineTrainResult> train(
         String graphNameAsString,
         Map<String, Object> configuration
     );
