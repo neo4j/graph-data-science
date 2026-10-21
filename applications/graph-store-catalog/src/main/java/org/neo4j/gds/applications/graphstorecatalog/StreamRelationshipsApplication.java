@@ -19,39 +19,54 @@
  */
 package org.neo4j.gds.applications.graphstorecatalog;
 
-import org.eclipse.collections.impl.tuple.Tuples;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 
+import java.util.function.Function;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
-public class StreamRelationshipsApplication {
+class StreamRelationshipsApplication {
+
+    private record RelationshipGraph(
+        String relationshipType,
+        Graph graph,
+        NodeTranslator nodeTranslator
+    ) {
+    }
+
     Stream<TopologyResult> compute(GraphStore graphStore, GraphStreamRelationshipsConfig configuration) {
-        var relationshipTypesAndGraphs = configuration.relationshipTypeIdentifiers(graphStore).stream()
-            .map(relationshipType -> Tuples.pair(relationshipType.name(), graphStore.getGraph(relationshipType)))
+        var relationshipGraphs = configuration.relationshipTypeIdentifiers(graphStore).stream()
+            .map(relationshipType -> {
+                var graph = graphStore.getGraph(relationshipType);
+                return new RelationshipGraph(
+                    relationshipType.name(),
+                    graph,
+                    graphStore.nodeTranslator(graph.rootNodeMapping())
+                );
+            })
             .toList();
 
         return ParallelUtil.parallelStream(
             LongStream.range(0, graphStore.nodeCount()),
             configuration.concurrency(),
             nodeStream -> nodeStream
-                .boxed()
-                .flatMap(nodeId -> relationshipTypesAndGraphs.stream().flatMap(graphAndRelationshipType -> {
-                    var relationshipType = graphAndRelationshipType.getOne();
-                    Graph graph = graphAndRelationshipType.getTwo();
-
-                    var originalSourceId = graph.toOriginalNodeId(nodeId);
+                .mapToObj(nodeId -> relationshipGraphs.stream().flatMap(relationshipGraph -> {
+                    var relationshipType = relationshipGraph.relationshipType();
+                    var graph = relationshipGraph.graph();
+                    var nodeTranslator = relationshipGraph.nodeTranslator();
+                    var originalSourceId = nodeTranslator.toOriginalNodeId(nodeId);
 
                     return graph
                         .streamRelationships(nodeId, Double.NaN)
                         .map(relationshipCursor -> new TopologyResult(
                             originalSourceId,
-                            graph.toOriginalNodeId(relationshipCursor.targetId()),
+                            nodeTranslator.toOriginalNodeId(relationshipCursor.targetId()),
                             relationshipType
                         ));
-                }))
+                })).flatMap(Function.identity())
         );
     }
 }

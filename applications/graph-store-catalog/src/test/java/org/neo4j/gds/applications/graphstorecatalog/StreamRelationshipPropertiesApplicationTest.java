@@ -19,14 +19,11 @@
  */
 package org.neo4j.gds.applications.graphstorecatalog;
 
-import org.apache.commons.lang3.tuple.Triple;
 import org.junit.jupiter.api.Test;
-import org.neo4j.gds.RelationshipType;
-import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 
-import java.util.List;
+import java.util.Collection;
 import java.util.stream.Stream;
 
 import static org.mockito.Mockito.mock;
@@ -41,7 +38,7 @@ class StreamRelationshipPropertiesApplicationTest {
                 GraphStore graphStore,
                 boolean usesPropertyNameColumn,
                 GraphStreamRelationshipPropertyOrPropertiesResultProducer<T> outputMarshaller,
-                List<Triple<RelationshipType, String, Graph>> relationshipPropertyKeysAndValues
+                Collection<RelationshipPropertyGraph> relationshipPropertyGraphs
             ) {
                 return Stream.empty();
             }
