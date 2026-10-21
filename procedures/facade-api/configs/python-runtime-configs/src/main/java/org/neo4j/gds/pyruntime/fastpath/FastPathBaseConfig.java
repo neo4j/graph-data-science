@@ -68,15 +68,16 @@ public interface FastPathBaseConfig extends RandomSeedConfig, JobIdConfig {
     @Configuration.IntegerRange(min = 1)
     int embeddingDimension();
 
-    @Configuration.IntegerRange(min = 1)
-    int numTimeAnchors();
+    Optional<Double> timeAnchorInterval();
+
+    Optional<Integer> numTimeAnchors();
 
     Optional<Double> observationTime();
 
     Optional<String> baseNodeObservationTimeProperty();
 
     @Configuration.ConvertWith(method = "toDouble")
-    Double lookbackHorizon();
+    Optional<Double> lookbackHorizon();
 
     // default inlined from data_science_python_runtime FastPathConfig.smoothing_rate
     default double smoothingRate() {
@@ -100,7 +101,7 @@ public interface FastPathBaseConfig extends RandomSeedConfig, JobIdConfig {
             case Double a -> a;
             case Integer i -> i.doubleValue();
             case Long l -> l.doubleValue();
-            case null, default -> throw new IllegalArgumentException(
+            default -> throw new IllegalArgumentException(
                 "Object must be of numeric type");
         };
     }
@@ -128,6 +129,49 @@ public interface FastPathBaseConfig extends RandomSeedConfig, JobIdConfig {
         if (firstRelationshipType().isPresent() != nextRelationshipType().isPresent()) {
             throw new IllegalArgumentException(
                 "Must specify both firstRelationshipType and nextRelationshipType or neither"
+            );
+        }
+    }
+
+    @Configuration.Check
+    default void validateTimeAnchors() {
+        if (timeAnchorInterval().isPresent() == numTimeAnchors().isPresent()) {
+            throw new IllegalArgumentException(
+                "You must provide exactly one of timeAnchorInterval or numTimeAnchors."
+            );
+        }
+    }
+
+    @Configuration.Check
+    default void validateNumAnchors() {
+        if (numTimeAnchors().isPresent()) {
+            if (lookbackHorizon().isEmpty()) {
+                throw new IllegalArgumentException(
+                    "lookbackHorizon must be provided when numTimeAnchors is provided."
+                );
+            }
+            else if (numTimeAnchors().get() <= 0) {
+                throw new IllegalArgumentException(
+                    "numTimeAnchors must be at least 1 when provided."
+                );
+            }
+        }
+    }
+
+    @Configuration.Check
+    default void validateTimeAnchorInterval() {
+        if (timeAnchorInterval().isPresent() && timeAnchorInterval().get() <= 0) {
+            throw new IllegalArgumentException(
+                "timeAnchorInterval must be greater than 0 when provided."
+            );
+        }
+    }
+
+    @Configuration.Check
+    default void validateLookbackHorizon() {
+        if (lookbackHorizon().isPresent() && lookbackHorizon().get() <= 0) {
+            throw new IllegalArgumentException(
+                "lookbackHorizon must be greater than 0 when provided."
             );
         }
     }
