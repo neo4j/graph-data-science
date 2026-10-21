@@ -50,6 +50,7 @@ import java.util.stream.Collectors;
 import java.util.stream.LongStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.neo4j.gds.assertj.Extractors.removingThreadId;
 import static org.neo4j.gds.assertj.Extractors.replaceTimings;
@@ -356,7 +357,7 @@ class LeidenTest {
             TerminationFlag.RUNNING_TRUE
         );
 
-        var __ = leiden.compute();
+        assertThatNoException().isThrownBy(() -> leiden.compute());
     }
 
     @Nested
