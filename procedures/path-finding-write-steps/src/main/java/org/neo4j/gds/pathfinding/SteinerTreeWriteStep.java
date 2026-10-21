@@ -64,8 +64,9 @@ public class SteinerTreeWriteStep implements WriteStep<SteinerTreeResult, Relati
         SteinerTreeResult steinerTreeResult,
         JobId jobId
     ) {
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var spanningTree = new SpanningTree(
-            graph.toMappedNodeId(sourceNodeId),
+            nodeTranslator.toMappedNodeId(sourceNodeId),
             graph.nodeCount(),
             steinerTreeResult.effectiveNodeCount(),
             steinerTreeResult.parentArray(),
@@ -78,7 +79,7 @@ public class SteinerTreeWriteStep implements WriteStep<SteinerTreeResult, Relati
              writeRelationshipType,
              writeProperty,
              spanningGraph,
-             graphStore.nodeTranslator(graph.rootNodeMapping()),
+             nodeTranslator,
              "SteinerWrite",
              resultStoreResolver.apply(resultStore),
             this.jobId

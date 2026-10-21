@@ -63,12 +63,13 @@ public class SteinerTreeMutateStep implements MutateStep<SteinerTreeResult, Rela
             .propertyConfigs(List.of(new GraphFactory.PropertyConfig(mutateProperty)))
             .build();
 
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var parentArray = steinerTreeResult.parentArray();
         var costArray = steinerTreeResult.relationshipToParentCost();
         LongStream.range(0, graph.nodeCount())
             .filter(nodeId -> parentArray.get(nodeId) != ShortestPathsSteinerAlgorithm.PRUNED)
             .forEach(nodeId -> {
-                var sourceNodeId = (sourceNode == graph.toOriginalNodeId(nodeId)) ?
+                var sourceNodeId = (sourceNode == nodeTranslator.toOriginalNodeId(nodeId)) ?
                     nodeId :
                     parentArray.get(nodeId);
 
