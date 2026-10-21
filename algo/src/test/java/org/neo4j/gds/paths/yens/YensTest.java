@@ -143,8 +143,8 @@ class YensTest {
     @Test
     void shouldLogProgress() {
         var parameters = new YensParameters(
-            graph.toOriginalNodeId("c"),
-            graph.toOriginalNodeId("h"),
+            graph.toMappedNodeId("c"),
+            graph.toMappedNodeId("h"),
             3,
             new Concurrency(1)
         );
@@ -185,8 +185,8 @@ class YensTest {
     @Test
     void shouldLogProgressIfNothingToDo() {
         var parameters = new YensParameters(
-            graph.toOriginalNodeId("z"),
-            graph.toOriginalNodeId("h"),
+            graph.toMappedNodeId("z"),
+            graph.toMappedNodeId("h"),
             3,
             new Concurrency(1)
         );
@@ -236,8 +236,8 @@ class YensTest {
 
 
         var parameters = new YensParameters(
-            graph.toOriginalNodeId(firstResult.sourceNode()),
-            graph.toOriginalNodeId(firstResult.targetNode()),
+            firstResult.sourceNode(),
+            firstResult.targetNode(),
             expectedPathResults.size(),
             new Concurrency(4)
         );

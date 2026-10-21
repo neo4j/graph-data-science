@@ -62,8 +62,8 @@ class YensParallelEdgesTest {
     @Test
     void shouldWorkWithParallelEdges() {
         var parameters = new YensParameters(
-            idFunction.of("a"),
-            idFunction.of("d"),
+            graph.toMappedNodeId(idFunction.of("a")),
+            graph.toMappedNodeId(idFunction.of("d")),
             9,
             new Concurrency(1)
         );

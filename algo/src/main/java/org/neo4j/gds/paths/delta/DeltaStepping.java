@@ -63,7 +63,7 @@ public final class DeltaStepping implements Algorithm<DeltaSteppingResult> {
     ) {
         return new DeltaStepping(
             graph,
-            graph.toMappedNodeId(parameters.sourceNode()),
+            parameters.sourceNode(),
             parameters.delta(),
             parameters.concurrency(),
             executorService,

@@ -65,8 +65,8 @@ public final class AStar implements Algorithm<PathFindingResult> {
         var latitudeProperties = graph.nodeProperties(latitudeProperty);
         var longitudeProperties = graph.nodeProperties(longitudeProperty);
 
-        var sourceNode = graph.toMappedNodeId(parameters.sourceNode());
-        var targetNode = graph.toMappedNodeId(parameters.targetNode());
+        var sourceNode = parameters.sourceNode();
+        var targetNode = parameters.targetNode();
 
         var heuristic = new HaversineHeuristic(latitudeProperties, longitudeProperties, targetNode);
 

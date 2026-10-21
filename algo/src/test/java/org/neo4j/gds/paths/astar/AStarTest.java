@@ -103,8 +103,8 @@ class AStarTest {
         var parameters = new AStarParameters(
             "longitude",
             "latitude",
-            graph.toOriginalNodeId("nA"),
-            graph.toOriginalNodeId("nX"),
+            graph.toMappedNodeId("nA"),
+            graph.toMappedNodeId("nX"),
             new Concurrency(4)
         );
         var result = AStar
@@ -136,8 +136,8 @@ class AStarTest {
         var parameters = new AStarParameters(
             "longitude",
             "latitude",
-            graph.toOriginalNodeId("nA"),
-            graph.toOriginalNodeId("nX"),
+            graph.toMappedNodeId("nA"),
+            graph.toMappedNodeId("nX"),
             new Concurrency(4)
         );
         AStar.sourceTarget(

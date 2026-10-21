@@ -66,8 +66,8 @@ public final class Yens implements Algorithm<PathFindingResult> {
         return new Yens(
             graph,
             shouldTrackRelationships,
-            graph.toMappedNodeId(parameters.sourceNode()),
-            graph.toMappedNodeId( parameters.targetNode()),
+            parameters.sourceNode(),
+            parameters.targetNode(),
             parameters.k(),
             parameters.concurrency(),
             progressTracker,

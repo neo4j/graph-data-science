@@ -24,26 +24,24 @@ import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 public class DijkstraFactory {
 
     public static Dijkstra sourceTarget(
         Graph graph,
-        long originalNodeId,
-        Collection<Long> targetsList,
+        long sourceNode,
+        List<Long> targetsList,
         boolean trackRelationships,
         Optional<Dijkstra.HeuristicFunction> heuristicFunction,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
-        long sourceNode = graph.toMappedNodeId(originalNodeId);
-        var targets = targetsList.stream().map(graph::toMappedNodeId).collect(Collectors.toList());
         return new Dijkstra(
             graph,
             sourceNode,
-            Targets.of(targets),
+            Targets.of(targetsList),
             trackRelationships,
             heuristicFunction,
             progressTracker,
@@ -56,7 +54,7 @@ public class DijkstraFactory {
      */
     public static Dijkstra singleSource(
         Graph graph,
-        long originalNodeId,
+        long sourceNode,
         boolean trackRelationships,
         Optional<Dijkstra.HeuristicFunction> heuristicFunction,
         ProgressTracker progressTracker,
@@ -64,7 +62,7 @@ public class DijkstraFactory {
     ) {
         return new Dijkstra(
             graph,
-            graph.toMappedNodeId(originalNodeId),
+            sourceNode,
             new AllTargets(),
             trackRelationships,
             heuristicFunction,

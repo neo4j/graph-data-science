@@ -22,6 +22,7 @@ package org.neo4j.gds.kspanningtree;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.annotation.Configuration;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.spanningtree.SpanningTreeBaseConfig;
 
@@ -46,7 +47,12 @@ public interface KSpanningTreeBaseConfig extends SpanningTreeBaseConfig {
     }
 
     @Configuration.Ignore
-    default KSpanningTreeParameters toKSpanningTreeParameters() {
-        return new KSpanningTreeParameters(objective(), sourceNode(), k(), concurrency());
+    default KSpanningTreeParameters toKSpanningTreeParameters(NodeTranslator nodeTranslator) {
+        return new KSpanningTreeParameters(
+            objective(),
+            nodeTranslator.toMappedNodeId(sourceNode()),
+            k(),
+            concurrency()
+        );
     }
 }

@@ -48,8 +48,8 @@ public final class PeekPruningYens implements Algorithm<PathFindingResult> {
     ) {
         return new PeekPruningYens(
             graph,
-            graph.toMappedNodeId(parameters.sourceNode()),
-            graph.toMappedNodeId( parameters.targetNode()),
+            parameters.sourceNode(),
+            parameters.targetNode(),
             parameters.k(),
             parameters.concurrency(),
             executorService,
@@ -112,8 +112,8 @@ public final class PeekPruningYens implements Algorithm<PathFindingResult> {
         var yensPaths = Yens.sourceTarget(
             pruned,
             new YensParameters(
-                sourceNode,
-                targetNode,
+                pruned.toMappedNodeId(sourceNode),
+                pruned.toMappedNodeId(targetNode),
                 k,
                 concurrency),
             progressTracker,

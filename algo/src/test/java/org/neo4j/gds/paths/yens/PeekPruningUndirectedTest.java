@@ -79,8 +79,8 @@ public class PeekPruningUndirectedTest {
         });
 
         var yensParameters = new YensParameters(
-            graph.toOriginalNodeId(sourceNode),
-            graph.toOriginalNodeId(targetNode),
+            sourceNode,
+            targetNode,
             k,
             concurrency
             );

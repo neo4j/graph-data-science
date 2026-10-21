@@ -20,6 +20,7 @@
 package org.neo4j.gds.paths.yens.config;
 
 import org.neo4j.gds.annotation.Configuration;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.config.AlgoBaseConfig;
 import org.neo4j.gds.config.RelationshipWeightConfig;
 import org.neo4j.gds.config.SourceNodeConfig;
@@ -36,10 +37,10 @@ public interface ShortestPathYensBaseConfig extends TargetNodeConfig,
     int k();
 
     @Configuration.Ignore
-    default YensParameters toParameters() {
+    default YensParameters toParameters(NodeTranslator nodeTranslator) {
         return new YensParameters(
-            sourceNode(),
-            targetNode(),
+            nodeTranslator.toMappedNodeId(sourceNode()),
+            nodeTranslator.toMappedNodeId(targetNode()),
             k(),
             concurrency()
         );

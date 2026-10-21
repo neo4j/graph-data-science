@@ -20,6 +20,7 @@
 package org.neo4j.gds.paths.delta.config;
 
 import org.neo4j.gds.annotation.Configuration;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.config.AlgoBaseConfig;
 import org.neo4j.gds.config.RelationshipWeightConfig;
 import org.neo4j.gds.config.SourceNodeConfig;
@@ -33,9 +34,9 @@ public interface AllShortestPathsDeltaBaseConfig extends AlgoBaseConfig, SourceN
     }
 
     @Configuration.Ignore
-    default DeltaSteppingParameters toParameters() {
+    default DeltaSteppingParameters toParameters(NodeTranslator nodeTranslator) {
         return new DeltaSteppingParameters(
-            sourceNode(),
+            nodeTranslator.toMappedNodeId(sourceNode()),
             delta(),
             concurrency()
         );

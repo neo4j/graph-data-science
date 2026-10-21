@@ -122,7 +122,7 @@ final class DeltaSteppingTest {
                 expected(idFunction, 5, new double[]{0.0, 2.0, 5.0, 9.0, 20.0}, "a", "c", "e", "d", "f")
             );
 
-            var sourceNode = graph.toOriginalNodeId("a");
+            var sourceNode = graph.toMappedNodeId("a");
 
             var config = new DeltaSteppingParameters(sourceNode, delta, new Concurrency(concurrency));
 
@@ -153,7 +153,7 @@ final class DeltaSteppingTest {
                 expected(idFunction, 3, new double[]{0.0, 3.0, 7.0, 18.0}, "c", "e", "d", "f")
             );
 
-            var sourceNode = graph.toOriginalNodeId("c");
+            var sourceNode = graph.toMappedNodeId("c");
 
             var paths = DeltaStepping
                 .of(
@@ -189,7 +189,7 @@ final class DeltaSteppingTest {
             DeltaStepping.of(
                     graph,
                     new DeltaSteppingParameters(
-                        idFunction.of("c"),
+                        graph.toMappedNodeId(idFunction.of("c")),
                         5,
                         new Concurrency(4)
                     ),
@@ -269,7 +269,7 @@ final class DeltaSteppingTest {
                 expected(idFunction, 6, new double[]{0.0, 2.0, 10.0, 11.0}, "n1", "n3", "n6", "n7")
             );
 
-            var sourceNode = graph.toOriginalNodeId("n1");
+            var sourceNode = graph.toMappedNodeId("n1");
 
             var paths = DeltaStepping
                 .of(
@@ -330,7 +330,7 @@ final class DeltaSteppingTest {
                 expected(idFunction, 5, new double[]{0.0, 1.0, 2.0, 3.0}, "a", "b", "d", "f")
             );
 
-            var sourceNode = graph.toOriginalNodeId("a");
+            var sourceNode = graph.toMappedNodeId("a");
 
             var paths = DeltaStepping
                 .of(

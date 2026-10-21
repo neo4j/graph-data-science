@@ -29,7 +29,7 @@ public interface Targets {
 
         if (!targetNodeIds.isEmpty()){
                 if (targetNodeIds.size()==1){
-                    return  new SingleTarget(targetNodeIds.get(0));
+                    return  new SingleTarget(targetNodeIds.getFirst());
                 }
                 return new ManyTargets(targetNodeIds);
         }
