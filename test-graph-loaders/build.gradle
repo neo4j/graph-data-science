@@ -9,3 +9,7 @@ group = 'org.neo4j.gds'
 dependencies {
     compileOnly project(':test-utils')
 }
+
+tasks.cyclonedxDirectBom {
+    enabled = false
+}
