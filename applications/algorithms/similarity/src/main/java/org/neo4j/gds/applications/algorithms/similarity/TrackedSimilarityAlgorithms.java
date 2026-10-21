@@ -21,6 +21,7 @@ package org.neo4j.gds.applications.algorithms.similarity;
 
 import org.neo4j.gds.SimilarityAlgorithmTasks;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerManager;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnBaseConfig;
@@ -45,8 +46,10 @@ class TrackedSimilarityAlgorithms {
         this.progressTrackerCreator = progressTrackerCreator;
     }
 
-    FilteredKnnResult filteredKnn(Graph graph, FilteredKnnBaseConfig configuration) {
-        var parameters = configuration.toFilteredKnnParameters().finalize(graph.nodeCount());
+    FilteredKnnResult filteredKnn(GraphStore graphStore, Graph graph, FilteredKnnBaseConfig configuration) {
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+        var parameters = configuration.toFilteredKnnParameters(nodeTranslator, graph.labelInformation())
+            .finalize(graph.nodeCount());
 
         var task = SimilarityAlgorithmTasks.filteredKnn(graph, parameters);
         var progressTracker = progressTrackerCreator.create(task, configuration);
@@ -58,8 +61,13 @@ class TrackedSimilarityAlgorithms {
         );
     }
 
-    public NodeSimilarityResult filteredNodeSimilarity(Graph graph, FilteredNodeSimilarityBaseConfig configuration) {
-        var parameters = configuration.toFilteredParameters();
+    public NodeSimilarityResult filteredNodeSimilarity(
+        GraphStore graphStore,
+        Graph graph,
+        FilteredNodeSimilarityBaseConfig configuration
+    ) {
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+        var parameters = configuration.toFilteredParameters(nodeTranslator, graph.labelInformation());
 
         var task = SimilarityAlgorithmTasks.filteredNodeSimilarity(graph, parameters);
         var progressTracker = progressTrackerCreator.create(task, configuration);

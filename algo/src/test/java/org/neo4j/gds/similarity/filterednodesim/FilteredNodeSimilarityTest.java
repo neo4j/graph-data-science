@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.similarity.filterednodesim;
 
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -26,14 +27,13 @@ import org.neo4j.gds.SimilarityAlgorithmTasks;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.TestProgressTrackerHelper;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.similarity.FilteringParameters;
-import org.neo4j.gds.similarity.NodeFilterSpec;
 import org.neo4j.gds.similarity.filtering.NodeFilter;
-import org.neo4j.gds.similarity.filtering.NodeIdNodeFilterSpec;
+import org.neo4j.gds.similarity.filtering.NodeIdNodeFilter;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarity;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityMetric;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityParameters;
@@ -53,23 +53,23 @@ class FilteredNodeSimilarityTest {
     @GdlGraph
     private static final String DB_CYPHER =
         "CREATE" +
-        "  (a:Person)" +
-        ", (b:Person)" +
-        ", (c:Person)" +
-        ", (d:Person)" +
-        ", (i1:Item)" +
-        ", (i2:Item)" +
-        ", (i3:Item)" +
-        ", (i4:Item)" +
-        ", (a)-[:LIKES {prop: 1.0}]->(i1)" +
-        ", (a)-[:LIKES {prop: 1.0}]->(i2)" +
-        ", (a)-[:LIKES {prop: 2.0}]->(i3)" +
-        ", (b)-[:LIKES {prop: 1.0}]->(i1)" +
-        ", (b)-[:LIKES {prop: 1.0}]->(i2)" +
-        ", (c)-[:LIKES {prop: 1.0}]->(i3)" +
-        ", (d)-[:LIKES {prop: 0.5}]->(i1)" +
-        ", (d)-[:LIKES {prop: 1.0}]->(i2)" +
-        ", (d)-[:LIKES {prop: 1.0}]->(i3)";
+            "  (a:Person)" +
+            ", (b:Person)" +
+            ", (c:Person)" +
+            ", (d:Person)" +
+            ", (i1:Item)" +
+            ", (i2:Item)" +
+            ", (i3:Item)" +
+            ", (i4:Item)" +
+            ", (a)-[:LIKES {prop: 1.0}]->(i1)" +
+            ", (a)-[:LIKES {prop: 1.0}]->(i2)" +
+            ", (a)-[:LIKES {prop: 2.0}]->(i3)" +
+            ", (b)-[:LIKES {prop: 1.0}]->(i1)" +
+            ", (b)-[:LIKES {prop: 1.0}]->(i2)" +
+            ", (c)-[:LIKES {prop: 1.0}]->(i3)" +
+            ", (d)-[:LIKES {prop: 0.5}]->(i1)" +
+            ", (d)-[:LIKES {prop: 1.0}]->(i2)" +
+            ", (d)-[:LIKES {prop: 1.0}]->(i3)";
 
     @Inject
     private TestGraph graph;
@@ -78,34 +78,15 @@ class FilteredNodeSimilarityTest {
     void should() {
         var sourceNodeFilter = Stream.of("a", "b", "c").map(graph::toOriginalNodeId).collect(Collectors.toSet());
 
-        var nodeSimParams = new NodeSimilarityParameters(
-            new Concurrency(1),
-            NodeSimilarityMetric.JACCARD,
-            1,
-            Integer.MAX_VALUE,
-            10,
-            10,
-            0,
-            true,
-            false,
-            false,
-            null
-        );
-
-        var params = new FilteredNodeSimilarityParameters(
-            nodeSimParams,
-            new FilteringParameters(
-                new NodeIdNodeFilterSpec(sourceNodeFilter),
-                NodeFilterSpec.noOp
-            )
-        );
+        var nodeSimParams = createNodeSimParams(1, 10, false);
+        var params = createFilteredNodeSimParams(sourceNodeFilter, nodeSimParams);
 
         var filteredNodeSimilarity = new NodeSimilarity(
             graph,
             params.nodeSimilarityParameters(),
             ProgressTracker.NULL_TRACKER,
-            params.filteringParameters().sourceFilter().toNodeFilter(graph),
-            params.filteringParameters().targetFilter().toNodeFilter(graph),
+            params.filteringParameters().sourceFilter(),
+            params.filteringParameters().targetFilter(),
             TerminationFlag.RUNNING_TRUE
         );
 
@@ -124,39 +105,21 @@ class FilteredNodeSimilarityTest {
         assertThat(noOfResultsWithTargetNodeOutSideOfFilter).isGreaterThan(0);
     }
 
+
     @Test
     void shouldSurviveIoannisObjections() {
 
         var sourceNodeFilter = Set.of(graph.toOriginalNodeId("d"));
 
-        var nodeSimParams = new NodeSimilarityParameters(
-            new Concurrency(1),
-            NodeSimilarityMetric.JACCARD,
-            1,
-            Integer.MAX_VALUE,
-            10,
-            10,
-            0,
-            true,
-            false,
-            false,
-            null
-        );
-
-        var params = new FilteredNodeSimilarityParameters(
-            nodeSimParams,
-            new FilteringParameters(
-                new NodeIdNodeFilterSpec(sourceNodeFilter),
-                NodeFilterSpec.noOp
-            )
-        );
+        var nodeSimParams = createNodeSimParams(1, 10, false);
+        var params = createFilteredNodeSimParams(sourceNodeFilter, nodeSimParams);
 
         var filteredNodeSimilarity = new NodeSimilarity(
             graph,
             params.nodeSimilarityParameters(),
             ProgressTracker.NULL_TRACKER,
-            params.filteringParameters().sourceFilter().toNodeFilter(graph),
-            params.filteringParameters().targetFilter().toNodeFilter(graph),
+            params.filteringParameters().sourceFilter(),
+            params.filteringParameters().targetFilter(),
             TerminationFlag.RUNNING_TRUE
         );
 
@@ -180,34 +143,15 @@ class FilteredNodeSimilarityTest {
     void shouldSurviveIoannisFurtherObjections(boolean enableWcc) {
         var sourceNodeFilter = Set.of(graph.toOriginalNodeId("d"));
 
-        var nodeSimParams = new NodeSimilarityParameters(
-            new Concurrency(1),
-            NodeSimilarityMetric.JACCARD,
-            1,
-            Integer.MAX_VALUE,
-            1,
-            10,
-            0,
-            true,
-            false,
-            enableWcc,
-            null
-        );
-
-        var params = new FilteredNodeSimilarityParameters(
-            nodeSimParams,
-            new FilteringParameters(
-                new NodeIdNodeFilterSpec(sourceNodeFilter),
-                NodeFilterSpec.noOp
-            )
-        );
+        var nodeSimParams = createNodeSimParams(1, 1, enableWcc);
+        var params = createFilteredNodeSimParams(sourceNodeFilter, nodeSimParams);
 
         var filteredNodeSimilarity = new NodeSimilarity(
             graph,
             params.nodeSimilarityParameters(),
             ProgressTracker.NULL_TRACKER,
-            params.filteringParameters().sourceFilter().toNodeFilter(graph),
-            params.filteringParameters().targetFilter().toNodeFilter(graph),
+            params.filteringParameters().sourceFilter(),
+            params.filteringParameters().targetFilter(),
             TerminationFlag.RUNNING_TRUE
         );
 
@@ -229,35 +173,14 @@ class FilteredNodeSimilarityTest {
     @ParameterizedTest
     @ValueSource(ints = {1, 2})
     void shouldLogProgressAccurately(int concurrencyValue) {
-
-
         var sourceNodeFilter = Set.of(graph.toOriginalNodeId("c"), graph.toOriginalNodeId("d"));
 
-        var nodeSimParams = new NodeSimilarityParameters(
-            new Concurrency(1),
-            NodeSimilarityMetric.JACCARD,
-            1,
-            Integer.MAX_VALUE,
-            1,
-            10,
-            0,
-            true,
-            false,
-            false,
-            null
-        );
-
-        var params = new FilteredNodeSimilarityParameters(
-            nodeSimParams,
-            new FilteringParameters(
-                new NodeIdNodeFilterSpec(sourceNodeFilter),
-                NodeFilterSpec.noOp
-            )
-        );
+        var nodeSimParams = createNodeSimParams(concurrencyValue, 1, false);
+        var params = createFilteredNodeSimParams(sourceNodeFilter, nodeSimParams);
 
         var progressTrackerWithLog = TestProgressTrackerHelper.create(
-            SimilarityAlgorithmTasks.filteredNodeSimilarity(graph,params),
-            new Concurrency(2)
+            SimilarityAlgorithmTasks.filteredNodeSimilarity(graph, params),
+            new Concurrency(concurrencyValue)
         );
 
         var progressTracker = progressTrackerWithLog.progressTracker();
@@ -267,7 +190,7 @@ class FilteredNodeSimilarityTest {
             graph,
             params.nodeSimilarityParameters(),
             progressTracker,
-            params.filteringParameters().sourceFilter().toNodeFilter(graph),
+            params.filteringParameters().sourceFilter(),
             NodeFilter.ALLOW_EVERYTHING,
             TerminationFlag.RUNNING_TRUE
         );
@@ -295,5 +218,44 @@ class FilteredNodeSimilarityTest {
                 "Filtered Node Similarity :: compare node pairs :: Finished",
                 "Filtered Node Similarity :: Finished"
             );
+    }
+
+    private static @NonNull NodeSimilarityParameters createNodeSimParams(
+        int value,
+        int normalizedK,
+        boolean useComponents
+    ) {
+        return new NodeSimilarityParameters(
+            new Concurrency(value),
+            NodeSimilarityMetric.JACCARD,
+            1,
+            Integer.MAX_VALUE,
+            normalizedK,
+            10,
+            0,
+            true,
+            false,
+            useComponents,
+            null
+        );
+    }
+
+    private @NonNull FilteredNodeSimilarityParameters createFilteredNodeSimParams(
+        Set<Long> sourceNodeFilter,
+        NodeSimilarityParameters nodeSimParams
+    ) {
+        var mappedSourceNodeFilter = sourceNodeFilter.stream()
+            .map(id -> graph.toMappedNodeId(id))
+            .collect(Collectors.toSet());
+        NodeIdNodeFilter nodeIdNodeFilter = new NodeIdNodeFilter(mappedSourceNodeFilter);
+
+
+        return new FilteredNodeSimilarityParameters(
+            nodeSimParams,
+            new FilteringParameters(
+                nodeIdNodeFilter,
+                NodeFilter.ALLOW_EVERYTHING
+            )
+        );
     }
 }

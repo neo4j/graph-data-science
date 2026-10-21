@@ -26,8 +26,8 @@ import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
 import org.neo4j.gds.similarity.FilteringParameters;
-import org.neo4j.gds.similarity.NodeFilterSpec;
-import org.neo4j.gds.similarity.filtering.NodeIdNodeFilterSpec;
+import org.neo4j.gds.similarity.filtering.NodeFilter;
+import org.neo4j.gds.similarity.filtering.NodeIdNodeFilter;
 import org.neo4j.gds.similarity.knn.KnnContext;
 import org.neo4j.gds.similarity.knn.KnnNodePropertySpec;
 import org.neo4j.gds.similarity.knn.KnnParametersSansNodeCount;
@@ -38,7 +38,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.LongStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -59,9 +58,6 @@ import static org.assertj.core.api.Assertions.assertThat;
     @Test
     void shouldIdMapTheSourceNodeFilter() {
 
-        var lowestOriginalId = LongStream.range(0, graph.nodeCount()).map(graph::toOriginalNodeId).min().orElse(-1);
-        assertThat(lowestOriginalId).isPositive();
-
         var knnSans = KnnParametersSansNodeCount.create(
             new Concurrency(1),
             1,
@@ -79,8 +75,8 @@ import static org.assertj.core.api.Assertions.assertThat;
         var filteredSans = new FilteredKnnParametersSansNodeCount(
             knnSans,
             new FilteringParameters(
-                new NodeIdNodeFilterSpec(Set.of(lowestOriginalId)),
-                NodeFilterSpec.noOp
+                new NodeIdNodeFilter(Set.of(0L)),
+                NodeFilter.ALLOW_EVERYTHING
             ),
             false
         );
@@ -94,9 +90,9 @@ import static org.assertj.core.api.Assertions.assertThat;
         var sourceNodesInResult = result
             .similarityResultStream()
             .map(res -> res.node1)
-            .map(graph::toOriginalNodeId)
             .collect(Collectors.<Long>toSet());
-        assertThat(sourceNodesInResult).containsExactly(lowestOriginalId);
+
+        assertThat(sourceNodesInResult).containsExactly(0L);
         
     }
 }

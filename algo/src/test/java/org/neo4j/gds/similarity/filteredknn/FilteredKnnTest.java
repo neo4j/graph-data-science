@@ -28,9 +28,9 @@ import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
 import org.neo4j.gds.similarity.FilteringParameters;
-import org.neo4j.gds.similarity.NodeFilterSpec;
 import org.neo4j.gds.similarity.SimilarityResult;
-import org.neo4j.gds.similarity.filtering.NodeIdNodeFilterSpec;
+import org.neo4j.gds.similarity.filtering.NodeFilter;
+import org.neo4j.gds.similarity.filtering.NodeIdNodeFilter;
 import org.neo4j.gds.similarity.knn.KnnContext;
 import org.neo4j.gds.similarity.knn.KnnNodePropertySpec;
 import org.neo4j.gds.similarity.knn.KnnParametersSansNodeCount;
@@ -38,7 +38,6 @@ import org.neo4j.gds.similarity.knn.KnnSampler;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -101,7 +100,7 @@ class FilteredKnnTest {
 
         var filteredSans = new FilteredKnnParametersSansNodeCount(
             knnSans,
-            new FilteringParameters(NodeFilterSpec.noOp,NodeFilterSpec.noOp),
+            new FilteringParameters(NodeFilter.ALLOW_EVERYTHING, NodeFilter.ALLOW_EVERYTHING),
             false
         );
         var params = filteredSans.finalize(graph.nodeCount());
@@ -154,7 +153,7 @@ class FilteredKnnTest {
         @Test
         void shouldOnlyProduceResultsForFilteredSourceNode() {
             var filteredSourceNode = "a";
-            var originalId = graph.toOriginalNodeId(filteredSourceNode);
+            var internalId = graph.toMappedNodeId(filteredSourceNode);
 
             var knnSans = KnnParametersSansNodeCount.create(
                 new Concurrency(1),
@@ -173,7 +172,7 @@ class FilteredKnnTest {
 
             var filteredSans = new FilteredKnnParametersSansNodeCount(
                 knnSans,
-                new FilteringParameters(new NodeIdNodeFilterSpec(Set.of(originalId)),NodeFilterSpec.noOp),
+                new FilteringParameters(new NodeIdNodeFilter(Set.of(internalId)), NodeFilter.ALLOW_EVERYTHING),
                 false
             );
             var params = filteredSans.finalize(graph.nodeCount());
@@ -192,7 +191,7 @@ class FilteredKnnTest {
         @Test
         void shouldOnlyProduceResultsForMultipleFilteredSourceNode() {
             var filteredNodes = List.of("a", "b");
-            var originalFilteredNodes = filteredNodes.stream().map(graph::toOriginalNodeId).toList();
+            var internalFilteredNodes = filteredNodes.stream().map(graph::toMappedNodeId).collect(Collectors.toSet());
 
             var knnSans = KnnParametersSansNodeCount.create(
                 new Concurrency(1),
@@ -211,7 +210,7 @@ class FilteredKnnTest {
 
             var filteredSans = new FilteredKnnParametersSansNodeCount(
                 knnSans,
-                new FilteringParameters(new NodeIdNodeFilterSpec(new HashSet<>(originalFilteredNodes)),NodeFilterSpec.noOp),
+                new FilteringParameters(new NodeIdNodeFilter(internalFilteredNodes), NodeFilter.ALLOW_EVERYTHING),
                 false
             );
 
@@ -242,7 +241,7 @@ class FilteredKnnTest {
         @Test
         void shouldOnlyProduceResultsForFilteredTargetNode() {
             var targetNode = "a";
-            var originalNode = graph.toOriginalNodeId(targetNode);
+            var internalNode = graph.toMappedNodeId(targetNode);
 
             var knnSans = KnnParametersSansNodeCount.create(
                 new Concurrency(1),
@@ -261,7 +260,7 @@ class FilteredKnnTest {
 
             var filteredSans = new FilteredKnnParametersSansNodeCount(
                 knnSans,
-                new FilteringParameters(NodeFilterSpec.noOp,new NodeIdNodeFilterSpec(Set.of(originalNode))),
+                new FilteringParameters(NodeFilter.ALLOW_EVERYTHING, new NodeIdNodeFilter(Set.of(internalNode))),
                 false
             );
             var params = filteredSans.finalize(graph.nodeCount());
@@ -282,7 +281,7 @@ class FilteredKnnTest {
         @Test
         void shouldOnlyProduceResultsForFilteredTargetNodes() {
             var targetNodes = List.of("a", "b");
-            var originalTargetNodes = targetNodes.stream().map(graph::toOriginalNodeId).toList();
+            var internalTargetNodes = targetNodes.stream().map(graph::toMappedNodeId).collect(Collectors.toSet());
 
             var knnSans = KnnParametersSansNodeCount.create(
                 new Concurrency(1),
@@ -301,7 +300,7 @@ class FilteredKnnTest {
 
             var filteredSans = new FilteredKnnParametersSansNodeCount(
                 knnSans,
-                new FilteringParameters(NodeFilterSpec.noOp,new NodeIdNodeFilterSpec(new HashSet<>(originalTargetNodes))),
+                new FilteringParameters(NodeFilter.ALLOW_EVERYTHING, new NodeIdNodeFilter(internalTargetNodes)),
                 false
             );
             var params = filteredSans.finalize(graph.nodeCount());
@@ -349,7 +348,7 @@ class FilteredKnnTest {
 
             var filteredSans = new FilteredKnnParametersSansNodeCount(
                 knnSans,
-                new FilteringParameters(NodeFilterSpec.noOp,NodeFilterSpec.noOp),
+                new FilteringParameters(NodeFilter.ALLOW_EVERYTHING, NodeFilter.ALLOW_EVERYTHING),
                 false
             );
             var params = filteredSans.finalize(graph.nodeCount());
@@ -428,7 +427,7 @@ class FilteredKnnTest {
             //no target node filter specified -> everything is a target node
             var filteredSans = new FilteredKnnParametersSansNodeCount(
                 knnSans,
-                new FilteringParameters(NodeFilterSpec.noOp,NodeFilterSpec.noOp),
+                new FilteringParameters(NodeFilter.ALLOW_EVERYTHING, NodeFilter.ALLOW_EVERYTHING),
                 true
             );
             var params = filteredSans.finalize(graph.nodeCount());

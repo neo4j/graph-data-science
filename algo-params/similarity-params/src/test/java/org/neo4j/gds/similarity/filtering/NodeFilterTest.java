@@ -22,7 +22,6 @@ package org.neo4j.gds.similarity.filtering;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.huge.DirectIdMap;
 import org.neo4j.gds.core.loading.ArrayIdMapBuilder;
 import org.neo4j.gds.core.loading.LabelInformationBuilders;
 
@@ -61,9 +60,9 @@ class NodeFilterTest {
         assertThat(arrayIdMap.hasLabel(2, labelOne)).isTrue();
         assertThat(arrayIdMap.hasLabel(3, labelTwo)).isTrue();
 
-        // create a node filter based on the idMap
-        var nodeFilterOne = LabelNodeFilter.create("one", arrayIdMap);
-        var nodeFilterTwo = LabelNodeFilter.create("two", arrayIdMap);
+        // create a node filter based on the labelInformation
+        var nodeFilterOne = LabelNodeFilter.create("one", arrayIdMap.labelInformation());
+        var nodeFilterTwo = LabelNodeFilter.create("two", arrayIdMap.labelInformation());
 
         // test that the filter correctly filters based on the label
         assertThat(nodeFilterOne.test(0)).isTrue();
@@ -79,7 +78,7 @@ class NodeFilterTest {
 
     @Test
     void shouldFilterBasedOnNodeIds() {
-        var nodeFilter = NodeIdNodeFilter.create(Set.of(10L), new DirectIdMap(10));
+        var nodeFilter = new NodeIdNodeFilter(Set.of(10L));
         assertThat(nodeFilter.test(10)).isTrue();
         assertThat(nodeFilter.test(1)).isFalse();
     }

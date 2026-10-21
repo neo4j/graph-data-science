@@ -21,7 +21,8 @@ package org.neo4j.gds.similarity.filtering;
 
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.LabelInformation;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.similarity.NodeFilterSpec;
 
 import java.util.Collection;
@@ -37,8 +38,8 @@ public class LabelNodeFilterSpec implements NodeFilterSpec {
     }
 
     @Override
-    public NodeFilter toNodeFilter(IdMap idMap) {
-        return LabelNodeFilter.create(labelString, idMap);
+    public NodeFilter toNodeFilter(NodeTranslator nodeTranslator, LabelInformation labelInformation) {
+        return LabelNodeFilter.create(labelString, labelInformation);
     }
 
     @Override

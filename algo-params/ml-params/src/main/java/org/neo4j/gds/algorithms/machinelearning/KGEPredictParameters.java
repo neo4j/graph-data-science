@@ -22,7 +22,7 @@ package org.neo4j.gds.algorithms.machinelearning;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.annotation.Parameters;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.similarity.NodeFilterSpec;
+import org.neo4j.gds.similarity.filtering.NodeFilter;
 
 import java.util.Collection;
 import java.util.List;
@@ -30,8 +30,8 @@ import java.util.List;
 @Parameters
 public record KGEPredictParameters(
     Concurrency concurrency,
-    NodeFilterSpec sourceNodeFilter,
-    NodeFilterSpec targetNodeFilter,
+    NodeFilter sourceNodeFilter,
+    NodeFilter targetNodeFilter,
     Collection<RelationshipType> relationshipTypesFilter,
     List<Double> relationshipTypeEmbedding,
     String nodeEmbeddingProperty,

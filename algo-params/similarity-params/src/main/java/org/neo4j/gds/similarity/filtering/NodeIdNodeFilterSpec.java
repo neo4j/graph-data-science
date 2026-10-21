@@ -21,7 +21,8 @@ package org.neo4j.gds.similarity.filtering;
 
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.LabelInformation;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.similarity.NodeFilterSpec;
 
 import java.util.Collection;
@@ -33,20 +34,21 @@ import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
 public class NodeIdNodeFilterSpec implements NodeFilterSpec {
 
-    private final Set<Long> nodeIds;
+    private final Set<Long> originalNodeIds;
 
-    public NodeIdNodeFilterSpec(Set<Long> nodeIds) {
-        this.nodeIds = nodeIds;
+    public NodeIdNodeFilterSpec(Set<Long> originalNodeIds) {
+        this.originalNodeIds = originalNodeIds;
     }
 
     @Override
-    public NodeFilter toNodeFilter(IdMap idMap) {
-        return NodeIdNodeFilter.create(nodeIds, idMap);
+    public NodeFilter toNodeFilter(NodeTranslator nodeTranslator, LabelInformation labelInformation) {
+        var internalNodeIds = originalNodeIds.stream().map(nodeTranslator::toMappedNodeId).collect(Collectors.toSet());
+        return new NodeIdNodeFilter(internalNodeIds);
     }
 
     @Override
     public String render() {
-        return "NodeFilter" + nodeIds.toString();
+        return "NodeFilter" + originalNodeIds.toString();
     }
 
     @Override
@@ -57,7 +59,7 @@ public class NodeIdNodeFilterSpec implements NodeFilterSpec {
     ) throws IllegalArgumentException {
         var existingNodeIds = graphStore.nodes();
 
-        var missingNodes = nodeIds
+        var missingNodes = originalNodeIds
             .stream()
             .filter(Predicate.not(existingNodeIds::containsOriginalId))
             .map(String::valueOf)

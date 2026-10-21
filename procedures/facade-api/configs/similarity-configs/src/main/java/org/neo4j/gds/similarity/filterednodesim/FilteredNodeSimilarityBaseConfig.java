@@ -23,6 +23,8 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.annotation.Configuration;
 import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.LabelInformation;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.similarity.FilteringParameters;
 import org.neo4j.gds.similarity.NodeFilterSpec;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityBaseConfig;
@@ -62,11 +64,14 @@ public interface FilteredNodeSimilarityBaseConfig extends NodeSimilarityBaseConf
     }
 
     @Configuration.Ignore
-    default FilteredNodeSimilarityParameters toFilteredParameters() {
+    default FilteredNodeSimilarityParameters toFilteredParameters(
+        NodeTranslator nodeTranslator,
+        LabelInformation labelInformation
+    ) {
         var nodeSimilarityParameters = toParameters();
         var filters = new FilteringParameters(
-            sourceNodeFilter(),
-            targetNodeFilter()
+            sourceNodeFilter().toNodeFilter(nodeTranslator, labelInformation),
+            targetNodeFilter().toNodeFilter(nodeTranslator, labelInformation)
         );
 
         return  new FilteredNodeSimilarityParameters(nodeSimilarityParameters,filters);
