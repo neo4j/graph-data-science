@@ -134,13 +134,11 @@ public class PathFindingAlgorithmsEstimationModeBusinessFacade {
     }
 
     public MemoryEstimation maxFlow(MaxFlowBaseConfig configuration) {
-        var params = configuration.toMaxFlowParameters();
-
         var estimateDefinition = new MaxFlowMemoryEstimateDefinition(
-            params.sourceNodes().size(),
-            params.targetNodes().size(),
-            params.useGapRelabelling(),
-            params.hasNodeCapacityProperty()
+            configuration.sourceNodes().size(),
+            configuration.targetNodes().size(),
+            configuration.useGapRelabelling(),
+            configuration.nodeCapacityProperty().isPresent()
         );
 
         return  estimateDefinition.memoryEstimation();
@@ -155,12 +153,10 @@ public class PathFindingAlgorithmsEstimationModeBusinessFacade {
     }
 
     public MemoryEstimation mcmf(MCMFBaseConfig configuration) {
-        var params = configuration.toMCMFParameters();
-
         var estimateDefinition = new MinCostMaxFlowMemoryEstimateDefinition(
-            params.maxFlowParameters().sourceNodes().size(),
-            params.maxFlowParameters().targetNodes().size(),
-            params.maxFlowParameters().hasNodeCapacityProperty()
+            configuration.sourceNodes().size(),
+            configuration.targetNodes().size(),
+            configuration.nodeCapacityProperty().isPresent()
         );
 
         return  estimateDefinition.memoryEstimation();

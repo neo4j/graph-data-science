@@ -24,6 +24,7 @@ import org.neo4j.gds.allshortestpaths.AllShortestPathsConfig;
 import org.neo4j.gds.allshortestpaths.AllShortestPathsStreamResult;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerManager;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies;
@@ -199,14 +200,14 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    FlowResult maxFlow(Graph graph, MaxFlowBaseConfig configuration) {
+    FlowResult maxFlow(Graph graph, NodeTranslator nodeTranslator, MaxFlowBaseConfig configuration) {
         var task = PathFindingAlgorithmTasks.maxFlow(configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.maxFlow(
                 graph,
-                configuration.toMaxFlowParameters(),
+                configuration.toMaxFlowParameters(nodeTranslator),
                 progressTracker,
                 requestScopedDependencies.terminationFlag()
             ),
@@ -215,7 +216,12 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    CostFlowResult minCostMaxFlow(Graph graphOfFlows, Graph graphOfCosts, MCMFBaseConfig configuration) {
+    CostFlowResult minCostMaxFlow(
+        Graph graphOfFlows,
+        Graph graphOfCosts,
+        NodeTranslator nodeTranslator,
+        MCMFBaseConfig configuration
+    ) {
         var task = PathFindingAlgorithmTasks.minCostMaxFlow(configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
 
@@ -223,7 +229,7 @@ class TrackedPathFindingAlgorithms {
             () -> algorithms.minCostMaxFlow(
                 graphOfFlows,
                 graphOfCosts,
-                configuration.toMCMFParameters(),
+                configuration.toMCMFParameters(nodeTranslator),
                 progressTracker,
                 requestScopedDependencies.terminationFlag()
             ),

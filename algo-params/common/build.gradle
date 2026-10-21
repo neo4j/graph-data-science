@@ -8,4 +8,5 @@ group = 'org.neo4j.gds'
 
 dependencies {
     implementation project(':concurrency')
+    implementation project(':core-api')
 }

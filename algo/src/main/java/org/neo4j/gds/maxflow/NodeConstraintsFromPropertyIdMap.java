@@ -19,18 +19,18 @@
  */
 package org.neo4j.gds.maxflow;
 
-import org.neo4j.gds.InputNodes;
+import org.neo4j.gds.TranslatedInputNodes;
 import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 
 import java.util.function.LongPredicate;
 
-public final class NodeConstraintsFromPropertyIdMap  implements NodeConstraintsIdMap{
+public final class NodeConstraintsFromPropertyIdMap implements NodeConstraintsIdMap {
 
     private final HugeLongArray toMappedNode;
     private final HugeLongArray realIndices;
-    private final  long originalNodeCount;
+    private final long originalNodeCount;
     private final long firstMappedId;
     private final long firstRelationshipId;
     private final NodePropertyValues nodePropertyValues;
@@ -55,72 +55,73 @@ public final class NodeConstraintsFromPropertyIdMap  implements NodeConstraintsI
         IdMap idMap,
         long relationshipCount,
         NodePropertyValues nodePropertyValues,
-        InputNodes sources,
-        InputNodes sinks
-    ){
-         LongPredicate hasValue = (s) -> !Double.isNaN(nodePropertyValues.doubleValue(s));
-            var numberOfConstraints=0;
-            for (long nodeId=0;nodeId<idMap.nodeCount();++nodeId){
-                    if(hasValue.test(nodeId)){
-                        numberOfConstraints++;
-                    }
+        TranslatedInputNodes sources,
+        TranslatedInputNodes sinks
+    ) {
+        LongPredicate hasValue = (s) -> !Double.isNaN(nodePropertyValues.doubleValue(s));
+        var numberOfConstraints = 0;
+        for (long nodeId = 0; nodeId < idMap.nodeCount(); ++nodeId) {
+            if (hasValue.test(nodeId)) {
+                numberOfConstraints++;
             }
-            for (var node : sources.inputNodes()){
-                if (hasValue.test(node)) {
-                    numberOfConstraints--;
-                }
+        }
+        for (var node : sources.inputNodes()) {
+            if (hasValue.test(node)) {
+                numberOfConstraints--;
             }
-            for (var node : sinks.inputNodes()){
-                if (hasValue.test(node)) {
-                    numberOfConstraints--;
-                }
+        }
+        for (var node : sinks.inputNodes()) {
+            if (hasValue.test(node)) {
+                numberOfConstraints--;
             }
-            if (numberOfConstraints==0) return new IgnoreNodeConstraints();
-            var toMappedId= HugeLongArray.newArray(idMap.nodeCount());
-            for (var node : sources.inputNodes()){
-                    toMappedId.set(node,-1);
+        }
+        if (numberOfConstraints == 0) return new IgnoreNodeConstraints();
+        var toMappedId = HugeLongArray.newArray(idMap.nodeCount());
+        for (var node : sources.inputNodes()) {
+            toMappedId.set(node, -1);
+        }
+        for (var node : sinks.inputNodes()) {
+            toMappedId.set(node, -1);
+        }
+        var realIndices = HugeLongArray.newArray(numberOfConstraints);
+        long index = 0;
+        for (long nodeId = 0; nodeId < idMap.nodeCount(); ++nodeId) {
+            if (toMappedId.get(nodeId) == -1) {
+                continue;
             }
-            for (var node : sinks.inputNodes()){
-                toMappedId.set(node,-1);
+            if (hasValue.test(nodeId)) {
+                toMappedId.set(nodeId, index);
+                realIndices.set(index++, nodeId);
+            } else {
+                toMappedId.set(nodeId, -1);
             }
-            var realIndices =  HugeLongArray.newArray(numberOfConstraints);
-            long index=0;
-            for (long nodeId=0;nodeId<idMap.nodeCount();++nodeId){
-                if (toMappedId.get(nodeId)==-1) {
-                    continue;
-                }
-                if (hasValue.test(nodeId)){
-                    toMappedId.set(nodeId,index);
-                    realIndices.set(index++,nodeId);
-                }else{
-                    toMappedId.set(nodeId,-1);
-                }
-            }
-            return new NodeConstraintsFromPropertyIdMap(
-                toMappedId,
-                realIndices,
-                idMap.nodeCount(),
-                idMap.nodeCount()+ 2,
-                relationshipCount + sources.inputNodes().size() + sinks.inputNodes().size(),
-                nodePropertyValues
-            );
+        }
+        return new NodeConstraintsFromPropertyIdMap(
+            toMappedId,
+            realIndices,
+            idMap.nodeCount(),
+            idMap.nodeCount() + 2,
+            relationshipCount + sources.inputNodes().size() + sinks.inputNodes().size(),
+            nodePropertyValues
+        );
 
     }
+
     @Override
     public boolean isFakeNode(long nodeId) {
-        return  nodeId >=firstMappedId;
+        return nodeId >= firstMappedId;
     }
 
     @Override
     public boolean hasCapacityConstraint(long nodeId) {
-        return (nodeId < originalNodeCount && toMappedNode.get(nodeId)!=-1);
+        return (nodeId < originalNodeCount && toMappedNode.get(nodeId) != -1);
     }
 
     @Override
     public double relationshipCapacity(long relationshipId) {
-        if (relationshipId < firstRelationshipId) throw  new RuntimeException();
-        var index = relationshipId-firstRelationshipId;
-        return  nodePropertyValues.doubleValue(realIndices.get(index));
+        if (relationshipId < firstRelationshipId) throw new RuntimeException();
+        var index = relationshipId - firstRelationshipId;
+        return nodePropertyValues.doubleValue(realIndices.get(index));
     }
 
     @Override
@@ -131,8 +132,8 @@ public final class NodeConstraintsFromPropertyIdMap  implements NodeConstraintsI
 
     @Override
     public long realNodeOf(long nodeId) {
-        if (nodeId < firstMappedId) throw  new RuntimeException();
-        var index = nodeId- firstMappedId;
+        if (nodeId < firstMappedId) throw new RuntimeException();
+        var index = nodeId - firstMappedId;
         return realIndices.get(index);
     }
 

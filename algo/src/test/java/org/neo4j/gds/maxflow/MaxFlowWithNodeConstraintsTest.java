@@ -21,16 +21,15 @@ package org.neo4j.gds.maxflow;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.neo4j.gds.InputNodes;
-import org.neo4j.gds.MapInputNodes;
 import org.neo4j.gds.TestGraph;
+import org.neo4j.gds.TranslatedMapInputNodes;
 import org.neo4j.gds.api.properties.nodes.DoubleNodePropertyValues;
 import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Map;
@@ -90,8 +89,8 @@ class MaxFlowWithNodeConstraintsTest {
                 }
             };
 
-            InputNodes sources = new MapInputNodes(Map.of(graph.toMappedNodeId("a"),100d));
-            InputNodes sinks = new MapInputNodes(Map.of(graph.toMappedNodeId("f"),100d));
+            TranslatedMapInputNodes sources = new TranslatedMapInputNodes(Map.of(graph.toMappedNodeId("a"), 100d));
+            TranslatedMapInputNodes sinks = new TranslatedMapInputNodes(Map.of(graph.toMappedNodeId("f"), 100d));
 
             NodeWithValue[] supply =new NodeWithValue[]{new NodeWithValue(graph.toMappedNodeId("a"),100)};
             NodeWithValue[] demand =new NodeWithValue[]{new NodeWithValue(graph.toMappedNodeId("f"),100)};
@@ -170,8 +169,8 @@ class MaxFlowWithNodeConstraintsTest {
             NodeWithValue[] supply =new NodeWithValue[]{new NodeWithValue(graph.toMappedNodeId("a"),100)};
             NodeWithValue[] demand =new NodeWithValue[]{new NodeWithValue(graph.toMappedNodeId("f"),100)};
 
-            InputNodes sources = new MapInputNodes(Map.of(graph.toMappedNodeId("a"),100d));
-            InputNodes sinks = new MapInputNodes(Map.of(graph.toMappedNodeId("f"),100d));
+            TranslatedMapInputNodes sources = new TranslatedMapInputNodes(Map.of(graph.toMappedNodeId("a"), 100d));
+            TranslatedMapInputNodes sinks = new TranslatedMapInputNodes(Map.of(graph.toMappedNodeId("f"), 100d));
 
             var nodeConstraints = NodeConstraintsFromPropertyIdMap.create(
                 graph,

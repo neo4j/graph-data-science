@@ -19,6 +19,8 @@
  */
 package org.neo4j.gds;
 
+import org.neo4j.gds.api.nodes.NodeTranslator;
+
 import java.util.Collection;
 import java.util.List;
 
@@ -34,4 +36,14 @@ public class ListInputNodes implements InputNodes {
         return sourceNodes;
     }
 
+    @Override
+    public TranslatedInputNodes translate(NodeTranslator translator) {
+        return new TranslatedListInputNodes(
+            sourceNodes
+                .stream()
+                .map(translator::toMappedNodeId)
+                .filter(nodeId -> nodeId != NodeTranslator.NOT_FOUND)
+                .toList()
+        );
+    }
 }

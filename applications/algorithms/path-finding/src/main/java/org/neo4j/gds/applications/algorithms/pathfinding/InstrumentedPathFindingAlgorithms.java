@@ -23,6 +23,7 @@ import org.neo4j.gds.allshortestpaths.AllShortestPathsConfig;
 import org.neo4j.gds.allshortestpaths.AllShortestPathsStreamResult;
 import org.neo4j.gds.api.GraphName;
 import org.neo4j.gds.api.nodeproperties.ValueType;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.execution.LaunchConvenience;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmLabel;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
@@ -261,13 +262,20 @@ public final class InstrumentedPathFindingAlgorithms {
         ResultRenderer<FlowResult, RESULT, METADATA> resultRenderer
     ) {
         var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
-            .withGraphStoreFilteredETL(FlowAlgorithmRequirements.create(configuration.toMaxFlowParameters()));
+            .withGraphStoreFilteredETL(FlowAlgorithmRequirements.create(
+                configuration.sourceNodes(),
+                configuration.targetNodes(),
+                configuration.nodeCapacityProperty()
+            ));
 
         return launchConvenience.launchAlgorithm(
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, ___) -> algorithms.maxFlow(graph, configuration),
+            (graph, __, graphStore) -> {
+                NodeTranslator nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+                return algorithms.maxFlow(graph, nodeTranslator, configuration);
+            },
             () -> estimationFacade.maxFlow(configuration),
             AlgorithmLabel.MaxFlow,
             sideEffect,
@@ -282,7 +290,11 @@ public final class InstrumentedPathFindingAlgorithms {
         ResultRenderer<CostFlowResult, RESULT, METADATA> resultRenderer
     ) {
         var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
-            .withGraphStoreFilteredETL(FlowAlgorithmRequirements.create(configuration.toMaxFlowParameters()));
+            .withGraphStoreFilteredETL(FlowAlgorithmRequirements.create(
+                configuration.sourceNodes(),
+                configuration.targetNodes(),
+                configuration.nodeCapacityProperty()
+            ));
 
         var secondGraphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
             .withGraphStoreFilteredETL(new RelationshipPropertyGraphStoreValidation(configuration.costProperty(), "costProperty"));
@@ -294,7 +306,10 @@ public final class InstrumentedPathFindingAlgorithms {
             false,
             configuration.costProperty(),
             Optional.of(secondGraphLoadETLBuilder),
-            (graph, secondGraph, __) -> algorithms.minCostMaxFlow(graph, secondGraph.orElseThrow(), configuration),
+            (graph, secondGraph, graphStore) -> {
+                var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+                return algorithms.minCostMaxFlow(graph, secondGraph.orElseThrow(), nodeTranslator, configuration);
+            },
             () -> estimationFacade.mcmf(configuration),
             AlgorithmLabel.MinCostMaxFlow,
             sideEffect,
