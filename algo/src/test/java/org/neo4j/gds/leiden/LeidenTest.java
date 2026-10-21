@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.Aggregation;
 import org.neo4j.gds.CommunityAlgorithmTasks;
+import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.TestProgressTrackerHelper;
@@ -326,6 +327,36 @@ class LeidenTest {
         assertThat(communities.toArray()).isEqualTo(new long[]{0, 1});
 
 
+    }
+
+    @Test
+    void shouldWorkIfSeedPropertyIsFiltered() {
+        // Context:
+        //      The initial seeding of Leiden assumes that if a seed property is provided,
+        //      then at least one node has the value set.
+        //
+        // Edge case:
+        //      If the seed property exist on a subset of the nodes, and we filter the
+        //      graph such that none of the filtered nodes has the property, then we
+        //      shouldn't crash.
+        var graphStore = GdlFactory.of("(a0: NodeA {seed: 1}), (a1: NodeB)").build();
+        var filteredGraph = graphStore.getGraph(NodeLabel.of("NodeB"));
+        int maxLevels = 3;
+        Leiden leiden = new Leiden(
+            filteredGraph,
+            maxLevels,
+            LeidenParameters.DEFAULT_GAMMA,
+            LeidenParameters.DEFAULT_THETA,
+            LeidenParameters.DEFAULT_INTERMEDIATE_COMMUNITIES,
+            19L,
+            filteredGraph.nodeProperties("seed"),
+            TOLERANCE_DEFAULT,
+            new Concurrency(1),
+            ProgressTracker.NULL_TRACKER,
+            TerminationFlag.RUNNING_TRUE
+        );
+
+        var __ = leiden.compute();
     }
 
     @Nested

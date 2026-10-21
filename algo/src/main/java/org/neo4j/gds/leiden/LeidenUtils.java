@@ -53,10 +53,9 @@ final class LeidenUtils {
     }
 
     static HugeLongArray createStartingCommunities(long nodeCount, @Nullable NodePropertyValues seedValues) {
-        return (seedValues == null) ? createSingleNodeCommunities(nodeCount) : createSeedCommunities(
-            nodeCount,
-            seedValues
-        );
+        return (seedValues == null || seedValues.getMaxLongPropertyValue().isEmpty())
+            ? createSingleNodeCommunities(nodeCount)
+            : createSeedCommunities(nodeCount, seedValues);
     }
 
     private LeidenUtils() {}
