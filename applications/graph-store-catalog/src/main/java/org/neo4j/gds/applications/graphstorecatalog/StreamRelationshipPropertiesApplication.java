@@ -132,12 +132,13 @@ public class StreamRelationshipPropertiesApplication {
                 var relationshipType = relTypeAndPropertyKeyAndValues.getLeft().name();
                 var propertyName = usesPropertyNameColumn ? relTypeAndPropertyKeyAndValues.getMiddle() : null;
 
-                Graph graph = relTypeAndPropertyKeyAndValues.getRight();
-                var originalSourceId = graph.toOriginalNodeId(nodeId);
+                var graph = relTypeAndPropertyKeyAndValues.getRight();
+                var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+                var originalSourceId = nodeTranslator.toOriginalNodeId(nodeId);
                 return graph
                     .streamRelationships(nodeId, Double.NaN)
                     .map(relationshipCursor -> {
-                        var originalTargetId = graph.toOriginalNodeId(relationshipCursor.targetId());
+                        var originalTargetId = nodeTranslator.toOriginalNodeId(relationshipCursor.targetId());
                         Number propertyValue = convertProperty.apply(relationshipCursor.property());
                         return outputMarshaller.produce(
                             originalSourceId,
