@@ -19,10 +19,9 @@
  */
 package org.neo4j.gds.procedures.pipelines;
 
-import org.neo4j.gds.core.model.TypedModel;
-import org.neo4j.gds.ml.models.Classifier;
-import org.neo4j.gds.ml.pipeline.linkPipeline.LinkPredictionModelInfo;
-import org.neo4j.gds.ml.pipeline.linkPipeline.train.LinkPredictionTrainConfig;
+import org.neo4j.gds.core.model.CustomInfo;
+import org.neo4j.gds.core.model.ModelType;
+import org.neo4j.gds.ml.training.TrainBaseConfig;
 import org.neo4j.gds.ml.training.TrainingStatistics;
 
 import java.util.Map;
@@ -33,15 +32,17 @@ public record LinkPredictionPipelineTrainResult(
         Map<String, Object> configuration,
         Map<String, Object> modelSelectionStats
 ) implements MLTrainResult {
-    public LinkPredictionPipelineTrainResult(
-        TypedModel<Classifier.ClassifierData, LinkPredictionTrainConfig, LinkPredictionModelInfo> model,
-        TrainingStatistics trainingStatistics,
-        long trainMillis
+    public static LinkPredictionPipelineTrainResult create(
+        long trainMillis,
+        String modelName, ModelType modelType, CustomInfo customInfo,
+        TrainBaseConfig trainConfig,
+        TrainingStatistics trainingStatistics
     ) {
-        this(
+        var modelInfo = MLTrainResult.createModelInfo(modelName, modelType, customInfo);
+        return new LinkPredictionPipelineTrainResult(
             trainMillis,
-            MLTrainResult.createModelInfo(model.name(), model.algoType(), model.customInfo()),
-            model.trainConfig().toMap(),
+            modelInfo,
+            trainConfig.toMap(),
             trainingStatistics.toMap()
         );
     }

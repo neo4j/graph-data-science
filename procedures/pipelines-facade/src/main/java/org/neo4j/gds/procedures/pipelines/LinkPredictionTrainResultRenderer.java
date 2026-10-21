@@ -38,11 +38,15 @@ class LinkPredictionTrainResultRenderer implements ResultRenderer<LinkPrediction
         if (result.isEmpty()) return Stream.empty();
 
         var linkPredictionTrainPipelineResult = result.get();
+        var model = linkPredictionTrainPipelineResult.model();
 
-        var linkPredictionTrainResult = new LinkPredictionPipelineTrainResult(
-            linkPredictionTrainPipelineResult.model(),
-            linkPredictionTrainPipelineResult.trainingStatistics(),
-            timings.computeMillis
+        var linkPredictionTrainResult = LinkPredictionPipelineTrainResult.create(
+            timings.computeMillis,
+            model.name(),
+            model.algoType(),
+            model.customInfo(),
+            model.trainConfig(),
+            linkPredictionTrainPipelineResult.trainingStatistics()
         );
 
         return Stream.of(linkPredictionTrainResult);

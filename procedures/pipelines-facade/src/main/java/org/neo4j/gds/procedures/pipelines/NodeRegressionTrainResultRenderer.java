@@ -38,11 +38,15 @@ class NodeRegressionTrainResultRenderer implements ResultRenderer<NodeRegression
         if (result.isEmpty()) return Stream.empty();
 
         var nodeRegressionTrainPipelineResult = result.get();
+        var model = nodeRegressionTrainPipelineResult.model();
 
-        var nodeClassificationPipelineTrainResult = new NodeRegressionPipelineTrainResult(
-            nodeRegressionTrainPipelineResult.model(),
-            nodeRegressionTrainPipelineResult.trainingStatistics(),
-            timings.computeMillis
+        var nodeClassificationPipelineTrainResult =  NodeRegressionPipelineTrainResult.create(
+            timings.computeMillis,
+            model.name(),
+            model.algoType(),
+            model.customInfo(),
+            model.trainConfig(),
+            nodeRegressionTrainPipelineResult.trainingStatistics()
         );
 
         return Stream.of(nodeClassificationPipelineTrainResult);

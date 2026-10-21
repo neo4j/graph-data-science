@@ -19,10 +19,9 @@
  */
 package org.neo4j.gds.procedures.pipelines;
 
-import org.neo4j.gds.core.model.TypedModel;
-import org.neo4j.gds.ml.models.Regressor;
-import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionPipelineModelInfo;
-import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionPipelineTrainConfig;
+import org.neo4j.gds.core.model.CustomInfo;
+import org.neo4j.gds.core.model.ModelType;
+import org.neo4j.gds.ml.training.TrainBaseConfig;
 import org.neo4j.gds.ml.training.TrainingStatistics;
 
 import java.util.Map;
@@ -33,16 +32,16 @@ public record NodeRegressionPipelineTrainResult(
     Map<String, Object> configuration,
     Map<String, Object> modelSelectionStats
 ) implements MLTrainResult {
-
-    public NodeRegressionPipelineTrainResult(
-        TypedModel<Regressor.RegressorData, NodeRegressionPipelineTrainConfig, NodeRegressionPipelineModelInfo> model,
-        TrainingStatistics trainingStatistics,
-        long trainMillis
+    public static NodeRegressionPipelineTrainResult create(
+        long trainMillis,
+        String modelName, ModelType modelType, CustomInfo customInfo,
+        TrainBaseConfig trainConfig,
+        TrainingStatistics trainingStatistics
     ) {
-        this(
+        return new NodeRegressionPipelineTrainResult(
             trainMillis,
-            MLTrainResult.createModelInfo(model.name(), model.algoType(), model.customInfo()),
-            model.trainConfig().toMap(),
+            MLTrainResult.createModelInfo(modelName, modelType, customInfo),
+            trainConfig.toMap(),
             trainingStatistics.toMap()
         );
     }

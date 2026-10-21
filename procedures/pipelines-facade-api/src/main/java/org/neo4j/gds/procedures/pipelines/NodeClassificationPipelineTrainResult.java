@@ -19,7 +19,10 @@
  */
 package org.neo4j.gds.procedures.pipelines;
 
-import org.neo4j.gds.ml.pipeline.nodePipeline.classification.train.NodeClassificationModelResult;
+import org.neo4j.gds.core.model.CustomInfo;
+import org.neo4j.gds.core.model.ModelType;
+import org.neo4j.gds.ml.training.TrainBaseConfig;
+import org.neo4j.gds.ml.training.TrainingStatistics;
 
 import java.util.Map;
 
@@ -30,14 +33,17 @@ public record NodeClassificationPipelineTrainResult(
         Map<String, Object> modelSelectionStats
 ) implements MLTrainResult {
     public static NodeClassificationPipelineTrainResult create(
-        NodeClassificationModelResult pipelineResult,
-        long trainMillis
+        long trainMillis,
+        String modelName, ModelType modelType, CustomInfo customInfo,
+        TrainBaseConfig trainConfig,
+        TrainingStatistics trainingStatistics
     ) {
-        var modelSelectionStats = pipelineResult.trainingStatistics().toMap();
-        var model = pipelineResult.model();
-        var modelInfo = MLTrainResult.createModelInfo(model.name(), model.algoType(), model.customInfo());
-        var trainConfig = pipelineResult.model().trainConfig().toMap();
-        return new NodeClassificationPipelineTrainResult(trainMillis, modelInfo, trainConfig, modelSelectionStats);
+        var modelInfo = MLTrainResult.createModelInfo(modelName, modelType, customInfo);
+        return new NodeClassificationPipelineTrainResult(
+            trainMillis,
+            modelInfo,
+            trainConfig.toMap(),
+            trainingStatistics.toMap()
+        );
     }
-
 }

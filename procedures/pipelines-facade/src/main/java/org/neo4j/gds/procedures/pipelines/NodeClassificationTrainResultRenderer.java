@@ -38,10 +38,15 @@ class NodeClassificationTrainResultRenderer implements ResultRenderer<NodeClassi
         if (result.isEmpty()) return Stream.empty();
 
         var nodeClassificationModelResult = result.get();
+        var model = nodeClassificationModelResult.model();
 
         var nodeClassificationPipelineTrainResult = NodeClassificationPipelineTrainResult.create(
-            nodeClassificationModelResult,
-            timings.computeMillis
+            timings.computeMillis,
+            model.name(),
+            model.algoType(),
+            model.customInfo(),
+            model.trainConfig(),
+            nodeClassificationModelResult.trainingStatistics()
         );
 
         return Stream.of(nodeClassificationPipelineTrainResult);
