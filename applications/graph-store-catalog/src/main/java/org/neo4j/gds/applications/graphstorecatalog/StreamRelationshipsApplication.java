@@ -20,14 +20,13 @@
 package org.neo4j.gds.applications.graphstorecatalog;
 
 import org.eclipse.collections.impl.tuple.Tuples;
-import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
-public class StreamRelationshipsApplication {
+class StreamRelationshipsApplication {
     Stream<TopologyResult> compute(GraphStore graphStore, GraphStreamRelationshipsConfig configuration) {
         var relationshipTypesAndGraphs = configuration.relationshipTypeIdentifiers(graphStore).stream()
             .map(relationshipType -> Tuples.pair(relationshipType.name(), graphStore.getGraph(relationshipType)))
@@ -40,15 +39,16 @@ public class StreamRelationshipsApplication {
                 .boxed()
                 .flatMap(nodeId -> relationshipTypesAndGraphs.stream().flatMap(graphAndRelationshipType -> {
                     var relationshipType = graphAndRelationshipType.getOne();
-                    Graph graph = graphAndRelationshipType.getTwo();
+                    var graph = graphAndRelationshipType.getTwo();
+                    var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
-                    var originalSourceId = graph.toOriginalNodeId(nodeId);
+                    var originalSourceId = nodeTranslator.toOriginalNodeId(nodeId);
 
                     return graph
                         .streamRelationships(nodeId, Double.NaN)
                         .map(relationshipCursor -> new TopologyResult(
                             originalSourceId,
-                            graph.toOriginalNodeId(relationshipCursor.targetId()),
+                            nodeTranslator.toOriginalNodeId(relationshipCursor.targetId()),
                             relationshipType
                         ));
                 }))
