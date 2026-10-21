@@ -22,7 +22,7 @@ package org.neo4j.gds.core.io;
 import org.neo4j.gds.PropertyMapping;
 import org.neo4j.gds.PropertyMappings;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.transaction.TransactionContext;
 import org.neo4j.gds.utils.StringFormatting;
 import org.neo4j.graphdb.NotFoundException;
@@ -51,7 +51,7 @@ public record NeoNodeProperties(Map<String, LongFunction<Object>> neoNodePropert
                 PropertyMapping::externalPropertyKey,
                     propertyMapping -> NeoProperties.of(
                         transactionContext,
-                        graphStore.nodes(),
+                        graphStore.nodeTranslator(),
                         propertyMapping,
                         log
                     )
@@ -64,27 +64,27 @@ public record NeoNodeProperties(Map<String, LongFunction<Object>> neoNodePropert
     static final class NeoProperties implements LongFunction<Object> {
 
         private final TransactionContext transactionContext;
-        private final IdMap idMap;
+        private final NodeTranslator nodeTranslator;
         private final PropertyMapping propertyMapping;
         private final Log log;
 
         static LongFunction<Object> of(
             TransactionContext transactionContext,
-            IdMap idMap,
+            NodeTranslator nodeTranslator,
             PropertyMapping propertyMapping,
             Log log
         ) {
-            return new NeoProperties(transactionContext, idMap, propertyMapping, log);
+            return new NeoProperties(transactionContext, nodeTranslator, propertyMapping, log);
         }
 
         private NeoProperties(
             TransactionContext transactionContext,
-            IdMap idMap,
+            NodeTranslator nodeTranslator,
             PropertyMapping propertyMapping,
             Log log
         ) {
             this.transactionContext = transactionContext;
-            this.idMap = idMap;
+            this.nodeTranslator = nodeTranslator;
             this.propertyMapping = propertyMapping;
             this.log = log;
         }
@@ -92,7 +92,7 @@ public record NeoNodeProperties(Map<String, LongFunction<Object>> neoNodePropert
         @Override
         public Object apply(long nodeId) {
             return transactionContext.apply((tx, ktx) -> {
-                var neo4jNodeId = idMap.toOriginalNodeId(nodeId);
+                var neo4jNodeId = nodeTranslator.toOriginalNodeId(nodeId);
                 try {
                     var node = tx.getNodeById(neo4jNodeId);
                     return node.getProperty(
