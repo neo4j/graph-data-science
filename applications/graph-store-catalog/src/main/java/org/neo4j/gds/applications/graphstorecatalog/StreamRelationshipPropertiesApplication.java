@@ -19,20 +19,19 @@
  */
 package org.neo4j.gds.applications.graphstorecatalog;
 
-import org.apache.commons.lang3.tuple.Triple;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodeproperties.ValueType;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies;
+import org.neo4j.gds.logging.Log;
 import org.neo4j.gds.progress.logging.LoggerForProgressTracking;
+import org.neo4j.gds.progress.tasks.Tasks;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.progress.tracking.TaskProgressTracker;
-import org.neo4j.gds.progress.tasks.Tasks;
-import org.neo4j.gds.logging.Log;
 
 import java.util.Collection;
-import java.util.List;
 import java.util.Optional;
 import java.util.function.DoubleFunction;
 import java.util.function.Function;
@@ -43,6 +42,15 @@ import java.util.stream.Stream;
 public class StreamRelationshipPropertiesApplication {
     private final Log log;
     private final LoggerForProgressTracking loggerForProgressTracking;
+
+    record RelationshipPropertyGraph(
+        String relationshipType,
+        String relationshipProperty,
+        DoubleFunction<Number> convertPropertyFn,
+        Graph graph,
+        NodeTranslator nodeTranslator
+    ) {
+    }
 
     protected StreamRelationshipPropertiesApplication(Log log, LoggerForProgressTracking loggerForProgressTracking) {
         this.log = log;
@@ -58,23 +66,34 @@ public class StreamRelationshipPropertiesApplication {
     ) {
         Collection<RelationshipType> validRelationshipTypes = configuration.validRelationshipTypes(graphStore);
 
-        var relationshipPropertyKeysAndValues = validRelationshipTypes
+        var relationshipPropertyGraphs = validRelationshipTypes
             .stream()
             .flatMap(relType -> configuration.relationshipProperties()
                 .stream()
                 .filter(propertyKey -> graphStore.hasRelationshipProperty(relType, propertyKey))
-                .map(propertyKey -> Triple.of(
-                    relType,
-                    propertyKey,
-                    graphStore.getGraph(relType, Optional.of(propertyKey))
-                ))
+                .map(propertyKey -> {
+                        var graph = graphStore.getGraph(relType, Optional.of(propertyKey));
+                        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+                        DoubleFunction<Number> convertPropertyFn = graphStore.relationshipPropertyType(propertyKey) == ValueType.DOUBLE
+                            ? property -> property
+                            : property -> (long) property;
+
+                        return new RelationshipPropertyGraph(
+                            relType.name(),
+                            propertyKey,
+                            convertPropertyFn,
+                            graph,
+                            nodeTranslator
+                        );
+                    }
+                )
             )
             .collect(Collectors.toList());
 
         var task = Tasks.leaf(
             "Graph :: RelationshipProperties :: Stream",
             configuration.concurrency(),
-            graphStore.nodeCount() * relationshipPropertyKeysAndValues.size()
+            graphStore.nodeCount() * relationshipPropertyGraphs.size()
         );
 
         var jobId = configuration.jobId();
@@ -94,7 +113,7 @@ public class StreamRelationshipPropertiesApplication {
             usesPropertyNameColumn,
             outputMarshaller,
             taskProgressTracker,
-            relationshipPropertyKeysAndValues
+            relationshipPropertyGraphs
         );
     }
 
@@ -103,7 +122,7 @@ public class StreamRelationshipPropertiesApplication {
         boolean usesPropertyNameColumn,
         GraphStreamRelationshipPropertyOrPropertiesResultProducer<T> outputMarshaller,
         ProgressTracker taskProgressTracker,
-        List<Triple<RelationshipType, String, Graph>> relationshipPropertyKeysAndValues
+        Collection<RelationshipPropertyGraph> relationshipPropertyGraphs
     ) {
         taskProgressTracker.beginSubTask();
 
@@ -111,7 +130,7 @@ public class StreamRelationshipPropertiesApplication {
             graphStore,
             usesPropertyNameColumn,
             outputMarshaller,
-            relationshipPropertyKeysAndValues
+            relationshipPropertyGraphs
         ).onClose(taskProgressTracker::endSubTask);
     }
 
@@ -119,27 +138,24 @@ public class StreamRelationshipPropertiesApplication {
         GraphStore graphStore,
         boolean usesPropertyNameColumn,
         GraphStreamRelationshipPropertyOrPropertiesResultProducer<T> outputMarshaller,
-        List<Triple<RelationshipType, String, Graph>> relationshipPropertyKeysAndValues
+        Collection<RelationshipPropertyGraph> relationshipPropertyGraphs
     ) {
         return LongStream
             .range(0, graphStore.nodeCount())
-            .mapToObj(nodeId -> relationshipPropertyKeysAndValues.stream().flatMap(relTypeAndPropertyKeyAndValues -> {
-                ValueType valueType = graphStore.relationshipPropertyType(relTypeAndPropertyKeyAndValues.getMiddle());
-                DoubleFunction<Number> convertProperty = valueType == ValueType.DOUBLE
-                    ? property -> property
-                    : property -> (long) property;
+            .mapToObj(nodeId -> relationshipPropertyGraphs.stream().flatMap(relationshipPropertyGraph -> {
+                var relationshipType = relationshipPropertyGraph.relationshipType();
+                var propertyName = usesPropertyNameColumn ? relationshipPropertyGraph.relationshipProperty() : null;
+                var convertPropertyFn = relationshipPropertyGraph.convertPropertyFn();
 
-                var relationshipType = relTypeAndPropertyKeyAndValues.getLeft().name();
-                var propertyName = usesPropertyNameColumn ? relTypeAndPropertyKeyAndValues.getMiddle() : null;
+                var graph = relationshipPropertyGraph.graph();
+                var nodeTranslator = relationshipPropertyGraph.nodeTranslator();
 
-                var graph = relTypeAndPropertyKeyAndValues.getRight();
-                var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
                 var originalSourceId = nodeTranslator.toOriginalNodeId(nodeId);
                 return graph
                     .streamRelationships(nodeId, Double.NaN)
                     .map(relationshipCursor -> {
                         var originalTargetId = nodeTranslator.toOriginalNodeId(relationshipCursor.targetId());
-                        Number propertyValue = convertProperty.apply(relationshipCursor.property());
+                        var propertyValue = convertPropertyFn.apply(relationshipCursor.property());
                         return outputMarshaller.produce(
                             originalSourceId,
                             originalTargetId,
