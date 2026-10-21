@@ -106,6 +106,7 @@ class NodeLabelMutatorApplicationTest {
             .contains(NodeLabel.of("TestLabel"));
 
         var modifiedGraph = graphStore.getGraph(NodeLabel.of("TestLabel"));
+        var nodeTranslator = graphStore.nodeTranslator(modifiedGraph.rootNodeMapping());
         assertions.assertThat(modifiedGraph.nodeCount())
             .as("There should be two  nodes")
             .isEqualTo(2L);
@@ -114,7 +115,7 @@ class NodeLabelMutatorApplicationTest {
 
         modifiedGraph.forEachNode(
             nodeId -> {
-                assertions.assertThat(modifiedGraph.toOriginalNodeId(nodeId))
+                assertions.assertThat(nodeTranslator.toOriginalNodeId(nodeId))
                     .asInstanceOf(LONG)
                     .as("Only nodes `b` and `c` should have the `TestLabel` applied.")
                     .isIn(
@@ -163,6 +164,8 @@ class NodeLabelMutatorApplicationTest {
             .contains(NodeLabel.of("TestLabel"));
 
         var modifiedGraph = graphStore.getGraph(NodeLabel.of("TestLabel"));
+        var nodeTranslator = graphStore.nodeTranslator(modifiedGraph.rootNodeMapping());
+
         assertions.assertThat(modifiedGraph.nodeCount())
             .as("There should be two  nodes")
             .isEqualTo(2L);
@@ -171,7 +174,7 @@ class NodeLabelMutatorApplicationTest {
 
         modifiedGraph.forEachNode(
             nodeId -> {
-                assertions.assertThat(modifiedGraph.toOriginalNodeId(nodeId))
+                assertions.assertThat(nodeTranslator.toOriginalNodeId(nodeId))
                     .asInstanceOf(LONG)
                     .as("Only nodes `a` and `c` should have the `TestLabel` applied.")
                     .isIn(
@@ -220,6 +223,7 @@ class NodeLabelMutatorApplicationTest {
             .contains(NodeLabel.of("TestLabel"));
 
         var modifiedGraph = allGraphStore.getGraph(NodeLabel.of("TestLabel"));
+        var nodeTranslator = allGraphStore.nodeTranslator(modifiedGraph.rootNodeMapping());
         assertions.assertThat(modifiedGraph.nodeCount())
             .as("There should be three  nodes")
             .isEqualTo(3L);
@@ -228,7 +232,7 @@ class NodeLabelMutatorApplicationTest {
 
         modifiedGraph.forEachNode(
             nodeId -> {
-                assertions.assertThat(modifiedGraph.toOriginalNodeId(nodeId))
+                assertions.assertThat(nodeTranslator.toOriginalNodeId(nodeId))
                     .asInstanceOf(LONG)
                     .as("Nodes `a` and `b` and `d` should have the `TestLabel` applied.")
                     .isIn(

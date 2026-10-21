@@ -31,6 +31,7 @@ import org.neo4j.gds.progress.tracking.ProgressTracker;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.LongAdder;
+import java.util.stream.LongStream;
 
 public class NodeLabelMutatorApplication {
     public MutateLabelResult compute(
@@ -40,8 +41,6 @@ public class NodeLabelMutatorApplication {
         MutateLabelConfig configuration,
         Expression nodeFilter
     ) {
-
-
         var mutateMillis = new AtomicLong();
         var nodeCounter = new LongAdder();
         try (ProgressTimer ignored = ProgressTimer.start(mutateMillis::set)) {
@@ -54,21 +53,21 @@ public class NodeLabelMutatorApplication {
                 ProgressTracker.NULL_TRACKER
             );
 
-            var idMap = filteredNodes.idMap();
             var nodeLabelToMutate = NodeLabel.of(nodeLabelAsString);
             graphStore.addNodeLabel(nodeLabelToMutate);
-            idMap.forEachNode(
-                nodeId -> {
-                    var originalNodeId = idMap.toOriginalNodeId(nodeId);
-                    var mappedNodeId = graphStore.nodes().toMappedNodeId(originalNodeId);
+
+            var subgraphTranslator = filteredNodes.idMap().nodeTranslator();
+            var originTranslator = graphStore.nodeTranslator();
+
+            LongStream.range(0, subgraphTranslator.nodeCount()).forEach(nodeId -> {
+                    var originalNodeId = subgraphTranslator.toOriginalNodeId(nodeId);
+                    var mappedNodeId = originTranslator.toMappedNodeId(originalNodeId);
                     graphStore.nodes().addNodeIdToLabel(mappedNodeId, nodeLabelToMutate);
                     nodeCounter.increment();
-                    return true;
                 }
             );
-
-
         }
+
         return new MutateLabelResult(
             mutateMillis.get(),
             graphName.value(),
