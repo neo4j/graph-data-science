@@ -22,7 +22,8 @@ package org.neo4j.gds.applications.graphstorecatalog;
 import org.apache.commons.lang3.tuple.Pair;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeLabels;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies;
 import org.neo4j.gds.progress.logging.LoggerForProgressTracking;
@@ -63,6 +64,7 @@ public class StreamNodePropertiesApplication {
         var nodeLabels = configuration.validNodeLabels(graphStore);
 
         var subGraph = graphStore.getGraph(nodeLabels, graphStore.relationshipTypes(), Optional.empty());
+        var nodeTranslator = graphStore.nodeTranslator(subGraph.rootNodeMapping());
 
         var nodePropertyKeysAndValues = configuration.nodeProperties().stream()
             .map(propertyKey -> Pair.of(propertyKey, subGraph.nodeProperties(propertyKey)))
@@ -72,6 +74,7 @@ public class StreamNodePropertiesApplication {
             requestScopedDependencies,
             configuration,
             subGraph,
+            nodeTranslator,
             nodePropertyKeysAndValues,
             usesPropertyNameColumn,
             outputMarshaller
@@ -81,14 +84,15 @@ public class StreamNodePropertiesApplication {
     private <T> Stream<T> _compute(
         RequestScopedDependencies requestScopedDependencies,
         GraphExportNodePropertiesConfig configuration,
-        IdMap idMap,
+        NodeLabels nodeLabels,
+        NodeTranslator nodeTranslator,
         Collection<Pair<String, NodePropertyValues>> nodePropertyKeysAndValues,
         boolean usesPropertyNameColumn,
         GraphStreamNodePropertyOrPropertiesResultProducer<T> outputMarshaller
     ) {
         var task = Tasks.leaf(
             "Graph :: NodeProperties :: Stream",
-            configuration.concurrency(), idMap.nodeCount() * nodePropertyKeysAndValues.size()
+            configuration.concurrency(), nodeTranslator.nodeCount() * nodePropertyKeysAndValues.size()
         );
 
         var jobId = configuration.jobId();
@@ -105,7 +109,8 @@ public class StreamNodePropertiesApplication {
 
         return computeWithProgressTracking(
             configuration,
-            idMap,
+            nodeLabels,
+            nodeTranslator,
             nodePropertyKeysAndValues,
             usesPropertyNameColumn,
             progressTracker,
@@ -115,7 +120,8 @@ public class StreamNodePropertiesApplication {
 
     <T> Stream<T> computeWithProgressTracking(
         GraphExportNodePropertiesConfig configuration,
-        IdMap idMap,
+        NodeLabels nodeLabels,
+        NodeTranslator nodeTranslator,
         Collection<Pair<String, NodePropertyValues>> nodePropertyKeysAndValues,
         boolean usesPropertyNameColumn,
         ProgressTracker progressTracker,
@@ -127,7 +133,8 @@ public class StreamNodePropertiesApplication {
 
         return computeNodePropertyStream(
             configuration,
-            idMap,
+            nodeLabels,
+            nodeTranslator,
             nodePropertyKeysAndValues,
             usesPropertyNameColumn,
             progressTracker,
@@ -137,20 +144,21 @@ public class StreamNodePropertiesApplication {
 
     <T> Stream<T> computeNodePropertyStream(
         GraphExportNodePropertiesConfig configuration,
-        IdMap idMap,
+        NodeLabels nodeLabels,
+        NodeTranslator nodeTranslator,
         Collection<Pair<String, NodePropertyValues>> nodePropertyKeysAndValues,
         boolean usesPropertyNameColumn,
         ProgressTracker progressTracker,
         GraphStreamNodePropertyOrPropertiesResultProducer<T> outputMarshaller
     ) {
         Function<Long, List<String>> nodeLabelsFn = configuration.listNodeLabels()
-            ? nodeId -> idMap.nodeLabels(nodeId).stream().map(NodeLabel::name).collect(Collectors.toList())
+            ? nodeId -> nodeLabels.nodeLabels(nodeId).stream().map(NodeLabel::name).collect(Collectors.toList())
             : __ -> Collections.emptyList();
 
-        return LongStream.range(0, idMap.nodeCount())
+        return LongStream.range(0, nodeTranslator.nodeCount())
             .boxed()
             .flatMap(nodeId -> {
-                    var originalId = idMap.toOriginalNodeId(nodeId);
+                    var originalId = nodeTranslator.toOriginalNodeId(nodeId);
 
                     return nodePropertyKeysAndValues.stream().map(propertyKeyAndValues -> {
                             progressTracker.onProgress();
