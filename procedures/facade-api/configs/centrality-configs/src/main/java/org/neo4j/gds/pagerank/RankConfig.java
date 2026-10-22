@@ -21,6 +21,7 @@ package org.neo4j.gds.pagerank;
 
 import org.neo4j.gds.InputNodes;
 import org.neo4j.gds.annotation.Configuration;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.beta.pregel.Partitioning;
 import org.neo4j.gds.beta.pregel.PregelConfig;
 import org.neo4j.gds.config.SourceNodesWithPropertiesConfig;
@@ -38,6 +39,11 @@ public interface RankConfig extends
     @Configuration.ToMapValue("org.neo4j.gds.config.SourceNodesWithPropertiesConfig.SourceNodesFactory#toMapOutput")
     default InputNodes sourceNodes() {
         return InputNodes.EMPTY_INPUT_NODES;
+    }
+
+    @Configuration.Ignore
+    default RankParameters toRankParameters(NodeTranslator nodeTranslator) {
+        return new RankParameters(sourceNodes().translate(nodeTranslator));
     }
 
     @Override

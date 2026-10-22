@@ -19,38 +19,22 @@
  */
 package org.neo4j.gds.pagerank;
 
-import org.neo4j.gds.InputNodes;
-import org.neo4j.gds.ListInputNodes;
-import org.neo4j.gds.MapInputNodes;
+import org.neo4j.gds.TranslatedInputNodes;
+import org.neo4j.gds.TranslatedListInputNodes;
+import org.neo4j.gds.TranslatedMapInputNodes;
 
-import java.util.HashMap;
-import java.util.function.LongUnaryOperator;
 
 public final class InitialProbabilityFactory {
 
     private InitialProbabilityFactory() {}
 
-    public static InitialProbabilityProvider create(
-        LongUnaryOperator toMappedId,
-        double alpha,
-        InputNodes sourceNodes
-    ) {
-        if (sourceNodes == InputNodes.EMPTY_INPUT_NODES) {
+    public static InitialProbabilityProvider create(double alpha, TranslatedInputNodes sourceNodes) {
+        if (sourceNodes.inputNodes().isEmpty()) {
             return new GlobalRestartProbability(alpha);
-        } else if (sourceNodes instanceof ListInputNodes) {
-            var newSourceNodes = sourceNodes.inputNodes()
-                .stream()
-                .mapToLong(toMappedId::applyAsLong)
-                .boxed()
-                .toList();
-            return new SourceBasedRestartProbabilityList(alpha, newSourceNodes);
-        } else if (sourceNodes instanceof MapInputNodes) {
-            var newMap = new HashMap<Long, Double>();
-            for (var entry : ((MapInputNodes) sourceNodes).map().entrySet()) {
-                var newKey = toMappedId.applyAsLong(entry.getKey());
-                newMap.put(newKey, entry.getValue());
-            }
-            return new SourceBasedRestartProbability(alpha, newMap);
+        } else if (sourceNodes instanceof TranslatedListInputNodes list) {
+            return new SourceBasedRestartProbabilityList(alpha, list.inputNodes().stream().toList());
+        } else if (sourceNodes instanceof TranslatedMapInputNodes map) {
+            return new SourceBasedRestartProbability(alpha, map.map());
         } else {
             throw new IllegalArgumentException("Unsupported source nodes type");
         }
