@@ -21,8 +21,9 @@ package org.neo4j.gds.applications.algorithms.centrality;
 
 import org.neo4j.gds.CentralityAlgorithmTasks;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerManager;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
+import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerManager;
 import org.neo4j.gds.articulationpoints.ArticulationPointsBaseConfig;
 import org.neo4j.gds.articulationpoints.ArticulationPointsResult;
 import org.neo4j.gds.articulationpoints.ArticulationPointsToParameters;
@@ -67,12 +68,18 @@ class TrackedCentralityAlgorithms {
         this.progressTrackerCreator = progressTrackerCreator;
     }
 
-    PageRankResult articleRank(Graph graph, ArticleRankConfig configuration) {
+    PageRankResult articleRank(GraphStore graphStore, Graph graph, ArticleRankConfig configuration) {
         var task = CentralityAlgorithmTasks.articleRank(graph, configuration);
         var progressTracker = progressTrackerCreator.create(task, configuration);
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
-            () -> algorithms.articleRank(graph, configuration, progressTracker),
+            () -> algorithms.articleRank(
+                graph,
+                configuration,
+                configuration.toRankParameters(nodeTranslator),
+                progressTracker
+            ),
             progressTracker,
             true
         );
@@ -156,12 +163,18 @@ class TrackedCentralityAlgorithms {
         );
     }
 
-    PageRankResult eigenVector(Graph graph, EigenvectorConfig configuration) {
+    PageRankResult eigenVector(GraphStore graphStore, Graph graph, EigenvectorConfig configuration) {
         var task = CentralityAlgorithmTasks.eigenVector(graph, configuration);
         var progressTracker = progressTrackerCreator.create(task, configuration);
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
-            () -> algorithms.eigenVector(graph, configuration, progressTracker),
+            () -> algorithms.eigenVector(
+                graph,
+                configuration,
+                configuration.toRankParameters(nodeTranslator),
+                progressTracker
+            ),
             progressTracker,
             true
         );
@@ -200,12 +213,18 @@ class TrackedCentralityAlgorithms {
         );
     }
 
-    PageRankResult pageRank(Graph graph, PageRankConfig configuration) {
+    PageRankResult pageRank(GraphStore graphStore, Graph graph, PageRankConfig configuration) {
         var task = CentralityAlgorithmTasks.pageRank(graph, configuration);
         var progressTracker = progressTrackerCreator.create(task, configuration);
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
-            () -> algorithms.pageRank(graph, configuration, progressTracker),
+            () -> algorithms.pageRank(
+                graph,
+                configuration,
+                configuration.toRankParameters(nodeTranslator),
+                progressTracker
+            ),
             progressTracker,
             true
         );

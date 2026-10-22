@@ -21,7 +21,8 @@ package org.neo4j.gds.similarity;
 
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.LabelInformation;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.similarity.filtering.NodeFilter;
 
 import java.util.Collection;
@@ -36,14 +37,14 @@ import java.util.Collection;
  *
  * The spec is created using {@code org.neo4j.gds.similarity.filtering.NodeFilterSpecFactory.create(Object);}
  * and the {@link org.neo4j.gds.similarity.filtering.NodeFilter} is then created
- * using {@link NodeFilterSpec#toNodeFilter(org.neo4j.gds.api.nodes.IdMap)}.
+ * using {@link NodeFilterSpec#toNodeFilter(org.neo4j.gds.api.nodes.NodeTranslator, org.neo4j.gds.api.nodes.LabelInformation)}.
  */
 public interface NodeFilterSpec {
-    NodeFilter toNodeFilter(IdMap idMap);
+    NodeFilter toNodeFilter(NodeTranslator nodeTranslator, LabelInformation labelInformation);
 
     NodeFilterSpec noOp = new NodeFilterSpec() {
         @Override
-        public NodeFilter toNodeFilter(IdMap idMap) {
+        public NodeFilter toNodeFilter(NodeTranslator nodeTranslator, LabelInformation labelInformation) {
             return NodeFilter.ALLOW_EVERYTHING;
         }
 

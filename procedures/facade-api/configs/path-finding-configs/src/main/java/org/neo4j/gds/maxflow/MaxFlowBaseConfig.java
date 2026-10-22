@@ -24,6 +24,7 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.annotation.Configuration;
 import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.config.AlgoBaseConfig;
 import org.neo4j.gds.config.ConfigNodesValidations;
 import org.neo4j.gds.config.RelationshipWeightConfig;
@@ -115,10 +116,10 @@ public interface MaxFlowBaseConfig extends AlgoBaseConfig, RelationshipWeightCon
     }
 
     @Configuration.Ignore
-    default MaxFlowParameters toMaxFlowParameters() {
+    default MaxFlowParameters toMaxFlowParameters(NodeTranslator nodeTranslator) {
         return new MaxFlowParameters(
-            sourceNodes(),
-            targetNodes(),
+            sourceNodes().translate(nodeTranslator),
+            targetNodes().translate(nodeTranslator),
             concurrency(),
             freq(),
             useGapRelabelling(),

@@ -19,26 +19,17 @@
  */
 package org.neo4j.gds.similarity.filtering;
 
-import org.neo4j.gds.api.nodes.IdMap;
-
 import java.util.Set;
-import java.util.stream.Collectors;
 
 public final class NodeIdNodeFilter implements NodeFilter {
+    private final Set<Long> internalNodeIds;
 
-    public static NodeIdNodeFilter create(Set<Long> externalNodeIds, IdMap idMap) {
-        var mappedNodeIds = externalNodeIds.stream().map(idMap::toMappedNodeId).collect(Collectors.toSet());
-        return new NodeIdNodeFilter(mappedNodeIds);
-    }
-
-    private final Set<Long> nodeIds;
-
-    private NodeIdNodeFilter(Set<Long> nodeIds) {
-        this.nodeIds = nodeIds;
+    public NodeIdNodeFilter(Set<Long> internalNodeIds) {
+        this.internalNodeIds = internalNodeIds;
     }
 
     @Override
     public boolean test(long nodeId) {
-        return nodeIds.contains(nodeId);
+        return internalNodeIds.contains(nodeId);
     }
 }

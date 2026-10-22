@@ -36,7 +36,6 @@ import org.neo4j.gds.closeness.ClosenessCentralityParameters;
 import org.neo4j.gds.closeness.ClosenessCentralityResult;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.degree.DegreeCentrality;
 import org.neo4j.gds.degree.DegreeCentralityParameters;
 import org.neo4j.gds.degree.DegreeCentralityResult;
@@ -62,6 +61,8 @@ import org.neo4j.gds.pagerank.PageRankAlgorithm;
 import org.neo4j.gds.pagerank.PageRankComputation;
 import org.neo4j.gds.pagerank.PageRankConfig;
 import org.neo4j.gds.pagerank.PageRankResult;
+import org.neo4j.gds.pagerank.RankParameters;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import static org.neo4j.gds.pagerank.PageRankVariant.ARTICLE_RANK;
@@ -75,8 +76,13 @@ public class CentralityAlgorithms {
         this.terminationFlag = terminationFlag;
     }
 
-    public PageRankResult articleRank(Graph graph, ArticleRankConfig configuration, ProgressTracker progressTracker) {
-        var articleRankComputation = articleRankComputation(graph, configuration);
+    public PageRankResult articleRank(
+        Graph graph,
+        ArticleRankConfig configuration,
+        RankParameters parameters,
+        ProgressTracker progressTracker
+    ) {
+        var articleRankComputation = articleRankComputation(graph, configuration, parameters);
 
         var articleRank = new PageRankAlgorithm(
             graph,
@@ -161,9 +167,10 @@ public class CentralityAlgorithms {
     public PageRankResult eigenVector(
         Graph graph,
         EigenvectorConfig configuration,
+        RankParameters parameters,
         ProgressTracker progressTracker
     ) {
-        var eigenvectorComputation = eigenvectorComputation(graph, configuration);
+        var eigenvectorComputation = eigenvectorComputation(graph, configuration, parameters);
 
         var eigenvector = new PageRankAlgorithm(
             graph,
@@ -226,8 +233,13 @@ public class CentralityAlgorithms {
     }
 
 
-    public PageRankResult pageRank(Graph graph, PageRankConfig configuration, ProgressTracker progressTracker) {
-        var pageRankComputation = pageRankComputation(graph, configuration);
+    public PageRankResult pageRank(
+        Graph graph,
+        PageRankConfig configuration,
+        RankParameters parameters,
+        ProgressTracker progressTracker
+    ) {
+        var pageRankComputation = pageRankComputation(graph, configuration, parameters);
 
         var pageRank = new PageRankAlgorithm(
             graph,
@@ -242,7 +254,11 @@ public class CentralityAlgorithms {
         return pageRank.compute();
     }
 
-    private ArticleRankComputation articleRankComputation(Graph graph, ArticleRankConfig configuration) {
+    private ArticleRankComputation articleRankComputation(
+        Graph graph,
+        ArticleRankConfig configuration,
+        RankParameters parameters
+    ) {
         var degreeFunction = DegreeFunctions.pageRankDegreeFunction(
             graph,
             configuration.hasRelationshipWeightProperty(),
@@ -252,9 +268,8 @@ public class CentralityAlgorithms {
 
         var alpha = 1 - configuration.dampingFactor();
         InitialProbabilityProvider probabilityProvider = InitialProbabilityFactory.create(
-            graph::toMappedNodeId,
             alpha,
-            configuration.sourceNodes()
+            parameters.sourceNodes()
         );
 
         double avgDegree = DegreeFunctions.averageDegree(graph, configuration.concurrency());
@@ -263,12 +278,11 @@ public class CentralityAlgorithms {
 
     private EigenvectorComputation eigenvectorComputation(
         Graph graph,
-        EigenvectorConfig configuration
+        EigenvectorConfig configuration,
+        RankParameters parameters
     ) {
-        var mappedSourceNodes = new LongScatterSet(configuration.sourceNodes().inputNodes().size());
-        configuration.sourceNodes().inputNodes().stream()
-            .mapToLong(graph::toMappedNodeId)
-            .forEach(mappedSourceNodes::add);
+        var mappedSourceNodes = new LongScatterSet(parameters.sourceNodes().inputNodes().size());
+        parameters.sourceNodes().inputNodes().forEach(mappedSourceNodes::add);
 
         boolean hasRelationshipWeightProperty = configuration.hasRelationshipWeightProperty();
         Concurrency concurrency = configuration.concurrency();
@@ -287,7 +301,11 @@ public class CentralityAlgorithms {
         );
     }
 
-    private PageRankComputation pageRankComputation(Graph graph, PageRankConfig configuration) {
+    private PageRankComputation pageRankComputation(
+        Graph graph,
+        PageRankConfig configuration,
+        RankParameters parameters
+    ) {
         var degreeFunction = DegreeFunctions.pageRankDegreeFunction(
             graph,
             configuration.hasRelationshipWeightProperty(),
@@ -297,9 +315,8 @@ public class CentralityAlgorithms {
 
         var alpha = 1 - configuration.dampingFactor();
         InitialProbabilityProvider probabilityProvider = InitialProbabilityFactory.create(
-            graph::toMappedNodeId,
             alpha,
-            configuration.sourceNodes()
+            parameters.sourceNodes()
         );
         return new PageRankComputation(configuration, probabilityProvider, degreeFunction);
     }

@@ -20,15 +20,15 @@
 package org.neo4j.gds.similarity.filtering;
 
 import org.neo4j.gds.NodeLabel;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.LabelInformation;
 
 import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
 public final class LabelNodeFilter implements NodeFilter {
 
-    public static LabelNodeFilter create(String labelString, IdMap idMap) {
+    public static LabelNodeFilter create(String labelString, LabelInformation labelInformation) {
         NodeLabel label = null;
-        for (var existingLabel : idMap.availableNodeLabels()) {
+        for (var existingLabel : labelInformation.availableNodeLabels()) {
             if (existingLabel.name.equalsIgnoreCase(labelString)) {
                 label = existingLabel;
             }
@@ -39,19 +39,19 @@ public final class LabelNodeFilter implements NodeFilter {
                 labelString
             ));
         }
-        return new LabelNodeFilter(label, idMap);
+        return new LabelNodeFilter(label, labelInformation);
     }
 
     private final NodeLabel label;
-    private final IdMap idMap;
+    private final LabelInformation labelInformation;
 
-    private LabelNodeFilter(NodeLabel label, IdMap idMap) {
+    private LabelNodeFilter(NodeLabel label, LabelInformation labelInformation) {
         this.label = label;
-        this.idMap = idMap;
+        this.labelInformation = labelInformation;
     }
 
     @Override
     public boolean test(long nodeId) {
-        return idMap.hasLabel(nodeId, label);
+        return labelInformation.hasLabel(nodeId, label);
     }
 }

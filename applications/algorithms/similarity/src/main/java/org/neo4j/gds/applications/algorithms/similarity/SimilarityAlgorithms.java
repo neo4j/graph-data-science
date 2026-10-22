@@ -65,8 +65,8 @@ public class SimilarityAlgorithms {
         FilteredNodeSimilarityParameters  params,
         ProgressTracker progressTracker
     ) {
-        var sourceNodeFilter = params.filteringParameters().sourceFilter().toNodeFilter(graph);
-        var targetNodeFilter = params.filteringParameters().targetFilter().toNodeFilter(graph);
+        var sourceNodeFilter = params.filteringParameters().sourceFilter();
+        var targetNodeFilter = params.filteringParameters().targetFilter();
 
         var algorithm = new NodeSimilarity(
             graph,
@@ -94,8 +94,6 @@ public class SimilarityAlgorithms {
 
         return algorithm.compute();
     }
-
-
 
     public NodeSimilarityResult nodeSimilarity(
         Graph graph,

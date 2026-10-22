@@ -20,6 +20,7 @@
 package org.neo4j.gds.paths.astar.config;
 
 import org.neo4j.gds.annotation.Configuration;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.config.AlgoBaseConfig;
 import org.neo4j.gds.config.RelationshipWeightConfig;
 import org.neo4j.gds.config.SourceNodeConfig;
@@ -39,12 +40,12 @@ public interface ShortestPathAStarBaseConfig extends TargetNodeConfig,
     String latitudeProperty();
 
     @Configuration.Ignore
-    default AStarParameters toParameters() {
+    default AStarParameters toParameters(NodeTranslator nodeTranslator) {
         return new AStarParameters(
             longitudeProperty(),
             latitudeProperty(),
-            sourceNode(),
-            targetNode(),
+            nodeTranslator.toMappedNodeId(sourceNode()),
+            nodeTranslator.toMappedNodeId(targetNode()),
             concurrency()
         );
     }

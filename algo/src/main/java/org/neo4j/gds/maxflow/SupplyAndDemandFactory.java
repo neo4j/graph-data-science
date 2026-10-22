@@ -20,10 +20,9 @@
 package org.neo4j.gds.maxflow;
 
 import org.apache.commons.lang3.tuple.Pair;
-import org.neo4j.gds.InputNodes;
-import org.neo4j.gds.ListInputNodes;
-import org.neo4j.gds.MapInputNodes;
-import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.TranslatedInputNodes;
+import org.neo4j.gds.TranslatedListInputNodes;
+import org.neo4j.gds.TranslatedMapInputNodes;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.properties.relationships.RelationshipCursor;
 import org.neo4j.gds.api.properties.relationships.RelationshipIterator;
@@ -35,119 +34,138 @@ public final class SupplyAndDemandFactory {
     private SupplyAndDemandFactory() {}
 
     public static Pair<NodeWithValue[], NodeWithValue[]> create(
-        Graph graph,
-        InputNodes sourceNodes,
-        InputNodes targetNodes
+        RelationshipIterator relationshipIterator,
+        TranslatedInputNodes sourceNodes,
+        TranslatedInputNodes targetNodes
     ) {
-        var supply = createSupply(sourceNodes, graph);
-        var demand = createDemand(targetNodes, graph, supply);
+        var supply = createSupply(sourceNodes, relationshipIterator);
+        var demand = createDemand(targetNodes, supply);
         return Pair.of(supply, demand);
     }
 
-    public static  Pair<NodeWithValue[], NodeWithValue[]> create(
-        Graph graph,
+    public static Pair<NodeWithValue[], NodeWithValue[]> create(
+        RelationshipIterator relationshipIterator,
         NodePropertyValues nodePropertyValues,
-        InputNodes sourceNodes,
-        InputNodes targetNodes
-        ){
+        TranslatedInputNodes sourceNodes,
+        TranslatedInputNodes targetNodes
+    ) {
 
-        var supply = createSupply(sourceNodes, graph,nodePropertyValues);
-        var demand = createDemand(targetNodes, graph, supply,nodePropertyValues);
+        var supply = createSupply(sourceNodes, relationshipIterator, nodePropertyValues);
+        var demand = createDemand(targetNodes, supply, nodePropertyValues);
         return Pair.of(supply, demand);
 
     }
 
-    private static double outSum(long nodeId, RelationshipIterator graph){
-        return graph.streamRelationships(
+    private static double outSum(long nodeId, RelationshipIterator relationshipIterator) {
+        return relationshipIterator.streamRelationships(
             nodeId,
             0D
         ).map(RelationshipCursor::property).reduce(0D, Double::sum);
     }
-    private static NodeWithValue[] createSupply(InputNodes sourceNodes, Graph graph) {
+
+    private static NodeWithValue[] createSupply(
+        TranslatedInputNodes sourceNodes,
+        RelationshipIterator relationshipIterator
+    ) {
         return
             switch (sourceNodes) {
-                case ListInputNodes list -> list.inputNodes().stream().map(sourceNode -> new NodeWithValue(
-                    graph.toMappedNodeId(sourceNode), outSum(graph.toMappedNodeId(sourceNode),graph)
+                case TranslatedListInputNodes list -> list.inputNodes().stream().map(sourceNode -> new NodeWithValue(
+                    sourceNode, outSum(sourceNode, relationshipIterator)
                 )).toArray(NodeWithValue[]::new);
-                case MapInputNodes map -> map.map().entrySet().stream().map(entry -> new NodeWithValue(
-                    graph.toMappedNodeId(entry.getKey()),
+                case TranslatedMapInputNodes map -> map.map().entrySet().stream().map(entry -> new NodeWithValue(
+                    entry.getKey(),
                     entry.getValue()
                 )).toArray(NodeWithValue[]::new);
                 default -> throw new IllegalStateException("Unexpected value: " + sourceNodes);
             };
     }
-    private static NodeWithValue[] createDemand(InputNodes targetNodes, Graph graph, NodeWithValue[] supply) {
+
+    private static NodeWithValue[] createDemand(TranslatedInputNodes targetNodes, NodeWithValue[] supply) {
         return
             switch (targetNodes) {
-                case ListInputNodes list -> {
+                case TranslatedListInputNodes list -> {
                     var totalOutgoing = Arrays.stream(supply).map(NodeWithValue::value).reduce(0D, Double::sum);
-                    yield list.inputNodes().stream().map(sourceNode -> new NodeWithValue(graph.toMappedNodeId(sourceNode), totalOutgoing)).toArray(NodeWithValue[]::new);
+                    yield list.inputNodes()
+                        .stream()
+                        .map(sourceNode -> new NodeWithValue(sourceNode, totalOutgoing))
+                        .toArray(NodeWithValue[]::new);
                 }
-                case MapInputNodes map -> map.map().entrySet().stream().map(entry -> new NodeWithValue(
-                    graph.toMappedNodeId(entry.getKey()),
+                case TranslatedMapInputNodes map -> map.map().entrySet().stream().map(entry -> new NodeWithValue(
+                    entry.getKey(),
                     entry.getValue()
                 )).toArray(NodeWithValue[]::new);
                 default -> throw new IllegalStateException("Unexpected value: " + targetNodes);
             };
     }
 
-    private static NodeWithValue[] createSupply(InputNodes sourceNodes, Graph graph,NodePropertyValues nodePropertyValues) {
+    private static NodeWithValue[] createSupply(
+        TranslatedInputNodes sourceNodes,
+        RelationshipIterator relationshipIterator,
+        NodePropertyValues nodePropertyValues
+    ) {
         return
             switch (sourceNodes) {
-                case ListInputNodes list -> list.inputNodes().stream().map(sourceNode -> {
-                    var  nodeId = graph.toMappedNodeId(sourceNode);
-                    var value = nodePropertyValues.doubleValue(nodeId);
-                    if (value < 0){
-                        throw new IllegalArgumentException("Source node values must be positive, but found a negative value.");
+                case TranslatedListInputNodes list -> list.inputNodes().stream().map(sourceNode -> {
+                    var value = nodePropertyValues.doubleValue(sourceNode);
+                    if (value < 0) {
+                        throw new IllegalArgumentException(
+                            "Source node values must be positive, but found a negative value.");
                     }
-                    if (Double.isNaN(value)) value =  outSum(nodeId, graph);
-                   return new NodeWithValue(
-                        graph.toMappedNodeId(sourceNode), value
+                    if (Double.isNaN(value)) value = outSum(sourceNode, relationshipIterator);
+                    return new NodeWithValue(
+                        sourceNode, value
                     );
                 }).toArray(NodeWithValue[]::new);
-                case MapInputNodes map -> map.map().entrySet().stream().map(entry ->
-                {
-                    var nodeId = graph.toMappedNodeId(entry.getKey());
-                    var value = nodePropertyValues.doubleValue(nodeId);
-                    if (!Double.isNaN(value)){
-                        throw new IllegalArgumentException("Passing source node constraints via both `nodeCapacityProperty` and map is not accepted");
+                case TranslatedMapInputNodes map -> map.map().entrySet().stream().map(entry ->
+                    {
+                        var nodeId = entry.getKey();
+                        var value = nodePropertyValues.doubleValue(nodeId);
+                        if (!Double.isNaN(value)) {
+                            throw new IllegalArgumentException(
+                                "Passing source node constraints via both `nodeCapacityProperty` and map is not accepted");
+                        }
+                        return new NodeWithValue(
+                            nodeId, entry.getValue()
+                        );
                     }
-                    return new NodeWithValue(
-                        graph.toMappedNodeId(nodeId), entry.getValue()
-                    );
-                }
                 ).toArray(NodeWithValue[]::new);
                 default -> throw new IllegalStateException("Unexpected value: " + sourceNodes);
             };
     }
-    private static NodeWithValue[] createDemand(InputNodes targetNodes, Graph graph, NodeWithValue[] supply,NodePropertyValues nodePropertyValues) {
+
+    private static NodeWithValue[] createDemand(
+        TranslatedInputNodes targetNodes,
+        NodeWithValue[] supply,
+        NodePropertyValues nodePropertyValues
+    ) {
         return
             switch (targetNodes) {
-                case ListInputNodes list -> {
+                case TranslatedListInputNodes list -> {
                     var totalOutgoing = Arrays.stream(supply).map(NodeWithValue::value).reduce(0D, Double::sum);
                     yield list.inputNodes().stream().map(sourceNode -> {
-                        var nodeId = graph.toMappedNodeId(sourceNode);
-                        var value = nodePropertyValues.doubleValue(nodeId);
-                        if (value < 0){
-                            throw new IllegalArgumentException("Target node values must be positive, but found a negative value.");
+                        var value = nodePropertyValues.doubleValue(sourceNode);
+                        if (value < 0) {
+                            throw new IllegalArgumentException(
+                                "Target node values must be positive, but found a negative value.");
                         }
-                        if (Double.isNaN(value)){
-                            value= totalOutgoing;
+                        if (Double.isNaN(value)) {
+                            value = totalOutgoing;
                         }
-                        return new NodeWithValue(nodeId, value);
+                        return new NodeWithValue(sourceNode, value);
 
                     }).toArray(NodeWithValue[]::new);
                 }
-                case MapInputNodes map -> map.map().entrySet().stream().map(entry -> {
-                        var nodeId = graph.toMappedNodeId(entry.getKey());
+                case TranslatedMapInputNodes map -> map.map().entrySet().stream().map(entry -> {
+                        var nodeId = entry.getKey();
                         var value = nodePropertyValues.doubleValue(nodeId);
-                        if (!Double.isNaN(value)){
-                            throw new IllegalArgumentException("Passing target node constraints via both `nodeCapacityProperty` and map is not accepted");
+                        if (!Double.isNaN(value)) {
+                            throw new IllegalArgumentException(
+                                "Passing target node constraints via both `nodeCapacityProperty` and map is not accepted");
                         }
                         return new NodeWithValue(
-                            graph.toMappedNodeId(nodeId), value
+                            nodeId, entry.getValue()
                         );
-                }
+                    }
                 ).toArray(NodeWithValue[]::new);
                 default -> throw new IllegalStateException("Unexpected value: " + targetNodes);
             };

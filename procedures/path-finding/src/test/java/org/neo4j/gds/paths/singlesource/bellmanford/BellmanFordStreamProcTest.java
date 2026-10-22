@@ -201,4 +201,47 @@ class BellmanFordStreamProcTest extends BaseProcTest {
                 .isEqualTo(1);
         }
     }
+
+    @Nested
+    @ExtendWith(SoftAssertionsExtension.class)
+    class WithLabelFilter extends BaseProcTest {
+        @Neo4jGraph(offsetIds = true)
+        private static final String DB_CYPHER =
+            "CREATE " +
+            "  (x0:Ignored {id: 10})," +
+            "  (x1:Ignored {id: 11})," +
+            "  (a0:Node {id: 0})," +
+            "  (a1:Node {id: 1})," +
+            "  (a2:Node {id: 2})," +
+            "  (x0)-[:R {weight: 1.0}]->(a0)," +
+            "  (a0)-[:R {weight: 1.0}]->(a1)," +
+            "  (a1)-[:R {weight: 2.0}]->(a2)";
+
+        @Test
+        void streamOnLabelFilteredGraph(SoftAssertions assertions) {
+            var expectedCosts = Map.of(
+                idFunction.of("a0"), 0d,
+                idFunction.of("a1"), 1d,
+                idFunction.of("a2"), 3d
+            );
+
+            runQuery("CALL gds.graph.project('labelledGraph', ['Ignored', 'Node'], { R: { properties: 'weight' }})");
+
+            var rowCount = runQueryWithRowConsumer(
+                "MATCH (n) WHERE n.id = 0 " +
+                "CALL gds.bellmanFord.stream('labelledGraph', {sourceNode: n, nodeLabels: ['Node'], relationshipWeightProperty: 'weight'}) " +
+                "YIELD sourceNode, targetNode, totalCost " +
+                "RETURN sourceNode, targetNode, totalCost",
+                row -> {
+                    assertions.assertThat(row.getNumber("sourceNode").longValue()).isEqualTo(idFunction.of("a0"));
+                    long targetNode = row.getNumber("targetNode").longValue();
+                    assertions.assertThat(targetNode).isIn(expectedCosts.keySet());
+                    assertions.assertThat(row.getNumber("totalCost").doubleValue())
+                        .isCloseTo(expectedCosts.get(targetNode), Offset.offset(1e-5));
+                }
+            );
+
+            assertions.assertThat(rowCount).isEqualTo(3L);
+        }
+    }
 }

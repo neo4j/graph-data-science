@@ -19,16 +19,23 @@
  */
 package org.neo4j.gds.algorithms.machinelearning;
 
+import org.neo4j.gds.api.nodes.LabelInformation;
+import org.neo4j.gds.api.nodes.NodeTranslator;
+
 public final class KGEPredictConfigTransformer {
 
 
     private KGEPredictConfigTransformer() {}
 
-    public static KGEPredictParameters toParameters(KGEPredictBaseConfig config) {
+    public static KGEPredictParameters toParameters(
+        KGEPredictBaseConfig config,
+        NodeTranslator nodeTranslator,
+        LabelInformation labelInformation
+    ) {
         return new KGEPredictParameters(
             config.concurrency(),
-            config.sourceNodeFilter(),
-            config.targetNodeFilter(),
+            config.sourceNodeFilter().toNodeFilter(nodeTranslator, labelInformation),
+            config.targetNodeFilter().toNodeFilter(nodeTranslator, labelInformation),
             config.relationshipTypesFilter(),
             config.relationshipTypeEmbedding(),
             config.nodeEmbeddingProperty(),

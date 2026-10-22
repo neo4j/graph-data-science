@@ -23,6 +23,7 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.annotation.Configuration;
 import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.config.AlgoBaseConfig;
 import org.neo4j.gds.config.RelationshipWeightConfig;
 import org.neo4j.gds.config.SourceNodeConfig;
@@ -47,8 +48,11 @@ public interface SpanningTreeBaseConfig extends
     }
 
     @Configuration.Ignore
-    default SpanningTreeParameters toParameters() {
-        return new SpanningTreeParameters(objective(), sourceNode());
+    default SpanningTreeParameters toParameters(NodeTranslator nodeTranslator) {
+        return new SpanningTreeParameters(
+            objective(),
+            nodeTranslator.toMappedNodeId(sourceNode())
+        );
     }
 
     @Configuration.GraphStoreValidationCheck

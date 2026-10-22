@@ -23,6 +23,7 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.annotation.Configuration;
 import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.maxflow.MaxFlowBaseConfig;
 import org.neo4j.gds.utils.StringJoining;
 
@@ -49,9 +50,9 @@ public interface MCMFBaseConfig extends MaxFlowBaseConfig {
     default int alpha(){ return 6;}
 
     @Configuration.Ignore
-    default MCMFParameters toMCMFParameters() {
+    default MCMFParameters toMCMFParameters(NodeTranslator translator) {
         return new MCMFParameters(
-            toMaxFlowParameters(),
+            toMaxFlowParameters(translator),
             alpha()
         );
     }

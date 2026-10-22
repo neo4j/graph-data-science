@@ -20,6 +20,7 @@
 package org.neo4j.gds.paths.dijkstra.config;
 
 import org.neo4j.gds.annotation.Configuration;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.config.OptionalTargetNodeConfig;
 import org.neo4j.gds.config.TargetNodesConfig;
 import org.neo4j.gds.paths.dijkstra.DijkstraMemoryEstimateParameters;
@@ -54,10 +55,10 @@ public interface DijkstraSourceTargetsBaseConfig extends OptionalTargetNodeConfi
     }
 
     @Configuration.Ignore
-    default DijkstraSourceTargetParameters toParameters() {
+    default DijkstraSourceTargetParameters toParameters(NodeTranslator nodeTranslator) {
         return new DijkstraSourceTargetParameters(
-            sourceNode(),
-            targetsList(),
+            nodeTranslator.toMappedNodeId(sourceNode()),
+            targetsList().stream().map(nodeTranslator::toMappedNodeId).toList(),
             concurrency()
         );
     }

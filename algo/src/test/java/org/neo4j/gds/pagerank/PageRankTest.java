@@ -38,14 +38,14 @@ import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
-import org.neo4j.gds.progress.registration.TaskRegistry;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
-import org.neo4j.gds.progress.tracking.TaskProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
 import org.neo4j.gds.logging.GdsTestLog;
+import org.neo4j.gds.progress.registration.TaskRegistry;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
+import org.neo4j.gds.progress.tracking.TaskProgressTracker;
 import org.neo4j.gds.scaling.ScalerParser;
 import org.neo4j.gds.termination.TerminatedException;
 import org.neo4j.gds.termination.TerminationFlag;
@@ -789,9 +789,8 @@ class PageRankTest {
 
         var alpha = 1 - config.dampingFactor();
         InitialProbabilityProvider probabilityProvider = InitialProbabilityFactory.create(
-            graph::toMappedNodeId,
             alpha,
-            config.sourceNodes()
+            config.sourceNodes().translate(graph)
         );
         var pageRankComputation = new PageRankComputation(config, probabilityProvider, degreeFunction);
         return new PageRankAlgorithm(
@@ -819,9 +818,8 @@ class PageRankTest {
 
         var alpha = 1 - config.dampingFactor();
         InitialProbabilityProvider probabilityProvider = InitialProbabilityFactory.create(
-            graph::toMappedNodeId,
             alpha,
-            config.sourceNodes()
+            config.sourceNodes().translate(graph)
         );
         double avgDegree = DegreeFunctions.averageDegree(graph, config.concurrency());
         var pageRankComputation = new ArticleRankComputation(config, probabilityProvider, degreeFunction, avgDegree);

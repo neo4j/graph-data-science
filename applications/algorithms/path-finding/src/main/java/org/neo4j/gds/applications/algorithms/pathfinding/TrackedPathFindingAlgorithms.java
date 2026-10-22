@@ -23,6 +23,8 @@ import org.neo4j.gds.PathFindingAlgorithmTasks;
 import org.neo4j.gds.allshortestpaths.AllShortestPathsConfig;
 import org.neo4j.gds.allshortestpaths.AllShortestPathsStreamResult;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerManager;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies;
@@ -91,14 +93,19 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    BellmanFordResult bellmanFord(Graph graph, AllShortestPathsBellmanFordBaseConfig configuration) {
+    BellmanFordResult bellmanFord(
+        Graph graph,
+        GraphStore graphStore,
+        AllShortestPathsBellmanFordBaseConfig configuration
+    ) {
         var task = PathFindingAlgorithmTasks.bellmanFord(configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.bellmanFord(
                 graph,
-                configuration.toParameters(),
+                configuration.toParameters(nodeTranslator),
                 progressTracker,
                 DefaultPool.INSTANCE,
                 requestScopedDependencies.terminationFlag()
@@ -108,14 +115,15 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    HugeLongArray breadthFirstSearch(Graph graph, BfsBaseConfig configuration) {
+    HugeLongArray breadthFirstSearch(GraphStore graphStore, Graph graph, BfsBaseConfig configuration) {
         var task = PathFindingAlgorithmTasks.bfs(configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.breadthFirstSearch(
                 graph,
-                configuration.toParameters(),
+                configuration.toParameters(nodeTranslator),
                 progressTracker,
                 requestScopedDependencies.terminationFlag()
             ),
@@ -124,14 +132,15 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    PathFindingResult deltaStepping(Graph graph, AllShortestPathsDeltaBaseConfig configuration) {
+    PathFindingResult deltaStepping(GraphStore graphStore, Graph graph, AllShortestPathsDeltaBaseConfig configuration) {
         var task = PathFindingAlgorithmTasks.deltaStepping(configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.deltaStepping(
                 graph,
-                configuration.toParameters(),
+                configuration.toParameters(nodeTranslator),
                 progressTracker,
                 DefaultPool.INSTANCE,
                 requestScopedDependencies.terminationFlag()
@@ -141,14 +150,15 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    HugeLongArray depthFirstSearch(Graph graph, DfsBaseConfig configuration) {
+    HugeLongArray depthFirstSearch(GraphStore graphStore, Graph graph, DfsBaseConfig configuration) {
         var task = PathFindingAlgorithmTasks.dfs(configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.depthFirstSearch(
                 graph,
-                configuration.toParameters(),
+                configuration.toParameters(nodeTranslator),
                 progressTracker,
                 requestScopedDependencies.terminationFlag()
             ),
@@ -157,14 +167,15 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    SpanningTree kSpanningTree(Graph graph, KSpanningTreeBaseConfig configuration) {
+    SpanningTree kSpanningTree(GraphStore graphStore, Graph graph, KSpanningTreeBaseConfig configuration) {
         var task = PathFindingAlgorithmTasks.kSpanningTree(graph, configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.kSpanningTree(
                 graph,
-                configuration.toKSpanningTreeParameters(),
+                configuration.toKSpanningTreeParameters(nodeTranslator),
                 progressTracker,
                 requestScopedDependencies.terminationFlag()
             ),
@@ -189,14 +200,14 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    FlowResult maxFlow(Graph graph, MaxFlowBaseConfig configuration) {
+    FlowResult maxFlow(Graph graph, NodeTranslator nodeTranslator, MaxFlowBaseConfig configuration) {
         var task = PathFindingAlgorithmTasks.maxFlow(configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.maxFlow(
                 graph,
-                configuration.toMaxFlowParameters(),
+                configuration.toMaxFlowParameters(nodeTranslator),
                 progressTracker,
                 requestScopedDependencies.terminationFlag()
             ),
@@ -205,7 +216,12 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    CostFlowResult minCostMaxFlow(Graph graphOfFlows, Graph graphOfCosts, MCMFBaseConfig configuration) {
+    CostFlowResult minCostMaxFlow(
+        Graph graphOfFlows,
+        Graph graphOfCosts,
+        NodeTranslator nodeTranslator,
+        MCMFBaseConfig configuration
+    ) {
         var task = PathFindingAlgorithmTasks.minCostMaxFlow(configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
 
@@ -213,7 +229,7 @@ class TrackedPathFindingAlgorithms {
             () -> algorithms.minCostMaxFlow(
                 graphOfFlows,
                 graphOfCosts,
-                configuration.toMCMFParameters(),
+                configuration.toMCMFParameters(nodeTranslator),
                 progressTracker,
                 requestScopedDependencies.terminationFlag()
             ),
@@ -272,14 +288,15 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    PathFindingResult singlePairShortestPathAStar(Graph graph, ShortestPathAStarBaseConfig configuration) {
+    PathFindingResult singlePairShortestPathAStar(GraphStore graphStore, Graph graph, ShortestPathAStarBaseConfig configuration) {
         var task = PathFindingAlgorithmTasks.aStar(graph, configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.singlePairShortestPathAStar(
                 graph,
-                configuration.toParameters(),
+                configuration.toParameters(nodeTranslator),
                 progressTracker,
                 requestScopedDependencies.terminationFlag()
             ),
@@ -288,14 +305,15 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    PathFindingResult singlePairShortestPathDijkstra(Graph graph, DijkstraSourceTargetsBaseConfig configuration) {
+    PathFindingResult singlePairShortestPathDijkstra(GraphStore graphStore, Graph graph, DijkstraSourceTargetsBaseConfig configuration) {
         var task = PathFindingAlgorithmTasks.dijkstra(graph, configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.singlePairShortestPathDijkstra(
                 graph,
-                configuration.toParameters(),
+                configuration.toParameters(nodeTranslator),
                 progressTracker,
                 requestScopedDependencies.terminationFlag()
             ),
@@ -304,14 +322,15 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    PathFindingResult singlePairShortestPathYens(Graph graph, ShortestPathYensBaseConfig configuration) {
+    PathFindingResult singlePairShortestPathYens(GraphStore graphStore, Graph graph, ShortestPathYensBaseConfig configuration) {
         var task = PathFindingAlgorithmTasks.yens(graph, configuration.concurrency(), configuration.k());
         var progressTracker = progressTrackerCreator.create(task, configuration);
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.singlePairShortestPathYens(
                 graph,
-                configuration.toParameters(),
+                configuration.toParameters(nodeTranslator),
                 progressTracker,
                 requestScopedDependencies.terminationFlag()
             ),
@@ -320,14 +339,15 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    PathFindingResult singleSourceShortestPathDijkstra(Graph graph, DijkstraBaseConfig configuration) {
+    PathFindingResult singleSourceShortestPathDijkstra(GraphStore graphStore, Graph graph, DijkstraBaseConfig configuration) {
         var task = PathFindingAlgorithmTasks.singleSourceDijkstra(graph, configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.singleSourceShortestPathDijkstra(
                 graph,
-                configuration.sourceNode(),
+                configuration.toSingleSourceParameters(nodeTranslator),
                 progressTracker,
                 requestScopedDependencies.terminationFlag()
             ),
@@ -336,14 +356,16 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    public SpanningTree spanningTree(Graph graph, SpanningTreeBaseConfig configuration) {
+    public SpanningTree spanningTree(GraphStore graphStore, Graph graph, SpanningTreeBaseConfig configuration) {
         var task = PathFindingAlgorithmTasks.spanningTree(graph, configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
+
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.spanningTree(
                 graph,
-                configuration.toParameters(),
+                configuration.toParameters(nodeTranslator),
                 progressTracker,
                 requestScopedDependencies.terminationFlag()
             ),
@@ -352,8 +374,9 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    public SteinerTreeResult steinerTree(Graph graph, SteinerTreeBaseConfig configuration) {
-        var parameters = configuration.toParameters();
+    public SteinerTreeResult steinerTree(GraphStore graphStore, Graph graph, SteinerTreeBaseConfig configuration) {
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+        var parameters = configuration.toParameters(nodeTranslator);
 
         var task = PathFindingAlgorithmTasks.steinerTree(parameters, graph);
         var progressTracker = progressTrackerCreator.create(task, configuration);

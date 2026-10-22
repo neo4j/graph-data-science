@@ -19,7 +19,9 @@
  */
 package org.neo4j.gds.similarity;
 
+import org.neo4j.gds.similarity.filtering.NodeFilter;
+
 public record FilteringParameters(
-    NodeFilterSpec sourceFilter,
-    NodeFilterSpec targetFilter
+    NodeFilter sourceFilter,
+    NodeFilter targetFilter
 ) {}

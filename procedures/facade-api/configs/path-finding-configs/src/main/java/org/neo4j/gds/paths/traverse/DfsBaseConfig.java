@@ -20,6 +20,7 @@
 package org.neo4j.gds.paths.traverse;
 
 import org.neo4j.gds.annotation.Configuration;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.config.AlgoBaseConfig;
 import org.neo4j.gds.config.SourceNodeConfig;
 import org.neo4j.gds.config.TargetNodesConfig;
@@ -32,10 +33,10 @@ public interface DfsBaseConfig extends AlgoBaseConfig, SourceNodeConfig, TargetN
     }
 
     @Configuration.Ignore
-    default TraversalParameters toParameters() {
+    default TraversalParameters toParameters(NodeTranslator nodeTranslator) {
         return new TraversalParameters(
-            sourceNode(),
-            targetNodes(),
+            nodeTranslator.toMappedNodeId(sourceNode()),
+            targetNodes().stream().map(nodeTranslator::toMappedNodeId).toList(),
             maxDepth(),
             concurrency()
         );

@@ -19,26 +19,18 @@
  */
 package org.neo4j.gds.paths.traverse;
 
-import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.traversal.TraversalParameters;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 public final class ExitAndAggregation {
 
     private ExitAndAggregation() {}
 
-    public static ExitAndAggregationParameters create(Graph graph, TraversalParameters parameters) {
+    public static ExitAndAggregationParameters create(TraversalParameters parameters) {
         ExitPredicate exitFunction;
         Aggregator aggregatorFunction;
         // target node given; terminate if target is reached
         if (parameters.hasTargetNodes()) {
-            List<Long> mappedTargets = parameters.targetNodes().stream()
-                .filter(graph::containsOriginalId)
-                .map(graph::toMappedNodeId)
-                .collect(Collectors.toList());
-            exitFunction = new TargetExitPredicate(mappedTargets);
+            exitFunction = new TargetExitPredicate(parameters.targetNodes());
             aggregatorFunction = Aggregator.NO_AGGREGATION;
             // maxDepth given; continue to aggregate nodes with lower depth until no more nodes left
         } else if (parameters.hasMaxDepth()) {

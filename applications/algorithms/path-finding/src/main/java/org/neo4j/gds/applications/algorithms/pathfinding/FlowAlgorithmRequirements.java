@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.applications.algorithms.pathfinding;
 
+import org.neo4j.gds.InputNodes;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.GraphStore;
@@ -27,7 +28,6 @@ import org.neo4j.gds.core.loading.validation.GraphStoreFilteredETL;
 import org.neo4j.gds.core.loading.validation.OptionalNodePropertyGraphStoreRequirement;
 import org.neo4j.gds.core.loading.validation.SourceNodesRequirement;
 import org.neo4j.gds.core.loading.validation.TargetNodesRequirement;
-import org.neo4j.gds.maxflow.MaxFlowParameters;
 
 import java.util.Collection;
 import java.util.List;
@@ -48,11 +48,15 @@ public class FlowAlgorithmRequirements implements GraphStoreFilteredETL {
         this.nodeCapacityProperty = nodeCapacityProperty;
     }
 
-    public static FlowAlgorithmRequirements create(MaxFlowParameters parameters) {
+    static GraphStoreFilteredETL create(
+        InputNodes sourceNodes,
+        InputNodes targetNodes,
+        Optional<String> nodeCapacityProperty
+    ) {
         return new FlowAlgorithmRequirements(
-            new SourceNodesRequirement(parameters.sourceNodes().inputNodes()),
-            new TargetNodesRequirement(parameters.targetNodes().inputNodes()),
-            OptionalNodePropertyGraphStoreRequirement.create(parameters.nodeCapacityProperty())
+            new SourceNodesRequirement(sourceNodes.inputNodes()),
+            new TargetNodesRequirement(targetNodes.inputNodes()),
+            OptionalNodePropertyGraphStoreRequirement.create(nodeCapacityProperty)
         );
     }
 

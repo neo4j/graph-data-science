@@ -26,14 +26,15 @@ import org.neo4j.gds.algorithms.machinelearning.KGEPredictResult;
 import org.neo4j.gds.algorithms.machinelearning.TopKMapComputer;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmLabel;
-import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerManager;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
-import org.neo4j.gds.progress.tasks.Tasks;
+import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerManager;
 import org.neo4j.gds.ml.splitting.EdgeSplitter;
 import org.neo4j.gds.ml.splitting.SplitRelationships;
 import org.neo4j.gds.ml.splitting.SplitRelationshipsBaseConfig;
+import org.neo4j.gds.progress.tasks.Tasks;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 public class MachineLearningAlgorithms {
@@ -47,23 +48,29 @@ public class MachineLearningAlgorithms {
         this.terminationFlag = terminationFlag;
     }
 
-    KGEPredictResult kge(Graph graph, KGEPredictBaseConfig configuration) {
+    KGEPredictResult kge(Graph graph, NodeTranslator nodeTranslator, KGEPredictBaseConfig configuration) {
         var task = Tasks.leaf(AlgorithmLabel.KGE.asString(), configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
 
-        return kge(graph, configuration, progressTracker);
+        return kge(graph, nodeTranslator, configuration, progressTracker);
     }
 
     public KGEPredictResult kge(
         Graph graph,
+        NodeTranslator nodeTranslator,
         KGEPredictBaseConfig configuration,
         ProgressTracker progressTracker
     ) {
         var sourceNodes = new BitSet(graph.nodeCount());
         var targetNodes = new BitSet(graph.nodeCount());
-        var parameters = KGEPredictConfigTransformer.toParameters(configuration);
-        var sourceNodeFilter = parameters.sourceNodeFilter().toNodeFilter(graph);
-        var targetNodeFilter = parameters.targetNodeFilter().toNodeFilter(graph);
+
+        var parameters = KGEPredictConfigTransformer.toParameters(
+            configuration,
+            nodeTranslator,
+            graph.labelInformation()
+        );
+        var sourceNodeFilter = parameters.sourceNodeFilter();
+        var targetNodeFilter = parameters.targetNodeFilter();
         graph.forEachNode(node -> {
             if (sourceNodeFilter.test(node)) {
                 sourceNodes.set(node);

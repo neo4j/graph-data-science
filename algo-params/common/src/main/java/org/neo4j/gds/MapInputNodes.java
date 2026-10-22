@@ -19,6 +19,8 @@
  */
 package org.neo4j.gds;
 
+import org.neo4j.gds.api.nodes.NodeTranslator;
+
 import java.util.Collection;
 import java.util.Map;
 
@@ -35,8 +37,21 @@ public class MapInputNodes implements InputNodes {
         return sourceNodes.keySet();
     }
 
-    public Map<Long,Double> map() {
-        return this.sourceNodes;
+    public Map<Long, Double> map() {
+        return sourceNodes;
     }
 
+    @Override
+    public TranslatedInputNodes translate(NodeTranslator translator) {
+        return new TranslatedMapInputNodes(
+            sourceNodes
+                .entrySet()
+                .stream()
+                .filter(e -> translator.toMappedNodeId(e.getKey()) != NodeTranslator.NOT_FOUND)
+                .collect(java.util.stream.Collectors.toMap(
+                    e -> translator.toMappedNodeId(e.getKey()),
+                    Map.Entry::getValue
+                ))
+        );
+    }
 }

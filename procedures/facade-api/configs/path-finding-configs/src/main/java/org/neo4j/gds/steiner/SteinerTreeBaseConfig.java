@@ -20,6 +20,7 @@
 package org.neo4j.gds.steiner;
 
 import org.neo4j.gds.annotation.Configuration;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.config.AlgoBaseConfig;
 import org.neo4j.gds.config.RelationshipWeightConfig;
 import org.neo4j.gds.config.SourceNodeConfig;
@@ -38,7 +39,13 @@ public interface SteinerTreeBaseConfig extends AlgoBaseConfig, SourceNodeConfig,
     }
 
     @Configuration.Ignore
-    default SteinerTreeParameters toParameters() {
-        return new SteinerTreeParameters(concurrency(), sourceNode(), targetNodes(), delta(), applyRerouting());
+    default SteinerTreeParameters toParameters(NodeTranslator nodeTranslator) {
+        return new SteinerTreeParameters(
+            concurrency(),
+            nodeTranslator.toMappedNodeId(sourceNode()),
+            targetNodes().stream().map(nodeTranslator::toMappedNodeId).toList(),
+            delta(),
+            applyRerouting()
+        );
     }
 }

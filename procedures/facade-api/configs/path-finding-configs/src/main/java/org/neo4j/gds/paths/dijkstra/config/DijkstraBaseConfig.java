@@ -20,6 +20,7 @@
 package org.neo4j.gds.paths.dijkstra.config;
 
 import org.neo4j.gds.annotation.Configuration;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.config.AlgoBaseConfig;
 import org.neo4j.gds.config.RelationshipWeightConfig;
 import org.neo4j.gds.config.SourceNodeConfig;
@@ -34,9 +35,9 @@ public interface DijkstraBaseConfig extends AlgoBaseConfig, SourceNodeConfig, Re
     }
 
     @Configuration.Ignore
-    default DijkstraSingleSourceParameters toSingleSourceParameters() {
+    default DijkstraSingleSourceParameters toSingleSourceParameters(NodeTranslator nodeTranslator) {
         return new DijkstraSingleSourceParameters(
-            sourceNode()
+            nodeTranslator.toMappedNodeId(sourceNode())
         );
     }
 }

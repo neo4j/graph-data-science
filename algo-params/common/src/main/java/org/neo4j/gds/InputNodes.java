@@ -19,6 +19,8 @@
  */
 package org.neo4j.gds;
 
+import org.neo4j.gds.api.nodes.NodeTranslator;
+
 import java.util.Collection;
 import java.util.List;
 
@@ -30,4 +32,6 @@ public interface InputNodes {
     default  int size(){
         return inputNodes().size();
     }
+
+    TranslatedInputNodes translate(NodeTranslator translator);
 }

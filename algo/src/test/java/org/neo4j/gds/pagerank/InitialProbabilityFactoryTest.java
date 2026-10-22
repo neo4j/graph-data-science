@@ -21,6 +21,7 @@ package org.neo4j.gds.pagerank;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.InputNodes;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.config.InputNodesFactory;
 
 import java.util.List;
@@ -29,11 +30,46 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class InitialProbabilityFactoryTest {
 
+    private static final NodeTranslator TRANSLATOR = new NodeTranslator() {
+        @Override
+        public long nodeCount() {
+            return 100;
+        }
+
+        @Override
+        public long highestOriginalId() {
+            return 100;
+        }
+
+        @Override
+        public long toOriginalNodeId(long mappedNodeId) {
+            return mappedNodeId / 2;
+        }
+
+        @Override
+        public long toMappedNodeId(long originalNodeId) {
+            return 2 * originalNodeId;
+        }
+
+        @Override
+        public boolean containsOriginalId(long originalNodeId) {
+            return true;
+        }
+
+        @Override
+        public String typeId() {
+            return "test";
+        }
+    };
+
     @Test
     void testInitialProbabilityEmpty() {
         var alpha = 0.15;
         var sourceNodes = InputNodes.EMPTY_INPUT_NODES;
-        InitialProbabilityProvider initialProbabilityProvider = InitialProbabilityFactory.create((x) -> (2*x), alpha, sourceNodes);
+        InitialProbabilityProvider initialProbabilityProvider = InitialProbabilityFactory.create(
+            alpha,
+            sourceNodes.translate(TRANSLATOR)
+        );
         assertThat(initialProbabilityProvider).isInstanceOf(GlobalRestartProbability.class);
     }
 
@@ -41,7 +77,10 @@ class InitialProbabilityFactoryTest {
     void testInitialProbabilityList() {
         var alpha = 0.15;
         var sourceNodesList = InputNodesFactory.parse(List.of(0L,2L,10L),"FOO");
-        InitialProbabilityProvider initialProbabilityProvider = InitialProbabilityFactory.create((x) -> (2*x), alpha, sourceNodesList);
+        InitialProbabilityProvider initialProbabilityProvider = InitialProbabilityFactory.create(
+            alpha,
+            sourceNodesList.translate(TRANSLATOR)
+        );
         assertThat(initialProbabilityProvider).isInstanceOf(SourceBasedRestartProbabilityList.class);
     }
 
@@ -49,7 +88,10 @@ class InitialProbabilityFactoryTest {
     void testInitialProbabilityListOfLists() {
         var alpha = 0.15;
         var sourceNodesMap = InputNodesFactory.parse(List.of(List.of(0L, 1D), List.of(5L, 0.1D)),"FOO");
-        InitialProbabilityProvider initialProbabilityProvider = InitialProbabilityFactory.create((x) -> (2*x), alpha, sourceNodesMap);
+        InitialProbabilityProvider initialProbabilityProvider = InitialProbabilityFactory.create(
+            alpha,
+            sourceNodesMap.translate(TRANSLATOR)
+        );
         assertThat(initialProbabilityProvider).isInstanceOf(SourceBasedRestartProbability.class);
     }
 

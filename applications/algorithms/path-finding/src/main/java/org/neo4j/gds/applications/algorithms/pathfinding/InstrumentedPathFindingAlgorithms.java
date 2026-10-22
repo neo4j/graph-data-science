@@ -23,6 +23,7 @@ import org.neo4j.gds.allshortestpaths.AllShortestPathsConfig;
 import org.neo4j.gds.allshortestpaths.AllShortestPathsStreamResult;
 import org.neo4j.gds.api.GraphName;
 import org.neo4j.gds.api.nodeproperties.ValueType;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.execution.LaunchConvenience;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmLabel;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
@@ -139,7 +140,7 @@ public final class InstrumentedPathFindingAlgorithms {
             graphName,
             configuration,
             GraphLoadETLBuilder.from(configuration),
-            (graph, __, ___) -> algorithms.bellmanFord(graph, configuration),
+            (graph, __, graphStore) -> algorithms.bellmanFord(graph, graphStore, configuration),
             () -> estimationFacade.bellmanFord(configuration),
             AlgorithmLabel.BellmanFord,
             sideEffect,
@@ -162,7 +163,7 @@ public final class InstrumentedPathFindingAlgorithms {
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, ___) -> algorithms.breadthFirstSearch(graph, configuration),
+            (graph, __, graphStore) -> algorithms.breadthFirstSearch(graphStore, graph, configuration),
             estimationFacade::breadthFirstSearch,
             AlgorithmLabel.BFS,
             sideEffect,
@@ -183,7 +184,7 @@ public final class InstrumentedPathFindingAlgorithms {
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, ___) -> algorithms.deltaStepping(graph, configuration),
+            (graph, __, graphStore) -> algorithms.deltaStepping(graphStore, graph, configuration),
             estimationFacade::deltaStepping,
             AlgorithmLabel.DeltaStepping,
             sideEffect,
@@ -206,7 +207,7 @@ public final class InstrumentedPathFindingAlgorithms {
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, ___) -> algorithms.depthFirstSearch(graph, configuration),
+            (graph, __, graphStore) -> algorithms.depthFirstSearch(graphStore, graph, configuration),
             estimationFacade::depthFirstSearch,
             AlgorithmLabel.DFS,
             sideEffect,
@@ -228,7 +229,7 @@ public final class InstrumentedPathFindingAlgorithms {
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, ___) -> algorithms.kSpanningTree(graph, configuration),
+            (graph, __, graphStore) -> algorithms.kSpanningTree(graphStore, graph, configuration),
             estimationFacade::kSpanningTree,
             AlgorithmLabel.KSpanningTree,
             sideEffect,
@@ -261,13 +262,20 @@ public final class InstrumentedPathFindingAlgorithms {
         ResultRenderer<FlowResult, RESULT, METADATA> resultRenderer
     ) {
         var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
-            .withGraphStoreFilteredETL(FlowAlgorithmRequirements.create(configuration.toMaxFlowParameters()));
+            .withGraphStoreFilteredETL(FlowAlgorithmRequirements.create(
+                configuration.sourceNodes(),
+                configuration.targetNodes(),
+                configuration.nodeCapacityProperty()
+            ));
 
         return launchConvenience.launchAlgorithm(
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, ___) -> algorithms.maxFlow(graph, configuration),
+            (graph, __, graphStore) -> {
+                NodeTranslator nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+                return algorithms.maxFlow(graph, nodeTranslator, configuration);
+            },
             () -> estimationFacade.maxFlow(configuration),
             AlgorithmLabel.MaxFlow,
             sideEffect,
@@ -282,7 +290,11 @@ public final class InstrumentedPathFindingAlgorithms {
         ResultRenderer<CostFlowResult, RESULT, METADATA> resultRenderer
     ) {
         var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
-            .withGraphStoreFilteredETL(FlowAlgorithmRequirements.create(configuration.toMaxFlowParameters()));
+            .withGraphStoreFilteredETL(FlowAlgorithmRequirements.create(
+                configuration.sourceNodes(),
+                configuration.targetNodes(),
+                configuration.nodeCapacityProperty()
+            ));
 
         var secondGraphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
             .withGraphStoreFilteredETL(new RelationshipPropertyGraphStoreValidation(configuration.costProperty(), "costProperty"));
@@ -294,7 +306,10 @@ public final class InstrumentedPathFindingAlgorithms {
             false,
             configuration.costProperty(),
             Optional.of(secondGraphLoadETLBuilder),
-            (graph, secondGraph, __) -> algorithms.minCostMaxFlow(graph, secondGraph.orElseThrow(), configuration),
+            (graph, secondGraph, graphStore) -> {
+                var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+                return algorithms.minCostMaxFlow(graph, secondGraph.orElseThrow(), nodeTranslator, configuration);
+            },
             () -> estimationFacade.mcmf(configuration),
             AlgorithmLabel.MinCostMaxFlow,
             sideEffect,
@@ -390,7 +405,7 @@ public final class InstrumentedPathFindingAlgorithms {
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, ___) -> algorithms.singlePairShortestPathAStar(graph, configuration),
+            (graph, __, graphStore) -> algorithms.singlePairShortestPathAStar(graphStore, graph, configuration),
             estimationFacade::singlePairShortestPathAStar,
             AlgorithmLabel.AStar,
             sideEffect,
@@ -427,7 +442,7 @@ public final class InstrumentedPathFindingAlgorithms {
             false,
             Optional.empty(),
             Optional.empty(),
-            (graph, __, ___) -> algorithms.singlePairShortestPathDijkstra(graph, configuration),
+            (graph, __, graphStore) -> algorithms.singlePairShortestPathDijkstra(graphStore, graph, configuration),
             () -> estimationFacade.singlePairShortestPathDijkstra(configuration),
             AlgorithmLabel.Dijkstra,
             sideEffect,
@@ -448,7 +463,7 @@ public final class InstrumentedPathFindingAlgorithms {
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, ___) -> algorithms.singlePairShortestPathYens(graph, configuration),
+            (graph, __, graphStore) -> algorithms.singlePairShortestPathYens(graphStore, graph, configuration),
             () -> estimationFacade.singlePairShortestPathYens(configuration),
             AlgorithmLabel.Yens,
             sideEffect,
@@ -469,7 +484,7 @@ public final class InstrumentedPathFindingAlgorithms {
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, ___) -> algorithms.singleSourceShortestPathDijkstra(graph, configuration),
+            (graph, __, graphStore) -> algorithms.singleSourceShortestPathDijkstra(graphStore, graph, configuration),
             () -> estimationFacade.singleSourceShortestPathDijkstra(configuration),
             AlgorithmLabel.SingleSourceDijkstra,
             sideEffect,
@@ -491,7 +506,7 @@ public final class InstrumentedPathFindingAlgorithms {
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, ___) -> algorithms.spanningTree(graph, configuration),
+            (graph, __, graphStore) -> algorithms.spanningTree(graphStore, graph, configuration),
             estimationFacade::spanningTree,
             AlgorithmLabel.SpanningTree,
             sideEffect,
@@ -514,7 +529,7 @@ public final class InstrumentedPathFindingAlgorithms {
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, ___) -> algorithms.steinerTree(graph, configuration),
+            (graph, __, graphStore) -> algorithms.steinerTree(graphStore, graph, configuration),
             () -> estimationFacade.steinerTree(configuration),
             AlgorithmLabel.SteinerTree,
             sideEffect,

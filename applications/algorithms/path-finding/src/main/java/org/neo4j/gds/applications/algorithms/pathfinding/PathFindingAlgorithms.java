@@ -48,6 +48,7 @@ import org.neo4j.gds.paths.bellmanford.BellmanFordResult;
 import org.neo4j.gds.paths.delta.DeltaStepping;
 import org.neo4j.gds.paths.delta.DeltaSteppingParameters;
 import org.neo4j.gds.paths.dijkstra.DijkstraFactory;
+import org.neo4j.gds.paths.dijkstra.DijkstraSingleSourceParameters;
 import org.neo4j.gds.paths.dijkstra.DijkstraSourceTargetParameters;
 import org.neo4j.gds.paths.dijkstra.PathFindingResult;
 import org.neo4j.gds.paths.traverse.ExitAndAggregation;
@@ -114,7 +115,7 @@ class PathFindingAlgorithms {
         var algorithm = new BellmanFord(
             graph,
             progressTracker,
-            graph.toMappedNodeId(parameters.sourceNode()),
+            parameters.sourceNode(),
             parameters.trackNegativeCycles(),
             parameters.trackPaths(),
             parameters.concurrency(),
@@ -132,12 +133,11 @@ class PathFindingAlgorithms {
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
-        var exitAndAggregationConditions = ExitAndAggregation.create(graph, parameters);
-        var mappedStartNodeId = graph.toMappedNodeId(parameters.sourceNode());
+        var exitAndAggregationConditions = ExitAndAggregation.create(parameters);
 
         var bfs = BFS.create(
             graph,
-            mappedStartNodeId,
+            parameters.sourceNode(),
             exitAndAggregationConditions.exitFunction(),
             exitAndAggregationConditions.aggregatorFunction(),
             parameters.maxDepth(),
@@ -168,12 +168,11 @@ class PathFindingAlgorithms {
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
-        var exitAndAggregationParameters = ExitAndAggregation.create(graph, parameters);
-        var mappedSourceNodeId = graph.toMappedNodeId(parameters.sourceNode());
+        var exitAndAggregationParameters = ExitAndAggregation.create(parameters);
 
         var dfs = new DFS(
             graph,
-            mappedSourceNodeId,
+            parameters.sourceNode(),
             exitAndAggregationParameters.exitFunction(),
             exitAndAggregationParameters.aggregatorFunction(),
             parameters.maxDepth(),
@@ -193,7 +192,7 @@ class PathFindingAlgorithms {
         var algorithm = new KSpanningTree(
             graph,
             parameters.objective(),
-            graph.toMappedNodeId(parameters.sourceNode()),
+            parameters.sourceNode(),
             parameters.k(),
             progressTracker,
             terminationFlag
@@ -370,13 +369,13 @@ class PathFindingAlgorithms {
 
     PathFindingResult singleSourceShortestPathDijkstra(
         Graph graph,
-        long originalNodeId,
+        DijkstraSingleSourceParameters parameters,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
         var algorithm = DijkstraFactory.singleSource(
             graph,
-            originalNodeId,
+            parameters.sourceNode(),
             false,
             Optional.empty(),
             progressTracker,
@@ -395,7 +394,7 @@ class PathFindingAlgorithms {
         var algorithm = new Prim(
             graph,
             parameters.objective(),
-            graph.toMappedNodeId(parameters.sourceNode()),
+            parameters.sourceNode(),
             progressTracker,
             terminationFlag
         );
@@ -410,17 +409,10 @@ class PathFindingAlgorithms {
         TerminationFlag terminationFlag,
         ExecutorService executorService
     ) {
-        var mappedSourceNodeId = graph.toMappedNodeId(parameters.sourceNode());
-        var mappedTargetNodeIds = parameters.targetNodes()
-            .stream()
-            .filter(graph::containsOriginalId)
-            .map(graph::toMappedNodeId)
-            .toList();
-
         var algorithm = new ShortestPathsSteinerAlgorithm(
             graph,
-            mappedSourceNodeId,
-            mappedTargetNodeIds,
+            parameters.sourceNode(),
+            parameters.targetNodes(),
             parameters.delta(),
             parameters.concurrency(),
             parameters.applyRerouting(),

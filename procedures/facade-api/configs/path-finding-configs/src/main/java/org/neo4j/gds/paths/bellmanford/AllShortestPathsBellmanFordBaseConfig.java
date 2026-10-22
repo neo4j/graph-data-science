@@ -20,6 +20,7 @@
 package org.neo4j.gds.paths.bellmanford;
 
 import org.neo4j.gds.annotation.Configuration;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.config.AlgoBaseConfig;
 import org.neo4j.gds.config.RelationshipWeightConfig;
 import org.neo4j.gds.config.SourceNodeConfig;
@@ -37,9 +38,9 @@ public interface AllShortestPathsBellmanFordBaseConfig extends AlgoBaseConfig, S
     }
 
     @Configuration.Ignore
-    default BellmanFordParameters toParameters() {
+    default BellmanFordParameters toParameters(NodeTranslator nodeTranslator) {
         return new BellmanFordParameters(
-            sourceNode(),
+            nodeTranslator.toMappedNodeId(sourceNode()),
             trackNegativeCycles(),
             trackPaths(),
             concurrency()

@@ -88,8 +88,8 @@ public class FilteredKnn implements Algorithm<FilteredKnnResult> {
         Optional<SimilarityFunction> optionalSimilarityFunction,
         TerminationFlag terminationFlag
     ) {
-        var targetNodeFilter = parameters.filteringParameters().targetFilter().toNodeFilter(graph);
-        var sourceNodeFilter = parameters.filteringParameters().sourceFilter().toNodeFilter(graph);
+        var targetNodeFilter = parameters.filteringParameters().targetFilter();
+        var sourceNodeFilter = parameters.filteringParameters().sourceFilter();
 
         var knnParameters = parameters.knnParameters();
 

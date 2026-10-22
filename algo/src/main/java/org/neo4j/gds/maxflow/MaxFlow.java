@@ -32,20 +32,20 @@ public final class MaxFlow implements Algorithm<FlowResult> {
     private final Graph graph;
     private final MaxFlowParameters parameters;
     private final NodeConstraintsIdMap constraints;
-    private final Pair<NodeWithValue[],NodeWithValue[]> supplyAndDemand;
+    private final Pair<NodeWithValue[], NodeWithValue[]> supplyAndDemand;
 
     public static MaxFlow create(
         Graph graph,
         MaxFlowParameters parameters,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
-    ){
+    ) {
         NodeConstraintsIdMap nodeConstraints;
-        Pair<NodeWithValue[],NodeWithValue[]> supplyAndDemand;
-        if (parameters.nodeCapacityProperty().isEmpty()){
+        Pair<NodeWithValue[], NodeWithValue[]> supplyAndDemand;
+        if (parameters.nodeCapacityProperty().isEmpty()) {
             nodeConstraints = new IgnoreNodeConstraints();
-            supplyAndDemand = SupplyAndDemandFactory.create(graph,parameters.sourceNodes(),parameters.targetNodes());
-        }else{
+            supplyAndDemand = SupplyAndDemandFactory.create(graph, parameters.sourceNodes(), parameters.targetNodes());
+        } else {
             var nodePropertyValues = graph.nodeProperties(parameters.nodeCapacityProperty().get());
             nodeConstraints = NodeConstraintsFromPropertyIdMap.create(
                 graph,
@@ -71,13 +71,13 @@ public final class MaxFlow implements Algorithm<FlowResult> {
         );
     }
 
-    public MaxFlow(
+    private MaxFlow(
         Graph graph,
         MaxFlowParameters parameters,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag,
         NodeConstraintsIdMap constraints,
-        Pair<NodeWithValue[],NodeWithValue[]> supplyAndDemand
+        Pair<NodeWithValue[], NodeWithValue[]> supplyAndDemand
     ) {
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
@@ -89,15 +89,15 @@ public final class MaxFlow implements Algorithm<FlowResult> {
 
     public FlowResult compute() {
         progressTracker.beginSubTask();
-        var flowGraph= createFlowGraph();
+        var flowGraph = createFlowGraph();
         var excess = HugeDoubleArray.newArray(flowGraph.nodeCount());
-        var maxFlowPhase  = new MaxFlowPhase(flowGraph,excess,parameters,progressTracker,terminationFlag);
+        var maxFlowPhase = new MaxFlowPhase(flowGraph, excess, parameters, progressTracker, terminationFlag);
         maxFlowPhase.computeMaxFlow();
         progressTracker.endSubTask();
         return flowGraph.createFlowResult();
     }
 
-    private FlowGraph createFlowGraph(){
+    private FlowGraph createFlowGraph() {
         return new FlowGraphBuilder(
             graph,
             supplyAndDemand.getLeft(),

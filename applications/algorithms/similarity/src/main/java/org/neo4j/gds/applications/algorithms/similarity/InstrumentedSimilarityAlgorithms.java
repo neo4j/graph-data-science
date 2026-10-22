@@ -71,20 +71,20 @@ public final class InstrumentedSimilarityAlgorithms {
         Optional<SideEffect<FilteredKnnResult, METADATA>> sideEffect,
         ResultRenderer<FilteredKnnResult, RESULT, METADATA> resultRenderer
     ) {
-        var filteredKnnParameters = configuration.toFilteredKnnParameters();
+        var knnParameters = configuration.toParameters();
 
         var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
-            .withGraphStoreFilteredETL(new KnnETL(filteredKnnParameters.knnParametersSansNodeCount().nodePropertiesNames()))
+            .withGraphStoreFilteredETL(new KnnETL(knnParameters.nodePropertiesNames()))
             .withGraphStoreFilteredETL(new NodeFilterETL(
-                filteredKnnParameters.filteringParameters().sourceFilter(),
-                filteredKnnParameters.filteringParameters().targetFilter()
+                configuration.sourceNodeFilter(),
+                configuration.targetNodeFilter()
             ));
 
         return launchConvenience.launchAlgorithm(
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, ___) -> algorithms.filteredKnn(graph, configuration),
+            (graph, __, graphStore) -> algorithms.filteredKnn(graphStore, graph, configuration),
             () -> estimationFacade.filteredKnn(configuration),
             AlgorithmLabel.FilteredKNN,
             sideEffect,
@@ -98,23 +98,21 @@ public final class InstrumentedSimilarityAlgorithms {
         Optional<SideEffect<NodeSimilarityResult, METADATA>> sideEffect,
         ResultRenderer<NodeSimilarityResult, RESULT, METADATA> resultRenderer
     ) {
-        var filteredParameters = configuration.toFilteredParameters();
-
         var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
             .withGraphStoreFilteredETL(new NodeFilterETL(
-                filteredParameters.filteringParameters().sourceFilter(),
-                filteredParameters.filteringParameters().targetFilter()
+                configuration.sourceNodeFilter(),
+                configuration.targetNodeFilter()
             ))
             .withGraphStoreFilteredETL(new NodeSimilarityETL(
-                filteredParameters.nodeSimilarityParameters().useComponents(),
-                filteredParameters.nodeSimilarityParameters().componentProperty()
+                configuration.useComponents().useComponents(),
+                configuration.useComponents().componentProperty()
             ));
 
         return launchConvenience.launchAlgorithm(
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, ___) -> algorithms.filteredNodeSimilarity(graph, configuration),
+            (graph, __, graphStore) -> algorithms.filteredNodeSimilarity(graphStore, graph, configuration),
             () -> estimationFacade.filteredNodeSimilarity(configuration),
             AlgorithmLabel.FilteredNodeSimilarity,
             sideEffect,

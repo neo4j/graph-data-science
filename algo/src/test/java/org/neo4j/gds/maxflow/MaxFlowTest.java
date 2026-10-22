@@ -36,9 +36,9 @@ import org.neo4j.gds.beta.generator.RelationshipDistribution;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
+import org.neo4j.gds.logging.GdsTestLog;
 import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
-import org.neo4j.gds.logging.GdsTestLog;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.List;
@@ -68,7 +68,14 @@ class MaxFlowTest {
     }
 
     void testGraph(Graph graph, InputNodes sourceNodes, InputNodes targetNodes, double expectedFlow, int concurrency) {
-        var params = new MaxFlowParameters(sourceNodes, targetNodes, new Concurrency(concurrency), .5, true, Optional.empty());
+        var params = new MaxFlowParameters(
+            sourceNodes.translate(graph),
+            targetNodes.translate(graph),
+            new Concurrency(concurrency),
+            .5,
+            true,
+            Optional.empty()
+        );
         var x =   MaxFlow.create(graph, params, ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE);
         var result = x.compute();
         assertThat(result.totalFlow()).isCloseTo(expectedFlow, Offset.offset(TOLERANCE));
@@ -411,8 +418,8 @@ class MaxFlowTest {
           MaxFlow.create(
             graph,
             new MaxFlowParameters(
-                new ListInputNodes(List.of(0L)),
-                new ListInputNodes(List.of(2L)),
+                new ListInputNodes(List.of(0L)).translate(graph),
+                new ListInputNodes(List.of(2L)).translate(graph),
                 new Concurrency(4),
                 .5D,
                 true,

@@ -216,8 +216,8 @@ public class PeekPruningTest {
     @Test
     void progressWithUnreachable() {
         var parameters = new YensParameters(
-            graph.toOriginalNodeId("c"),
-            graph.toOriginalNodeId("z"),
+            graph.toMappedNodeId("c"),
+            graph.toMappedNodeId("z"),
             3,
             new Concurrency(1)
         );
@@ -288,8 +288,8 @@ public class PeekPruningTest {
     @Test
     void shouldLogProgress() {
         var parameters = new YensParameters(
-            graph.toOriginalNodeId("c"),
-            graph.toOriginalNodeId("h"),
+            graph.toMappedNodeId("c"),
+            graph.toMappedNodeId("h"),
             3,
             new Concurrency(1)
         );

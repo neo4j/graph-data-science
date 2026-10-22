@@ -22,6 +22,7 @@ package org.neo4j.gds.applications.algorithms.machinelearning;
 import org.neo4j.gds.algorithms.machinelearning.KGEPredictResult;
 import org.neo4j.gds.algorithms.machinelearning.KGEPredictStreamConfig;
 import org.neo4j.gds.api.GraphName;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmProcessingTemplateConvenience;
 import org.neo4j.gds.applications.algorithms.machinery.StreamResultBuilder;
 
@@ -55,7 +56,10 @@ public class MachineLearningAlgorithmsStreamModeBusinessFacade {
             configuration,
             KGE,
             estimation::kge,
-            (graph, __) -> algorithms.kge(graph, configuration),
+            (graph, graphStore) -> {
+                NodeTranslator nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+                return algorithms.kge(graph, nodeTranslator, configuration);
+            },
             resultBuilder
         );
     }

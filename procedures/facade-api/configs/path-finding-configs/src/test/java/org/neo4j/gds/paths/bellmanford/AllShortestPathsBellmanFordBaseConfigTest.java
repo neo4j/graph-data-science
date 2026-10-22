@@ -20,9 +20,11 @@
 package org.neo4j.gds.paths.bellmanford;
 
 import org.junit.jupiter.api.Test;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
@@ -36,8 +38,11 @@ class AllShortestPathsBellmanFordBaseConfigTest {
         when(configMock.trackPaths()).thenReturn(false);
         when(configMock.concurrency()).thenReturn(new Concurrency(4));
 
-        assertThat(configMock.toParameters())
-            .isEqualTo(new BellmanFordParameters(1, true, false, new Concurrency(4)));
+        var nodeTranslator = mock(NodeTranslator.class);
+        when(nodeTranslator.toMappedNodeId(1L)).thenReturn(42L);
+
+        assertThat(configMock.toParameters(nodeTranslator))
+            .isEqualTo(new BellmanFordParameters(42, true, false, new Concurrency(4)));
     }
 
 }

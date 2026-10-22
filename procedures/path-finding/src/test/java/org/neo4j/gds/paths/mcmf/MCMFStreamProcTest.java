@@ -20,6 +20,7 @@
 package org.neo4j.gds.paths.mcmf;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.BaseProcTest;
 import org.neo4j.gds.GdsCypher;
@@ -29,6 +30,7 @@ import org.neo4j.gds.extension.Inject;
 import org.neo4j.gds.extension.Neo4jGraph;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.concurrent.atomic.LongAdder;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -101,5 +103,56 @@ class MCMFStreamProcTest extends BaseProcTest {
     }
 
     private record Arc(long source, long target, double flow) {
+    }
+
+    @Nested
+    class WithLabelFilter extends BaseProcTest {
+        @Neo4jGraph(offsetIds = true)
+        private static final String DB_CYPHER =
+            "CREATE " +
+                "  (x0:Ignored {id: 10})," +
+                "  (x1:Ignored {id: 11})," +
+                "  (a:Node {id: 0})," +
+                "  (b:Node {id: 1})," +
+                "  (c:Node {id: 2})," +
+                "  (x0)-[:R {w: 9.0, c: 2.0}]->(a)," +
+                "  (a)-[:R {w: 4.0, c: 2.0}]->(b)," +
+                "  (b)-[:R {w: 3.0, c: 2.0}]->(c)";
+
+        @Test
+        void streamOnLabelFilteredGraph() {
+            runQuery(
+                "CALL gds.graph.project('labelledGraph', ['Ignored', 'Node'], { R: { properties: ['w', 'c'] }})");
+
+            String query = GdsCypher.call("labelledGraph")
+                .algo("gds.maxFlow.minCost")
+                .streamMode()
+                .addParameter("sourceNodes", idFunction.of("a"))
+                .addParameter("targetNodes", idFunction.of("c"))
+                .addParameter("nodeLabels", List.of("Node"))
+                .addParameter("capacityProperty", "w")
+                .addParameter("costProperty", "c")
+                .yields("source", "target", "flow");
+
+            var arcs = new HashSet<Arc>();
+            runQuery(
+                query, result -> {
+                    while (result.hasNext()) {
+                        var next = result.next();
+                        arcs.add(new Arc(
+                            (long) next.get("source"),
+                            (long) next.get("target"),
+                            (double) next.get("flow")
+                        ));
+                    }
+                    return true;
+                }
+            );
+
+            assertThat(arcs).containsExactlyInAnyOrder(
+                new Arc(idFunction.of("a"), idFunction.of("b"), 3.0D),
+                new Arc(idFunction.of("b"), idFunction.of("c"), 3.0D)
+            );
+        }
     }
 }
