@@ -20,9 +20,10 @@
 package org.neo4j.gds.allshortestpaths;
 
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.msbfs.MultiSourceBFSAccessMethods;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Optional;
@@ -43,6 +44,7 @@ import java.util.stream.Stream;
 public class MSBFSAllShortestPaths extends MSBFSASPAlgorithm {
     private final BlockingQueue<AllShortestPathsStreamResult> resultQueue = new LinkedBlockingQueue<>();
 
+    private final NodeTranslator nodeTranslator;
     private final ProgressTracker progressTracker;
     private final TerminationFlag terminationFlag;
     private final Graph graph;
@@ -51,11 +53,13 @@ public class MSBFSAllShortestPaths extends MSBFSASPAlgorithm {
 
     public MSBFSAllShortestPaths(
         Graph graph,
+        NodeTranslator nodeTranslator,
         Concurrency concurrency,
         ExecutorService executorService,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
+        this.nodeTranslator = nodeTranslator;
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
         this.graph = graph;
@@ -102,8 +106,8 @@ public class MSBFSAllShortestPaths extends MSBFSASPAlgorithm {
                         while (sources.hasNext()) {
                             long source = sources.nextLong();
                             var result = new AllShortestPathsStreamResult(
-                                graph.toOriginalNodeId(source),
-                                graph.toOriginalNodeId(target),
+                                nodeTranslator.toOriginalNodeId(source),
+                                nodeTranslator.toOriginalNodeId(target),
                                 distance
                             );
                             try {

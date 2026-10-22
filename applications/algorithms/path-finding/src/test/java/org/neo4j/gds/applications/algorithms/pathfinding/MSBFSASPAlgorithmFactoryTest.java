@@ -25,6 +25,7 @@ import org.neo4j.gds.allshortestpaths.AllShortestPathsParameters;
 import org.neo4j.gds.allshortestpaths.MSBFSAllShortestPaths;
 import org.neo4j.gds.allshortestpaths.WeightedAllShortestPaths;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
@@ -48,6 +49,7 @@ class MSBFSASPAlgorithmFactoryTest {
 
         var msbfsaspAlgorithm = MSBFSASPAlgorithmFactory.create(
             graphMock,
+            mock(NodeTranslator.class),
             parameters,
             mock(ExecutorService.class),
             ProgressTracker.NULL_TRACKER,
@@ -68,6 +70,7 @@ class MSBFSASPAlgorithmFactoryTest {
 
         assertThatIllegalArgumentException().isThrownBy(() -> MSBFSASPAlgorithmFactory.create(
                 graphMock,
+                mock(NodeTranslator.class),
                 parameters,
                 mock(ExecutorService.class),
                 ProgressTracker.NULL_TRACKER,
@@ -83,6 +86,7 @@ class MSBFSASPAlgorithmFactoryTest {
         var parameters = new AllShortestPathsParameters(new Concurrency(4), false);
         var msbfsaspAlgorithm = MSBFSASPAlgorithmFactory.create(
             mock(Graph.class),
+            mock(NodeTranslator.class),
             parameters,
             mock(ExecutorService.class),
             ProgressTracker.NULL_TRACKER,

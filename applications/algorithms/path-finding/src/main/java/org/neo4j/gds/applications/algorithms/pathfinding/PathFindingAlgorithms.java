@@ -22,10 +22,10 @@ package org.neo4j.gds.applications.algorithms.pathfinding;
 import org.neo4j.gds.allshortestpaths.AllShortestPathsParameters;
 import org.neo4j.gds.allshortestpaths.AllShortestPathsStreamResult;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.haa.HugeAtomicLongArray;
 import org.neo4j.gds.core.concurrency.DefaultPool;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.dag.longestPath.DagLongestPath;
 import org.neo4j.gds.dag.longestPath.DagLongestPathParameters;
 import org.neo4j.gds.dag.topologicalsort.TopologicalSort;
@@ -59,6 +59,7 @@ import org.neo4j.gds.paths.yens.YensParameters;
 import org.neo4j.gds.pcst.PCSTParameters;
 import org.neo4j.gds.pricesteiner.PCSTFast;
 import org.neo4j.gds.pricesteiner.PrizeCollectingSteinerTreeResult;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.spanningtree.Prim;
 import org.neo4j.gds.spanningtree.SpanningTree;
 import org.neo4j.gds.spanningtree.SpanningTreeParameters;
@@ -90,6 +91,7 @@ class PathFindingAlgorithms {
 
     Stream<AllShortestPathsStreamResult> allShortestPaths(
         Graph graph,
+        NodeTranslator nodeTranslator,
         AllShortestPathsParameters parameters,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag,
@@ -97,6 +99,7 @@ class PathFindingAlgorithms {
     ) {
         var algorithm = MSBFSASPAlgorithmFactory.create(
             graph,
+            nodeTranslator,
             parameters,
             executorService,
             progressTracker,

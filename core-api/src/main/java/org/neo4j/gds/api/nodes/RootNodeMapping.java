@@ -53,6 +53,11 @@ public interface RootNodeMapping {
             public long fromRootNodeId(long rootNodeId) {
                 return rootNodeId;
             }
+
+            @Override
+            public boolean containsRootNodeId(long rootNodeId) {
+                return true;
+            }
         };
     }
 
@@ -80,6 +85,11 @@ public interface RootNodeMapping {
      * @return the mapped node id or {@link NodeTranslator#NOT_FOUND} if the root node is not mapped
      */
     long fromRootNodeId(long rootNodeId);
+
+    /**
+     * Checks if the given root node id is contained in this mapping.
+     */
+    boolean containsRootNodeId(long rootNodeId);
 
     /**
      * Creates a node translator for an id map with the given root node mapping and node count,
