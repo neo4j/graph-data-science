@@ -28,7 +28,7 @@ import org.neo4j.gds.ResourceUtil;
 import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.User;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.beta.generator.PropertyProducer;
 import org.neo4j.gds.beta.generator.RandomGraphGenerator;
 import org.neo4j.gds.beta.generator.RelationshipDistribution;
@@ -465,7 +465,7 @@ class NodeRegressionTrainTest {
             configuration,
             null,
             null,
-            mock(IdMap.class),
+            mock(NodeTranslator.class),
             null,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.STOP_RUNNING
