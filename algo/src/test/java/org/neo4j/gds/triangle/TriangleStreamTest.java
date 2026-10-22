@@ -99,7 +99,7 @@ class TriangleStreamTest {
     @ParameterizedTest
     @ValueSource(ints = {1, 4})
     void shouldListTrianglesCorrectly(int concurrency) {
-        var centerId = idFunction.of("aCenter");
+        var centerId = graph.toMappedNodeId(idFunction.of("aCenter"));
         AtomicInteger centerAppearances = new AtomicInteger();
         AtomicInteger allAppearances = new AtomicInteger();
 
