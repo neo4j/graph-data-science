@@ -25,7 +25,6 @@ import org.neo4j.gds.compat.GdsVersionInfoProvider;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.model.CatalogModelContainer;
 import org.neo4j.gds.core.model.ModelCatalog;
-import org.neo4j.gds.core.model.ModelMetaData;
 import org.neo4j.gds.core.model.TypedModel;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.progress.tasks.Task;
@@ -204,10 +203,11 @@ public class LinkPredictionTrainPipelineExecutor extends PipelineExecutor
             terminationFlag
         ).compute();
 
-        var metadata = ModelMetaData.of(
+        var model = TypedModel.trained(
             GdsVersionInfoProvider.GDS_VERSION_INFO.gdsVersion(),
             MODEL_TYPE,
             schemaBeforeSteps,
+            trainResult.classifier().data(),
             config,
             LinkPredictionModelInfo.of(
                 trainResult.trainingStatistics().winningModelTestMetrics(),
@@ -216,7 +216,6 @@ public class LinkPredictionTrainPipelineExecutor extends PipelineExecutor
                 LinkPredictionPredictPipeline.from(pipeline)
             )
         );
-        var model = TypedModel.trained(metadata, trainResult.classifier().data());
 
         return new LinkPredictionTrainPipelineResult(model, trainResult.trainingStatistics());
     }

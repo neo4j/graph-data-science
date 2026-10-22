@@ -29,26 +29,26 @@ import java.util.stream.Stream;
 class OpenUserCatalog implements UserCatalog {
     private static final long ALLOWED_MODELS_COUNT = 3;
 
-    private final Map<String, Model<?, ?, ?>> userModels = new ConcurrentHashMap<>();
+    private final Map<String, Model> userModels = new ConcurrentHashMap<>();
 
     @Override
-    public Model<?, ?, ?> getUntyped(String modelName) {
+    public Model getUntyped(String modelName) {
         return userModels.get(modelName);
     }
 
     @Override
-    public void set(Model<?, ?, ?> model) {
+    public void set(Model model) {
         verifyModelCanBeStored(model.name(), model.algoType());
         userModels.put(model.name(), model);
     }
 
     @Override
-    public Collection<Model<?, ?, ?>> list() {
+    public Collection<Model> list() {
         return userModels.values();
     }
 
     @Override
-    public Stream<Model<?, ?, ?>> streamModels() {
+    public Stream<Model> streamModels() {
         return userModels.values().stream();
     }
 
@@ -63,7 +63,7 @@ class OpenUserCatalog implements UserCatalog {
     }
 
     @Override
-    public Model<?, ?, ?> drop(String modelName, boolean failOnMissing) {
+    public Model drop(String modelName, boolean failOnMissing) {
         var storedModel = userModels.remove(modelName);
 
         if (failOnMissing && storedModel == null) {

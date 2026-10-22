@@ -25,5 +25,5 @@ import org.neo4j.gds.core.model.Model;
  * A handy place to host business logic that's shared. Like, checks before storing.
  */
 public interface ModelRepository {
-    void store(Model<?, ?, ?> model);
+    void store(Model model);
 }

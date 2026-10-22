@@ -21,7 +21,6 @@ package org.neo4j.gds.ml.pipeline.nodePipeline.regression;
 
 import org.neo4j.gds.api.schema.GraphSchema;
 import org.neo4j.gds.compat.GdsVersionInfoProvider;
-import org.neo4j.gds.core.model.ModelMetaData;
 import org.neo4j.gds.core.model.TypedModel;
 import org.neo4j.gds.ml.pipeline.ResultToModelConverter;
 import org.neo4j.gds.ml.pipeline.nodePipeline.NodePropertyPredictPipeline;
@@ -44,10 +43,11 @@ public class NodeRegressionToModelConverter implements ResultToModelConverter<No
         NodeRegressionTrainResult trainResult,
         GraphSchema originalSchema
     ) {
-        var metadata = ModelMetaData.of(
+        var catalogModel = TypedModel.trained(
             GdsVersionInfoProvider.GDS_VERSION_INFO.gdsVersion(),
             NodeRegressionTrainingPipeline.MODEL_TYPE,
             originalSchema,
+            trainResult.regressor().data(),
             config,
             new NodeRegressionPipelineModelInfo(
                 trainResult.trainingStatistics().winningModelTestMetrics(),
@@ -56,7 +56,6 @@ public class NodeRegressionToModelConverter implements ResultToModelConverter<No
                 NodePropertyPredictPipeline.from(pipeline)
             )
         );
-        var catalogModel = TypedModel.trained(metadata, trainResult.regressor().data());
 
         return new NodeRegressionTrainPipelineResult(catalogModel, trainResult.trainingStatistics());
     }

@@ -45,7 +45,7 @@ class OpenModelCatalogTest {
     private static final String USERNAME = "testUser";
     private static final GraphSchema GRAPH_SCHEMA = GdlFactory.of("(:Node1)").build().schema();
 
-    private static final Model<String, TestTrainConfig, CustomInfo> TEST_MODEL = Model.of(
+    private static final Model TEST_MODEL = Model.of(
         new ModelType("testAlgo"),
         GRAPH_SCHEMA,
         "modelData",
@@ -130,12 +130,12 @@ class OpenModelCatalogTest {
         var counter = new Counter();
         modelCatalog.registerListener(new ModelCatalogListener() {
             @Override
-            public void onInsert(Model<?, ?, ?> model) {
+            public void onInsert(Model model) {
                 counter.increment();
             }
 
             @Override
-            public void onStore(Model<?, ?, ?> model) {
+            public void onStore(Model model) {
 
             }
 

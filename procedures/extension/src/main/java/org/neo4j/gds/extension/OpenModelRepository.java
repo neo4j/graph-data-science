@@ -33,7 +33,7 @@ class OpenModelRepository implements ModelRepository {
         """;
 
     @Override
-    public void store(Model<?, ?, ?> model) {
+    public void store(Model model) {
         throw new IllegalStateException(ERROR_MESSAGE);
     }
 }

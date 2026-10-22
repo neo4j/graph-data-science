@@ -271,7 +271,7 @@ class LinkPredictionTrainingPipelineTest {
             config,
             new TestCustomInfo()
         ).publish();
-        var model = new Model<>(metaData, 1L, Optional.empty());
+        var model = new Model(metaData, 1L, Optional.empty());
         modelCatalog.set(model);
 
         var pipeline = new LinkPredictionTrainingPipeline();
