@@ -112,7 +112,7 @@ class TriangleStreamTest {
             )
             .compute()
             .forEach(r -> {
-                if (r.nodeA == centerId || r.nodeB == centerId || r.nodeC == centerId) {
+                if (r.nodeA() == centerId || r.nodeB() == centerId || r.nodeC() == centerId) {
                     centerAppearances.getAndIncrement();
                 }
                 allAppearances.getAndIncrement();

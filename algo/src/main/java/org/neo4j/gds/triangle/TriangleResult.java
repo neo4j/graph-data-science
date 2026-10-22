@@ -19,20 +19,7 @@
  */
 package org.neo4j.gds.triangle;
 
-/**
- * result type
- */
-public class TriangleResult {
-    public final long nodeA;
-    public final long nodeB;
-    public final long nodeC;
-
-    public TriangleResult(long nodeA, long nodeB, long nodeC) {
-        this.nodeA = nodeA;
-        this.nodeB = nodeB;
-        this.nodeC = nodeC;
-    }
-
+public record TriangleResult(long nodeA, long nodeB, long nodeC) {
     @Override
     public String toString() {
         return "Triangle{" +

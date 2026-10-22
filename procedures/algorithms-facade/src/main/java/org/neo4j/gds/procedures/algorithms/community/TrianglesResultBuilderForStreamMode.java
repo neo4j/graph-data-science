@@ -43,7 +43,11 @@ class TrianglesResultBuilderForStreamMode implements StreamResultBuilder<Stream<
     ) {
         if (result.isEmpty()) return Stream.empty();
 
-        var triangles = result.get().map(t -> new TriangleStreamResult(t.nodeA, t.nodeB, t.nodeC));
+        var triangles = result.get().map(t -> new TriangleStreamResult(
+            nodeTranslator.toOriginalNodeId(t.nodeA()),
+            nodeTranslator.toOriginalNodeId(t.nodeB()),
+            nodeTranslator.toOriginalNodeId(t.nodeC())
+        ));
 
         closeableResourceRegistry.register(triangles);
 
