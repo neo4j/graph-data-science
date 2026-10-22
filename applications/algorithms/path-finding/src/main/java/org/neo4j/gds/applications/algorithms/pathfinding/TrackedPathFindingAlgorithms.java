@@ -77,12 +77,18 @@ class TrackedPathFindingAlgorithms {
         this.progressTrackerCreator = progressTrackerCreator;
     }
 
-    Stream<AllShortestPathsStreamResult> allShortestPaths(Graph graph, AllShortestPathsConfig configuration) {
+    Stream<AllShortestPathsStreamResult> allShortestPaths(
+        Graph graph,
+        GraphStore graphStore,
+        AllShortestPathsConfig configuration
+    ) {
         var progressTracker = ProgressTracker.NULL_TRACKER;
+        NodeTranslator nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.allShortestPaths(
                 graph,
+                nodeTranslator,
                 configuration.toParameters(),
                 progressTracker,
                 requestScopedDependencies.terminationFlag(),

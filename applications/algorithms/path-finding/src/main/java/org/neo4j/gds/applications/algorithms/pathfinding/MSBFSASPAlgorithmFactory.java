@@ -24,6 +24,7 @@ import org.neo4j.gds.allshortestpaths.MSBFSASPAlgorithm;
 import org.neo4j.gds.allshortestpaths.MSBFSAllShortestPaths;
 import org.neo4j.gds.allshortestpaths.WeightedAllShortestPaths;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -34,6 +35,7 @@ public final class MSBFSASPAlgorithmFactory {
 
     public static MSBFSASPAlgorithm create(
         Graph graph,
+        NodeTranslator nodeTranslator,
         AllShortestPathsParameters parameters,
         ExecutorService executorService,
         ProgressTracker progressTracker,
@@ -52,12 +54,14 @@ public final class MSBFSASPAlgorithmFactory {
                 progressTracker,
                 terminationFlag,
                 graph,
+                nodeTranslator,
                 executorService,
                 parameters.concurrency()
             );
         } else {
             return new MSBFSAllShortestPaths(
                 graph,
+                nodeTranslator,
                 parameters.concurrency(),
                 executorService,
                 progressTracker,

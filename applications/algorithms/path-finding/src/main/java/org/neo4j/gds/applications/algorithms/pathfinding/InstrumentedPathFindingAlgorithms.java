@@ -122,7 +122,7 @@ public final class InstrumentedPathFindingAlgorithms {
             graphName,
             configuration,
             GraphLoadETLBuilder.from(configuration),
-            (graph, __, ___) -> algorithms.allShortestPaths(graph, configuration),
+            (graph, __, graphStore) -> algorithms.allShortestPaths(graph, graphStore, configuration),
             () -> estimationFacade.allShortestPaths(configuration),
             AlgorithmLabel.AllShortestPaths,
             sideEffect,

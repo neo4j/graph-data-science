@@ -33,10 +33,10 @@ class AllShortestPathsMemoryEstimateDefinitionTest {
         "10_000, 4, false, 960_800",
         "500_000, 4, false, 48_000_800",
         "10_000_000, 4, false, 960_000_800",
-        "10_000, 1, true, 120_280",
-        "10_000, 4, true, 480_976",
-        "500_000, 4, true, 24_000_976",
-        "10_000_000, 4, true, 480_000_976"
+        "10_000, 1, true, 120_288",
+        "10_000, 4, true, 480_984",
+        "500_000, 4, true, 24_000_984",
+        "10_000_000, 4, true, 480_000_984"
     })
     void testMemoryEstimation(long nodeCount, int concurrency, boolean weighted, long expectedMemory) {
         var memoryEstimation = new AllShortestPathsMemoryEstimateDefinition(weighted).memoryEstimation();
