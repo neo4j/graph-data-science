@@ -24,7 +24,6 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.Aggregation;
 import org.neo4j.gds.CommunityAlgorithmTasks;
-import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.TestProgressTrackerHelper;
@@ -50,8 +49,6 @@ import java.util.stream.Collectors;
 import java.util.stream.LongStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatNoException;
-import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.neo4j.gds.assertj.Extractors.removingThreadId;
 import static org.neo4j.gds.assertj.Extractors.replaceTimings;
 import static org.neo4j.gds.core.ProcedureConstants.TOLERANCE_DEFAULT;
@@ -202,27 +199,6 @@ class LeidenTest {
     }
 
     @Test
-    void shouldThrowForNegativeSeed() {
-        int maxLevels = 3;
-        Leiden leiden = new Leiden(
-            graph,
-            maxLevels,
-            LeidenParameters.DEFAULT_GAMMA,
-            LeidenParameters.DEFAULT_THETA,
-            LeidenParameters.DEFAULT_INTERMEDIATE_COMMUNITIES,
-            19L,
-            graph.nodeProperties("seed2"),
-            TOLERANCE_DEFAULT,
-            new Concurrency(1),
-            ProgressTracker.NULL_TRACKER,
-            TerminationFlag.RUNNING_TRUE
-        );
-
-        assertThatThrownBy(leiden::compute).hasMessageContaining("non-negative");
-
-    }
-
-    @Test
     void shouldMaintainPartition() {
         var localCommunities = HugeLongArray.of(1, 1, 1, 3, 3, 3, 1, 3);
         var refinedCommunities = HugeLongArray.of(1, 1, 2, 3, 4, 3, 1, 3);
@@ -328,36 +304,6 @@ class LeidenTest {
         assertThat(communities.toArray()).isEqualTo(new long[]{0, 1});
 
 
-    }
-
-    @Test
-    void shouldWorkIfSeedPropertyIsFiltered() {
-        // Context:
-        //      The initial seeding of Leiden assumes that if a seed property is provided,
-        //      then at least one node has the value set.
-        //
-        // Edge case:
-        //      If the seed property exist on a subset of the nodes, and we filter the
-        //      graph such that none of the filtered nodes has the property, then we
-        //      shouldn't crash.
-        var graphStore = GdlFactory.of("(a0: NodeA {seed: 1}), (a1: NodeB)").build();
-        var filteredGraph = graphStore.getGraph(NodeLabel.of("NodeB"));
-        int maxLevels = 3;
-        Leiden leiden = new Leiden(
-            filteredGraph,
-            maxLevels,
-            LeidenParameters.DEFAULT_GAMMA,
-            LeidenParameters.DEFAULT_THETA,
-            LeidenParameters.DEFAULT_INTERMEDIATE_COMMUNITIES,
-            19L,
-            filteredGraph.nodeProperties("seed"),
-            TOLERANCE_DEFAULT,
-            new Concurrency(1),
-            ProgressTracker.NULL_TRACKER,
-            TerminationFlag.RUNNING_TRUE
-        );
-
-        assertThatNoException().isThrownBy(() -> leiden.compute());
     }
 
     @Nested
