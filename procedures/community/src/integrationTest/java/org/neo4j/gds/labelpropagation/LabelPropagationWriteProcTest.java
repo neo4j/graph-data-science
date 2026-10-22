@@ -31,6 +31,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.neo4j.gds.BaseProcTest;
 import org.neo4j.gds.BaseTest;
 import org.neo4j.gds.GdsCypher;
+import org.neo4j.gds.api.DatabaseId;
+import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.catalog.GraphProjectProc;
 import org.neo4j.gds.core.loading.GraphStoreCatalog;
 import org.neo4j.gds.extension.IdFunction;
@@ -71,6 +73,8 @@ class LabelPropagationWriteProcTest extends BaseProcTest {
     @Inject
     private IdFunction idFunction;
 
+    private Graph graph;
+
     @BeforeEach
     void setup() throws Exception {
         registerProcedures(
@@ -88,11 +92,17 @@ class LabelPropagationWriteProcTest extends BaseProcTest {
             "   '*'" +
             ")"
         );
+        graph = GraphStoreCatalog.get(
+            getUsername(),
+            DatabaseId.of(db.databaseName()),
+            "myGraph"
+        ).graphStore().getUnion();
     }
 
     @AfterEach
     void tearDown() {
         GraphStoreCatalog.removeAllLoadedGraphs();
+        graph = null;
     }
 
     @Test
@@ -289,20 +299,23 @@ class LabelPropagationWriteProcTest extends BaseProcTest {
             .as("`write` mode should always return one row")
             .isEqualTo(1);
 
+
+        var expectedCommunityId6 = graph.toMappedNodeId(idFunction.of("n6"));
         runQueryWithRowConsumer(
             "MATCH (n) WHERE n.id = 0 RETURN n.community AS community",
             row ->
                 assertThat(row.getNumber("community"))
                     .asInstanceOf(LONG)
-                    .isEqualTo(idFunction.of("n6"))
+                    .isEqualTo(expectedCommunityId6)
 
         );
+        var expectedCommunityId11 = graph.toMappedNodeId(idFunction.of("n11"));
         runQueryWithRowConsumer(
             "MATCH (n) WHERE n.id = 1 RETURN n.community AS community",
             row ->
                 assertThat(row.getNumber("community"))
                     .asInstanceOf(LONG)
-                    .isEqualTo(idFunction.of("n11"))
+                    .isEqualTo(expectedCommunityId11)
         );
     }
 
@@ -357,7 +370,10 @@ class LabelPropagationWriteProcTest extends BaseProcTest {
             .isEqualTo(1);
 
         var expectedCommunityIds = expectedCommunities.get(0) instanceof String
-            ? expectedCommunities.stream().map(name -> idFunction.of(((String) name))).collect(Collectors.toList())
+            ? expectedCommunities.stream()
+                .map(name -> 
+                    graph.toMappedNodeId(idFunction.of(((String) name))))
+                .collect(Collectors.toList())
             : expectedCommunities;
 
         runQueryWithRowConsumer(
@@ -601,12 +617,14 @@ class LabelPropagationWriteProcTest extends BaseProcTest {
         var check = formatWithLocale("MATCH (a {id: 0}), (b {id: 1}) " +
                                      "RETURN a.%1$s AS a, b.%1$s AS b", "community");
         runQueryWithRowConsumer(check, row -> {
+            var expected2 = graph.toMappedNodeId(idFunction.of("n2"));
             assertThat(row.getNumber("a"))
                 .asInstanceOf(LONG)
-                .isEqualTo(idFunction.of("n2"));
+                .isEqualTo(expected2);
+            var expected7 = graph.toMappedNodeId(idFunction.of("n7"));
             assertThat(row.getNumber("b"))
                 .asInstanceOf(LONG)
-                .isEqualTo(idFunction.of("n7"));
+                .isEqualTo(expected7);
         });
     }
 
@@ -683,10 +701,11 @@ class LabelPropagationWriteProcTest extends BaseProcTest {
 
 
         var validationRowCount = runQueryWithRowConsumer(validateQuery, (resultRow) -> {
-            assertThat(resultRow.get("community")).asInstanceOf(LONG).isIn(idFunction.of("a"), idFunction.of("b"));
+            var expectedCommunityA = graph.toMappedNodeId(idFunction.of("a"));
+            var expectedCommunityB = graph.toMappedNodeId(idFunction.of("b"));
+            assertThat(resultRow.get("community")).asInstanceOf(LONG).isIn(expectedCommunityA, expectedCommunityB);
         });
 
         assertThat(validationRowCount).isEqualTo(2l);
-      
     }
 }

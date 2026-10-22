@@ -356,12 +356,12 @@ ORDER BY Community, Name
 [opts="header",cols="1,1"]
 |===
 | Name    | Community
-| "Alice"   | 0
-| "Bridget" | 0
-| "Michael" | 0
-| "Charles" | 4
-| "Doug"    | 4
-| "Mark"    | 4
+| "Alice"   | 1
+| "Bridget" | 1
+| "Michael" | 1
+| "Charles" | 5
+| "Doug"    | 5
+| "Mark"    | 5
 |===
 --
 
@@ -469,12 +469,12 @@ ORDER BY Community, Name
 [opts="header",cols="1,1"]
 |===
 | Name      | Community
-| "Bridget" | 0
-| "Michael" | 0
-| "Alice"   | 4
-| "Charles" | 4
-| "Doug"    | 4
-| "Mark"    | 4
+| "Bridget" | 1
+| "Michael" | 1
+| "Alice"   | 5
+| "Charles" | 5
+| "Doug"    | 5
+| "Mark"    | 5
 |===
 --
 
@@ -501,12 +501,12 @@ ORDER BY Community, Name
 [opts="header",cols="1,1"]
 |===
 | Name      | Community
-| "Alice"   | 4
-| "Charles" | 4
-| "Doug"    | 4
-| "Mark"    | 4
-| "Bridget" | 5
-| "Michael" | 5
+| "Bridget" | 2
+| "Michael" | 2
+| "Alice"   | 5
+| "Charles" | 5
+| "Doug"    | 5
+| "Mark"    | 5
 |===
 --
 

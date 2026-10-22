@@ -96,7 +96,7 @@ class LabelPropagationTest {
     SoftAssertions soft;
 
     @Test
-    void shouldUseOriginalNodeIdWhenSeedPropertyIsMissing() {
+    void shouldUseNodeIdWhenSeedPropertyIsMissing() {
         LabelPropagation lp = new LabelPropagation(
             graph,
             new LabelPropagationParameters(new Concurrency(4), 1, null, null),
@@ -106,12 +106,12 @@ class LabelPropagationTest {
         );
         assertArrayEquals(
             new long[]{
-                graph.toOriginalNodeId("nBridget"),
-                graph.toOriginalNodeId("nBridget"),
-                graph.toOriginalNodeId("nDoug"),
-                graph.toOriginalNodeId("nMark"),
-                graph.toOriginalNodeId("nMark"),
-                graph.toOriginalNodeId("nBridget")
+                graph.toMappedNodeId("nBridget"),
+                graph.toMappedNodeId("nBridget"),
+                graph.toMappedNodeId("nDoug"),
+                graph.toMappedNodeId("nMark"),
+                graph.toMappedNodeId("nMark"),
+                graph.toMappedNodeId("nBridget")
             },
             lp.compute().labels().toArray(),
             "Incorrect result assuming initial labels are neo4j id"
@@ -192,7 +192,7 @@ class LabelPropagationTest {
             .hasSize(2);
 
         var firstCommunity = Stream.of("nAlice", "nBridget", "nMichael")
-            .map(graph::toOriginalNodeId)
+            .map(graph::toMappedNodeId)
             .collect(Collectors.toSet());
 
         for (IntObjectCursor<IntArrayList> cursor : cluster) {
