@@ -103,7 +103,7 @@ public class CentralityAlgorithms {
         ProgressTracker progressTracker
     ) {
         return ArticulationPoints
-            .create(graph, parameters, progressTracker,terminationFlag)
+            .create(graph, parameters, progressTracker, terminationFlag)
             .compute();
     }
 
@@ -120,7 +120,7 @@ public class CentralityAlgorithms {
     BridgeResult bridges(Graph graph, BridgesParameters parameters, ProgressTracker progressTracker) {
 
         return Bridges
-            .create(graph, progressTracker, parameters.computeComponents(),terminationFlag)
+            .create(graph, progressTracker, parameters.computeComponents(), terminationFlag)
             .compute();
     }
 

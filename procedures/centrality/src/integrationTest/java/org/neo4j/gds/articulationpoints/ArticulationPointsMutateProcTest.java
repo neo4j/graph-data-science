@@ -112,19 +112,20 @@ class ArticulationPointsMutateProcTest extends BaseTest {
         assertThat(resultRowCount)
             .isEqualTo(1L);
 
-        var actualGraph = GraphStoreCatalog.get(Username.EMPTY_USERNAME.username(), DatabaseId.of(db.databaseName()), "graph")
-            .graphStore()
-            .getUnion();
+        var graphStore = GraphStoreCatalog.get(Username.EMPTY_USERNAME.username(), DatabaseId.of(db.databaseName()), "graph")
+            .graphStore();
+        var actualGraph = graphStore.getUnion();
+        var nodeTranslator = graphStore.nodeTranslator(actualGraph.rootNodeMapping());
 
         var mutateNodeProperties = actualGraph.nodeProperties("foo");
         assertThat(mutateNodeProperties.nodeCount()).isEqualTo(16);
 
         expectedArticulationPoints.stream()
-            .map( actualGraph::toMappedNodeId)
-            .map( mutateNodeProperties::longValue)
-            .forEach( v -> {
+            .map(nodeTranslator::toMappedNodeId)
+            .map(mutateNodeProperties::longValue)
+            .forEach(v -> {
                 assertThat(v).isEqualTo(1L);
-            } );
+            });
 
     }
     @Test
