@@ -66,10 +66,11 @@ class LinkPredictionPipelineStreamResultBuilder implements StreamResultBuilder<L
         );
 
         var filteredGraph = graphStore.getGraph(lpGraphStoreFilter.predictNodeLabels());
+        var filteredNodeTranslator = graphStore.nodeTranslator(filteredGraph.rootNodeMapping());
 
         return linkPredictionResult.stream().map(predictedLink -> new StreamResult(
-            filteredGraph.toOriginalNodeId(predictedLink.sourceId()),
-            filteredGraph.toOriginalNodeId(predictedLink.targetId()),
+            filteredNodeTranslator.toOriginalNodeId(predictedLink.sourceId()),
+            filteredNodeTranslator.toOriginalNodeId(predictedLink.targetId()),
             predictedLink.probability()
         ));
     }

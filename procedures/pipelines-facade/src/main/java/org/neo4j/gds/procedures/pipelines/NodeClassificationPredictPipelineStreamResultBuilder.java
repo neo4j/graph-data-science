@@ -49,6 +49,7 @@ class NodeClassificationPredictPipelineStreamResultBuilder implements StreamResu
         var pipelineGraphFilter = new PipelineGraphFilter(configuration.nodeLabelIdentifiers(graphStore), configuration.internalRelationshipTypes(graphStore));
 
         var graph = graphStore.getGraph(pipelineGraphFilter.nodeLabels());
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         var nodeClassificationPipelineResult = result.get();
         var predictedClasses = nodeClassificationPipelineResult.predictedClasses();
@@ -56,7 +57,7 @@ class NodeClassificationPredictPipelineStreamResultBuilder implements StreamResu
 
         return LongStream.range(IdMap.START_NODE_ID, graph.nodeCount())
             .mapToObj(nodeId -> new NodeClassificationStreamResult(
-                graph.toOriginalNodeId(nodeId),
+                nodeTranslator.toOriginalNodeId(nodeId),
                 predictedClasses.get(nodeId),
                 nodePropertiesAsList(predictedProbabilities, nodeId)
             ));

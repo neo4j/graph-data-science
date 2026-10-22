@@ -21,7 +21,7 @@ package org.neo4j.gds.ml.pipeline.nodePipeline.regression;
 
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.logging.Log;
@@ -58,7 +58,7 @@ public final class NodeRegressionTrain implements PipelineTrainer<NodeRegression
     private final Log log;
 
     private final HugeDoubleArray targets;
-    private final IdMap nodeIdMap;
+    private final NodeTranslator nodeTranslator;
     private final Concurrency concurrency;
     private final NodeRegressionTrainingPipeline pipeline;
 
@@ -92,7 +92,7 @@ public final class NodeRegressionTrain implements PipelineTrainer<NodeRegression
         return Tasks.task("Node Regression Train Pipeline", concurrency, tasks);
     }
 
-    private static HugeDoubleArray createTargets(Graph graph, String targetProperty) {
+    private static HugeDoubleArray createTargets(Graph graph, NodeTranslator nodeTranslator, String targetProperty) {
         var targetNodeProperty = graph.nodeProperties(targetProperty);
         HugeDoubleArray targets = HugeDoubleArray.newArray(graph.nodeCount());
 
@@ -101,14 +101,14 @@ public final class NodeRegressionTrain implements PipelineTrainer<NodeRegression
             if (Double.isNaN(value)) {
                 throw new IllegalArgumentException(formatWithLocale(
                     "Node with id %d has `%s` target property value `NaN`",
-                    graph.toOriginalNodeId(i),
+                    nodeTranslator.toOriginalNodeId(i),
                     targetProperty
                 ));
             }
             if (Double.isInfinite(value)) {
                 throw new IllegalArgumentException(formatWithLocale(
                     "Node with id %d has infinite `%s` target property value",
-                    graph.toOriginalNodeId(i),
+                    nodeTranslator.toOriginalNodeId(i),
                     targetProperty
                 ));
             }
@@ -128,6 +128,7 @@ public final class NodeRegressionTrain implements PipelineTrainer<NodeRegression
         TerminationFlag terminationFlag
     ) {
         var nodesGraph = graphStore.getGraph(config.targetNodeLabelIdentifiers(graphStore));
+        var nodeTranslator = graphStore.nodeTranslator(nodesGraph.rootNodeMapping());
         pipeline.splitConfig().validateMinNumNodesInSplitSets(nodesGraph);
 
         return new NodeRegressionTrain(
@@ -136,8 +137,8 @@ public final class NodeRegressionTrain implements PipelineTrainer<NodeRegression
             pipeline,
             config,
             nodeFeatureProducer,
-            createTargets(nodesGraph, config.targetProperty()),
-            nodesGraph,
+            createTargets(nodesGraph, nodeTranslator, config.targetProperty()),
+            nodeTranslator,
             config.metrics(),
             progressTracker,
             terminationFlag
@@ -151,7 +152,7 @@ public final class NodeRegressionTrain implements PipelineTrainer<NodeRegression
         NodeRegressionPipelineTrainConfig trainConfig,
         NodeFeatureProducer<NodeRegressionPipelineTrainConfig> nodeFeatureProducer,
         HugeDoubleArray targets,
-        IdMap nodeIdMap,
+        NodeTranslator nodeTranslator,
         List<RegressionMetrics> metrics,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
@@ -161,7 +162,7 @@ public final class NodeRegressionTrain implements PipelineTrainer<NodeRegression
         this.pipeline = pipeline;
         this.trainConfig = trainConfig;
         this.nodeFeatureProducer = nodeFeatureProducer;
-        this.nodeIdMap = nodeIdMap;
+        this.nodeTranslator = nodeTranslator;
         this.metrics = metrics;
         this.progressTracker = progressTracker;
         this.targets = targets;
@@ -175,9 +176,9 @@ public final class NodeRegressionTrain implements PipelineTrainer<NodeRegression
         var splits = new NodeSplitter(
             log,
             trainConfig.concurrency(),
-            nodeIdMap.nodeCount(),
-            nodeIdMap::toOriginalNodeId,
-            nodeIdMap::toMappedNodeId
+            nodeTranslator.nodeCount(),
+            nodeTranslator::toOriginalNodeId,
+            nodeTranslator::toMappedNodeId
         ).split(
             splitConfig.testFraction(),
             splitConfig.validationFolds(),
