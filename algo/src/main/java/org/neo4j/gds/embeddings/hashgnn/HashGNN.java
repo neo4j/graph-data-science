@@ -23,6 +23,7 @@ import org.apache.commons.lang3.mutable.MutableLong;
 import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeSeeder;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.schema.GraphSchema;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
@@ -30,8 +31,8 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.paged.HugeAtomicBitSet;
 import org.neo4j.gds.core.utils.partition.Partition;
 import org.neo4j.gds.core.utils.partition.PartitionUtils;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.logging.Log;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.List;
@@ -48,9 +49,10 @@ import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
  */
 public class HashGNN implements Algorithm<HashGNNResult> {
     private static final long DEGREE_PARTITIONS_PER_THREAD = 4;
+
+    private final NodeTranslator nodeTranslator;
     private final ProgressTracker progressTracker;
     private final TerminationFlag terminationFlag;
-
     private final Log log;
     private final long randomSeed;
     private final Graph graph;
@@ -64,10 +66,12 @@ public class HashGNN implements Algorithm<HashGNNResult> {
         Log log,
         Graph graph,
         NodeSeeder nodeSeeder,
+        NodeTranslator nodeTranslator,
         HashGNNParameters parameters,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
+        this.nodeTranslator = nodeTranslator;
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
         this.log = log;
@@ -86,7 +90,10 @@ public class HashGNN implements Algorithm<HashGNNResult> {
         progressTracker.beginSubTask(/*HashGNN*/);
 
         // Since degree only very approximately reflect the min hash task workload per node we decrease the partition sizes.
-        int decreasedConcurrency = Math.toIntExact(Math.min(concurrency.value() * DEGREE_PARTITIONS_PER_THREAD, graph.nodeCount()));
+        int decreasedConcurrency = Math.toIntExact(Math.min(
+            concurrency.value() * DEGREE_PARTITIONS_PER_THREAD,
+            graph.nodeCount()
+        ));
 
         var degreePartition = PartitionUtils.degreePartition(
             graph,
@@ -141,7 +148,9 @@ public class HashGNN implements Algorithm<HashGNNResult> {
                 currentEmbeddings.get(i).clear();
             }
 
-            double scaledNeighborInfluence = graph.relationshipCount() == 0 ? 1.0 : (currentTotalFeatureCount.doubleValue() / graph.nodeCount()) * parameters.neighborInfluence() / upperBoundNeighborExpectedBits;
+            double scaledNeighborInfluence = graph.relationshipCount() == 0
+                ? 1.0
+                : (currentTotalFeatureCount.doubleValue() / graph.nodeCount()) * parameters.neighborInfluence() / upperBoundNeighborExpectedBits;
             currentTotalFeatureCount.setValue(0);
 
             var hashes = HashTask.compute(
@@ -235,6 +244,7 @@ public class HashGNN implements Algorithm<HashGNNResult> {
                 parameters.featureProperties(),
                 progressTracker,
                 graph,
+                nodeTranslator,
                 partition,
                 terminationFlag,
                 currentTotalFeatureCount

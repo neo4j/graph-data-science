@@ -21,10 +21,10 @@ package org.neo4j.gds.applications.algorithms.embeddings;
 
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeSeeder;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.model.CustomInfo;
 import org.neo4j.gds.core.model.TypedModel;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.embeddings.fastrp.FastRP;
 import org.neo4j.gds.embeddings.fastrp.FastRPParameters;
 import org.neo4j.gds.embeddings.fastrp.FastRPResult;
@@ -42,6 +42,7 @@ import org.neo4j.gds.embeddings.node2vec.Node2VecParameters;
 import org.neo4j.gds.embeddings.node2vec.Node2VecResult;
 import org.neo4j.gds.logging.Log;
 import org.neo4j.gds.ml.core.features.FeatureExtraction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 public class NodeEmbeddingAlgorithms {
@@ -62,7 +63,12 @@ public class NodeEmbeddingAlgorithms {
         this.terminationFlag = terminationFlag;
     }
 
-    public FastRPResult fastRP(Graph graph, NodeSeeder nodeSeeder, FastRPParameters parameters, ProgressTracker progressTracker) {
+    public FastRPResult fastRP(
+        Graph graph,
+        NodeSeeder nodeSeeder,
+        FastRPParameters parameters,
+        ProgressTracker progressTracker
+    ) {
 
         var featureExtractors = FeatureExtraction.propertyExtractors(graph, parameters.featureProperties());
 
@@ -118,8 +124,22 @@ public class NodeEmbeddingAlgorithms {
         return algorithm.compute();
     }
 
-    public HashGNNResult hashGnn(Graph graph, NodeSeeder nodeSeeder, HashGNNParameters parameters, ProgressTracker progressTracker) {
-        var algorithm = new HashGNN(log, graph, nodeSeeder, parameters, progressTracker, terminationFlag);
+    public HashGNNResult hashGnn(
+        Graph graph,
+        NodeSeeder nodeSeeder,
+        NodeTranslator nodeTranslator,
+        HashGNNParameters parameters,
+        ProgressTracker progressTracker
+    ) {
+        var algorithm = new HashGNN(
+            log,
+            graph,
+            nodeSeeder,
+            nodeTranslator,
+            parameters,
+            progressTracker,
+            terminationFlag
+        );
 
         return algorithm.compute();
     }

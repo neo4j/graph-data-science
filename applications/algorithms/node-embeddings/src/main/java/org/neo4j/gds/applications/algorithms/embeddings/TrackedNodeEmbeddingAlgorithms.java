@@ -22,6 +22,7 @@ package org.neo4j.gds.applications.algorithms.embeddings;
 import org.neo4j.gds.NodeEmbeddingsAlgorithmTasks;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeSeeder;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerManager;
 import org.neo4j.gds.embeddings.fastrp.FastRPBaseConfig;
@@ -55,14 +56,19 @@ class TrackedNodeEmbeddingAlgorithms {
         );
     }
 
-    HashGNNResult hashGnn(Graph graph, NodeSeeder nodeSeeder, HashGNNConfig configuration) {
+    HashGNNResult hashGnn(
+        Graph graph,
+        NodeSeeder nodeSeeder,
+        NodeTranslator nodeTranslator,
+        HashGNNConfig configuration
+    ) {
         var params = HashGNNConfigTransformer.toParameters(configuration);
 
         var task = NodeEmbeddingsAlgorithmTasks.hashGNN(graph, params, configuration.relationshipTypes());
         var progressTracker = progressTrackerCreator.create(task, configuration);
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
-            () -> algorithms.hashGnn(graph, nodeSeeder, params, progressTracker),
+            () -> algorithms.hashGnn(graph, nodeSeeder, nodeTranslator, params, progressTracker),
             progressTracker,
             true
         );

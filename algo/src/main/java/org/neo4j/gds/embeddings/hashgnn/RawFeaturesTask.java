@@ -21,15 +21,16 @@ package org.neo4j.gds.embeddings.hashgnn;
 
 import org.apache.commons.lang3.mutable.MutableLong;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
 import org.neo4j.gds.core.utils.paged.HugeAtomicBitSet;
 import org.neo4j.gds.core.utils.partition.Partition;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.ml.core.features.FeatureConsumer;
 import org.neo4j.gds.ml.core.features.FeatureExtraction;
 import org.neo4j.gds.ml.core.features.FeatureExtractor;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.List;
@@ -40,6 +41,7 @@ import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 class RawFeaturesTask implements Runnable {
     private final Partition partition;
     private final Graph graph;
+    private final NodeTranslator nodeTranslator;
     private final List<FeatureExtractor> featureExtractors;
     private final int inputDimension;
     private final HugeObjectArray<HugeAtomicBitSet> features;
@@ -49,6 +51,7 @@ class RawFeaturesTask implements Runnable {
     RawFeaturesTask(
         Partition partition,
         Graph graph,
+        NodeTranslator nodeTranslator,
         List<FeatureExtractor> featureExtractors,
         int inputDimension,
         HugeObjectArray<HugeAtomicBitSet> features,
@@ -56,6 +59,7 @@ class RawFeaturesTask implements Runnable {
     ) {
         this.partition = partition;
         this.graph = graph;
+        this.nodeTranslator = nodeTranslator;
         this.featureExtractors = featureExtractors;
         this.inputDimension = inputDimension;
         this.features = features;
@@ -67,6 +71,7 @@ class RawFeaturesTask implements Runnable {
         List<String> featureProperties,
         ProgressTracker progressTracker,
         Graph graph,
+        NodeTranslator nodeTranslator,
         List<Partition> partitions,
         TerminationFlag terminationFlag,
         MutableLong totalFeatureCountOutput
@@ -82,6 +87,7 @@ class RawFeaturesTask implements Runnable {
             .map(p -> new RawFeaturesTask(
                 p,
                 graph,
+                nodeTranslator,
                 featureExtractors,
                 inputDimension,
                 features,
@@ -105,28 +111,38 @@ class RawFeaturesTask implements Runnable {
     public void run() {
         partition.consume(nodeId -> {
             var nodeFeatures = HugeAtomicBitSet.create(inputDimension);
-            FeatureExtraction.extract(nodeId, -1, featureExtractors, new FeatureConsumer() {
-                @Override
-                public void acceptScalar(long nodeOffset, int offset, double value) {
-                    if (value == 1.0) {
-                        nodeFeatures.set(offset);
-                    } else if (value != 0.0) {
-                        throw new IllegalArgumentException(formatWithLocale("Feature properties may only contain values 0 and 1 unless `binarizeFeatures` is used. Node %d and possibly other nodes have a feature property containing value %f", graph.toOriginalNodeId(nodeId), value));
-                    }
-                }
-
-                @Override
-                public void acceptArray(long nodeOffset, int offset, double[] values) {
-                    for (int inputFeatureOffset = 0; inputFeatureOffset < values.length; inputFeatureOffset++) {
-                        var value = values[inputFeatureOffset];
+            FeatureExtraction.extract(
+                nodeId, -1, featureExtractors, new FeatureConsumer() {
+                    @Override
+                    public void acceptScalar(long nodeOffset, int offset, double value) {
                         if (value == 1.0) {
-                            nodeFeatures.set(offset + inputFeatureOffset);
+                            nodeFeatures.set(offset);
                         } else if (value != 0.0) {
-                            throw new IllegalArgumentException(formatWithLocale("Feature properties may only contain values 0 and 1 unless `binarizeFeatures` is used. Node %d and possibly other nodes have a feature property containing value %.17f", graph.toOriginalNodeId(nodeId), value));
+                            throw new IllegalArgumentException(formatWithLocale(
+                                "Feature properties may only contain values 0 and 1 unless `binarizeFeatures` is used. Node %d and possibly other nodes have a feature property containing value %f",
+                                nodeTranslator.toOriginalNodeId(nodeId),
+                                value
+                            ));
+                        }
+                    }
+
+                    @Override
+                    public void acceptArray(long nodeOffset, int offset, double[] values) {
+                        for (int inputFeatureOffset = 0; inputFeatureOffset < values.length; inputFeatureOffset++) {
+                            var value = values[inputFeatureOffset];
+                            if (value == 1.0) {
+                                nodeFeatures.set(offset + inputFeatureOffset);
+                            } else if (value != 0.0) {
+                                throw new IllegalArgumentException(formatWithLocale(
+                                    "Feature properties may only contain values 0 and 1 unless `binarizeFeatures` is used. Node %d and possibly other nodes have a feature property containing value %.17f",
+                                    nodeTranslator.toOriginalNodeId(nodeId),
+                                    value
+                                ));
+                            }
                         }
                     }
                 }
-            });
+            );
             totalFeatureCount += nodeFeatures.cardinality();
             features.set(nodeId, nodeFeatures);
         });

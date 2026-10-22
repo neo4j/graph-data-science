@@ -21,14 +21,15 @@ package org.neo4j.gds.embeddings.hashgnn;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.TestGraph;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.utils.paged.HugeAtomicBitSet;
 import org.neo4j.gds.core.utils.partition.Partition;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
 import org.neo4j.gds.ml.core.features.FeatureExtraction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 
 import java.util.List;
 import java.util.Locale;
@@ -57,7 +58,13 @@ class RawFeaturesTaskTest {
     private TestGraph graph;
 
     @Inject
+    private GraphStore graphStore;
+
+    @Inject
     private TestGraph nonBinaryGraph;
+
+    @Inject
+    private GraphStore nonBinaryGraphStore;
 
     @Test
     void shouldFailOnNonBinaryFeatures() {
@@ -70,6 +77,7 @@ class RawFeaturesTaskTest {
             new RawFeaturesTask(
                 partition,
                 nonBinaryGraph,
+                nonBinaryGraphStore.nodeTranslator(nonBinaryGraph.rootNodeMapping()),
                 featureExtractors,
                 inputDimension,
                 features,
@@ -94,6 +102,7 @@ class RawFeaturesTaskTest {
         new RawFeaturesTask(
             partition,
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             featureExtractors,
             inputDimension,
             features,

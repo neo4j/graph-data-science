@@ -104,6 +104,7 @@ class HashGNNTest {
     void binaryLowNeighborInfluence() {
         var graph = binaryGraph;
         var nodeSeeder = binaryGraphStore.nodeSeeder(graph.rootNodeMapping());
+        var nodeTranslator = binaryGraphStore.nodeTranslator(graph.rootNodeMapping());
         int embeddingDensity = 4;
         var parameters = new HashGNNParameters(
             new Concurrency(4),
@@ -121,6 +122,7 @@ class HashGNNTest {
             Log.noOpLog(),
             graph,
             nodeSeeder,
+            nodeTranslator,
             parameters,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -147,6 +149,7 @@ class HashGNNTest {
     void binaryHighEmbeddingDensityHighNeighborInfluence() {
         var graph = binaryGraph;
         var nodeSeeder = binaryGraphStore.nodeSeeder(graph.rootNodeMapping());
+        var nodeTranslator = binaryGraphStore.nodeTranslator(graph.rootNodeMapping());
         var parameters = new HashGNNParameters(
             new Concurrency(4),
             10,
@@ -163,6 +166,7 @@ class HashGNNTest {
             Log.noOpLog(),
             graph,
             nodeSeeder,
+            nodeTranslator,
             parameters,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -193,6 +197,7 @@ class HashGNNTest {
     ) {
         var graph = binaryGraph;
         var nodeSeeder = binaryGraphStore.nodeSeeder(graph.rootNodeMapping());
+        var nodeTranslator = binaryGraphStore.nodeTranslator(graph.rootNodeMapping());
         var parameters = new HashGNNParameters(
             new Concurrency(concurrency),
             1,
@@ -210,6 +215,7 @@ class HashGNNTest {
             Log.noOpLog(),
             graph,
             nodeSeeder,
+            nodeTranslator,
             parameters,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -218,6 +224,7 @@ class HashGNNTest {
             Log.noOpLog(),
             graph,
             nodeSeeder,
+            nodeTranslator,
             parameters,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -235,6 +242,7 @@ class HashGNNTest {
 
         var graph = doubleGraph;
         var nodeSeeder = doubleGraphStore.nodeSeeder(graph.rootNodeMapping());
+        var nodeTranslator = doubleGraphStore.nodeTranslator(graph.rootNodeMapping());
         // not all random seeds will give b a unique feature
         // this intends to test that if b has a unique feature before the first iteration, then it also has it after the first iteration
         // however we simulate what is before the first iteration by running with neighborInfluence 0
@@ -255,6 +263,7 @@ class HashGNNTest {
             Log.noOpLog(),
             graph,
             nodeSeeder,
+            nodeTranslator,
             parametersBefore,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -265,6 +274,7 @@ class HashGNNTest {
             Log.noOpLog(),
             graph,
             nodeSeeder,
+            nodeTranslator,
             parameters,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -297,6 +307,7 @@ class HashGNNTest {
         int binarizationDimension = 8;
         var graph = doubleGraph;
         var nodeSeeder = doubleGraphStore.nodeSeeder(graph.rootNodeMapping());
+        var nodeTranslator = doubleGraphStore.nodeTranslator(graph.rootNodeMapping());
 
         Function<Double, HashGNNParameters> parametersMaker = (neighborInfluence) -> new HashGNNParameters(
             new Concurrency(4),
@@ -315,6 +326,7 @@ class HashGNNTest {
             Log.noOpLog(),
             graph,
             nodeSeeder,
+            nodeTranslator,
             parametersBefore,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -325,6 +337,7 @@ class HashGNNTest {
             Log.noOpLog(),
             graph,
             nodeSeeder,
+            nodeTranslator,
             parameters,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -349,6 +362,7 @@ class HashGNNTest {
     void outputDimensionIsApplied() {
         var graph = binaryGraph;
         var nodeSeeder = binaryGraphStore.nodeSeeder(graph.rootNodeMapping());
+        var nodeTranslator = binaryGraphStore.nodeTranslator(graph.rootNodeMapping());
         int embeddingDensity = 200;
         double avgDegree = binaryGraph.relationshipCount() / (double) binaryGraph.nodeCount();
         var config = HashGNNStreamConfigImpl
@@ -364,6 +378,7 @@ class HashGNNTest {
             Log.noOpLog(),
             graph,
             nodeSeeder,
+            nodeTranslator,
             HashGNNConfigTransformer.toParameters(config),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -378,6 +393,7 @@ class HashGNNTest {
     void shouldLogProgress() {
         var graph = binaryGraph;
         var nodeSeeder = binaryGraphStore.nodeSeeder(graph.rootNodeMapping());
+        var nodeTranslator = binaryGraphStore.nodeTranslator(graph.rootNodeMapping());
 
         int embeddingDensity = 200;
         double avgDegree = graph.relationshipCount() / (double) graph.nodeCount();
@@ -407,6 +423,7 @@ class HashGNNTest {
             log,
             graph,
             nodeSeeder,
+            nodeTranslator,
             params,
             progressTracker,
             TerminationFlag.RUNNING_TRUE
@@ -422,6 +439,7 @@ class HashGNNTest {
     void shouldLogProgressForDense() {
         var graph = doubleGraph;
         var nodeSeeder = doubleGraphStore.nodeSeeder(graph.rootNodeMapping());
+        var nodeTranslator = doubleGraphStore.nodeTranslator(graph.rootNodeMapping());
 
         int embeddingDensity = 200;
         double avgDegree = graph.relationshipCount() / (double) graph.nodeCount();
@@ -452,6 +470,7 @@ class HashGNNTest {
             log,
             graph,
             nodeSeeder,
+            nodeTranslator,
             params,
             progressTracker,
             TerminationFlag.RUNNING_TRUE
@@ -526,19 +545,23 @@ class HashGNNTest {
         var secondRelationships = secondRelationshipsBuilder.build();
 
         var firstGraph = GraphFactory.create(firstIdMap, firstRelationships);
-        var firstNodeSeeder = CSRGraphStoreUtil.createFromGraph(
+        var firstGraphStore = CSRGraphStoreUtil.createFromGraph(
             DatabaseId.random(),
             firstGraph,
             Optional.empty(),
             new Concurrency(1)
-        ).nodeSeeder(firstGraph.rootNodeMapping());
+        );
+        var firstNodeSeeder = firstGraphStore.nodeSeeder(firstGraph.rootNodeMapping());
+        var firstNodeTranslator = firstGraphStore.nodeTranslator(firstGraph.rootNodeMapping());
         var secondGraph = GraphFactory.create(secondIdMap, secondRelationships);
-        var secondNodeSeeder = CSRGraphStoreUtil.createFromGraph(
+        var secondGraphStore = CSRGraphStoreUtil.createFromGraph(
             DatabaseId.random(),
             secondGraph,
             Optional.empty(),
             new Concurrency(1)
-        ).nodeSeeder(secondGraph.rootNodeMapping());
+        );
+        var secondNodeSeeder = secondGraphStore.nodeSeeder(secondGraph.rootNodeMapping());
+        var secondNodeTranslator = secondGraphStore.nodeTranslator(secondGraph.rootNodeMapping());
 
         var config = HashGNNStreamConfigImpl
             .builder()
@@ -553,6 +576,7 @@ class HashGNNTest {
             Log.noOpLog(),
             firstGraph,
             firstNodeSeeder,
+            firstNodeTranslator,
             parameters,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -561,6 +585,7 @@ class HashGNNTest {
             Log.noOpLog(),
             secondGraph,
             secondNodeSeeder,
+            secondNodeTranslator,
             parameters,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
