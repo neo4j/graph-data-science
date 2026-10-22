@@ -43,14 +43,19 @@ class TrackedNodeEmbeddingAlgorithms {
         this.progressTrackerCreator = progressTrackerCreator;
     }
 
-    FastRPResult fastRP(Graph graph, NodeSeeder nodeSeeder, FastRPBaseConfig configuration) {
+    FastRPResult fastRP(
+        Graph graph,
+        NodeSeeder nodeSeeder,
+        NodeTranslator nodeTranslator,
+        FastRPBaseConfig configuration
+    ) {
         var params = FastRPConfigTransformer.toParameters(configuration);
 
         var task = NodeEmbeddingsAlgorithmTasks.fastRP(graph, params);
         var progressTracker = progressTrackerCreator.create(task, configuration);
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
-            () -> algorithms.fastRP(graph, nodeSeeder, params, progressTracker),
+            () -> algorithms.fastRP(graph, nodeSeeder, nodeTranslator, params, progressTracker),
             progressTracker,
             true
         );

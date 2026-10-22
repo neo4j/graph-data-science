@@ -66,6 +66,7 @@ public class NodeEmbeddingAlgorithms {
     public FastRPResult fastRP(
         Graph graph,
         NodeSeeder nodeSeeder,
+        NodeTranslator nodeTranslator,
         FastRPParameters parameters,
         ProgressTracker progressTracker
     ) {
@@ -75,6 +76,7 @@ public class NodeEmbeddingAlgorithms {
         var algorithm = new FastRP(
             graph,
             nodeSeeder,
+            nodeTranslator,
             parameters,
             10_000,
             featureExtractors,

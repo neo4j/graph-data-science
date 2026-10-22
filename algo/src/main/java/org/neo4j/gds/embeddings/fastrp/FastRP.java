@@ -23,6 +23,7 @@ import org.jetbrains.annotations.TestOnly;
 import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeSeeder;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
@@ -32,10 +33,10 @@ import org.neo4j.gds.core.utils.partition.DegreePartition;
 import org.neo4j.gds.core.utils.partition.Partition;
 import org.neo4j.gds.core.utils.partition.PartitionConsumer;
 import org.neo4j.gds.core.utils.partition.PartitionUtils;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.ml.core.features.FeatureConsumer;
 import org.neo4j.gds.ml.core.features.FeatureExtraction;
 import org.neo4j.gds.ml.core.features.FeatureExtractor;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 import org.neo4j.gds.utils.CloseableThreadLocal;
 
@@ -58,6 +59,7 @@ public class FastRP implements Algorithm<FastRPResult> {
     private static final int SPARSITY = 3;
     private static final double ENTRY_PROBABILITY = 1.0 / (2 * SPARSITY);
     private static final float EPSILON = 10f / Float.MAX_VALUE;
+    private final NodeTranslator nodeTranslator;
     private final ProgressTracker progressTracker;
 
     private final TerminationFlag terminationFlag;
@@ -87,12 +89,14 @@ public class FastRP implements Algorithm<FastRPResult> {
     public FastRP(
         Graph graph,
         NodeSeeder nodeSeeder,
+        NodeTranslator nodeTranslator,
         FastRPParameters parameters,
         int minBatchSize,
         List<FeatureExtractor> featureExtractors,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
+        this.nodeTranslator = nodeTranslator;
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
         this.graph = graph;
@@ -442,7 +446,8 @@ public class FastRP implements Algorithm<FastRPResult> {
                         throw new IllegalArgumentException(formatWithLocale(
                             "Missing relationship property `%s` on relationship between nodes with ids `%d` and `%d`.",
                             relationshipWeightProperty.orElse(""),
-                            graph.toOriginalNodeId(source), graph.toOriginalNodeId(target)
+                            nodeTranslator.toOriginalNodeId(source),
+                            nodeTranslator.toOriginalNodeId(target)
                         ));
                     }
                     embeddingCombiner.combine(currentEmbedding, previousEmbeddings.get(target), weight);
