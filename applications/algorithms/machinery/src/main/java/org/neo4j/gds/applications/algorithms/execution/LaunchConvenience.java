@@ -22,6 +22,7 @@ package org.neo4j.gds.applications.algorithms.execution;
 import org.neo4j.gds.api.GraphName;
 import org.neo4j.gds.applications.algorithms.execution.machinery.AlgorithmProcessingFacade;
 import org.neo4j.gds.applications.algorithms.execution.machinery.ConstructAndRun;
+import org.neo4j.gds.applications.algorithms.execution.machinery.TelemetryBundle;
 import org.neo4j.gds.applications.algorithms.machinery.DimensionTransformer;
 import org.neo4j.gds.applications.algorithms.machinery.Label;
 import org.neo4j.gds.applications.algorithms.machinery.RequestConfiguration;
@@ -33,7 +34,9 @@ import org.neo4j.gds.config.MutateNodePropertyConfig;
 import org.neo4j.gds.config.MutateRelationshipConfig;
 import org.neo4j.gds.config.RelationshipWeightConfig;
 import org.neo4j.gds.core.loading.validation.GraphLoadETLBuilder;
+import org.neo4j.gds.logging.Log;
 import org.neo4j.gds.mem.MemoryEstimation;
+import org.neo4j.gds.metrics.telemetry.ConfigAnalyzer;
 
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -46,13 +49,16 @@ import java.util.function.Supplier;
 public class LaunchConvenience {
     private final GraphLoadETLParser etlParser = GraphLoadETLParser.create();
 
+    private final Log log;
     private final AlgorithmProcessingFacade algorithmProcessingFacade;
     private final RequestScopedDependencies requestScopedDependencies;
 
     public LaunchConvenience(
+        Log log,
         AlgorithmProcessingFacade algorithmProcessingFacade,
         RequestScopedDependencies requestScopedDependencies
     ) {
+        this.log = log;
         this.algorithmProcessingFacade = algorithmProcessingFacade;
         this.requestScopedDependencies = requestScopedDependencies;
     }
@@ -151,6 +157,9 @@ public class LaunchConvenience {
             }
         );
 
+        var jobId = configuration.jobId();
+        var telemetryBundle = new TelemetryBundle(ConfigAnalyzer.nonDefaultParameters(configuration, log));
+
         return algorithmProcessingFacade.loadGraphThenRunAlgorithm(
             requestScopedDependencies.databaseId(),
             graphName,
@@ -165,10 +174,11 @@ public class LaunchConvenience {
             DimensionTransformer.DISABLED, // simple basic convenience here
             label,
             requestConfiguration,
-            configuration,
+            jobId,
             constructAndRun,
             sideEffect,
-            resultRenderer
+            resultRenderer,
+            telemetryBundle
         );
     }
 

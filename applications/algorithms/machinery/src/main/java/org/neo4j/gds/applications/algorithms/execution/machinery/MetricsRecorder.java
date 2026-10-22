@@ -23,7 +23,7 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmProcessingTimingsBuilder;
 import org.neo4j.gds.applications.algorithms.machinery.Label;
-import org.neo4j.gds.config.AlgoBaseConfig;
+import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.logging.Log;
 import org.neo4j.gds.metrics.algorithms.AlgorithmMetricsService;
 
@@ -43,15 +43,16 @@ class MetricsRecorder {
         this.telemetry = telemetry;
     }
 
-    <CONFIGURATION extends AlgoBaseConfig, RESULT> RESULT recordMetricsAndRunAlgorithm(
+    <RESULT> RESULT recordMetricsAndRunAlgorithm(
         AlgorithmProcessingTimingsBuilder timingsBuilder,
         GraphId graphId,
         Label label,
-        CONFIGURATION configuration,
+        JobId jobId,
         ConstructAndRun<RESULT> constructAndRun,
         Graph graph,
         Optional<Graph> secondGraph,
-        GraphStore graphStore
+        GraphStore graphStore,
+        TelemetryBundle telemetryBundle
     ) {
         try (var executionMetric = algorithmMetricsService.create(label.asString())) {
             executionMetric.start();
@@ -61,11 +62,12 @@ class MetricsRecorder {
                     timingsBuilder,
                     graphId,
                     label,
-                    configuration,
+                    jobId,
                     constructAndRun,
                     graph,
                     secondGraph,
-                    graphStore
+                    graphStore,
+                    telemetryBundle
                 );
             } catch (RuntimeException e) {
                 log.warn("computation failed, halting metrics gathering", e);

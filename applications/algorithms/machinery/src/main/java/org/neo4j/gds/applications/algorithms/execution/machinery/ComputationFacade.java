@@ -27,7 +27,7 @@ import org.neo4j.gds.applications.algorithms.machinery.RequestConfiguration;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedLog;
 import org.neo4j.gds.applications.algorithms.machinery.ResultRenderer;
 import org.neo4j.gds.applications.algorithms.machinery.SideEffect;
-import org.neo4j.gds.config.AlgoBaseConfig;
+import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.mem.MemoryEstimation;
 
@@ -64,7 +64,7 @@ final class ComputationFacade {
      *     <li>We render a result for output</li>
      * </ol>
      */
-    <CONFIGURATION extends AlgoBaseConfig, RESULT, METADATA, TRANSFORMED_RESULT> TRANSFORMED_RESULT runAlgorithmApplySideEffectTransformResult(
+    <RESULT, METADATA, TRANSFORMED_RESULT> TRANSFORMED_RESULT runAlgorithmApplySideEffectTransformResult(
         RequestScopedLog requestScopedLog,
         AlgorithmProcessingTimingsBuilder timingsBuilder,
         GraphResources graphResources,
@@ -74,10 +74,11 @@ final class ComputationFacade {
         User user,
         Label label,
         RequestConfiguration requestConfiguration,
-        CONFIGURATION configuration,
+        JobId jobId,
         ConstructAndRun<RESULT> constructAndRun,
         Optional<SideEffect<RESULT, METADATA>> sideEffect,
-        ResultRenderer<RESULT, TRANSFORMED_RESULT, METADATA> resultRenderer
+        ResultRenderer<RESULT, TRANSFORMED_RESULT, METADATA> resultRenderer,
+        TelemetryBundle telemetryBundle
     ) {
         var result = checkGraphAndContinue(
             requestScopedLog,
@@ -89,8 +90,9 @@ final class ComputationFacade {
             user,
             label,
             requestConfiguration,
-            configuration,
-            constructAndRun
+            jobId,
+            constructAndRun,
+            telemetryBundle
         );
 
         requestScopedLog.onProcessingResult();
@@ -103,7 +105,7 @@ final class ComputationFacade {
         return resultRenderer.render(graphResources, result, timings, metadata);
     }
 
-    private <CONFIGURATION extends AlgoBaseConfig, RESULT> Optional<RESULT> checkGraphAndContinue(
+    private <RESULT> Optional<RESULT> checkGraphAndContinue(
         RequestScopedLog requestScopedLog,
         AlgorithmProcessingTimingsBuilder timingsBuilder,
         GraphResources graphResources,
@@ -113,8 +115,9 @@ final class ComputationFacade {
         User user,
         Label label,
         RequestConfiguration requestConfiguration,
-        CONFIGURATION configuration,
-        ConstructAndRun<RESULT> constructAndRun
+        JobId jobId,
+        ConstructAndRun<RESULT> constructAndRun,
+        TelemetryBundle telemetryBundle
     ) {
         if (graphResources.graph().isEmpty()) return Optional.empty();
 
@@ -130,8 +133,9 @@ final class ComputationFacade {
             user,
             label,
             requestConfiguration,
-            configuration,
-            constructAndRun
+            jobId,
+            constructAndRun,
+            telemetryBundle
         );
 
         return Optional.of(result);

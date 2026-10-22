@@ -27,7 +27,7 @@ import org.neo4j.gds.applications.algorithms.machinery.AlgorithmProcessingTiming
 import org.neo4j.gds.applications.algorithms.machinery.DimensionTransformer;
 import org.neo4j.gds.applications.algorithms.machinery.RequestConfiguration;
 import org.neo4j.gds.applications.algorithms.machinery.StandardLabel;
-import org.neo4j.gds.config.AlgoBaseConfig;
+import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.memory.tracking.TotalMemoryReservationExceededException;
 
@@ -56,17 +56,19 @@ class MemoryCheckerTest {
         when(graphResources.graphStore()).thenReturn(graphStore);
         var graphId = new GraphId(System.identityHashCode(graph));
         var label = new StandardLabel("my algorithm");
-        var configuration = mock(AlgoBaseConfig.class);
+        var jobId = mock(JobId.class);
         var algorithm = new DummyConstructAndRun();
+        var telemetryBundle = mock(TelemetryBundle.class);
         when(metricsRecorder.recordMetricsAndRunAlgorithm(
             timingsBuilder,
             graphId,
             label,
-            configuration,
+            jobId,
             algorithm,
             graph,
             Optional.empty(),
-            graphStore
+            graphStore,
+            telemetryBundle
         )).thenReturn("my dummy result");
         var result = memoryChecker.checkMemoryAndRunAlgorithm(
             timingsBuilder,
@@ -77,8 +79,9 @@ class MemoryCheckerTest {
             User.DEFAULT,
             label,
             mock(RequestConfiguration.class),
-            configuration,
-            algorithm
+            jobId,
+            algorithm,
+            telemetryBundle
         );
 
         assertEquals("my dummy result", result);
@@ -99,7 +102,6 @@ class MemoryCheckerTest {
         var timingsBuilder = mock(AlgorithmProcessingTimingsBuilder.class);
         var graphResources = mock(GraphResources.class);
         var label = new StandardLabel("my algorithm");
-        var configuration = mock(AlgoBaseConfig.class);
         try {
             memoryChecker.checkMemoryAndRunAlgorithm(
                 timingsBuilder,
@@ -110,8 +112,9 @@ class MemoryCheckerTest {
                 User.DEFAULT,
                 label,
                 mock(RequestConfiguration.class),
-                configuration,
-                null
+                mock(JobId.class),
+                null,
+                mock(TelemetryBundle.class)
             );
 
             fail();

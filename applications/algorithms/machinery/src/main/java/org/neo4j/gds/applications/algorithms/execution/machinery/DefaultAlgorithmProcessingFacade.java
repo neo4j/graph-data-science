@@ -31,7 +31,7 @@ import org.neo4j.gds.applications.algorithms.machinery.RequestConfiguration;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedLog;
 import org.neo4j.gds.applications.algorithms.machinery.ResultRenderer;
 import org.neo4j.gds.applications.algorithms.machinery.SideEffect;
-import org.neo4j.gds.config.AlgoBaseConfig;
+import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.RequestCorrelationId;
 import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.core.loading.GraphStoreCatalogService;
@@ -81,7 +81,7 @@ public final class DefaultAlgorithmProcessingFacade implements AlgorithmProcessi
     }
 
     @Override
-    public <CONFIGURATION extends AlgoBaseConfig, RESULT, METADATA, TRANSFORMED_RESULT> CompletableFuture<TRANSFORMED_RESULT> loadGraphThenRunAlgorithm(
+    public <RESULT, METADATA, TRANSFORMED_RESULT> CompletableFuture<TRANSFORMED_RESULT> loadGraphThenRunAlgorithm(
         DatabaseId databaseId,
         GraphName graphName,
         RequestCorrelationId requestCorrelationId,
@@ -95,10 +95,11 @@ public final class DefaultAlgorithmProcessingFacade implements AlgorithmProcessi
         DimensionTransformer dimensionTransformer,
         Label label,
         RequestConfiguration requestConfiguration,
-        CONFIGURATION configuration,
+        JobId jobId,
         ConstructAndRun<RESULT> constructAndRun,
         Optional<SideEffect<RESULT, METADATA>> sideEffect,
-        ResultRenderer<RESULT, TRANSFORMED_RESULT, METADATA> resultRenderer
+        ResultRenderer<RESULT, TRANSFORMED_RESULT, METADATA> resultRenderer,
+        TelemetryBundle telemetryBundle
     ) {
         try (var requestScopedLog = RequestScopedLog.create(log, requestCorrelationId)) {
             var timingsBuilder = new AlgorithmProcessingTimingsBuilder();
@@ -134,10 +135,11 @@ public final class DefaultAlgorithmProcessingFacade implements AlgorithmProcessi
                 user,
                 label,
                 requestConfiguration,
-                configuration,
+                jobId,
                 constructAndRun,
                 sideEffect,
-                resultRenderer
+                resultRenderer,
+                telemetryBundle
             );
         }
     }
