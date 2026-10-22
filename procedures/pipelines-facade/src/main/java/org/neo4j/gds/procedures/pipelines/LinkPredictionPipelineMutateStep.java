@@ -73,6 +73,7 @@ class LinkPredictionPipelineMutateStep implements MutateStep<LinkPredictionResul
         );
 
         var filteredGraph = graphStore.getGraph(lpGraphStoreFilter.predictNodeLabels());
+        var rootNodeMapping = filteredGraph.rootNodeMapping();
 
         var mutateRelationshipType = RelationshipType.of(configuration.mutateRelationshipType());
 
@@ -94,8 +95,8 @@ class LinkPredictionPipelineMutateStep implements MutateStep<LinkPredictionResul
             terminationFlag,
             stream -> stream.forEach(predictedLink -> {
                 relationshipsBuilder.addFromInternal(
-                    filteredGraph.toRootNodeId(predictedLink.sourceId()),
-                    filteredGraph.toRootNodeId(predictedLink.targetId()),
+                    rootNodeMapping.toRootNodeId(predictedLink.sourceId()),
+                    rootNodeMapping.toRootNodeId(predictedLink.targetId()),
                     predictedLink.probability()
                 );
                 histogram.onPredictedLink(predictedLink.probability());

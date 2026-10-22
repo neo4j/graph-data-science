@@ -74,6 +74,7 @@ class LinkPredictionPipelineWriteToResultStoreStep implements WriteStep<LinkPred
         );
 
         var filteredGraph = graphStore.getGraph(lpGraphStoreFilter.predictNodeLabels());
+        var rootNodeMapping = filteredGraph.rootNodeMapping();
         var relationshipsBuilder = GraphFactory.initRelationshipsBuilder()
             .nodes(filteredGraph)
             .relationshipType(RelationshipType.of(configuration.writeRelationshipType()))
@@ -89,8 +90,8 @@ class LinkPredictionPipelineWriteToResultStoreStep implements WriteStep<LinkPred
             terminationFlag,
             stream -> stream.forEach(predictedLink -> {
                 relationshipsBuilder.addFromInternal(
-                    filteredGraph.toRootNodeId(predictedLink.sourceId()),
-                    filteredGraph.toRootNodeId(predictedLink.targetId()),
+                    rootNodeMapping.toRootNodeId(predictedLink.sourceId()),
+                    rootNodeMapping.toRootNodeId(predictedLink.targetId()),
                     predictedLink.probability()
                 );
                 histogram.onPredictedLink(predictedLink.probability());
@@ -106,7 +107,9 @@ class LinkPredictionPipelineWriteToResultStoreStep implements WriteStep<LinkPred
                 configuration.writeRelationshipType(),
                 configuration.writeProperty(),
                 resultGraph,
-                filteredGraph::toOriginalNodeId
+                // FIXME: resultGraph uses root node ids, but this translates filtered graph ids.
+                //  Check this for filtered graphs.
+                graphStore.nodeTranslator(rootNodeMapping)::toOriginalNodeId
             )
         );
 
