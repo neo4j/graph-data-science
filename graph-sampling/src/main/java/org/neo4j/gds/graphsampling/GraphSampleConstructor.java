@@ -23,6 +23,8 @@ import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeLabels;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.beta.filter.GraphStoreFilter;
 import org.neo4j.gds.beta.filter.NodesFilter;
 import org.neo4j.gds.beta.filter.RelationshipsFilter;
@@ -87,13 +89,14 @@ public class GraphSampleConstructor {
             config.internalRelationshipTypes(inputGraphStore),
             config.relationshipWeightProperty()
         );
+        var nodeTranslator = inputGraphStore.nodeTranslator(inputGraph.rootNodeMapping());
         nodesSampler.setTerminationFlag(terminationFlag);
 
         var sampledNodesBitSet = nodesSampler.compute(inputGraph, progressTracker);
 
         progressTracker.beginSubTask(/*Construct graph*/);
 
-        var idMap = computeIdMap(inputGraph, sampledNodesBitSet);
+        var idMap = computeIdMap(inputGraph, nodeTranslator, sampledNodesBitSet);
 
         var nodePropertyStore = NodesFilter.filterNodeProperties(
             inputGraphStore,
@@ -159,13 +162,13 @@ public class GraphSampleConstructor {
         return outputGraphStore;
     }
 
-    private IdMap computeIdMap(Graph inputGraph, HugeAtomicBitSet sampledNodesBitSet) {
+    private IdMap computeIdMap(Graph inputGraph, NodeTranslator nodeTranslator, HugeAtomicBitSet sampledNodesBitSet) {
         progressTracker.beginSubTaskWithSteps(/*Construct node id map*/inputGraph.nodeCount());
 
         boolean hasLabelInformation = !inputGraphStore.nodeLabels().isEmpty();
         var nodesBuilder = GraphFactory.initNodesBuilder()
             .concurrency(concurrency)
-            .maxOriginalId(inputGraph.highestOriginalId())
+            .maxOriginalId(nodeTranslator.highestOriginalId())
             .hasLabelInformation(hasLabelInformation)
             .deduplicateIds(false)
             .build();
@@ -176,6 +179,7 @@ public class GraphSampleConstructor {
                 nodesBuilder,
                 sampledNodesBitSet,
                 inputGraph,
+                nodeTranslator,
                 hasLabelInformation,
                 partition,
                 progressTracker
@@ -195,7 +199,8 @@ public class GraphSampleConstructor {
     static class IdMapSampleTask implements Runnable {
         private final NodesBuilder nodesBuilder;
         private final HugeAtomicBitSet nodesBitSet;
-        private final Graph inputGraph;
+        private final NodeLabels nodeLabels;
+        private final NodeTranslator nodeTranslator;
         private final boolean hasLabelInformation;
         private final Partition partition;
         private final ProgressTracker progressTracker;
@@ -203,14 +208,16 @@ public class GraphSampleConstructor {
         IdMapSampleTask(
             NodesBuilder nodesBuilder,
             HugeAtomicBitSet nodesBitSet,
-            Graph inputGraph,
+            NodeLabels nodeLabels,
+            NodeTranslator nodeTranslator,
             boolean hasLabelInformation,
             Partition partition,
             ProgressTracker progressTracker
         ) {
             this.nodesBuilder = nodesBuilder;
             this.nodesBitSet = nodesBitSet;
-            this.inputGraph = inputGraph;
+            this.nodeLabels = nodeLabels;
+            this.nodeTranslator = nodeTranslator;
             this.hasLabelInformation = hasLabelInformation;
             this.partition = partition;
             this.progressTracker = progressTracker;
@@ -224,9 +231,9 @@ public class GraphSampleConstructor {
                     continue;
                 }
 
-                long originalId = inputGraph.toOriginalNodeId(mappedId);
+                long originalId = nodeTranslator.toOriginalNodeId(mappedId);
                 if (hasLabelInformation) {
-                    var nodeLabelToken = NodeLabelTokens.of(inputGraph.nodeLabels(mappedId));
+                    var nodeLabelToken = NodeLabelTokens.of(nodeLabels.nodeLabels(mappedId));
                     nodesBuilder.addNode(originalId, nodeLabelToken);
                 } else {
                     nodesBuilder.addNode(originalId);
