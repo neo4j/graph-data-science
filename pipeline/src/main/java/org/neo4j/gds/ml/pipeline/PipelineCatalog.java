@@ -19,12 +19,10 @@
  */
 package org.neo4j.gds.ml.pipeline;
 
-import org.jetbrains.annotations.NotNull;
 import org.neo4j.gds.ml.pipeline.linkPipeline.LinkPredictionTrainingPipeline;
 import org.neo4j.gds.ml.pipeline.nodePipeline.classification.NodeClassificationTrainingPipeline;
 
 import java.util.Map;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
@@ -53,7 +51,7 @@ public final class PipelineCatalog {
     public static TrainingPipeline<?> get(String user, String pipelineName) {
         return userCatalogs.getOrDefault(user, PipelineUserCatalog.EMPTY)
             .get(pipelineName)
-            .orElseThrow(() -> createPipelineNotFoundException(user, pipelineName));
+            .orElseThrow(() -> new PipelineDoesNotExistException(user, pipelineName));
     }
 
     public static <PIPELINE extends TrainingPipeline<?>> PIPELINE getTyped(String user, String pipelineName, Class<PIPELINE> expectedClass) {
@@ -74,7 +72,7 @@ public final class PipelineCatalog {
     public static TrainingPipeline<?> drop(String user, String pipelineName) {
         return userCatalogs.getOrDefault(user, PipelineUserCatalog.EMPTY)
             .drop(pipelineName)
-            .orElseThrow(() -> createPipelineNotFoundException(user, pipelineName));
+            .orElseThrow(() -> new PipelineDoesNotExistException(user, pipelineName));
     }
 
     public static void removeAll() {
@@ -83,15 +81,6 @@ public final class PipelineCatalog {
 
     public static Stream<PipelineCatalogEntry> getAllPipelines(String user) {
         return userCatalogs.getOrDefault(user, PipelineUserCatalog.EMPTY).stream();
-    }
-
-    @NotNull
-    private static NoSuchElementException createPipelineNotFoundException(String user, String pipelineName) {
-        return new NoSuchElementException(formatWithLocale(
-            "Pipeline with name `%s` does not exist for user `%s`.",
-            pipelineName,
-            user
-        ));
     }
 
     public record PipelineCatalogEntry(String pipelineName, TrainingPipeline<?> pipeline) {}

@@ -93,6 +93,7 @@ class PipelineCatalogTest {
     @Test
     void failOnGetNonExistingPipeline() {
         assertThatThrownBy(() -> PipelineCatalog.get(ALICE, "NOT_SAVED_PIPE"))
+            .isInstanceOf(PipelineDoesNotExistException.class)
             .hasMessage("Pipeline with name `NOT_SAVED_PIPE` does not exist for user `alice`.");
     }
 
@@ -123,6 +124,7 @@ class PipelineCatalogTest {
     @Test
     void failOnDropNonExistingPipeline() {
         assertThatThrownBy(() -> PipelineCatalog.drop(ALICE, "NOT_SAVED_PIPE"))
+            .isInstanceOf(PipelineDoesNotExistException.class)
             .hasMessage("Pipeline with name `NOT_SAVED_PIPE` does not exist for user `alice`.");
     }
 }

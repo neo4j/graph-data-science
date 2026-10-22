@@ -29,7 +29,6 @@ import org.neo4j.gds.model.ModelConfig;
 import org.neo4j.gds.model.catalog.TestTrainConfig;
 
 import java.util.Locale;
-import java.util.NoSuchElementException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -254,7 +253,7 @@ class OpenModelCatalogTest {
         modelCatalog.set(TEST_MODEL);
 
         var ex = assertThrows(
-            NoSuchElementException.class,
+            ModelDoesNotExistException.class,
             () -> modelCatalog.getUntypedOrThrow("fakeUser", "testModel")
                 .as(String.class, TestTrainConfig.class, CustomInfo.class)
         );

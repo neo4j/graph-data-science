@@ -22,12 +22,9 @@ package org.neo4j.gds.core.model;
 import java.util.Collection;
 import java.util.Locale;
 import java.util.Map;
-import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
-
-import static org.neo4j.gds.core.StringSimilarity.prettySuggestions;
 
 class OpenUserCatalog implements UserCatalog {
     private static final long ALLOWED_MODELS_COUNT = 3;
@@ -70,11 +67,7 @@ class OpenUserCatalog implements UserCatalog {
         var storedModel = userModels.remove(modelName);
 
         if (failOnMissing && storedModel == null) {
-            throw new NoSuchElementException(prettySuggestions(
-                formatWithLocale("Model with name `%s` does not exist.", modelName),
-                modelName,
-                userModels.keySet()
-            ));
+            throw new ModelDoesNotExistException(modelName, userModels.keySet());
         } else {
             return storedModel;
         }

@@ -31,6 +31,7 @@ import org.neo4j.gds.progress.logging.LoggerForProgressTracking;
 import org.neo4j.gds.domain.services.GloballyScopedDependenciesBuilder;
 import org.neo4j.gds.logging.Log;
 import org.neo4j.gds.ml.pipeline.PipelineCatalog;
+import org.neo4j.gds.ml.pipeline.PipelineDoesNotExistException;
 import org.neo4j.gds.ml.pipeline.linkPipeline.LinkPredictionTrainingPipeline;
 import org.neo4j.gds.procedures.GraphDataScienceProcedures;
 import org.neo4j.gds.procedures.GraphDataScienceProceduresBuilder;
@@ -40,7 +41,6 @@ import org.neo4j.gds.procedures.pipelines.PipelineRepository;
 
 import java.util.List;
 import java.util.Map;
-import java.util.NoSuchElementException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -241,7 +241,7 @@ class NodeClassificationPipelineAddStepProcsTest extends BaseProcTest {
             "pageRank",
             Map.of("mutateProperty", "pr")
         ))
-            .isExactlyInstanceOf(NoSuchElementException.class)
+            .isExactlyInstanceOf(PipelineDoesNotExistException.class)
             .hasMessageContaining("Pipeline with name `ceci n'est pas une pipe` does not exist for user ``.");
     }
 
@@ -255,7 +255,7 @@ class NodeClassificationPipelineAddStepProcsTest extends BaseProcTest {
             "ceci n'est pas une pipe",
             "test"
         ))
-            .isExactlyInstanceOf(NoSuchElementException.class)
+            .isExactlyInstanceOf(PipelineDoesNotExistException.class)
             .hasMessageContaining("Pipeline with name `ceci n'est pas une pipe` does not exist for user ``.");
     }
 

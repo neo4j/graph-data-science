@@ -25,14 +25,10 @@ import org.neo4j.gds.core.model.catalog.ModelMetadata;
 
 import java.nio.file.Path;
 import java.util.HashSet;
-import java.util.Locale;
 import java.util.Map;
-import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
-
-import static org.neo4j.gds.core.StringSimilarity.prettySuggestions;
 
 public final class OpenModelCatalog implements ModelCatalog {
 
@@ -153,11 +149,7 @@ public final class OpenModelCatalog implements ModelCatalog {
         var userCatalog = getUserCatalog(username);
         var model = userCatalog.getUntyped(modelName);
         if (model == null && failOnMissing) {
-            throw new NoSuchElementException(prettySuggestions(
-                formatWithLocale("Model with name `%s` does not exist.", modelName),
-                modelName,
-                userCatalog.availableModelNames()
-            ));
+            throw new ModelDoesNotExistException(modelName, userCatalog.availableModelNames());
         }
 
         return model;
@@ -170,9 +162,5 @@ public final class OpenModelCatalog implements ModelCatalog {
 
     private OpenUserCatalog getUserCatalog(String username) {
         return userCatalogs.getOrDefault(username, new OpenUserCatalog());
-    }
-
-    private static String formatWithLocale(String template, Object... inputs) {
-        return String.format(Locale.ENGLISH, template, inputs);
     }
 }
