@@ -286,13 +286,27 @@ public class PathFindingAlgorithmsMutateModeBusinessFacade {
         Map<String, Stream<PathUsingInternalNodeIds>> pathStore,
         ResultBuilder<ShortestPathDijkstraMutateConfig, PathFindingResult, RESULT, Void> resultBuilder
     ) {
+        return singlePairShortestPathDijkstraWithPaths(graphName, configuration, pathStore, resultBuilder, true);
+    }
+
+    /**
+     * @param validateWeights scans all relationships; pass false for repeated runs on an already validated graph
+     */
+    public <RESULT> RESULT singlePairShortestPathDijkstraWithPaths(
+        GraphName graphName,
+        ShortestPathDijkstraMutateConfig configuration,
+        Map<String, Stream<PathUsingInternalNodeIds>> pathStore,
+        ResultBuilder<ShortestPathDijkstraMutateConfig, PathFindingResult, RESULT, Void> resultBuilder,
+        boolean validateWeights
+    ) {
         var sideEffect = new StorePathsSideEffect(pathStore, configuration.mutateRelationshipType());
 
         return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.singlePairShortestPathDijkstra(
             graphName,
             configuration,
             Optional.of(sideEffect),
-            new MutateResultRenderer<>(configuration, resultBuilder)
+            new MutateResultRenderer<>(configuration, resultBuilder),
+            validateWeights
         ));
     }
 

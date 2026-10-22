@@ -404,9 +404,21 @@ public final class InstrumentedPathFindingAlgorithms {
         Optional<SideEffect<PathFindingResult, METADATA>> sideEffect,
         ResultRenderer<PathFindingResult, RESULT, METADATA> resultRenderer
     ) {
+        return singlePairShortestPathDijkstra(graphName, configuration, sideEffect, resultRenderer, true);
+    }
+
+    <RESULT, METADATA> CompletableFuture<RESULT> singlePairShortestPathDijkstra(
+        GraphName graphName,
+        DijkstraSourceTargetsBaseConfig configuration,
+        Optional<SideEffect<PathFindingResult, METADATA>> sideEffect,
+        ResultRenderer<PathFindingResult, RESULT, METADATA> resultRenderer,
+        boolean validateWeights
+    ) {
         var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
-            .withGraphStoreFilteredETL(new SourceNodeTargetNodesGraphStoreValidation(configuration.sourceNode(), configuration.targetsList()))
-            .withGraphLoadedETL(new NonNegativeWeightsOnlyETL(configuration.concurrency(), DefaultPool.INSTANCE));
+            .withGraphStoreFilteredETL(new SourceNodeTargetNodesGraphStoreValidation(configuration.sourceNode(), configuration.targetsList()));
+        if (validateWeights) {
+            graphLoadETLBuilder.withGraphLoadedETL(new NonNegativeWeightsOnlyETL(configuration.concurrency(), DefaultPool.INSTANCE));
+        }
 
         return launchConvenience.launchAlgorithm(
             graphName,
