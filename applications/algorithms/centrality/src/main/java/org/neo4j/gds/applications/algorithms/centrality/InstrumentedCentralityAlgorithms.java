@@ -113,7 +113,8 @@ public final class InstrumentedCentralityAlgorithms {
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, graphStore) -> algorithms.articleRank(graphStore, graph, configuration),
+            (graph, __, graphStore) ->
+                algorithms.articleRank(graphStore, graph, configuration),
             estimationFacade::pageRank,
             AlgorithmLabel.ArticleRank,
             sideEffect,
@@ -253,7 +254,8 @@ public final class InstrumentedCentralityAlgorithms {
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, graphStore) -> algorithms.eigenVector(graphStore, graph, configuration),
+            (graph, __, graphStore) ->
+                algorithms.eigenVector(graphStore, graph, configuration),
             estimationFacade::pageRank,
             AlgorithmLabel.EigenVector,
             sideEffect,
@@ -287,7 +289,10 @@ public final class InstrumentedCentralityAlgorithms {
     ) {
         var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
             .withGraphStoreLoadedETL(hitsHookGenerator.generate(configuration)) // the hook creates inverse indexes
-            .withGraphStoreFilteredETL(new PregelPropertiesRequirement(configuration.writeProperty(), configuration.writeToResultStore()))
+            .withGraphStoreFilteredETL(new PregelPropertiesRequirement(
+                configuration.writeProperty(),
+                configuration.writeToResultStore()
+            ))
             .withGraphStoreFilteredETL(new DirectedOnlyRequirement("Hits"));
 
         return launchConvenience.launchAlgorithm(
@@ -336,7 +341,8 @@ public final class InstrumentedCentralityAlgorithms {
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, graphStore) -> algorithms.pageRank(graphStore, graph, configuration),
+            (graph, __, graphStore) ->
+                algorithms.pageRank(graphStore, graph, configuration),
             estimationFacade::pageRank,
             AlgorithmLabel.PageRank,
             sideEffect,

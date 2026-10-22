@@ -88,9 +88,9 @@ class HitsMutateProcTest extends BaseProcTest {
            });
            assertThat(rowCount).isEqualTo(1);
 
-           var actualGraph = GraphStoreCatalog.get(getUsername(), DatabaseId.of(db.databaseName()), "graph")
-               .graphStore()
-               .getUnion();
+           var graphStore = GraphStoreCatalog.get(getUsername(), DatabaseId.of(db.databaseName()), "graph").graphStore();
+           var actualGraph = graphStore.getUnion();
+           var nodeTranslator = graphStore.nodeTranslator(actualGraph.rootNodeMapping());
 
            var hubValues = actualGraph.nodeProperties("hubfoo");
            var authValues= actualGraph.nodeProperties("authfoo");
@@ -102,7 +102,7 @@ class HitsMutateProcTest extends BaseProcTest {
            );
 
            for (long u=0;u<3;++u){
-               var uReal = actualGraph.toOriginalNodeId(u);
+               var uReal = nodeTranslator.toOriginalNodeId(u);
                double hubOfu = hubValues.doubleValue(u);
                double authOfu = authValues.doubleValue(u);
               assertThat(hubOfu).isCloseTo(expectedResultMap.get(uReal)[1], Offset.offset(1e-6));
