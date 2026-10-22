@@ -23,7 +23,7 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmProcessingTimingsBuilder;
 import org.neo4j.gds.applications.algorithms.machinery.Label;
-import org.neo4j.gds.config.AlgoBaseConfig;
+import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.metrics.telemetry.TelemetryLogger;
 
 import java.util.Optional;
@@ -55,15 +55,16 @@ class Telemetry {
         return new Telemetry(computationTimerSupplier, telemetryLogger, timer);
     }
 
-    <CONFIGURATION extends AlgoBaseConfig, RESULT> RESULT runAlgorithmAndLogTelemetry(
+    <RESULT> RESULT runAlgorithmAndLogTelemetry(
         AlgorithmProcessingTimingsBuilder timingsBuilder,
         GraphId graphId,
         Label label,
-        CONFIGURATION configuration,
+        JobId jobId,
         ConstructAndRun<RESULT> constructAndRun,
         Graph graph,
         Optional<Graph> secondGraph,
-        GraphStore graphStore
+        GraphStore graphStore,
+        TelemetryBundle telemetryBundle
     ) {
         var computationTimer = computationTimerSupplier.get();
 
@@ -79,10 +80,11 @@ class Telemetry {
 
         telemetryLogger.logAlgorithm(
             graphId.value(),
+            jobId,
             label.asString(),
-            configuration,
             computationTimer.durationInMilliseconds(),
-            computationTimer.startTimeInEpochMilliseconds()
+            computationTimer.startTimeInEpochMilliseconds(),
+            telemetryBundle.configuredParameters()
         );
 
         return result;

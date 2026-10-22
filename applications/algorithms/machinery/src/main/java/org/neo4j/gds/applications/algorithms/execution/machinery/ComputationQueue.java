@@ -27,7 +27,7 @@ import org.neo4j.gds.applications.algorithms.machinery.RequestConfiguration;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedLog;
 import org.neo4j.gds.applications.algorithms.machinery.ResultRenderer;
 import org.neo4j.gds.applications.algorithms.machinery.SideEffect;
-import org.neo4j.gds.config.AlgoBaseConfig;
+import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.mem.MemoryEstimation;
 
@@ -58,7 +58,7 @@ class ComputationQueue {
      *
      * @return a {@link java.util.concurrent.CompletableFuture} representing your work, dispatched onto (an)other thread(s)
      */
-    <CONFIGURATION extends AlgoBaseConfig, RESULT, METADATA, TRANSFORMED_RESULT> CompletableFuture<TRANSFORMED_RESULT> enqueueComputation(
+    <RESULT, METADATA, TRANSFORMED_RESULT> CompletableFuture<TRANSFORMED_RESULT> enqueueComputation(
         RequestScopedLog requestScopedLog,
         AlgorithmProcessingTimingsBuilder timingsBuilder,
         GraphResources graphResources,
@@ -68,10 +68,11 @@ class ComputationQueue {
         User user,
         Label label,
         RequestConfiguration requestConfiguration,
-        CONFIGURATION configuration,
+        JobId jobId,
         ConstructAndRun<RESULT> constructAndRun,
         Optional<SideEffect<RESULT, METADATA>> sideEffect,
-        ResultRenderer<RESULT, TRANSFORMED_RESULT, METADATA> resultRenderer
+        ResultRenderer<RESULT, TRANSFORMED_RESULT, METADATA> resultRenderer,
+        TelemetryBundle telemetryBundle
     ) {
         requestScopedLog.onEnqueueingWork();
         return CompletableFuture.supplyAsync(
@@ -88,10 +89,11 @@ class ComputationQueue {
                     user,
                     label,
                     requestConfiguration,
-                    configuration,
+                    jobId,
                     constructAndRun,
                     sideEffect,
-                    resultRenderer
+                    resultRenderer,
+                    telemetryBundle
                 );
             }, executorService
         );

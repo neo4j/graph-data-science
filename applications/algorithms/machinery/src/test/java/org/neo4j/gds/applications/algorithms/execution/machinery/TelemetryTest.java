@@ -23,9 +23,10 @@ import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmProcessingTimingsBuilder;
-import org.neo4j.gds.config.AlgoBaseConfig;
+import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.metrics.telemetry.TelemetryLogger;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -56,21 +57,22 @@ class TelemetryTest {
                 graphStore
             )
         ).thenReturn("my dummy result");
-        var configuration = mock(AlgoBaseConfig.class);
+        var jobId = mock(JobId.class);
         var result = telemetry.runAlgorithmAndLogTelemetry(
             timingsBuilder,
             new GraphId(23),
             () -> "my algorithm",
-            configuration,
+            jobId,
             constructAndRun,
             graph,
             Optional.empty(),
-            graphStore
+            graphStore,
+            new TelemetryBundle(List.of("Huey", "Dewey", "Louie"))
         );
 
         assertEquals("my dummy result", result);
 
         verify(timingsBuilder).withComputeMillis(87L);
-        verify(telemetryLogger).logAlgorithm(23, "my algorithm", configuration, 87L, 117L);
+        verify(telemetryLogger).logAlgorithm(23, jobId, "my algorithm", 87L, 117L, List.of("Huey", "Dewey", "Louie"));
     }
 }

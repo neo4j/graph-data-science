@@ -28,7 +28,7 @@ import org.neo4j.gds.applications.algorithms.machinery.Label;
 import org.neo4j.gds.applications.algorithms.machinery.RequestConfiguration;
 import org.neo4j.gds.applications.algorithms.machinery.ResultRenderer;
 import org.neo4j.gds.applications.algorithms.machinery.SideEffect;
-import org.neo4j.gds.config.AlgoBaseConfig;
+import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.RequestCorrelationId;
 import org.neo4j.gds.core.loading.validation.GraphLoadETL;
 import org.neo4j.gds.mem.MemoryEstimation;
@@ -58,7 +58,7 @@ public interface AlgorithmProcessingFacade {
      * And in the interest of practicality: since this is an interface for the purpose of decorating, let's have only this one method - less work decorating innit.
      * Convenience and overrides can live above.
      */
-    <CONFIGURATION extends AlgoBaseConfig, RESULT, METADATA, TRANSFORMED_RESULT> CompletableFuture<TRANSFORMED_RESULT> loadGraphThenRunAlgorithm(
+    <RESULT, METADATA, TRANSFORMED_RESULT> CompletableFuture<TRANSFORMED_RESULT> loadGraphThenRunAlgorithm(
         DatabaseId databaseId,
         GraphName graphName,
         RequestCorrelationId requestCorrelationId,
@@ -72,9 +72,10 @@ public interface AlgorithmProcessingFacade {
         DimensionTransformer dimensionTransformer,
         Label label,
         RequestConfiguration requestConfiguration,
-        CONFIGURATION configuration,
+        JobId jobId,
         ConstructAndRun<RESULT> constructAndRun,
         Optional<SideEffect<RESULT, METADATA>> sideEffect,
-        ResultRenderer<RESULT, TRANSFORMED_RESULT, METADATA> resultRenderer
+        ResultRenderer<RESULT, TRANSFORMED_RESULT, METADATA> resultRenderer,
+        TelemetryBundle telemetryBundle
     );
 }
