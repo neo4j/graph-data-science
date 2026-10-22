@@ -20,7 +20,7 @@
 package org.neo4j.gds.ml.pipeline.nodePipeline.classification.train;
 
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.LongMultiSet;
 import org.neo4j.gds.collections.ha.HugeIntArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -71,7 +71,7 @@ public final class NodeClassificationTrain implements PipelineTrainer<NodeClassi
     private final NodeClassificationPipelineTrainConfig trainConfig;
     private final HugeIntArray targets;
     private final LocalIdMap classIdMap;
-    private final IdMap nodeIdMap;
+    private final NodeTranslator nodeTranslator;
     private final List<Metric> metrics;
     private final List<ClassificationMetric> classificationMetrics;
     private final LongMultiSet classCounts;
@@ -128,6 +128,7 @@ public final class NodeClassificationTrain implements PipelineTrainer<NodeClassi
     ) {
         // we dont resolve the relationships as for extracting the classes they are irrelevant
         var nodesGraph = graphStore.getGraph(config.targetNodeLabelIdentifiers(graphStore));
+        var nodeTranslator = graphStore.nodeTranslator(nodesGraph.rootNodeMapping());
         pipeline.splitConfig().validateMinNumNodesInSplitSets(nodesGraph);
 
         var targetNodeProperty = nodesGraph.nodeProperties(config.targetProperty());
@@ -142,7 +143,7 @@ public final class NodeClassificationTrain implements PipelineTrainer<NodeClassi
             config,
             labelsAndClassCounts.labels(),
             classIdMap,
-            nodesGraph,
+            nodeTranslator,
             metrics,
             classificationMetrics(metrics),
             classCounts,
@@ -158,7 +159,7 @@ public final class NodeClassificationTrain implements PipelineTrainer<NodeClassi
         NodeClassificationPipelineTrainConfig config,
         HugeIntArray labels,
         LocalIdMap classIdMap,
-        IdMap nodeIdMap,
+        NodeTranslator nodeTranslator,
         List<Metric> metrics,
         List<ClassificationMetric> classificationMetrics,
         LongMultiSet classCounts,
@@ -168,7 +169,7 @@ public final class NodeClassificationTrain implements PipelineTrainer<NodeClassi
     ) {
         this.log = log;
         this.pipeline = pipeline;
-        this.nodeIdMap = nodeIdMap;
+        this.nodeTranslator = nodeTranslator;
         this.classificationMetrics = classificationMetrics;
         this.nodeFeatureProducer = nodeFeatureProducer;
         this.trainConfig = config;
@@ -187,9 +188,9 @@ public final class NodeClassificationTrain implements PipelineTrainer<NodeClassi
         var nodeSplits = new NodeSplitter(
             log,
             trainConfig.concurrency(),
-            nodeIdMap.nodeCount(),
-            nodeIdMap::toOriginalNodeId,
-            nodeIdMap::toMappedNodeId
+            nodeTranslator.nodeCount(),
+            nodeTranslator::toOriginalNodeId,
+            nodeTranslator::toMappedNodeId
         ).split(
             splitConfig.testFraction(),
             splitConfig.validationFolds(),
