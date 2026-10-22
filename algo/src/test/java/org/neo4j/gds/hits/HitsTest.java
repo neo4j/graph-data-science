@@ -69,7 +69,7 @@ class HitsTest {
 
     @Test
     void testHits() {
-        var config = HitsConfigImpl.builder().concurrency(1).hitsIterations(30).build();
+        var config = HitsStreamConfigImpl.builder().concurrency(1).hitsIterations(30).build();
 
         var  hits =new Hits(graph,config,DefaultPool.INSTANCE,ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE);
 
@@ -104,7 +104,7 @@ class HitsTest {
 
     @Test
     void shouldLogProgress(){
-        var config = HitsConfigImpl.builder().concurrency(1).hitsIterations(5).build();
+        var config = HitsStreamConfigImpl.builder().concurrency(1).hitsIterations(5).build();
         var log = new GdsTestLog();
 
         var progressTracker = TaskProgressTracker.create(

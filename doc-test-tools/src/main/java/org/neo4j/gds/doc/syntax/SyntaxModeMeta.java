@@ -19,24 +19,17 @@
  */
 package org.neo4j.gds.doc.syntax;
 
-import java.util.Set;
-
-public record SyntaxModeMeta(SyntaxMode syntaxMode, int sectionsOnPage, Class<?> configClass,
-                             Set<String> ignoredParameters) {
+public record SyntaxModeMeta(SyntaxMode syntaxMode, int sectionsOnPage, Class<?> configClass) {
 
     public static SyntaxModeMeta of(SyntaxMode mode) {
-        return new SyntaxModeMeta(mode, 1, null, Set.of());
+        return new SyntaxModeMeta(mode, 1, null);
     }
 
     public static SyntaxModeMeta of(SyntaxMode mode, int sectionsOnPage) {
-        return new SyntaxModeMeta(mode, sectionsOnPage, null, Set.of());
+        return new SyntaxModeMeta(mode, sectionsOnPage, null);
     }
 
     public static SyntaxModeMeta of(SyntaxMode mode, Class<?> configClass) {
-        return new SyntaxModeMeta(mode, 1, configClass, Set.of());
-    }
-
-    public static SyntaxModeMeta of(SyntaxMode mode, Class<?> configClass, Set<String> ignoredParameters) {
-        return new SyntaxModeMeta(mode, 1, configClass, ignoredParameters);
+        return new SyntaxModeMeta(mode, 1, configClass);
     }
 }

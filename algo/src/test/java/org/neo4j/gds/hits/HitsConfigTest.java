@@ -38,7 +38,7 @@ class HitsConfigTest {
 
     @Test
     void shouldParsePartitioningParameter() {
-        var config = new HitsConfigImpl(
+        var config = new HitsStreamConfigImpl(
             CypherMapWrapper.empty()
                 .withNumber("hitsIterations", 5)
                 .withString("partitioning", "Degree")
@@ -48,7 +48,7 @@ class HitsConfigTest {
 
     @Test
     void shouldRenderPartitioningParameter() {
-        var config = new HitsConfigImpl(
+        var config = new HitsStreamConfigImpl(
             CypherMapWrapper.empty()
                 .withNumber("hitsIterations", 5)
         );
@@ -72,7 +72,7 @@ class HitsConfigTest {
 
         @Test
         void shouldThrowForUndirected() {
-            var config = HitsConfigImpl.builder().relationshipTypes(List.of("R")).build();
+            var config = HitsStreamConfigImpl.builder().relationshipTypes(List.of("R")).build();
             assertThatThrownBy(() -> config.graphStoreValidation(
                 graphStore,
                 config.nodeLabelIdentifiers(graphStore),

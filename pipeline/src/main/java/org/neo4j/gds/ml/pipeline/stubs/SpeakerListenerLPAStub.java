@@ -22,10 +22,10 @@ package org.neo4j.gds.ml.pipeline.stubs;
 import org.neo4j.gds.procedures.algorithms.AlgorithmsProcedureFacade;
 import org.neo4j.gds.procedures.algorithms.community.SpeakerListenerLPAMutateResult;
 import org.neo4j.gds.procedures.algorithms.stubs.MutateStub;
-import org.neo4j.gds.sllpa.SpeakerListenerLPAConfig;
+import org.neo4j.gds.sllpa.SpeakerListenerLPAMutateConfig;
 
-public class SpeakerListenerLPAStub extends AbstractStub<SpeakerListenerLPAConfig, SpeakerListenerLPAMutateResult> {
-    protected MutateStub<SpeakerListenerLPAConfig, SpeakerListenerLPAMutateResult> stub(AlgorithmsProcedureFacade facade) {
+public class SpeakerListenerLPAStub extends AbstractStub<SpeakerListenerLPAMutateConfig, SpeakerListenerLPAMutateResult> {
+    protected MutateStub<SpeakerListenerLPAMutateConfig, SpeakerListenerLPAMutateResult> stub(AlgorithmsProcedureFacade facade) {
         return facade.community().communityStubs().sllpa();
     }
 }

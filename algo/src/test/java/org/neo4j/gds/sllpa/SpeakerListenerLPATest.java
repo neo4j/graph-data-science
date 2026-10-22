@@ -72,7 +72,7 @@ class SpeakerListenerLPATest {
 
     @Test
     void testWithoutPruning() {
-        var config = SpeakerListenerLPAConfigImpl.builder().concurrency(1).minAssociationStrength(0.00).maxIterations(10).build();
+        var config = SpeakerListenerLPAStreamConfigImpl.builder().concurrency(1).minAssociationStrength(0.00).maxIterations(10).build();
 
         var sllp =new SpeakerListenerLPA(
             graph,
@@ -120,7 +120,7 @@ class SpeakerListenerLPATest {
 
     @Test
     void prunesAwayAfterManyIterations() {
-        var config = SpeakerListenerLPAConfigImpl.builder().concurrency(1).maxIterations(30).build();
+        var config = SpeakerListenerLPAStreamConfigImpl.builder().concurrency(1).maxIterations(30).build();
 
         var sllp =new SpeakerListenerLPA(
             graph,
@@ -162,7 +162,7 @@ class SpeakerListenerLPATest {
     @Test
     void shouldLogProgress() {
 
-        var config = SpeakerListenerLPAConfigImpl.builder().concurrency(1).maxIterations(5).build();
+        var config = SpeakerListenerLPAStreamConfigImpl.builder().concurrency(1).maxIterations(5).build();
 
         var progressTrackerWithLog = TestProgressTrackerHelper.create(
             CommunityAlgorithmTasks.speakerListenerLPA(graph, config),

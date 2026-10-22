@@ -24,17 +24,17 @@ import org.neo4j.gds.applications.algorithms.machinery.AlgorithmProcessingTiming
 import org.neo4j.gds.applications.algorithms.machinery.ResultBuilder;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.beta.pregel.PregelResult;
-import org.neo4j.gds.hits.HitsConfig;
+import org.neo4j.gds.hits.HitsWriteConfig;
 
 import java.util.Optional;
 import java.util.stream.Stream;
 
-class HitsResultBuilderForWriteMode implements ResultBuilder<HitsConfig,PregelResult, Stream<HitsWriteResult>, NodePropertiesWritten> {
+class HitsResultBuilderForWriteMode implements ResultBuilder<HitsWriteConfig,PregelResult, Stream<HitsWriteResult>, NodePropertiesWritten> {
 
     @Override
     public Stream<HitsWriteResult> build(
         Graph graph,
-        HitsConfig configuration,
+        HitsWriteConfig configuration,
         Optional<PregelResult> pregelResult,
         AlgorithmProcessingTimings timings,
         Optional<NodePropertiesWritten> metadata

@@ -56,7 +56,7 @@ import org.neo4j.gds.modularityoptimization.ModularityOptimizationResult;
 import org.neo4j.gds.modularityoptimization.ModularityOptimizationWriteConfig;
 import org.neo4j.gds.scc.SccAlphaWriteConfig;
 import org.neo4j.gds.scc.SccWriteConfig;
-import org.neo4j.gds.sllpa.SpeakerListenerLPAConfig;
+import org.neo4j.gds.sllpa.SpeakerListenerLPAWriteConfig;
 import org.neo4j.gds.triangle.LocalClusteringCoefficientResult;
 import org.neo4j.gds.triangle.LocalClusteringCoefficientWriteConfig;
 import org.neo4j.gds.triangle.TriangleCountResult;
@@ -295,8 +295,8 @@ public final class CommunityAlgorithmsWriteModeBusinessFacade {
 
     public <RESULT> RESULT speakerListenerLPA(
         GraphName graphName,
-        SpeakerListenerLPAConfig configuration,
-        ResultBuilder<SpeakerListenerLPAConfig, PregelResult, RESULT, NodePropertiesWritten> resultBuilder
+        SpeakerListenerLPAWriteConfig configuration,
+        ResultBuilder<SpeakerListenerLPAWriteConfig, PregelResult, RESULT, NodePropertiesWritten> resultBuilder
     ) {
         var writeStep = new SpeakerListenerLPAWriteStep(writeNodePropertyService, configuration, SLLPA);
 

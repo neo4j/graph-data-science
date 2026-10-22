@@ -31,7 +31,7 @@ import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
-import org.neo4j.gds.hits.HitsConfigImpl;
+import org.neo4j.gds.hits.HitsStreamConfigImpl;
 import org.neo4j.gds.logging.Log;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -72,7 +72,7 @@ class HitsETLHookTest {
             requestScopedDependencies.taskRegistryFactory()
         );
 
-        var hitsConfig = HitsConfigImpl
+        var hitsConfig = HitsStreamConfigImpl
             .builder()
             .hitsIterations(10)
             .relationshipTypes(List.of("R"))

@@ -26,15 +26,13 @@ import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.annotation.Configuration;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.beta.pregel.Partitioning;
-import org.neo4j.gds.beta.pregel.PregelProcedureConfig;
-import org.neo4j.gds.core.CypherMapWrapper;
+import org.neo4j.gds.beta.pregel.PregelConfig;
 import org.neo4j.gds.core.StringIdentifierValidations;
 
 import java.util.Collection;
 import java.util.Locale;
 
-@Configuration
-public interface HitsConfig extends PregelProcedureConfig {
+public interface HitsConfig extends PregelConfig {
 
     default int hitsIterations() {
         return 20;
@@ -77,10 +75,6 @@ public interface HitsConfig extends PregelProcedureConfig {
         return StringIdentifierValidations.validateNoWhiteCharacter(input, "authProperty");
     }
 
-    static HitsConfig of(CypherMapWrapper userConfig) {
-        return new HitsConfigImpl(userConfig);
-    }
-
 
     @Configuration.GraphStoreValidationCheck
     default void validateTargetRelIsUndirected(
@@ -112,4 +106,3 @@ public interface HitsConfig extends PregelProcedureConfig {
         }
     }
 }
-

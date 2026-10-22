@@ -46,7 +46,7 @@ import org.neo4j.gds.degree.DegreeCentralityMutateConfig;
 import org.neo4j.gds.degree.DegreeCentralityResult;
 import org.neo4j.gds.harmonic.HarmonicCentralityMutateConfig;
 import org.neo4j.gds.harmonic.HarmonicResult;
-import org.neo4j.gds.hits.HitsConfig;
+import org.neo4j.gds.hits.HitsMutateConfig;
 import org.neo4j.gds.indirectExposure.IndirectExposureMutateConfig;
 import org.neo4j.gds.indirectExposure.IndirectExposureResult;
 import org.neo4j.gds.influenceMaximization.CELFResult;
@@ -205,8 +205,8 @@ public class CentralityAlgorithmsMutateModeBusinessFacade {
 
     public <RESULT> RESULT hits(
         GraphName graphName,
-        HitsConfig configuration,
-        ResultBuilder<HitsConfig, PregelResult, RESULT, NodePropertiesWritten> resultBuilder
+        HitsMutateConfig configuration,
+        ResultBuilder<HitsMutateConfig, PregelResult, RESULT, NodePropertiesWritten> resultBuilder
     ) {
         var mutateStep = new HitsMutateStep(
             mutateNodePropertyService,

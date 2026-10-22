@@ -82,7 +82,9 @@ import org.neo4j.gds.scc.SccAlphaWriteConfig;
 import org.neo4j.gds.scc.SccStatsConfig;
 import org.neo4j.gds.scc.SccStreamConfig;
 import org.neo4j.gds.scc.SccWriteConfig;
-import org.neo4j.gds.sllpa.SpeakerListenerLPAConfig;
+import org.neo4j.gds.sllpa.SpeakerListenerLPAStatsConfig;
+import org.neo4j.gds.sllpa.SpeakerListenerLPAStreamConfig;
+import org.neo4j.gds.sllpa.SpeakerListenerLPAWriteConfig;
 import org.neo4j.gds.triangle.LocalClusteringCoefficientStatsConfig;
 import org.neo4j.gds.triangle.LocalClusteringCoefficientStreamConfig;
 import org.neo4j.gds.triangle.LocalClusteringCoefficientWriteConfig;
@@ -1409,7 +1411,7 @@ public final class LocalCommunityProcedureFacade implements CommunityProcedureFa
     ) {
         var parsedConfiguration = configurationParser.parseConfiguration(
             algorithmConfiguration,
-            SpeakerListenerLPAConfig::of
+            SpeakerListenerLPAStreamConfig::of
         );
 
         return Stream.of(estimationModeBusinessFacade.speakerListenerLPA(
@@ -1424,7 +1426,7 @@ public final class LocalCommunityProcedureFacade implements CommunityProcedureFa
 
         var parsedConfiguration = configurationParser.parseConfiguration(
             configuration,
-            SpeakerListenerLPAConfig::of
+            SpeakerListenerLPAStreamConfig::of
         );
 
         return streamModeBusinessFacade.speakerListenerLPA(
@@ -1441,7 +1443,7 @@ public final class LocalCommunityProcedureFacade implements CommunityProcedureFa
     ) {
         var parsedConfiguration = configurationParser.parseConfiguration(
             algorithmConfiguration,
-            SpeakerListenerLPAConfig::of
+            SpeakerListenerLPAStatsConfig::of
         );
 
         return Stream.of(estimationModeBusinessFacade.speakerListenerLPA(
@@ -1455,7 +1457,7 @@ public final class LocalCommunityProcedureFacade implements CommunityProcedureFa
 
         var parsedConfiguration = configurationParser.parseConfiguration(
             configuration,
-            SpeakerListenerLPAConfig::of
+            SpeakerListenerLPAStatsConfig::of
         );
 
         var resultBuilder = new SpeakerListenerLPAResultBuilderForStatsMode(parsedConfiguration);
@@ -1492,7 +1494,7 @@ public final class LocalCommunityProcedureFacade implements CommunityProcedureFa
     ) {
         var parsedConfiguration = configurationParser.parseConfiguration(
             algorithmConfiguration,
-            SpeakerListenerLPAConfig::of
+            SpeakerListenerLPAWriteConfig::of
         );
 
         return Stream.of(estimationModeBusinessFacade.speakerListenerLPA(
@@ -1505,7 +1507,7 @@ public final class LocalCommunityProcedureFacade implements CommunityProcedureFa
     public Stream<SpeakerListenerLPAWriteResult> sllpaWrite(String graphName, Map<String, Object> configuration) {
         var parsedConfiguration = configurationParser.parseConfiguration(
             configuration,
-            SpeakerListenerLPAConfig::of
+            SpeakerListenerLPAWriteConfig::of
         );
         var resultBuilder = new SpeakerListenerLPAResultBuilderForWriteMode();
 

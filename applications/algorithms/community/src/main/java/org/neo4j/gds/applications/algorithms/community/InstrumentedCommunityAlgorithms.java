@@ -37,7 +37,6 @@ import org.neo4j.gds.core.loading.validation.GraphLoadETLBuilder;
 import org.neo4j.gds.core.loading.validation.NodePropertyMustExistOnAllLabels;
 import org.neo4j.gds.core.loading.validation.NodePropertyMustExistOnAnyLabel;
 import org.neo4j.gds.core.loading.validation.OptionalNodePropertyGraphStoreRequirement;
-import org.neo4j.gds.core.loading.validation.PregelPropertiesRequirement;
 import org.neo4j.gds.core.loading.validation.UndirectedOnlyRequirement;
 import org.neo4j.gds.core.utils.paged.dss.DisjointSetStruct;
 import org.neo4j.gds.hdbscan.HDBScanBaseConfig;
@@ -408,8 +407,7 @@ public final class InstrumentedCommunityAlgorithms {
         Optional<SideEffect<PregelResult, METADATA>> sideEffect,
         ResultRenderer<PregelResult, RESULT, METADATA> resultRenderer
     ) {
-        var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
-            .withGraphStoreFilteredETL(new PregelPropertiesRequirement(configuration.writeProperty(), configuration.writeToResultStore()));
+        var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration);
 
         return launchConvenience.launchAlgorithm(
             graphName,

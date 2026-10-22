@@ -19,7 +19,10 @@
  */
 package org.neo4j.gds.doc.syntax;
 
-import org.neo4j.gds.sllpa.SpeakerListenerLPAConfig;
+import org.neo4j.gds.sllpa.SpeakerListenerLPAMutateConfig;
+import org.neo4j.gds.sllpa.SpeakerListenerLPAStatsConfig;
+import org.neo4j.gds.sllpa.SpeakerListenerLPAStreamConfig;
+import org.neo4j.gds.sllpa.SpeakerListenerLPAWriteConfig;
 
 import java.util.List;
 import java.util.Set;
@@ -29,23 +32,10 @@ public class SLLPASyntaxTest extends SyntaxTestBase {
     @Override
     protected Iterable<SyntaxModeMeta> syntaxModes() {
         return List.of(
-            SyntaxModeMeta.of(SyntaxMode.STREAM, SpeakerListenerLPAConfig.class, Set.of(
-                "writeConcurrency",
-                "writeProperty",
-                "mutateProperty"
-            )),
-            SyntaxModeMeta.of(SyntaxMode.STATS, SpeakerListenerLPAConfig.class, Set.of(
-                "writeConcurrency",
-                "writeProperty",
-                "mutateProperty"
-            )),
-            SyntaxModeMeta.of(SyntaxMode.MUTATE, SpeakerListenerLPAConfig.class, Set.of(
-                "writeConcurrency",
-                "writeProperty"
-            )),
-            SyntaxModeMeta.of(SyntaxMode.WRITE, SpeakerListenerLPAConfig.class, Set.of(
-                "mutateProperty"
-            ))
+            SyntaxModeMeta.of(SyntaxMode.STREAM, SpeakerListenerLPAStreamConfig.class),
+            SyntaxModeMeta.of(SyntaxMode.STATS, SpeakerListenerLPAStatsConfig.class),
+            SyntaxModeMeta.of(SyntaxMode.MUTATE, SpeakerListenerLPAMutateConfig.class),
+            SyntaxModeMeta.of(SyntaxMode.WRITE, SpeakerListenerLPAWriteConfig.class)
         );
     }
 

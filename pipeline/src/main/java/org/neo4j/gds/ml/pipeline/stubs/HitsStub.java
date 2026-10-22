@@ -19,13 +19,13 @@
  */
 package org.neo4j.gds.ml.pipeline.stubs;
 
-import org.neo4j.gds.hits.HitsConfig;
+import org.neo4j.gds.hits.HitsMutateConfig;
 import org.neo4j.gds.procedures.algorithms.AlgorithmsProcedureFacade;
 import org.neo4j.gds.procedures.algorithms.centrality.HitsMutateResult;
 import org.neo4j.gds.procedures.algorithms.stubs.MutateStub;
 
-public class HitsStub extends AbstractStub<HitsConfig, HitsMutateResult> {
-    protected MutateStub<HitsConfig, HitsMutateResult> stub(AlgorithmsProcedureFacade facade) {
+public class HitsStub extends AbstractStub<HitsMutateConfig, HitsMutateResult> {
+    protected MutateStub<HitsMutateConfig, HitsMutateResult> stub(AlgorithmsProcedureFacade facade) {
         return facade.centrality().centralityStubs().hits();
     }
 }

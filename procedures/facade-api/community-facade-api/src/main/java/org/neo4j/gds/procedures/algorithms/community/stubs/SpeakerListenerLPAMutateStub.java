@@ -23,14 +23,14 @@ import org.neo4j.gds.applications.algorithms.machinery.MemoryEstimateResult;
 import org.neo4j.gds.mem.MemoryEstimation;
 import org.neo4j.gds.procedures.algorithms.community.SpeakerListenerLPAMutateResult;
 import org.neo4j.gds.procedures.algorithms.stubs.MutateStub;
-import org.neo4j.gds.sllpa.SpeakerListenerLPAConfig;
+import org.neo4j.gds.sllpa.SpeakerListenerLPAMutateConfig;
 
 import java.util.Map;
 import java.util.stream.Stream;
 
-public interface SpeakerListenerLPAMutateStub extends MutateStub<SpeakerListenerLPAConfig, SpeakerListenerLPAMutateResult> {
+public interface SpeakerListenerLPAMutateStub extends MutateStub<SpeakerListenerLPAMutateConfig, SpeakerListenerLPAMutateResult> {
     @Override
-    SpeakerListenerLPAConfig parseConfiguration(Map<String, Object> configuration);
+    SpeakerListenerLPAMutateConfig parseConfiguration(Map<String, Object> configuration);
 
     @Override
     MemoryEstimation getMemoryEstimation(String username, Map<String, Object> configuration);

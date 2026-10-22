@@ -31,16 +31,16 @@ import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.beta.pregel.PregelResult;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.sllpa.SpeakerListenerLPA;
-import org.neo4j.gds.sllpa.SpeakerListenerLPAConfig;
+import org.neo4j.gds.sllpa.SpeakerListenerLPAWriteConfig;
 
 class SpeakerListenerLPAWriteStep implements WriteStep<PregelResult, NodePropertiesWritten> {
     private final WriteNodePropertyService writeNodePropertyService;
-    private final SpeakerListenerLPAConfig configuration;
+    private final SpeakerListenerLPAWriteConfig configuration;
     private final Label label;
 
     SpeakerListenerLPAWriteStep(
         WriteNodePropertyService writeNodePropertyService,
-        SpeakerListenerLPAConfig configuration,
+        SpeakerListenerLPAWriteConfig configuration,
         Label label
     ) {
         this.writeNodePropertyService = writeNodePropertyService;

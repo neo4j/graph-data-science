@@ -40,7 +40,7 @@ import org.neo4j.gds.degree.DegreeCentralityWriteConfig;
 import org.neo4j.gds.harmonic.DeprecatedTieredHarmonicCentralityWriteConfig;
 import org.neo4j.gds.harmonic.HarmonicCentralityWriteConfig;
 import org.neo4j.gds.harmonic.HarmonicResult;
-import org.neo4j.gds.hits.HitsConfig;
+import org.neo4j.gds.hits.HitsWriteConfig;
 import org.neo4j.gds.influenceMaximization.InfluenceMaximizationWriteConfig;
 import org.neo4j.gds.pagerank.ArticleRankWriteConfig;
 import org.neo4j.gds.pagerank.EigenvectorWriteConfig;
@@ -395,7 +395,7 @@ public class PushbackCentralityWriteProcedureFacade {
     }
 
     public Stream<HitsWriteResult> hits(String graphName, Map<String, Object> configuration) {
-        var config = configurationParser.parseConfiguration(configuration, HitsConfig::of);
+        var config = configurationParser.parseConfiguration(configuration, HitsWriteConfig::of);
 
         var writeStep = new HitsWriteStep(
             writeNodePropertyService,

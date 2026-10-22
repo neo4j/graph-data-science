@@ -41,7 +41,9 @@ import org.neo4j.gds.harmonic.DeprecatedTieredHarmonicCentralityWriteConfig;
 import org.neo4j.gds.harmonic.HarmonicCentralityStatsConfig;
 import org.neo4j.gds.harmonic.HarmonicCentralityStreamConfig;
 import org.neo4j.gds.harmonic.HarmonicCentralityWriteConfig;
-import org.neo4j.gds.hits.HitsConfig;
+import org.neo4j.gds.hits.HitsStatsConfig;
+import org.neo4j.gds.hits.HitsStreamConfig;
+import org.neo4j.gds.hits.HitsWriteConfig;
 import org.neo4j.gds.influenceMaximization.InfluenceMaximizationStatsConfig;
 import org.neo4j.gds.influenceMaximization.InfluenceMaximizationStreamConfig;
 import org.neo4j.gds.influenceMaximization.InfluenceMaximizationWriteConfig;
@@ -1255,7 +1257,7 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
 
         var parsedConfiguration = configurationParser.parseConfiguration(
             configuration,
-            HitsConfig::of
+            HitsStreamConfig::of
         );
 
         var resultBuilder = new HitsResultBuilderForStreamMode(parsedConfiguration);
@@ -1274,7 +1276,7 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
     ) {
         var parsedConfiguration = configurationParser.parseConfiguration(
             algorithmConfiguration,
-            HitsConfig::of
+            HitsStreamConfig::of
         );
         return Stream.of(centralityApplications.estimate().hits(parsedConfiguration, graphNameOrConfiguration));
     }
@@ -1283,7 +1285,7 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
     public Stream<HitsStatsResult> hitsStats(String graphName, Map<String, Object> configuration) {
         var parsedConfiguration = configurationParser.parseConfiguration(
             configuration,
-            HitsConfig::of
+            HitsStatsConfig::of
         );
 
         var resultBuilder = new HitsResultBuilderForStatsMode(parsedConfiguration);
@@ -1302,7 +1304,7 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
     ) {
         var parsedConfiguration = configurationParser.parseConfiguration(
             algorithmConfiguration,
-            HitsConfig::of
+            HitsStatsConfig::of
         );
         return Stream.of(centralityApplications.estimate().hits(parsedConfiguration, graphNameOrConfiguration));
     }
@@ -1311,7 +1313,7 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
     public Stream<HitsWriteResult> hitsWrite(String graphName, Map<String, Object> configuration) {
         var parsedConfiguration = configurationParser.parseConfiguration(
             configuration,
-            HitsConfig::of
+            HitsWriteConfig::of
         );
 
         var resultBuilder = new HitsResultBuilderForWriteMode();
@@ -1330,7 +1332,7 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
     ) {
         var parsedConfiguration = configurationParser.parseConfiguration(
             algorithmConfiguration,
-            HitsConfig::of
+            HitsWriteConfig::of
         );
         return Stream.of(centralityApplications.estimate().hits(parsedConfiguration, graphNameOrConfiguration));
     }

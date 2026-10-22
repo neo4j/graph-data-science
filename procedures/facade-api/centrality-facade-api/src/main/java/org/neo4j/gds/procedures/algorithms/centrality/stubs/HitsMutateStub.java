@@ -20,7 +20,7 @@
 package org.neo4j.gds.procedures.algorithms.centrality.stubs;
 
 import org.neo4j.gds.applications.algorithms.machinery.MemoryEstimateResult;
-import org.neo4j.gds.hits.HitsConfig;
+import org.neo4j.gds.hits.HitsMutateConfig;
 import org.neo4j.gds.mem.MemoryEstimation;
 import org.neo4j.gds.procedures.algorithms.centrality.HitsMutateResult;
 import org.neo4j.gds.procedures.algorithms.stubs.MutateStub;
@@ -28,9 +28,9 @@ import org.neo4j.gds.procedures.algorithms.stubs.MutateStub;
 import java.util.Map;
 import java.util.stream.Stream;
 
-public interface HitsMutateStub extends MutateStub<HitsConfig, HitsMutateResult> {
+public interface HitsMutateStub extends MutateStub<HitsMutateConfig, HitsMutateResult> {
     @Override
-    HitsConfig parseConfiguration(Map<String, Object> configuration);
+    HitsMutateConfig parseConfiguration(Map<String, Object> configuration);
 
     @Override
     MemoryEstimation getMemoryEstimation(String username, Map<String, Object> configuration);

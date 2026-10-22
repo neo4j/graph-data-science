@@ -24,17 +24,17 @@ import org.neo4j.gds.applications.algorithms.machinery.AlgorithmProcessingTiming
 import org.neo4j.gds.applications.algorithms.machinery.ResultBuilder;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.beta.pregel.PregelResult;
-import org.neo4j.gds.hits.HitsConfig;
+import org.neo4j.gds.hits.HitsMutateConfig;
 import org.neo4j.gds.procedures.algorithms.centrality.HitsMutateResult;
 
 import java.util.Optional;
 
-public class HitsResultBuilderForMutateMode implements ResultBuilder<HitsConfig,PregelResult, HitsMutateResult, NodePropertiesWritten> {
+public class HitsResultBuilderForMutateMode implements ResultBuilder<HitsMutateConfig,PregelResult, HitsMutateResult, NodePropertiesWritten> {
 
     @Override
     public HitsMutateResult build(
         Graph graph,
-        HitsConfig configuration,
+        HitsMutateConfig configuration,
         Optional<PregelResult> pregelResult,
         AlgorithmProcessingTimings timings,
         Optional<NodePropertiesWritten> metadata

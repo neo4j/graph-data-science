@@ -29,7 +29,7 @@ import org.neo4j.gds.centrality.CentralityComputeBusinessFacade;
 import org.neo4j.gds.closeness.ClosenessCentralityMutateConfig;
 import org.neo4j.gds.degree.DegreeCentralityMutateConfig;
 import org.neo4j.gds.harmonic.HarmonicCentralityMutateConfig;
-import org.neo4j.gds.hits.HitsConfig;
+import org.neo4j.gds.hits.HitsMutateConfig;
 import org.neo4j.gds.influenceMaximization.InfluenceMaximizationMutateConfig;
 import org.neo4j.gds.pagerank.ArticleRankMutateConfig;
 import org.neo4j.gds.pagerank.EigenvectorMutateConfig;
@@ -278,7 +278,7 @@ public class PushbackCentralityMutateProcedureFacade {
     }
 
     public Stream<HitsMutateResult> hits(String graphName, Map<String, Object> configuration) {
-        var config = configurationParser.parseConfiguration(configuration, HitsConfig::of);
+        var config = configurationParser.parseConfiguration(configuration, HitsMutateConfig::of);
 
         return businessFacade.hits(
             GraphName.parse(graphName),

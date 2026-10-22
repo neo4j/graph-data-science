@@ -25,16 +25,16 @@ import org.neo4j.gds.applications.algorithms.machinery.ResultBuilder;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.beta.pregel.PregelResult;
 import org.neo4j.gds.procedures.algorithms.community.SpeakerListenerLPAMutateResult;
-import org.neo4j.gds.sllpa.SpeakerListenerLPAConfig;
+import org.neo4j.gds.sllpa.SpeakerListenerLPAMutateConfig;
 
 import java.util.Optional;
 
-public class SpeakerListenerLPAResultBuilderForMutateMode implements ResultBuilder<SpeakerListenerLPAConfig,PregelResult, SpeakerListenerLPAMutateResult, NodePropertiesWritten> {
+public class SpeakerListenerLPAResultBuilderForMutateMode implements ResultBuilder<SpeakerListenerLPAMutateConfig,PregelResult, SpeakerListenerLPAMutateResult, NodePropertiesWritten> {
 
     @Override
     public SpeakerListenerLPAMutateResult build(
         Graph graph,
-        SpeakerListenerLPAConfig configuration,
+        SpeakerListenerLPAMutateConfig configuration,
         Optional<PregelResult> pregelResult,
         AlgorithmProcessingTimings timings,
         Optional<NodePropertiesWritten> metadata

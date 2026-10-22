@@ -50,7 +50,7 @@ import org.neo4j.gds.procedures.algorithms.community.TriangleCountStatsResult;
 import org.neo4j.gds.procedures.algorithms.community.WccStatsResult;
 import org.neo4j.gds.procedures.algorithms.configuration.UserSpecificConfigurationParser;
 import org.neo4j.gds.scc.SccStatsConfig;
-import org.neo4j.gds.sllpa.SpeakerListenerLPAConfig;
+import org.neo4j.gds.sllpa.SpeakerListenerLPAStatsConfig;
 import org.neo4j.gds.triangle.LocalClusteringCoefficientStatsConfig;
 import org.neo4j.gds.triangle.TriangleCountStatsConfig;
 import org.neo4j.gds.wcc.WccStatsConfig;
@@ -291,7 +291,7 @@ public class PushbackCommunityStatsProcedureFacade {
 
 
     public Stream<SpeakerListenerLPAStatsResult> sllpa(String graphName, Map<String, Object> configuration) {
-        var config = configurationParser.parseConfiguration(configuration, SpeakerListenerLPAConfig::of);
+        var config = configurationParser.parseConfiguration(configuration, SpeakerListenerLPAStatsConfig::of);
 
         return businessFacade.sllpa(
             GraphName.parse(graphName),

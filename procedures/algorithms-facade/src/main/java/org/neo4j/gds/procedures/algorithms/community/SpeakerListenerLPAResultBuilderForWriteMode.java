@@ -24,17 +24,17 @@ import org.neo4j.gds.applications.algorithms.machinery.AlgorithmProcessingTiming
 import org.neo4j.gds.applications.algorithms.machinery.ResultBuilder;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.beta.pregel.PregelResult;
-import org.neo4j.gds.sllpa.SpeakerListenerLPAConfig;
+import org.neo4j.gds.sllpa.SpeakerListenerLPAWriteConfig;
 
 import java.util.Optional;
 import java.util.stream.Stream;
 
-class SpeakerListenerLPAResultBuilderForWriteMode implements ResultBuilder<SpeakerListenerLPAConfig,PregelResult, Stream<SpeakerListenerLPAWriteResult>, NodePropertiesWritten> {
+class SpeakerListenerLPAResultBuilderForWriteMode implements ResultBuilder<SpeakerListenerLPAWriteConfig,PregelResult, Stream<SpeakerListenerLPAWriteResult>, NodePropertiesWritten> {
 
     @Override
     public Stream<SpeakerListenerLPAWriteResult> build(
         Graph graph,
-        SpeakerListenerLPAConfig configuration,
+        SpeakerListenerLPAWriteConfig configuration,
         Optional<PregelResult> pregelResult,
         AlgorithmProcessingTimings timings,
         Optional<NodePropertiesWritten> metadata

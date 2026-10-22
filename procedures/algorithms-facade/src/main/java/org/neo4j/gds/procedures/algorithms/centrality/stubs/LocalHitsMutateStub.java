@@ -22,7 +22,7 @@ package org.neo4j.gds.procedures.algorithms.centrality.stubs;
 import org.neo4j.gds.applications.algorithms.centrality.CentralityAlgorithmsEstimationModeBusinessFacade;
 import org.neo4j.gds.applications.algorithms.centrality.CentralityAlgorithmsMutateModeBusinessFacade;
 import org.neo4j.gds.applications.algorithms.machinery.MemoryEstimateResult;
-import org.neo4j.gds.hits.HitsConfig;
+import org.neo4j.gds.hits.HitsMutateConfig;
 import org.neo4j.gds.mem.MemoryEstimation;
 import org.neo4j.gds.procedures.algorithms.centrality.HitsMutateResult;
 import org.neo4j.gds.procedures.algorithms.stubs.GenericStub;
@@ -46,15 +46,15 @@ public class LocalHitsMutateStub implements HitsMutateStub {
     }
 
     @Override
-    public HitsConfig parseConfiguration(Map<String, Object> configuration) {
-        return genericStub.parseConfiguration(HitsConfig::of, configuration);
+    public HitsMutateConfig parseConfiguration(Map<String, Object> configuration) {
+        return genericStub.parseConfiguration(HitsMutateConfig::of, configuration);
     }
 
     @Override
     public MemoryEstimation getMemoryEstimation(String username, Map<String, Object> configuration) {
         return genericStub.getMemoryEstimation(
             configuration,
-            HitsConfig::of,
+            HitsMutateConfig::of,
             __ -> estimationModeBusinessFacade.hits()
         );
     }
@@ -64,7 +64,7 @@ public class LocalHitsMutateStub implements HitsMutateStub {
         return genericStub.estimate(
             graphName,
             configuration,
-            HitsConfig::of,
+            HitsMutateConfig::of,
             __ -> estimationModeBusinessFacade.hits()
         );
     }
@@ -76,7 +76,7 @@ public class LocalHitsMutateStub implements HitsMutateStub {
         return genericStub.execute(
             graphNameAsString,
             rawConfiguration,
-            HitsConfig::of,
+            HitsMutateConfig::of,
             mutateModeBusinessFacade::hits,
             resultBuilder
         );

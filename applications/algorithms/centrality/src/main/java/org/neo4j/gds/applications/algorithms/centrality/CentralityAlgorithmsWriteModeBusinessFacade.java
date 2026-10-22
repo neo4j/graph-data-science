@@ -47,7 +47,7 @@ import org.neo4j.gds.degree.DegreeCentralityResult;
 import org.neo4j.gds.degree.DegreeCentralityWriteConfig;
 import org.neo4j.gds.harmonic.HarmonicCentralityWriteConfig;
 import org.neo4j.gds.harmonic.HarmonicResult;
-import org.neo4j.gds.hits.HitsConfig;
+import org.neo4j.gds.hits.HitsWriteConfig;
 import org.neo4j.gds.influenceMaximization.CELFResult;
 import org.neo4j.gds.influenceMaximization.InfluenceMaximizationWriteConfig;
 import org.neo4j.gds.logging.Log;
@@ -244,8 +244,8 @@ public final class CentralityAlgorithmsWriteModeBusinessFacade {
 
     public <RESULT> RESULT hits(
         GraphName graphName,
-        HitsConfig configuration,
-        ResultBuilder<HitsConfig, PregelResult, RESULT, NodePropertiesWritten> resultBuilder
+        HitsWriteConfig configuration,
+        ResultBuilder<HitsWriteConfig, PregelResult, RESULT, NodePropertiesWritten> resultBuilder
     ) {
         var writeStep = new HitsWriteStep(
             writeNodePropertyService,

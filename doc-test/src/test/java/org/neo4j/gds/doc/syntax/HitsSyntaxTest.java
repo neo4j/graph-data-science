@@ -19,7 +19,10 @@
  */
 package org.neo4j.gds.doc.syntax;
 
-import org.neo4j.gds.hits.HitsConfig;
+import org.neo4j.gds.hits.HitsMutateConfig;
+import org.neo4j.gds.hits.HitsStatsConfig;
+import org.neo4j.gds.hits.HitsStreamConfig;
+import org.neo4j.gds.hits.HitsWriteConfig;
 
 import java.util.List;
 import java.util.Set;
@@ -29,23 +32,10 @@ public class HitsSyntaxTest extends SyntaxTestBase {
     @Override
     protected Iterable<SyntaxModeMeta> syntaxModes() {
         return List.of(
-            SyntaxModeMeta.of(SyntaxMode.STREAM, HitsConfig.class, Set.of(
-                "writeConcurrency",
-                "writeProperty",
-                "mutateProperty"
-            )),
-            SyntaxModeMeta.of(SyntaxMode.STATS, HitsConfig.class, Set.of(
-                "writeConcurrency",
-                "writeProperty",
-                "mutateProperty"
-            )),
-            SyntaxModeMeta.of(SyntaxMode.MUTATE, HitsConfig.class, Set.of(
-                "writeConcurrency",
-                "writeProperty"
-            )),
-            SyntaxModeMeta.of(SyntaxMode.WRITE, HitsConfig.class, Set.of(
-                "mutateProperty"
-            ))
+            SyntaxModeMeta.of(SyntaxMode.STREAM, HitsStreamConfig.class),
+            SyntaxModeMeta.of(SyntaxMode.STATS, HitsStatsConfig.class),
+            SyntaxModeMeta.of(SyntaxMode.MUTATE, HitsMutateConfig.class),
+            SyntaxModeMeta.of(SyntaxMode.WRITE, HitsWriteConfig.class)
         );
     }
 

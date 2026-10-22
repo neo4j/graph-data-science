@@ -36,7 +36,6 @@ import org.neo4j.gds.closeness.ClosenessCentralityBaseConfig;
 import org.neo4j.gds.closeness.ClosenessCentralityResult;
 import org.neo4j.gds.core.loading.validation.DirectedOnlyRequirement;
 import org.neo4j.gds.core.loading.validation.GraphLoadETLBuilder;
-import org.neo4j.gds.core.loading.validation.PregelPropertiesRequirement;
 import org.neo4j.gds.core.loading.validation.SourceNodesRequirement;
 import org.neo4j.gds.core.loading.validation.UndirectedOnlyRequirement;
 import org.neo4j.gds.degree.DegreeCentralityConfig;
@@ -289,10 +288,6 @@ public final class InstrumentedCentralityAlgorithms {
     ) {
         var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
             .withGraphStoreLoadedETL(hitsHookGenerator.generate(configuration)) // the hook creates inverse indexes
-            .withGraphStoreFilteredETL(new PregelPropertiesRequirement(
-                configuration.writeProperty(),
-                configuration.writeToResultStore()
-            ))
             .withGraphStoreFilteredETL(new DirectedOnlyRequirement("Hits"));
 
         return launchConvenience.launchAlgorithm(

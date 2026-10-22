@@ -25,7 +25,7 @@ import org.neo4j.gds.applications.algorithms.machinery.MemoryEstimateResult;
 import org.neo4j.gds.mem.MemoryEstimation;
 import org.neo4j.gds.procedures.algorithms.community.SpeakerListenerLPAMutateResult;
 import org.neo4j.gds.procedures.algorithms.stubs.GenericStub;
-import org.neo4j.gds.sllpa.SpeakerListenerLPAConfig;
+import org.neo4j.gds.sllpa.SpeakerListenerLPAMutateConfig;
 
 import java.util.Map;
 import java.util.stream.Stream;
@@ -46,15 +46,15 @@ public class LocalSpeakerListenerLPAMutateStub implements SpeakerListenerLPAMuta
     }
 
     @Override
-    public SpeakerListenerLPAConfig parseConfiguration(Map<String, Object> configuration) {
-        return genericStub.parseConfiguration(SpeakerListenerLPAConfig::of, configuration);
+    public SpeakerListenerLPAMutateConfig parseConfiguration(Map<String, Object> configuration) {
+        return genericStub.parseConfiguration(SpeakerListenerLPAMutateConfig::of, configuration);
     }
 
     @Override
     public MemoryEstimation getMemoryEstimation(String username, Map<String, Object> configuration) {
         return genericStub.getMemoryEstimation(
             configuration,
-            SpeakerListenerLPAConfig::of,
+            SpeakerListenerLPAMutateConfig::of,
             __ -> estimationModeBusinessFacade.speakerListenerLPA()
         );
     }
@@ -64,7 +64,7 @@ public class LocalSpeakerListenerLPAMutateStub implements SpeakerListenerLPAMuta
         return genericStub.estimate(
             graphName,
             configuration,
-            SpeakerListenerLPAConfig::of,
+            SpeakerListenerLPAMutateConfig::of,
             __ -> estimationModeBusinessFacade.speakerListenerLPA()
         );
     }
@@ -75,7 +75,7 @@ public class LocalSpeakerListenerLPAMutateStub implements SpeakerListenerLPAMuta
         return genericStub.execute(
             graphNameAsString,
             configuration,
-            SpeakerListenerLPAConfig::of,
+            SpeakerListenerLPAMutateConfig::of,
             mutateModeBusinessFacade::speakerListenerLPA,
             resultBuilder
         );

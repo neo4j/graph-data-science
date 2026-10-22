@@ -54,7 +54,7 @@ import org.neo4j.gds.procedures.algorithms.community.WccMutateResult;
 import org.neo4j.gds.procedures.algorithms.community.stats.ProcedureStatisticsComputationInstructions;
 import org.neo4j.gds.procedures.algorithms.configuration.UserSpecificConfigurationParser;
 import org.neo4j.gds.scc.SccMutateConfig;
-import org.neo4j.gds.sllpa.SpeakerListenerLPAConfig;
+import org.neo4j.gds.sllpa.SpeakerListenerLPAMutateConfig;
 import org.neo4j.gds.triangle.LocalClusteringCoefficientMutateConfig;
 import org.neo4j.gds.triangle.TriangleCountMutateConfig;
 import org.neo4j.gds.wcc.WccMutateConfig;
@@ -234,7 +234,7 @@ public class PushbackCommunityMutateProcedureFacade {
     }
 
     public Stream<SpeakerListenerLPAMutateResult> sllpa(String graphName, Map<String, Object> configuration) {
-        var config = configurationParser.parseConfiguration(configuration, SpeakerListenerLPAConfig::of);
+        var config = configurationParser.parseConfiguration(configuration, SpeakerListenerLPAMutateConfig::of);
 
         return businessFacade.sllpa(
             GraphName.parse(graphName),

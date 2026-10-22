@@ -107,7 +107,7 @@ class ProcedureSyntaxAutoChecker extends Postprocessor {
                     var expectedParameters = new ConfigurationParser(mode.configClass()).parse()
                         .stream()
                         .map(ParameterSpec::name)
-                        .filter(name -> !parametersToIgnore.contains(name) && !mode.ignoredParameters().contains(name))
+                        .filter(name -> !parametersToIgnore.contains(name))
                         .collect(Collectors.toSet());
                     assertTableValues(
                         currentSyntaxSection,

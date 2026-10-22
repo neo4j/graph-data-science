@@ -34,7 +34,7 @@ import org.neo4j.gds.centrality.CentralityComputeBusinessFacade;
 import org.neo4j.gds.closeness.ClosenessCentralityStreamConfig;
 import org.neo4j.gds.degree.DegreeCentralityStreamConfig;
 import org.neo4j.gds.harmonic.HarmonicCentralityStreamConfig;
-import org.neo4j.gds.hits.HitsConfig;
+import org.neo4j.gds.hits.HitsStreamConfig;
 import org.neo4j.gds.influenceMaximization.InfluenceMaximizationStreamConfig;
 import org.neo4j.gds.pagerank.ArticleRankStreamConfig;
 import org.neo4j.gds.pagerank.EigenvectorStreamConfig;
@@ -226,7 +226,7 @@ public class PushbackCentralityStreamProcedureFacade {
     }
 
     public Stream<HitsStreamResult> hits(String graphName, Map<String, Object> configuration) {
-        var config = configurationParser.parseConfiguration(configuration, HitsConfig::of);
+        var config = configurationParser.parseConfiguration(configuration, HitsStreamConfig::of);
 
         return businessFacade.hits(
             GraphName.parse(graphName),
