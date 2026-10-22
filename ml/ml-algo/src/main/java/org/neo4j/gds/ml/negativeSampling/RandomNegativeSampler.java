@@ -68,6 +68,7 @@ public class RandomNegativeSampler implements NegativeSampler {
         var remainingTestSamples = new MutableLong(testSampleCount);
         var remainingTrainSamples = new MutableLong(trainSampleCount);
         var remainingValidSourceNodes = new MutableLong(validSourceNodes.nodeCount());
+        var rootNodeMapping = graph.rootNodeMapping();
         LongPredicate isValidSourceNodes = nodeId -> validSourceNodes.containsOriginalId(graph.toOriginalNodeId(nodeId));
         LongPredicate isValidTargetNodes = nodeId -> validTargetNodes.containsOriginalId(graph.toOriginalNodeId(nodeId));
 
@@ -98,15 +99,15 @@ public class RandomNegativeSampler implements NegativeSampler {
                     if (sample(remainingTestSamples.doubleValue()/(remainingTestSamples.doubleValue() + remainingTrainSamples.doubleValue()))) {
                         remainingTestSamples.decrement();
                         testSetBuilder.addFromInternal(
-                            graph.toRootNodeId(nodeId),
-                            graph.toRootNodeId(negativeTarget),
+                            rootNodeMapping.toRootNodeId(nodeId),
+                            rootNodeMapping.toRootNodeId(negativeTarget),
                             NEGATIVE
                         );
                     } else {
                         remainingTrainSamples.decrement();
                         trainSetBuilder.addFromInternal(
-                            graph.toRootNodeId(nodeId),
-                            graph.toRootNodeId(negativeTarget),
+                            rootNodeMapping.toRootNodeId(nodeId),
+                            rootNodeMapping.toRootNodeId(negativeTarget),
                             NEGATIVE
                         );
                     }

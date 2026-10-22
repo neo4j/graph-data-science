@@ -62,11 +62,13 @@ public class UserInputNegativeSampler implements NegativeSampler {
         var testRelationshipsToAdd = new MutableLong(testRelationshipCount);
         var trainRelationshipsToAdd = new MutableLong(totalRelationshipCount - testRelationshipCount);
 
+        var rootNodeMapping = negativeExampleGraph.rootNodeMapping();
+
         negativeExampleGraph.forEachNode(nodeId -> {
             negativeExampleGraph.forEachRelationship(nodeId, (s, t) -> {
                 // as we are adding the relationships to the GraphStore we need to operate over the rootNodeIds
-                long rootS = negativeExampleGraph.toRootNodeId(s);
-                long rootT = negativeExampleGraph.toRootNodeId(t);
+                long rootS = rootNodeMapping.toRootNodeId(s);
+                long rootT = rootNodeMapping.toRootNodeId(t);
                 if (s < t) {
                     if (sample(testRelationshipsToAdd.doubleValue()/(testRelationshipsToAdd.doubleValue() + trainRelationshipsToAdd.doubleValue()))) {
                         testRelationshipsToAdd.decrement();

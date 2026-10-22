@@ -24,6 +24,7 @@ import org.apache.commons.lang3.mutable.MutableLong;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.api.properties.relationships.RelationshipWithPropertyConsumer;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
@@ -89,6 +90,7 @@ public class UndirectedEdgeSplitter extends EdgeSplitter {
     @Override
     protected void positiveSampling(
         Graph graph,
+        RootNodeMapping rootNodeMapping,
         RelationshipsBuilder selectedRelsBuilder,
         RelationshipWithPropertyConsumer remainingRelsConsumer,
         MutableLong selectedRelCount,
@@ -107,9 +109,17 @@ public class UndirectedEdgeSplitter extends EdgeSplitter {
                         positiveSamplesRemaining.addAndGet(-2);
                         selectedRelCount.increment();
                         if (isValidNodePair.apply(source, target)) {
-                            selectedRelsBuilder.addFromInternal(graph.toRootNodeId(source), graph.toRootNodeId(target), POSITIVE);
+                            selectedRelsBuilder.addFromInternal(
+                                rootNodeMapping.toRootNodeId(source),
+                                rootNodeMapping.toRootNodeId(target),
+                                POSITIVE
+                            );
                         } else {
-                            selectedRelsBuilder.addFromInternal(graph.toRootNodeId(target), graph.toRootNodeId(source), POSITIVE);
+                            selectedRelsBuilder.addFromInternal(
+                                rootNodeMapping.toRootNodeId(target),
+                                rootNodeMapping.toRootNodeId(source),
+                                POSITIVE
+                            );
                         }
                     } else {
                         remainingRelCount.increment();

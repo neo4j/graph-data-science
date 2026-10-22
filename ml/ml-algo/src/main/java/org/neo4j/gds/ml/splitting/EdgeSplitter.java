@@ -25,6 +25,7 @@ import org.apache.commons.lang3.mutable.MutableLong;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.api.properties.relationships.RelationshipWithPropertyConsumer;
 import org.neo4j.gds.api.schema.Direction;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -90,9 +91,11 @@ public abstract class EdgeSplitter {
         RelationshipsBuilder remainingRelsBuilder;
         RelationshipWithPropertyConsumer remainingRelsConsumer;
 
+        var rootNodeMapping = graph.rootNodeMapping();
+
         remainingRelsBuilder = newRelationshipsBuilder(rootNodes, remainingRelationshipType, remainingRelDirection, remainingRelPropertyKey);
         remainingRelsConsumer = (s, t, w) -> {
-            remainingRelsBuilder.addFromInternal(graph.toRootNodeId(s), graph.toRootNodeId(t), w);
+            remainingRelsBuilder.addFromInternal(rootNodeMapping.toRootNodeId(s), rootNodeMapping.toRootNodeId(t), w);
             return true;
         };
 
@@ -107,6 +110,7 @@ public abstract class EdgeSplitter {
         graph.forEachNode(nodeId -> {
             positiveSampling(
                 graph,
+                rootNodeMapping,
                 selectedRelsBuilder,
                 remainingRelsConsumer,
                 selectedRelCount,
@@ -130,6 +134,7 @@ public abstract class EdgeSplitter {
 
     protected abstract void positiveSampling(
         Graph graph,
+        RootNodeMapping rootNodeMapping,
         RelationshipsBuilder selectedRelsBuilder,
         RelationshipWithPropertyConsumer remainingRelsConsumer,
         MutableLong selectedRelCount,
