@@ -41,9 +41,12 @@ public interface SeenNodes {
     long totalExpectedNodes();
 
     static SeenNodes create(
-        Graph inputGraph, ProgressTracker progressTracker, TerminationFlag terminationFlag,
+        Graph inputGraph,
+        ProgressTracker progressTracker,
+        TerminationFlag terminationFlag,
         boolean nodeLabelStratification,
-        Concurrency concurrency, double samplingRatio
+        Concurrency concurrency,
+        double samplingRatio
     ) {
         if (nodeLabelStratification) {
             var nodeLabelHistogram = NodeLabelHistogram.compute(

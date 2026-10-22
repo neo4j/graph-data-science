@@ -21,6 +21,7 @@ package org.neo4j.gds.graphsampling.samplers.rw;
 
 
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.haa.HugeAtomicDoubleArray;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.graphsampling.config.RandomWalkWithRestartsConfig;
@@ -47,6 +48,7 @@ private final NodeSamplingStrategySupplier nodeSamplingStrategySupplier;
         WalkQualities walkQualities,
         SplittableRandom split,
         Graph concurrentCopy,
+        NodeTranslator nodeTranslator,
         RandomWalkWithRestartsConfig config,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
@@ -58,6 +60,7 @@ private final NodeSamplingStrategySupplier nodeSamplingStrategySupplier;
             walkQualities,
             split,
             concurrentCopy,
+            nodeTranslator,
             config.restartProbability(),
             progressTracker,
             terminationFlag,

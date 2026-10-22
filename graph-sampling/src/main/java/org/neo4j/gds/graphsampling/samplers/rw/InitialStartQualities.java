@@ -23,24 +23,23 @@ import com.carrotsearch.hppc.DoubleArrayList;
 import com.carrotsearch.hppc.DoubleCollection;
 import com.carrotsearch.hppc.LongArrayList;
 import com.carrotsearch.hppc.LongCollection;
-import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.TranslatedInputNodes;
 
-import java.util.List;
 import java.util.SplittableRandom;
 
 public record InitialStartQualities(LongCollection nodeIds, DoubleCollection qualities) {
 
-    public static InitialStartQualities init(Graph inputGraph, SplittableRandom rng, List<Long> startNodes) {
+    public static InitialStartQualities init(long nodeCount, SplittableRandom rng, TranslatedInputNodes startNodes) {
         var nodeIds = new LongArrayList();
         var qualities = new DoubleArrayList();
 
-        if (!startNodes.isEmpty()) {
-            startNodes.forEach(nodeId -> {
-                nodeIds.add(inputGraph.toMappedNodeId(nodeId));
+        if (startNodes.size() > 0) {
+            startNodes.inputNodes().forEach(nodeId -> {
+                nodeIds.add(nodeId);
                 qualities.add(1.0);
             });
         } else {
-            nodeIds.add(rng.nextLong(inputGraph.nodeCount()));
+            nodeIds.add(rng.nextLong(nodeCount));
             qualities.add(1.0);
         }
 

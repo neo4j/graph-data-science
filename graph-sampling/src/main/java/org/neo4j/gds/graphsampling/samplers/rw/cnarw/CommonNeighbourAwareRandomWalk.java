@@ -23,14 +23,12 @@ import com.carrotsearch.hppc.LongHashSet;
 import com.carrotsearch.hppc.LongSet;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.haa.HugeAtomicDoubleArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
 import org.neo4j.gds.core.utils.paged.HugeAtomicBitSet;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
-import org.neo4j.gds.progress.tasks.Task;
-import org.neo4j.gds.progress.tasks.Tasks;
 import org.neo4j.gds.graphsampling.RandomWalkBasedNodesSampler;
 import org.neo4j.gds.graphsampling.config.CommonNeighbourAwareRandomWalkConfig;
 import org.neo4j.gds.graphsampling.config.RandomWalkWithRestartsConfig;
@@ -41,6 +39,9 @@ import org.neo4j.gds.graphsampling.samplers.rw.Walker;
 import org.neo4j.gds.graphsampling.samplers.rw.WalkerProducer;
 import org.neo4j.gds.mem.MemoryEstimation;
 import org.neo4j.gds.mem.MemoryEstimations;
+import org.neo4j.gds.progress.tasks.Task;
+import org.neo4j.gds.progress.tasks.Tasks;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 
 import java.util.Optional;
 import java.util.SplittableRandom;
@@ -63,7 +64,7 @@ public class CommonNeighbourAwareRandomWalk extends RandomWalkBasedNodesSampler 
     }
 
     @Override
-    public HugeAtomicBitSet compute(Graph inputGraph, ProgressTracker progressTracker) {
+    public HugeAtomicBitSet compute(Graph inputGraph, NodeTranslator nodeTranslator, ProgressTracker progressTracker) {
         assert inputGraph.hasRelationshipProperty() == config.hasRelationshipWeightProperty();
 
         progressTracker.beginSubTask(/*Sample nodes*/);
@@ -82,12 +83,13 @@ public class CommonNeighbourAwareRandomWalk extends RandomWalkBasedNodesSampler 
             return seenNodes.sampledNodes();
         }
 
-
         progressTracker.beginSubTaskWithSteps(/*Do common neighbour aware random walks*/seenNodes.totalExpectedNodes());
 
         startNodesUsed = new LongHashSet();
+
+        var translatedStartNodes = config.startNodes().translate(nodeTranslator);
         var rng = new SplittableRandom(config.randomSeed().orElseGet(() -> new SplittableRandom().nextLong()));
-        var initialStartQualities = InitialStartQualities.init(inputGraph, rng, config.startNodes());
+        var initialStartQualities = InitialStartQualities.init(inputGraph.nodeCount(), rng, translatedStartNodes);
         Optional<HugeAtomicDoubleArray> totalWeights = initializeTotalWeights(config, inputGraph.nodeCount());
 
         var tasks = ParallelUtil.tasks(concurrency, () ->
@@ -98,6 +100,7 @@ public class CommonNeighbourAwareRandomWalk extends RandomWalkBasedNodesSampler 
                 new WalkQualities(initialStartQualities),
                 rng.split(),
                 inputGraph.concurrentCopy(),
+                nodeTranslator,
                 config,
                 progressTracker,
                 terminationFlag

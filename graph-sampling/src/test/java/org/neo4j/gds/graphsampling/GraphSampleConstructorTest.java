@@ -26,6 +26,7 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -111,10 +112,10 @@ class GraphSampleConstructorTest {
         }
 
         @Override
-        public HugeAtomicBitSet compute(Graph inputGraph, ProgressTracker unused) {
+        public HugeAtomicBitSet compute(Graph inputGraph, NodeTranslator nodeTranslator, ProgressTracker unused) {
             var bitset = HugeAtomicBitSet.create(inputGraph.nodeCount());
             for (long originalId : originalIds) {
-                bitset.set(inputGraph.toMappedNodeId(originalId));
+                bitset.set(nodeTranslator.toMappedNodeId(originalId));
             }
             return bitset;
         }

@@ -12,6 +12,8 @@ dependencies {
 
     compileOnly openGds.jetbrains.annotations
 
+    api project(':algo-params-common')
+
     implementation project(':annotations')
     implementation project(':compression-api')
     implementation project(':compression-common')

@@ -23,6 +23,7 @@ import com.carrotsearch.hppc.LongHashSet;
 import com.carrotsearch.hppc.LongSet;
 import org.apache.commons.lang3.mutable.MutableDouble;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.haa.HugeAtomicDoubleArray;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.graphsampling.samplers.SeenNodes;
@@ -40,6 +41,7 @@ public class Walker implements Runnable {
     private final WalkQualities walkQualities;
     protected final SplittableRandom rng;
     protected final Graph inputGraph;
+    private final NodeTranslator nodeTranslator;
     private final double restartProbability;
     protected final ProgressTracker progressTracker;
     private final TerminationFlag terminationFlag;
@@ -55,6 +57,7 @@ public class Walker implements Runnable {
         WalkQualities walkQualities,
         SplittableRandom rng,
         Graph inputGraph,
+        NodeTranslator nodeTranslator,
         double restartProbability,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag,
@@ -66,6 +69,7 @@ public class Walker implements Runnable {
         this.walkQualities = walkQualities;
         this.rng = rng;
         this.inputGraph = inputGraph;
+        this.nodeTranslator = nodeTranslator;
         this.restartProbability = restartProbability;
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
@@ -77,7 +81,7 @@ public class Walker implements Runnable {
     public void run() {
         int currentStartNodePosition = rng.nextInt(walkQualities.size());
         long currentNode = walkQualities.nodeId(currentStartNodePosition);
-        startNodesUsed.add(inputGraph.toOriginalNodeId(currentNode));
+        startNodesUsed.add(nodeTranslator.toOriginalNodeId(currentNode));
         int addedNodes = 0;
         int nodesConsidered = 1;
         int walksLeft = (int) Math.round(walkQualities.nodeQuality(currentStartNodePosition) * RandomWalkWithRestarts.MAX_WALKS_PER_START);
@@ -115,7 +119,7 @@ public class Walker implements Runnable {
 
                 currentStartNodePosition = rng.nextInt(walkQualities.size());
                 currentNode = walkQualities.nodeId(currentStartNodePosition);
-                startNodesUsed.add(inputGraph.toOriginalNodeId(currentNode));
+                startNodesUsed.add(nodeTranslator.toOriginalNodeId(currentNode));
                 walksLeft = (int) Math.round(walkQualities.nodeQuality(currentStartNodePosition) * RandomWalkWithRestarts.MAX_WALKS_PER_START);
             } else {
                 currentNode = nextNodeStrategy.getNextNode(currentNode);

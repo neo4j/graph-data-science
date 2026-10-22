@@ -92,7 +92,7 @@ public class GraphSampleConstructor {
         var nodeTranslator = inputGraphStore.nodeTranslator(inputGraph.rootNodeMapping());
         nodesSampler.setTerminationFlag(terminationFlag);
 
-        var sampledNodesBitSet = nodesSampler.compute(inputGraph, progressTracker);
+        var sampledNodesBitSet = nodesSampler.compute(inputGraph, nodeTranslator, progressTracker);
 
         progressTracker.beginSubTask(/*Construct graph*/);
 

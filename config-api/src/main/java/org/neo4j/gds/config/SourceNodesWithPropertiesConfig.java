@@ -47,20 +47,20 @@ public interface SourceNodesWithPropertiesConfig {
         nodesExistInGraph(graphStore, selectedLabels, sourceNodes().inputNodes(), SOURCE_NODES_KEY);
     }
 
-     final class SourceNodesFactory {
+    final class SourceNodesFactory {
 
         private SourceNodesFactory() {}
 
-       public static InputNodes parse(Object object){
-            return InputNodesFactory.parse(object,SOURCE_NODES_KEY);
+        public static InputNodes parse(Object object) {
+            return InputNodesFactory.parse(object, SOURCE_NODES_KEY);
         }
 
         public static InputNodes parseAsList(Object object) {
-            return InputNodesFactory.parseAsList(object,SOURCE_NODES_KEY);
+            return InputNodesFactory.parseAsList(object, SOURCE_NODES_KEY);
         }
 
-        public  static List toMapOutput(InputNodes sourceNodes) {
-            return InputNodesFactory.toMapOutput(sourceNodes,SOURCE_NODES_KEY);
+        public static List toMapOutput(InputNodes sourceNodes) {
+            return InputNodesFactory.toMapOutput(sourceNodes, SOURCE_NODES_KEY);
         }
     }
 }

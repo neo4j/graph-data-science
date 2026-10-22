@@ -19,20 +19,32 @@
  */
 package org.neo4j.gds.graphsampling.config;
 
+import org.neo4j.gds.InputNodes;
+import org.neo4j.gds.NodeLabel;
+import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.annotation.Configuration;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.config.GraphSampleAlgoConfig;
-import org.neo4j.gds.config.NodeIdParser;
+import org.neo4j.gds.config.InputNodesFactory;
 import org.neo4j.gds.config.SingleThreadedRandomSeedConfig;
 import org.neo4j.gds.core.CypherMapWrapper;
 
+import java.util.Collection;
 import java.util.List;
+
+import static org.neo4j.gds.config.ConfigNodesValidations.nodesExistInGraph;
 
 @Configuration
 public interface RandomWalkWithRestartsConfig extends GraphSampleAlgoConfig, SingleThreadedRandomSeedConfig {
 
-    @Configuration.ConvertWith(method = "org.neo4j.gds.graphsampling.config.RandomWalkWithRestartsConfig#parseStartNodes")
-    default List<Long> startNodes() {
-        return List.of();
+    @Configuration.ConvertWith(
+        method = "org.neo4j.gds.graphsampling.config.RandomWalkWithRestartsConfig#parseStartNodes"
+    )
+    @Configuration.ToMapValue(
+        "org.neo4j.gds.graphsampling.config.RandomWalkWithRestartsConfig#startNodesToMapValue"
+    )
+    default InputNodes startNodes() {
+        return InputNodes.EMPTY_INPUT_NODES;
     }
 
     @Configuration.DoubleRange(min = 0.0, max = 1.0, minInclusive = false, maxInclusive = false)
@@ -52,13 +64,24 @@ public interface RandomWalkWithRestartsConfig extends GraphSampleAlgoConfig, Sin
         return false;
     }
 
-    static List<Long> parseStartNodes(Object input) {
-        return NodeIdParser.parseToListOfNodeIds(input, "startNodes");
+    static InputNodes parseStartNodes(Object input) {
+        return InputNodesFactory.parseAsList(input, "startNodes");
     }
 
-    static RandomWalkWithRestartsConfig of(
-        CypherMapWrapper procedureConfig
-    ) {
+    static List startNodesToMapValue(InputNodes inputNodes) {
+        return InputNodesFactory.toMapOutput(inputNodes, "startNodes");
+    }
+
+    static RandomWalkWithRestartsConfig of(CypherMapWrapper procedureConfig) {
         return new RandomWalkWithRestartsConfigImpl(procedureConfig);
+    }
+
+    @Configuration.GraphStoreValidationCheck
+    default void validateStartNodes(
+        GraphStore graphStore,
+        Collection<NodeLabel> selectedLabels,
+        Collection<RelationshipType> selectedRelationshipTypes
+    ) {
+        nodesExistInGraph(graphStore, selectedLabels, startNodes().inputNodes(), "startNodes");
     }
 }

@@ -28,13 +28,9 @@ import org.neo4j.gds.TestProgressTracker;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.User;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
-import org.neo4j.gds.progress.registration.LocalTaskRegistryFactory;
-import org.neo4j.gds.progress.registration.PerDatabaseTaskStore;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
-import org.neo4j.gds.progress.tasks.Status;
-import org.neo4j.gds.progress.tasks.Task;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.IdFunction;
@@ -42,6 +38,11 @@ import org.neo4j.gds.extension.Inject;
 import org.neo4j.gds.graphsampling.config.RandomWalkWithRestartsConfig;
 import org.neo4j.gds.graphsampling.config.RandomWalkWithRestartsConfigImpl;
 import org.neo4j.gds.logging.GdsTestLog;
+import org.neo4j.gds.progress.registration.LocalTaskRegistryFactory;
+import org.neo4j.gds.progress.registration.PerDatabaseTaskStore;
+import org.neo4j.gds.progress.tasks.Status;
+import org.neo4j.gds.progress.tasks.Task;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminatedException;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -100,12 +101,18 @@ class RandomWalkWithRestartsTest {
     @Inject
     private GraphStore tinyGraphStore;
 
-    Graph getGraph(RandomWalkWithRestartsConfig config) {
-        return graphStore.getGraph(
+    record GraphAndTranslator(Graph graph, NodeTranslator nodeTranslator) {
+    }
+
+    GraphAndTranslator getGraphAndNodeTranslator(RandomWalkWithRestartsConfig config) {
+        var graph = graphStore.getGraph(
             config.nodeLabelIdentifiers(graphStore),
             config.internalRelationshipTypes(graphStore),
             config.relationshipWeightProperty()
         );
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+
+        return new GraphAndTranslator(graph, nodeTranslator);
     }
 
     @Inject
@@ -120,18 +127,20 @@ class RandomWalkWithRestartsTest {
             .build();
 
         var rwr = new RandomWalkWithRestarts(config);
-        var graph = getGraph(config);
-        var nodes = rwr.compute(graph, ProgressTracker.NULL_TRACKER);
+        var graphAndTranslator = getGraphAndNodeTranslator(config);
+        var graph = graphAndTranslator.graph();
+        var nodeTranslator = graphAndTranslator.nodeTranslator();
+        var nodes = rwr.compute(graph, nodeTranslator, ProgressTracker.NULL_TRACKER);
 
         assertThat(nodes.cardinality()).isEqualTo(7);
 
-        assertThat(nodes.get(graph.toMappedNodeId(idFunction.of("a")))).isTrue();
-        assertThat(nodes.get(graph.toMappedNodeId(idFunction.of("b")))).isTrue();
-        assertThat(nodes.get(graph.toMappedNodeId(idFunction.of("c")))).isTrue();
-        assertThat(nodes.get(graph.toMappedNodeId(idFunction.of("d")))).isTrue();
-        assertThat(nodes.get(graph.toMappedNodeId(idFunction.of("e")))).isTrue();
-        assertThat(nodes.get(graph.toMappedNodeId(idFunction.of("f")))).isTrue();
-        assertThat(nodes.get(graph.toMappedNodeId(idFunction.of("g")))).isTrue();
+        assertThat(nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("a")))).isTrue();
+        assertThat(nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("b")))).isTrue();
+        assertThat(nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("c")))).isTrue();
+        assertThat(nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("d")))).isTrue();
+        assertThat(nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("e")))).isTrue();
+        assertThat(nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("f")))).isTrue();
+        assertThat(nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("g")))).isTrue();
     }
 
     @Test
@@ -148,9 +157,11 @@ class RandomWalkWithRestartsTest {
                 .concurrency(1)
                 .build();
 
-            var graph = getGraph(config);
+            var graphAndTranslator = getGraphAndNodeTranslator(config);
+            var graph = graphAndTranslator.graph();
+            var nodeTranslator = graphAndTranslator.nodeTranslator();
             var rwr = new RandomWalkWithRestarts(config);
-            var nodes = rwr.compute(graph, ProgressTracker.NULL_TRACKER);
+            var nodes = rwr.compute(graph, nodeTranslator, ProgressTracker.NULL_TRACKER);
             if (rwr.startNodesUsed().contains(idFunction.of("x1")) || rwr
                 .startNodesUsed()
                 .contains(idFunction.of("x2"))) {
@@ -159,11 +170,11 @@ class RandomWalkWithRestartsTest {
             validCases++;
 
             assertThat(nodes.cardinality()).isEqualTo(3L);
-            assertThat(nodes.get(graph.toMappedNodeId(idFunction.of("x1")))).isFalse();
+            assertThat(nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x1")))).isFalse();
 
-            if (nodes.get(graph.toMappedNodeId(idFunction.of("x"))) &&
-                !nodes.get(graph.toMappedNodeId(idFunction.of("x2"))) &&
-                nodes.get(graph.toMappedNodeId(idFunction.of("x3")))
+            if (nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x"))) &&
+                !nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x2"))) &&
+                nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x3")))
             ) {
                 casesPassed++;
             }
@@ -187,11 +198,14 @@ class RandomWalkWithRestartsTest {
             .concurrency(4)
             .samplingRatio(0.22)
             .restartProbability(0.01).build();
-        var graph = getGraph(config);
+
+        var graphAndTranslator = getGraphAndNodeTranslator(config);
+        var graph = graphAndTranslator.graph();
+        var nodeTranslator = graphAndTranslator.nodeTranslator();
 
         for (int i = 0; i < 250; i++) {
             var rwr = new RandomWalkWithRestarts(config);
-            var nodes = rwr.compute(graph, ProgressTracker.NULL_TRACKER);
+            var nodes = rwr.compute(graph, nodeTranslator, ProgressTracker.NULL_TRACKER);
 
             if (rwr.startNodesUsed().contains(idFunction.of("x1")) || rwr
                 .startNodesUsed()
@@ -201,11 +215,11 @@ class RandomWalkWithRestartsTest {
             validCases++;
 
             assertThat(nodes.cardinality()).isBetween(3L, 4L);
-            assertThat(nodes.get(graph.toMappedNodeId(idFunction.of("x1")))).isFalse();
+            assertThat(nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x1")))).isFalse();
 
-            if (nodes.get(graph.toMappedNodeId(idFunction.of("x"))) &&
-                !nodes.get(graph.toMappedNodeId(idFunction.of("x2"))) &&
-                nodes.get(graph.toMappedNodeId(idFunction.of("x3")))
+            if (nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x"))) &&
+                !nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x2"))) &&
+                nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x3")))
             ) {
                 casesPassed++;
             }
@@ -232,14 +246,17 @@ class RandomWalkWithRestartsTest {
             .build();
 
         var rwr = new RandomWalkWithRestarts(config);
-        var graph = getGraph(config);
-        var nodes = rwr.compute(graph, ProgressTracker.NULL_TRACKER);
+        var graphAndTranslator = getGraphAndNodeTranslator(config);
+        var graph = graphAndTranslator.graph();
+        var nodeTranslator = graphAndTranslator.nodeTranslator();
+
+        var nodes = rwr.compute(graph, nodeTranslator, ProgressTracker.NULL_TRACKER);
 
         assertThat(nodes.cardinality()).isEqualTo(3);
 
-        assertThat(nodes.get(graph.toMappedNodeId(idFunction.of("e")))).isTrue();
-        assertThat(nodes.get(graph.toMappedNodeId(idFunction.of("f")))).isTrue();
-        assertThat(nodes.get(graph.toMappedNodeId(idFunction.of("g")))).isTrue();
+        assertThat(nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("e")))).isTrue();
+        assertThat(nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("f")))).isTrue();
+        assertThat(nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("g")))).isTrue();
     }
 
     @Test
@@ -253,7 +270,11 @@ class RandomWalkWithRestartsTest {
             .build();
 
         var rwr = new RandomWalkWithRestarts(config);
-        var nodes = rwr.compute(getGraph(config), ProgressTracker.NULL_TRACKER);
+        var graphAndTranslator = getGraphAndNodeTranslator(config);
+        var graph = graphAndTranslator.graph();
+        var nodeTranslator = graphAndTranslator.nodeTranslator();
+
+        var nodes = rwr.compute(graph, nodeTranslator, ProgressTracker.NULL_TRACKER);
 
         assertThat(nodes.cardinality()).isEqualTo(4);
     }
@@ -269,9 +290,12 @@ class RandomWalkWithRestartsTest {
             .build();
 
         var rwr = new RandomWalkWithRestarts(config);
+        var graphAndTranslator = getGraphAndNodeTranslator(config);
+        var graph = graphAndTranslator.graph();
+        var nodeTranslator = graphAndTranslator.nodeTranslator();
 
-        var nodes1 = rwr.compute(getGraph(config), ProgressTracker.NULL_TRACKER);
-        var nodes2 = rwr.compute(getGraph(config), ProgressTracker.NULL_TRACKER);
+        var nodes1 = rwr.compute(graph, nodeTranslator, ProgressTracker.NULL_TRACKER);
+        var nodes2 = rwr.compute(graph, nodeTranslator, ProgressTracker.NULL_TRACKER);
 
         assertThat(nodes1.cardinality()).isEqualTo(nodes2.cardinality());
         for (int i = 0; i < nodes1.size(); i++) {
@@ -288,15 +312,18 @@ class RandomWalkWithRestartsTest {
             .build();
 
         var rwr = new RandomWalkWithRestarts(config);
-        var graph = getGraph(config);
-        var nodes = rwr.compute(graph, ProgressTracker.NULL_TRACKER);
+        var graphAndTranslator = getGraphAndNodeTranslator(config);
+        var graph = graphAndTranslator.graph();
+        var nodeTranslator = graphAndTranslator.nodeTranslator();
+
+        var nodes = rwr.compute(graph, nodeTranslator, ProgressTracker.NULL_TRACKER);
 
         assertThat(nodes.cardinality()).isEqualTo(4);
 
-        assertThat(nodes.get(graph.toMappedNodeId(idFunction.of("x")))).isTrue();
-        assertThat(nodes.get(graph.toMappedNodeId(idFunction.of("x1")))).isTrue();
-        assertThat(nodes.get(graph.toMappedNodeId(idFunction.of("x2")))).isTrue();
-        assertThat(nodes.get(graph.toMappedNodeId(idFunction.of("x3")))).isTrue();
+        assertThat(nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x")))).isTrue();
+        assertThat(nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x1")))).isTrue();
+        assertThat(nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x2")))).isTrue();
+        assertThat(nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x3")))).isTrue();
     }
 
     @Test
@@ -308,7 +335,11 @@ class RandomWalkWithRestartsTest {
             .build();
 
         var rwr = new RandomWalkWithRestarts(config);
-        var nodes = rwr.compute(getGraph(config), ProgressTracker.NULL_TRACKER);
+        var graphAndTranslator = getGraphAndNodeTranslator(config);
+        var graph = graphAndTranslator.graph();
+        var nodeTranslator = graphAndTranslator.nodeTranslator();
+
+        var nodes = rwr.compute(graph, nodeTranslator, ProgressTracker.NULL_TRACKER);
 
         assertThat(nodes.cardinality()).isGreaterThan(4);
     }
@@ -322,7 +353,11 @@ class RandomWalkWithRestartsTest {
             .build();
 
         var rwr = new RandomWalkWithRestarts(config);
-        var nodes = rwr.compute(getGraph(config), ProgressTracker.NULL_TRACKER);
+        var graphAndTranslator = getGraphAndNodeTranslator(config);
+        var graph = graphAndTranslator.graph();
+        var nodeTranslator = graphAndTranslator.nodeTranslator();
+
+        var nodes = rwr.compute(graph, nodeTranslator, ProgressTracker.NULL_TRACKER);
 
         assertThat(nodes.cardinality()).isEqualTo(14);
     }
@@ -339,8 +374,11 @@ class RandomWalkWithRestartsTest {
             .build();
 
         var rwr = new RandomWalkWithRestarts(config);
-        var graph = getGraph(config);
-        var nodes = rwr.compute(graph, ProgressTracker.NULL_TRACKER);
+        var graphAndTranslator = getGraphAndNodeTranslator(config);
+        var graph = graphAndTranslator.graph();
+        var nodeTranslator = graphAndTranslator.nodeTranslator();
+
+        var nodes = rwr.compute(graph, nodeTranslator, ProgressTracker.NULL_TRACKER);
 
         assertThat(nodes.cardinality()).isEqualTo(8);
 
@@ -380,20 +418,23 @@ class RandomWalkWithRestartsTest {
                 .build();
 
             var rwr = new RandomWalkWithRestarts(config);
-            var graph = getGraph(config);
-            var nodes = rwr.compute(graph, ProgressTracker.NULL_TRACKER);
+            var graphAndTranslator = getGraphAndNodeTranslator(config);
+            var graph = graphAndTranslator.graph();
+            var nodeTranslator = graphAndTranslator.nodeTranslator();
+
+            var nodes = rwr.compute(graph, nodeTranslator, ProgressTracker.NULL_TRACKER);
 
             assertThat(nodes.cardinality()).isEqualTo(2);
 
             validCases++;
 
-            if (nodes.get(graph.toMappedNodeId(idFunction.of("x1")))) {
+            if (nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x1")))) {
                 casesPassedX1++;
             }
-            if (nodes.get(graph.toMappedNodeId(idFunction.of("x2")))) {
+            if (nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x2")))) {
                 casesPassedX2++;
             }
-            if (nodes.get(graph.toMappedNodeId(idFunction.of("x3")))) {
+            if (nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x3")))) {
                 casesPassedX3++;
             }
         }
@@ -415,9 +456,11 @@ class RandomWalkWithRestartsTest {
 
         var rwr = new RandomWalkWithRestarts(config);
         rwr.setTerminationFlag(TerminationFlag.STOP_RUNNING);
-        var graph = getGraph(config);
+        var graphAndTranslator = getGraphAndNodeTranslator(config);
+        var graph = graphAndTranslator.graph();
+        var nodeTranslator = graphAndTranslator.nodeTranslator();
 
-        assertThatThrownBy(() -> rwr.compute(graph, ProgressTracker.NULL_TRACKER))
+        assertThatThrownBy(() -> rwr.compute(graph, nodeTranslator, ProgressTracker.NULL_TRACKER))
             .isInstanceOf(TerminatedException.class)
             .hasMessageContaining("The execution has been terminated.");
     }
@@ -443,7 +486,9 @@ class RandomWalkWithRestartsTest {
             taskRegistryFactory
         );
 
-        rwr.compute(tinyGraph, tracker);
+        var nodeTranslator = tinyGraphStore.nodeTranslator(tinyGraph.rootNodeMapping());
+
+        rwr.compute(tinyGraph, nodeTranslator, tracker);
 
         assertThat(taskStore.query())
             .map(i -> i.task().status())

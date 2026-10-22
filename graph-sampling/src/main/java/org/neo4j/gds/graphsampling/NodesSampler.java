@@ -21,6 +21,7 @@ package org.neo4j.gds.graphsampling;
 
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.utils.paged.HugeAtomicBitSet;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.progress.tasks.Task;
@@ -29,6 +30,7 @@ import org.neo4j.gds.termination.TerminationFlag;
 public abstract class NodesSampler {
     protected abstract HugeAtomicBitSet compute(
         Graph inputGraph,
+        NodeTranslator nodeTranslator,
         ProgressTracker progressTracker
     );
 
