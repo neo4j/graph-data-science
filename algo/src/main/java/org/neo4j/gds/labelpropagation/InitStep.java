@@ -58,12 +58,14 @@ final class InitStep implements Step {
         var iterator = nodes.iterator();
         while (iterator.hasNext()) {
             long nodeId = iterator.nextLong();
-            long existingLabelValue = nodePropertyValues.longValue(nodeId);
+            long label = nodePropertyValues.longValue(nodeId);
 
-            long existingLabel = existingLabelValue == DefaultValue.LONG_DEFAULT_FALLBACK
-                    ? maxLabelId + nodeId + 1L
-                    : existingLabelValue;
-            existingLabels.set(nodeId, existingLabel);
+            boolean isMissingLabel = label == DefaultValue.LONG_DEFAULT_FALLBACK;
+            if (isMissingLabel) {
+                label = maxLabelId + nodeId + 1L;
+            }
+
+            existingLabels.set(nodeId, label);
             progressTracker.onProgress(graph.degree(nodeId));
         }
     }
