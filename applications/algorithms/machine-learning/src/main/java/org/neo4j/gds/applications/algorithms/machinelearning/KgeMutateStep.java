@@ -65,6 +65,7 @@ class KgeMutateStep implements MutateStep<KGEPredictResult, RelationshipsWritten
             .concurrency(concurrency)
             .build();
 
+        var rootNodeMapping = graph.rootNodeMapping();
         var similarityResultStream = result.topKMap().stream();
 
         ParallelUtil.parallelStreamConsume(
@@ -73,8 +74,8 @@ class KgeMutateStep implements MutateStep<KGEPredictResult, RelationshipsWritten
             terminationFlag,
             stream -> stream.forEach(
                 similarityResult -> relationshipsBuilder.addFromInternal(
-                    graph.toRootNodeId(similarityResult.sourceNodeId()),
-                    graph.toRootNodeId(similarityResult.targetNodeId()),
+                    rootNodeMapping.toRootNodeId(similarityResult.sourceNodeId()),
+                    rootNodeMapping.toRootNodeId(similarityResult.targetNodeId()),
                     similarityResult.property()
                 )
             )

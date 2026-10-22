@@ -24,6 +24,7 @@ import org.neo4j.gds.algorithms.machinelearning.KGEPredictWriteConfig;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.ResultStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmLabel;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies;
 import org.neo4j.gds.applications.algorithms.machinery.WriteContext;
@@ -80,9 +81,10 @@ class KgeWriteStep implements WriteStep<KGEPredictResult, RelationshipsWritten> 
             taskRegistry
         );
 
+        NodeTranslator nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var relationshipExporter = writeContext.relationshipExporterBuilder()
             .withGraph(topKGraph)
-            .withIdMappingOperator(topKGraph::toOriginalNodeId)
+            .withIdMappingOperator(nodeTranslator::toOriginalNodeId)
             .withJobId(jobId)
             .withResultStore(configuration.resolveResultStore(resultStore))
             .withProgressTracker(progressTracker)
