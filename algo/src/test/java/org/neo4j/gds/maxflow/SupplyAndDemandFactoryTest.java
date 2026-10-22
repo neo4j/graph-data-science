@@ -87,7 +87,6 @@ class SupplyAndDemandFactoryTest {
         var c = graph.toMappedNodeId("c");
         var e = graph.toMappedNodeId("e");
 
-
         var aOriginal = graph.toOriginalNodeId("a");
         var bOriginal = graph.toOriginalNodeId("b");
         var cOriginal = graph.toOriginalNodeId("c");
