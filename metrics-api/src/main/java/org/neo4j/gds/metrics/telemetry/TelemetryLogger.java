@@ -24,6 +24,8 @@ import org.neo4j.gds.config.AlgoBaseConfig;
 import org.neo4j.gds.config.ToMapConvertible;
 import org.neo4j.gds.core.JobId;
 
+import java.util.List;
+
 public interface TelemetryLogger {
 
     /**
@@ -37,6 +39,11 @@ public interface TelemetryLogger {
     };
 
     void logAlgorithm(int graphId, JobId jobId, String algorithm, long computeMillis, ToMapConvertible config, long startTime);
+
+    /**
+     * Allow telemetry without depending on config api
+     */
+    void logAlgorithm(int graphId, JobId jobId, String algorithm, long computeMillis, long startTime, List<String> configuredParameters);
 
     void logExport(
         String graphName,
@@ -59,6 +66,18 @@ public interface TelemetryLogger {
 
         @Override
         public void logAlgorithm(int graphId, JobId jobId, String algorithm, long computeMillis, ToMapConvertible config, long startTime) {
+
+        }
+
+        @Override
+        public void logAlgorithm(
+            int graphId,
+            JobId jobId,
+            String algorithm,
+            long computeMillis,
+            long startTime,
+            List<String> configuredParameters
+        ) {
 
         }
 

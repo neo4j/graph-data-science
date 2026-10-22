@@ -26,6 +26,7 @@ import org.neo4j.gds.logging.Log;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
+import java.util.Optional;
 
 public class TelemetryLoggerImpl implements TelemetryLogger {
 
@@ -65,15 +66,40 @@ public class TelemetryLoggerImpl implements TelemetryLogger {
 
     @Override
     public void logAlgorithm(int graphId, JobId jobId, String algorithm, long computeMillis, ToMapConvertible config, long startTime) {
-        try {
-            var configuredParameters = ConfigAnalyzer.nonDefaultParameters(config, log);
+        var configuredParameters = getConfiguredParameters(config);
 
-            var logEntry = new AlgorithmLogEntry(graphId, jobId.asString(), algorithm, computeMillis, configuredParameters, startTime);
+        if (configuredParameters.isEmpty()) return;
+
+        logAlgorithm(graphId, jobId, algorithm, computeMillis, startTime, configuredParameters.get());
+    }
+
+    @Override
+    public void logAlgorithm(int graphId, JobId jobId, String algorithm, long computeMillis, long startTime, List<String> configuredParameters) {
+        try {
+            var logEntry = new AlgorithmLogEntry(
+                graphId,
+                jobId.asString(),
+                algorithm,
+                computeMillis,
+                configuredParameters,
+                startTime
+            );
 
             var jsonEntry = OBJECT_MAPPER.writeValueAsString(logEntry);
+
             log.info("Algorithm Telemetry: %s", jsonEntry);
         } catch (Exception e) {
             log.warn("Failed to log telemetry: %s", e.getMessage());
+        }
+    }
+
+    private Optional<List<String>> getConfiguredParameters(ToMapConvertible config) {
+        try {
+            return Optional.of(ConfigAnalyzer.nonDefaultParameters(config, log));
+        } catch (Exception e) {
+            log.warn("Failed to log telemetry: %s", e.getMessage());
+
+            return Optional.empty();
         }
     }
 
