@@ -25,10 +25,11 @@ import org.junit.jupiter.api.Test;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.collections.ha.HugeLongArray;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.List;
@@ -57,6 +58,9 @@ import static org.assertj.core.api.InstanceOfAssertFactories.LIST;
         @Inject
         private TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @Test
         void shouldFindOptimalSolution() {
             LongToDoubleFunction prizes = (x) -> 20.0;
@@ -64,12 +68,12 @@ import static org.assertj.core.api.InstanceOfAssertFactories.LIST;
             var growthPhase = new GrowthPhase(graph, prizes, ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE);
             var result = growthPhase.grow();
 
-            assertThat(result.activeOriginalNodes().get(graph.toMappedNodeId("a1"))).isFalse();
-            var a2 = graph.toMappedNodeId("a2");
-            var a3= graph.toMappedNodeId("a3");
+            assertThat(result.activeOriginalNodes().get(mappedIdFunction.of("a1"))).isFalse();
+            var a2 = mappedIdFunction.of("a2");
+            var a3 = mappedIdFunction.of("a3");
             assertThat(result.activeOriginalNodes().get(a2)).isTrue();
             assertThat(result.activeOriginalNodes().get(a3)).isTrue();
-            assertThat(result.activeOriginalNodes().get(graph.toMappedNodeId("a4"))).isFalse();
+            assertThat(result.activeOriginalNodes().get(mappedIdFunction.of("a4"))).isFalse();
 
             assertThat(result.numberOfTreeEdges()).isEqualTo(1L);
 
@@ -107,6 +111,9 @@ import static org.assertj.core.api.InstanceOfAssertFactories.LIST;
 
         @Inject
         private  TestGraph graph;
+
+        @Inject
+        private MappedIdFunction mappedIdFunction;
 
         @Test
         void shouldExecuteGrowthPhaseCorrectly() {
@@ -167,11 +174,11 @@ import static org.assertj.core.api.InstanceOfAssertFactories.LIST;
         void shouldExecuteGrowthPhaseCorrectlyWithUniqueWeights() {
 
             HugeLongArray prizes = HugeLongArray.newArray(graph.nodeCount());
-            prizes.set(graph.toMappedNodeId("a0"),9);
-            prizes.set(graph.toMappedNodeId("a1"),60);
-            prizes.set(graph.toMappedNodeId("a2"),30);
-            prizes.set(graph.toMappedNodeId("a3"),10);
-            prizes.set(graph.toMappedNodeId("a4"),110);
+            prizes.set(mappedIdFunction.of("a0"), 9);
+            prizes.set(mappedIdFunction.of("a1"), 60);
+            prizes.set(mappedIdFunction.of("a2"), 30);
+            prizes.set(mappedIdFunction.of("a3"), 10);
+            prizes.set(mappedIdFunction.of("a4"), 110);
 
             var growthPhase = new GrowthPhase(
                 graph,
@@ -259,6 +266,9 @@ import static org.assertj.core.api.InstanceOfAssertFactories.LIST;
         @Inject
         private  TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @Test
         void shouldFindCorrectAnswer() {
 
@@ -269,11 +279,11 @@ import static org.assertj.core.api.InstanceOfAssertFactories.LIST;
 
             var clusterStructure = growthPhase.clusterStructure();
 
-            var a0 = graph.toMappedNodeId("a0");
-            var a1 = graph.toMappedNodeId("a1");
-            var a2 = graph.toMappedNodeId("a2");
-            var a3 = graph.toMappedNodeId("a3");
-            var a4 = graph.toMappedNodeId("a4");
+            var a0 = mappedIdFunction.of("a0");
+            var a1 = mappedIdFunction.of("a1");
+            var a2 = mappedIdFunction.of("a2");
+            var a3 = mappedIdFunction.of("a3");
+            var a4 = mappedIdFunction.of("a4");
 
             assertThat(clusterStructure.inactiveSince(a3)).isEqualTo(0);
 
@@ -318,6 +328,9 @@ import static org.assertj.core.api.InstanceOfAssertFactories.LIST;
         @Inject
         private  TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @Test
         void shouldFindCorrectAnswer() {
 
@@ -328,10 +341,10 @@ import static org.assertj.core.api.InstanceOfAssertFactories.LIST;
 
             var clusterStructure = growthPhase.clusterStructure();
 
-            var a0 = graph.toMappedNodeId("a0");
-            var a1 = graph.toMappedNodeId("a1");
-            var a2 = graph.toMappedNodeId("a2");
-            var a3 = graph.toMappedNodeId("a3");
+            var a0 = mappedIdFunction.of("a0");
+            var a1 = mappedIdFunction.of("a1");
+            var a2 = mappedIdFunction.of("a2");
+            var a3 = mappedIdFunction.of("a3");
             assertThat(clusterStructure.inactiveSince(a1)).isEqualTo(0);
             assertThat(clusterStructure.inactiveSince(a0)).isEqualTo(0);
             assertThat(clusterStructure.inactiveSince(a2)).isEqualTo(0);

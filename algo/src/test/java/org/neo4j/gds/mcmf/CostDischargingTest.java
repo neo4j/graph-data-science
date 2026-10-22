@@ -27,8 +27,8 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.paged.HugeLongArrayQueue;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.maxflow.NodeWithValue;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -64,7 +64,7 @@ class CostDischargingTest {
     private GraphStore graphStore;
 
     @Inject
-    private IdFunction idFunction;
+    private MappedIdFunction mappedIdFunction;
 
     @Test
     void shouldPushAndCheckEmptied(){
@@ -102,10 +102,9 @@ class CostDischargingTest {
     void shouldSortNeighbor(){
         var graphOfFlows = graphStore.getGraph("w");
         var graphOfCosts = graphStore.getGraph("c");
-        IdFunction mappedId = name -> graphStore.nodes().toMappedNodeId(idFunction.of(name));
 
-        NodeWithValue[] supply = {new NodeWithValue(mappedId.of("s"), 100)};
-        NodeWithValue[] demand = {new NodeWithValue(mappedId.of("t"), 100)};
+        NodeWithValue[] supply = {new NodeWithValue(mappedIdFunction.of("s"), 100)};
+        NodeWithValue[] demand = {new NodeWithValue(mappedIdFunction.of("t"), 100)};
         var flowGraph = new CostFlowGraphBuilder(
             graphOfFlows,
             graphOfCosts,
@@ -133,24 +132,24 @@ class CostDischargingTest {
 
         //all edges are non-reverse:
         //costs are 10  -prize(t)
-        excess.set(mappedId.of("b"),15);
+        excess.set(mappedIdFunction.of("b"), 15);
 
-        prize.set(mappedId.of("e1"),-20);
-        prize.set(mappedId.of("e2"),-10);
-       var k= cost.sortNeighborhood(mappedId.of("b"));
+        prize.set(mappedIdFunction.of("e1"), -20);
+        prize.set(mappedIdFunction.of("e2"), -10);
+        var k = cost.sortNeighborhood(mappedIdFunction.of("b"));
 
         assertThat(k).isEqualTo(4L);
-        prize.set(mappedId.of("e1"),1);
-        k= cost.sortNeighborhood(mappedId.of("b"));
+        prize.set(mappedIdFunction.of("e1"), 1);
+        k = cost.sortNeighborhood(mappedIdFunction.of("b"));
         assertThat(k).isEqualTo(1L);
 
         prize.setAll( v->0);
-        excess.set(mappedId.of("b"),3L);
-        k= cost.sortNeighborhood(mappedId.of("b"));
+        excess.set(mappedIdFunction.of("b"), 3L);
+        k = cost.sortNeighborhood(mappedIdFunction.of("b"));
         assertThat(k).isEqualTo(2L);
 
-        prize.set(mappedId.of("f"),1);
-        k= cost.sortNeighborhood(mappedId.of("b"));
+        prize.set(mappedIdFunction.of("f"), 1);
+        k = cost.sortNeighborhood(mappedIdFunction.of("b"));
         assertThat(k).isEqualTo(1L);
 
     }
@@ -160,10 +159,9 @@ class CostDischargingTest {
 
         var graphOfFlows = graphStore.getGraph("w");
         var graphOfCosts = graphStore.getGraph("c");
-        IdFunction mappedId = name -> graphStore.nodes().toMappedNodeId(idFunction.of(name));
 
-        NodeWithValue[] supply = {new NodeWithValue(mappedId.of("s"), 100)};
-        NodeWithValue[] demand = {new NodeWithValue(mappedId.of("t"), 100)};
+        NodeWithValue[] supply = {new NodeWithValue(mappedIdFunction.of("s"), 100)};
+        NodeWithValue[] demand = {new NodeWithValue(mappedIdFunction.of("t"), 100)};
         var bitset = new BitSet(100);
         var queue = HugeLongArrayQueue.newQueue(100);
         var flowGraph = new CostFlowGraphBuilder(
@@ -190,15 +188,15 @@ class CostDischargingTest {
             TerminationFlag.RUNNING_TRUE
         );
 
-        excess.set(mappedId.of("b"),3L);
-        cost.dischargeSorted(mappedId.of("b"));
-        assertThat(prize.get(mappedId.of("b"))).isEqualTo(-12);
-        assertThat(excess.get(mappedId.of("b"))).isEqualTo(0);
-        assertThat(excess.get(mappedId.of("b"))).isEqualTo(0);
-        assertThat(excess.get(mappedId.of("a"))).isEqualTo(1);
-        assertThat(excess.get(mappedId.of("c"))).isEqualTo(2);
-        assertThat(bitset.get(mappedId.of("a"))).isTrue();
-        assertThat(bitset.get(mappedId.of("c"))).isTrue();
+        excess.set(mappedIdFunction.of("b"), 3L);
+        cost.dischargeSorted(mappedIdFunction.of("b"));
+        assertThat(prize.get(mappedIdFunction.of("b"))).isEqualTo(-12);
+        assertThat(excess.get(mappedIdFunction.of("b"))).isEqualTo(0);
+        assertThat(excess.get(mappedIdFunction.of("b"))).isEqualTo(0);
+        assertThat(excess.get(mappedIdFunction.of("a"))).isEqualTo(1);
+        assertThat(excess.get(mappedIdFunction.of("c"))).isEqualTo(2);
+        assertThat(bitset.get(mappedIdFunction.of("a"))).isTrue();
+        assertThat(bitset.get(mappedIdFunction.of("c"))).isTrue();
 
     }
 

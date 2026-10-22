@@ -22,13 +22,17 @@ package org.neo4j.gds.triangle.intersect;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.RelationshipType;
-import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.DatabaseId;
+import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.huge.HugeGraph;
+import org.neo4j.gds.core.loading.CSRGraphStoreUtil;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.core.loading.construction.RelationshipsBuilder;
 import org.neo4j.gds.triangle.LabelFilterChecker;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Optional;
 import java.util.Random;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -42,20 +46,27 @@ final class HugeIntersectionTest {
 
         ArrayList<Long> targets = new ArrayList<>();
         var graph = produceGraph(targets);
+        var graphStore = CSRGraphStoreUtil.createFromGraph(
+            DatabaseId.random(),
+            graph,
+            Optional.empty(),
+            new Concurrency(1)
+        );
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var targetIterator = targets.iterator();
 
         var intersect = RelationshipIntersectFactoryLocator.lookup(graph)
             .orElseThrow(IllegalArgumentException::new)
             .load(graph, Long.MAX_VALUE, new LabelFilterChecker(Collections.emptyList(), graph::hasLabel));
 
-        var start1 = Math.min(graph.toMappedNodeId(DEGREE + 1), graph.toMappedNodeId(DEGREE));
-        var start2 = Math.max(graph.toMappedNodeId(DEGREE + 1), graph.toMappedNodeId(DEGREE));
+        var start1 = Math.min(nodeTranslator.toMappedNodeId(DEGREE + 1), nodeTranslator.toMappedNodeId(DEGREE));
+        var start2 = Math.max(nodeTranslator.toMappedNodeId(DEGREE + 1), nodeTranslator.toMappedNodeId(DEGREE));
 
 
         intersect.intersectAll(
             start2, (a, b, c) -> {
                 Long next = targetIterator.next();
-                var targetMappedId = graph.toMappedNodeId(next);
+                var targetMappedId = nodeTranslator.toMappedNodeId(next);
                 assertThat(a).isEqualTo(targetMappedId);
                 assertThat(b).isEqualTo(start1);
                 assertThat(c).isEqualTo(start2);
@@ -65,7 +76,7 @@ final class HugeIntersectionTest {
         assertThat(targetIterator.hasNext()).isFalse();
     }
 
-    Graph produceGraph(ArrayList<Long> targets) {
+    HugeGraph produceGraph(ArrayList<Long> targets) {
         Random random = new Random(0);
         var nodesBuilder = GraphFactory.initNodesBuilder()
             .maxOriginalId(2 + DEGREE)

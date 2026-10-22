@@ -30,14 +30,14 @@ import org.neo4j.gds.beta.generator.RelationshipDistribution;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
-import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.logging.GdsTestLog;
 import org.neo4j.gds.paths.dijkstra.DijkstraFactory;
+import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Optional;
@@ -65,6 +65,9 @@ class BellmanFordTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @GdlGraph(graphNamePrefix = "loop")
     private static final String LOOP_DB_CYPHER =
         "CREATE " +
@@ -81,6 +84,9 @@ class BellmanFordTest {
 
     @Inject
     private TestGraph loopGraph;
+
+    @Inject
+    private MappedIdFunction loopMappedIdFunction;
 
     // another graph: https://www.javatpoint.com/bellman-ford-algorithm
     @GdlGraph(graphNamePrefix = "third")
@@ -106,16 +112,17 @@ class BellmanFordTest {
     @Inject
     private TestGraph thirdGraph;
 
+    @Inject
+    private MappedIdFunction thirdMappedIdFunction;
+
     @Test
     void shouldComputeShortestPathsWithoutLoops() {
-        IdFunction idFunction = graph::toMappedNodeId;
-
         long[] a = new long[]{
-            idFunction.of("a0"),
-            idFunction.of("a1"),
-            idFunction.of("a2"),
-            idFunction.of("a3"),
-            idFunction.of("a4")
+            mappedIdFunction.of("a0"),
+            mappedIdFunction.of("a1"),
+            mappedIdFunction.of("a2"),
+            mappedIdFunction.of("a3"),
+            mappedIdFunction.of("a4")
         };
         var result = new BellmanFord(
             graph,
@@ -153,7 +160,7 @@ class BellmanFordTest {
 
     @Test
     void shouldTrackNegativeCycles() {
-        long a0 = loopGraph.toMappedNodeId("a0");
+        long a0 = loopMappedIdFunction.of("a0");
         var result = new BellmanFord(
             loopGraph,
             ProgressTracker.NULL_TRACKER,
@@ -172,7 +179,7 @@ class BellmanFordTest {
 
     @Test
     void shouldNotTrackNegativeCycles() {
-        long a0 = loopGraph.toMappedNodeId("a0");
+        long a0 = loopMappedIdFunction.of("a0");
         var result = new BellmanFord(
             loopGraph,
             ProgressTracker.NULL_TRACKER,
@@ -191,15 +198,13 @@ class BellmanFordTest {
 
     @Test
     void shouldUpdateBasedOnNegativeCorrectly() {
-        IdFunction idFunction = thirdGraph::toMappedNodeId;
-
         long[] nodes = new long[]{
-            idFunction.of("A"),
-            idFunction.of("B"),
-            idFunction.of("C"),
-            idFunction.of("D"),
-            idFunction.of("E"),
-            idFunction.of("F")
+            thirdMappedIdFunction.of("A"),
+            thirdMappedIdFunction.of("B"),
+            thirdMappedIdFunction.of("C"),
+            thirdMappedIdFunction.of("D"),
+            thirdMappedIdFunction.of("E"),
+            thirdMappedIdFunction.of("F")
         };
 
         var result = new BellmanFord(
@@ -243,7 +248,7 @@ class BellmanFordTest {
     @Test
     void shouldLogProgress() {
         var parameters = new BellmanFordParameters(
-            graph.toMappedNodeId("a0"),
+            mappedIdFunction.of("a0"),
             false,
             true,
             new Concurrency(4)

@@ -25,11 +25,12 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.paths.traverse.ExitPredicate;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 import org.neo4j.gds.traversal.TraversalParameters;
 
@@ -103,11 +104,14 @@ class BFSOnBiggerGraphTest {
     @Inject
     private static TestGraph graph;
 
+    @Inject
+    private static MappedIdFunction mappedIdFunction;
+
     @ParameterizedTest
     @MethodSource("bfsParameters")
     void testBfsToTargetOut(int concurrency, int delta) {
-        long source = graph.toMappedNodeId("a");
-        long target = graph.toMappedNodeId("r");
+        long source = mappedIdFunction.of("a");
+        long target = mappedIdFunction.of("r");
         long[] nodes = BFS.create(
             graph,
             source,
@@ -130,7 +134,7 @@ class BFSOnBiggerGraphTest {
                 "e", "g", "i", "n", "q",    // layer 4
                 "j", "h",                   // layer 5
                 "o", "r"                    // layer 6
-            ).mapToLong(graph::toMappedNodeId).toArray());
+            ).mapToLong(mappedIdFunction::of).toArray());
     }
 
     private static Stream<Arguments> bfsParameters() {

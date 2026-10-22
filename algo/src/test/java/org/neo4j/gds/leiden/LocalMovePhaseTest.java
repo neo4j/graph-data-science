@@ -28,6 +28,7 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 
 import java.util.stream.Collectors;
 import java.util.stream.LongStream;
@@ -65,6 +66,9 @@ class LocalMovePhaseTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @Test
     void testLocalMovePhase() {
 
@@ -89,7 +93,7 @@ class LocalMovePhaseTest {
         var communitiesMap = LongStream
             .range(0, 8)
             .mapToObj(v -> "a" + v)
-            .collect(Collectors.groupingBy(v -> communities.get(graph.toMappedNodeId(v))));
+            .collect(Collectors.groupingBy(v -> communities.get(mappedIdFunction.of(v))));
 
         assertThat(communitiesMap.values())
             .hasSize(2)

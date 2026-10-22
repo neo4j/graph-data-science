@@ -27,13 +27,14 @@ import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
-import org.neo4j.gds.progress.registration.TaskRegistry;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
-import org.neo4j.gds.progress.tracking.TaskProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.logging.GdsTestLog;
+import org.neo4j.gds.progress.registration.TaskRegistry;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
+import org.neo4j.gds.progress.tracking.TaskProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -64,6 +65,9 @@ class HDBScanE2ETest {
         @Inject
         private TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @Test
         void hdbscan() {
             var hdbScan = new HDBScan(
@@ -83,7 +87,7 @@ class HDBScanE2ETest {
 
             var labels = new long[10];
             for (char letter = 'a'; letter <= 'j'; ++letter) {
-                var offsetPosition = graph.toMappedNodeId(String.valueOf(letter));
+                var offsetPosition = mappedIdFunction.of(String.valueOf(letter));
                 labels[letter - 'a'] = labelsWithOffset.get(offsetPosition);
             }
 
@@ -238,6 +242,9 @@ class HDBScanE2ETest {
         @Inject
         private TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @Test
         void hdbscan() {
             var hdbScan = new HDBScan(
@@ -257,7 +264,7 @@ class HDBScanE2ETest {
 
             var labels = new long[10];
             for (char letter = 'a'; letter <= 'j'; ++letter) {
-                var offsetPosition = graph.toMappedNodeId(String.valueOf(letter));
+                var offsetPosition = mappedIdFunction.of(String.valueOf(letter));
                 labels[letter - 'a'] = labelsWithOffset.get(offsetPosition);
             }
 

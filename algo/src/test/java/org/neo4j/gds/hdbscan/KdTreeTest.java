@@ -21,10 +21,11 @@ package org.neo4j.gds.hdbscan;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.TestGraph;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -45,6 +46,9 @@ class KdTreeTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
 
     @Test
     void shouldNotFindItself() {
@@ -62,7 +66,7 @@ class KdTreeTest {
         ).build();
 
         var neighbours = kdTree.neighbours(
-            graph.toMappedNodeId("a"),
+            mappedIdFunction.of("a"),
             2
         ).neighbours();
 
@@ -71,11 +75,11 @@ class KdTreeTest {
             .hasSize(2)
             .containsExactlyInAnyOrder(
                 new Neighbour(
-                    graph.toMappedNodeId("d"),
+                    mappedIdFunction.of("d"),
                     Math.sqrt(20)
                 ),
                 new Neighbour(
-                    graph.toMappedNodeId("b"),
+                    mappedIdFunction.of("b"),
                     Math.sqrt(10)
                 )
             );

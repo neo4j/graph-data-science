@@ -28,12 +28,13 @@ import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
-import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.logging.GdsTestLog;
+import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.List;
@@ -234,6 +235,9 @@ class TopologicalSortTest {
     @Inject
     private TestGraph lastGraph;
 
+    @Inject
+    private MappedIdFunction lastMappedIdFunction;
+
     @Test
     void hundredShouldComeLast() {
 
@@ -252,29 +256,29 @@ class TopologicalSortTest {
 
         assertEquals(nodeCount, result.size());
         long last = nodes.get(nodeCount - 1);
-        assertEquals(lastGraph.toMappedNodeId("n100"), last);
+        assertEquals(lastMappedIdFunction.of("n100"), last);
 
-        var n0distance = longestPathsDistances.get(lastGraph.toMappedNodeId("n0"));
-        var n1distance = longestPathsDistances.get(lastGraph.toMappedNodeId("n1"));
-        var n2distance = longestPathsDistances.get(lastGraph.toMappedNodeId("n2"));
-        var n3distance = longestPathsDistances.get(lastGraph.toMappedNodeId("n3"));
-        var n4distance = longestPathsDistances.get(lastGraph.toMappedNodeId("n4"));
-        var n5distance = longestPathsDistances.get(lastGraph.toMappedNodeId("n5"));
-        var n6distance = longestPathsDistances.get(lastGraph.toMappedNodeId("n6"));
-        var n7distance = longestPathsDistances.get(lastGraph.toMappedNodeId("n7"));
-        var n8distance = longestPathsDistances.get(lastGraph.toMappedNodeId("n8"));
-        var n9distance = longestPathsDistances.get(lastGraph.toMappedNodeId("n9"));
-        var n20distance = longestPathsDistances.get(lastGraph.toMappedNodeId("n20"));
-        var n21distance = longestPathsDistances.get(lastGraph.toMappedNodeId("n21"));
-        var n22distance = longestPathsDistances.get(lastGraph.toMappedNodeId("n22"));
-        var n23distance = longestPathsDistances.get(lastGraph.toMappedNodeId("n23"));
-        var n24distance = longestPathsDistances.get(lastGraph.toMappedNodeId("n24"));
-        var n25distance = longestPathsDistances.get(lastGraph.toMappedNodeId("n25"));
-        var n26distance = longestPathsDistances.get(lastGraph.toMappedNodeId("n26"));
-        var n27distance = longestPathsDistances.get(lastGraph.toMappedNodeId("n27"));
-        var n28distance = longestPathsDistances.get(lastGraph.toMappedNodeId("n28"));
-        var n29distance = longestPathsDistances.get(lastGraph.toMappedNodeId("n29"));
-        var n100distance = longestPathsDistances.get(lastGraph.toMappedNodeId("n100"));
+        var n0distance = longestPathsDistances.get(lastMappedIdFunction.of("n0"));
+        var n1distance = longestPathsDistances.get(lastMappedIdFunction.of("n1"));
+        var n2distance = longestPathsDistances.get(lastMappedIdFunction.of("n2"));
+        var n3distance = longestPathsDistances.get(lastMappedIdFunction.of("n3"));
+        var n4distance = longestPathsDistances.get(lastMappedIdFunction.of("n4"));
+        var n5distance = longestPathsDistances.get(lastMappedIdFunction.of("n5"));
+        var n6distance = longestPathsDistances.get(lastMappedIdFunction.of("n6"));
+        var n7distance = longestPathsDistances.get(lastMappedIdFunction.of("n7"));
+        var n8distance = longestPathsDistances.get(lastMappedIdFunction.of("n8"));
+        var n9distance = longestPathsDistances.get(lastMappedIdFunction.of("n9"));
+        var n20distance = longestPathsDistances.get(lastMappedIdFunction.of("n20"));
+        var n21distance = longestPathsDistances.get(lastMappedIdFunction.of("n21"));
+        var n22distance = longestPathsDistances.get(lastMappedIdFunction.of("n22"));
+        var n23distance = longestPathsDistances.get(lastMappedIdFunction.of("n23"));
+        var n24distance = longestPathsDistances.get(lastMappedIdFunction.of("n24"));
+        var n25distance = longestPathsDistances.get(lastMappedIdFunction.of("n25"));
+        var n26distance = longestPathsDistances.get(lastMappedIdFunction.of("n26"));
+        var n27distance = longestPathsDistances.get(lastMappedIdFunction.of("n27"));
+        var n28distance = longestPathsDistances.get(lastMappedIdFunction.of("n28"));
+        var n29distance = longestPathsDistances.get(lastMappedIdFunction.of("n29"));
+        var n100distance = longestPathsDistances.get(lastMappedIdFunction.of("n100"));
 
         assertEquals(0, n0distance);
         assertEquals(0, n1distance);
@@ -328,6 +332,9 @@ class TopologicalSortTest {
     @Inject
     private TestGraph cyclesGraph;
 
+    @Inject
+    private MappedIdFunction cyclesMappedIdFunction;
+
     @Test
     void shouldNotIncludeCycles() {
         TopologicalSort ts = new TopologicalSort(
@@ -346,15 +353,15 @@ class TopologicalSortTest {
         long third = nodes.get(2);
 
         assertThat(List.of(first, second)).containsExactlyInAnyOrder(
-            cyclesGraph.toMappedNodeId("n7"),
-            cyclesGraph.toMappedNodeId("n8")
+            cyclesMappedIdFunction.of("n7"),
+            cyclesMappedIdFunction.of("n8")
         );
         assertEquals(3, result.size());
-        assertThat(third).isEqualTo(cyclesGraph.toMappedNodeId("n6"));
+        assertThat(third).isEqualTo(cyclesMappedIdFunction.of("n6"));
 
-        var n6distance = longestPathsDistances.get(cyclesGraph.toMappedNodeId("n6"));
-        var n7distance = longestPathsDistances.get(cyclesGraph.toMappedNodeId("n7"));
-        var n8distance = longestPathsDistances.get(cyclesGraph.toMappedNodeId("n8"));
+        var n6distance = longestPathsDistances.get(cyclesMappedIdFunction.of("n6"));
+        var n7distance = longestPathsDistances.get(cyclesMappedIdFunction.of("n7"));
+        var n8distance = longestPathsDistances.get(cyclesMappedIdFunction.of("n8"));
 
         assertEquals(1, n6distance);
         assertEquals(0, n7distance);

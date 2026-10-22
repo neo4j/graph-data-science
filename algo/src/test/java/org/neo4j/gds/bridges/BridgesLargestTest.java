@@ -22,10 +22,11 @@ package org.neo4j.gds.bridges;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -75,6 +76,9 @@ class BridgesLargestTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private GraphStore graphStore;
+
     private Bridge bridge(String from, String to, long[] remainingSizes) {
         return new Bridge(graph.toOriginalNodeId(from), graph.toOriginalNodeId(to), remainingSizes);
     }
@@ -82,6 +86,7 @@ class BridgesLargestTest {
 
     @Test
     void shouldFindAllBridges() {
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var bridges =  Bridges.create(
             graph,
             ProgressTracker.NULL_TRACKER,
@@ -91,8 +96,8 @@ class BridgesLargestTest {
 
         var result = bridges.compute().bridges().stream()
             .map(b -> new Bridge(
-            graph.toOriginalNodeId(b.from()),
-            graph.toOriginalNodeId(b.to()),
+                nodeTranslator.toOriginalNodeId(b.from()),
+                nodeTranslator.toOriginalNodeId(b.to()),
                 b.remainingSizes()
         )).toList();
 

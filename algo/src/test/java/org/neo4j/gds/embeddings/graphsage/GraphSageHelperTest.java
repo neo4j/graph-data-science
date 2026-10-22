@@ -38,6 +38,7 @@ import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.gdl.GdlFactory;
 import org.neo4j.gds.ml.core.features.FeatureExtractionBaseTest;
 
@@ -65,6 +66,9 @@ class GraphSageHelperTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @InjectSoftAssertions
     private SoftAssertions soft;
 
@@ -79,7 +83,7 @@ class GraphSageHelperTest {
         soft.assertThat(actual.size()).isEqualTo(expected.size());
 
         expected.forEach((node, expectedFeatures) -> {
-            var actualFeatures = actual.get(graph.toMappedNodeId(node));
+            var actualFeatures = actual.get(mappedIdFunction.of(node));
             soft.assertThat(actualFeatures)
                 .withFailMessage(formatWithLocale("Node %s has unexpected features. Expected %s, but got %s.", node,
                     Arrays.toString(expectedFeatures), Arrays.toString(actualFeatures)))
@@ -166,6 +170,9 @@ class GraphSageHelperTest {
         @Inject
         private TestGraph validGraph;
 
+        @Inject
+        private MappedIdFunction validMappedIdFunction;
+
         @Test
         void shouldConcatenateFeatures() {
             GraphSageTrainConfig graphSageTrainConfig = GraphSageTrainConfigImpl.builder()
@@ -179,8 +186,14 @@ class GraphSageHelperTest {
                 graphSageTrainConfig.featureProperties()
             );
             //TODO: check where rounding error is coming from
-            assertThat(features.get(validGraph.toMappedNodeId("a"))).contains(new double[] {1.4, -1.1, 2.5}, Offset.offset(1e-6));
-            assertThat(features.get(validGraph.toMappedNodeId("b"))).contains(new double[] {1.8, 1.0, 2.0}, Offset.offset(1e-6));
+            assertThat(features.get(validMappedIdFunction.of("a"))).contains(
+                new double[]{1.4, -1.1, 2.5},
+                Offset.offset(1e-6)
+            );
+            assertThat(features.get(validMappedIdFunction.of("b"))).contains(
+                new double[]{1.8, 1.0, 2.0},
+                Offset.offset(1e-6)
+            );
         }
     }
 

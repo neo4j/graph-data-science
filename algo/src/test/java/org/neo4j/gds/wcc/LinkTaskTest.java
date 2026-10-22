@@ -25,10 +25,11 @@ import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.paged.dss.HugeAtomicDisjointSetStruct;
 import org.neo4j.gds.core.utils.partition.Partition;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.ArrayList;
@@ -52,6 +53,9 @@ class LinkTaskTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @Test
     void shouldNotUnionNodesInSkipComponent() {
         var components = new HugeAtomicDisjointSetStruct(graph.nodeCount(), new Concurrency(2));
@@ -60,7 +64,7 @@ class LinkTaskTest {
         var task = new SampledStrategy.LinkTask(
             graph,
             partition,
-            graph.toMappedNodeId("a"),
+            mappedIdFunction.of("a"),
             components,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -79,10 +83,10 @@ class LinkTaskTest {
                 // (d)-->(b) => skipped due to NEIGHBOR_ROUNDS = 2
                 // (d)-->(c) => skipped due to NEIGHBOR_ROUNDS = 2
                 // (d)-->(e) => union
-                List.of(graph.toMappedNodeId("a")),
-                List.of(graph.toMappedNodeId("b")),
-                List.of(graph.toMappedNodeId("c")),
-                List.of(graph.toMappedNodeId("d"), graph.toMappedNodeId("e"))
+                List.of(mappedIdFunction.of("a")),
+                List.of(mappedIdFunction.of("b")),
+                List.of(mappedIdFunction.of("c")),
+                List.of(mappedIdFunction.of("d"), mappedIdFunction.of("e"))
             )
         );
     }
@@ -114,9 +118,9 @@ class LinkTaskTest {
                 // (d)-->(b) => skipped due to NEIGHBOR_ROUNDS = 2
                 // (d)-->(c) => skipped due to NEIGHBOR_ROUNDS = 2
                 // (d)-->(e) => union
-                List.of(graph.toMappedNodeId("a"), graph.toMappedNodeId("d"), graph.toMappedNodeId("e")),
-                List.of(graph.toMappedNodeId("b")),
-                List.of(graph.toMappedNodeId("c"))
+                List.of(mappedIdFunction.of("a"), mappedIdFunction.of("d"), mappedIdFunction.of("e")),
+                List.of(mappedIdFunction.of("b")),
+                List.of(mappedIdFunction.of("c"))
             )
         );
     }

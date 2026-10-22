@@ -24,11 +24,12 @@ import org.junit.jupiter.api.Test;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.paths.PathResult;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -61,17 +62,20 @@ class BellmanFordMultipleNegativeCyclesTest {
         @Inject
         private TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
 
         @Test
         void shouldReturnNegativeCycles() {
             long[] a = new long[]{
-                graph.toMappedNodeId("a0"),
-                graph.toMappedNodeId("a1"),
-                graph.toMappedNodeId("a2"),
-                graph.toMappedNodeId("a3"),
-                graph.toMappedNodeId("a4"),
-                graph.toMappedNodeId("a5"),
-                graph.toMappedNodeId("a6"),
+                mappedIdFunction.of("a0"),
+                mappedIdFunction.of("a1"),
+                mappedIdFunction.of("a2"),
+                mappedIdFunction.of("a3"),
+                mappedIdFunction.of("a4"),
+                mappedIdFunction.of("a5"),
+                mappedIdFunction.of("a6"),
             };
             var result = new BellmanFord(
                 graph,
@@ -125,13 +129,16 @@ class BellmanFordMultipleNegativeCyclesTest {
         @Inject
         private TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
 
         @Test
         void shouldReturnNegativeCycles() {
             long[] a = new long[]{
-                graph.toMappedNodeId("a1"),
-                graph.toMappedNodeId("a2"),
-                graph.toMappedNodeId("a3"),
+                mappedIdFunction.of("a1"),
+                mappedIdFunction.of("a2"),
+                mappedIdFunction.of("a3"),
             };
             var result = new BellmanFord(
                 graph,

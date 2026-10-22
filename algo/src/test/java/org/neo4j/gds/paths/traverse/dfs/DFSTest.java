@@ -22,13 +22,15 @@ package org.neo4j.gds.paths.traverse.dfs;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
+import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
 import org.neo4j.gds.paths.traverse.Aggregator;
 import org.neo4j.gds.paths.traverse.ExitPredicate.Result;
 import org.neo4j.gds.paths.traverse.OneHopAggregator;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 import org.neo4j.gds.traversal.TraversalParameters;
 
@@ -81,7 +83,19 @@ class DFSTest {
     private static TestGraph naturalGraph;
 
     @Inject
+    private static GraphStore naturalGraphStore;
+
+    @Inject
+    private static IdFunction naturalIdFunction;
+
+    @Inject
     private static TestGraph reverseGraph;
+
+    @Inject
+    private static GraphStore reverseGraphStore;
+
+    @Inject
+    private static IdFunction reverseIdFunction;
 
     @Inject
     private static TestGraph undirectedGraph;
@@ -95,8 +109,9 @@ class DFSTest {
      */
     @Test
     void testDfsToTargetOut() {
-        long source = naturalGraph.toMappedNodeId("a");
-        long target = naturalGraph.toMappedNodeId("g");
+        var naturalNodeTranslator = naturalGraphStore.nodeTranslator(naturalGraph.rootNodeMapping());
+        long source = naturalNodeTranslator.toMappedNodeId(naturalIdFunction.of("a"));
+        long target = naturalNodeTranslator.toMappedNodeId(naturalIdFunction.of("g"));
         long[] nodes = new DFS(
             naturalGraph,
             source,
@@ -108,7 +123,9 @@ class DFSTest {
         ).compute().toArray();
 
         assertThat(nodes).isEqualTo(
-            Stream.of("a", "c", "d", "f", "g").mapToLong(naturalGraph::toMappedNodeId).toArray()
+            Stream.of("a", "c", "d", "f", "g")
+                .mapToLong(name -> naturalNodeTranslator.toMappedNodeId(naturalIdFunction.of(name)))
+                .toArray()
         );
     }
 
@@ -118,7 +135,8 @@ class DFSTest {
      */
     @Test
     void testExitConditionNeverTerminates() {
-        long source = naturalGraph.toMappedNodeId("a");
+        var naturalNodeTranslator = naturalGraphStore.nodeTranslator(naturalGraph.rootNodeMapping());
+        long source = naturalNodeTranslator.toMappedNodeId(naturalIdFunction.of("a"));
         long[] nodes = new DFS(
             naturalGraph,
             source,
@@ -130,7 +148,9 @@ class DFSTest {
         ).compute().toArray();
 
         assertThat(nodes).isEqualTo(
-            Stream.of("a", "c", "d", "f", "g", "e", "b").mapToLong(naturalGraph::toMappedNodeId).toArray()
+            Stream.of("a", "c", "d", "f", "g", "e", "b")
+                .mapToLong(name -> naturalNodeTranslator.toMappedNodeId(naturalIdFunction.of(name)))
+                .toArray()
         );
     }
 
@@ -140,8 +160,10 @@ class DFSTest {
      */
     @Test
     void testDfsToTargetIn() {
-        long source = reverseGraph.toMappedNodeId("g");
-        long target = reverseGraph.toMappedNodeId("a");
+        var naturalNodeTranslator = naturalGraphStore.nodeTranslator(naturalGraph.rootNodeMapping());
+        var reverseNodeTranslator = reverseGraphStore.nodeTranslator(reverseGraph.rootNodeMapping());
+        long source = reverseNodeTranslator.toMappedNodeId(reverseIdFunction.of("g"));
+        long target = reverseNodeTranslator.toMappedNodeId(reverseIdFunction.of("a"));
         long[] nodes = new DFS(
             reverseGraph,
             source,
@@ -153,13 +175,16 @@ class DFSTest {
         ).compute().toArray();
 
         assertThat(nodes).isEqualTo(
-            Stream.of("g", "f", "d", "c", "a").mapToLong(naturalGraph::toMappedNodeId).toArray()
+            Stream.of("g", "f", "d", "c", "a")
+                .mapToLong(name -> naturalNodeTranslator.toMappedNodeId(naturalIdFunction.of(name)))
+                .toArray()
         );
     }
 
     @Test
     void testDfsWithDepth() {
-        long source = naturalGraph.toMappedNodeId("a");
+        var naturalNodeTranslator = naturalGraphStore.nodeTranslator(naturalGraph.rootNodeMapping());
+        long source = naturalNodeTranslator.toMappedNodeId(naturalIdFunction.of("a"));
         long[] nodes = new DFS(
             naturalGraph,
             source,
@@ -171,7 +196,9 @@ class DFSTest {
         ).compute().toArray();
 
         assertThat(nodes).isEqualTo(
-            Stream.of("a", "c", "d", "f", "e", "b").mapToLong(naturalGraph::toMappedNodeId).toArray()
+            Stream.of("a", "c", "d", "f", "e", "b")
+                .mapToLong(name -> naturalNodeTranslator.toMappedNodeId(naturalIdFunction.of(name)))
+                .toArray()
         );
     }
 

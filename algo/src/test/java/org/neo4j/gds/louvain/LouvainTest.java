@@ -38,12 +38,12 @@ import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.config.RandomGraphGeneratorConfig;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.huge.HugeGraph;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
 import org.neo4j.gds.modularity.ModularityCalculator;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Map;
@@ -121,7 +121,8 @@ class LouvainTest {
             RelationshipType.listOf("TYPE_OUT"),
             Optional.empty()
         );
-        IdFunction mappedId = name -> graph.toMappedNodeId(idFunction.of(name));
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+        IdFunction mappedId = name -> nodeTranslator.toMappedNodeId(idFunction.of(name));
 
         var algorithm = new Louvain(
             graph,
@@ -167,7 +168,8 @@ class LouvainTest {
             Optional.of("weight")
         );
 
-        IdFunction mappedId = name -> graphStore.getGraph(NodeLabel.of("Node")).toMappedNodeId(idFunction.of(name));
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+        IdFunction mappedId = name -> nodeTranslator.toMappedNodeId(idFunction.of(name));
 
         var algorithm = new Louvain(
             graph,
@@ -213,7 +215,8 @@ class LouvainTest {
             Optional.of("weight")
         );
 
-        IdFunction mappedId = name -> graphStore.getGraph(NodeLabel.of("Node")).toMappedNodeId(idFunction.of(name));
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+        IdFunction mappedId = name -> nodeTranslator.toMappedNodeId(idFunction.of(name));
 
         var algorithm = new Louvain(
             graph,

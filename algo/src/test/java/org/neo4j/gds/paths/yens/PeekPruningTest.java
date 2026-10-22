@@ -30,13 +30,14 @@ import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
-import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.logging.GdsTestLog;
 import org.neo4j.gds.paths.PathResult;
+import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Arrays;
@@ -80,15 +81,18 @@ public class PeekPruningTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @Test
     void testPruning() {
         long nodeCount = graph.nodeCount();
         String[] originalNames = new String[]{"c", "d", "e", "f", "g", "h", "i", "z"};
         String[] names = new String[(int)nodeCount];
         for (var name : originalNames) {
-            names[(int)graph.toMappedNodeId(name)] = name;
+            names[(int) mappedIdFunction.of(name)] = name;
         }
-        long sourceNode = graph.toMappedNodeId("c");
+        long sourceNode = mappedIdFunction.of("c");
         double cutoff = 7.0;
         var nodeIncluded = new boolean[]{false, true, false, true, true, true, true, false};
         var forwardDistance = new double[]{0.0, 0.0, 3.0, 2.0, 4.0, 5.0, 5.0, 4.0};
@@ -104,8 +108,8 @@ public class PeekPruningTest {
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE);
         assertThat(filtered.nodeCount()).isEqualTo(5);
-        assertThat(filtered.toMappedNodeId(graph.toMappedNodeId("i"))).isEqualTo(IdMap.NOT_FOUND);
-        assertThat(filtered.toMappedNodeId(graph.toMappedNodeId("c"))).isNotEqualTo(IdMap.NOT_FOUND);
+        assertThat(filtered.toMappedNodeId(mappedIdFunction.of("i"))).isEqualTo(IdMap.NOT_FOUND);
+        assertThat(filtered.toMappedNodeId(mappedIdFunction.of("c"))).isNotEqualTo(IdMap.NOT_FOUND);
         Map<String, Set<String>> expectedGraph = Map.of(
             "c", Set.of("e"),
             "e", Set.of("f", "g"),
@@ -136,8 +140,8 @@ public class PeekPruningTest {
         BiFunction<String, String, Long> reachableFrom = (source, target) ->
             PeekPruning.pathsAndReachability(
                     graph,
-                    graph.toMappedNodeId(source),
-                    graph.toMappedNodeId(target),
+                    mappedIdFunction.of(source),
+                    mappedIdFunction.of(target),
                     PeekPruning.deltaStep(concurrency, executorService, ProgressTracker.NULL_TRACKER, terminationFlag)
                 )
                 .reachable().cardinality();
@@ -216,8 +220,8 @@ public class PeekPruningTest {
     @Test
     void progressWithUnreachable() {
         var parameters = new YensParameters(
-            graph.toMappedNodeId("c"),
-            graph.toMappedNodeId("z"),
+            mappedIdFunction.of("c"),
+            mappedIdFunction.of("z"),
             3,
             new Concurrency(1)
         );
@@ -288,8 +292,8 @@ public class PeekPruningTest {
     @Test
     void shouldLogProgress() {
         var parameters = new YensParameters(
-            graph.toMappedNodeId("c"),
-            graph.toMappedNodeId("h"),
+            mappedIdFunction.of("c"),
+            mappedIdFunction.of("h"),
             3,
             new Concurrency(1)
         );

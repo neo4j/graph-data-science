@@ -26,8 +26,8 @@ import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.maxflow.NodeWithValue;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -55,7 +55,7 @@ class GlobalRelabellingTest {
     private GraphStore graphStore;
 
     @Inject
-    private IdFunction idFunction;
+    private MappedIdFunction mappedIdFunction;
     @Test
     void shouldComputeCorrectlyTimestamps(){
         var globalRelabelling = new GlobalRelabelling(mock(CostFlowGraph.class),null,null,TerminationFlag.RUNNING_TRUE);
@@ -70,10 +70,9 @@ class GlobalRelabellingTest {
         //this tests traverse hand-by-hand
         var graphOfFlows = graphStore.getGraph("w");
         var graphOfCosts = graphStore.getGraph("c");
-        IdFunction mappedId = name -> graphStore.nodes().toMappedNodeId(idFunction.of(name));
 
-        NodeWithValue[] supply = {new NodeWithValue(mappedId.of("s"), 100)};
-        NodeWithValue[] demand = {new NodeWithValue(mappedId.of("t"), 100)};
+        NodeWithValue[] supply = {new NodeWithValue(mappedIdFunction.of("s"), 100)};
+        NodeWithValue[] demand = {new NodeWithValue(mappedIdFunction.of("t"), 100)};
         var flowGraph = new CostFlowGraphBuilder(
             graphOfFlows,
             graphOfCosts,
@@ -83,38 +82,38 @@ class GlobalRelabellingTest {
         ).withNegativeCosts().build();
 
         var prize = HugeDoubleArray.newArray(20);
-        prize.set(mappedId.of("a"),20);
-        prize.set(mappedId.of("g"),100);
+        prize.set(mappedIdFunction.of("a"), 20);
+        prize.set(mappedIdFunction.of("g"), 100);
 
         var excess = HugeDoubleArray.newArray(20);
 
-        excess.set(mappedId.of("g"),10);
-        excess.set(mappedId.of("h"),10);
+        excess.set(mappedIdFunction.of("g"), 10);
+        excess.set(mappedIdFunction.of("h"), 10);
 
         var globalRelabelling =new GlobalRelabelling(flowGraph,excess,prize,TerminationFlag.RUNNING_TRUE);
         //at this moment, prize(a) = 20 - 2*5 = 10 , prize(g) = 100-2*5 = 90
         //and reverse(b->a) = -(-1) + prize(a) - prize(b) = +1 + 10 -0 = 11
         //and reverse(b->g) = -(-1) + prize(g) - prize(b) = +1 + 90 = 91
         MutableLong activeNodesNotFound = new MutableLong(100);
-        globalRelabelling.traverseNode(mappedId.of("b"),5,2, activeNodesNotFound);
+        globalRelabelling.traverseNode(mappedIdFunction.of("b"), 5, 2, activeNodesNotFound);
         //should be 11/2 = 6 + 5 =11
         assertThat(globalRelabelling.extractFromPriorityQueue(2,activeNodesNotFound)).isEqualTo(11);
         //prize of a now should become : 20 - 11*2 = -2
         //prize of g now should become: 100 -11*2 = 78 (but not commited)
         //prize of h now should become: 0 -11*2 = -22
-        assertThat(prize.get(mappedId.of("a"))).isEqualTo(-2);
-        assertThat(prize.get(mappedId.of("g"))).isEqualTo(100);
+        assertThat(prize.get(mappedIdFunction.of("a"))).isEqualTo(-2);
+        assertThat(prize.get(mappedIdFunction.of("g"))).isEqualTo(100);
 
         assertThat(activeNodesNotFound.get()).isEqualTo(100L);
 
         //reverse(g->a) = -(20) + prize(g) - prize(a) = -20 + 78 + 2 = 60
         //reverse(h->a) = -(200) + prize(h) - prize(a) = -200 -22 + 2  <0
-        globalRelabelling.traverseNode(mappedId.of("a"),11,2,activeNodesNotFound);
-        assertThat(prize.get(mappedId.of("h"))).isEqualTo(-22);
+        globalRelabelling.traverseNode(mappedIdFunction.of("a"), 11, 2, activeNodesNotFound);
+        assertThat(prize.get(mappedIdFunction.of("h"))).isEqualTo(-22);
         assertThat(activeNodesNotFound.get()).isEqualTo(99L);
 
         assertThat(globalRelabelling.extractFromPriorityQueue(2,activeNodesNotFound)).isEqualTo(41);
-        assertThat(prize.get(mappedId.of("g"))).isEqualTo(18);
+        assertThat(prize.get(mappedIdFunction.of("g"))).isEqualTo(18);
         assertThat(activeNodesNotFound.get()).isEqualTo(98L);
     }
 
@@ -123,10 +122,9 @@ class GlobalRelabellingTest {
         //this test repeats computations from above except called by another function
         var graphOfFlows = graphStore.getGraph("w");
         var graphOfCosts = graphStore.getGraph("c");
-        IdFunction mappedId = name -> graphStore.nodes().toMappedNodeId(idFunction.of(name));
 
-        NodeWithValue[] supply = {new NodeWithValue(mappedId.of("s"), 100)};
-        NodeWithValue[] demand = {new NodeWithValue(mappedId.of("t"), 100)};
+        NodeWithValue[] supply = {new NodeWithValue(mappedIdFunction.of("s"), 100)};
+        NodeWithValue[] demand = {new NodeWithValue(mappedIdFunction.of("t"), 100)};
         var flowGraph = new CostFlowGraphBuilder(
             graphOfFlows,
             graphOfCosts,
@@ -136,28 +134,28 @@ class GlobalRelabellingTest {
         ).withNegativeCosts().build();
 
         var prize = HugeDoubleArray.newArray(20);
-        prize.set(mappedId.of("a"), 20);
-        prize.set(mappedId.of("g"), 100);
+        prize.set(mappedIdFunction.of("a"), 20);
+        prize.set(mappedIdFunction.of("g"), 100);
 
         var excess = HugeDoubleArray.newArray(20);
 
-        excess.set(mappedId.of("g"), 10);
-        excess.set(mappedId.of("h"), 10);
+        excess.set(mappedIdFunction.of("g"), 10);
+        excess.set(mappedIdFunction.of("h"), 10);
 
         var globalRelabelling = new GlobalRelabelling(flowGraph, excess, prize,TerminationFlag.RUNNING_TRUE);
 
-        globalRelabelling.addToFrontier(mappedId.of("b"));
+        globalRelabelling.addToFrontier(mappedIdFunction.of("b"));
         MutableLong activeNodesNotFound = new MutableLong(100);
 
         globalRelabelling.exhaustFrontier(11,2,activeNodesNotFound);
 
-        assertThat(prize.get(mappedId.of("a"))).isEqualTo(-2);
-        assertThat(prize.get(mappedId.of("h"))).isEqualTo(-22);
-        assertThat(prize.get(mappedId.of("g"))).isEqualTo(100);
+        assertThat(prize.get(mappedIdFunction.of("a"))).isEqualTo(-2);
+        assertThat(prize.get(mappedIdFunction.of("h"))).isEqualTo(-22);
+        assertThat(prize.get(mappedIdFunction.of("g"))).isEqualTo(100);
         assertThat(activeNodesNotFound.get()).isEqualTo(99L);
 
         assertThat(globalRelabelling.extractFromPriorityQueue(2,activeNodesNotFound)).isEqualTo(41);
-        assertThat(prize.get(mappedId.of("g"))).isEqualTo(18);
+        assertThat(prize.get(mappedIdFunction.of("g"))).isEqualTo(18);
         assertThat(activeNodesNotFound.get()).isEqualTo(98L);
 
         }
@@ -167,10 +165,9 @@ class GlobalRelabellingTest {
         //this test tests that everything works end to end
         var graphOfFlows = graphStore.getGraph("w");
         var graphOfCosts = graphStore.getGraph("c");
-        IdFunction mappedId = name -> graphStore.nodes().toMappedNodeId(idFunction.of(name));
 
-        NodeWithValue[] supply = {new NodeWithValue(mappedId.of("s"), 100)};
-        NodeWithValue[] demand = {new NodeWithValue(mappedId.of("t"), 100)};
+        NodeWithValue[] supply = {new NodeWithValue(mappedIdFunction.of("s"), 100)};
+        NodeWithValue[] demand = {new NodeWithValue(mappedIdFunction.of("t"), 100)};
         var flowGraph = new CostFlowGraphBuilder(
             graphOfFlows,
             graphOfCosts,
@@ -180,21 +177,21 @@ class GlobalRelabellingTest {
         ).withNegativeCosts().build();
 
         var prize = HugeDoubleArray.newArray(20);
-        prize.set(mappedId.of("a"), 20);
-        prize.set(mappedId.of("g"), 100);
+        prize.set(mappedIdFunction.of("a"), 20);
+        prize.set(mappedIdFunction.of("g"), 100);
 
         var excess = HugeDoubleArray.newArray(20);
 
-        excess.set(mappedId.of("g"), 10);
-        excess.set(mappedId.of("b"),-100);
+        excess.set(mappedIdFunction.of("g"), 10);
+        excess.set(mappedIdFunction.of("b"), -100);
         var globalRelabelling = new GlobalRelabelling(flowGraph, excess, prize,TerminationFlag.RUNNING_TRUE);
 
         globalRelabelling.relabellingWithPriorityQueue(2);
 
-        assertThat(prize.get(mappedId.of("a"))).isEqualTo(-2);
-        assertThat(prize.get(mappedId.of("h"))).isEqualTo(-22);
-        assertThat(prize.get(mappedId.of("g"))).isEqualTo(18);
-        assertThat(prize.get(mappedId.of("s"))).isEqualTo(-82);
+        assertThat(prize.get(mappedIdFunction.of("a"))).isEqualTo(-2);
+        assertThat(prize.get(mappedIdFunction.of("h"))).isEqualTo(-22);
+        assertThat(prize.get(mappedIdFunction.of("g"))).isEqualTo(18);
+        assertThat(prize.get(mappedIdFunction.of("s"))).isEqualTo(-82);
 
     }
 
@@ -202,10 +199,9 @@ class GlobalRelabellingTest {
         void shouldEarlyBreakIfAllActiveNodesAreFound(){
             var graphOfFlows = graphStore.getGraph("w");
             var graphOfCosts = graphStore.getGraph("c");
-            IdFunction mappedId = name -> graphStore.nodes().toMappedNodeId(idFunction.of(name));
 
-            NodeWithValue[] supply = {new NodeWithValue(mappedId.of("s"), 100)};
-            NodeWithValue[] demand = {new NodeWithValue(mappedId.of("t"), 100)};
+            NodeWithValue[] supply = {new NodeWithValue(mappedIdFunction.of("s"), 100)};
+            NodeWithValue[] demand = {new NodeWithValue(mappedIdFunction.of("t"), 100)};
             var flowGraph = new CostFlowGraphBuilder(
                 graphOfFlows,
                 graphOfCosts,
@@ -215,22 +211,22 @@ class GlobalRelabellingTest {
             ).withNegativeCosts().build();
 
             var prize = HugeDoubleArray.newArray(20);
-            prize.set(mappedId.of("a"), 20);
-            prize.set(mappedId.of("g"), 100);
+            prize.set(mappedIdFunction.of("a"), 20);
+            prize.set(mappedIdFunction.of("g"), 100);
 
             var excess = HugeDoubleArray.newArray(20);
 
-            excess.set(mappedId.of("a"), 10);
+            excess.set(mappedIdFunction.of("a"), 10);
 
             var globalRelabelling = new GlobalRelabelling(flowGraph, excess, prize,TerminationFlag.RUNNING_TRUE);
 
-            globalRelabelling.addToFrontier(mappedId.of("b"));
+            globalRelabelling.addToFrontier(mappedIdFunction.of("b"));
             MutableLong activeNodesNotFound = new MutableLong(1);
 
             globalRelabelling.exhaustFrontier(11,2,activeNodesNotFound);
 
-            assertThat(prize.get(mappedId.of("a"))).isEqualTo(-2);
-            assertThat(prize.get(mappedId.of("h"))).isEqualTo(0);
+            assertThat(prize.get(mappedIdFunction.of("a"))).isEqualTo(-2);
+            assertThat(prize.get(mappedIdFunction.of("h"))).isEqualTo(0);
 
 
         }

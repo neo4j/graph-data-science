@@ -26,6 +26,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.neo4j.gds.SimilarityAlgorithmTasks;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.TestProgressTrackerHelper;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -74,8 +75,12 @@ class FilteredNodeSimilarityTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private GraphStore graphStore;
+
     @Test
     void should() {
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var sourceNodeFilter = Stream.of("a", "b", "c").map(graph::toOriginalNodeId).collect(Collectors.toSet());
 
         var nodeSimParams = createNodeSimParams(1, 10, false);
@@ -93,14 +98,14 @@ class FilteredNodeSimilarityTest {
         // no results for nodes that are not specified in the node filter -- nice
         var noOfResultsWithSourceNodeOutsideOfFilter = filteredNodeSimilarity.compute()
             .streamResult()
-            .filter(res -> !sourceNodeFilter.contains(graph.toOriginalNodeId(res.node1)))
+            .filter(res -> !sourceNodeFilter.contains(nodeTranslator.toOriginalNodeId(res.node1)))
             .count();
         assertThat(noOfResultsWithSourceNodeOutsideOfFilter).isEqualTo(0L);
 
         // nodes outside of the node filter are not present as target nodes either -- not nice
         var noOfResultsWithTargetNodeOutSideOfFilter = filteredNodeSimilarity.compute()
             .streamResult()
-            .filter(res -> !sourceNodeFilter.contains(graph.toOriginalNodeId(res.node2)))
+            .filter(res -> !sourceNodeFilter.contains(nodeTranslator.toOriginalNodeId(res.node2)))
             .count();
         assertThat(noOfResultsWithTargetNodeOutSideOfFilter).isGreaterThan(0);
     }
@@ -108,7 +113,7 @@ class FilteredNodeSimilarityTest {
 
     @Test
     void shouldSurviveIoannisObjections() {
-
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var sourceNodeFilter = Set.of(graph.toOriginalNodeId("d"));
 
         var nodeSimParams = createNodeSimParams(1, 10, false);
@@ -126,14 +131,14 @@ class FilteredNodeSimilarityTest {
         // no results for nodes that are not specified in the node filter -- nice
         var noOfResultsWithSourceNodeOutsideOfFilter = filteredNodeSimilarity.compute()
             .streamResult()
-            .filter(res -> !sourceNodeFilter.contains(graph.toOriginalNodeId(res.node1)))
+            .filter(res -> !sourceNodeFilter.contains(nodeTranslator.toOriginalNodeId(res.node1)))
             .count();
         assertThat(noOfResultsWithSourceNodeOutsideOfFilter).isEqualTo(0L);
 
         // nodes outside of the node filter are not present as target nodes either -- not nice
         var noOfResultsWithTargetNodeOutSideOfFilter = filteredNodeSimilarity.compute()
             .streamResult()
-            .filter(res -> !sourceNodeFilter.contains(graph.toOriginalNodeId(res.node2)))
+            .filter(res -> !sourceNodeFilter.contains(nodeTranslator.toOriginalNodeId(res.node2)))
             .count();
         assertThat(noOfResultsWithTargetNodeOutSideOfFilter).isGreaterThan(0);
     }
@@ -141,6 +146,7 @@ class FilteredNodeSimilarityTest {
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void shouldSurviveIoannisFurtherObjections(boolean enableWcc) {
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var sourceNodeFilter = Set.of(graph.toOriginalNodeId("d"));
 
         var nodeSimParams = createNodeSimParams(1, 1, enableWcc);
@@ -158,14 +164,14 @@ class FilteredNodeSimilarityTest {
         // no results for nodes that are not specified in the node filter -- nice
         var noOfResultsWithSourceNodeOutsideOfFilter = filteredNodeSimilarity.compute()
             .streamResult()
-            .filter(res -> !sourceNodeFilter.contains(graph.toOriginalNodeId(res.node1)))
+            .filter(res -> !sourceNodeFilter.contains(nodeTranslator.toOriginalNodeId(res.node1)))
             .count();
         assertThat(noOfResultsWithSourceNodeOutsideOfFilter).isEqualTo(0L);
 
         // nodes outside of the node filter are not present as target nodes either -- not nice
         var noOfResultsWithTargetNodeOutSideOfFilter = filteredNodeSimilarity.compute()
             .streamResult()
-            .filter(res -> !sourceNodeFilter.contains(graph.toOriginalNodeId(res.node2)))
+            .filter(res -> !sourceNodeFilter.contains(nodeTranslator.toOriginalNodeId(res.node2)))
             .count();
         assertThat(noOfResultsWithTargetNodeOutSideOfFilter).isGreaterThan(0);
     }
@@ -244,8 +250,9 @@ class FilteredNodeSimilarityTest {
         Set<Long> sourceNodeFilter,
         NodeSimilarityParameters nodeSimParams
     ) {
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var mappedSourceNodeFilter = sourceNodeFilter.stream()
-            .map(id -> graph.toMappedNodeId(id))
+            .map(nodeTranslator::toMappedNodeId)
             .collect(Collectors.toSet());
         NodeIdNodeFilter nodeIdNodeFilter = new NodeIdNodeFilter(mappedSourceNodeFilter);
 

@@ -54,6 +54,7 @@ class NodeFilteredGraphIntersectTest {
     @Test
     void testFilter() {
         var graph = graphStore.getGraph("B", RelationshipType.ALL_RELATIONSHIPS.name(), Optional.empty());
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var maxDegree = Long.MAX_VALUE;
         var nodeCount = graph.nodeCount();
 
@@ -68,7 +69,7 @@ class NodeFilteredGraphIntersectTest {
 
         var triangleCount = new MutableInt(0);
         intersect.intersectAll(                 //triangles are found in reverse, so must change from 'a' to 'c'
-            graph.toMappedNodeId(idFunction.of("c")),
+            nodeTranslator.toMappedNodeId(idFunction.of("c")),
             (nodeA, nodeB, nodeC) -> triangleCount.increment()
         );
 

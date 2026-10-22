@@ -27,10 +27,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.core.concurrency.DefaultPool;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.HashMap;
@@ -71,6 +72,9 @@ class IndirectExposureTest {
 
     @Inject
     private TestGraph graph;
+
+    @Inject
+    private MappedIdFunction mappedIdFunction;
 
     @Test
     void compute(SoftAssertions softly) {
@@ -122,7 +126,7 @@ class IndirectExposureTest {
         var nodeVars = List.of("e00", "e11", "e12", "e13", "e21", "e22", "e23", "e24", "e31", "e41", "e42");
 
         nodeVars.forEach(nodeVar -> {
-            var nodeId = graph.toMappedNodeId(nodeVar);
+            var nodeId = mappedIdFunction.of(nodeVar);
             var expected = expectedResults.get(nodeVar);
             var expectedExposure = (Double) expected.get(0);
             var expectedHop = (Long) expected.get(1);

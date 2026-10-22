@@ -25,9 +25,13 @@ import org.junit.jupiter.api.Test;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.RelationshipType;
-import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.CSRGraph;
+import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
+import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.huge.UnionGraph;
+import org.neo4j.gds.core.loading.CSRGraphStoreUtil;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.core.loading.construction.RelationshipsBuilder;
 import org.neo4j.gds.extension.GdlExtension;
@@ -54,11 +58,13 @@ final class CompositeIntersectionTest {
     void intersectWithTargets() {
 
         ArrayList<Long> targets = new ArrayList<>();
-        var graph = produceGraph(targets);
+        var producedGraph = produceGraph(targets);
+        var graph = producedGraph.graph();
+        var nodeTranslator = producedGraph.nodeTranslator();
         var targetIterator = targets.iterator();
 
-        var start1 = Math.min(graph.toMappedNodeId(DEGREE + 1), graph.toMappedNodeId(DEGREE));
-        var start2 = Math.max(graph.toMappedNodeId(DEGREE + 1), graph.toMappedNodeId(DEGREE));
+        var start1 = Math.min(nodeTranslator.toMappedNodeId(DEGREE + 1), nodeTranslator.toMappedNodeId(DEGREE));
+        var start2 = Math.max(nodeTranslator.toMappedNodeId(DEGREE + 1), nodeTranslator.toMappedNodeId(DEGREE));
 
         var intersect = new UnionGraphIntersect.UnionGraphIntersectFactory().load(
             graph,
@@ -69,7 +75,7 @@ final class CompositeIntersectionTest {
         intersect.intersectAll(
             start2, (a, b, c) -> {
                 Long next = targetIterator.next();
-                var targetMappedId = graph.toMappedNodeId(next);
+                var targetMappedId = nodeTranslator.toMappedNodeId(next);
                 assertThat(a).isEqualTo(targetMappedId);
                 assertThat(b).isEqualTo(start1);
                 assertThat(c).isEqualTo(start2);
@@ -83,9 +89,11 @@ final class CompositeIntersectionTest {
     @Test
     void intersectWithTargetsWithMaxDegree() {
         var targets = new ArrayList<Long>();
-        var graph = produceGraph(targets);
+        var graphAndTranslator = produceGraph(targets);
+        var graph = graphAndTranslator.graph();
+        var nodeTranslator = graphAndTranslator.nodeTranslator();
 
-        var start2 = Math.max(graph.toMappedNodeId(DEGREE + 1), graph.toMappedNodeId(DEGREE));
+        var start2 = Math.max(nodeTranslator.toMappedNodeId(DEGREE + 1), nodeTranslator.toMappedNodeId(DEGREE));
 
         var intersect = new UnionGraphIntersect.UnionGraphIntersectFactory().load(
             graph,
@@ -104,7 +112,7 @@ final class CompositeIntersectionTest {
 
     }
 
-    Graph produceGraph(ArrayList<Long> targets) {
+    GraphAndTranslator produceGraph(ArrayList<Long> targets) {
         Random random = new Random(0);
         var nodesBuilder = GraphFactory.initNodesBuilder()
             .maxOriginalId(2 + DEGREE)
@@ -151,9 +159,17 @@ final class CompositeIntersectionTest {
         var graph1 = GraphFactory.create(idMap, relationships1);
         var graph2 = GraphFactory.create(idMap, relationships2);
 
-        return UnionGraph.of(List.of(graph1, graph2));
+        var unionGraph = UnionGraph.of(List.of(graph1, graph2));
+        var nodeTranslator = CSRGraphStoreUtil
+            .createFromGraph(DatabaseId.random(), graph1, Optional.empty(), new Concurrency(1))
+            .nodeTranslator(unionGraph.rootNodeMapping());
 
+        return new GraphAndTranslator(unionGraph, nodeTranslator);
     }
+
+    private record GraphAndTranslator(CSRGraph graph, NodeTranslator nodeTranslator) {
+    }
+
     @GdlExtension
     @Nested
     class UnionGraphWithFilters {
@@ -180,8 +196,8 @@ final class CompositeIntersectionTest {
             var maxDegree = Long.MAX_VALUE;
             var nodeCount = graph.nodeCount();
 
-                assertThat(nodeCount).isEqualTo(3);
-                assertThat(graph.relationshipCount()).isEqualTo(6);
+            assertThat(nodeCount).isEqualTo(3);
+            assertThat(graph.relationshipCount()).isEqualTo(6);
 
             var intersect = new UnionGraphIntersect.NodeFilteredUnionGraphIntersectFactory().load(
                 graph,
@@ -191,7 +207,7 @@ final class CompositeIntersectionTest {
 
             var triangleCount = new MutableInt(0);
             intersect.intersectAll(                 //triangles are found in reverse, so must change from 'a' to 'c'
-                graph.toMappedNodeId(idFunction.of("c")),
+                graphStore.nodeTranslator(graph.rootNodeMapping()).toMappedNodeId(idFunction.of("c")),
                 (nodeA, nodeB, nodeC) -> triangleCount.increment()
             );
 

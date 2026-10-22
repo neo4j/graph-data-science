@@ -37,13 +37,13 @@ import org.neo4j.gds.assertj.Extractors;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
-import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.logging.GdsTestLog;
 import org.neo4j.gds.logging.Log;
+import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Optional;
@@ -89,9 +89,7 @@ class ModularityOptimizationTest {
     private GraphStore graphStore;
 
     @Inject
-    private IdFunction idFunction;
-
-    IdFunction mappedId = name -> graphStore.nodes().toMappedNodeId(idFunction.of(name));
+    private MappedIdFunction mappedIdFunction;
 
     @Test
     void testUnweighted() {
@@ -102,8 +100,8 @@ class ModularityOptimizationTest {
         assertEquals(0.12244, pmo.modularity(), 0.001);
         CommunityHelper.assertCommunities(
             getCommunityIds(graph.nodeCount(), pmo),
-            mappedId.of("a", "b", "c", "e"),
-            mappedId.of("d", "f")
+            mappedIdFunction.of("a", "b", "c", "e"),
+            mappedIdFunction.of("d", "f")
         );
         assertTrue(pmo.ranIterations() <= 3);
     }
@@ -112,12 +110,11 @@ class ModularityOptimizationTest {
     void testWeighted() {
         var pmo = compute(graph, 3, null, new Concurrency(3), 2);
 
-        IdFunction idFunction = graph::toMappedNodeId;
         assertEquals(0.4985, pmo.modularity(), 0.001);
         CommunityHelper.assertCommunities(
             getCommunityIds(graph.nodeCount(), pmo),
-            idFunction.of("a", "e", "f"),
-            idFunction.of("b", "c", "d")
+            mappedIdFunction.of("a", "e", "f"),
+            mappedIdFunction.of("b", "c", "d")
         );
         assertTrue(pmo.ranIterations() <= 3);
     }
@@ -135,7 +132,7 @@ class ModularityOptimizationTest {
 
         long[] actualCommunities = getCommunityIds(graph.nodeCount(), pmo);
         assertEquals(0.0816, pmo.modularity(), 0.001);
-        CommunityHelper.assertCommunities(mappedId, actualCommunities, EXPECTED_SEED_COMMUNITIES);
+        CommunityHelper.assertCommunities(mappedIdFunction::of, actualCommunities, EXPECTED_SEED_COMMUNITIES);
         assertThat(actualCommunities).containsExactlyInAnyOrder(43, 42, 33, 43, 42, 33);
         assertTrue(pmo.ranIterations() <= 3);
     }
@@ -153,7 +150,7 @@ class ModularityOptimizationTest {
 
         long[] actualCommunities = getCommunityIds(graph.nodeCount(), pmo);
         assertEquals(0.0816, pmo.modularity(), 0.001);
-        CommunityHelper.assertCommunities(mappedId, actualCommunities, EXPECTED_SEED_COMMUNITIES);
+        CommunityHelper.assertCommunities(mappedIdFunction::of, actualCommunities, EXPECTED_SEED_COMMUNITIES);
         assertTrue(actualCommunities[0] == 4 && actualCommunities[2] == 2 || actualCommunities[3] == 3);
         assertTrue(pmo.ranIterations() <= 3);
     }

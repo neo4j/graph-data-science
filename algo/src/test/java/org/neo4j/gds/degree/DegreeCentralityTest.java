@@ -32,10 +32,11 @@ import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.List;
@@ -81,6 +82,9 @@ final class DegreeCentralityTest {
 
     @Inject
     private TestGraph graph;
+
+    @Inject
+    private MappedIdFunction mappedIdFunction;
 
     private static Stream<Arguments> degreeCentralityParameters() {
         return crossArguments(
@@ -145,7 +149,7 @@ final class DegreeCentralityTest {
 
         var degreeFunction = degreeCentrality.compute().degreeFunction();
         expected.forEach((variable, expectedDegree) -> {
-            long nodeId = graph.toMappedNodeId(variable);
+            long nodeId = mappedIdFunction.of(variable);
             assertEquals(expectedDegree, degreeFunction.get(nodeId), 1E-6);
         });
     }

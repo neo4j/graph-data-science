@@ -36,6 +36,7 @@ import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 
 import java.util.List;
 import java.util.Optional;
@@ -68,15 +69,19 @@ class CliqueAdjacencyFactoryTest {
     @Inject
     private IdFunction idFunction;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @Test
     void shouldGenerateNormalCursor(){
 
         var graph = graphStore.getGraph(RelationshipType.of("R"));
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
-        var idA =  graph.toMappedNodeId(idFunction.of("a"));
+        var idA = nodeTranslator.toMappedNodeId(idFunction.of("a"));
         var expectedIds = Stream.of("e","c","d")
             .mapToLong(idFunction::of)
-            .map(graph::toMappedNodeId)
+            .map(nodeTranslator::toMappedNodeId)
             .sorted()
             .toArray();
 
@@ -103,10 +108,9 @@ class CliqueAdjacencyFactoryTest {
 
         var graph = graphStore.getUnion();
 
-        var idA =  graph.toMappedNodeId(idFunction.of("a"));
+        var idA = mappedIdFunction.of("a");
         var expectedIds = Stream.of("b","e","c","d")
-            .mapToLong(idFunction::of)
-            .map(graph::toMappedNodeId)
+            .mapToLong(mappedIdFunction::of)
             .sorted()
             .toArray();
 
@@ -149,11 +153,12 @@ class CliqueAdjacencyFactoryTest {
             List.of(RelationshipType.of("R1"),RelationshipType.of("R")),
             Optional.empty()
         );
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
-        var idA =  graph.toMappedNodeId(idFunction.of("a"));
+        var idA = nodeTranslator.toMappedNodeId(idFunction.of("a"));
         var expectedIds = expectedAnswer
             .mapToLong(idFunction::of)
-            .map(graph::toMappedNodeId)
+            .map(nodeTranslator::toMappedNodeId)
             .sorted()
             .toArray();
 
@@ -191,11 +196,12 @@ class CliqueAdjacencyFactoryTest {
             List.of(RelationshipType.of(relType)),
             Optional.empty()
         );
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
-        var idA =  graph.toMappedNodeId(idFunction.of("a"));
+        var idA = nodeTranslator.toMappedNodeId(idFunction.of("a"));
         var expectedIds = expectedAnswer
             .mapToLong(idFunction::of)
-            .map(graph::toMappedNodeId)
+            .map(nodeTranslator::toMappedNodeId)
             .sorted()
             .toArray();
 

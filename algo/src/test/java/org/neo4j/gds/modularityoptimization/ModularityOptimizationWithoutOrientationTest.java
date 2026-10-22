@@ -41,7 +41,6 @@ import org.neo4j.gds.core.ImmutableGraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
-import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.IdFunction;
@@ -52,6 +51,7 @@ import org.neo4j.gds.mem.Estimate;
 import org.neo4j.gds.mem.MemoryEstimations;
 import org.neo4j.gds.mem.MemoryRange;
 import org.neo4j.gds.mem.MemoryTree;
+import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Optional;
@@ -109,7 +109,7 @@ class ModularityOptimizationWithoutOrientationTest {
     @Inject
     private IdFunction idFunction;
 
-    IdFunction mappedId = name -> graphStore.nodes().toMappedNodeId(idFunction.of(name));
+    IdFunction mappedId = name -> graphStore.nodeTranslator().toMappedNodeId(idFunction.of(name));
 
     @Test
     void testUnweighted() {

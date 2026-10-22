@@ -26,11 +26,11 @@ import org.neo4j.gds.Orientation;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 
@@ -61,7 +61,7 @@ class CELFOnTreeGraphTest {
     private Graph graph;
 
     @Inject
-    private IdFunction idFunction;
+    private MappedIdFunction mappedIdFunction;
 
     @Test
     void testSpreadWithSeed1() {
@@ -129,8 +129,6 @@ class CELFOnTreeGraphTest {
         //then  a4 is picked with 1/3 (independntant)
 
         //finally a5 has a gain of 0
-        IdFunction mappedId = variable -> graph.toMappedNodeId(idFunction.of(variable));
-
 
         var parameters = new CELFParameters(
             5,
@@ -154,23 +152,23 @@ class CELFOnTreeGraphTest {
         var softAssertions = new SoftAssertions();
 
         softAssertions
-            .assertThat(celfResult.get(mappedId.of("a1")))
+            .assertThat(celfResult.get(mappedIdFunction.of("a1")))
             .as("spread of a1")
             .isEqualTo(1 / 3.0, Offset.offset(1e-5));
         softAssertions
-            .assertThat(celfResult.get(mappedId.of("a2")))
+            .assertThat(celfResult.get(mappedIdFunction.of("a2")))
             .as("spread of a2")
             .isEqualTo(1 / 3.0, Offset.offset(1e-5));
         softAssertions
-            .assertThat(celfResult.get(mappedId.of("a3")))
+            .assertThat(celfResult.get(mappedIdFunction.of("a3")))
             .as("spread of a3")
             .isEqualTo(4.0, Offset.offset(1e-5));
         softAssertions
-            .assertThat(celfResult.get(mappedId.of("a4")))
+            .assertThat(celfResult.get(mappedIdFunction.of("a4")))
             .as("spread of a4")
             .isEqualTo(1 / 3.0, Offset.offset(1e-5));
         softAssertions
-            .assertThat(celfResult.get(mappedId.of("a5")))
+            .assertThat(celfResult.get(mappedIdFunction.of("a5")))
             .as("spread of a5")
             .isEqualTo(0, Offset.offset(1e-5));
 

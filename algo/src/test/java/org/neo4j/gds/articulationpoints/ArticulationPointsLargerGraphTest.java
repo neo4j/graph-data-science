@@ -23,10 +23,11 @@ import org.junit.jupiter.api.Test;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.articulationPoints.ArticulationPointsParameters;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.List;
@@ -78,6 +79,9 @@ class ArticulationPointsLargerGraphTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @Test
     void articulationPoints() {
         var articulationPoints =  ArticulationPoints.create(
@@ -94,11 +98,11 @@ class ArticulationPointsLargerGraphTest {
         assertThat(bitset.cardinality())
             .isEqualTo(5L);
 
-        var a3=graph.toMappedNodeId("a3");
-        var a7=graph.toMappedNodeId("a7");
-        var a10=graph.toMappedNodeId("a10");
-        var a11=graph.toMappedNodeId("a11");
-        var a14=graph.toMappedNodeId("a14");
+        var a3 = mappedIdFunction.of("a3");
+        var a7 = mappedIdFunction.of("a7");
+        var a10 = mappedIdFunction.of("a10");
+        var a11 = mappedIdFunction.of("a11");
+        var a14 = mappedIdFunction.of("a14");
 
         assertThat(bitset.get(a3)).isTrue();
         assertThat(bitset.get(a7)).isTrue();

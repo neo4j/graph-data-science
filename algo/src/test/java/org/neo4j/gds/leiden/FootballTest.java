@@ -26,11 +26,12 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.modularity.TestGraphs;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.stream.Collectors;
@@ -47,6 +48,9 @@ class FootballTest {
 
     @Inject
     private TestGraph graph;
+
+    @Inject
+    private MappedIdFunction mappedIdFunction;
 
     @ParameterizedTest
     @ValueSource(longs = {99999, 25, 323, 405, 58, 61, 7, 8123, 94, 19})
@@ -70,7 +74,7 @@ class FootballTest {
         var communitiesMap = LongStream
             .range(0, graph.nodeCount())
             .mapToObj(v -> "a" + v)
-            .collect(Collectors.groupingBy(v -> communities.get(graph.toMappedNodeId(v))));
+            .collect(Collectors.groupingBy(v -> communities.get(mappedIdFunction.of(v))));
 
         assertThat(communitiesMap.values())
             .satisfiesExactlyInAnyOrder(

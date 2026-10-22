@@ -25,10 +25,11 @@ import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 
 import java.util.stream.Collectors;
 import java.util.stream.LongStream;
@@ -66,6 +67,9 @@ class RefinementPhaseTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @Test
     void shouldRefine() {
         var localPhaseCommunities = HugeLongArray.of(0, 0, 2, 2, 2, 7, 7, 7);
@@ -88,7 +92,7 @@ class RefinementPhaseTest {
         var communitiesMap = LongStream
             .range(0, 8)
             .mapToObj(v -> "a" + v)
-            .collect(Collectors.groupingBy(v -> communities.get(graph.toMappedNodeId(v))));
+            .collect(Collectors.groupingBy(v -> communities.get(mappedIdFunction.of(v))));
 
         assertThat(communitiesMap.values())
             .hasSize(3)

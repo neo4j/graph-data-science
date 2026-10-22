@@ -31,13 +31,13 @@ import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 
 import java.util.Optional;
 import java.util.stream.LongStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.neo4j.gds.GdlSupport.fromGdl;
 
 @GdlExtension
 class SelectionStrategyTest {
@@ -57,8 +57,29 @@ class SelectionStrategyTest {
         "(b)-->(j)" +
         "(b)-->(k)";
 
+    @GdlGraph(graphNamePrefix = "zeroDegree", idOffset = 0)
+    private static final String ZERO_DEGREE_GDL = "(), (), (), (), (), (a)-->(), (), (), ()";
+
+    @GdlGraph(graphNamePrefix = "maxDegree", idOffset = 0)
+    private static final String MAX_DEGREE_GDL = "(a)-->(b), (b)-->(c), (b)-->(d)";
+
     @Inject
     private TestGraph graph;
+
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
+    @Inject
+    private TestGraph zeroDegreeGraph;
+
+    @Inject
+    private MappedIdFunction zeroDegreeMappedIdFunction;
+
+    @Inject
+    private TestGraph maxDegreeGraph;
+
+    @Inject
+    private MappedIdFunction maxDegreeMappedIdFunction;
 
     @Test
     void selectAll() {
@@ -97,32 +118,28 @@ class SelectionStrategyTest {
         selectionStrategy.init(graph, DefaultPool.INSTANCE, new Concurrency(1));
 
         Assertions.assertThat(LongStream.range(0, 3).map(__ -> selectionStrategy.next())).containsExactly(
-            graph.toMappedNodeId("k"),
-            graph.toMappedNodeId("a"),
-            graph.toMappedNodeId("b")
+            mappedIdFunction.of("k"),
+            mappedIdFunction.of("a"),
+            mappedIdFunction.of("b")
         );
     }
 
     @Test
     void neverIncludeZeroDegNodesIfBetterChoicesExist() {
-        TestGraph graph = fromGdl("(), (), (), (), (), (a)-->(), (), (), ()");
-
         SelectionStrategy selectionStrategy = new RandomDegreeSelectionStrategy(1);
-        selectionStrategy.init(graph, DefaultPool.INSTANCE, new Concurrency(1));
+        selectionStrategy.init(zeroDegreeGraph, DefaultPool.INSTANCE, new Concurrency(1));
         assertEquals(1, samplingSize(selectionStrategy));
-        selectionStrategy.init(graph, DefaultPool.INSTANCE, new Concurrency(1));
-        assertEquals(graph.toMappedNodeId("a"), selectionStrategy.next());
+        selectionStrategy.init(zeroDegreeGraph, DefaultPool.INSTANCE, new Concurrency(1));
+        assertEquals(zeroDegreeMappedIdFunction.of("a"), selectionStrategy.next());
     }
 
     @Test
     void not100PercentLikelyUnlessMaxDegNode() {
-        TestGraph graph = fromGdl("(a)-->(b), (b)-->(c), (b)-->(d)");
-
         SelectionStrategy selectionStrategy = new RandomDegreeSelectionStrategy(1, Optional.of(42L));
-        selectionStrategy.init(graph, DefaultPool.INSTANCE, new Concurrency(1));
+        selectionStrategy.init(maxDegreeGraph, DefaultPool.INSTANCE, new Concurrency(1));
         assertEquals(1, samplingSize(selectionStrategy));
-        selectionStrategy.init(graph, DefaultPool.INSTANCE, new Concurrency(1));
-        assertEquals(graph.toMappedNodeId("b"), selectionStrategy.next());
+        selectionStrategy.init(maxDegreeGraph, DefaultPool.INSTANCE, new Concurrency(1));
+        assertEquals(maxDegreeMappedIdFunction.of("b"), selectionStrategy.next());
     }
 
     @Test

@@ -26,14 +26,14 @@ import org.neo4j.gds.TestProgressTracker;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
-import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.logging.GdsTestLog;
 import org.neo4j.gds.paths.dijkstra.PathFindingResult;
+import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -62,15 +62,16 @@ class WeightedDagLongestPathTest {
         @Inject
         private TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @Test
         void basicWeightedLongestPath() {
-            IdFunction idFunction = graph::toMappedNodeId;
-
             long[] a = new long[]{
-                idFunction.of("n0"),
-                idFunction.of("n1"),
-                idFunction.of("n2"),
-                idFunction.of("n3"),
+                mappedIdFunction.of("n0"),
+                mappedIdFunction.of("n1"),
+                mappedIdFunction.of("n2"),
+                mappedIdFunction.of("n3"),
             };
 
             PathFindingResult result = new DagLongestPath(
@@ -155,18 +156,19 @@ class WeightedDagLongestPathTest {
         @Inject
         private TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @Test
         void shouldWorkWithMultipleSources() {
-            IdFunction idFunction = graph::toMappedNodeId;
-
             long[] a = new long[]{
-                idFunction.of("n0"),
-                idFunction.of("n1"),
-                idFunction.of("n2"),
-                idFunction.of("n3"),
-                idFunction.of("n4"),
-                idFunction.of("n5"),
-                idFunction.of("n6"),
+                mappedIdFunction.of("n0"),
+                mappedIdFunction.of("n1"),
+                mappedIdFunction.of("n2"),
+                mappedIdFunction.of("n3"),
+                mappedIdFunction.of("n4"),
+                mappedIdFunction.of("n5"),
+                mappedIdFunction.of("n6"),
 
             };
 
@@ -226,15 +228,16 @@ class WeightedDagLongestPathTest {
         @Inject
         private TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @Test
         void shouldWorkWithZeroWeights() {
-            IdFunction idFunction = graph::toMappedNodeId;
-
             long[] a = new long[]{
-                idFunction.of("n0"),
-                idFunction.of("n1"),
-                idFunction.of("n2"),
-                idFunction.of("n3"),
+                mappedIdFunction.of("n0"),
+                mappedIdFunction.of("n1"),
+                mappedIdFunction.of("n2"),
+                mappedIdFunction.of("n3"),
             };
 
             PathFindingResult result = new DagLongestPath(

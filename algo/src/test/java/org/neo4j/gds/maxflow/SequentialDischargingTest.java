@@ -26,10 +26,11 @@ import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.paged.HugeLongArrayQueue;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.HashSet;
@@ -57,10 +58,13 @@ class SequentialDischargingTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @Test
     void dischargeShouldRaiseLabelsToFulfillDemand() {
-        var targetNode = graph.toMappedNodeId("d");
-        var  source  = new NodeWithValue(graph.toMappedNodeId("e"),100);
+        var targetNode = mappedIdFunction.of("d");
+        var source = new NodeWithValue(mappedIdFunction.of("e"), 100);
         var  target  = new NodeWithValue(targetNode,100);
 
         var flowGraph = new FlowGraphBuilder(
@@ -92,46 +96,47 @@ class SequentialDischargingTest {
 
 
         //init excess
-        excess.set(graph.toMappedNodeId("c"), 10D);
+        excess.set(mappedIdFunction.of("c"), 10D);
 
         //init labels
-        label.set(graph.toMappedNodeId("c"), 1);
-        label.set(graph.toMappedNodeId("a"), 2); //should be raised above a, but not above b
-        label.set(graph.toMappedNodeId("b"), flowGraph.nodeCount());
-        label.set(graph.toMappedNodeId("d"), 3); //should be raised above d
+        label.set(mappedIdFunction.of("c"), 1);
+        label.set(mappedIdFunction.of("a"), 2); //should be raised above a, but not above b
+        label.set(mappedIdFunction.of("b"), flowGraph.nodeCount());
+        label.set(mappedIdFunction.of("d"), 3); //should be raised above d
 
 
-        seqDischarging.discharge(graph.toMappedNodeId("c"));
-        flowGraph.forEachRelationship(graph.toMappedNodeId("c"), (s, t, relIdx, residualCapacity, isReverse) -> {
-            if(t == graph.toMappedNodeId("a")) {
+        seqDischarging.discharge(mappedIdFunction.of("c"));
+        flowGraph.forEachRelationship(
+            mappedIdFunction.of("c"), (s, t, relIdx, residualCapacity, isReverse) -> {
+                if (t == mappedIdFunction.of("a")) {
                 assertThat(flowGraph.flow(relIdx)).isEqualTo(2D);
-            }else if(t == graph.toMappedNodeId("b")) {
+                } else if (t == mappedIdFunction.of("b")) {
                 assertThat(flowGraph.flow(relIdx)).isEqualTo(0D);
-            }else if (t== graph.toMappedNodeId("d")){
+                } else if (t == mappedIdFunction.of("d")) {
                 assertThat(flowGraph.flow(relIdx)).isEqualTo(8D);
             }
             return true;
         });
 
-        assertThat(label.get(graph.toMappedNodeId("a"))).isEqualTo(2L);
-        assertThat(label.get(graph.toMappedNodeId("c"))).isEqualTo(4L);
-        assertThat(label.get(graph.toMappedNodeId("d"))).isEqualTo(3L);
+        assertThat(label.get(mappedIdFunction.of("a"))).isEqualTo(2L);
+        assertThat(label.get(mappedIdFunction.of("c"))).isEqualTo(4L);
+        assertThat(label.get(mappedIdFunction.of("d"))).isEqualTo(3L);
 
-        assertThat(excess.get(graph.toMappedNodeId("a"))).isEqualTo(2D);
-        assertThat(excess.get(graph.toMappedNodeId("c"))).isEqualTo(0D);
-        assertThat(excess.get(graph.toMappedNodeId("d"))).isEqualTo(8D);
+        assertThat(excess.get(mappedIdFunction.of("a"))).isEqualTo(2D);
+        assertThat(excess.get(mappedIdFunction.of("c"))).isEqualTo(0D);
+        assertThat(excess.get(mappedIdFunction.of("d"))).isEqualTo(8D);
 
         assertThat(workingQueue.size()).isEqualTo(2L);
         Set<Long> set = new HashSet<>();
         set.add(workingQueue.remove());
         set.add(workingQueue.remove());
-        assertThat(set).containsExactlyInAnyOrder(graph.toMappedNodeId("d"), graph.toMappedNodeId("a"));
+        assertThat(set).containsExactlyInAnyOrder(mappedIdFunction.of("d"), mappedIdFunction.of("a"));
     }
 
     @Test
     void dischargeShouldNotAlwaysNeedToRaiseLabels() {
-        var targetNode = graph.toMappedNodeId("d");
-        var  source  = new NodeWithValue(graph.toMappedNodeId("e"),100);
+        var targetNode = mappedIdFunction.of("d");
+        var source = new NodeWithValue(mappedIdFunction.of("e"), 100);
         var  target  = new NodeWithValue(targetNode,100);
 
         var flowGraph = new FlowGraphBuilder(
@@ -163,18 +168,19 @@ class SequentialDischargingTest {
 
 
         //init excess
-        excess.set(graph.toMappedNodeId("c"), 2D);
+        excess.set(mappedIdFunction.of("c"), 2D);
 
         //init labels
-        label.set(graph.toMappedNodeId("c"), 2);
-        label.set(graph.toMappedNodeId("a"), flowGraph.nodeCount());
-        label.set(graph.toMappedNodeId("b"), 3);
-        label.set(graph.toMappedNodeId("d"), 1); //should work here
+        label.set(mappedIdFunction.of("c"), 2);
+        label.set(mappedIdFunction.of("a"), flowGraph.nodeCount());
+        label.set(mappedIdFunction.of("b"), 3);
+        label.set(mappedIdFunction.of("d"), 1); //should work here
 
 
-        seqDischarging.discharge(graph.toMappedNodeId("c"));
-        flowGraph.forEachRelationship(graph.toMappedNodeId("c"), (s, t, relIdx, residualCapacity, isReverse) -> {
-             if (t== graph.toMappedNodeId("d")){
+        seqDischarging.discharge(mappedIdFunction.of("c"));
+        flowGraph.forEachRelationship(
+            mappedIdFunction.of("c"), (s, t, relIdx, residualCapacity, isReverse) -> {
+                if (t == mappedIdFunction.of("d")) {
                 assertThat(flowGraph.flow(relIdx)).isEqualTo(2D);
             }else{
                  assertThat(flowGraph.flow(relIdx)).isEqualTo(0D);
@@ -183,16 +189,16 @@ class SequentialDischargingTest {
             return true;
         });
 
-        assertThat(label.get(graph.toMappedNodeId("c"))).isEqualTo(2L);
-        assertThat(label.get(graph.toMappedNodeId("b"))).isEqualTo(3L);
-        assertThat(label.get(graph.toMappedNodeId("d"))).isEqualTo(1L);
+        assertThat(label.get(mappedIdFunction.of("c"))).isEqualTo(2L);
+        assertThat(label.get(mappedIdFunction.of("b"))).isEqualTo(3L);
+        assertThat(label.get(mappedIdFunction.of("d"))).isEqualTo(1L);
 
-        assertThat(excess.get(graph.toMappedNodeId("c"))).isEqualTo(0D);
-        assertThat(excess.get(graph.toMappedNodeId("b"))).isEqualTo(0D);
-        assertThat(excess.get(graph.toMappedNodeId("d"))).isEqualTo(2D);
+        assertThat(excess.get(mappedIdFunction.of("c"))).isEqualTo(0D);
+        assertThat(excess.get(mappedIdFunction.of("b"))).isEqualTo(0D);
+        assertThat(excess.get(mappedIdFunction.of("d"))).isEqualTo(2D);
 
         assertThat(workingQueue.size()).isEqualTo(1L);
-        assertThat(workingQueue.peek()).isEqualTo(graph.toMappedNodeId("d"));
+        assertThat(workingQueue.peek()).isEqualTo(mappedIdFunction.of("d"));
     }
 
 }

@@ -33,10 +33,11 @@ import org.neo4j.gds.beta.generator.RelationshipDistribution;
 import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.scaling.ScalerFactory;
 import org.neo4j.gds.scaling.ScalerParser;
 import org.neo4j.gds.scaling.ScalerType;
@@ -73,6 +74,9 @@ class ScalePropertiesTest {
     @Inject
     private GraphDimensions graphDimensions;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @Test
     void scaleSingleProperty() {
 
@@ -93,11 +97,11 @@ class ScalePropertiesTest {
         var result = algo.compute();
         var resultProperties = result.scaledProperties().toArray();
 
-        assertArrayEquals(new double[]{11.1 / 13D}, resultProperties[(int) graph.toMappedNodeId("a")]);
-        assertArrayEquals(new double[]{12.8 / 13D}, resultProperties[(int) graph.toMappedNodeId("b")]);
-        assertArrayEquals(new double[]{1D}, resultProperties[(int) graph.toMappedNodeId("c")]);
-        assertArrayEquals(new double[]{9 / 13D}, resultProperties[(int) graph.toMappedNodeId("d")]);
-        assertArrayEquals(new double[]{0D}, resultProperties[(int) graph.toMappedNodeId("e")]);
+        assertArrayEquals(new double[]{11.1 / 13D}, resultProperties[(int) mappedIdFunction.of("a")]);
+        assertArrayEquals(new double[]{12.8 / 13D}, resultProperties[(int) mappedIdFunction.of("b")]);
+        assertArrayEquals(new double[]{1D}, resultProperties[(int) mappedIdFunction.of("c")]);
+        assertArrayEquals(new double[]{9 / 13D}, resultProperties[(int) mappedIdFunction.of("d")]);
+        assertArrayEquals(new double[]{0D}, resultProperties[(int) mappedIdFunction.of("e")]);
     }
 
     @Test
@@ -120,11 +124,11 @@ class ScalePropertiesTest {
         var result = algo.compute();
         var resultProperties = result.scaledProperties().toArray();
 
-        assertArrayEquals(new double[]{11.1 / 13D, 0D, 0D}, resultProperties[(int) graph.toMappedNodeId("a")]);
-        assertArrayEquals(new double[]{12.8 / 13D, 0.25, 1 / 50D}, resultProperties[(int) graph.toMappedNodeId("b")]);
-        assertArrayEquals(new double[]{1D, 0.5, 2 / 50D}, resultProperties[(int) graph.toMappedNodeId("c")]);
-        assertArrayEquals(new double[]{9 / 13D, 0.75, 10 / 50D}, resultProperties[(int) graph.toMappedNodeId("d")]);
-        assertArrayEquals(new double[]{0D, 1D, 1D}, resultProperties[(int) graph.toMappedNodeId("e")]);
+        assertArrayEquals(new double[]{11.1 / 13D, 0D, 0D}, resultProperties[(int) mappedIdFunction.of("a")]);
+        assertArrayEquals(new double[]{12.8 / 13D, 0.25, 1 / 50D}, resultProperties[(int) mappedIdFunction.of("b")]);
+        assertArrayEquals(new double[]{1D, 0.5, 2 / 50D}, resultProperties[(int) mappedIdFunction.of("c")]);
+        assertArrayEquals(new double[]{9 / 13D, 0.75, 10 / 50D}, resultProperties[(int) mappedIdFunction.of("d")]);
+        assertArrayEquals(new double[]{0D, 1D, 1D}, resultProperties[(int) mappedIdFunction.of("e")]);
     }
 
     @Test

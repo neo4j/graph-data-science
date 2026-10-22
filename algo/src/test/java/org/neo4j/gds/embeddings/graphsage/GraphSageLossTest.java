@@ -32,6 +32,7 @@ import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.ml.core.ComputationContext;
 import org.neo4j.gds.ml.core.FiniteDifferenceTest;
 import org.neo4j.gds.ml.core.functions.Constant;
@@ -158,6 +159,9 @@ class GraphSageLossTest implements FiniteDifferenceTest {
         @Inject
         private TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @ParameterizedTest
         @CsvSource({
             "1, 0.5440720306533048",
@@ -178,7 +182,7 @@ class GraphSageLossTest implements FiniteDifferenceTest {
             );
 
             // node, neighbor, negative node
-            long[] batchIds = {graph.toMappedNodeId("u1"), graph.toMappedNodeId("u2"), graph.toMappedNodeId("d1")};
+            long[] batchIds = {mappedIdFunction.of("u1"), mappedIdFunction.of("u2"), mappedIdFunction.of("d1")};
             var lossVar = new GraphSageLoss(
                 graph::relationshipProperty,
                 combinedEmbeddings,
@@ -217,8 +221,8 @@ class GraphSageLossTest implements FiniteDifferenceTest {
                 Optional.of("times")
             );
 
-            var user1 = graph.toMappedNodeId("u1");
-            var user2 = graph.toMappedNodeId("u2");
+            var user1 = mappedIdFunction.of("u1");
+            var user2 = mappedIdFunction.of("u2");
 
             // node1, node2, neighbor1, neighbor2, negative nodes
             long[] batchIds = {user1, user2, user1, user1, user2, user1};
@@ -251,7 +255,7 @@ class GraphSageLossTest implements FiniteDifferenceTest {
             ));
 
             // node, neighbor, negative node
-            long[] batchIds = {graph.toMappedNodeId("u1"), graph.toMappedNodeId("d2"), graph.toMappedNodeId("d4")};
+            long[] batchIds = {mappedIdFunction.of("u1"), mappedIdFunction.of("d2"), mappedIdFunction.of("d4")};
             finiteDifferenceShouldApproximateGradient(
                 combinedEmbeddings,
                 new GraphSageLoss(graph::relationshipProperty, combinedEmbeddings, batchIds, 5)

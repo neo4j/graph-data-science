@@ -28,13 +28,14 @@ import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
-import org.neo4j.gds.progress.registration.TaskRegistry;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
-import org.neo4j.gds.progress.tracking.TaskProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.logging.GdsTestLog;
+import org.neo4j.gds.progress.registration.TaskRegistry;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
+import org.neo4j.gds.progress.tracking.TaskProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.function.LongToDoubleFunction;
@@ -64,6 +65,9 @@ class PCSTFastTest {
         @Inject
         private TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @Test
         void shouldFindOptimalSolution() {
             LongToDoubleFunction prizes = (x) -> 20.0;
@@ -73,13 +77,13 @@ class PCSTFastTest {
 
             var parentArray = result.parentArray();
 
-            assertThat(parentArray.get(graph.toMappedNodeId("a1"))).isEqualTo(PrizeCollectingSteinerTreeResult.PRUNED);
-            assertThat(parentArray.get(graph.toMappedNodeId("a4"))).isEqualTo(PrizeCollectingSteinerTreeResult.PRUNED);
+            assertThat(parentArray.get(mappedIdFunction.of("a1"))).isEqualTo(PrizeCollectingSteinerTreeResult.PRUNED);
+            assertThat(parentArray.get(mappedIdFunction.of("a4"))).isEqualTo(PrizeCollectingSteinerTreeResult.PRUNED);
 
-            boolean par1 = (parentArray.get(graph.toMappedNodeId("a2")) == graph.toMappedNodeId("a3")) && (parentArray.get(
-                graph.toMappedNodeId("a3")) == PrizeCollectingSteinerTreeResult.ROOT);
-            boolean par2 = (parentArray.get(graph.toMappedNodeId("a3")) == graph.toMappedNodeId("a2")) && (parentArray.get(
-                graph.toMappedNodeId("a2")) == PrizeCollectingSteinerTreeResult.ROOT);
+            boolean par1 = (parentArray.get(mappedIdFunction.of("a2")) == mappedIdFunction.of("a3")) && (parentArray.get(
+                mappedIdFunction.of("a3")) == PrizeCollectingSteinerTreeResult.ROOT);
+            boolean par2 = (parentArray.get(mappedIdFunction.of("a3")) == mappedIdFunction.of("a2")) && (parentArray.get(
+                mappedIdFunction.of("a2")) == PrizeCollectingSteinerTreeResult.ROOT);
             assertThat(par1 ^ par2).isTrue();
 
 
@@ -158,6 +162,9 @@ class PCSTFastTest {
         @Inject
         private  TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @Test
         void shouldFindCorrectAnswer() {
             LongToDoubleFunction prizes = (x) -> 20.0;
@@ -165,8 +172,8 @@ class PCSTFastTest {
             var pcst =new PCSTFast(graph,prizes,ProgressTracker.NULL_TRACKER,TerminationFlag.RUNNING_TRUE);
             var result =pcst.compute();
 
-            var a0 = graph.toMappedNodeId("a0");
-            var a1 = graph.toMappedNodeId("a1");
+            var a0 = mappedIdFunction.of("a0");
+            var a1 = mappedIdFunction.of("a1");
 
             var parents =result.parentArray();
 
@@ -206,6 +213,9 @@ class PCSTFastTest {
         @Inject
         private  TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @Test
         void shouldFindCorrectAnswer() {
 
@@ -213,10 +223,10 @@ class PCSTFastTest {
             var pcst = new PCSTFast(graph, prizes::doubleValue, ProgressTracker.NULL_TRACKER,TerminationFlag.RUNNING_TRUE);
             var result = pcst.compute();
 
-            var a0 = graph.toMappedNodeId("a0");
-            var a1 = graph.toMappedNodeId("a1");
-            var a2 = graph.toMappedNodeId("a2");
-            var a3 = graph.toMappedNodeId("a3");
+            var a0 = mappedIdFunction.of("a0");
+            var a1 = mappedIdFunction.of("a1");
+            var a2 = mappedIdFunction.of("a2");
+            var a3 = mappedIdFunction.of("a3");
 
             var parents = result.parentArray();
             assertThat(parents.get(a3)).isEqualTo(a0);
@@ -255,6 +265,9 @@ class PCSTFastTest {
         @Inject
         private  TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @Test
         void shouldWorkProperly(){
 
@@ -267,14 +280,14 @@ class PCSTFastTest {
             );
             var result = pcst.compute();
 
-            var  a6 =graph.toMappedNodeId("a6");
-            var  a7 =graph.toMappedNodeId("a7");
+            var a6 = mappedIdFunction.of("a6");
+            var a7 = mappedIdFunction.of("a7");
 
 
             var parents = result.parentArray();
 
             for (int i=0;i<6;++i){
-                assertThat(parents.get(graph.toMappedNodeId("a"+i))).isEqualTo(PrizeCollectingSteinerTreeResult.PRUNED);
+                assertThat(parents.get(mappedIdFunction.of("a" + i))).isEqualTo(PrizeCollectingSteinerTreeResult.PRUNED);
             }
             assertThat(parents).satisfiesAnyOf(
                 pars-> {

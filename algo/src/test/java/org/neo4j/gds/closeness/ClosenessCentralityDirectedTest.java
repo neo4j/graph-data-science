@@ -23,11 +23,11 @@ import org.junit.jupiter.api.Test;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -83,10 +83,11 @@ class ClosenessCentralityDirectedTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @Test
     void testCentrality() {
-        IdFunction idFunction = graph::toMappedNodeId;
-
         var algo = new ClosenessCentrality(
             graph,
             new Concurrency(4),
@@ -97,18 +98,16 @@ class ClosenessCentralityDirectedTest {
         );
 
         var result = algo.compute().centralityScoreProvider();
-        assertThat(result.applyAsDouble(idFunction.of("a"))).isEqualTo(2 / 3.0);
-        assertThat(result.applyAsDouble(idFunction.of("b"))).isEqualTo(1);
-        assertThat(result.applyAsDouble(idFunction.of("c"))).isEqualTo(0);
-        assertThat(result.applyAsDouble(idFunction.of("d"))).isEqualTo(2 / 3.0);
-        assertThat(result.applyAsDouble(idFunction.of("e"))).isEqualTo(1);
-        assertThat(result.applyAsDouble(idFunction.of("f"))).isEqualTo(0);
+        assertThat(result.applyAsDouble(mappedIdFunction.of("a"))).isEqualTo(2 / 3.0);
+        assertThat(result.applyAsDouble(mappedIdFunction.of("b"))).isEqualTo(1);
+        assertThat(result.applyAsDouble(mappedIdFunction.of("c"))).isEqualTo(0);
+        assertThat(result.applyAsDouble(mappedIdFunction.of("d"))).isEqualTo(2 / 3.0);
+        assertThat(result.applyAsDouble(mappedIdFunction.of("e"))).isEqualTo(1);
+        assertThat(result.applyAsDouble(mappedIdFunction.of("f"))).isEqualTo(0);
     }
 
     @Test
     void testCentralityWithWassermanFaust() {
-        IdFunction idFunction = graph::toMappedNodeId;
-
         var algo = new ClosenessCentrality(
             graph,
             new Concurrency(4),
@@ -119,11 +118,11 @@ class ClosenessCentralityDirectedTest {
         );
 
         var result = algo.compute().centralityScoreProvider();
-        assertThat(result.applyAsDouble(idFunction.of("a"))).isEqualTo(4 / 15.0);
-        assertThat(result.applyAsDouble(idFunction.of("b"))).isEqualTo(2 / 5.0);
-        assertThat(result.applyAsDouble(idFunction.of("c"))).isEqualTo(0);
-        assertThat(result.applyAsDouble(idFunction.of("d"))).isEqualTo(4 / 15.0);
-        assertThat(result.applyAsDouble(idFunction.of("e"))).isEqualTo(2 / 5.0);
-        assertThat(result.applyAsDouble(idFunction.of("f"))).isEqualTo(0);
+        assertThat(result.applyAsDouble(mappedIdFunction.of("a"))).isEqualTo(4 / 15.0);
+        assertThat(result.applyAsDouble(mappedIdFunction.of("b"))).isEqualTo(2 / 5.0);
+        assertThat(result.applyAsDouble(mappedIdFunction.of("c"))).isEqualTo(0);
+        assertThat(result.applyAsDouble(mappedIdFunction.of("d"))).isEqualTo(4 / 15.0);
+        assertThat(result.applyAsDouble(mappedIdFunction.of("e"))).isEqualTo(2 / 5.0);
+        assertThat(result.applyAsDouble(mappedIdFunction.of("f"))).isEqualTo(0);
     }
 }

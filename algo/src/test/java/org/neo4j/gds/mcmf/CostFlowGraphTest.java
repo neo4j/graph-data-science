@@ -28,8 +28,8 @@ import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.maxflow.NodeWithValue;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -62,7 +62,7 @@ class CostFlowGraphTest {
     private GraphStore graphStore;
 
     @Inject
-    private IdFunction idFunction;
+    private MappedIdFunction mappedIdFunction;
 
     static CostFlowGraph createCostFlowGraph(Graph graphOfFlows, Graph graphOfCosts, long source, long target) {
         double outgoingCapacityFromSource = graphOfFlows.streamRelationships(source, 0D)
@@ -77,24 +77,28 @@ class CostFlowGraphTest {
     void test() {
         var graphOfFlows = graphStore.getGraph("w");
         var graphOfCosts = graphStore.getGraph("c");
-        IdFunction mappedId = name -> graphStore.nodes().toMappedNodeId(idFunction.of(name));
 
-        var costFlowGraph = createCostFlowGraph(graphOfFlows, graphOfCosts, mappedId.of("a"), mappedId.of("b"));
+        var costFlowGraph = createCostFlowGraph(
+            graphOfFlows,
+            graphOfCosts,
+            mappedIdFunction.of("a"),
+            mappedIdFunction.of("b")
+        );
         var prize = HugeDoubleArray.newArray(costFlowGraph.nodeCount());
         prize.setAll(x -> 0D);
 
-        prize.set(mappedId.of("a"), -1);
-        prize.set(mappedId.of("b"), -3);
-        prize.set(mappedId.of("c"), -2);
-        prize.set(mappedId.of("d"), -5);
-        prize.set(mappedId.of("e"), -10);
+        prize.set(mappedIdFunction.of("a"), -1);
+        prize.set(mappedIdFunction.of("b"), -3);
+        prize.set(mappedIdFunction.of("c"), -2);
+        prize.set(mappedIdFunction.of("d"), -5);
+        prize.set(mappedIdFunction.of("e"), -10);
 
         Map<Long, CostArc> map = new HashMap<>();
         Set<Long> set = new HashSet<>();
 
 
         costFlowGraph.forEachRelationship(
-            mappedId.of("a"),
+            mappedIdFunction.of("a"),
             (s, t, relIdx, residualCapacity, cost, isReverse) -> {
                 set.add(relIdx);
                 var reducedCost = prize.get(s) + cost - prize.get(t);
@@ -107,9 +111,9 @@ class CostFlowGraphTest {
         );
 
         assertThat(map.entrySet()).containsExactlyInAnyOrder(
-            Map.entry(mappedId.of("d"), new CostArc(4D, 1D + (-1D) - (-5D), false)),
-            Map.entry(mappedId.of("b"), new CostArc(0D, -4D + (-1D) - (-3D), true)),
-            Map.entry(mappedId.of("c"), new CostArc(0D, -2D + (-1D) - (-2D), true)),
+            Map.entry(mappedIdFunction.of("d"), new CostArc(4D, 1D + (-1D) - (-5D), false)),
+            Map.entry(mappedIdFunction.of("b"), new CostArc(0D, -4D + (-1D) - (-3D), true)),
+            Map.entry(mappedIdFunction.of("c"), new CostArc(0D, -2D + (-1D) - (-2D), true)),
             Map.entry(costFlowGraph.superSource(), new CostArc(0D, -0 + (-1D) - (0D), true))
         );
 
@@ -121,18 +125,22 @@ class CostFlowGraphTest {
 
         var graphOfFlows = graphStore.getGraph("w");
         var graphOfCosts = graphStore.getGraph("c");
-        IdFunction mappedId = name -> graphStore.nodes().toMappedNodeId(idFunction.of(name));
 
-        var costFlowGraph = createCostFlowGraph(graphOfFlows, graphOfCosts, mappedId.of("a"), mappedId.of("b"));
+        var costFlowGraph = createCostFlowGraph(
+            graphOfFlows,
+            graphOfCosts,
+            mappedIdFunction.of("a"),
+            mappedIdFunction.of("b")
+        );
 
         var idx = new MutableInt(0);
         costFlowGraph.forEachRelationship(
-            mappedId.of("a"), (s, t, r, residualCapacity, __,isReverse) -> idx.incrementAndGet() < 1
+            mappedIdFunction.of("a"), (s, t, r, residualCapacity, __, isReverse) -> idx.incrementAndGet() < 1
         );
         assertThat(idx.intValue()).isEqualTo(1);
 
         costFlowGraph.forEachReverseRelationship(
-            mappedId.of("a"), (s, t, r, residualCapacity, __,isReverse) -> idx.incrementAndGet() < 2
+            mappedIdFunction.of("a"), (s, t, r, residualCapacity, __, isReverse) -> idx.incrementAndGet() < 2
         );
         assertThat(idx.intValue()).isEqualTo(2);
     }

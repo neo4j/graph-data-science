@@ -27,6 +27,7 @@ import org.neo4j.gds.core.utils.paged.HugeLongArrayQueue;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -53,6 +54,9 @@ class GlobalRelabelingTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     //d = 0
     //a = 1
     //b,c = 2,
@@ -61,7 +65,7 @@ class GlobalRelabelingTest {
 
     @Test
     void test() {
-        var flowGraph = createFlowGraph(graph, graph.toMappedNodeId("a"), graph.toMappedNodeId("b"));
+        var flowGraph = createFlowGraph(graph, mappedIdFunction.of("a"), mappedIdFunction.of("b"));
 
         var label = HugeLongArray.newArray(flowGraph.nodeCount());
         label.setAll((i) -> flowGraph.nodeCount());
@@ -74,8 +78,8 @@ class GlobalRelabelingTest {
         var globalRelabeling = GlobalRelabeling.createRelabeling(
             flowGraph,
             label,
-            graph.toMappedNodeId("c"),
-            graph.toMappedNodeId("d"),
+            mappedIdFunction.of("c"),
+            mappedIdFunction.of("d"),
             new Concurrency(1),
             threadQueues,
             TerminationFlag.RUNNING_TRUE
@@ -83,16 +87,16 @@ class GlobalRelabelingTest {
 
         globalRelabeling.globalRelabeling();
 
-        assertThat(label.get(graph.toMappedNodeId("a"))).isEqualTo(1L);
-        assertThat(label.get(graph.toMappedNodeId("b"))).isEqualTo(2L);
-        assertThat(label.get(graph.toMappedNodeId("c"))).isEqualTo(7L);
-        assertThat(label.get(graph.toMappedNodeId("d"))).isEqualTo(0L);
-        assertThat(label.get(graph.toMappedNodeId("e"))).isEqualTo(7L);
+        assertThat(label.get(mappedIdFunction.of("a"))).isEqualTo(1L);
+        assertThat(label.get(mappedIdFunction.of("b"))).isEqualTo(2L);
+        assertThat(label.get(mappedIdFunction.of("c"))).isEqualTo(7L);
+        assertThat(label.get(mappedIdFunction.of("d"))).isEqualTo(0L);
+        assertThat(label.get(mappedIdFunction.of("e"))).isEqualTo(7L);
     }
 
     @Test
     void test2() {
-        var flowGraph = createFlowGraph(graph, graph.toMappedNodeId("a"), graph.toMappedNodeId("b"));
+        var flowGraph = createFlowGraph(graph, mappedIdFunction.of("a"), mappedIdFunction.of("b"));
 
         var label = HugeLongArray.newArray(flowGraph.nodeCount());
         label.setAll((i) -> flowGraph.nodeCount());
@@ -105,8 +109,8 @@ class GlobalRelabelingTest {
         var globalRelabeling = GlobalRelabeling.createRelabeling(
             flowGraph,
             label,
-            graph.toMappedNodeId("a"),
-            graph.toMappedNodeId("e"),
+            mappedIdFunction.of("a"),
+            mappedIdFunction.of("e"),
             new Concurrency(1),
             threadQueues,
             TerminationFlag.RUNNING_TRUE
@@ -114,16 +118,16 @@ class GlobalRelabelingTest {
 
         globalRelabeling.globalRelabeling();
 
-        assertThat(label.get(graph.toMappedNodeId("a"))).isEqualTo(7L);
-        assertThat(label.get(graph.toMappedNodeId("b"))).isEqualTo(7L);
-        assertThat(label.get(graph.toMappedNodeId("c"))).isEqualTo(7L);
-        assertThat(label.get(graph.toMappedNodeId("d"))).isEqualTo(1L);
-        assertThat(label.get(graph.toMappedNodeId("e"))).isEqualTo(0L);
+        assertThat(label.get(mappedIdFunction.of("a"))).isEqualTo(7L);
+        assertThat(label.get(mappedIdFunction.of("b"))).isEqualTo(7L);
+        assertThat(label.get(mappedIdFunction.of("c"))).isEqualTo(7L);
+        assertThat(label.get(mappedIdFunction.of("d"))).isEqualTo(1L);
+        assertThat(label.get(mappedIdFunction.of("e"))).isEqualTo(0L);
     }
 
     @Test
     void test3() {
-        var flowGraph = createFlowGraph(graph, graph.toMappedNodeId("c"), graph.toMappedNodeId("e"));
+        var flowGraph = createFlowGraph(graph, mappedIdFunction.of("c"), mappedIdFunction.of("e"));
 
         var label = HugeLongArray.newArray(flowGraph.nodeCount());
         label.setAll((i) -> flowGraph.nodeCount());
@@ -146,11 +150,11 @@ class GlobalRelabelingTest {
         globalRelabeling.globalRelabeling();
 
         assertThat(label.get(flowGraph.superTarget())).isEqualTo(0L);
-        assertThat(label.get(graph.toMappedNodeId("e"))).isEqualTo(1L);
-        assertThat(label.get(graph.toMappedNodeId("d"))).isEqualTo(2L);
-        assertThat(label.get(graph.toMappedNodeId("a"))).isEqualTo(3L);
-        assertThat(label.get(graph.toMappedNodeId("b"))).isEqualTo(4L);
-        assertThat(label.get(graph.toMappedNodeId("c"))).isEqualTo(4L);
+        assertThat(label.get(mappedIdFunction.of("e"))).isEqualTo(1L);
+        assertThat(label.get(mappedIdFunction.of("d"))).isEqualTo(2L);
+        assertThat(label.get(mappedIdFunction.of("a"))).isEqualTo(3L);
+        assertThat(label.get(mappedIdFunction.of("b"))).isEqualTo(4L);
+        assertThat(label.get(mappedIdFunction.of("c"))).isEqualTo(4L);
         assertThat(label.get(flowGraph.superSource())).isEqualTo(7L);
     }
 }

@@ -27,10 +27,11 @@ import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.utils.paged.dss.DisjointSetStruct;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.stream.Stream;
@@ -84,25 +85,39 @@ class WccThresholdTest {
     @Inject
     private TestGraph indexedGraph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
+    @Inject
+    private MappedIdFunction undirectedMappedIdFunction;
+
+    @Inject
+    private MappedIdFunction indexedMappedIdFunction;
+
     @ParameterizedTest
     @MethodSource("org.neo4j.gds.wcc.WccThresholdTest#thresholdParams")
     void testDirected(double threshold, String[][] expectedComponents) {
-        assertResults(threshold, graph, expectedComponents);
+        assertResults(threshold, graph, mappedIdFunction, expectedComponents);
     }
 
     @ParameterizedTest
     @MethodSource("org.neo4j.gds.wcc.WccThresholdTest#thresholdParams")
     void testUndirected(double threshold, String[][] expectedComponents) {
-        assertResults(threshold, undirectedGraph, expectedComponents);
+        assertResults(threshold, undirectedGraph, undirectedMappedIdFunction, expectedComponents);
     }
 
     @ParameterizedTest
     @MethodSource("org.neo4j.gds.wcc.WccThresholdTest#thresholdParams")
     void testIndexed(double threshold, String[][] expectedComponents) {
-        assertResults(threshold, indexedGraph, expectedComponents);
+        assertResults(threshold, indexedGraph, indexedMappedIdFunction, expectedComponents);
     }
 
-    private void assertResults(double threshold, TestGraph graph, String[][] expectedComponents) {
+    private void assertResults(
+        double threshold,
+        TestGraph graph,
+        MappedIdFunction mappedIdFunction,
+        String[][] expectedComponents
+    ) {
         var parameters = new WccParameters(threshold, new Concurrency(4));
 
         DisjointSetStruct dss = new Wcc(
@@ -120,7 +135,7 @@ class WccThresholdTest {
             return true;
         });
 
-        CommunityHelper.assertCommunities(graph::toMappedNodeId, communityData, expectedComponents);
+        CommunityHelper.assertCommunities(mappedIdFunction::of, communityData, expectedComponents);
     }
 
     static Stream<Arguments> thresholdParams() {

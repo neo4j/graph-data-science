@@ -24,15 +24,15 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.junitpioneer.jupiter.cartesian.CartesianTest;
-import org.neo4j.gds.GdlSupport;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
+import org.neo4j.gds.extension.GdlGraphs;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Set;
@@ -48,7 +48,7 @@ final class BellmanFordCopiedDeltaSteppingTests {
     class Graph1 {
 
         // https://en.wikipedia.org/wiki/Shortest_path_problem#/media/File:Shortest_path_with_direct_weights.svg
-        @GdlGraph
+        @GdlGraphs({@GdlGraph, @GdlGraph(graphNamePrefix = "offset", idOffset = 42)})
         private static final String DB_CYPHER =
             "CREATE" +
             "  (a:A)" +
@@ -66,25 +66,36 @@ final class BellmanFordCopiedDeltaSteppingTests {
             ", (d)-[:TYPE {cost: 11}]->(f)" +
             ", (e)-[:TYPE {cost:  4}]->(d)";
 
+        @Inject
+        private TestGraph graph;
+
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
+        @Inject
+        private TestGraph offsetGraph;
+
+        @Inject
+        private MappedIdFunction offsetMappedIdFunction;
+
         @CartesianTest
         void singleSource(
             @CartesianTest.Values(ints = {1, 4}) int concurrency,
             @CartesianTest.Values(longs = {0L, 42L}) long idOffset
         ) {
-            var graph = GdlSupport.fromGdl(DB_CYPHER, idOffset);
-
-            IdFunction idFunction = (String variable) -> graph.toMappedNodeId(graph.toOriginalNodeId(variable));
+            var graph = idOffset == 0 ? this.graph : offsetGraph;
+            var idFunction = idOffset == 0 ? mappedIdFunction : offsetMappedIdFunction;
 
             var expected = Set.of(
-                expected(idFunction, 0, new double[]{0.0}, "a"),
-                expected(idFunction, 1, new double[]{0.0, 4.0}, "a", "b"),
-                expected(idFunction, 2, new double[]{0.0, 2.0}, "a", "c"),
-                expected(idFunction, 3, new double[]{0.0, 2.0, 5.0}, "a", "c", "e"),
-                expected(idFunction, 4, new double[]{0.0, 2.0, 5.0, 9.0}, "a", "c", "e", "d"),
-                expected(idFunction, 5, new double[]{0.0, 2.0, 5.0, 9.0, 20.0}, "a", "c", "e", "d", "f")
+                expected(idFunction::of, 0, new double[]{0.0}, "a"),
+                expected(idFunction::of, 1, new double[]{0.0, 4.0}, "a", "b"),
+                expected(idFunction::of, 2, new double[]{0.0, 2.0}, "a", "c"),
+                expected(idFunction::of, 3, new double[]{0.0, 2.0, 5.0}, "a", "c", "e"),
+                expected(idFunction::of, 4, new double[]{0.0, 2.0, 5.0, 9.0}, "a", "c", "e", "d"),
+                expected(idFunction::of, 5, new double[]{0.0, 2.0, 5.0, 9.0, 20.0}, "a", "c", "e", "d", "f")
             );
 
-            var sourceNode = graph.toMappedNodeId("a");
+            var sourceNode = idFunction.of("a");
             var paths = new BellmanFord(
                 graph,
                 ProgressTracker.NULL_TRACKER,
@@ -106,18 +117,17 @@ final class BellmanFordCopiedDeltaSteppingTests {
             @CartesianTest.Values(ints = {1, 4}) int concurrency,
             @CartesianTest.Values(longs = {0L, 42L}) long idOffset
         ) {
-            var graph = GdlSupport.fromGdl(DB_CYPHER, idOffset);
-
-            IdFunction idFunction = (String variable) -> graph.toMappedNodeId(graph.toOriginalNodeId(variable));
+            var graph = idOffset == 0 ? this.graph : offsetGraph;
+            var idFunction = idOffset == 0 ? mappedIdFunction : offsetMappedIdFunction;
 
             var expected = Set.of(
-                expected(idFunction, 0, new double[]{0.0}, "c"),
-                expected(idFunction, 1, new double[]{0.0, 3.0}, "c", "e"),
-                expected(idFunction, 2, new double[]{0.0, 3.0, 7.0}, "c", "e", "d"),
-                expected(idFunction, 3, new double[]{0.0, 3.0, 7.0, 18.0}, "c", "e", "d", "f")
+                expected(idFunction::of, 0, new double[]{0.0}, "c"),
+                expected(idFunction::of, 1, new double[]{0.0, 3.0}, "c", "e"),
+                expected(idFunction::of, 2, new double[]{0.0, 3.0, 7.0}, "c", "e", "d"),
+                expected(idFunction::of, 3, new double[]{0.0, 3.0, 7.0, 18.0}, "c", "e", "d", "f")
             );
 
-            var sourceNode = graph.toMappedNodeId("c");
+            var sourceNode = idFunction.of("c");
             var paths = new BellmanFord(
                 graph,
                 ProgressTracker.NULL_TRACKER,
@@ -135,10 +145,12 @@ final class BellmanFordCopiedDeltaSteppingTests {
         }
     }
 
+    @GdlExtension
     @Nested
     class Graph2 {
 
         // https://www.cise.ufl.edu/~sahni/cop3530/slides/lec326.pdf without relationship id 14
+        @GdlGraphs({@GdlGraph, @GdlGraph(graphNamePrefix = "offset", idOffset = 42)})
         private static final String DB_CYPHER2 =
             "CREATE" +
             "  (n1:Label)" +
@@ -162,26 +174,37 @@ final class BellmanFordCopiedDeltaSteppingTests {
             ", (n5)-[:TYPE {cost: 10}]->(n7)" +
             ", (n6)-[:TYPE {cost: 1}]->(n7)";
 
+        @Inject
+        private TestGraph graph;
+
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
+        @Inject
+        private TestGraph offsetGraph;
+
+        @Inject
+        private MappedIdFunction offsetMappedIdFunction;
+
         @CartesianTest
         void singleSource(
             @CartesianTest.Values(ints = {1, 4}) int concurrency,
             @CartesianTest.Values(longs = {0L, 42L}) long idOffset
         ) {
-            var graph = GdlSupport.fromGdl(DB_CYPHER2, idOffset);
-
-            IdFunction idFunction = (String variable) -> graph.toMappedNodeId(graph.toOriginalNodeId(variable));
+            var graph = idOffset == 0 ? this.graph : offsetGraph;
+            var idFunction = idOffset == 0 ? mappedIdFunction : offsetMappedIdFunction;
 
             var expected = Set.of(
-                expected(idFunction, 0, new double[]{0.0}, "n1"),
-                expected(idFunction, 1, new double[]{0.0, 2.0}, "n1", "n3"),
-                expected(idFunction, 2, new double[]{0.0, 2.0, 5.0}, "n1", "n3", "n5"),
-                expected(idFunction, 3, new double[]{0.0, 6.0}, "n1", "n2"),
-                expected(idFunction, 4, new double[]{0.0, 2.0, 5.0, 9.0}, "n1", "n3", "n5", "n4"),
-                expected(idFunction, 5, new double[]{0.0, 2.0, 10.0}, "n1", "n3", "n6"),
-                expected(idFunction, 6, new double[]{0.0, 2.0, 10.0, 11.0}, "n1", "n3", "n6", "n7")
+                expected(idFunction::of, 0, new double[]{0.0}, "n1"),
+                expected(idFunction::of, 1, new double[]{0.0, 2.0}, "n1", "n3"),
+                expected(idFunction::of, 2, new double[]{0.0, 2.0, 5.0}, "n1", "n3", "n5"),
+                expected(idFunction::of, 3, new double[]{0.0, 6.0}, "n1", "n2"),
+                expected(idFunction::of, 4, new double[]{0.0, 2.0, 5.0, 9.0}, "n1", "n3", "n5", "n4"),
+                expected(idFunction::of, 5, new double[]{0.0, 2.0, 10.0}, "n1", "n3", "n6"),
+                expected(idFunction::of, 6, new double[]{0.0, 2.0, 10.0, 11.0}, "n1", "n3", "n6", "n7")
             );
 
-            var sourceNode = graph.toMappedNodeId("n1");
+            var sourceNode = idFunction.of("n1");
             var paths = new BellmanFord(
                 graph,
                 ProgressTracker.NULL_TRACKER,
@@ -224,20 +247,21 @@ final class BellmanFordCopiedDeltaSteppingTests {
         @Inject
         private TestGraph graph;
 
-        IdFunction idFunction = (name) -> graph.toMappedNodeId(name);
+        @Inject
+        private MappedIdFunction mappedIdFunction;
 
         @ParameterizedTest
         @ValueSource(ints = {1, 4})
         void singleSource(int concurrency) {
             var expected = Set.of(
-                expected(idFunction, 0, new double[]{0.0}, "a"),
-                expected(idFunction, 1, new double[]{0.0, 1.0}, "a", "b"),
-                expected(idFunction, 2, new double[]{0.0, 1.0}, "a", "c"),
-                expected(idFunction, 2, new double[]{0.0, 1.0, 2.0}, "a", "b", "d"),
-                expected(idFunction, 3, new double[]{0.0, 1.0, 2.0}, "a", "c", "e"),
-                expected(idFunction, 5, new double[]{0.0, 1.0, 2.0, 3.0}, "a", "b", "d", "f")
+                expected(mappedIdFunction::of, 0, new double[]{0.0}, "a"),
+                expected(mappedIdFunction::of, 1, new double[]{0.0, 1.0}, "a", "b"),
+                expected(mappedIdFunction::of, 2, new double[]{0.0, 1.0}, "a", "c"),
+                expected(mappedIdFunction::of, 2, new double[]{0.0, 1.0, 2.0}, "a", "b", "d"),
+                expected(mappedIdFunction::of, 3, new double[]{0.0, 1.0, 2.0}, "a", "c", "e"),
+                expected(mappedIdFunction::of, 5, new double[]{0.0, 1.0, 2.0, 3.0}, "a", "b", "d", "f")
             );
-            var sourceNode = graph.toMappedNodeId("a");
+            var sourceNode = mappedIdFunction.of("a");
 
             var paths = new BellmanFord(
                 graph,

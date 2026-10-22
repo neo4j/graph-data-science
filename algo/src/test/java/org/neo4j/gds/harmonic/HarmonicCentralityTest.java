@@ -24,11 +24,11 @@ import org.neo4j.gds.Orientation;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -54,12 +54,10 @@ public class HarmonicCentralityTest {
     private Graph graph;
 
     @Inject
-    private IdFunction idFunction;
+    private MappedIdFunction mappedIdFunction;
 
     @Test
     void shouldComputeHarmonicCentrality() {
-        IdFunction mappedId = variable -> graph.toMappedNodeId(idFunction.of(variable));
-
         var harmonicCentrality = new HarmonicCentrality(
             graph,
             new Concurrency(1),
@@ -70,11 +68,11 @@ public class HarmonicCentralityTest {
 
         var result = harmonicCentrality.compute().centralityScoreProvider();
 
-        assertThat(result.applyAsDouble(mappedId.of("a"))).isEqualTo(0.375, within(0.1));
-        assertThat(result.applyAsDouble(mappedId.of("b"))).isEqualTo(0.5, within(0.1));
-        assertThat(result.applyAsDouble(mappedId.of("c"))).isEqualTo(0.375, within(0.1));
-        assertThat(result.applyAsDouble(mappedId.of("d"))).isEqualTo(0.25, within(0.1));
-        assertThat(result.applyAsDouble(mappedId.of("e"))).isEqualTo(0.25, within(0.1));
+        assertThat(result.applyAsDouble(mappedIdFunction.of("a"))).isEqualTo(0.375, within(0.1));
+        assertThat(result.applyAsDouble(mappedIdFunction.of("b"))).isEqualTo(0.5, within(0.1));
+        assertThat(result.applyAsDouble(mappedIdFunction.of("c"))).isEqualTo(0.375, within(0.1));
+        assertThat(result.applyAsDouble(mappedIdFunction.of("d"))).isEqualTo(0.25, within(0.1));
+        assertThat(result.applyAsDouble(mappedIdFunction.of("e"))).isEqualTo(0.25, within(0.1));
     }
 
 }

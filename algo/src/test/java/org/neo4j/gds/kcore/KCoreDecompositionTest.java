@@ -30,11 +30,11 @@ import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.TestProgressTrackerHelper;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
@@ -73,6 +73,9 @@ class KCoreDecompositionTest {
         @Inject
         private TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @ParameterizedTest
         @ValueSource(ints = {1, 4})
         void shouldComputeCoreDecomposition(int concurrency) {
@@ -88,15 +91,15 @@ class KCoreDecompositionTest {
             assertThat(kcore.degeneracy()).isEqualTo(2);
             var coreValues = kcore.coreValues();
 
-            assertThat(coreValues.get(graph.toMappedNodeId("z"))).isEqualTo(0);
-            assertThat(coreValues.get(graph.toMappedNodeId("a"))).isEqualTo(1);
-            assertThat(coreValues.get(graph.toMappedNodeId("b"))).isEqualTo(1);
-            assertThat(coreValues.get(graph.toMappedNodeId("c"))).isEqualTo(2);
-            assertThat(coreValues.get(graph.toMappedNodeId("d"))).isEqualTo(2);
-            assertThat(coreValues.get(graph.toMappedNodeId("e"))).isEqualTo(2);
-            assertThat(coreValues.get(graph.toMappedNodeId("f"))).isEqualTo(2);
-            assertThat(coreValues.get(graph.toMappedNodeId("g"))).isEqualTo(2);
-            assertThat(coreValues.get(graph.toMappedNodeId("h"))).isEqualTo(2);
+            assertThat(coreValues.get(mappedIdFunction.of("z"))).isEqualTo(0);
+            assertThat(coreValues.get(mappedIdFunction.of("a"))).isEqualTo(1);
+            assertThat(coreValues.get(mappedIdFunction.of("b"))).isEqualTo(1);
+            assertThat(coreValues.get(mappedIdFunction.of("c"))).isEqualTo(2);
+            assertThat(coreValues.get(mappedIdFunction.of("d"))).isEqualTo(2);
+            assertThat(coreValues.get(mappedIdFunction.of("e"))).isEqualTo(2);
+            assertThat(coreValues.get(mappedIdFunction.of("f"))).isEqualTo(2);
+            assertThat(coreValues.get(mappedIdFunction.of("g"))).isEqualTo(2);
+            assertThat(coreValues.get(mappedIdFunction.of("h"))).isEqualTo(2);
 
         }
 
@@ -148,10 +151,12 @@ class KCoreDecompositionTest {
         @Inject
         private TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @ParameterizedTest
         @ValueSource(ints = {1, 4})
         void shouldComputeCoreDecomposition(int concurrency) {
-            IdFunction idFunction = graph::toMappedNodeId;
 
             var kcore = new KCoreDecomposition(
                 graph,
@@ -164,17 +169,17 @@ class KCoreDecompositionTest {
             assertThat(kcore.degeneracy()).isEqualTo(3);
             var coreValues = kcore.coreValues();
 
-            assertThat(coreValues.get(idFunction.of("z"))).isEqualTo(0L);
+            assertThat(coreValues.get(mappedIdFunction.of("z"))).isEqualTo(0L);
 
             for (int i = 1; i <= 8; ++i) {
-                assertThat(coreValues.get(idFunction.of("green" + i))).isEqualTo(1L);
+                assertThat(coreValues.get(mappedIdFunction.of("green" + i))).isEqualTo(1L);
             }
 
-            assertThat(coreValues.get(idFunction.of("yellow1"))).isEqualTo(2L);
-            assertThat(coreValues.get(idFunction.of("yellow2"))).isEqualTo(2L);
+            assertThat(coreValues.get(mappedIdFunction.of("yellow1"))).isEqualTo(2L);
+            assertThat(coreValues.get(mappedIdFunction.of("yellow2"))).isEqualTo(2L);
 
             for (int i = 1; i <= 4; ++i) {
-                assertThat(coreValues.get(idFunction.of("red" + i))).isEqualTo(3L);
+                assertThat(coreValues.get(mappedIdFunction.of("red" + i))).isEqualTo(3L);
             }
 
         }
@@ -192,6 +197,9 @@ class KCoreDecompositionTest {
         @Inject
         private TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @Test
         void shouldComputeCoreDecomposition() {
 
@@ -206,8 +214,8 @@ class KCoreDecompositionTest {
             assertThat(kcore.degeneracy()).isEqualTo(0);
             var coreValues = kcore.coreValues();
 
-            assertThat(coreValues.get(graph.toMappedNodeId("a"))).isEqualTo(0L);
-            assertThat(coreValues.get(graph.toMappedNodeId("b"))).isEqualTo(0L);
+            assertThat(coreValues.get(mappedIdFunction.of("a"))).isEqualTo(0L);
+            assertThat(coreValues.get(mappedIdFunction.of("b"))).isEqualTo(0L);
 
         }
 

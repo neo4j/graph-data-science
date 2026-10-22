@@ -32,13 +32,13 @@ import org.neo4j.gds.TestProgressTracker;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
-import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.logging.GdsTestLog;
+import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.stream.Stream;
@@ -86,19 +86,19 @@ class PrimTest {
     @Inject
     private TestGraph graph;
 
-    private IdFunction idFunction;
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     private static final String ROOT = "-1";
     @BeforeEach
     void setUp() {
-        idFunction = graph::toMappedNodeId;
-
-        a = idFunction.of("a");
-        b = idFunction.of("b");
-        c = idFunction.of("c");
-        d = idFunction.of("d");
-        e = idFunction.of("e");
-        y = idFunction.of("y");
-        z = idFunction.of("z");
+        a = mappedIdFunction.of("a");
+        b = mappedIdFunction.of("b");
+        c = mappedIdFunction.of("c");
+        d = mappedIdFunction.of("d");
+        e = mappedIdFunction.of("e");
+        y = mappedIdFunction.of("y");
+        z = mappedIdFunction.of("z");
     }
 
     static Stream<Arguments> parametersMinimum() {
@@ -128,7 +128,7 @@ class PrimTest {
         var mst = new Prim(
             graph,
             PrimOperators.MAX_OPERATOR,
-            idFunction.of(nodeId),
+            mappedIdFunction.of(nodeId),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute();
@@ -142,7 +142,7 @@ class PrimTest {
         var mst = new Prim(
             graph,
             PrimOperators.MIN_OPERATOR,
-            idFunction.of(nodeId),
+            mappedIdFunction.of(nodeId),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute();
@@ -164,7 +164,7 @@ class PrimTest {
         new Prim(
             graph,
             PrimOperators.MIN_OPERATOR,
-            graph.toMappedNodeId("a"),
+            mappedIdFunction.of("a"),
             testTracker,
             TerminationFlag.RUNNING_TRUE
         ).compute();
@@ -212,7 +212,7 @@ class PrimTest {
         if (expectedParent.equals(ROOT)) {
             return -1;
         } else {
-            return idFunction.of(expectedParent);
+            return mappedIdFunction.of(expectedParent);
         }
     }
 

@@ -28,6 +28,7 @@ import org.neo4j.gds.core.utils.partition.Partition;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.ml.core.features.FeatureExtraction;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 
@@ -59,6 +60,9 @@ class RawFeaturesTaskTest {
 
     @Inject
     private GraphStore graphStore;
+
+    @Inject
+    private MappedIdFunction mappedIdFunction;
 
     @Inject
     private TestGraph nonBinaryGraph;
@@ -109,9 +113,9 @@ class RawFeaturesTaskTest {
             ProgressTracker.NULL_TRACKER
         ).run();
 
-        var idA = graph.toMappedNodeId("a");
-        var idB = graph.toMappedNodeId("b");
-        var idC = graph.toMappedNodeId("c");
+        var idA = mappedIdFunction.of("a");
+        var idB = mappedIdFunction.of("b");
+        var idC = mappedIdFunction.of("c");
 
         assertThat(features.get(idA).get(0)).isTrue();
         assertThat(features.get(idA).get(1)).isTrue();

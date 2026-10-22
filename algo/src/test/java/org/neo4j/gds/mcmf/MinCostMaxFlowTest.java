@@ -126,10 +126,10 @@ class MinCostMaxFlowTest {
             Optional.empty(),
             Optional.empty()
         );
-        var idMap = graphStore.nodes();
+        var nodeTranslator = graphStore.nodeTranslator();
 
-        var sourceNodes = new ListInputNodes(List.of(idMap.toMappedNodeId(0)));
-        var targetNodes = new ListInputNodes(List.of(idMap.toMappedNodeId(2)));
+        var sourceNodes = new ListInputNodes(List.of(nodeTranslator.toMappedNodeId(0)));
+        var targetNodes = new ListInputNodes(List.of(nodeTranslator.toMappedNodeId(2)));
 
         testGraph(graphStore, sourceNodes, targetNodes, 1.0, 11.0);
     }
@@ -156,10 +156,10 @@ class MinCostMaxFlowTest {
             Optional.empty(),
             Optional.empty()
         );
-        var idMap = graphStore.nodes();
+        var nodeTranslator = graphStore.nodeTranslator();
 
-        var sourceNodes = new ListInputNodes(List.of(idMap.toMappedNodeId(0)));
-        var targetNodes = new ListInputNodes(List.of(idMap.toMappedNodeId(3)));
+        var sourceNodes = new ListInputNodes(List.of(nodeTranslator.toMappedNodeId(0)));
+        var targetNodes = new ListInputNodes(List.of(nodeTranslator.toMappedNodeId(3)));
 
         testGraph(graphStore, sourceNodes, targetNodes, 22.0, 322.0);
     }
@@ -193,10 +193,10 @@ class MinCostMaxFlowTest {
             Optional.empty(),
             Optional.empty()
         );
-        var idMap = graphStore.nodes();
+        var nodeTranslator = graphStore.nodeTranslator();
 
-        var sourceNodes = new ListInputNodes(List.of(idMap.toMappedNodeId(0)));
-        var targetNodes = new ListInputNodes(List.of(idMap.toMappedNodeId(4)));
+        var sourceNodes = new ListInputNodes(List.of(nodeTranslator.toMappedNodeId(0)));
+        var targetNodes = new ListInputNodes(List.of(nodeTranslator.toMappedNodeId(4)));
 
         testGraph(graphStore, sourceNodes, targetNodes, 40.0, 1079.0);
     }
@@ -479,16 +479,26 @@ class MinCostMaxFlowTest {
             Optional.empty(),
             Optional.empty()
         );
-        var idMap = graphStore.nodes();
+        var nodeTranslator = graphStore.nodeTranslator();
 
-        InputNodes sourceNodes = new ListInputNodes(List.of(idMap.toMappedNodeId(8)));
-        InputNodes targetNodes = new ListInputNodes(List.of(idMap.toMappedNodeId(3)));
+        InputNodes sourceNodes = new ListInputNodes(List.of(nodeTranslator.toMappedNodeId(8)));
+        InputNodes targetNodes = new ListInputNodes(List.of(nodeTranslator.toMappedNodeId(3)));
 
         testGraph(graphStore, sourceNodes, targetNodes, 194, 31_459);
 
 
-        sourceNodes = new MapInputNodes(Map.of(idMap.toMappedNodeId(3), 80D, idMap.toMappedNodeId(8), 93D));
-        targetNodes = new MapInputNodes(Map.of(idMap.toMappedNodeId(5), 54D, idMap.toMappedNodeId(19), 119D));
+        sourceNodes = new MapInputNodes(Map.of(
+            nodeTranslator.toMappedNodeId(3),
+            80D,
+            nodeTranslator.toMappedNodeId(8),
+            93D
+        ));
+        targetNodes = new MapInputNodes(Map.of(
+            nodeTranslator.toMappedNodeId(5),
+            54D,
+            nodeTranslator.toMappedNodeId(19),
+            119D
+        ));
 
         testGraph(graphStore, sourceNodes, targetNodes, 173, 16_740);
     }

@@ -25,11 +25,12 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.paths.traverse.ExitPredicate;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 import org.neo4j.gds.traversal.TraversalParameters;
 
@@ -100,14 +101,17 @@ class BFSComplexTreeTest {
     @Inject
     private static TestGraph graph;
 
+    @Inject
+    private static MappedIdFunction mappedIdFunction;
+
     @ParameterizedTest
     @MethodSource("bfsParameters")
     void testBfsToTargetOut(int concurrency, int delta) {
-        long source = graph.toMappedNodeId("a");
+        long source = mappedIdFunction.of("a");
         List<Long> targets = List.of(
-            graph.toMappedNodeId("h"),
-            graph.toMappedNodeId("j"),
-            graph.toMappedNodeId("l")
+            mappedIdFunction.of("h"),
+            mappedIdFunction.of("j"),
+            mappedIdFunction.of("l")
         );
         long[] nodes = BFS.create(
             graph,
@@ -127,7 +131,7 @@ class BFSComplexTreeTest {
                 "a",
                 "b", "c", "d", "e", "f",
                 "g", "h"
-            ).mapToLong(graph::toMappedNodeId).toArray());
+            ).mapToLong(mappedIdFunction::of).toArray());
     }
 
     private static Stream<Arguments> bfsParameters() {

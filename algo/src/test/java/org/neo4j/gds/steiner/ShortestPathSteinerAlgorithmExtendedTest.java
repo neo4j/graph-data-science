@@ -28,12 +28,12 @@ import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.paths.PathResult;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.List;
@@ -70,6 +70,9 @@ class ShortestPathSteinerAlgorithmExtendedTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
 
     @GdlGraph(graphNamePrefix = "line", orientation = Orientation.NATURAL)
     private static final String lineQuery =
@@ -91,6 +94,9 @@ class ShortestPathSteinerAlgorithmExtendedTest {
 
     @Inject
     private TestGraph lineGraph;
+
+    @Inject
+    private MappedIdFunction lineMappedIdFunction;
 
 
     @GdlGraph(graphNamePrefix = "ext", orientation = Orientation.NATURAL)
@@ -117,6 +123,9 @@ class ShortestPathSteinerAlgorithmExtendedTest {
     @Inject
     private TestGraph extGraph;
 
+    @Inject
+    private MappedIdFunction extMappedIdFunction;
+
     @GdlGraph(graphNamePrefix = "triangle", orientation = Orientation.NATURAL)
     private static final String triangle =
         "CREATE " +
@@ -133,6 +142,9 @@ class ShortestPathSteinerAlgorithmExtendedTest {
     @Inject
     private TestGraph triangleGraph;
 
+    @Inject
+    private MappedIdFunction triangleMappedIdFunction;
+
     static Stream<Arguments> inputTuples() {
         return Stream.of(
 
@@ -145,9 +157,7 @@ class ShortestPathSteinerAlgorithmExtendedTest {
     @ParameterizedTest
     @MethodSource("inputTuples")
     void shouldWorkCorrectly(double delta, int binSizeThreshold) {
-        IdFunction idFunction = graph::toMappedNodeId;
-
-        var a = SteinerTestUtils.getNodes(idFunction, 6);
+        var a = SteinerTestUtils.getNodes(mappedIdFunction::of, 6);
         var steinerTreeResult = new ShortestPathsSteinerAlgorithm(
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE,
@@ -164,13 +174,19 @@ class ShortestPathSteinerAlgorithmExtendedTest {
 
         long[] parentArray = new long[]{ShortestPathsSteinerAlgorithm.ROOT_NODE, a[0], a[1], a[2], a[3], a[4]};
         double[] parentCostArray = new double[]{0, 1.0, 1.0, 1.0, 1.0, 4.1};
-        SteinerTestUtils.assertTreeIsCorrect(idFunction, steinerTreeResult, parentArray, parentCostArray, 8.1);
+        SteinerTestUtils.assertTreeIsCorrect(
+            mappedIdFunction::of,
+            steinerTreeResult,
+            parentArray,
+            parentCostArray,
+            8.1
+        );
     }
 
     @Test
     void shouldWorkCorrectlyWithLineGraph() {
 
-        var a = SteinerTestUtils.getNodes(lineGraph::toMappedNodeId, 5);
+        var a = SteinerTestUtils.getNodes(lineMappedIdFunction::of, 5);
         var steinerTreeResult = new ShortestPathsSteinerAlgorithm(
             lineGraph,
             a[0],
@@ -188,15 +204,19 @@ class ShortestPathSteinerAlgorithmExtendedTest {
 
         double[] parentCostArray = new double[]{0, 1, 1, 1, 1};
 
-        SteinerTestUtils.assertTreeIsCorrect(lineGraph::toMappedNodeId, steinerTreeResult, parentArray, parentCostArray, 4);
+        SteinerTestUtils.assertTreeIsCorrect(
+            lineMappedIdFunction::of,
+            steinerTreeResult,
+            parentArray,
+            parentCostArray,
+            4
+        );
     }
 
 
     @Test
     void deltaSteppingShouldWorkCorrectly() {
-        IdFunction idFunction = graph::toMappedNodeId;
-
-        var a = SteinerTestUtils.getNodes(idFunction, 6);
+        var a = SteinerTestUtils.getNodes(mappedIdFunction::of, 6);
         var isTerminal = new BitSet(graph.nodeCount());
         isTerminal.set(a[2]);
         isTerminal.set(a[5]);
@@ -226,7 +246,7 @@ class ShortestPathSteinerAlgorithmExtendedTest {
 
     @Test
     void shouldWorkIfRevisitsVertices() {
-        var a = SteinerTestUtils.getNodes(extGraph::toMappedNodeId, 7);
+        var a = SteinerTestUtils.getNodes(extMappedIdFunction::of, 7);
         var steinerTreeResult = new ShortestPathsSteinerAlgorithm(
             extGraph,
             a[0],
@@ -250,13 +270,19 @@ class ShortestPathSteinerAlgorithmExtendedTest {
         };
         double[] parentCostArray = new double[]{0, 1, 2.1, 8.1, 1, 0.1, 0.1};
 
-        SteinerTestUtils.assertTreeIsCorrect(extGraph::toMappedNodeId, steinerTreeResult, parentArray, parentCostArray, 12.4);
+        SteinerTestUtils.assertTreeIsCorrect(
+            extMappedIdFunction::of,
+            steinerTreeResult,
+            parentArray,
+            parentCostArray,
+            12.4
+        );
 
     }
 
     @Test
     void shouldWorkOnTriangle() {
-        var a = SteinerTestUtils.getNodes(triangleGraph::toMappedNodeId, 4);
+        var a = SteinerTestUtils.getNodes(triangleMappedIdFunction::of, 4);
         var steinerTreeResult = new ShortestPathsSteinerAlgorithm(
             triangleGraph,
             a[0],
@@ -272,7 +298,13 @@ class ShortestPathSteinerAlgorithmExtendedTest {
         long[] parentArray = new long[]{ShortestPathsSteinerAlgorithm.ROOT_NODE, a[0], a[1], a[2]};
         double[] parentCostArray = new double[]{0, 15, 3, 6};
 
-        SteinerTestUtils.assertTreeIsCorrect(triangleGraph::toMappedNodeId, steinerTreeResult, parentArray, parentCostArray, 24);
+        SteinerTestUtils.assertTreeIsCorrect(
+            triangleMappedIdFunction::of,
+            steinerTreeResult,
+            parentArray,
+            parentCostArray,
+            24
+        );
 
     }
 

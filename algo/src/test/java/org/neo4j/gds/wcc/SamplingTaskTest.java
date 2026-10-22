@@ -25,10 +25,11 @@ import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.paged.dss.HugeAtomicDisjointSetStruct;
 import org.neo4j.gds.core.utils.partition.Partition;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.ArrayList;
@@ -48,6 +49,9 @@ class SamplingTaskTest {
 
     @Inject
     private TestGraph graph;
+
+    @Inject
+    private MappedIdFunction mappedIdFunction;
 
     @Test
     void shouldOnlySampleTheFirstTwoElements() {
@@ -73,8 +77,8 @@ class SamplingTaskTest {
                 // (a)-->(c) => union
                 // (a)-->(d) => skipped due to NEIGHBOR_ROUNDS = 2
                 // (d)-->(e) => union
-                List.of(graph.toMappedNodeId("a"), graph.toMappedNodeId("b"), graph.toMappedNodeId("c")),
-                List.of(graph.toMappedNodeId("d"), graph.toMappedNodeId("e"))
+                List.of(mappedIdFunction.of("a"), mappedIdFunction.of("b"), mappedIdFunction.of("c")),
+                List.of(mappedIdFunction.of("d"), mappedIdFunction.of("e"))
             )
         );
     }

@@ -22,11 +22,12 @@ package org.neo4j.gds.embeddings.node2vec;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatchers;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 import org.neo4j.gds.traversal.NextNodeSupplier;
 
@@ -61,11 +62,15 @@ class Node2VecRandomWalkTaskTest {
     @Inject
     private Graph graph;
 
+    @Inject
+    private GraphStore graphStore;
+
 
     @Test
     void shouldTriggerCorrectConsumeCalls(){
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         NextNodeSupplier.ListNodeSupplier nextNodeSupplier = NextNodeSupplier.ListNodeSupplier.of(
-            List.of(graph.toOriginalNodeId(0L),graph.toOriginalNodeId(2L)),
+            List.of(nodeTranslator.toOriginalNodeId(0L), nodeTranslator.toOriginalNodeId(2L)),
             graph
         );
 

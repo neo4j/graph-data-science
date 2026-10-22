@@ -25,13 +25,14 @@ import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
-import org.neo4j.gds.progress.registration.TaskRegistry;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
-import org.neo4j.gds.progress.tracking.TaskProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.logging.GdsTestLog;
+import org.neo4j.gds.progress.registration.TaskRegistry;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
+import org.neo4j.gds.progress.tracking.TaskProgressTracker;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.neo4j.gds.assertj.Extractors.removingThreadId;
@@ -53,6 +54,9 @@ class KdTreeBuilderTest {
 
     @Inject
     private TestGraph graph;
+
+    @Inject
+    private MappedIdFunction mappedIdFunction;
 
     @Test
     void shouldCreateKdTree() {
@@ -94,9 +98,9 @@ class KdTreeBuilderTest {
         assertThat(left.start()).isEqualTo(0);
         assertThat(left.end()).isEqualTo(3);
         assertThat(kdTree.nodesContained(left)).containsExactly(
-            graph.toMappedNodeId("a"),
-            graph.toMappedNodeId("b"),
-            graph.toMappedNodeId("d")
+            mappedIdFunction.of("a"),
+            mappedIdFunction.of("b"),
+            mappedIdFunction.of("d")
         );
 
         var leftAABB = left.aabb();
@@ -107,7 +111,7 @@ class KdTreeBuilderTest {
         var leftright = left.rightChild();
         var leftrightaabb = leftright.aabb();
         assertThat(leftright.isLeaf()).isTrue();
-        assertThat(kdTree.nodesContained(leftright)).containsExactly(graph.toMappedNodeId("d"));
+        assertThat(kdTree.nodesContained(leftright)).containsExactly(mappedIdFunction.of("d"));
         assertThat(leftrightaabb.min()).containsExactly(4.0, 7.0);
         assertThat(leftrightaabb.max()).containsExactly(4.0, 7.0);
         assertThat(leftright.start()).isEqualTo(2);
@@ -117,8 +121,8 @@ class KdTreeBuilderTest {
         var leftleftaabb = leftleft.aabb();
         assertThat(leftleft.isLeaf()).isFalse();
         assertThat(kdTree.nodesContained(leftleft)).containsExactly(
-            graph.toMappedNodeId("a"),
-            graph.toMappedNodeId("b")
+            mappedIdFunction.of("a"),
+            mappedIdFunction.of("b")
         );
         assertThat(leftleftaabb.min()).containsExactly(2.0, 3.0);
         assertThat(leftleftaabb.max()).containsExactly(5.0, 4.0);
@@ -128,7 +132,7 @@ class KdTreeBuilderTest {
         var leftleftleft = leftleft.leftChild();
         var leftleftleftaabb= leftleftleft.aabb();
         assertThat(leftleftleft.isLeaf()).isTrue();
-        assertThat(kdTree.nodesContained(leftleftleft)).containsExactly(graph.toMappedNodeId("a"));
+        assertThat(kdTree.nodesContained(leftleftleft)).containsExactly(mappedIdFunction.of("a"));
         assertThat(leftleftleftaabb.min()).containsExactly(2.0, 3.0);
         assertThat(leftleftleftaabb.max()).containsExactly(2.0, 3.0);
         assertThat(leftleftleft.start()).isEqualTo(0);
@@ -137,7 +141,7 @@ class KdTreeBuilderTest {
         var leftleftright = leftleft.rightChild();
         var  leftleftrightaabb = leftleftright.aabb();
         assertThat(leftleftright.isLeaf()).isTrue();
-        assertThat(kdTree.nodesContained(leftleftright)).containsExactly(graph.toMappedNodeId("b"));
+        assertThat(kdTree.nodesContained(leftleftright)).containsExactly(mappedIdFunction.of("b"));
         assertThat(leftleftrightaabb.min()).containsExactly(5.0, 4.0);
         assertThat(leftleftrightaabb.max()).containsExactly(5.0, 4.0);
         assertThat(leftleftright.start()).isEqualTo(1);
@@ -154,9 +158,9 @@ class KdTreeBuilderTest {
         assertThat(right.start()).isEqualTo(3);
         assertThat(right.end()).isEqualTo(6);
         assertThat(kdTree.nodesContained(right)).containsExactly(
-            graph.toMappedNodeId("f"),
-            graph.toMappedNodeId("e"),
-            graph.toMappedNodeId("c")
+            mappedIdFunction.of("f"),
+            mappedIdFunction.of("e"),
+            mappedIdFunction.of("c")
         );
 
         var rightAABB =  right.aabb();
@@ -167,7 +171,7 @@ class KdTreeBuilderTest {
         var rightright = right.rightChild();
 
         assertThat(rightright.isLeaf()).isTrue();
-        assertThat(kdTree.nodesContained(rightright)).containsExactly(graph.toMappedNodeId("c"));
+        assertThat(kdTree.nodesContained(rightright)).containsExactly(mappedIdFunction.of("c"));
         var rightrightaabb = rightright.aabb();
         assertThat(rightrightaabb.min()).containsExactly(9.0, 6.0);
         assertThat(rightrightaabb.max()).containsExactly(9.0, 6.0);
@@ -176,8 +180,8 @@ class KdTreeBuilderTest {
 
         var rightleft = right.leftChild();
         assertThat(kdTree.nodesContained(rightleft)).containsExactly(
-            graph.toMappedNodeId("f"),
-            graph.toMappedNodeId("e")
+            mappedIdFunction.of("f"),
+            mappedIdFunction.of("e")
         );
         var rightleftaabb =  rightleft.aabb();
         assertThat(rightleftaabb.min()).containsExactly(7.0, 1.0);
@@ -189,7 +193,7 @@ class KdTreeBuilderTest {
         var rightleftleft = rightleft.leftChild();
         var  rightleftleftaabb = rightleftleft.aabb();
         assertThat(rightleftleft.isLeaf()).isTrue();
-        assertThat(kdTree.nodesContained(rightleftleft)).containsExactly(graph.toMappedNodeId("f"));
+        assertThat(kdTree.nodesContained(rightleftleft)).containsExactly(mappedIdFunction.of("f"));
         assertThat(rightleftleftaabb.min()).containsExactly(7.0, 2.0);
         assertThat(rightleftleftaabb.max()).containsExactly(7.0, 2.0);
         assertThat(rightleftleft.start()).isEqualTo(3);
@@ -198,7 +202,7 @@ class KdTreeBuilderTest {
         var rightleftright = rightleft.rightChild();
         var rightleftrightaabb = rightleftright.aabb();
         assertThat(rightleftright.isLeaf()).isTrue();
-        assertThat(kdTree.nodesContained(rightleftright)).containsExactly(graph.toMappedNodeId("e"));
+        assertThat(kdTree.nodesContained(rightleftright)).containsExactly(mappedIdFunction.of("e"));
         assertThat(rightleftrightaabb.min()).containsExactly(8.0, 1.0);
         assertThat(rightleftrightaabb.max()).containsExactly(8.0, 1.0);
         assertThat(rightleftright.start()).isEqualTo(4);

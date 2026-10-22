@@ -32,6 +32,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.neo4j.gds.CentralityAlgorithmTasks;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.beta.generator.RandomGraphGenerator;
 import org.neo4j.gds.beta.generator.RelationshipDistribution;
 import org.neo4j.gds.compat.TestLog;
@@ -622,6 +624,9 @@ class PageRankTest {
         private Graph graph;
 
         @Inject
+        private GraphStore graphStore;
+
+        @Inject
         private IdFunction idFunction;
 
         @Test
@@ -633,7 +638,7 @@ class PageRankTest {
                 .concurrency(1)
                 .build();
 
-            var result = eigenvector(graph, config).compute();
+            var result = eigenvector(graph, graphStore.nodeTranslator(graph.rootNodeMapping()), config).compute();
 
             var rankProvider = result.centralityScoreProvider();
 
@@ -657,7 +662,7 @@ class PageRankTest {
                 .concurrency(1)
                 .build();
 
-            var result = eigenvector(graph, config).compute();
+            var result = eigenvector(graph, graphStore.nodeTranslator(graph.rootNodeMapping()), config).compute();
 
             var rankProvider = result.centralityScoreProvider();
 
@@ -681,7 +686,7 @@ class PageRankTest {
                 .sourceNodes(List.of(idFunction.of("d")))
                 .build();
 
-            var result = eigenvector(graph, config).compute();
+            var result = eigenvector(graph, graphStore.nodeTranslator(graph.rootNodeMapping()), config).compute();
 
             var rankProvider = result.centralityScoreProvider();
 
@@ -836,11 +841,12 @@ class PageRankTest {
 
     private PageRankAlgorithm eigenvector(
         Graph graph,
+        NodeTranslator nodeTranslator,
         EigenvectorConfig config
     ) {
         var mappedSourceNodes = new LongScatterSet(config.sourceNodes().inputNodes().size());
         config.sourceNodes().inputNodes().stream()
-            .mapToLong(graph::toMappedNodeId)
+            .mapToLong(nodeTranslator::toMappedNodeId)
             .forEach(mappedSourceNodes::add);
 
         boolean hasRelationshipWeightProperty = config.hasRelationshipWeightProperty();

@@ -23,10 +23,11 @@ import org.junit.jupiter.api.RepeatedTest;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.stream.Collectors;
@@ -61,6 +62,9 @@ class LeidenWeightedTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @RepeatedTest(10)
     void weightedLeiden() {
         var maxLevels = 10;
@@ -86,7 +90,7 @@ class LeidenWeightedTest {
         var communities = leidenResult.communities();
 
         var communitiesMap = Stream.of("nAlice", "nBridget", "nCharles", "nDoug", "nMark", "nMichael")
-            .collect(Collectors.groupingBy(v -> communities.get(graph.toMappedNodeId(v))));
+            .collect(Collectors.groupingBy(v -> communities.get(mappedIdFunction.of(v))));
 
         assertThat(communitiesMap.values())
             .satisfiesExactlyInAnyOrder(

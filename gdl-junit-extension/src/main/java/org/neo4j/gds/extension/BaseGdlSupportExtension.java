@@ -140,6 +140,8 @@ public abstract class BaseGdlSupportExtension {
         CSRGraphStore graphStore = gdlFactory.build();
         CSRGraph graph = graphStore.getUnion();
         IdFunction idFunction = gdlFactory::nodeId;
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+        MappedIdFunction mappedIdFunction = variable -> nodeTranslator.toMappedNodeId(idFunction.of(variable));
         org.neo4j.gds.TestGraph testGraph = new org.neo4j.gds.TestGraph(graph, idFunction, graphName);
 
         ResultStore resultStore;
@@ -158,11 +160,30 @@ public abstract class BaseGdlSupportExtension {
         context.getRequiredTestInstances().getAllInstances().forEach(testInstance -> {
             ExtensionUtil.injectInstance(testInstance, graphNamePrefix, graph, Graph.class, "Graph");
             ExtensionUtil.injectInstance(testInstance, graphNamePrefix, graph, CSRGraph.class, "Graph");
-            ExtensionUtil.injectInstance(testInstance, graphNamePrefix, testGraph, org.neo4j.gds.TestGraph.class, "Graph");
+            ExtensionUtil.injectInstance(
+                testInstance,
+                graphNamePrefix,
+                testGraph,
+                org.neo4j.gds.TestGraph.class,
+                "Graph"
+            );
             ExtensionUtil.injectInstance(testInstance, graphNamePrefix, graphStore, GraphStore.class, "GraphStore");
             ExtensionUtil.injectInstance(testInstance, graphNamePrefix, resultStore, ResultStore.class, "ResultStore");
             ExtensionUtil.injectInstance(testInstance, graphNamePrefix, idFunction, IdFunction.class, "IdFunction");
-            ExtensionUtil.injectInstance(testInstance, graphNamePrefix, dimensions, GraphDimensions.class, "GraphDimensions");
+            ExtensionUtil.injectInstance(
+                testInstance,
+                graphNamePrefix,
+                mappedIdFunction,
+                MappedIdFunction.class,
+                "MappedIdFunction"
+            );
+            ExtensionUtil.injectInstance(
+                testInstance,
+                graphNamePrefix,
+                dimensions,
+                GraphDimensions.class,
+                "GraphDimensions"
+            );
         });
     }
 
@@ -178,5 +199,6 @@ public abstract class BaseGdlSupportExtension {
         long idOffset,
         boolean addToCatalog,
         DatabaseId databaseId
-    ) {}
+    ) {
+    }
 }

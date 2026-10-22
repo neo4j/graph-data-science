@@ -24,10 +24,11 @@ import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.List;
@@ -67,9 +68,12 @@ class ShortestPathsSteinerAlgorithmTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @Test
     void shouldWorkCorrectly() {
-        long[] a = SteinerTestUtils.getNodes(graph::toMappedNodeId, 10);
+        long[] a = SteinerTestUtils.getNodes(mappedIdFunction::of, 10);
         var steinerTreeResult = new ShortestPathsSteinerAlgorithm(
             graph,
             a[0],
@@ -97,7 +101,13 @@ class ShortestPathsSteinerAlgorithmTest {
         };
         double[] parentCostArray = new double[]{0, pruned, 1, 1, 1, pruned, 1, 1, 1, pruned};
 
-        SteinerTestUtils.assertTreeIsCorrect(graph::toMappedNodeId, steinerTreeResult, parentArray, parentCostArray, 6.0);
+        SteinerTestUtils.assertTreeIsCorrect(
+            mappedIdFunction::of,
+            steinerTreeResult,
+            parentArray,
+            parentCostArray,
+            6.0
+        );
 
     }
 

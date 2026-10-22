@@ -21,6 +21,7 @@ package org.neo4j.gds.similarity.knn.metrics;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
@@ -41,6 +42,13 @@ class NullCheckingNodePropertyValuesTest {
 
     @Inject
     private Graph graph;
+
+    @Inject
+    private GraphStore graphStore;
+
+    private long toOriginalNodeId(long nodeId) {
+        return graphStore.nodeTranslator(graph.rootNodeMapping()).toOriginalNodeId(nodeId);
+    }
 
     @Test
     void shouldWrapDoubleArrayPropertyAccess() {
@@ -84,7 +92,11 @@ class NullCheckingNodePropertyValuesTest {
         var nonNullProps = NullCheckingNodePropertyValues.create(nullProps, "propertyName", graph);
         assertThatThrownBy(() -> nonNullProps.doubleArrayValue(1))
             .isInstanceOf(IllegalArgumentException.class)
-            .hasMessageContaining(String.format(Locale.US, "Missing `List of Float` node property `propertyName` for node with id `%d`.", graph.toOriginalNodeId(1)));
+            .hasMessageContaining(String.format(
+                Locale.US,
+                "Missing `List of Float` node property `propertyName` for node with id `%d`.",
+                toOriginalNodeId(1)
+            ));
     }
 
     @Test
@@ -96,7 +108,7 @@ class NullCheckingNodePropertyValuesTest {
             .hasMessageContaining(String.format(
                 Locale.US,
                 "Missing `List of Float` node property `propertyName` for node with id `%d`.",
-                graph.toOriginalNodeId(1)
+                toOriginalNodeId(1)
             ));
     }
 
@@ -109,7 +121,7 @@ class NullCheckingNodePropertyValuesTest {
             .hasMessageContaining(String.format(
                 Locale.US,
                 "Missing `List of Integer` node property `propertyName` for node with id `%d`.",
-                graph.toOriginalNodeId(1)
+                toOriginalNodeId(1)
             ));
     }
 

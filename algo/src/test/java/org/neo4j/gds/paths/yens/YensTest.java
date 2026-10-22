@@ -32,14 +32,14 @@ import org.neo4j.gds.TestProgressTracker;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
-import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.logging.GdsTestLog;
 import org.neo4j.gds.paths.PathResult;
+import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 import org.s1ck.gdl.GDLHandler;
 import org.s1ck.gdl.model.Edge;
@@ -81,6 +81,9 @@ class YensTest {
 
     @Inject
     private TestGraph graph;
+
+    @Inject
+    private MappedIdFunction mappedIdFunction;
 
     // Each input represents k paths that are expected to be returned by Yen's algorithm.
     // The first node in each path is the start node for the path search, the last node in
@@ -137,14 +140,14 @@ class YensTest {
     @ParameterizedTest
     @MethodSource("pathInput")
     void compute(Collection<String> expectedPaths) {
-        assertResult(graph, expectedPaths, false);
+        assertResult(mappedIdFunction, graph, expectedPaths, false);
     }
 
     @Test
     void shouldLogProgress() {
         var parameters = new YensParameters(
-            graph.toMappedNodeId("c"),
-            graph.toMappedNodeId("h"),
+            mappedIdFunction.of("c"),
+            mappedIdFunction.of("h"),
             3,
             new Concurrency(1)
         );
@@ -185,8 +188,8 @@ class YensTest {
     @Test
     void shouldLogProgressIfNothingToDo() {
         var parameters = new YensParameters(
-            graph.toMappedNodeId("z"),
-            graph.toMappedNodeId("h"),
+            mappedIdFunction.of("z"),
+            mappedIdFunction.of("h"),
             3,
             new Concurrency(1)
         );
@@ -217,11 +220,12 @@ class YensTest {
     }
 
     private static void assertResult(
+        MappedIdFunction toMappedNodeId,
         TestGraph graph,
         Collection<String> expectedPaths,
         boolean trackRelationships
     ) {
-        var expectedPathResults = expectedPathResults(graph::toMappedNodeId, expectedPaths, trackRelationships);
+        var expectedPathResults = expectedPathResults(toMappedNodeId, expectedPaths, trackRelationships);
 
         var firstResult = expectedPathResults
             .stream()
@@ -252,7 +256,7 @@ class YensTest {
 
     @NotNull
     private static Set<PathResult> expectedPathResults(
-        IdFunction idFunction,
+        MappedIdFunction idFunction,
         Collection<String> expectedPaths,
         boolean trackRelationships
     ) {
@@ -336,6 +340,9 @@ class YensTest {
         @Inject
         private TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         Stream<List<String>> pathInput() {
             return Stream.of(
                 List.of(
@@ -360,7 +367,7 @@ class YensTest {
         @ParameterizedTest
         @MethodSource("pathInput")
         void compute(Collection<String> expectedPaths) {
-            assertResult(graph, expectedPaths, true);
+            assertResult(mappedIdFunction, graph, expectedPaths, true);
         }
     }
 }

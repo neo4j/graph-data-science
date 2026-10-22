@@ -25,11 +25,11 @@ import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Optional;
@@ -73,6 +73,9 @@ class WeightedBetweennessCentralityTest {
     @Inject
     private TestGraph weightedGraph;
 
+    @Inject
+    private MappedIdFunction weightedMappedIdFunction;
+
     @Test
     void shouldEqualWithUnweightedWhenWeightsAreEqual() {
         var algoWeighted = new BetweennessCentrality(
@@ -109,7 +112,6 @@ class WeightedBetweennessCentralityTest {
 
     @Test
     void shouldComputeWithWeights() {
-        IdFunction weightedIdFunction = weightedGraph::toMappedNodeId;
         var samplingParams = new SamplingParameters(7L, Optional.of(42L));
         var params = new BetweennessCentralityParameters(
             new Concurrency(8),
@@ -126,13 +128,13 @@ class WeightedBetweennessCentralityTest {
 
         var result = bc.compute().centralities();
         var softAssertions = new SoftAssertions();
-        softAssertions.assertThat(result.get(weightedIdFunction.of("a1"))).isEqualTo(0.0D);
-        softAssertions.assertThat(result.get(weightedIdFunction.of("a2"))).isEqualTo(0.0D);
-        softAssertions.assertThat(result.get(weightedIdFunction.of("b"))).isEqualTo(8.0D);
-        softAssertions.assertThat(result.get(weightedIdFunction.of("c"))).isEqualTo(0.0D);
-        softAssertions.assertThat(result.get(weightedIdFunction.of("d"))).isEqualTo(6.0D);
-        softAssertions.assertThat(result.get(weightedIdFunction.of("e"))).isEqualTo(5.0D);
-        softAssertions.assertThat(result.get(weightedIdFunction.of("f"))).isEqualTo(0.0D);
+        softAssertions.assertThat(result.get(weightedMappedIdFunction.of("a1"))).isEqualTo(0.0D);
+        softAssertions.assertThat(result.get(weightedMappedIdFunction.of("a2"))).isEqualTo(0.0D);
+        softAssertions.assertThat(result.get(weightedMappedIdFunction.of("b"))).isEqualTo(8.0D);
+        softAssertions.assertThat(result.get(weightedMappedIdFunction.of("c"))).isEqualTo(0.0D);
+        softAssertions.assertThat(result.get(weightedMappedIdFunction.of("d"))).isEqualTo(6.0D);
+        softAssertions.assertThat(result.get(weightedMappedIdFunction.of("e"))).isEqualTo(5.0D);
+        softAssertions.assertThat(result.get(weightedMappedIdFunction.of("f"))).isEqualTo(0.0D);
         softAssertions.assertAll();
     }
 

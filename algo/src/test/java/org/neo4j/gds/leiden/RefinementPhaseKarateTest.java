@@ -24,11 +24,12 @@ import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.modularity.TestGraphs;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 
 import java.util.stream.Collectors;
 import java.util.stream.LongStream;
@@ -45,6 +46,9 @@ class RefinementPhaseKarateTest {
 
     @Inject
     private TestGraph graph;
+
+    @Inject
+    private MappedIdFunction mappedIdFunction;
 
     @Test
     void testRefinementPhase() {
@@ -87,7 +91,7 @@ class RefinementPhaseKarateTest {
         var communitiesMap = LongStream
             .range(0, refinedCommunities.size())
             .mapToObj(v -> "a" + v)
-            .collect(Collectors.groupingBy(v -> refinedCommunities.get(graph.toMappedNodeId(v))));
+            .collect(Collectors.groupingBy(v -> refinedCommunities.get(mappedIdFunction.of(v))));
 
         assertThat(communitiesMap.values())
             .satisfiesExactlyInAnyOrder(

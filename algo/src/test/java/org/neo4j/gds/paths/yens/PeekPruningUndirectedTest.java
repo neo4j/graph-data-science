@@ -24,11 +24,12 @@ import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.paths.PathResult;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.List;
@@ -57,12 +58,15 @@ public class PeekPruningUndirectedTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @Test
     void testUndirected() {
         int k = 2;
         long nodeCount = graph.nodeCount();
-        long sourceNode = graph.toMappedNodeId("a");
-        long targetNode = graph.toMappedNodeId("b");
+        long sourceNode = mappedIdFunction.of("a");
+        long targetNode = mappedIdFunction.of("b");
         var concurrency = new Concurrency(1);
         var executorService = DefaultPool.INSTANCE;
         var terminationFlag = TerminationFlag.RUNNING_TRUE;
@@ -73,9 +77,9 @@ public class PeekPruningUndirectedTest {
             targetNode,
             PeekPruning.deltaStep(concurrency, executorService, ProgressTracker.NULL_TRACKER, terminationFlag));
 
-        assertThat(paths.reachable().get(graph.toMappedNodeId("z"))).isEqualTo(false);
+        assertThat(paths.reachable().get(mappedIdFunction.of("z"))).isEqualTo(false);
         List.of("a", "b", "c", "d").forEach(name -> {
-            assertThat(paths.reachable().get(graph.toMappedNodeId(name))).isEqualTo(true);
+            assertThat(paths.reachable().get(mappedIdFunction.of(name))).isEqualTo(true);
         });
 
         var yensParameters = new YensParameters(
@@ -94,7 +98,7 @@ public class PeekPruningUndirectedTest {
 
         assertThat(prunedYen).isInstanceOf(PeekPruningYens.class);
 
-        Function<Stream<String>, long[]> mapIds = stream -> stream.mapToLong(graph::toMappedNodeId).toArray();
+        Function<Stream<String>, long[]> mapIds = stream -> stream.mapToLong(mappedIdFunction::of).toArray();
 
         var prunedPaths = prunedYen.compute().paths();
         var pathNodeIds = prunedPaths.map(PathResult::nodeIds).toArray(long[][]::new);

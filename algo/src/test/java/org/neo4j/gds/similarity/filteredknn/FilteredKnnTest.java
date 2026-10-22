@@ -25,8 +25,8 @@ import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.similarity.FilteringParameters;
 import org.neo4j.gds.similarity.SimilarityResult;
 import org.neo4j.gds.similarity.filtering.NodeFilter;
@@ -59,6 +59,9 @@ class FilteredKnnTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @GdlGraph(graphNamePrefix = "simThreshold")
     private static final String nodeCreateQuery =
         "CREATE " +
@@ -81,8 +84,6 @@ class FilteredKnnTest {
 
     @Test
     void shouldRunJustLikeKnnWhenYouDoNotSpecifySourceNodeFilterOrTargetNodeFilter() {
-        IdFunction idFunction = graph::toMappedNodeId;
-
         var knnSans = KnnParametersSansNodeCount.create(
             new Concurrency(1),
             100,
@@ -114,9 +115,9 @@ class FilteredKnnTest {
         assertThat(result).isNotNull();
         assertThat(result.similarityResultStream().count()).isEqualTo(3);
 
-        long nodeAId = idFunction.of("a");
-        long nodeBId = idFunction.of("b");
-        long nodeCId = idFunction.of("c");
+        long nodeAId = mappedIdFunction.of("a");
+        long nodeBId = mappedIdFunction.of("b");
+        long nodeCId = mappedIdFunction.of("c");
 
         assertCorrectNeighborList(result, nodeAId, nodeBId);
         assertCorrectNeighborList(result, nodeBId, nodeAId);
@@ -150,10 +151,13 @@ class FilteredKnnTest {
             ", (d { knn: 3.1 } )" +
             ", (e { knn: 4.1 } )";
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @Test
         void shouldOnlyProduceResultsForFilteredSourceNode() {
             var filteredSourceNode = "a";
-            var internalId = graph.toMappedNodeId(filteredSourceNode);
+            var internalId = mappedIdFunction.of(filteredSourceNode);
 
             var knnSans = KnnParametersSansNodeCount.create(
                 new Concurrency(1),
@@ -185,13 +189,13 @@ class FilteredKnnTest {
             assertThat(result.similarityResultStream()
                 .map(sr -> sr.node1)
                 .collect(Collectors.toSet())
-            ).containsExactly(graph.toMappedNodeId(filteredSourceNode));
+            ).containsExactly(mappedIdFunction.of(filteredSourceNode));
         }
 
         @Test
         void shouldOnlyProduceResultsForMultipleFilteredSourceNode() {
             var filteredNodes = List.of("a", "b");
-            var internalFilteredNodes = filteredNodes.stream().map(graph::toMappedNodeId).collect(Collectors.toSet());
+            var internalFilteredNodes = filteredNodes.stream().map(mappedIdFunction::of).collect(Collectors.toSet());
 
             var knnSans = KnnParametersSansNodeCount.create(
                 new Concurrency(1),
@@ -223,7 +227,7 @@ class FilteredKnnTest {
             assertThat(result.similarityResultStream()
                 .map(sr -> sr.node1)
                 .collect(Collectors.toSet())
-            ).isEqualTo(filteredNodes.stream().map(graph::toMappedNodeId).collect(Collectors.toSet()));
+            ).isEqualTo(filteredNodes.stream().map(mappedIdFunction::of).collect(Collectors.toSet()));
         }
     }
 
@@ -238,10 +242,13 @@ class FilteredKnnTest {
             ", (d { knn: 3.1 } )" +
             ", (e { knn: 4.1 } )";
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @Test
         void shouldOnlyProduceResultsForFilteredTargetNode() {
             var targetNode = "a";
-            var internalNode = graph.toMappedNodeId(targetNode);
+            var internalNode = mappedIdFunction.of(targetNode);
 
             var knnSans = KnnParametersSansNodeCount.create(
                 new Concurrency(1),
@@ -275,13 +282,13 @@ class FilteredKnnTest {
             assertThat(result.similarityResultStream()
                 .map(SimilarityResult::targetNodeId)
                 .collect(Collectors.toSet())
-            ).containsExactly(graph.toMappedNodeId(targetNode));
+            ).containsExactly(mappedIdFunction.of(targetNode));
         }
 
         @Test
         void shouldOnlyProduceResultsForFilteredTargetNodes() {
             var targetNodes = List.of("a", "b");
-            var internalTargetNodes = targetNodes.stream().map(graph::toMappedNodeId).collect(Collectors.toSet());
+            var internalTargetNodes = targetNodes.stream().map(mappedIdFunction::of).collect(Collectors.toSet());
 
             var knnSans = KnnParametersSansNodeCount.create(
                 new Concurrency(1),
@@ -313,7 +320,7 @@ class FilteredKnnTest {
             assertThat(result.similarityResultStream()
                 .map(SimilarityResult::targetNodeId)
                 .collect(Collectors.toSet())
-            ).isEqualTo(targetNodes.stream().map(graph::toMappedNodeId).collect(Collectors.toSet()));
+            ).isEqualTo(targetNodes.stream().map(mappedIdFunction::of).collect(Collectors.toSet()));
         }
     }
 
@@ -390,6 +397,9 @@ class FilteredKnnTest {
             ", (d { knn: 3.1 } )" +
             ", (e { knn: 4.1 } )";
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         /**
          * Testing seeding at this level is difficult, you rely on a leap and a prayer. Here is a stab at it. If this
          * becomes unmaintainable, rely on just {@link org.neo4j.gds.similarity.filteredknn.TargetNodeFilteringTest}
@@ -404,10 +414,10 @@ class FilteredKnnTest {
              * So here we confirm the first three nodes are the undesirables ones, and tacit knowledge says they will
              * form the seed.
              */
-            var targetNodeX = graph.toMappedNodeId("x");
-            var targetNodeY = graph.toMappedNodeId("y");
-            var targetNodeZ = graph.toMappedNodeId("z");
-            var targetNodeA = graph.toMappedNodeId("a");
+            var targetNodeX = mappedIdFunction.of("x");
+            var targetNodeY = mappedIdFunction.of("y");
+            var targetNodeZ = mappedIdFunction.of("z");
+            var targetNodeA = mappedIdFunction.of("a");
             assertThat(targetNodeX).isLessThan(targetNodeY).isLessThan(targetNodeZ).isLessThan(targetNodeA);
 
             var knnSans = KnnParametersSansNodeCount.create(

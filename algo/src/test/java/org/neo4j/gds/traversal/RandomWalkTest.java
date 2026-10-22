@@ -26,9 +26,10 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.neo4j.gds.GdlSupport;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.TestProgressTracker;
+import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.User;
 import org.neo4j.gds.beta.generator.PropertyProducer;
 import org.neo4j.gds.beta.generator.RandomGraphGeneratorBuilder;
@@ -39,16 +40,18 @@ import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
-import org.neo4j.gds.progress.registration.PerDatabaseTaskStore;
-import org.neo4j.gds.progress.registration.TaskRegistryFactory;
-import org.neo4j.gds.progress.logging.LoggerForProgressTracking;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
-import org.neo4j.gds.progress.tracking.TaskProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
+import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.logging.GdsTestLog;
 import org.neo4j.gds.logging.Log;
+import org.neo4j.gds.progress.logging.LoggerForProgressTracking;
+import org.neo4j.gds.progress.registration.PerDatabaseTaskStore;
+import org.neo4j.gds.progress.registration.TaskRegistryFactory;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
+import org.neo4j.gds.progress.tracking.TaskProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.time.Duration;
@@ -73,6 +76,7 @@ import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 class RandomWalkTest {
 
     @GdlGraph
+    @GdlGraph(graphNamePrefix = "offset", idOffset = 42)
     private static final String GDL =
         "CREATE" +
         "  (a:Node1)" +
@@ -87,8 +91,81 @@ class RandomWalkTest {
         ", (b)-[:REL2]->(c)" +
         ", (c)-[:REL2]->(b)";
 
+    @GdlGraph(graphNamePrefix = "returnFactor", idOffset = 0)
+    private static final String RETURN_FACTOR_GDL =
+        "CREATE (a:Node)" +
+            ", (a)-[:REL]->(b:Node)-[:REL]->(a)" +
+            ", (b)-[:REL]->(c:Node)-[:REL]->(a)" +
+            ", (c)-[:REL]->(d:Node)-[:REL]->(a)" +
+            ", (d)-[:REL]->(e:Node)-[:REL]->(a)" +
+            ", (e)-[:REL]->(f:Node)-[:REL]->(a)" +
+            ", (f)-[:REL]->(g:Node)-[:REL]->(a)" +
+            ", (g)-[:REL]->(h:Node)-[:REL]->(a)";
+
+    @GdlGraph(graphNamePrefix = "largeInOut", idOffset = 0)
+    private static final String LARGE_IN_OUT_GDL =
+        "CREATE " +
+            "  (a:Node)" +
+            ", (b:Node)" +
+            ", (c:Node)" +
+            ", (d:Node)" +
+            ", (e:Node)" +
+            ", (f:Node)" +
+            ", (a)-[:REL]->(b)" +
+            ", (a)-[:REL]->(c)" +
+            ", (a)-[:REL]->(d)" +
+            ", (b)-[:REL]->(a)" +
+            ", (b)-[:REL]->(e)" +
+            ", (c)-[:REL]->(a)" +
+            ", (c)-[:REL]->(d)" +
+            ", (c)-[:REL]->(e)" +
+            ", (d)-[:REL]->(a)" +
+            ", (d)-[:REL]->(c)" +
+            ", (d)-[:REL]->(e)" +
+            ", (e)-[:REL]->(a)";
+
+    @GdlGraph(graphNamePrefix = "weightedWalk", idOffset = 0)
+    private static final String WEIGHTED_WALK_GDL =
+        "  (a:Node)" +
+            ", (b:Node)" +
+            ", (c:Node)" +
+            ", (a)-[:REL {weight: 100.0}]->(b)" +
+            ", (a)-[:REL {weight: 1.0}]->(c)" +
+            ", (b)-[:REL {weight: 1.0}]->(a)" +
+            ", (c)-[:REL {weight: 1.0}]->(a)";
+
     @Inject
     private TestGraph graph;
+
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
+    @Inject
+    private TestGraph offsetGraph;
+
+    @Inject
+    private IdFunction offsetIdFunction;
+
+    @Inject
+    private MappedIdFunction offsetMappedIdFunction;
+
+    @Inject
+    private Graph returnFactorGraph;
+
+    @Inject
+    private GraphStore returnFactorGraphStore;
+
+    @Inject
+    private Graph largeInOutGraph;
+
+    @Inject
+    private GraphStore largeInOutGraphStore;
+
+    @Inject
+    private Graph weightedWalkGraph;
+
+    @Inject
+    private GraphStore weightedWalkGraphStore;
 
     @Test
     void testWithDefaultConfig() {
@@ -110,7 +187,7 @@ class RandomWalkTest {
 
         int expectedNumberOfWalks = walkParameters.walksPerNode() * 3;
         assertEquals(expectedNumberOfWalks, result.size());
-        long nodeZero = graph.toMappedNodeId("a");
+        long nodeZero = mappedIdFunction.of("a");
         long[] walkForNodeZero = result
             .stream()
             .filter(arr -> arr[0] == nodeZero)
@@ -184,7 +261,7 @@ class RandomWalkTest {
         int expectedNumberOfWalks = walkParameters.walksPerNode() * 3;
         List<long[]> result = randomWalk.compute().toList();
         assertEquals(expectedNumberOfWalks, result.size());
-        long nodeZero = graph.toMappedNodeId("a");
+        long nodeZero = mappedIdFunction.of("a");
         long[] walkForNodeZero = result
             .stream()
             .filter(arr -> arr[0] == nodeZero)
@@ -196,20 +273,11 @@ class RandomWalkTest {
 
     @Test
     void returnFactorShouldMakeWalksIncludeStartNodeMoreOften() {
-        var graph = fromGdl("CREATE (a:Node)" +
-                 ", (a)-[:REL]->(b:Node)-[:REL]->(a)" +
-                 ", (b)-[:REL]->(c:Node)-[:REL]->(a)" +
-                 ", (c)-[:REL]->(d:Node)-[:REL]->(a)" +
-                 ", (d)-[:REL]->(e:Node)-[:REL]->(a)" +
-                 ", (e)-[:REL]->(f:Node)-[:REL]->(a)" +
-                 ", (f)-[:REL]->(g:Node)-[:REL]->(a)" +
-                 ", (g)-[:REL]->(h:Node)-[:REL]->(a)");
-
         var walkParameters = new WalkParameters(100, 10, 0.01, 1.0);
 
         RandomWalk randomWalk = RandomWalk.create(
             Log.noOpLog(),
-            graph,
+            returnFactorGraph,
             new Concurrency(4),
             walkParameters,
             List.of(),
@@ -220,12 +288,13 @@ class RandomWalkTest {
             TerminationFlag.RUNNING_TRUE
         );
 
+        var nodeTranslator = returnFactorGraphStore.nodeTranslator(returnFactorGraph.rootNodeMapping());
         var nodeCounter = new HashMap<Long, Long>();
         randomWalk
             .compute()
-            .filter(arr -> graph.toOriginalNodeId(arr[0]) == 0)
+            .filter(arr -> nodeTranslator.toOriginalNodeId(arr[0]) == 0)
             .forEach(arr -> Arrays.stream(arr).forEach(n -> {
-                    long neo4jId = graph.toOriginalNodeId(n);
+                long neo4jId = nodeTranslator.toOriginalNodeId(n);
                     nodeCounter.merge(neo4jId, 1L, Long::sum);
                 })
             );
@@ -243,31 +312,11 @@ class RandomWalkTest {
 
     @Test
     void largeInOutFactorShouldMakeTheWalkKeepTheSameDistance() {
-        var graph = fromGdl("CREATE " +
-                 "  (a:Node)" +
-                 ", (b:Node)" +
-                 ", (c:Node)" +
-                 ", (d:Node)" +
-                 ", (e:Node)" +
-                 ", (f:Node)" +
-                 ", (a)-[:REL]->(b)" +
-                 ", (a)-[:REL]->(c)" +
-                 ", (a)-[:REL]->(d)" +
-                 ", (b)-[:REL]->(a)" +
-                 ", (b)-[:REL]->(e)" +
-                 ", (c)-[:REL]->(a)" +
-                 ", (c)-[:REL]->(d)" +
-                 ", (c)-[:REL]->(e)" +
-                 ", (d)-[:REL]->(a)" +
-                 ", (d)-[:REL]->(c)" +
-                 ", (d)-[:REL]->(e)" +
-                 ", (e)-[:REL]->(a)");
-
         var walkParameters = new WalkParameters(1000, 10, 0.1, 100_000.0);
 
         RandomWalk randomWalk = RandomWalk.create(
             Log.noOpLog(),
-            graph,
+            largeInOutGraph,
             new Concurrency(4),
             walkParameters,
             List.of(),
@@ -278,12 +327,13 @@ class RandomWalkTest {
             TerminationFlag.RUNNING_TRUE
         );
 
+        var nodeTranslator = largeInOutGraphStore.nodeTranslator(largeInOutGraph.rootNodeMapping());
         var nodeCounter = new HashMap<Long, Long>();
         randomWalk
             .compute()
-            .filter(arr -> graph.toOriginalNodeId(arr[0]) == 0)
+            .filter(arr -> nodeTranslator.toOriginalNodeId(arr[0]) == 0)
             .forEach(arr -> Arrays.stream(arr).forEach(n -> {
-                    long neo4jId = graph.toOriginalNodeId(n);
+                long neo4jId = nodeTranslator.toOriginalNodeId(n);
                     nodeCounter.merge(neo4jId, 1L, Long::sum);
                 })
             );
@@ -300,21 +350,11 @@ class RandomWalkTest {
 
     @Test
     void shouldRespectRelationshipWeights() {
-        var graph = fromGdl(
-            "  (a:Node)" +
-            ", (b:Node)" +
-            ", (c:Node)" +
-            ", (a)-[:REL {weight: 100.0}]->(b)" +
-            ", (a)-[:REL {weight: 1.0}]->(c)" +
-            ", (b)-[:REL {weight: 1.0}]->(a)" +
-            ", (c)-[:REL {weight: 1.0}]->(a)"
-        );
-
         var walkParameters = new WalkParameters(1, 1000, 1.0, 1.0);
 
         RandomWalk randomWalk = RandomWalk.create(
             Log.noOpLog(),
-            graph,
+            weightedWalkGraph,
             new Concurrency(1),
             walkParameters,
             List.of(),
@@ -325,11 +365,12 @@ class RandomWalkTest {
             TerminationFlag.RUNNING_TRUE
         );
 
+        var nodeTranslator = weightedWalkGraphStore.nodeTranslator(weightedWalkGraph.rootNodeMapping());
         var nodeCounter = new HashMap<Long, Long>();
         randomWalk
             .compute()
             .forEach(arr -> Arrays.stream(arr).forEach(n -> {
-                    long neo4jId = graph.toOriginalNodeId(n);
+                long neo4jId = nodeTranslator.toOriginalNodeId(n);
                     nodeCounter.merge(neo4jId, 1L, Long::sum);
                 })
             );
@@ -403,20 +444,18 @@ class RandomWalkTest {
 
     @Test
     void testWithConfiguredOffsetStartNodes() {
-        var graph = GdlSupport.fromGdl(GDL, 42);
+        var aOriginalId = offsetIdFunction.of("a");
+        var bOriginalId = offsetIdFunction.of("b");
 
-        var aOriginalId = graph.toOriginalNodeId("a");
-        var bOriginalId = graph.toOriginalNodeId("b");
-
-        var aInternalId = graph.toMappedNodeId(aOriginalId);
-        var bInternalId = graph.toMappedNodeId(bOriginalId);
+        var aInternalId = offsetMappedIdFunction.of("a");
+        var bInternalId = offsetMappedIdFunction.of("b");
 
         var sourceNodes = List.of(aOriginalId, bOriginalId);
         var walkParameters = new WalkParameters(1, 3, 1.0, 1.0);
 
         var randomWalk = RandomWalk.create(
             Log.noOpLog(),
-            graph,
+            offsetGraph,
             new Concurrency(4),
             walkParameters,
             sourceNodes,

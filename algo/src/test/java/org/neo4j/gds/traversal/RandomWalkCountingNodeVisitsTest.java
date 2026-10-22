@@ -27,10 +27,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.List;
@@ -58,6 +59,9 @@ class RandomWalkCountingNodeVisitsTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @ParameterizedTest(name = "Concurrency: {0}")
     @ValueSource(ints = {1, 12})
     void randomWalksSansPaths(int concurrency, SoftAssertions assertions) {
@@ -77,10 +81,10 @@ class RandomWalkCountingNodeVisitsTest {
 
         assertions.assertThat(result).isNotNull();
         assertions.assertThat(result.size()).isEqualTo(graph.nodeCount());
-        assertions.assertThat(result.get(graph.toMappedNodeId("a"))).isEqualTo(545);
-        assertions.assertThat(result.get(graph.toMappedNodeId("b"))).isEqualTo(789);
-        assertions.assertThat(result.get(graph.toMappedNodeId("c"))).isEqualTo(1066);
-        assertions.assertThat(result.get(graph.toMappedNodeId("d"))).isEqualTo(0);
-        assertions.assertThat(result.get(graph.toMappedNodeId("e"))).isEqualTo(0);
+        assertions.assertThat(result.get(mappedIdFunction.of("a"))).isEqualTo(545);
+        assertions.assertThat(result.get(mappedIdFunction.of("b"))).isEqualTo(789);
+        assertions.assertThat(result.get(mappedIdFunction.of("c"))).isEqualTo(1066);
+        assertions.assertThat(result.get(mappedIdFunction.of("d"))).isEqualTo(0);
+        assertions.assertThat(result.get(mappedIdFunction.of("e"))).isEqualTo(0);
     }
 }

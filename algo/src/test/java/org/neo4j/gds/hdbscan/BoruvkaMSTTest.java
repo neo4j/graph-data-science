@@ -31,13 +31,14 @@ import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
-import org.neo4j.gds.progress.registration.TaskRegistry;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
-import org.neo4j.gds.progress.tracking.TaskProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.logging.GdsTestLog;
+import org.neo4j.gds.progress.registration.TaskRegistry;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
+import org.neo4j.gds.progress.tracking.TaskProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.List;
@@ -70,6 +71,9 @@ class BoruvkaMSTTest {
         @Inject
         private TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @ParameterizedTest
         @ValueSource(ints={1,4})
         void shouldReturnEuclideanMSTWithZeroCoreValues(int concurrency) {
@@ -97,14 +101,14 @@ class BoruvkaMSTTest {
             var result = boruvka.compute();
 
             var expected = List.of(
-                new Edge(graph.toMappedNodeId("g"), graph.toMappedNodeId("h"), 2.23606797749979),
-                new Edge(graph.toMappedNodeId("i"), graph.toMappedNodeId("h"), 18.0),
-                new Edge(graph.toMappedNodeId("a"), graph.toMappedNodeId("d"), 1.4142135623730951),
-                new Edge(graph.toMappedNodeId("b"), graph.toMappedNodeId("c"), 1.0),
-                new Edge(graph.toMappedNodeId("e"), graph.toMappedNodeId("g"), 2.0),
-                new Edge(graph.toMappedNodeId("f"), graph.toMappedNodeId("g"), 1.0),
-                new Edge(graph.toMappedNodeId("e"), graph.toMappedNodeId("d"), 6.0),
-                new Edge(graph.toMappedNodeId("b"), graph.toMappedNodeId("d"), 3.1622776601683795)
+                new Edge(mappedIdFunction.of("g"), mappedIdFunction.of("h"), 2.23606797749979),
+                new Edge(mappedIdFunction.of("i"), mappedIdFunction.of("h"), 18.0),
+                new Edge(mappedIdFunction.of("a"), mappedIdFunction.of("d"), 1.4142135623730951),
+                new Edge(mappedIdFunction.of("b"), mappedIdFunction.of("c"), 1.0),
+                new Edge(mappedIdFunction.of("e"), mappedIdFunction.of("g"), 2.0),
+                new Edge(mappedIdFunction.of("f"), mappedIdFunction.of("g"), 1.0),
+                new Edge(mappedIdFunction.of("e"), mappedIdFunction.of("d"), 6.0),
+                new Edge(mappedIdFunction.of("b"), mappedIdFunction.of("d"), 3.1622776601683795)
             );
 
             assertThat(result.edges().toArray())
@@ -138,6 +142,9 @@ class BoruvkaMSTTest {
         @Inject
         private TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @ParameterizedTest
         @ValueSource(ints={1,4})
         void shouldReturnEuclideanMSTWithZeroCoreValues(int concurrency) {
@@ -165,11 +172,11 @@ class BoruvkaMSTTest {
             var result = dualTree.compute();
 
             var expected = List.of(
-                new Edge(graph.toMappedNodeId("a"), graph.toMappedNodeId("b"), 3.1622776601683795),
-                new Edge(graph.toMappedNodeId("b"), graph.toMappedNodeId("f"), 2.8284271247461903),
-                new Edge(graph.toMappedNodeId("c"), graph.toMappedNodeId("f"), 4.47213595499958),
-                new Edge(graph.toMappedNodeId("d"), graph.toMappedNodeId("b"), 3.1622776601683795),
-                new Edge(graph.toMappedNodeId("e"), graph.toMappedNodeId("f"), 1.4142135623730951)
+                new Edge(mappedIdFunction.of("a"), mappedIdFunction.of("b"), 3.1622776601683795),
+                new Edge(mappedIdFunction.of("b"), mappedIdFunction.of("f"), 2.8284271247461903),
+                new Edge(mappedIdFunction.of("c"), mappedIdFunction.of("f"), 4.47213595499958),
+                new Edge(mappedIdFunction.of("d"), mappedIdFunction.of("b"), 3.1622776601683795),
+                new Edge(mappedIdFunction.of("e"), mappedIdFunction.of("f"), 1.4142135623730951)
             );
 
             assertThat(result.edges().toArray())
@@ -206,6 +213,9 @@ class BoruvkaMSTTest {
         @Inject
         private TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @ParameterizedTest
         @ValueSource(ints={1,4})
         void shouldReturnEuclideanMSTWithZeroCoreValues(int concurrency) {
@@ -233,11 +243,11 @@ class BoruvkaMSTTest {
             var result = boruvka.compute();
 
             var expected = List.of(
-                new Edge(graph.toMappedNodeId("a"), graph.toMappedNodeId("d"), 0.5),
-                new Edge(graph.toMappedNodeId("e"), graph.toMappedNodeId("f"), 1.0),
-                new Edge(graph.toMappedNodeId("b"), graph.toMappedNodeId("d"), 1.118033988749895),
-                new Edge(graph.toMappedNodeId("b"), graph.toMappedNodeId("c"), 2.8284271247461903),
-                new Edge(graph.toMappedNodeId("c"), graph.toMappedNodeId("e"), 997.0045135304052)
+                new Edge(mappedIdFunction.of("a"), mappedIdFunction.of("d"), 0.5),
+                new Edge(mappedIdFunction.of("e"), mappedIdFunction.of("f"), 1.0),
+                new Edge(mappedIdFunction.of("b"), mappedIdFunction.of("d"), 1.118033988749895),
+                new Edge(mappedIdFunction.of("b"), mappedIdFunction.of("c"), 2.8284271247461903),
+                new Edge(mappedIdFunction.of("c"), mappedIdFunction.of("e"), 997.0045135304052)
             );
 
             assertThat(result.edges().toArray())

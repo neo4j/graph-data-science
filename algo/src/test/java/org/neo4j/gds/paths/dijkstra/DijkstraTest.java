@@ -26,12 +26,12 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.TestGraph;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.paths.PathResult;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.ArrayList;
@@ -77,13 +77,16 @@ final class DijkstraTest {
         @Inject
         private TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @Test
         void nonExisting() {
 
             var paths = new Dijkstra(
                     graph,
-                    graph.toMappedNodeId("f"),
-                    new SingleTarget(graph.toMappedNodeId("a")),
+                mappedIdFunction.of("f"),
+                new SingleTarget(mappedIdFunction.of("a")),
                     false,
                     Optional.empty(),
                     ProgressTracker.NULL_TRACKER,
@@ -97,12 +100,21 @@ final class DijkstraTest {
 
         @Test
         void sourceTarget() {
-            var expected = expected(graph::toMappedNodeId, 0, new double[]{0.0, 2.0, 5.0, 9.0, 20.0}, "a", "c", "e", "d", "f");
+            var expected = expected(
+                mappedIdFunction::of,
+                0,
+                new double[]{0.0, 2.0, 5.0, 9.0, 20.0},
+                "a",
+                "c",
+                "e",
+                "d",
+                "f"
+            );
 
             var path = new Dijkstra(
                 graph,
-                graph.toMappedNodeId("a"),
-                new SingleTarget(graph.toMappedNodeId("f")),
+                mappedIdFunction.of("a"),
+                new SingleTarget(mappedIdFunction.of("f")),
                 false,
                 Optional.empty(),
                 ProgressTracker.NULL_TRACKER,
@@ -117,12 +129,12 @@ final class DijkstraTest {
         @ParameterizedTest
         @MethodSource("predicatesAndPaths")
         void sourceTargetWithRelationshipFilter(Dijkstra.RelationshipFilter relationshipFilter, double[] expectedCosts, List<String> expectedPath) {
-            var expected = expected(graph::toMappedNodeId, 0, expectedCosts, expectedPath.toArray(String[]::new));
+            var expected = expected(mappedIdFunction::of, 0, expectedCosts, expectedPath.toArray(String[]::new));
 
             var dijkstra =  new Dijkstra(
                     graph,
-                    graph.toMappedNodeId(expectedPath.getFirst()),
-                    new SingleTarget(graph.toMappedNodeId(expectedPath.getLast())),
+                mappedIdFunction.of(expectedPath.getFirst()),
+                new SingleTarget(mappedIdFunction.of(expectedPath.getLast())),
                     false,
                     Optional.empty(),
                     ProgressTracker.NULL_TRACKER,
@@ -140,14 +152,14 @@ final class DijkstraTest {
         @Test
         void sourceTargetWithRelationshipIds() {
             var expected = PathResult.withRelationshipsIds(
-                expected(graph::toMappedNodeId, 0, new double[]{0.0, 2.0, 5.0, 9.0, 20.0}, "a", "c", "e", "d", "f"),
+                expected(mappedIdFunction::of, 0, new double[]{0.0, 2.0, 5.0, 9.0, 20.0}, "a", "c", "e", "d", "f"),
                 new long[]{1, 0, 0, 0}
             );
 
             var path = new Dijkstra(
                     graph,
-                    graph.toMappedNodeId("a"),
-                    new SingleTarget(graph.toMappedNodeId("f")),
+                mappedIdFunction.of("a"),
+                new SingleTarget(mappedIdFunction.of("f")),
                     true,
                     Optional.empty(),
                     ProgressTracker.NULL_TRACKER,
@@ -161,14 +173,14 @@ final class DijkstraTest {
         }
 
         Stream<Arguments> predicatesAndPaths() {
-            IdFunction idFunction = graph::toMappedNodeId;
             return Stream.of(
                 Arguments.of((Dijkstra.RelationshipFilter) (source, target, relationshipId) ->
-                    source != idFunction.of("c"), new double[]{0.0, 4.0, 14.0, 25.0}, List.of("a", "b", "d", "f")),
+                    source != mappedIdFunction.of("c"), new double[]{0.0, 4.0, 14.0, 25.0}, List.of("a", "b", "d", "f")
+                ),
                 Arguments.of(
                     (Dijkstra.RelationshipFilter) (source, target, relationshipId) ->
-                        !((source == idFunction.of("a") && target == idFunction.of("c")) ||
-                          (source == idFunction.of("b") && target == idFunction.of("d"))),
+                        !((source == mappedIdFunction.of("a") && target == mappedIdFunction.of("c")) ||
+                            (source == mappedIdFunction.of("b") && target == mappedIdFunction.of("d"))),
                     new double[]{0.0, 4.0, 9.0, 12.0, 16.0, 27.0},
                     List.of("a", "b", "c", "e", "d", "f")
                 )
@@ -178,17 +190,17 @@ final class DijkstraTest {
         @Test
         void singleSource() {
             var expected = Set.of(
-                expected(graph::toMappedNodeId, 0, new double[]{0.0}, "a"),
-                expected(graph::toMappedNodeId, 1, new double[]{0.0, 2.0}, "a", "c"),
-                expected(graph::toMappedNodeId, 2, new double[]{0.0, 4.0}, "a", "b"),
-                expected(graph::toMappedNodeId, 3, new double[]{0.0, 2.0, 5.0}, "a", "c", "e"),
-                expected(graph::toMappedNodeId, 4, new double[]{0.0, 2.0, 5.0, 9.0}, "a", "c", "e", "d"),
-                expected(graph::toMappedNodeId, 5, new double[]{0.0, 2.0, 5.0, 9.0, 20.0}, "a", "c", "e", "d", "f")
+                expected(mappedIdFunction::of, 0, new double[]{0.0}, "a"),
+                expected(mappedIdFunction::of, 1, new double[]{0.0, 2.0}, "a", "c"),
+                expected(mappedIdFunction::of, 2, new double[]{0.0, 4.0}, "a", "b"),
+                expected(mappedIdFunction::of, 3, new double[]{0.0, 2.0, 5.0}, "a", "c", "e"),
+                expected(mappedIdFunction::of, 4, new double[]{0.0, 2.0, 5.0, 9.0}, "a", "c", "e", "d"),
+                expected(mappedIdFunction::of, 5, new double[]{0.0, 2.0, 5.0, 9.0, 20.0}, "a", "c", "e", "d", "f")
             );
 
             var paths = new Dijkstra(
                     graph,
-                    graph.toMappedNodeId("a"),
+                mappedIdFunction.of("a"),
                     new AllTargets(),
                     false,
                     Optional.empty(),
@@ -202,18 +214,16 @@ final class DijkstraTest {
 
         @Test
         void singleSourceFromDisconnectedNode() {
-            IdFunction idFunction = graph::toMappedNodeId;
-
             var expected = Set.of(
-                expected(idFunction, 0, new double[]{0.0}, "c"),
-                expected(idFunction, 1, new double[]{0.0, 3.0}, "c", "e"),
-                expected(idFunction, 2, new double[]{0.0, 3.0, 7.0}, "c", "e", "d"),
-                expected(idFunction, 3, new double[]{0.0, 3.0, 7.0, 18.0}, "c", "e", "d", "f")
+                expected(mappedIdFunction::of, 0, new double[]{0.0}, "c"),
+                expected(mappedIdFunction::of, 1, new double[]{0.0, 3.0}, "c", "e"),
+                expected(mappedIdFunction::of, 2, new double[]{0.0, 3.0, 7.0}, "c", "e", "d"),
+                expected(mappedIdFunction::of, 3, new double[]{0.0, 3.0, 7.0, 18.0}, "c", "e", "d", "f")
             );
 
             var paths = new Dijkstra(
                     graph,
-                    graph.toMappedNodeId("c"),
+                mappedIdFunction.of("c"),
                     new AllTargets(),
                     false,
                     Optional.empty(),
@@ -258,14 +268,25 @@ final class DijkstraTest {
         @Inject
         private TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @Test
         void sourceTarget() {
-            var expected = expected(graph::toMappedNodeId, 0, new double[]{0.0, 2.0, 10.0, 11.0}, "n1", "n3", "n6", "n7");
+            var expected = expected(
+                mappedIdFunction::of,
+                0,
+                new double[]{0.0, 2.0, 10.0, 11.0},
+                "n1",
+                "n3",
+                "n6",
+                "n7"
+            );
 
             var path = new Dijkstra(
                     graph,
-                    graph.toMappedNodeId("n1"),
-                    new SingleTarget(graph.toMappedNodeId("n7")),
+                mappedIdFunction.of("n1"),
+                new SingleTarget(mappedIdFunction.of("n7")),
                     false,
                     Optional.empty(),
                     ProgressTracker.NULL_TRACKER,
@@ -281,12 +302,12 @@ final class DijkstraTest {
         @Test
         void sourceTargets() {
 
-            var n6 = graph.toMappedNodeId("n6");
-            var n7 = graph.toMappedNodeId("n7");
+            var n6 = mappedIdFunction.of("n6");
+            var n7 = mappedIdFunction.of("n7");
 
             var path = new Dijkstra(
                     graph,
-                graph.toMappedNodeId("n1"),
+                mappedIdFunction.of("n1"),
                    Targets.of(List.of(n6,n7)),
                     false,
                     Optional.empty(),
@@ -300,21 +321,19 @@ final class DijkstraTest {
 
         @Test
         void singleSource() {
-            IdFunction mappedId = graph::toMappedNodeId;
-
             var expected = Set.of(
-                expected(mappedId, 0, new double[]{0.0}, "n1"),
-                expected(mappedId, 1, new double[]{0.0, 2.0}, "n1", "n3"),
-                expected(mappedId, 2, new double[]{0.0, 2.0, 5.0}, "n1", "n3", "n5"),
-                expected(mappedId, 3, new double[]{0.0, 6.0}, "n1", "n2"),
-                expected(mappedId, 4, new double[]{0.0, 2.0, 5.0, 9.0}, "n1", "n3", "n5", "n4"),
-                expected(mappedId, 5, new double[]{0.0, 2.0, 10.0}, "n1", "n3", "n6"),
-                expected(mappedId, 6, new double[]{0.0, 2.0, 10.0, 11.0}, "n1", "n3", "n6", "n7")
+                expected(mappedIdFunction::of, 0, new double[]{0.0}, "n1"),
+                expected(mappedIdFunction::of, 1, new double[]{0.0, 2.0}, "n1", "n3"),
+                expected(mappedIdFunction::of, 2, new double[]{0.0, 2.0, 5.0}, "n1", "n3", "n5"),
+                expected(mappedIdFunction::of, 3, new double[]{0.0, 6.0}, "n1", "n2"),
+                expected(mappedIdFunction::of, 4, new double[]{0.0, 2.0, 5.0, 9.0}, "n1", "n3", "n5", "n4"),
+                expected(mappedIdFunction::of, 5, new double[]{0.0, 2.0, 10.0}, "n1", "n3", "n6"),
+                expected(mappedIdFunction::of, 6, new double[]{0.0, 2.0, 10.0, 11.0}, "n1", "n3", "n6", "n7")
             );
 
             var paths = new Dijkstra(
                 graph,
-                graph.toMappedNodeId("n1"),
+                mappedIdFunction.of("n1"),
                 new AllTargets(),
                 false,
                 Optional.empty(),
@@ -349,9 +368,21 @@ final class DijkstraTest {
         @Inject
         private TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @Test
         void sourceTargetWithHeuristic() {
-            var expected = expected(graph::toMappedNodeId, 0, new double[]{0.0, 2.0, 5.0, 9.0, 20.0}, "a", "c", "e", "d", "f");
+            var expected = expected(
+                mappedIdFunction::of,
+                0,
+                new double[]{0.0, 2.0, 5.0, 9.0, 20.0},
+                "a",
+                "c",
+                "e",
+                "d",
+                "f"
+            );
 
             var heapComparisons = new ArrayList<Long>();
 
@@ -362,8 +393,8 @@ final class DijkstraTest {
 
             var path = new Dijkstra(
                     graph,
-                    graph.toMappedNodeId("a"),
-                    new SingleTarget(graph.toMappedNodeId("f")),
+                mappedIdFunction.of("a"),
+                new SingleTarget(mappedIdFunction.of("f")),
                     false,
                     Optional.of(heuristicFunction),
                     ProgressTracker.NULL_TRACKER,

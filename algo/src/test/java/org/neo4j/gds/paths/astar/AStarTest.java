@@ -29,13 +29,14 @@ import org.neo4j.gds.applications.algorithms.machinery.AlgorithmLabel;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
-import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.logging.GdsTestLog;
 import org.neo4j.gds.paths.RelationshipCountProgressTaskFactory;
+import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -91,10 +92,13 @@ class AStarTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @Test
     void sourceTarget() {
         var expected = expected(
-            graph::toMappedNodeId,
+            mappedIdFunction::of,
             0,
             new double[]{0.0, 29.0, 723.0, 895.0, 996.0, 1353.0, 1652.0, 2392.0, 2979.0},
             "nA", "nB", "nC", "nD", "nE", "nF", "nG", "nH", "nX"
@@ -103,8 +107,8 @@ class AStarTest {
         var parameters = new AStarParameters(
             "longitude",
             "latitude",
-            graph.toMappedNodeId("nA"),
-            graph.toMappedNodeId("nX"),
+            mappedIdFunction.of("nA"),
+            mappedIdFunction.of("nX"),
             new Concurrency(4)
         );
         var result = AStar
@@ -136,8 +140,8 @@ class AStarTest {
         var parameters = new AStarParameters(
             "longitude",
             "latitude",
-            graph.toMappedNodeId("nA"),
-            graph.toMappedNodeId("nX"),
+            mappedIdFunction.of("nA"),
+            mappedIdFunction.of("nX"),
             new Concurrency(4)
         );
         AStar.sourceTarget(

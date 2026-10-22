@@ -653,24 +653,23 @@ class IntersectingTriangleCountTest {
         // (b) is connected to (x) and (y), both have smaller ids than (c)
         // TC tries to find (b)-(c) und the union graph has to exhaust all cursors during advance
         // to learn that there are only nodes that are smaller than (c)
-        var testGraph = GdlSupport.fromGdl(
-            "CREATE" +
-                "  (a)-[:T]->(b)" +
-                " ,(b)-[:X]->(x)" +
-                " ,(b)-[:Y]->(y)" +
-                " ,(a)-[:T]->(c)",
-            UNDIRECTED
-        );
+        var gdl = "CREATE" +
+            "  (a)-[:T]->(b)" +
+            " ,(b)-[:X]->(x)" +
+            " ,(b)-[:Y]->(y)" +
+            " ,(a)-[:T]->(c)";
+        var testGraph = GdlSupport.fromGdl(gdl, UNDIRECTED);
+        var nodeTranslator = GdlSupport.graphStoreFromGDL(gdl).nodeTranslator(testGraph.rootNodeMapping());
 
         var result = compute(testGraph.graph(), new Concurrency(4), Long.MAX_VALUE);
 
         assertThat(result.globalTriangles()).isEqualTo(0L);
         assertThat(result.localTriangles())
-            .returns(0L, t -> t.get(testGraph.toMappedNodeId("a")))
-            .returns(0L, t -> t.get(testGraph.toMappedNodeId("b")))
-            .returns(0L, t -> t.get(testGraph.toMappedNodeId("c")))
-            .returns(0L, t -> t.get(testGraph.toMappedNodeId("x")))
-            .returns(0L, t -> t.get(testGraph.toMappedNodeId("y")));
+            .returns(0L, t -> t.get(nodeTranslator.toMappedNodeId(testGraph.toOriginalNodeId("a"))))
+            .returns(0L, t -> t.get(nodeTranslator.toMappedNodeId(testGraph.toOriginalNodeId("b"))))
+            .returns(0L, t -> t.get(nodeTranslator.toMappedNodeId(testGraph.toOriginalNodeId("c"))))
+            .returns(0L, t -> t.get(nodeTranslator.toMappedNodeId(testGraph.toOriginalNodeId("x"))))
+            .returns(0L, t -> t.get(nodeTranslator.toMappedNodeId(testGraph.toOriginalNodeId("y"))));
     }
 
     private TriangleCountResult compute(Graph graph) {

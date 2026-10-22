@@ -23,15 +23,18 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.RelationshipType;
-import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
+import org.neo4j.gds.core.huge.HugeGraph;
+import org.neo4j.gds.core.loading.CSRGraphStoreUtil;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.core.loading.construction.RelationshipsBuilder;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Collections;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -46,8 +49,15 @@ class LargeIntersectingTriangleCountTest {
         long centerId = TRIANGLE_COUNT;
 
         var graph = produceRingStar(TRIANGLE_COUNT + 1l);
+        var graphStore = CSRGraphStoreUtil.createFromGraph(
+            DatabaseId.random(),
+            graph,
+            Optional.empty(),
+            new Concurrency(1)
+        );
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
-        var mappedCenterId = graph.toMappedNodeId(centerId);
+        var mappedCenterId = nodeTranslator.toMappedNodeId(centerId);
         var result = IntersectingTriangleCount.create(
             graph,
             new Concurrency(concurrency),
@@ -72,7 +82,7 @@ class LargeIntersectingTriangleCountTest {
 
     }
 
-    private Graph produceRingStar(long nodeCount) {
+    private HugeGraph produceRingStar(long nodeCount) {
         long centerOriginalId = nodeCount - 1;
 
         var nodesBuilder = GraphFactory.initNodesBuilder()

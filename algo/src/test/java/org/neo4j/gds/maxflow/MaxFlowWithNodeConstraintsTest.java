@@ -29,6 +29,7 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -66,15 +67,18 @@ class MaxFlowWithNodeConstraintsTest {
         @Inject
         private TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @Test
         void shouldFindTheCorrectFlow(){
             //b has capacity 10 //c has capacity 6 //d has capacity 2// e has capacity 4
 
             var capacities = Map.of(
-                graph.toMappedNodeId("b"),10d,
-                graph.toMappedNodeId("c"),6d,
-                graph.toMappedNodeId("d"),2d,
-                graph.toMappedNodeId("e"),4d
+                mappedIdFunction.of("b"), 10d,
+                mappedIdFunction.of("c"), 6d,
+                mappedIdFunction.of("d"), 2d,
+                mappedIdFunction.of("e"), 4d
             );
 
             var nodeProps = new DoubleNodePropertyValues(){
@@ -89,11 +93,11 @@ class MaxFlowWithNodeConstraintsTest {
                 }
             };
 
-            TranslatedMapInputNodes sources = new TranslatedMapInputNodes(Map.of(graph.toMappedNodeId("a"), 100d));
-            TranslatedMapInputNodes sinks = new TranslatedMapInputNodes(Map.of(graph.toMappedNodeId("f"), 100d));
+            TranslatedMapInputNodes sources = new TranslatedMapInputNodes(Map.of(mappedIdFunction.of("a"), 100d));
+            TranslatedMapInputNodes sinks = new TranslatedMapInputNodes(Map.of(mappedIdFunction.of("f"), 100d));
 
-            NodeWithValue[] supply =new NodeWithValue[]{new NodeWithValue(graph.toMappedNodeId("a"),100)};
-            NodeWithValue[] demand =new NodeWithValue[]{new NodeWithValue(graph.toMappedNodeId("f"),100)};
+            NodeWithValue[] supply = new NodeWithValue[]{new NodeWithValue(mappedIdFunction.of("a"), 100)};
+            NodeWithValue[] demand = new NodeWithValue[]{new NodeWithValue(mappedIdFunction.of("f"), 100)};
 
 
             var nodeConstraints = NodeConstraintsFromPropertyIdMap.create(
@@ -125,11 +129,11 @@ class MaxFlowWithNodeConstraintsTest {
              var flowResult = flowGraph.createFlowResult();
              assertThat(flowResult.totalFlow()).isEqualTo(2);
              var expectedRelationships = Set.of(
-                 new FlowRelationship(graph.toMappedNodeId("a"),graph.toMappedNodeId("b"),2),
-                 new FlowRelationship(graph.toMappedNodeId("b"),graph.toMappedNodeId("c"),2),
-                 new FlowRelationship(graph.toMappedNodeId("c"),graph.toMappedNodeId("d"),2),
-                 new FlowRelationship(graph.toMappedNodeId("d"),graph.toMappedNodeId("e"),2),
-                 new FlowRelationship(graph.toMappedNodeId("e"),graph.toMappedNodeId("f"),2)
+                 new FlowRelationship(mappedIdFunction.of("a"), mappedIdFunction.of("b"), 2),
+                 new FlowRelationship(mappedIdFunction.of("b"), mappedIdFunction.of("c"), 2),
+                 new FlowRelationship(mappedIdFunction.of("c"), mappedIdFunction.of("d"), 2),
+                 new FlowRelationship(mappedIdFunction.of("d"), mappedIdFunction.of("e"), 2),
+                 new FlowRelationship(mappedIdFunction.of("e"), mappedIdFunction.of("f"), 2)
              );
              assertThat(flowResult.flow().toArray()).containsExactlyInAnyOrderElementsOf(expectedRelationships);
         }
@@ -161,16 +165,19 @@ class MaxFlowWithNodeConstraintsTest {
         @Inject
         private TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @Test
         void shouldFindTheCorrectFlow(){
 
             var nodeProps = graph.nodeProperties("cap");
 
-            NodeWithValue[] supply =new NodeWithValue[]{new NodeWithValue(graph.toMappedNodeId("a"),100)};
-            NodeWithValue[] demand =new NodeWithValue[]{new NodeWithValue(graph.toMappedNodeId("f"),100)};
+            NodeWithValue[] supply = new NodeWithValue[]{new NodeWithValue(mappedIdFunction.of("a"), 100)};
+            NodeWithValue[] demand = new NodeWithValue[]{new NodeWithValue(mappedIdFunction.of("f"), 100)};
 
-            TranslatedMapInputNodes sources = new TranslatedMapInputNodes(Map.of(graph.toMappedNodeId("a"), 100d));
-            TranslatedMapInputNodes sinks = new TranslatedMapInputNodes(Map.of(graph.toMappedNodeId("f"), 100d));
+            TranslatedMapInputNodes sources = new TranslatedMapInputNodes(Map.of(mappedIdFunction.of("a"), 100d));
+            TranslatedMapInputNodes sinks = new TranslatedMapInputNodes(Map.of(mappedIdFunction.of("f"), 100d));
 
             var nodeConstraints = NodeConstraintsFromPropertyIdMap.create(
                 graph,
@@ -201,14 +208,14 @@ class MaxFlowWithNodeConstraintsTest {
             var flowResult = flowGraph.createFlowResult();
             assertThat(flowResult.totalFlow()).isEqualTo(13);
             var expectedRelationships = Set.of(
-                new FlowRelationship(graph.toMappedNodeId("a"),graph.toMappedNodeId("b"),5),
-                new FlowRelationship(graph.toMappedNodeId("a"),graph.toMappedNodeId("c"),8),
-                new FlowRelationship(graph.toMappedNodeId("b"),graph.toMappedNodeId("f"),1),
-                new FlowRelationship(graph.toMappedNodeId("b"),graph.toMappedNodeId("d"),4),
-                new FlowRelationship(graph.toMappedNodeId("d"),graph.toMappedNodeId("f"),4),
-                 new FlowRelationship(graph.toMappedNodeId("c"),graph.toMappedNodeId("f"),6),
-                new FlowRelationship(graph.toMappedNodeId("c"),graph.toMappedNodeId("e"),2),
-                new FlowRelationship(graph.toMappedNodeId("e"),graph.toMappedNodeId("f"),2)
+                new FlowRelationship(mappedIdFunction.of("a"), mappedIdFunction.of("b"), 5),
+                new FlowRelationship(mappedIdFunction.of("a"), mappedIdFunction.of("c"), 8),
+                new FlowRelationship(mappedIdFunction.of("b"), mappedIdFunction.of("f"), 1),
+                new FlowRelationship(mappedIdFunction.of("b"), mappedIdFunction.of("d"), 4),
+                new FlowRelationship(mappedIdFunction.of("d"), mappedIdFunction.of("f"), 4),
+                new FlowRelationship(mappedIdFunction.of("c"), mappedIdFunction.of("f"), 6),
+                new FlowRelationship(mappedIdFunction.of("c"), mappedIdFunction.of("e"), 2),
+                new FlowRelationship(mappedIdFunction.of("e"), mappedIdFunction.of("f"), 2)
             );
             assertThat(flowResult.flow().toArray()).containsExactlyInAnyOrderElementsOf(expectedRelationships);
         }

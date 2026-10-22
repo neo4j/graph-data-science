@@ -23,10 +23,11 @@ import org.junit.jupiter.api.Test;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.scaling.ScalerFactory;
 import org.neo4j.gds.scaling.ScalerType;
 import org.neo4j.gds.termination.TerminationFlag;
@@ -50,6 +51,9 @@ class ScalePropertiesMissingPropsTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @Test
     void partialArrays() {
 
@@ -70,11 +74,11 @@ class ScalePropertiesMissingPropsTest {
         var result = algo.compute();
         var resultProperties = result.scaledProperties().toArray();
 
-        assertArrayEquals(new double[]{.869, 1D,  1D }, resultProperties[(int) graph.toMappedNodeId("a")], 1e-3);
-        assertArrayEquals(new double[]{.913, NaN, NaN}, resultProperties[(int) graph.toMappedNodeId("b")], 1e-3);
-        assertArrayEquals(new double[]{.956, NaN, NaN}, resultProperties[(int) graph.toMappedNodeId("c")], 1e-3);
-        assertArrayEquals(new double[]{1D,   NaN, NaN}, resultProperties[(int) graph.toMappedNodeId("d")], 1e-3);
-        assertArrayEquals(new double[]{NaN,  NaN, NaN}, resultProperties[(int) graph.toMappedNodeId("e")], 1e-3);
+        assertArrayEquals(new double[]{.869, 1D, 1D}, resultProperties[(int) mappedIdFunction.of("a")], 1e-3);
+        assertArrayEquals(new double[]{.913, NaN, NaN}, resultProperties[(int) mappedIdFunction.of("b")], 1e-3);
+        assertArrayEquals(new double[]{.956, NaN, NaN}, resultProperties[(int) mappedIdFunction.of("c")], 1e-3);
+        assertArrayEquals(new double[]{1D, NaN, NaN}, resultProperties[(int) mappedIdFunction.of("d")], 1e-3);
+        assertArrayEquals(new double[]{NaN, NaN, NaN}, resultProperties[(int) mappedIdFunction.of("e")], 1e-3);
     }
 
     @Test
@@ -96,11 +100,11 @@ class ScalePropertiesMissingPropsTest {
         var result = algo.compute();
         var resultProperties = result.scaledProperties().toArray();
 
-        assertArrayEquals(new double[]{0D,  -.926, -1.225}, resultProperties[(int) graph.toMappedNodeId("a")], 1e-3);
-        assertArrayEquals(new double[]{0D, -.463, 0D     }, resultProperties[(int) graph.toMappedNodeId("b")], 1e-3);
-        assertArrayEquals(new double[]{0D, NaN,   1.225  }, resultProperties[(int) graph.toMappedNodeId("c")], 1e-3);
-        assertArrayEquals(new double[]{0D, NaN,   NaN    }, resultProperties[(int) graph.toMappedNodeId("d")], 1e-3);
-        assertArrayEquals(new double[]{0D, 1.389, NaN    }, resultProperties[(int) graph.toMappedNodeId("e")], 1e-3);
+        assertArrayEquals(new double[]{0D, -.926, -1.225}, resultProperties[(int) mappedIdFunction.of("a")], 1e-3);
+        assertArrayEquals(new double[]{0D, -.463, 0D}, resultProperties[(int) mappedIdFunction.of("b")], 1e-3);
+        assertArrayEquals(new double[]{0D, NaN, 1.225}, resultProperties[(int) mappedIdFunction.of("c")], 1e-3);
+        assertArrayEquals(new double[]{0D, NaN, NaN}, resultProperties[(int) mappedIdFunction.of("d")], 1e-3);
+        assertArrayEquals(new double[]{0D, 1.389, NaN}, resultProperties[(int) mappedIdFunction.of("e")], 1e-3);
     }
 
 }

@@ -26,11 +26,11 @@ import org.neo4j.gds.TestProgressTrackerHelper;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.HashMap;
@@ -73,6 +73,9 @@ class SccTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @Test
     void testDirect() {
         var scc = new Scc(graph, ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE);
@@ -108,22 +111,20 @@ class SccTest {
     }
 
     private void assertCC(HugeLongArray components) {
-        IdFunction idFunction = graph::toMappedNodeId;
-
         assertBelongSameComponent(components, List.of(
-            idFunction.of("a"),
-            idFunction.of("b"),
-            idFunction.of("c")
+            mappedIdFunction.of("a"),
+            mappedIdFunction.of("b"),
+            mappedIdFunction.of("c")
         ));
         assertBelongSameComponent(components, List.of(
-            idFunction.of("d"),
-            idFunction.of("e"),
-            idFunction.of("f")
+            mappedIdFunction.of("d"),
+            mappedIdFunction.of("e"),
+            mappedIdFunction.of("f")
         ));
         assertBelongSameComponent(components, List.of(
-            idFunction.of("g"),
-            idFunction.of("h"),
-            idFunction.of("i")
+            mappedIdFunction.of("g"),
+            mappedIdFunction.of("h"),
+            mappedIdFunction.of("i")
         ));
     }
 

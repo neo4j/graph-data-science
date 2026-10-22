@@ -39,6 +39,7 @@ import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -88,6 +89,9 @@ class LabelPropagationTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @InjectSoftAssertions
     SoftAssertions soft;
 
@@ -131,12 +135,12 @@ class LabelPropagationTest {
 
         assertArrayEquals(
             new long[]{
-                graph.toMappedNodeId("nCharles"),
-                graph.toMappedNodeId("nCharles"),
-                graph.toMappedNodeId("nDoug"),
-                graph.toMappedNodeId("nMark"),
-                graph.toMappedNodeId("nMark"),
-                graph.toMappedNodeId("nCharles")
+                mappedIdFunction.of("nCharles"),
+                mappedIdFunction.of("nCharles"),
+                mappedIdFunction.of("nDoug"),
+                mappedIdFunction.of("nMark"),
+                mappedIdFunction.of("nMark"),
+                mappedIdFunction.of("nCharles")
             },
             lp.compute().labels().toArray()
         );

@@ -38,8 +38,8 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.loading.NullPropertyMap;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.gdl.GdlFactory;
 import org.neo4j.gds.nodeproperties.DoubleArrayTestPropertyValues;
 import org.neo4j.gds.nodeproperties.DoubleTestPropertyValues;
@@ -74,6 +74,9 @@ class KnnTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @GdlGraph(graphNamePrefix = "simThreshold")
     private static final String nodeCreateQuery =
         "CREATE " +
@@ -83,6 +86,9 @@ class KnnTest {
             " ,(bob:Person {age: 30})";
     @Inject
     private TestGraph simThresholdGraph;
+
+    @Inject
+    private MappedIdFunction simThresholdMappedIdFunction;
 
     @GdlGraph(graphNamePrefix = "multPropMissing")
     private static final String nodeCreateMultipleQuery =
@@ -94,12 +100,13 @@ class KnnTest {
     @Inject
     private TestGraph multPropMissingGraph;
 
+    @Inject
+    private MappedIdFunction multPropMissingMappedIdFunction;
+
     private final KnnContext context = KnnContext.empty();
 
     @Test
     void shouldRun() {
-        IdFunction idFunction = graph::toMappedNodeId;
-
         var k = K.create(1, graph.nodeCount(), 0.5, 0.001);
 
         var knnParameters = new KnnParameters(
@@ -130,9 +137,9 @@ class KnnTest {
         assertThat(result).isNotNull();
         assertThat(result.size()).isEqualTo(3);
 
-        long nodeAId = idFunction.of("a");
-        long nodeBId = idFunction.of("b");
-        long nodeCId = idFunction.of("c");
+        long nodeAId = mappedIdFunction.of("a");
+        long nodeBId = mappedIdFunction.of("b");
+        long nodeCId = mappedIdFunction.of("c");
 
         assertCorrectNeighborList(result, nodeAId, nodeBId);
         assertCorrectNeighborList(result, nodeBId, nodeAId);
@@ -141,8 +148,6 @@ class KnnTest {
 
     @Test
     void shouldHaveEachNodeConnected() {
-        IdFunction idFunction = graph::toMappedNodeId;
-
         var k = K.create(2, graph.nodeCount(), 0.5, 0.001);
 
         var knnParameters = new KnnParameters(
@@ -173,9 +178,9 @@ class KnnTest {
         assertThat(result).isNotNull();
         assertThat(result.size()).isEqualTo(3);
 
-        long nodeAId = idFunction.of("a");
-        long nodeBId = idFunction.of("b");
-        long nodeCId = idFunction.of("c");
+        long nodeAId = mappedIdFunction.of("a");
+        long nodeBId = mappedIdFunction.of("b");
+        long nodeCId = mappedIdFunction.of("c");
 
         assertCorrectNeighborList(result, nodeAId, nodeBId, nodeCId);
         assertCorrectNeighborList(result, nodeBId, nodeAId, nodeCId);
@@ -200,8 +205,6 @@ class KnnTest {
 
     @Test
     void shouldWorkWithMultipleProperties() {
-        IdFunction idFunction = graph::toMappedNodeId;
-
         var k = K.create(1, graph.nodeCount(), 0.5, 0.001);
 
         var knnParameters = new KnnParameters(
@@ -231,9 +234,9 @@ class KnnTest {
 
         assertThat(result).isNotNull();
         assertThat(result.size()).isEqualTo(3);
-        long nodeAId = idFunction.of("a");
-        long nodeBId = idFunction.of("b");
-        long nodeCId = idFunction.of("c");
+        long nodeAId = mappedIdFunction.of("a");
+        long nodeBId = mappedIdFunction.of("b");
+        long nodeCId = mappedIdFunction.of("c");
 
         double EXP_A = 0.5 * (1 / 1.1) + 0.5 * (1 / 5.0);
         double EXP_B = 0.5 * (1 / 1.1) + 0.5 * (1 / 5.0);
@@ -282,10 +285,10 @@ class KnnTest {
         assertThat(result).isNotNull();
         assertThat(result.size()).isEqualTo(4);
 
-        long nodeAId = multPropMissingGraph.toMappedNodeId("a");
-        long nodeBId = multPropMissingGraph.toMappedNodeId("b");
-        long nodeCId = multPropMissingGraph.toMappedNodeId("c");
-        long nodeDId = multPropMissingGraph.toMappedNodeId("d");
+        long nodeAId = multPropMissingMappedIdFunction.of("a");
+        long nodeBId = multPropMissingMappedIdFunction.of("b");
+        long nodeCId = multPropMissingMappedIdFunction.of("c");
+        long nodeDId = multPropMissingMappedIdFunction.of("d");
 
 
         assertCorrectNeighborList(result, nodeAId, nodeBId, nodeCId);
@@ -330,10 +333,10 @@ class KnnTest {
         assertThat(result).isNotNull();
         assertThat(result.size()).isEqualTo(4);
 
-        long nodeAliceId = simThresholdGraph.toMappedNodeId("alice");
-        long nodeBobId = simThresholdGraph.toMappedNodeId("bob");
-        long nodeEveId = simThresholdGraph.toMappedNodeId("eve");
-        long nodeCarolId = simThresholdGraph.toMappedNodeId("carol");
+        long nodeAliceId = simThresholdMappedIdFunction.of("alice");
+        long nodeBobId = simThresholdMappedIdFunction.of("bob");
+        long nodeEveId = simThresholdMappedIdFunction.of("eve");
+        long nodeCarolId = simThresholdMappedIdFunction.of("carol");
 
         assertCorrectNeighborList(result, nodeAliceId, nodeCarolId);
         assertCorrectNeighborList(result, nodeCarolId, nodeAliceId, nodeBobId);
@@ -388,8 +391,6 @@ class KnnTest {
 
     @Test
     void testMixedExistingAndNonExistingProperties(SoftAssertions softly) {
-        IdFunction idFunction = graph::toMappedNodeId;
-
         var nodeProperties = new DoubleTestPropertyValues(nodeId -> nodeId == 0 ? Double.NaN : 42.1337);
 
         var k = K.create(1, graph.nodeCount(), 0.5, 0.001);
@@ -425,9 +426,9 @@ class KnnTest {
             .extracting(KnnResult::size)
             .isEqualTo(3L);
 
-        long nodeAId = idFunction.of("a");
-        long nodeBId = idFunction.of("b");
-        long nodeCId = idFunction.of("c");
+        long nodeAId = mappedIdFunction.of("a");
+        long nodeBId = mappedIdFunction.of("b");
+        long nodeCId = mappedIdFunction.of("c");
 
         softly.assertThat(result.neighborsOf(nodeBId)).doesNotContain(nodeAId);
         softly.assertThat(result.neighborsOf(nodeCId)).doesNotContain(nodeAId);
@@ -766,8 +767,6 @@ class KnnTest {
 
         @Test
         void testReasonableTopKWithRandomWalk(SoftAssertions softly) {
-            IdFunction idFunction = graph::toMappedNodeId;
-
             var similarityFunction = new SimilarityFunction(SimilarityComputer.ofProperty(
                 graph,
                 new KnnNodePropertySpec("knn")
@@ -799,13 +798,13 @@ class KnnTest {
 
             var result = knn.compute();
 
-            long nodeAId = idFunction.of("a");
-            long nodeBId = idFunction.of("b");
-            long nodeCId = idFunction.of("c");
-            long nodeDId = idFunction.of("d");
-            long nodeEId = idFunction.of("e");
-            long nodeFId = idFunction.of("f");
-            long nodeGId = idFunction.of("g");
+            long nodeAId = mappedIdFunction.of("a");
+            long nodeBId = mappedIdFunction.of("b");
+            long nodeCId = mappedIdFunction.of("c");
+            long nodeDId = mappedIdFunction.of("d");
+            long nodeEId = mappedIdFunction.of("e");
+            long nodeFId = mappedIdFunction.of("f");
+            long nodeGId = mappedIdFunction.of("g");
 
             softly.assertThat(result.neighborsOf(nodeAId)).contains(nodeBId);
             softly.assertThat(result.neighborsOf(nodeBId)).contains(nodeAId);

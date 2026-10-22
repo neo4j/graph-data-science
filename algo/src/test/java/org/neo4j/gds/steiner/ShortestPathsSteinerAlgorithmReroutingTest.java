@@ -28,13 +28,13 @@ import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
-import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.logging.GdsTestLog;
+import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.List;
@@ -140,30 +140,48 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @GdlGraph(orientation = Orientation.NATURAL, graphNamePrefix = "inv", indexInverse = true)
     private static final String invDB_CYPHER = getGraphQuery;
     @Inject
     private TestGraph invGraph;
+
+    @Inject
+    private MappedIdFunction invMappedIdFunction;
     //////////////
     @GdlGraph(graphNamePrefix = "noReroute")
     private static final String nodeCreateQuery = getNoRerouteQuery;
     @Inject
     private TestGraph noRerouteGraph;
 
+    @Inject
+    private MappedIdFunction noRerouteMappedIdFunction;
+
     @GdlGraph(graphNamePrefix = "invnoReroute", indexInverse = true)
     private static final String invnodeCreateQuery = getNoRerouteQuery;
     @Inject
     private TestGraph invnoRerouteGraph;
+
+    @Inject
+    private MappedIdFunction invnoRerouteMappedIdFunction;
     ///////////
     @GdlGraph(graphNamePrefix = "twoReroutes")
     private static final String twoReroutesQuery = getTwoReroutesQuery;
     @Inject
     private TestGraph twoReroutesGraph;
 
+    @Inject
+    private MappedIdFunction twoReroutesMappedIdFunction;
+
     @GdlGraph(graphNamePrefix = "invtwoReroutes", indexInverse = true)
     private static final String invtwoReroutesQuery = getTwoReroutesQuery;
     @Inject
     private TestGraph invtwoReroutesGraph;
+
+    @Inject
+    private MappedIdFunction invtwoReroutesMappedIdFunction;
     ////////
 
     @GdlGraph(graphNamePrefix = "crossRoad")
@@ -175,19 +193,23 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
     @Inject
     private TestGraph invcrossRoadGraph;
 
+    @Inject
+    private MappedIdFunction invcrossRoadMappedIdFunction;
+
     @GdlGraph(graphNamePrefix = "docs", indexInverse = true)
     private static final String docs = getDocsExampleQuery;
     @Inject
     private TestGraph docsGraph;
 
+    @Inject
+    private MappedIdFunction docsMappedIdFunction;
+
     @Test
     void shouldPruneUnusedIfRerouting() {
-        IdFunction idFunction = graph::toMappedNodeId;
-
         var steinerResult = new ShortestPathsSteinerAlgorithm(
             graph,
-            idFunction.of("a0"),
-            List.of(idFunction.of("a3"), idFunction.of("a4")),
+            mappedIdFunction.of("a0"),
+            List.of(mappedIdFunction.of("a3"), mappedIdFunction.of("a4")),
             2.0,
             new Concurrency(1),
             false,
@@ -201,8 +223,8 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
 
         var steinerResultWithReroute = new ShortestPathsSteinerAlgorithm(
             graph,
-            idFunction.of("a0"),
-            List.of(idFunction.of("a3"), idFunction.of("a4")),
+            mappedIdFunction.of("a0"),
+            List.of(mappedIdFunction.of("a3"), mappedIdFunction.of("a4")),
             2.0,
             new Concurrency(1),
             true,
@@ -218,12 +240,10 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
 
     @Test
     void shouldPruneUnusedIfReroutingOnInvertedIndex() {
-        IdFunction invIdFunction = invGraph::toMappedNodeId;
-
         var steinerResultWithReroute = new ShortestPathsSteinerAlgorithm(
             invGraph,
-            invIdFunction.of("a0"),
-            List.of(invIdFunction.of("a3"), invIdFunction.of("a4")),
+            invMappedIdFunction.of("a0"),
+            List.of(invMappedIdFunction.of("a3"), invMappedIdFunction.of("a4")),
             2.0,
             new Concurrency(1),
             true,
@@ -238,12 +258,10 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
 
     @Test
     void rerouteShouldNotCreateLoops() {
-        IdFunction noRerouteIdFunction = noRerouteGraph::toMappedNodeId;
-
         var steinerResult = new ShortestPathsSteinerAlgorithm(
             noRerouteGraph,
-            noRerouteIdFunction.of("a0"),
-            List.of(noRerouteIdFunction.of("a3")),
+            noRerouteMappedIdFunction.of("a0"),
+            List.of(noRerouteMappedIdFunction.of("a3")),
             2.0,
             new Concurrency(1),
             true,
@@ -253,10 +271,10 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
         ).compute();
         var parent = steinerResult.parentArray().toArray();
 
-        assertThat(parent[(int) noRerouteIdFunction.of("a0")]).isEqualTo(ShortestPathsSteinerAlgorithm.ROOT_NODE);
-        assertThat(parent[(int) noRerouteIdFunction.of("a1")]).isEqualTo(noRerouteIdFunction.of("a0"));
-        assertThat(parent[(int) noRerouteIdFunction.of("a2")]).isEqualTo(noRerouteIdFunction.of("a1"));
-        assertThat(parent[(int) noRerouteIdFunction.of("a3")]).isEqualTo(noRerouteIdFunction.of("a2"));
+        assertThat(parent[(int) noRerouteMappedIdFunction.of("a0")]).isEqualTo(ShortestPathsSteinerAlgorithm.ROOT_NODE);
+        assertThat(parent[(int) noRerouteMappedIdFunction.of("a1")]).isEqualTo(noRerouteMappedIdFunction.of("a0"));
+        assertThat(parent[(int) noRerouteMappedIdFunction.of("a2")]).isEqualTo(noRerouteMappedIdFunction.of("a1"));
+        assertThat(parent[(int) noRerouteMappedIdFunction.of("a3")]).isEqualTo(noRerouteMappedIdFunction.of("a2"));
 
         assertThat(steinerResult.totalCost()).isEqualTo(3);
 
@@ -264,12 +282,10 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
 
     @Test
     void rerouteShouldNotCreateLoopsOnInvertedIndex() {
-        IdFunction invnoRerouteIdFunction = invnoRerouteGraph::toMappedNodeId;
-
         var steinerResult = new ShortestPathsSteinerAlgorithm(
             invnoRerouteGraph,
-            invnoRerouteIdFunction.of("a0"),
-            List.of(invnoRerouteIdFunction.of("a3")),
+            invnoRerouteMappedIdFunction.of("a0"),
+            List.of(invnoRerouteMappedIdFunction.of("a3")),
             2.0,
             new Concurrency(1),
             true,
@@ -279,10 +295,10 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
         ).compute();
         var parent = steinerResult.parentArray().toArray();
 
-        assertThat(parent[(int) invnoRerouteIdFunction.of("a0")]).isEqualTo(ShortestPathsSteinerAlgorithm.ROOT_NODE);
-        assertThat(parent[(int) invnoRerouteIdFunction.of("a1")]).isEqualTo(invnoRerouteIdFunction.of("a0"));
-        assertThat(parent[(int) invnoRerouteIdFunction.of("a2")]).isEqualTo(invnoRerouteIdFunction.of("a1"));
-        assertThat(parent[(int) invnoRerouteIdFunction.of("a3")]).isEqualTo(invnoRerouteIdFunction.of("a2"));
+        assertThat(parent[(int) invnoRerouteMappedIdFunction.of("a0")]).isEqualTo(ShortestPathsSteinerAlgorithm.ROOT_NODE);
+        assertThat(parent[(int) invnoRerouteMappedIdFunction.of("a1")]).isEqualTo(invnoRerouteMappedIdFunction.of("a0"));
+        assertThat(parent[(int) invnoRerouteMappedIdFunction.of("a2")]).isEqualTo(invnoRerouteMappedIdFunction.of("a1"));
+        assertThat(parent[(int) invnoRerouteMappedIdFunction.of("a3")]).isEqualTo(invnoRerouteMappedIdFunction.of("a2"));
 
         assertThat(steinerResult.totalCost()).isEqualTo(3);
 
@@ -290,14 +306,12 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
 
     @Test
     void shouldWorkForUnreachableAndReachableTerminals() {
-        IdFunction idFunction = graph::toMappedNodeId;
-
         Assertions.assertDoesNotThrow(() -> {
 
             var steinerTreeResult = new ShortestPathsSteinerAlgorithm(
                 graph,
-                idFunction.of("a0"),
-                List.of(idFunction.of("a3"), idFunction.of("a4"), idFunction.of("a5")),
+                mappedIdFunction.of("a0"),
+                List.of(mappedIdFunction.of("a3"), mappedIdFunction.of("a4"), mappedIdFunction.of("a5")),
                 2.0,
                 new Concurrency(1),
                 true,
@@ -312,14 +326,12 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
 
     @Test
     void shouldWorkIfNoReachableTerminals() {
-        IdFunction idFunction = graph::toMappedNodeId;
-
         Assertions.assertDoesNotThrow(() -> {
 
             var steinerTreeResult = new ShortestPathsSteinerAlgorithm(
                 graph,
-                idFunction.of("a0"),
-                List.of(idFunction.of("a5")),
+                mappedIdFunction.of("a0"),
+                List.of(mappedIdFunction.of("a5")),
                 2.0,
                 new Concurrency(1),
                 true,
@@ -337,8 +349,11 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
     void shouldLogProgress() {
         var parameters = new SteinerTreeParameters(
             new Concurrency(4),
-            graph.toMappedNodeId("a0"),
-            List.of(graph.toMappedNodeId("a3"), graph.toMappedNodeId("a4")),
+            mappedIdFunction.of("a0"),
+            List.of(
+                mappedIdFunction.of("a3"),
+                mappedIdFunction.of("a4")
+            ),
             2.0,
             false
         );
@@ -382,8 +397,11 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
     void shouldLogProgressWithRerouting() {
         var parameters = new SteinerTreeParameters(
             new Concurrency(4),
-            graph.toMappedNodeId("a0"),
-            List.of(graph.toMappedNodeId("a3"), graph.toMappedNodeId("a4")),
+            mappedIdFunction.of("a0"),
+            List.of(
+                mappedIdFunction.of("a3"),
+                mappedIdFunction.of("a4")
+            ),
             2.0,
             true
         );
@@ -434,8 +452,11 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
     void shouldLogProgressWithInverseRerouting() {
         var parameters = new SteinerTreeParameters(
             new Concurrency(4),
-            invGraph.toMappedNodeId("a0"),
-            List.of(invGraph.toMappedNodeId("a3"), invGraph.toMappedNodeId("a4")),
+            invMappedIdFunction.of("a0"),
+            List.of(
+                invMappedIdFunction.of("a3"),
+                invMappedIdFunction.of("a4")
+            ),
             2.0,
             true
         );
@@ -483,16 +504,14 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
 
     @Test
     void shouldNotGetOptimalWithoutBetterRerouting() {
-        IdFunction twoReroutesIdFunction = twoReroutesGraph::toMappedNodeId;
-
         var steinerResultWithReroute = new ShortestPathsSteinerAlgorithm(
             twoReroutesGraph,
-            twoReroutesIdFunction.of("a0"),
+            twoReroutesMappedIdFunction.of("a0"),
             List.of(
-                twoReroutesIdFunction.of("a3"),
-                twoReroutesIdFunction.of("a4"),
-                twoReroutesIdFunction.of("a6"),
-                twoReroutesIdFunction.of("a7")
+                twoReroutesMappedIdFunction.of("a3"),
+                twoReroutesMappedIdFunction.of("a4"),
+                twoReroutesMappedIdFunction.of("a6"),
+                twoReroutesMappedIdFunction.of("a7")
             ),
             2.0,
             new Concurrency(1),
@@ -508,16 +527,14 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
 
     @Test
     void shouldHandleMultiplePruningsOnSameTreeAndGetBetter() {
-        IdFunction invtwoReroutesIdFunction = invtwoReroutesGraph::toMappedNodeId;
-
         var steinerResultWithReroute = new ShortestPathsSteinerAlgorithm(
             invtwoReroutesGraph,
-            invtwoReroutesIdFunction.of("a0"),
+            invtwoReroutesMappedIdFunction.of("a0"),
             List.of(
-                invtwoReroutesIdFunction.of("a3"),
-                invtwoReroutesIdFunction.of("a4"),
-                invtwoReroutesIdFunction.of("a6"),
-                invtwoReroutesIdFunction.of("a7")
+                invtwoReroutesMappedIdFunction.of("a3"),
+                invtwoReroutesMappedIdFunction.of("a4"),
+                invtwoReroutesMappedIdFunction.of("a6"),
+                invtwoReroutesMappedIdFunction.of("a7")
             ),
             2.0,
             new Concurrency(1),
@@ -534,15 +551,13 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
 
     @Test
     void shouldNotPruneUnprunableNodes() {
-        IdFunction invcrossRoadIdFunction = invcrossRoadGraph::toMappedNodeId;
-
         var steinerResultWithReroute = new ShortestPathsSteinerAlgorithm(
             invcrossRoadGraph,
-            invcrossRoadIdFunction.of("a0"),
+            invcrossRoadMappedIdFunction.of("a0"),
             List.of(
-                invcrossRoadIdFunction.of("a3"),
-                invcrossRoadIdFunction.of("a5"),
-                invcrossRoadIdFunction.of("a6")
+                invcrossRoadMappedIdFunction.of("a3"),
+                invcrossRoadMappedIdFunction.of("a5"),
+                invcrossRoadMappedIdFunction.of("a6")
             ),
             2.0,
             new Concurrency(1),
@@ -559,15 +574,13 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
 
     @Test
     void shouldTakeAdvantageOfNewSingleParents() {
-        IdFunction docsIdFunction = docsGraph::toMappedNodeId;
-
         var steinerResultWithReroute = new ShortestPathsSteinerAlgorithm(
             docsGraph,
-            docsIdFunction.of("a0"),
+            docsMappedIdFunction.of("a0"),
             List.of(
-                docsIdFunction.of("a3"),
-                docsIdFunction.of("a4"),
-                docsIdFunction.of("a5")
+                docsMappedIdFunction.of("a3"),
+                docsMappedIdFunction.of("a4"),
+                docsMappedIdFunction.of("a5")
             ),
             2.0,
             new Concurrency(1),

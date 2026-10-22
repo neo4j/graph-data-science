@@ -32,8 +32,8 @@ import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -59,6 +59,9 @@ class CELFOnConnectedGraphTest {
 
     @Inject
     private TestGraph graph;
+
+    @Inject
+    private MappedIdFunction mappedIdFunction;
 
     @Test
     void testSpreadWithSeed1() {
@@ -97,8 +100,6 @@ class CELFOnConnectedGraphTest {
 
         //round 5
         // gain[d|a,b,d,e] :        0 {a already activates d}      1(d)                1(d)    =  2/3 =0.667
-        IdFunction idFunction = variable -> graph.toMappedNodeId(variable);
-
 
         var parameters = new CELFParameters(
             5,
@@ -121,23 +122,23 @@ class CELFOnConnectedGraphTest {
         var softAssertions = new SoftAssertions();
 
         softAssertions
-            .assertThat(celfResult.get(idFunction.of("a")))
+            .assertThat(celfResult.get(mappedIdFunction.of("a")))
             .as("spread of a")
             .isEqualTo(4 / 3.0, Offset.offset(1e-5));
         softAssertions
-            .assertThat(celfResult.get(idFunction.of("b")))
+            .assertThat(celfResult.get(mappedIdFunction.of("b")))
             .as("spread of b")
             .isEqualTo(1, Offset.offset(1e-5));
         softAssertions
-            .assertThat(celfResult.get(idFunction.of("c")))
+            .assertThat(celfResult.get(mappedIdFunction.of("c")))
             .as("spread of c")
             .isEqualTo(1, Offset.offset(1e-5));
         softAssertions
-            .assertThat(celfResult.get(idFunction.of("d")))
+            .assertThat(celfResult.get(mappedIdFunction.of("d")))
             .as("spread of d")
             .isEqualTo(2 / 3.0, Offset.offset(1e-5));
         softAssertions
-            .assertThat(celfResult.get(idFunction.of("e")))
+            .assertThat(celfResult.get(mappedIdFunction.of("e")))
             .as("spread of e")
             .isEqualTo(1, Offset.offset(1e-5));
 

@@ -28,6 +28,7 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.modularity.TestGraphs;
 
 import java.util.stream.Collectors;
@@ -43,6 +44,9 @@ class LocalMovePhaseKarateTest {
 
     @Inject
     private TestGraph graph;
+
+    @Inject
+    private MappedIdFunction mappedIdFunction;
 
     @Test
     void testLocalMovePhase() {
@@ -68,7 +72,7 @@ class LocalMovePhaseKarateTest {
         var communitiesMap = LongStream
             .range(0, localMoveCommunities.size())
             .mapToObj(v -> "a" + v)
-            .collect(Collectors.groupingBy(v -> localMoveCommunities.get(graph.toMappedNodeId(v))));
+            .collect(Collectors.groupingBy(v -> localMoveCommunities.get(mappedIdFunction.of(v))));
 
         assertThat(communitiesMap.values())
             .satisfiesExactlyInAnyOrder(

@@ -25,11 +25,11 @@ import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -62,10 +62,11 @@ class ClosenessCentralityDiscoTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @Test
     void testHuge() {
-        IdFunction idFunction = graph::toMappedNodeId;
-
         var algo = new ClosenessCentrality(
             graph,
             new Concurrency(2),
@@ -76,10 +77,10 @@ class ClosenessCentralityDiscoTest {
         );
 
         var result = algo.compute().centralityScoreProvider();
-        assertThat(result.applyAsDouble(idFunction.of("a"))).isCloseTo(0.5, Offset.offset(0.01));
-        assertThat(result.applyAsDouble(idFunction.of("b"))).isCloseTo(0.5, Offset.offset(0.01));
-        assertThat(result.applyAsDouble(idFunction.of("c"))).isCloseTo(0.5, Offset.offset(0.01));
-        assertThat(result.applyAsDouble(idFunction.of("d"))).isCloseTo(0.25, Offset.offset(0.01));
-        assertThat(result.applyAsDouble(idFunction.of("e"))).isCloseTo(0.25, Offset.offset(0.01));
+        assertThat(result.applyAsDouble(mappedIdFunction.of("a"))).isCloseTo(0.5, Offset.offset(0.01));
+        assertThat(result.applyAsDouble(mappedIdFunction.of("b"))).isCloseTo(0.5, Offset.offset(0.01));
+        assertThat(result.applyAsDouble(mappedIdFunction.of("c"))).isCloseTo(0.5, Offset.offset(0.01));
+        assertThat(result.applyAsDouble(mappedIdFunction.of("d"))).isCloseTo(0.25, Offset.offset(0.01));
+        assertThat(result.applyAsDouble(mappedIdFunction.of("e"))).isCloseTo(0.25, Offset.offset(0.01));
     }
 }

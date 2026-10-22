@@ -36,6 +36,7 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.TestProgressTrackerHelper;
+import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.ComposedIdMap;
@@ -44,6 +45,7 @@ import org.neo4j.gds.collections.hsa.HugeSparseLongArray;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.loading.ArrayIdMap;
+import org.neo4j.gds.core.loading.CSRGraphStoreUtil;
 import org.neo4j.gds.core.loading.LabelInformationBuilders;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.core.loading.construction.RelationshipsBuilder;
@@ -438,7 +440,21 @@ class Node2VecTest {
         var secondRelationships = secondRelationshipsBuilder.build();
 
         var firstGraph = GraphFactory.create(firstIdMap, firstRelationships);
+        var firstGraphStore = CSRGraphStoreUtil.createFromGraph(
+            DatabaseId.random(),
+            firstGraph,
+            Optional.empty(),
+            new Concurrency(1)
+        );
+        var firstNodeTranslator = firstGraphStore.nodeTranslator(firstGraph.rootNodeMapping());
         var secondGraph = GraphFactory.create(secondIdMap, secondRelationships);
+        var secondGraphStore = CSRGraphStoreUtil.createFromGraph(
+            DatabaseId.random(),
+            secondGraph,
+            Optional.empty(),
+            new Concurrency(1)
+        );
+        var secondNodeTranslator = secondGraphStore.nodeTranslator(secondGraph.rootNodeMapping());
 
         var walkParameters = new SamplingWalkParameters(
             NO_SOURCE_NODES,
@@ -479,8 +495,8 @@ class Node2VecTest {
 
         double cosineSum = 0;
         for (long originalNodeId = 0; originalNodeId < nodeCount; originalNodeId++) {
-            var firstVector = firstEmbeddings.get(firstGraph.toMappedNodeId(originalNodeId));
-            var secondVector = secondEmbeddings.get(secondGraph.toMappedNodeId(originalNodeId));
+            var firstVector = firstEmbeddings.get(firstNodeTranslator.toMappedNodeId(originalNodeId));
+            var secondVector = secondEmbeddings.get(secondNodeTranslator.toMappedNodeId(originalNodeId));
             double cosine = Intersections.cosine(firstVector.data(), secondVector.data(), secondVector.data().length);
             cosineSum += cosine;
         }

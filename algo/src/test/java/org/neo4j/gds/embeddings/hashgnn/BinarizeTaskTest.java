@@ -24,12 +24,12 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.utils.paged.HugeAtomicBitSet;
 import org.neo4j.gds.core.utils.partition.Partition;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.ml.core.features.FeatureExtraction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 
 import java.util.List;
 
@@ -49,7 +49,7 @@ class BinarizeTaskTest {
     private Graph graph;
 
     @Inject
-    private IdFunction idFunction;
+    private MappedIdFunction mappedIdFunction;
 
     @Test
     void shouldPerformHyperplaneRounding() {
@@ -67,9 +67,9 @@ class BinarizeTaskTest {
             ProgressTracker.NULL_TRACKER
         ).run();
 
-        var idA = graph.toMappedNodeId(idFunction.of("a"));
-        var idB = graph.toMappedNodeId(idFunction.of("b"));
-        var idC = graph.toMappedNodeId(idFunction.of("c"));
+        var idA = mappedIdFunction.of("a");
+        var idB = mappedIdFunction.of("b");
+        var idC = mappedIdFunction.of("c");
 
         // computed by taking prop matrix * embedding matrix in python
         assertThat(features.get(idA).get(0)).isTrue();
@@ -106,9 +106,9 @@ class BinarizeTaskTest {
             ProgressTracker.NULL_TRACKER
         ).run();
 
-        var idA = graph.toMappedNodeId(idFunction.of("a"));
-        var idB = graph.toMappedNodeId(idFunction.of("b"));
-        var idC = graph.toMappedNodeId(idFunction.of("c"));
+        var idA = mappedIdFunction.of("a");
+        var idB = mappedIdFunction.of("b");
+        var idC = mappedIdFunction.of("c");
 
         // computed by taking prop matrix * embedding matrix in python and checking product > threshold
         assertThat(features.get(idA).get(0)).isFalse();

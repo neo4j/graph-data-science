@@ -32,10 +32,11 @@ import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Collections;
@@ -101,7 +102,13 @@ final class ApproxMaxKCutTest {
     private TestGraph maxGraph;
 
     @Inject
+    private MappedIdFunction maxMappedIdFunction;
+
+    @Inject
     private TestGraph minGraph;
+
+    @Inject
+    private MappedIdFunction minMappedIdFunction;
 
     private static ArgumentSets kCutParameters() {
         return ArgumentSets.argumentsForFirstParameter(
@@ -156,6 +163,7 @@ final class ApproxMaxKCutTest {
         var randomSeed = concurrency > 1 ? Optional.<Long>empty() : Optional.of(42L);
         var minCommunitySizes = testParameters.minimize ? Collections.nCopies(k, 1L) : Collections.nCopies(k, 0L);
         var graph = testParameters.minimize ? minGraph : maxGraph;
+        var mappedIdFunction = testParameters.minimize ? minMappedIdFunction : maxMappedIdFunction;
 
         var approxMaxKCut = ApproxMaxKCut.create(
             graph,
@@ -185,10 +193,10 @@ final class ApproxMaxKCutTest {
         var setFunction = result.candidateSolution();
 
         testParameters.expectedMapping.forEach((outerVar, outerExpectedSet) -> {
-            long outerNodeId = graph.toMappedNodeId(outerVar);
+            long outerNodeId = mappedIdFunction.of(outerVar);
 
             testParameters.expectedMapping.forEach((innerVar, innerExpectedSet) -> {
-                long innerNodeId = graph.toMappedNodeId(innerVar);
+                long innerNodeId = mappedIdFunction.of(innerVar);
 
                 if (outerExpectedSet.equals(innerExpectedSet)) {
                     assertThat(setFunction.get(outerNodeId)).isEqualTo(setFunction.get(innerNodeId));

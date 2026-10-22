@@ -28,6 +28,7 @@ import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 
 import java.util.List;
 import java.util.Map;
@@ -60,12 +61,15 @@ class SupplyAndDemandFactoryTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @Test
     void testCreateWithListSourceAndListTargetNodes() {
-        var a = graph.toMappedNodeId("a");
-        var b = graph.toMappedNodeId("b");
-        var c = graph.toMappedNodeId("c");
-        var d = graph.toMappedNodeId("d");
+        var a = mappedIdFunction.of("a");
+        var b = mappedIdFunction.of("b");
+        var c = mappedIdFunction.of("c");
+        var d = mappedIdFunction.of("d");
         var aOriginal = graph.toOriginalNodeId("a");
         var bOriginal = graph.toOriginalNodeId("b");
         var cOriginal = graph.toOriginalNodeId("c");
@@ -82,10 +86,10 @@ class SupplyAndDemandFactoryTest {
 
     @Test
     void testCreateWithListSourceAndMapTargetNodes() {
-        var a = graph.toMappedNodeId("a");
-        var b = graph.toMappedNodeId("b");
-        var c = graph.toMappedNodeId("c");
-        var e = graph.toMappedNodeId("e");
+        var a = mappedIdFunction.of("a");
+        var b = mappedIdFunction.of("b");
+        var c = mappedIdFunction.of("c");
+        var e = mappedIdFunction.of("e");
 
         var aOriginal = graph.toOriginalNodeId("a");
         var bOriginal = graph.toOriginalNodeId("b");
@@ -106,10 +110,10 @@ class SupplyAndDemandFactoryTest {
 
     @Test
     void testCreateWithMapSourceAndListTargetNodes() {
-        var a = graph.toMappedNodeId("a");
-        var c = graph.toMappedNodeId("c");
-        var d = graph.toMappedNodeId("d");
-        var e = graph.toMappedNodeId("e");
+        var a = mappedIdFunction.of("a");
+        var c = mappedIdFunction.of("c");
+        var d = mappedIdFunction.of("d");
+        var e = mappedIdFunction.of("e");
 
         var aOriginal = graph.toOriginalNodeId("a");
         var cOriginal = graph.toOriginalNodeId("c");
@@ -127,10 +131,10 @@ class SupplyAndDemandFactoryTest {
 
     @Test
     void testCreateWithMapSourceAndMapTargetNodes() {
-        var a = graph.toMappedNodeId("a");
-        var c = graph.toMappedNodeId("c");
-        var d = graph.toMappedNodeId("d");
-        var e = graph.toMappedNodeId("e");
+        var a = mappedIdFunction.of("a");
+        var c = mappedIdFunction.of("c");
+        var d = mappedIdFunction.of("d");
+        var e = mappedIdFunction.of("e");
 
         var aOriginal = graph.toOriginalNodeId("a");
         var cOriginal = graph.toOriginalNodeId("c");
@@ -183,8 +187,8 @@ class SupplyAndDemandFactoryTest {
         var eOriginal = graph.toOriginalNodeId("e");
 
         var props = mock(NodePropertyValues.class);
-        when(props.doubleValue(ArgumentMatchers.eq(graph.toMappedNodeId(aOriginal)))).thenReturn(20d);
-        when(props.doubleValue(ArgumentMatchers.eq(graph.toMappedNodeId(eOriginal)))).thenReturn(-20d);
+        when(props.doubleValue(ArgumentMatchers.eq(mappedIdFunction.of("a")))).thenReturn(20d);
+        when(props.doubleValue(ArgumentMatchers.eq(mappedIdFunction.of("e")))).thenReturn(-20d);
 
         var badSourceNodes = new ListInputNodes(List.of(eOriginal));
         var goodSourceNodes = new ListInputNodes(List.of(aOriginal));
@@ -216,10 +220,10 @@ class SupplyAndDemandFactoryTest {
         var eOriginal = graph.toOriginalNodeId("e");
 
         var props = mock(NodePropertyValues.class);
-        when(props.doubleValue(ArgumentMatchers.eq(graph.toMappedNodeId(aOriginal)))).thenReturn(10d);
-        when(props.doubleValue(ArgumentMatchers.eq(graph.toMappedNodeId(bOriginal)))).thenReturn(Double.NaN);
-        when(props.doubleValue(ArgumentMatchers.eq(graph.toMappedNodeId(cOriginal)))).thenReturn(Double.NaN);
-        when(props.doubleValue(ArgumentMatchers.eq(graph.toMappedNodeId(eOriginal)))).thenReturn(20d);
+        when(props.doubleValue(ArgumentMatchers.eq(mappedIdFunction.of("a")))).thenReturn(10d);
+        when(props.doubleValue(ArgumentMatchers.eq(mappedIdFunction.of("b")))).thenReturn(Double.NaN);
+        when(props.doubleValue(ArgumentMatchers.eq(mappedIdFunction.of("c")))).thenReturn(Double.NaN);
+        when(props.doubleValue(ArgumentMatchers.eq(mappedIdFunction.of("e")))).thenReturn(20d);
 
         var sourceNodes = new ListInputNodes(List.of(aOriginal,bOriginal));
         var targetNodes = new ListInputNodes(List.of(cOriginal,eOriginal));
@@ -249,8 +253,8 @@ class SupplyAndDemandFactoryTest {
         var targetNodes = new MapInputNodes(Map.of(cOriginal, 5.0, eOriginal, 9.0));
 
         var props = mock(NodePropertyValues.class);
-        when(props.doubleValue(ArgumentMatchers.eq(graph.toMappedNodeId(cOriginal)))).thenReturn(Double.NaN);
-        when(props.doubleValue(ArgumentMatchers.eq(graph.toMappedNodeId(eOriginal)))).thenReturn(Double.NaN);
+        when(props.doubleValue(ArgumentMatchers.eq(mappedIdFunction.of("c")))).thenReturn(Double.NaN);
+        when(props.doubleValue(ArgumentMatchers.eq(mappedIdFunction.of("e")))).thenReturn(Double.NaN);
 
         var output = SupplyAndDemandFactory.create(
             graph,
@@ -260,8 +264,8 @@ class SupplyAndDemandFactoryTest {
         );
 
         assertThat(output.getRight()).containsExactlyInAnyOrder(
-            new NodeWithValue(graph.toMappedNodeId(cOriginal), 5.0),
-            new NodeWithValue(graph.toMappedNodeId(eOriginal), 9.0)
+            new NodeWithValue(mappedIdFunction.of("c"), 5.0),
+            new NodeWithValue(mappedIdFunction.of("e"), 9.0)
         );
     }
 

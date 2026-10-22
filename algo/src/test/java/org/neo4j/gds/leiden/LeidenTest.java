@@ -36,11 +36,12 @@ import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.config.RandomGraphGeneratorConfig;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.ExecutorServiceUtil;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.gdl.GdlFactory;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Optional;
@@ -84,6 +85,9 @@ class LeidenTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @Test
     void leiden() {
         int maxLevels = 3;
@@ -110,7 +114,7 @@ class LeidenTest {
         var communitiesMap = LongStream
             .range(0, graph.nodeCount())
             .mapToObj(v -> "a" + v)
-            .collect(Collectors.groupingBy(v -> communities.get(graph.toMappedNodeId(v))));
+            .collect(Collectors.groupingBy(v -> communities.get(mappedIdFunction.of(v))));
 
         assertThat(communitiesMap.values())
             .hasSize(2)
@@ -146,7 +150,7 @@ class LeidenTest {
         var communitiesMap = LongStream
             .range(0, graph.nodeCount())
             .mapToObj(v -> "a" + v)
-            .collect(Collectors.groupingBy(v -> communities.get(graph.toMappedNodeId(v))));
+            .collect(Collectors.groupingBy(v -> communities.get(mappedIdFunction.of(v))));
 
         assertThat(communitiesMap.values())
             .hasSize(2)
@@ -185,7 +189,7 @@ class LeidenTest {
         var communitiesMap = LongStream
             .range(0, graph.nodeCount())
             .mapToObj(v -> "a" + v)
-            .collect(Collectors.groupingBy(v -> communities.get(graph.toMappedNodeId(v))));
+            .collect(Collectors.groupingBy(v -> communities.get(mappedIdFunction.of(v))));
 
         assertThat(communitiesMap.values())
             .hasSize(2)

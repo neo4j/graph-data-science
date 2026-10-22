@@ -27,17 +27,18 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestProgressTracker;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
-import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
 import org.neo4j.gds.gdl.GdlFactory;
 import org.neo4j.gds.logging.GdsTestLog;
+import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.spanningtree.PrimOperators;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -77,6 +78,9 @@ class KSpanningTreeTest {
 
     @Inject
     private Graph graph;
+
+    @Inject
+    private GraphStore graphStore;
 
     @Inject
     private IdFunction idFunction;
@@ -283,7 +287,7 @@ class KSpanningTreeTest {
         new KSpanningTree(
             graph,
             PrimOperators.MIN_OPERATOR,
-            graph.toMappedNodeId(idFunction.of("a")),
+            graphStore.nodeTranslator(graph.rootNodeMapping()).toMappedNodeId(idFunction.of("a")),
             2,
             testTracker,
             TerminationFlag.RUNNING_TRUE

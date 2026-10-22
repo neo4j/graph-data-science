@@ -27,13 +27,14 @@ import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
-import org.neo4j.gds.progress.registration.TaskRegistry;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
-import org.neo4j.gds.progress.tracking.TaskProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.logging.GdsTestLog;
+import org.neo4j.gds.progress.registration.TaskRegistry;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
+import org.neo4j.gds.progress.tracking.TaskProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.HashMap;
@@ -67,6 +68,9 @@ class HitsTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @Test
     void testHits() {
         var config = HitsStreamConfigImpl.builder().concurrency(1).hitsIterations(30).build();
@@ -85,7 +89,7 @@ class HitsTest {
         var actualAuthScores = new HashMap<String, Double>();
 
         List.of("a", "b", "c", "d", "e", "f", "g", "h").forEach(node -> {
-            var nodeId = graph.toMappedNodeId(node);
+            var nodeId = mappedIdFunction.of(node);
 
             var expectedHub = pseudoCodeHits.hubs[(int) nodeId];
             var expectedAuth = pseudoCodeHits.auths[(int) nodeId];

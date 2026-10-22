@@ -46,8 +46,8 @@ import org.neo4j.gds.core.utils.Intersections;
 import org.neo4j.gds.core.utils.shuffle.ShuffleUtil;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.logging.Log;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
@@ -89,7 +89,7 @@ class HashGNNTest {
     private GraphStore binaryGraphStore;
 
     @Inject
-    private IdFunction binaryIdFunction;
+    private MappedIdFunction binaryMappedIdFunction;
 
     @Inject
     private Graph doubleGraph;
@@ -98,7 +98,7 @@ class HashGNNTest {
     private GraphStore doubleGraphStore;
 
     @Inject
-    private IdFunction doubleIdFunction;
+    private MappedIdFunction doubleMappedIdFunction;
 
     @Test
     void binaryLowNeighborInfluence() {
@@ -128,17 +128,17 @@ class HashGNNTest {
             TerminationFlag.RUNNING_TRUE
         ).compute().embeddings();
         //dimension should be equal to dimension of feature input which is 3
-        assertThat(result.doubleArrayValue(graph.toMappedNodeId(binaryIdFunction.of("a")))).containsExactly(
+        assertThat(result.doubleArrayValue(binaryMappedIdFunction.of("a"))).containsExactly(
             1.0,
             0.0,
             0.0
         );
-        assertThat(result.doubleArrayValue(graph.toMappedNodeId(binaryIdFunction.of("b")))).containsExactly(
+        assertThat(result.doubleArrayValue(binaryMappedIdFunction.of("b"))).containsExactly(
             0.0,
             1.0,
             1.0
         );
-        assertThat(result.doubleArrayValue(graph.toMappedNodeId(binaryIdFunction.of("c")))).containsExactly(
+        assertThat(result.doubleArrayValue(binaryMappedIdFunction.of("c"))).containsExactly(
             0.0,
             0.0,
             1.0
@@ -172,17 +172,17 @@ class HashGNNTest {
             TerminationFlag.RUNNING_TRUE
         ).compute().embeddings();
         //dimension should be equal to dimension of feature input which is 3
-        assertThat(result.doubleArrayValue(graph.toMappedNodeId(binaryIdFunction.of("a")))).containsExactly(
+        assertThat(result.doubleArrayValue(binaryMappedIdFunction.of("a"))).containsExactly(
             1.0,
             0.0,
             0.0
         );
-        assertThat(result.doubleArrayValue(graph.toMappedNodeId(binaryIdFunction.of("b")))).containsExactly(
+        assertThat(result.doubleArrayValue(binaryMappedIdFunction.of("b"))).containsExactly(
             1.0,
             0.0,
             1.0
         );
-        assertThat(result.doubleArrayValue(graph.toMappedNodeId(binaryIdFunction.of("c")))).containsExactly(
+        assertThat(result.doubleArrayValue(binaryMappedIdFunction.of("c"))).containsExactly(
             0.0,
             0.0,
             1.0
@@ -282,9 +282,9 @@ class HashGNNTest {
         // because of equal neighbor and self influence and high embeddingDensity, we expect the node `b` to have the union of features of its neighbors plus some of its own features
         // the neighbors are expected to have the same features as their initial projection
 
-        double[] embeddingB = result.doubleArrayValue(graph.toMappedNodeId(doubleIdFunction.of("b")));
-        double[] embeddingABefore = resultBefore.doubleArrayValue(graph.toMappedNodeId(doubleIdFunction.of("a")));
-        double[] embeddingCBefore = resultBefore.doubleArrayValue(graph.toMappedNodeId(doubleIdFunction.of("c")));
+        double[] embeddingB = result.doubleArrayValue(doubleMappedIdFunction.of("b"));
+        double[] embeddingABefore = resultBefore.doubleArrayValue(doubleMappedIdFunction.of("a"));
+        double[] embeddingCBefore = resultBefore.doubleArrayValue(doubleMappedIdFunction.of("c"));
 
         var bHasUniqueFeature = false;
         for (int component = 0; component < binarizationDimension; component++) {
@@ -345,9 +345,9 @@ class HashGNNTest {
         // because of high neighbor influence and high embeddingDensity, we expect the node `b` to have the union of features of its neighbors
         // the neighbors are expected to have the same features as their initial projection
 
-        double[] embeddingB = result.doubleArrayValue(graph.toMappedNodeId(doubleIdFunction.of("b")));
-        double[] embeddingABefore = resultBefore.doubleArrayValue(graph.toMappedNodeId(doubleIdFunction.of("a")));
-        double[] embeddingCBefore = resultBefore.doubleArrayValue(graph.toMappedNodeId(doubleIdFunction.of("c")));
+        double[] embeddingB = result.doubleArrayValue(doubleMappedIdFunction.of("b"));
+        double[] embeddingABefore = resultBefore.doubleArrayValue(doubleMappedIdFunction.of("a"));
+        double[] embeddingCBefore = resultBefore.doubleArrayValue(doubleMappedIdFunction.of("c"));
         for (int component = 0; component < binarizationDimension; component++) {
             assertThat(embeddingB[component]).isEqualTo(Math.max(
                 embeddingABefore[component],
@@ -593,8 +593,8 @@ class HashGNNTest {
 
         double cosineSum = 0;
         for (long originalNodeId = 0; originalNodeId < nodeCount; originalNodeId++) {
-            var firstVector = firstEmbeddings.doubleArrayValue(firstGraph.toMappedNodeId(originalNodeId));
-            var secondVector = secondEmbeddings.doubleArrayValue(secondGraph.toMappedNodeId(originalNodeId));
+            var firstVector = firstEmbeddings.doubleArrayValue(firstNodeTranslator.toMappedNodeId(originalNodeId));
+            var secondVector = secondEmbeddings.doubleArrayValue(secondNodeTranslator.toMappedNodeId(originalNodeId));
             double cosine = Intersections.cosine(firstVector, secondVector, secondVector.length);
             cosineSum += cosine;
         }

@@ -28,6 +28,7 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.HashMap;
@@ -36,7 +37,6 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.neo4j.gds.GdlSupport.fromGdl;
 
 @GdlExtension
 class FlowGraphTest {
@@ -58,6 +58,30 @@ class FlowGraphTest {
 
     @Inject
     private TestGraph graph;
+
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
+    @GdlGraph(graphNamePrefix = "breakIteration")
+    private static final String BREAK_ITERATION_GRAPH =
+        """
+            CREATE
+                (a:Node {id: 0}),
+                (b:Node {id: 1}),
+            
+                (a)-[:R {w: 4.0}]->(b),
+                (a)-[:R {w: 4.0}]->(b),
+                (a)-[:R {w: 4.0}]->(b),
+                (a)-[:R {w: 4.0}]->(b),
+                (b)-[:R {w: 4.0}]->(a),
+                (b)-[:R {w: 4.0}]->(a)
+            """;
+
+    @Inject
+    private TestGraph breakIterationGraph;
+
+    @Inject
+    private MappedIdFunction breakIterationMappedIdFunction;
 
     static FlowGraph createFlowGraph(Graph graph, long source, long target) {
         double outgoingCapacityFromSource = graph.streamRelationships(source, 0D)
@@ -100,8 +124,8 @@ class FlowGraphTest {
 
     @Test
     void test() {
-        var a = graph.toMappedNodeId("a");
-        var flowGraph = createFlowGraph(graph, a, graph.toMappedNodeId("b"));
+        var a = mappedIdFunction.of("a");
+        var flowGraph = createFlowGraph(graph, a, mappedIdFunction.of("b"));
 
         assertThat(flowGraph.outDegree(a)).isEqualTo(1);
         assertThat(flowGraph.inDegree(a)).isEqualTo(3);
@@ -110,7 +134,7 @@ class FlowGraphTest {
         Map<Long, Arc> map = new HashMap<>();
         Set<Long> set = new HashSet<>();
         flowGraph.forEachRelationship(
-            graph.toMappedNodeId("a"), (s, t, relIdx, residualCapacity, isReverse) -> {
+            mappedIdFunction.of("a"), (s, t, relIdx, residualCapacity, isReverse) -> {
                 set.add(relIdx);
                 map.put(
                     t,
@@ -120,9 +144,9 @@ class FlowGraphTest {
             }
         );
         assertThat(map.entrySet()).containsExactlyInAnyOrder(
-            Map.entry(graph.toMappedNodeId("d"), new Arc(4D, false)),
-            Map.entry(graph.toMappedNodeId("b"), new Arc(0D, true)),
-            Map.entry(graph.toMappedNodeId("c"), new Arc(0D, true)),
+            Map.entry(mappedIdFunction.of("d"), new Arc(4D, false)),
+            Map.entry(mappedIdFunction.of("b"), new Arc(0D, true)),
+            Map.entry(mappedIdFunction.of("c"), new Arc(0D, true)),
             Map.entry(flowGraph.superSource(), new Arc(0D, true))
         );
 
@@ -133,7 +157,7 @@ class FlowGraphTest {
         }
         map.clear();
         flowGraph.forEachRelationship(
-            graph.toMappedNodeId("a"), (s, t, relIdx, residualCapacity, isReverse) -> {
+            mappedIdFunction.of("a"), (s, t, relIdx, residualCapacity, isReverse) -> {
                 map.put(
                     t,
                     new Arc(residualCapacity, isReverse)
@@ -142,9 +166,9 @@ class FlowGraphTest {
             }
         );
         assertThat(map.entrySet()).containsExactlyInAnyOrder(
-            Map.entry(graph.toMappedNodeId("d"), new Arc(3D, false)),
-            Map.entry(graph.toMappedNodeId("b"), new Arc(1D, true)),
-            Map.entry(graph.toMappedNodeId("c"), new Arc(1D, true)),
+            Map.entry(mappedIdFunction.of("d"), new Arc(3D, false)),
+            Map.entry(mappedIdFunction.of("b"), new Arc(1D, true)),
+            Map.entry(mappedIdFunction.of("c"), new Arc(1D, true)),
             Map.entry(flowGraph.superSource(), new Arc(1D, true))
         );
 
@@ -154,7 +178,7 @@ class FlowGraphTest {
             assertThat(flowGraph.flow(relIdx)).isEqualTo(0D);
         }
         flowGraph.forEachRelationship(
-            graph.toMappedNodeId("a"), (s, t, relIdx, residualCapacity, isReverse) -> {
+            mappedIdFunction.of("a"), (s, t, relIdx, residualCapacity, isReverse) -> {
                 map.put(
                     t,
                     new Arc(residualCapacity, isReverse)
@@ -163,19 +187,19 @@ class FlowGraphTest {
             }
         );
         assertThat(map.entrySet()).containsExactlyInAnyOrder(
-            Map.entry(graph.toMappedNodeId("d"), new Arc(4D, false)),
-            Map.entry(graph.toMappedNodeId("b"), new Arc(0D, true)),
-            Map.entry(graph.toMappedNodeId("c"), new Arc(0D, true)),
+            Map.entry(mappedIdFunction.of("d"), new Arc(4D, false)),
+            Map.entry(mappedIdFunction.of("b"), new Arc(0D, true)),
+            Map.entry(mappedIdFunction.of("c"), new Arc(0D, true)),
             Map.entry(flowGraph.superSource(), new Arc(0D, true))
         );
     }
 
     @Test
     void testCreateFlowResult() {
-        var flowGraph = createFlowGraph(graph, graph.toMappedNodeId("b"), graph.toMappedNodeId("a"));
+        var flowGraph = createFlowGraph(graph, mappedIdFunction.of("b"), mappedIdFunction.of("a"));
 
         flowGraph.forEachRelationship(
-            graph.toMappedNodeId("a"), (s, t, relIdx, residualCapacity, isReverse) -> {
+            mappedIdFunction.of("a"), (s, t, relIdx, residualCapacity, isReverse) -> {
                 flowGraph.push(relIdx, 2D, isReverse);
                 return true;
             }
@@ -186,8 +210,8 @@ class FlowGraphTest {
 
         assertThat(result.totalFlow()).isEqualTo(2D);
         assertThat(result.flow().toArray()).containsExactlyInAnyOrder(new FlowRelationship(
-            graph.toMappedNodeId("a"),
-            graph.toMappedNodeId("d"),
+            mappedIdFunction.of("a"),
+            mappedIdFunction.of("d"),
             2D
         ));
     }
@@ -198,36 +222,27 @@ class FlowGraphTest {
     @Test
     void testBreakIteration() {
 
-        var graph = fromGdl("""
-            CREATE
-                (a:Node {id: 0}),
-                (b:Node {id: 1}),
-          
-                (a)-[:R {w: 4.0}]->(b),
-                (a)-[:R {w: 4.0}]->(b),
-                (a)-[:R {w: 4.0}]->(b),
-                (a)-[:R {w: 4.0}]->(b),
-                (b)-[:R {w: 4.0}]->(a),
-                (b)-[:R {w: 4.0}]->(a)
-            """);
-
-        var flowGraph = createFlowGraph(graph, graph.toMappedNodeId("a"), graph.toMappedNodeId("b"));
+        var flowGraph = createFlowGraph(
+            breakIterationGraph,
+            breakIterationMappedIdFunction.of("a"),
+            breakIterationMappedIdFunction.of("b")
+        );
         var idx = new MutableInt(0);
         flowGraph.forEachRelationship(
-            graph.toMappedNodeId("a"), (s, t, r, residualCapacity, isReverse) -> idx.getAndIncrement() < 1
+            breakIterationMappedIdFunction.of("a"), (s, t, r, residualCapacity, isReverse) -> idx.getAndIncrement() < 1
         );
         assertThat(idx.intValue()).isEqualTo(2);
 
 
         flowGraph.forEachReverseRelationship(
-            graph.toMappedNodeId("a"), (s, t, r, residualCapacity, isReverse) -> idx.getAndIncrement() < 1
+            breakIterationMappedIdFunction.of("a"), (s, t, r, residualCapacity, isReverse) -> idx.getAndIncrement() < 1
         );
         assertThat(idx.intValue()).isEqualTo(3);
     }
 
     @Test
     void testIterationWithNodeConstraints() {
-        var a = graph.toMappedNodeId("a");
+        var a = mappedIdFunction.of("a");
 
         var nodeConstraints = new NodeConstraintsIdMap(){
 
@@ -271,7 +286,7 @@ class FlowGraphTest {
             }
         };
 
-        var flowGraph = createFlowGraph(graph,a,graph.toMappedNodeId("d"),nodeConstraints);
+        var flowGraph = createFlowGraph(graph, a, mappedIdFunction.of("d"), nodeConstraints);
         assertThat(flowGraph.nodeCount()).isEqualTo(graph.nodeCount() + 2 + 1);
         assertThat(flowGraph.outDegree(a)).isEqualTo(1);
         assertThat(flowGraph.inDegree(a)).isEqualTo(1);
@@ -285,7 +300,7 @@ class FlowGraphTest {
         Map<Long, Arc> map = new HashMap<>();
         //test a
         flowGraph.forEachRelationship(
-            graph.toMappedNodeId("a"), (s, t, relIdx, residualCapacity, isReverse) -> {
+            mappedIdFunction.of("a"), (s, t, relIdx, residualCapacity, isReverse) -> {
                 map.put(
                     t,
                     new Arc(residualCapacity, isReverse)
@@ -294,7 +309,7 @@ class FlowGraphTest {
             }
         );
         assertThat(map.entrySet()).containsExactlyInAnyOrder(
-            Map.entry(graph.toMappedNodeId("d"), new Arc(4D, false)),
+            Map.entry(mappedIdFunction.of("d"), new Arc(4D, false)),
             Map.entry(7L, new Arc(0D, true))
         );
         //test a'
@@ -310,14 +325,14 @@ class FlowGraphTest {
         );
         assertThat(map.entrySet()).containsExactlyInAnyOrder(
             Map.entry(a, new Arc(30, false)),
-            Map.entry(graph.toMappedNodeId("b"), new Arc(0D, true)),
-            Map.entry(graph.toMappedNodeId("c"), new Arc(0D, true)),
+            Map.entry(mappedIdFunction.of("b"), new Arc(0D, true)),
+            Map.entry(mappedIdFunction.of("c"), new Arc(0D, true)),
             Map.entry(flowGraph.superSource(), new Arc(0D, true))
         );
         map.clear();
         //test b
         flowGraph.forEachRelationship(
-            graph.toMappedNodeId("b"), (s, t, relIdx, residualCapacity, isReverse) -> {
+            mappedIdFunction.of("b"), (s, t, relIdx, residualCapacity, isReverse) -> {
                 map.put(
                     t,
                     new Arc(residualCapacity, isReverse)

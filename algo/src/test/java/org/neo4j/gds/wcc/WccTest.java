@@ -29,8 +29,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.neo4j.gds.Aggregation;
 import org.neo4j.gds.CommunityAlgorithmTasks;
 import org.neo4j.gds.CommunityHelper;
+import org.neo4j.gds.OffsetIdSupplier;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.TestProgressTrackerHelper;
@@ -39,10 +41,14 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.utils.paged.dss.DisjointSetStruct;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
+import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.gdl.GdlFactory;
+import org.neo4j.gds.gdl.GraphProjectFromGdlConfigImpl;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.ArrayList;
@@ -117,6 +123,33 @@ class WccTest {
         });
     }
 
+    private record GdlSetup(Graph graph, MappedIdFunction mappedIdFunction) {
+    }
+
+    private static GdlSetup gdlSetup(String gdl, Orientation orientation) {
+        var config = GraphProjectFromGdlConfigImpl.builder()
+            .gdlGraph(gdl)
+            .graphName("graph")
+            .orientation(orientation)
+            .aggregation(Aggregation.DEFAULT)
+            .indexInverse(false)
+            .build();
+
+        var gdlFactory = GdlFactory
+            .builder()
+            .nodeIdFunction(new OffsetIdSupplier(0))
+            .graphProjectConfig(config)
+            .build();
+
+        var graphStore = gdlFactory.build();
+        var graph = graphStore.getUnion();
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+        IdFunction idFunction = gdlFactory::nodeId;
+        MappedIdFunction mappedIdFunction = variable -> nodeTranslator.toMappedNodeId(idFunction.of(variable));
+
+        return new GdlSetup(graph, mappedIdFunction);
+    }
+
     static Stream<Arguments> orientationAndGraphs() {
         var monoGraph = " (a {componentId: 0})-->(b {componentId: 0})<--(c {componentId: 0})" +
             ",(d {componentId: 1})-->(e {componentId: 1})<--(f {componentId: 1})" +
@@ -143,7 +176,9 @@ class WccTest {
     @ParameterizedTest(name = "{2}")
     @MethodSource("orientationAndGraphs")
     void seededWccOnUnionGraphs(Orientation orientation, String gdl, @SuppressWarnings("unused") String testName) {
-        var graph = fromGdl(gdl, orientation);
+        var gdlSetup = gdlSetup(gdl, orientation);
+        var graph = gdlSetup.graph();
+        var mappedIdFunction = gdlSetup.mappedIdFunction();
 
         var result = run(graph, new WccParameters(
             WccParameters.DEFAULT_THRESHOLD,
@@ -154,9 +189,9 @@ class WccTest {
         var seen = new LongHashSet();
 
         for (char node = 'a'; node <= 'o'; node += 3) {
-            var nodeId1 = graph.toMappedNodeId(String.valueOf(node));
-            var nodeId2 = graph.toMappedNodeId(String.valueOf((char) (node + 1)));
-            var nodeId3 = graph.toMappedNodeId(String.valueOf((char) (node + 2)));
+            var nodeId1 = mappedIdFunction.of(String.valueOf(node));
+            var nodeId2 = mappedIdFunction.of(String.valueOf((char) (node + 1)));
+            var nodeId3 = mappedIdFunction.of(String.valueOf((char) (node + 2)));
 
             var component = result.setIdOf(nodeId1);
 
@@ -271,27 +306,39 @@ class WccTest {
         @Inject
         private TestGraph indexedGraph;
 
+        @Inject
+        private MappedIdFunction naturalMappedIdFunction;
+
+        @Inject
+        private MappedIdFunction reverseMappedIdFunction;
+
+        @Inject
+        private MappedIdFunction undirectedMappedIdFunction;
+
+        @Inject
+        private MappedIdFunction indexedMappedIdFunction;
+
         @Test
         void computeNatural() {
-            assertResults(naturalGraph);
+            assertResults(naturalGraph, naturalMappedIdFunction);
         }
 
         @Test
         void computeReverse() {
-            assertResults(reverseGraph);
+            assertResults(reverseGraph, reverseMappedIdFunction);
         }
 
         @Test
         void computeUndirected() {
-            assertResults(undirectedGraph);
+            assertResults(undirectedGraph, undirectedMappedIdFunction);
         }
 
         @Test
         void computeIndexed() {
-            assertResults(indexedGraph);
+            assertResults(indexedGraph, indexedMappedIdFunction);
         }
 
-        private void assertResults(TestGraph graph) {
+        private void assertResults(TestGraph graph, MappedIdFunction mappedIdFunction) {
             var wccStub = new WccStub(TerminationFlag.RUNNING_TRUE);
 
             var parameters = new WccParameters(WccParameters.DEFAULT_THRESHOLD, new Concurrency(4));
@@ -302,16 +349,16 @@ class WccTest {
             CommunityHelper.assertCommunities(
                 actualCommunities,
                 List.of(
-                    ids(graph, "a", "b", "c", "d"),
-                    ids(graph, "e", "f", "g"),
-                    ids(graph, "h", "i"),
-                    ids(graph, "j")
+                    ids(mappedIdFunction, "a", "b", "c", "d"),
+                    ids(mappedIdFunction, "e", "f", "g"),
+                    ids(mappedIdFunction, "h", "i"),
+                    ids(mappedIdFunction, "j")
                 )
             );
         }
 
-        private List<Long> ids(TestGraph graph, String... nodes) {
-            return Arrays.stream(nodes).map(graph::toMappedNodeId).collect(Collectors.toList());
+        private List<Long> ids(MappedIdFunction mappedIdFunction, String... nodes) {
+            return Arrays.stream(nodes).map(mappedIdFunction::of).collect(Collectors.toList());
         }
     }
 

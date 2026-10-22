@@ -29,10 +29,11 @@ import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.collections.ha.HugeLongArray;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Arrays;
@@ -75,6 +76,9 @@ class StrongPruningTest {
         @Inject
         private TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @Test
         void shouldPruneCorrectly(){
             var bitSet = new BitSet(graph.nodeCount());
@@ -95,7 +99,7 @@ class StrongPruningTest {
             );
 
             var parents=HugeLongArray.newArray(graph.nodeCount());
-            Function<Integer,Long> a =  (v) -> graph.toMappedNodeId("a"+v);
+            Function<Integer, Long> a = (v) -> mappedIdFunction.of("a" + v);
             parents.set(a.apply(2), PrizeCollectingSteinerTreeResult.ROOT);
             parents.set(a.apply(4),a.apply(2));
             parents.set(a.apply(6),a.apply(4));
@@ -131,9 +135,9 @@ class StrongPruningTest {
 
             HugeDoubleArray prizes = HugeDoubleArray.newArray(graph.nodeCount());
             for (long u = 1; u <= 9; ++u) {
-                prizes.set(graph.toMappedNodeId("a" + u), u);
+                prizes.set(mappedIdFunction.of("a" + u), u);
             }
-            prizes.set(graph.toMappedNodeId("a2"),10);
+            prizes.set(mappedIdFunction.of("a2"), 10);
 
             var strongPruning = new StrongPruning(
                 new TreeStructure(graph, degrees, graph.nodeCount()),
@@ -147,22 +151,22 @@ class StrongPruningTest {
             strongPruning.performPruning();
 
             var resultTree = strongPruning.resultTree();
-            assertThat(resultTree.parentArray().get(graph.toMappedNodeId("a1"))).isEqualTo(graph.toMappedNodeId("a2"));
-            assertThat(resultTree.parentArray().get(graph.toMappedNodeId("a4"))).isEqualTo(graph.toMappedNodeId("a2"));
-            assertThat(resultTree.parentArray().get(graph.toMappedNodeId("a6"))).isEqualTo(graph.toMappedNodeId("a4"));
-            assertThat(resultTree.parentArray().get(graph.toMappedNodeId("a7"))).isEqualTo(graph.toMappedNodeId("a4"));
-            assertThat(resultTree.relationshipToParentCost().get(graph.toMappedNodeId("a1"))).isEqualTo(0);
-            assertThat(resultTree.relationshipToParentCost().get(graph.toMappedNodeId("a4"))).isEqualTo(8);
-            assertThat(resultTree.relationshipToParentCost().get(graph.toMappedNodeId("a6"))).isEqualTo(3);
-            assertThat(resultTree.relationshipToParentCost().get(graph.toMappedNodeId("a7"))).isEqualTo(4);
+            assertThat(resultTree.parentArray().get(mappedIdFunction.of("a1"))).isEqualTo(mappedIdFunction.of("a2"));
+            assertThat(resultTree.parentArray().get(mappedIdFunction.of("a4"))).isEqualTo(mappedIdFunction.of("a2"));
+            assertThat(resultTree.parentArray().get(mappedIdFunction.of("a6"))).isEqualTo(mappedIdFunction.of("a4"));
+            assertThat(resultTree.parentArray().get(mappedIdFunction.of("a7"))).isEqualTo(mappedIdFunction.of("a4"));
+            assertThat(resultTree.relationshipToParentCost().get(mappedIdFunction.of("a1"))).isEqualTo(0);
+            assertThat(resultTree.relationshipToParentCost().get(mappedIdFunction.of("a4"))).isEqualTo(8);
+            assertThat(resultTree.relationshipToParentCost().get(mappedIdFunction.of("a6"))).isEqualTo(3);
+            assertThat(resultTree.relationshipToParentCost().get(mappedIdFunction.of("a7"))).isEqualTo(4);
 
-            assertThat(resultTree.parentArray().get(graph.toMappedNodeId("a5"))).isEqualTo(
+            assertThat(resultTree.parentArray().get(mappedIdFunction.of("a5"))).isEqualTo(
                 PrizeCollectingSteinerTreeResult.PRUNED);
-            assertThat(resultTree.parentArray().get(graph.toMappedNodeId("a8"))).isEqualTo(
+            assertThat(resultTree.parentArray().get(mappedIdFunction.of("a8"))).isEqualTo(
                 PrizeCollectingSteinerTreeResult.PRUNED);
-            assertThat(resultTree.parentArray().get(graph.toMappedNodeId("a9"))).isEqualTo(
+            assertThat(resultTree.parentArray().get(mappedIdFunction.of("a9"))).isEqualTo(
                 PrizeCollectingSteinerTreeResult.PRUNED);
-            assertThat(resultTree.parentArray().get(graph.toMappedNodeId("a3"))).isEqualTo(
+            assertThat(resultTree.parentArray().get(mappedIdFunction.of("a3"))).isEqualTo(
                 PrizeCollectingSteinerTreeResult.PRUNED);
 
             assertThat(resultTree.effectiveNodeCount()).isEqualTo(5);
@@ -188,6 +192,9 @@ class StrongPruningTest {
         @Inject
         private TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @ParameterizedTest
         @MethodSource("input")
         void shouldApplyDynamicProgramming(double prizeOf2, double prizeOf3, long[] expected) {
@@ -201,8 +208,8 @@ class StrongPruningTest {
             degrees.setAll(v -> graph.degree(v));
 
             HugeDoubleArray prizes = HugeDoubleArray.newArray(graph.nodeCount());
-            prizes.set(graph.toMappedNodeId("a2"), prizeOf2);
-            prizes.set(graph.toMappedNodeId("a3"), prizeOf3);
+            prizes.set(mappedIdFunction.of("a2"), prizeOf2);
+            prizes.set(mappedIdFunction.of("a3"), prizeOf3);
             var strongPruning = new StrongPruning(
                 new TreeStructure(graph, degrees, graph.nodeCount()),
                 bitSet,
@@ -214,7 +221,7 @@ class StrongPruningTest {
             strongPruning.performPruning();
 
             assertThat(Arrays.stream(expected)
-                .map(v -> graph.toMappedNodeId("a" + v))
+                .map(v -> mappedIdFunction.of("a" + v))
                 .filter(bitSet::get)
                 .count()
             ).isEqualTo(expected.length);
@@ -249,6 +256,9 @@ class StrongPruningTest {
         @Inject
         private TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
         @Test
         void shouldApplyDynamicProgramming() {
 
@@ -272,7 +282,8 @@ class StrongPruningTest {
 
           var sp=strongPruning.resultTree();
 
-          assertThat(sp.parentArray().get(graph.toMappedNodeId("a0"))).isEqualTo(PrizeCollectingSteinerTreeResult.ROOT);
+            assertThat(sp.parentArray()
+                .get(mappedIdFunction.of("a0"))).isEqualTo(PrizeCollectingSteinerTreeResult.ROOT);
         }
 
     }
@@ -297,15 +308,18 @@ class StrongPruningTest {
         @Inject
         private  TestGraph graph;
 
+        @Inject
+        private MappedIdFunction mappedIdFunction;
+
 
         @Test
         void shouldFindOptimal(){
             HugeLongArray prizes = HugeLongArray.newArray(graph.nodeCount());
-            var a0 = graph.toMappedNodeId("a0");
-            var a1 = graph.toMappedNodeId("a1");
-            var a2 = graph.toMappedNodeId("a2");
-            var a3 = graph.toMappedNodeId("a3");
-            var a4 = graph.toMappedNodeId("a4");
+            var a0 = mappedIdFunction.of("a0");
+            var a1 = mappedIdFunction.of("a1");
+            var a2 = mappedIdFunction.of("a2");
+            var a3 = mappedIdFunction.of("a3");
+            var a4 = mappedIdFunction.of("a4");
 
             prizes.set(a0,9);
             prizes.set(a1,60);

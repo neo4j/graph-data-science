@@ -24,18 +24,20 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.TestProgressTracker;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
-import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
-import org.neo4j.gds.progress.tasks.Tasks;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
+import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
 import org.neo4j.gds.logging.GdsTestLog;
 import org.neo4j.gds.paths.traverse.Aggregator;
 import org.neo4j.gds.paths.traverse.ExitPredicate.Result;
+import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
+import org.neo4j.gds.progress.tasks.Tasks;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 import org.neo4j.gds.traversal.TraversalParameters;
 
@@ -89,7 +91,19 @@ class BFSTest {
     private static TestGraph naturalGraph;
 
     @Inject
+    private static GraphStore naturalGraphStore;
+
+    @Inject
+    private static IdFunction naturalIdFunction;
+
+    @Inject
     private static TestGraph reverseGraph;
+
+    @Inject
+    private static GraphStore reverseGraphStore;
+
+    @Inject
+    private static IdFunction reverseIdFunction;
 
     @Inject
     private static TestGraph undirectedGraph;
@@ -103,8 +117,9 @@ class BFSTest {
     @ParameterizedTest
     @ValueSource(ints = {1, 4})
     void testBfsToTargetOut(int concurrency) {
-        long source = naturalGraph.toMappedNodeId("a");
-        long target = naturalGraph.toMappedNodeId("d");
+        var naturalNodeTranslator = naturalGraphStore.nodeTranslator(naturalGraph.rootNodeMapping());
+        long source = naturalNodeTranslator.toMappedNodeId(naturalIdFunction.of("a"));
+        long target = naturalNodeTranslator.toMappedNodeId(naturalIdFunction.of("d"));
         long[] nodes = BFS.create(
             naturalGraph,
             source,
@@ -119,7 +134,9 @@ class BFSTest {
 
         // algorithms return mapped ids
         assertThat(nodes).isEqualTo(
-            Stream.of("a", "b", "c", "d").mapToLong(naturalGraph::toMappedNodeId).toArray()
+            Stream.of("a", "b", "c", "d")
+                .mapToLong(name -> naturalNodeTranslator.toMappedNodeId(naturalIdFunction.of(name)))
+                .toArray()
         );
     }
 
@@ -131,8 +148,9 @@ class BFSTest {
     @ParameterizedTest
     @ValueSource(ints = {1, 4})
     void testBfsToTargetIn(int concurrency) {
-        long source = reverseGraph.toMappedNodeId("g");
-        long target = reverseGraph.toMappedNodeId("a");
+        var reverseNodeTranslator = reverseGraphStore.nodeTranslator(reverseGraph.rootNodeMapping());
+        long source = reverseNodeTranslator.toMappedNodeId(reverseIdFunction.of("g"));
+        long target = reverseNodeTranslator.toMappedNodeId(reverseIdFunction.of("a"));
         long[] nodes = BFS.create(
             reverseGraph,
             source,
@@ -156,7 +174,8 @@ class BFSTest {
     @ParameterizedTest
     @ValueSource(ints = {1, 4})
     void testBfsMaxDepthOut(int concurrency) {
-        long source = naturalGraph.toMappedNodeId("a");
+        var naturalNodeTranslator = naturalGraphStore.nodeTranslator(naturalGraph.rootNodeMapping());
+        long source = naturalNodeTranslator.toMappedNodeId(naturalIdFunction.of("a"));
         long maxHops = 4;
         long[] nodes = BFS.create(
             naturalGraph,
@@ -171,7 +190,9 @@ class BFSTest {
         ).compute().toArray();
 
         assertThat(nodes).isEqualTo(
-            Stream.of("a", "b", "c", "d", "e", "f").mapToLong(naturalGraph::toMappedNodeId).toArray()
+            Stream.of("a", "b", "c", "d", "e", "f")
+                .mapToLong(name -> naturalNodeTranslator.toMappedNodeId(naturalIdFunction.of(name)))
+                .toArray()
         );
     }
 

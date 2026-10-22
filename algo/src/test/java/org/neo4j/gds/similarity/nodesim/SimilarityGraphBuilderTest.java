@@ -30,6 +30,7 @@ import org.neo4j.gds.core.huge.UnionGraph;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.similarity.SimilarityGraphBuilder;
 import org.neo4j.gds.similarity.SimilarityResult;
 import org.neo4j.gds.termination.TerminationFlag;
@@ -63,6 +64,9 @@ class SimilarityGraphBuilderTest {
     private TestGraph graph;
 
     @Inject
+    private MappedIdFunction mappedIdFunction;
+
+    @Inject
     private TestGraph unlabelledGraph;
 
     @Test
@@ -76,8 +80,8 @@ class SimilarityGraphBuilderTest {
         );
 
         Graph simGraph = similarityGraphBuilder.build(Stream.of(new SimilarityResult(
-            graph.toMappedNodeId("a"),
-            graph.toMappedNodeId("b"),
+            mappedIdFunction.of("a"),
+            mappedIdFunction.of("b"),
             0.42
         ))).graph();
 
@@ -98,8 +102,8 @@ class SimilarityGraphBuilderTest {
         );
 
         Graph simGraph = similarityGraphBuilder.build(Stream.of(new SimilarityResult(
-            graph.toMappedNodeId("a"),
-            graph.toMappedNodeId("b"),
+            mappedIdFunction.of("a"),
+            mappedIdFunction.of("b"),
             0.42
         ))).graph();
 

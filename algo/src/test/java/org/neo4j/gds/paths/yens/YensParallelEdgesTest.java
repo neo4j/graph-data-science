@@ -22,11 +22,11 @@ package org.neo4j.gds.paths.yens;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -57,13 +57,13 @@ class YensParallelEdgesTest {
     private Graph graph;
 
     @Inject
-    private IdFunction idFunction;
+    private MappedIdFunction mappedIdFunction;
 
     @Test
     void shouldWorkWithParallelEdges() {
         var parameters = new YensParameters(
-            graph.toMappedNodeId(idFunction.of("a")),
-            graph.toMappedNodeId(idFunction.of("d")),
+            mappedIdFunction.of("a"),
+            mappedIdFunction.of("d"),
             9,
             new Concurrency(1)
         );

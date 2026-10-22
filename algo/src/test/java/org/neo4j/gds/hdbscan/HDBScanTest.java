@@ -24,10 +24,11 @@ import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.List;
@@ -56,6 +57,9 @@ class HDBScanTest {
 
     @Inject
     private TestGraph graph;
+
+    @Inject
+    private MappedIdFunction mappedIdFunction;
 
     @Test
     void shouldComputeCoresCorrectly() {
@@ -109,14 +113,14 @@ class HDBScanTest {
         var result = hdbscan.boruvka(kdtree, hdbscan.computeCores(kdtree, graph.nodeCount()),distances);
 
         var expected = List.of(
-            new Edge(graph.toMappedNodeId("i"), graph.toMappedNodeId("h"), Math.sqrt(346)),
-            new Edge(graph.toMappedNodeId("a"), graph.toMappedNodeId("d"), 4.0),
-            new Edge(graph.toMappedNodeId("e"), graph.toMappedNodeId("d"), 6.0),
-            new Edge(graph.toMappedNodeId("e"), graph.toMappedNodeId("g"), Math.sqrt(5.0)),
-            new Edge(graph.toMappedNodeId("b"), graph.toMappedNodeId("c"), Math.sqrt(17.0)),
-            new Edge(graph.toMappedNodeId("g"), graph.toMappedNodeId("h"), Math.sqrt(8)),
-            new Edge(graph.toMappedNodeId("f"), graph.toMappedNodeId("g"), Math.sqrt(5.0)),
-            new Edge(graph.toMappedNodeId("b"), graph.toMappedNodeId("d"), Math.sqrt(10))
+            new Edge(mappedIdFunction.of("i"), mappedIdFunction.of("h"), Math.sqrt(346)),
+            new Edge(mappedIdFunction.of("a"), mappedIdFunction.of("d"), 4.0),
+            new Edge(mappedIdFunction.of("e"), mappedIdFunction.of("d"), 6.0),
+            new Edge(mappedIdFunction.of("e"), mappedIdFunction.of("g"), Math.sqrt(5.0)),
+            new Edge(mappedIdFunction.of("b"), mappedIdFunction.of("c"), Math.sqrt(17.0)),
+            new Edge(mappedIdFunction.of("g"), mappedIdFunction.of("h"), Math.sqrt(8)),
+            new Edge(mappedIdFunction.of("f"), mappedIdFunction.of("g"), Math.sqrt(5.0)),
+            new Edge(mappedIdFunction.of("b"), mappedIdFunction.of("d"), Math.sqrt(10))
         );
 
         assertThat(result.edges().toArray())

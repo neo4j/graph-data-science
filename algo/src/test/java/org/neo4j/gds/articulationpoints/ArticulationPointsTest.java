@@ -28,10 +28,11 @@ import org.neo4j.gds.TestProgressTrackerHelper;
 import org.neo4j.gds.articulationPoints.ArticulationPointsParameters;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -65,6 +66,9 @@ class ArticulationPointsTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private MappedIdFunction mappedIdFunction;
+
     @Test
     void articulationPoints() {
 
@@ -80,7 +84,7 @@ class ArticulationPointsTest {
         assertThat(result)
             .isNotNull()
             .satisfies(bitSet -> {
-                assertThat(bitSet.get(graph.toMappedNodeId("c")))
+                assertThat(bitSet.get(mappedIdFunction.of("c")))
                     .as("Node `c` should be an articulation point.")
                     .isTrue();
                 assertThat(bitSet.cardinality())
