@@ -103,6 +103,11 @@ public final class FilteredIdMaps {
                 public long fromRootNodeId(long rootNodeId) {
                     return filteredTranslator.toMappedNodeId(rootNodeId);
                 }
+
+                @Override
+                public boolean containsRootNodeId(long rootNodeId) {
+                    return filteredTranslator.containsOriginalId(rootNodeId);
+                }
             };
         }
 

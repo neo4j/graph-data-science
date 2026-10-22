@@ -23,6 +23,7 @@ import org.neo4j.annotations.service.ServiceProvider;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.IntersectionConsumer;
 import org.neo4j.gds.api.RelationshipIntersect;
+import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.core.huge.NodeFilteredGraph;
 import org.neo4j.gds.triangle.LabelFilterChecker;
 
@@ -34,27 +35,27 @@ import org.neo4j.gds.triangle.LabelFilterChecker;
 
 public final class NodeFilteredGraphIntersect implements RelationshipIntersect {
 
-    private final NodeFilteredGraph filteredGraph;
+    private final RootNodeMapping rootNodeMapping;
     private final RelationshipIntersect wrappedRelationshipIntersect;
 
     private NodeFilteredGraphIntersect(
-        NodeFilteredGraph filteredGraph,
+        RootNodeMapping rootNodeMapping,
         RelationshipIntersect wrappedRelationshipIntersect
     ) {
-        this.filteredGraph = filteredGraph;
+        this.rootNodeMapping = rootNodeMapping;
         this.wrappedRelationshipIntersect = wrappedRelationshipIntersect;
     }
 
     @Override
     public void intersectAll(long nodeIdA, IntersectionConsumer consumer) {
         wrappedRelationshipIntersect.intersectAll(
-            filteredGraph.toRootNodeId(nodeIdA), (a, b, c) -> {
-                if (filteredGraph.containsRootNodeId(a) && filteredGraph.containsRootNodeId(b) && filteredGraph.containsRootNodeId(
+            rootNodeMapping.toRootNodeId(nodeIdA), (a, b, c) -> {
+                if (rootNodeMapping.containsRootNodeId(a) && rootNodeMapping.containsRootNodeId(b) && rootNodeMapping.containsRootNodeId(
                     c)) {
                     consumer.accept(
-                        filteredGraph.toFilteredNodeId(a),
-                        filteredGraph.toFilteredNodeId(b),
-                        filteredGraph.toFilteredNodeId(c)
+                        rootNodeMapping.fromRootNodeId(a),
+                        rootNodeMapping.fromRootNodeId(b),
+                        rootNodeMapping.fromRootNodeId(c)
                     );
                 }
             }
@@ -84,7 +85,7 @@ public final class NodeFilteredGraphIntersect implements RelationshipIntersect {
                 .orElseThrow(() -> new IllegalArgumentException("No intersect factory found for graph type " + innerGraph.getClass()))
                 .load(innerGraph, maxDegree, labelFilterChecker);
 
-            return new NodeFilteredGraphIntersect(nodeFilteredGraph, relationshipIntersect);
+            return new NodeFilteredGraphIntersect(nodeFilteredGraph.rootNodeMapping(), relationshipIntersect);
         }
     }
 }
