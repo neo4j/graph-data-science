@@ -19,14 +19,13 @@
  */
 package org.neo4j.gds.applications.algorithms.execution.machinery;
 
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.core.loading.GraphResources;
 
 import java.util.Optional;
 
 record DummyConstructAndRun() implements ConstructAndRun<String> {
     @Override
-    public String constructAndRun(Graph graph, Optional<Graph> secondGraph, GraphStore graphStore) {
+    public String constructAndRun(GraphResources graphResources, Optional<GraphResources> secondGraphResources) {
         return "it is a dummy";
     }
 }

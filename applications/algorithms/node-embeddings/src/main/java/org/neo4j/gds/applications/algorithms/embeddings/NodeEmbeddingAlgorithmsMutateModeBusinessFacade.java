@@ -102,9 +102,9 @@ public class NodeEmbeddingAlgorithmsMutateModeBusinessFacade {
             configuration,
             GraphSage,
             () -> estimation.graphSage(configuration, true),
-            (graph, graphStore) -> algorithms.graphSage(
-                graph,
-                graphStore.nodeTranslator(graph.rootNodeMapping()),
+            graphResources -> algorithms.graphSage(
+                graphResources.graph(),
+                graphResources.nodeTranslator(),
                 configuration
             ),
             mutateStep,
@@ -142,9 +142,9 @@ public class NodeEmbeddingAlgorithmsMutateModeBusinessFacade {
             configuration,
             Node2Vec,
             () -> estimation.node2Vec(configuration),
-            (graph, graphStore) -> algorithms.node2Vec(
-                graph,
-                graphStore.nodeTranslator(graph.rootNodeMapping()),
+            graphResources -> algorithms.node2Vec(
+                graphResources.graph(),
+                graphResources.nodeTranslator(),
                 configuration
             ),
             mutateStep,

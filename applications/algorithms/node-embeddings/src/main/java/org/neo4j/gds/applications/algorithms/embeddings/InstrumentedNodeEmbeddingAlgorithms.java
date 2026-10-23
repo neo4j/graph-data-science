@@ -73,11 +73,12 @@ public final class InstrumentedNodeEmbeddingAlgorithms {
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, graphStore) -> {
-                var nodeSeeder = graphStore.nodeSeeder(graph.rootNodeMapping());
-                var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
-                return trackedAlgorithms.fastRP(graph, nodeSeeder, nodeTranslator, configuration);
-            },
+            (graphResources, __) -> trackedAlgorithms.fastRP(
+                graphResources.graph(),
+                graphResources.nodeSeeder(),
+                graphResources.nodeTranslator(),
+                configuration
+            ),
             () -> estimation.fastRP(configuration),
             AlgorithmLabel.FastRP,
             sideEffect,
@@ -98,11 +99,12 @@ public final class InstrumentedNodeEmbeddingAlgorithms {
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, graphStore) -> {
-                var nodeSeeder = graphStore.nodeSeeder(graph.rootNodeMapping());
-                var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
-                return trackedAlgorithms.hashGnn(graph, nodeSeeder, nodeTranslator, configuration);
-            },
+            (graphResources, __) -> trackedAlgorithms.hashGnn(
+                graphResources.graph(),
+                graphResources.nodeSeeder(),
+                graphResources.nodeTranslator(),
+                configuration
+            ),
             () -> estimation.hashGnn(configuration),
             AlgorithmLabel.HashGNN,
             sideEffect,

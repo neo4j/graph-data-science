@@ -22,7 +22,6 @@ package org.neo4j.gds.applications.algorithms.machinelearning;
 import org.neo4j.gds.algorithms.machinelearning.KGEPredictMutateConfig;
 import org.neo4j.gds.algorithms.machinelearning.KGEPredictResult;
 import org.neo4j.gds.api.GraphName;
-import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmProcessingTemplateConvenience;
 import org.neo4j.gds.applications.algorithms.machinery.MutateRelationshipService;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies;
@@ -70,10 +69,11 @@ public class MachineLearningAlgorithmsMutateModeBusinessFacade {
             configuration,
             KGE,
             estimation::kge,
-            (graph, graphStore) -> {
-                NodeTranslator nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
-                return algorithms.kge(graph, nodeTranslator, configuration);
-            },
+            graphResources -> algorithms.kge(
+                graphResources.graph(),
+                graphResources.nodeTranslator(),
+                configuration
+            ),
             mutateStep,
             resultBuilder
         );
@@ -91,7 +91,7 @@ public class MachineLearningAlgorithmsMutateModeBusinessFacade {
             configuration,
             SplitRelationships,
             () -> estimation.splitRelationships(configuration),
-            (__, graphStore) -> algorithms.splitRelationships(graphStore, configuration),
+            graphResources -> algorithms.splitRelationships(graphResources.graphStore(), configuration),
             mutateStep,
             resultBuilder
         );

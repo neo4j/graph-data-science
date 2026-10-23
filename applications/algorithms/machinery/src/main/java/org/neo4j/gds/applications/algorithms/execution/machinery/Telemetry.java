@@ -19,11 +19,10 @@
  */
 package org.neo4j.gds.applications.algorithms.execution.machinery;
 
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmProcessingTimingsBuilder;
 import org.neo4j.gds.applications.algorithms.machinery.Label;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.metrics.telemetry.TelemetryLogger;
 
 import java.util.Optional;
@@ -61,9 +60,8 @@ class Telemetry {
         Label label,
         JobId jobId,
         ConstructAndRun<RESULT> constructAndRun,
-        Graph graph,
-        Optional<Graph> secondGraph,
-        GraphStore graphStore,
+        GraphResources graphResources,
+        Optional<GraphResources> secondGraphResources,
         TelemetryBundle telemetryBundle
     ) {
         var computationTimer = computationTimerSupplier.get();
@@ -71,9 +69,8 @@ class Telemetry {
         var result = timer.runAlgorithmAndRecordTiming(
             computationTimer,
             constructAndRun,
-            graph,
-            secondGraph,
-            graphStore
+            graphResources,
+            secondGraphResources
         );
 
         timingsBuilder.withComputeMillis(computationTimer.durationInMilliseconds());

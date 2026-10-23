@@ -19,8 +19,7 @@
  */
 package org.neo4j.gds.applications.algorithms.execution.machinery;
 
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.core.loading.GraphResources;
 
 import java.util.Optional;
 
@@ -31,10 +30,9 @@ import java.util.Optional;
  */
 public interface ConstructAndRun<RESULT> {
     /**
-     * The parameter list here is the superset of algorithm needs.
-     * Most algorithms need one or the other, not both.
+     * Most algorithms only need the graph; the resources also carry its graph store and node translator.
      *
-     * @param secondGraph lex mcmf
+     * @param secondGraphResources lex mcmf
      */
-    RESULT constructAndRun(Graph graph, Optional<Graph> secondGraph, GraphStore graphStore);
+    RESULT constructAndRun(GraphResources graphResources, Optional<GraphResources> secondGraphResources);
 }

@@ -21,14 +21,13 @@ package org.neo4j.gds.procedures.pipelines;
 
 import org.neo4j.gds.api.CloseableResourceRegistry;
 import org.neo4j.gds.api.DatabaseId;
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.ProcedureReturnColumns;
 import org.neo4j.gds.api.User;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerManager;
 import org.neo4j.gds.applications.algorithms.machinery.Computation;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.core.RequestCorrelationId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.progress.registration.TaskRegistryFactory;
 import org.neo4j.gds.core.write.NodePropertyExporterBuilder;
 import org.neo4j.gds.core.write.RelationshipExporterBuilder;
@@ -142,7 +141,8 @@ final class NodeClassificationTrainComputation implements Computation<NodeClassi
     }
 
     @Override
-    public NodeClassificationModelResult compute(Graph graph, GraphStore graphStore) {
+    public NodeClassificationModelResult compute(GraphResources graphResources) {
+        var graphStore = graphResources.graphStore();
         var user = new User(configuration.username(), false);
         var pipelineName = PipelineName.parse(configuration.pipeline());
         var pipeline = pipelineRepository.getNodeClassificationTrainingPipeline(

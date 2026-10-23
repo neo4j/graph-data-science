@@ -65,7 +65,7 @@ class ComputationServiceTest {
                     graphResources,
                     label,
                     () -> null,
-                    (g, s) -> null,
+                    __ -> null,
                     DimensionTransformer.DISABLED
                 );
             } catch (Exception e) {

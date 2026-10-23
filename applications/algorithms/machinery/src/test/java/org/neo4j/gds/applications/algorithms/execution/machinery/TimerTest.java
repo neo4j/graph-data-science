@@ -21,6 +21,8 @@ package org.neo4j.gds.applications.algorithms.execution.machinery;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Optional;
+
 import java.util.function.LongSupplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -35,7 +37,7 @@ class TimerTest {
         var timeSupplier = mock(LongSupplier.class);
         when(timeSupplier.getAsLong()).thenReturn(23L, 87L);
         var computationTimer = new ComputationTimer(timeSupplier);
-        var result = timer.runAlgorithmAndRecordTiming(computationTimer, (__, ___, ____) -> 42, null, null, null);
+        var result = timer.runAlgorithmAndRecordTiming(computationTimer, (__, ___) -> 42, null, Optional.empty());
 
         assertEquals(42, result);
         assertEquals(23L, computationTimer.startTimeInEpochMilliseconds());

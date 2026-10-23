@@ -19,11 +19,10 @@
  */
 package org.neo4j.gds.applications.algorithms.execution.machinery;
 
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmProcessingTimingsBuilder;
 import org.neo4j.gds.applications.algorithms.machinery.Label;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.logging.Log;
 import org.neo4j.gds.metrics.algorithms.AlgorithmMetricsService;
 
@@ -49,9 +48,8 @@ class MetricsRecorder {
         Label label,
         JobId jobId,
         ConstructAndRun<RESULT> constructAndRun,
-        Graph graph,
-        Optional<Graph> secondGraph,
-        GraphStore graphStore,
+        GraphResources graphResources,
+        Optional<GraphResources> secondGraphResources,
         TelemetryBundle telemetryBundle
     ) {
         try (var executionMetric = algorithmMetricsService.create(label.asString())) {
@@ -64,9 +62,8 @@ class MetricsRecorder {
                     label,
                     jobId,
                     constructAndRun,
-                    graph,
-                    secondGraph,
-                    graphStore,
+                    graphResources,
+                    secondGraphResources,
                     telemetryBundle
                 );
             } catch (RuntimeException e) {

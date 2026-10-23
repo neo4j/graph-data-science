@@ -65,9 +65,8 @@ class MemoryCheckerTest {
             label,
             jobId,
             algorithm,
-            graph,
+            graphResources,
             Optional.empty(),
-            graphStore,
             telemetryBundle
         )).thenReturn("my dummy result");
         var result = memoryChecker.checkMemoryAndRunAlgorithm(

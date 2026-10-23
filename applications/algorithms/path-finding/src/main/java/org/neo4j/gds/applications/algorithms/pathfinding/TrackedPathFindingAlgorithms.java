@@ -23,7 +23,6 @@ import org.neo4j.gds.PathFindingAlgorithmTasks;
 import org.neo4j.gds.allshortestpaths.AllShortestPathsConfig;
 import org.neo4j.gds.allshortestpaths.AllShortestPathsStreamResult;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerManager;
@@ -79,11 +78,10 @@ class TrackedPathFindingAlgorithms {
 
     Stream<AllShortestPathsStreamResult> allShortestPaths(
         Graph graph,
-        GraphStore graphStore,
+        NodeTranslator nodeTranslator,
         AllShortestPathsConfig configuration
     ) {
         var progressTracker = ProgressTracker.NULL_TRACKER;
-        NodeTranslator nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.allShortestPaths(
@@ -101,12 +99,11 @@ class TrackedPathFindingAlgorithms {
 
     BellmanFordResult bellmanFord(
         Graph graph,
-        GraphStore graphStore,
+        NodeTranslator nodeTranslator,
         AllShortestPathsBellmanFordBaseConfig configuration
     ) {
         var task = PathFindingAlgorithmTasks.bellmanFord(configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.bellmanFord(
@@ -121,10 +118,9 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    HugeLongArray breadthFirstSearch(GraphStore graphStore, Graph graph, BfsBaseConfig configuration) {
+    HugeLongArray breadthFirstSearch(Graph graph, NodeTranslator nodeTranslator, BfsBaseConfig configuration) {
         var task = PathFindingAlgorithmTasks.bfs(configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.breadthFirstSearch(
@@ -138,10 +134,9 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    PathFindingResult deltaStepping(GraphStore graphStore, Graph graph, AllShortestPathsDeltaBaseConfig configuration) {
+    PathFindingResult deltaStepping(Graph graph, NodeTranslator nodeTranslator, AllShortestPathsDeltaBaseConfig configuration) {
         var task = PathFindingAlgorithmTasks.deltaStepping(configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.deltaStepping(
@@ -156,10 +151,9 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    HugeLongArray depthFirstSearch(GraphStore graphStore, Graph graph, DfsBaseConfig configuration) {
+    HugeLongArray depthFirstSearch(Graph graph, NodeTranslator nodeTranslator, DfsBaseConfig configuration) {
         var task = PathFindingAlgorithmTasks.dfs(configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.depthFirstSearch(
@@ -173,10 +167,9 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    SpanningTree kSpanningTree(GraphStore graphStore, Graph graph, KSpanningTreeBaseConfig configuration) {
+    SpanningTree kSpanningTree(Graph graph, NodeTranslator nodeTranslator, KSpanningTreeBaseConfig configuration) {
         var task = PathFindingAlgorithmTasks.kSpanningTree(graph, configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.kSpanningTree(
@@ -300,10 +293,9 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    PathFindingResult singlePairShortestPathAStar(GraphStore graphStore, Graph graph, ShortestPathAStarBaseConfig configuration) {
+    PathFindingResult singlePairShortestPathAStar(Graph graph, NodeTranslator nodeTranslator, ShortestPathAStarBaseConfig configuration) {
         var task = PathFindingAlgorithmTasks.aStar(graph, configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.singlePairShortestPathAStar(
@@ -317,10 +309,9 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    PathFindingResult singlePairShortestPathDijkstra(GraphStore graphStore, Graph graph, DijkstraSourceTargetsBaseConfig configuration) {
+    PathFindingResult singlePairShortestPathDijkstra(Graph graph, NodeTranslator nodeTranslator, DijkstraSourceTargetsBaseConfig configuration) {
         var task = PathFindingAlgorithmTasks.dijkstra(graph, configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.singlePairShortestPathDijkstra(
@@ -334,10 +325,9 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    PathFindingResult singlePairShortestPathYens(GraphStore graphStore, Graph graph, ShortestPathYensBaseConfig configuration) {
+    PathFindingResult singlePairShortestPathYens(Graph graph, NodeTranslator nodeTranslator, ShortestPathYensBaseConfig configuration) {
         var task = PathFindingAlgorithmTasks.yens(graph, configuration.concurrency(), configuration.k());
         var progressTracker = progressTrackerCreator.create(task, configuration);
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.singlePairShortestPathYens(
@@ -351,10 +341,9 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    PathFindingResult singleSourceShortestPathDijkstra(GraphStore graphStore, Graph graph, DijkstraBaseConfig configuration) {
+    PathFindingResult singleSourceShortestPathDijkstra(Graph graph, NodeTranslator nodeTranslator, DijkstraBaseConfig configuration) {
         var task = PathFindingAlgorithmTasks.singleSourceDijkstra(graph, configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.singleSourceShortestPathDijkstra(
@@ -368,11 +357,9 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    public SpanningTree spanningTree(GraphStore graphStore, Graph graph, SpanningTreeBaseConfig configuration) {
+    public SpanningTree spanningTree(Graph graph, NodeTranslator nodeTranslator, SpanningTreeBaseConfig configuration) {
         var task = PathFindingAlgorithmTasks.spanningTree(graph, configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
-
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.spanningTree(
@@ -386,8 +373,7 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    public SteinerTreeResult steinerTree(GraphStore graphStore, Graph graph, SteinerTreeBaseConfig configuration) {
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+    public SteinerTreeResult steinerTree(Graph graph, NodeTranslator nodeTranslator, SteinerTreeBaseConfig configuration) {
         var parameters = configuration.toParameters(nodeTranslator);
 
         var task = PathFindingAlgorithmTasks.steinerTree(parameters, graph);

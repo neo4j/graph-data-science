@@ -89,9 +89,9 @@ public class NodeEmbeddingAlgorithmsStreamModeBusinessFacade {
             configuration,
             GraphSage,
             () -> estimationFacade.graphSage(configuration, false),
-            (graph, graphStore) -> algorithms.graphSage(
-                graph,
-                graphStore.nodeTranslator(graph.rootNodeMapping()),
+            graphResources -> algorithms.graphSage(
+                graphResources.graph(),
+                graphResources.nodeTranslator(),
                 configuration
             ),
             resultBuilder,
@@ -123,9 +123,9 @@ public class NodeEmbeddingAlgorithmsStreamModeBusinessFacade {
             configuration,
             Node2Vec,
             () -> estimationFacade.node2Vec(configuration),
-            (graph, graphStore) -> algorithms.node2Vec(
-                graph,
-                graphStore.nodeTranslator(graph.rootNodeMapping()),
+            graphResources -> algorithms.node2Vec(
+                graphResources.graph(),
+                graphResources.nodeTranslator(),
                 configuration
             ),
             resultBuilder,

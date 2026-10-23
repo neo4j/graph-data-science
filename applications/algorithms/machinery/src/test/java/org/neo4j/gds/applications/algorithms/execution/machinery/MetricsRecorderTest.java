@@ -20,11 +20,10 @@
 package org.neo4j.gds.applications.algorithms.execution.machinery;
 
 import org.junit.jupiter.api.Test;
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmProcessingTimingsBuilder;
 import org.neo4j.gds.applications.algorithms.machinery.StandardLabel;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.logging.Log;
 import org.neo4j.gds.metrics.ExecutionMetric;
 import org.neo4j.gds.metrics.algorithms.AlgorithmMetricsService;
@@ -53,8 +52,7 @@ class MetricsRecorderTest {
         var label = new StandardLabel("my algorithm");
         var jobId = mock(JobId.class);
         var constructAndRun = new DummyConstructAndRun();
-        var graph = mock(Graph.class);
-        var graphStore = mock(GraphStore.class);
+        var graphResources = mock(GraphResources.class);
         var telemetryBundle = mock(TelemetryBundle.class);
         when(algorithmTelemetry.runAlgorithmAndLogTelemetry(
             timingsBuilder,
@@ -62,9 +60,8 @@ class MetricsRecorderTest {
             label,
             jobId,
             constructAndRun,
-            graph,
+            graphResources,
             Optional.empty(),
-            graphStore,
             telemetryBundle
         )).thenReturn("my dummy result");
         var result = metricsRecorder.recordMetricsAndRunAlgorithm(
@@ -73,9 +70,8 @@ class MetricsRecorderTest {
             label,
             jobId,
             constructAndRun,
-            graph,
+            graphResources,
             Optional.empty(),
-            graphStore,
             telemetryBundle
         );
 
@@ -99,8 +95,7 @@ class MetricsRecorderTest {
         var jobId = mock(JobId.class);
         var constructAndRun = new DummyConstructAndRun();
         var exception = new RuntimeException("c'est la vie");
-        var graph = mock(Graph.class);
-        var graphStore = mock(GraphStore.class);
+        var graphResources = mock(GraphResources.class);
         var telemetryBundle = mock(TelemetryBundle.class);
         when(algorithmTelemetry.runAlgorithmAndLogTelemetry(
             timingsBuilder,
@@ -108,9 +103,8 @@ class MetricsRecorderTest {
             label,
             jobId,
             constructAndRun,
-            graph,
+            graphResources,
             Optional.empty(),
-            graphStore,
             telemetryBundle
         )).thenThrow(exception);
         try {
@@ -120,9 +114,8 @@ class MetricsRecorderTest {
                 label,
                 jobId,
                 constructAndRun,
-                graph,
+                graphResources,
                 Optional.empty(),
-                graphStore,
                 telemetryBundle
             );
 

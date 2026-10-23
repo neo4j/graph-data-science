@@ -69,9 +69,8 @@ class MemoryChecker {
             label,
             jobId,
             constructAndRun,
-            graphResources.graph(),
-            secondGraphResources.map(GraphResources::graph),
-            graphResources.graphStore(),
+            graphResources,
+            secondGraphResources,
             telemetryBundle
         );
     }

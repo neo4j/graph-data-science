@@ -20,10 +20,9 @@
 package org.neo4j.gds.applications.algorithms.execution.machinery;
 
 import org.junit.jupiter.api.Test;
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmProcessingTimingsBuilder;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.metrics.telemetry.TelemetryLogger;
 
 import java.util.List;
@@ -46,15 +45,13 @@ class TelemetryTest {
 
         var timingsBuilder = mock(AlgorithmProcessingTimingsBuilder.class);
         var constructAndRun = new DummyConstructAndRun();
-        var graph = mock(Graph.class);
-        var graphStore = mock(GraphStore.class);
+        var graphResources = mock(GraphResources.class);
         when(
             algorithmTimer.runAlgorithmAndRecordTiming(
                 computationTimer,
                 constructAndRun,
-                graph,
-                Optional.empty(),
-                graphStore
+                graphResources,
+                Optional.empty()
             )
         ).thenReturn("my dummy result");
         var jobId = mock(JobId.class);
@@ -64,9 +61,8 @@ class TelemetryTest {
             () -> "my algorithm",
             jobId,
             constructAndRun,
-            graph,
+            graphResources,
             Optional.empty(),
-            graphStore,
             new TelemetryBundle(List.of("Huey", "Dewey", "Louie"))
         );
 

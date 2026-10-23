@@ -31,6 +31,7 @@ import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies;
 import org.neo4j.gds.core.CypherMapWrapper;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.progress.logging.LoggerForProgressTracking;
 import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
 import org.neo4j.gds.domain.services.GloballyScopedDependenciesBuilder;
@@ -69,7 +70,7 @@ class NodeRegressionTrainComputationTest {
         var graphStore = mock(GraphStore.class);
         when(graphStore.nodeLabels()).thenReturn(Set.of(NodeLabel.of("B"), NodeLabel.of("C")));
         assertThatIllegalArgumentException()
-            .isThrownBy(() -> nodeRegressionTrainComputation.compute(null, graphStore))
+            .isThrownBy(() -> nodeRegressionTrainComputation.compute(new GraphResources(graphStore, null, null)))
             .withMessage(
                 "Could not find the specified contextNodeLabels for step `gds.degree.mutate` of ['A']. Available labels are ['B', 'C'].");
     }
@@ -91,7 +92,7 @@ class NodeRegressionTrainComputationTest {
         var graphStore = mock(GraphStore.class);
         when(graphStore.relationshipTypes()).thenReturn(Set.of(RelationshipType.of("B"), RelationshipType.of("C")));
         assertThatIllegalArgumentException()
-            .isThrownBy(() -> nodeRegressionTrainComputation.compute(null, graphStore))
+            .isThrownBy(() -> nodeRegressionTrainComputation.compute(new GraphResources(graphStore, null, null)))
             .withMessage(
                 "Could not find the specified contextRelationshipTypes for step `gds.degree.mutate` of ['A']. Available relationship types are ['B', 'C'].");
     }

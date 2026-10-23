@@ -21,14 +21,13 @@ package org.neo4j.gds.procedures.pipelines;
 
 import org.neo4j.gds.api.CloseableResourceRegistry;
 import org.neo4j.gds.api.DatabaseId;
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.ProcedureReturnColumns;
 import org.neo4j.gds.api.User;
 import org.neo4j.gds.applications.algorithms.machinery.Computation;
 import org.neo4j.gds.applications.algorithms.machinery.Label;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.core.RequestCorrelationId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.progress.registration.TaskRegistryFactory;
 import org.neo4j.gds.core.write.NodePropertyExporterBuilder;
 import org.neo4j.gds.core.write.RelationshipExporterBuilder;
@@ -151,7 +150,8 @@ final class LinkPredictionComputation implements Computation<LinkPredictionResul
     }
 
     @Override
-    public LinkPredictionResult compute(Graph graph, GraphStore graphStore) {
+    public LinkPredictionResult compute(GraphResources graphResources) {
+        var graphStore = graphResources.graphStore();
         var model = trainedLPPipelineModel.get(
             configuration.modelName(),
             configuration.username()

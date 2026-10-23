@@ -21,7 +21,7 @@ package org.neo4j.gds.applications.algorithms.centrality;
 
 import org.neo4j.gds.CentralityAlgorithmTasks;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerManager;
 import org.neo4j.gds.articulationpoints.ArticulationPointsBaseConfig;
@@ -68,10 +68,9 @@ class TrackedCentralityAlgorithms {
         this.progressTrackerCreator = progressTrackerCreator;
     }
 
-    PageRankResult articleRank(GraphStore graphStore, Graph graph, ArticleRankConfig configuration) {
+    PageRankResult articleRank(Graph graph, NodeTranslator nodeTranslator, ArticleRankConfig configuration) {
         var task = CentralityAlgorithmTasks.articleRank(graph, configuration);
         var progressTracker = progressTrackerCreator.create(task, configuration);
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.articleRank(
@@ -163,10 +162,9 @@ class TrackedCentralityAlgorithms {
         );
     }
 
-    PageRankResult eigenVector(GraphStore graphStore, Graph graph, EigenvectorConfig configuration) {
+    PageRankResult eigenVector(Graph graph, NodeTranslator nodeTranslator, EigenvectorConfig configuration) {
         var task = CentralityAlgorithmTasks.eigenVector(graph, configuration);
         var progressTracker = progressTrackerCreator.create(task, configuration);
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.eigenVector(
@@ -213,10 +211,9 @@ class TrackedCentralityAlgorithms {
         );
     }
 
-    PageRankResult pageRank(GraphStore graphStore, Graph graph, PageRankConfig configuration) {
+    PageRankResult pageRank(Graph graph, NodeTranslator nodeTranslator, PageRankConfig configuration) {
         var task = CentralityAlgorithmTasks.pageRank(graph, configuration);
         var progressTracker = progressTrackerCreator.create(task, configuration);
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.pageRank(

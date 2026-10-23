@@ -113,7 +113,7 @@ class ComputationService {
             executionMetric.start();
             var timer = ProgressTimer.start();
 
-            var result = computation.compute(graphResources.graph(), graphResources.graphStore());
+            var result = computation.compute(graphResources);
 
             timer.stop();
 

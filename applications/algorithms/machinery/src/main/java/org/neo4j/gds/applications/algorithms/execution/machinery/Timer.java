@@ -19,8 +19,7 @@
  */
 package org.neo4j.gds.applications.algorithms.execution.machinery;
 
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.core.loading.GraphResources;
 
 import java.util.Optional;
 
@@ -34,12 +33,11 @@ class Timer {
     <RESULT> RESULT runAlgorithmAndRecordTiming(
         ComputationTimer computationTimer,
         ConstructAndRun<RESULT> constructAndRun,
-        Graph graph,
-        Optional<Graph> secondGraph,
-        GraphStore graphStore
+        GraphResources graphResources,
+        Optional<GraphResources> secondGraphResources
     ) {
         try (var ignored = computationTimer.start()) {
-            return constructAndRun.constructAndRun(graph, secondGraph, graphStore);
+            return constructAndRun.constructAndRun(graphResources, secondGraphResources);
         }
     }
 }

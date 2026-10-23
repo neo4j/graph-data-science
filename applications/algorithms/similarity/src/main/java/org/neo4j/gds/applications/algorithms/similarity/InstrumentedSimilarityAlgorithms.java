@@ -84,7 +84,11 @@ public final class InstrumentedSimilarityAlgorithms {
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, graphStore) -> algorithms.filteredKnn(graphStore, graph, configuration),
+            (graphResources, __) -> algorithms.filteredKnn(
+                graphResources.graph(),
+                graphResources.nodeTranslator(),
+                configuration
+            ),
             () -> estimationFacade.filteredKnn(configuration),
             AlgorithmLabel.FilteredKNN,
             sideEffect,
@@ -112,7 +116,11 @@ public final class InstrumentedSimilarityAlgorithms {
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, graphStore) -> algorithms.filteredNodeSimilarity(graphStore, graph, configuration),
+            (graphResources, __) -> algorithms.filteredNodeSimilarity(
+                graphResources.graph(),
+                graphResources.nodeTranslator(),
+                configuration
+            ),
             () -> estimationFacade.filteredNodeSimilarity(configuration),
             AlgorithmLabel.FilteredNodeSimilarity,
             sideEffect,
@@ -133,7 +141,7 @@ public final class InstrumentedSimilarityAlgorithms {
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, ___) -> algorithms.knn(graph, configuration),
+            (graphResources, __) -> algorithms.knn(graphResources.graph(), configuration),
             () -> estimationFacade.knn(configuration),
             AlgorithmLabel.KNN,
             sideEffect,
@@ -156,7 +164,7 @@ public final class InstrumentedSimilarityAlgorithms {
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, ___) -> algorithms.nodeSimilarity(graph, configuration),
+            (graphResources, __) -> algorithms.nodeSimilarity(graphResources.graph(), configuration),
             () -> estimationFacade.nodeSimilarity(configuration),
             AlgorithmLabel.NodeSimilarity,
             sideEffect,

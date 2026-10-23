@@ -19,8 +19,7 @@
  */
 package org.neo4j.gds.applications.algorithms.machinery;
 
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.core.loading.GraphResources;
 
 /**
  * The framework hook for all the algorithms computations.
@@ -30,8 +29,7 @@ public interface Computation<RESULT> {
     /**
      * The lowest common denominator of things algorithm computations need
      *
-     * @param graph      most algorithms need this
-     * @param graphStore very few algorithms needs this
+     * @param graphResources the graph, plus its graph store and node translator for the few algorithms that need them
      */
-    RESULT compute(Graph graph, GraphStore graphStore);
+    RESULT compute(GraphResources graphResources);
 }
