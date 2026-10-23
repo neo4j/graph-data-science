@@ -106,8 +106,10 @@ class NativeRelationshipStreamExporterTest extends BaseTest {
         );
 
         var secureTransaction = TestSupport.fullAccessTransaction(db).withRestrictedAccess(StaticAccessMode.READ);
-        var exporter = NativeRelationshipStreamExporter
-            .builder(Log.noOpLog(), secureTransaction, nodeTranslator, exportRelationships.stream(), RUNNING_TRUE)
+        var exporter = new NativeRelationshipStreamExporterBuilder(Log.noOpLog(), secureTransaction)
+            .withIdMappingOperator(nodeTranslator::toOriginalNodeId)
+            .withRelationships(exportRelationships.stream())
+            .withTerminationFlag(RUNNING_TRUE)
             .build();
 
         assertThatExceptionOfType(AuthorizationViolationException.class)
@@ -125,14 +127,11 @@ class NativeRelationshipStreamExporterTest extends BaseTest {
             relationship("c", "d", Values.longValue(47L), Values.doubleValue(1337))
         );
 
-        var exporter = NativeRelationshipStreamExporter
-            .builder(
-                Log.noOpLog(),
-                TestSupport.fullAccessTransaction(db),
-                nodeTranslator,
-                exportRelationships.stream(),
-                TerminationFlag.RUNNING_TRUE
-            )
+        var transaction = TestSupport.fullAccessTransaction(db);
+        var exporter = new NativeRelationshipStreamExporterBuilder(Log.noOpLog(), transaction)
+            .withIdMappingOperator(nodeTranslator::toOriginalNodeId)
+            .withRelationships(exportRelationships.stream())
+            .withTerminationFlag(TerminationFlag.RUNNING_TRUE)
             .build();
 
         var relationshipType = "FOOBAR";
@@ -182,14 +181,11 @@ class NativeRelationshipStreamExporterTest extends BaseTest {
             relationship("c", "d", Values.longArray(new long[]{1, 3, 3, 7}), Values.doubleArray(new double[]{4, 7}))
         );
 
-        var exporter = NativeRelationshipStreamExporter
-            .builder(
-                Log.noOpLog(),
-                TestSupport.fullAccessTransaction(db),
-                nodeTranslator,
-                exportRelationships.stream(),
-                TerminationFlag.RUNNING_TRUE
-            )
+        var transaction = TestSupport.fullAccessTransaction(db);
+        var exporter = new NativeRelationshipStreamExporterBuilder(Log.noOpLog(), transaction)
+            .withIdMappingOperator(nodeTranslator::toOriginalNodeId)
+            .withRelationships(exportRelationships.stream())
+            .withTerminationFlag(TerminationFlag.RUNNING_TRUE)
             .build();
 
         var relationshipType = "FOOBAR";
@@ -234,14 +230,11 @@ class NativeRelationshipStreamExporterTest extends BaseTest {
             .range(0, relationshipCount)
             .mapToObj(ignored -> relationship(randomVariable(rand, nodeCount), randomVariable(rand, nodeCount)));
 
-        var exporter = NativeRelationshipStreamExporter
-            .builder(
-                Log.noOpLog(),
-                TestSupport.fullAccessTransaction(db),
-                nodeTranslator,
-                relationshipStream,
-                TerminationFlag.RUNNING_TRUE
-            )
+        var transaction = TestSupport.fullAccessTransaction(db);
+        var exporter = new NativeRelationshipStreamExporterBuilder(Log.noOpLog(), transaction)
+            .withIdMappingOperator(nodeTranslator::toOriginalNodeId)
+            .withRelationships(relationshipStream)
+            .withTerminationFlag(TerminationFlag.RUNNING_TRUE)
             .withBatchSize(batchSize)
             .build();
 
@@ -256,14 +249,11 @@ class NativeRelationshipStreamExporterTest extends BaseTest {
 
     @Test
     void exportEmptyStream() {
-        var exporter = NativeRelationshipStreamExporter
-            .builder(
-                Log.noOpLog(),
-                TestSupport.fullAccessTransaction(db),
-                nodeTranslator,
-                Stream.empty(),
-                TerminationFlag.RUNNING_TRUE
-            )
+        var transaction = TestSupport.fullAccessTransaction(db);
+        var exporter = new NativeRelationshipStreamExporterBuilder(Log.noOpLog(), transaction)
+            .withIdMappingOperator(nodeTranslator::toOriginalNodeId)
+            .withRelationships(Stream.empty())
+            .withTerminationFlag(TerminationFlag.RUNNING_TRUE)
             .build();
 
         var relationshipsWritten = exporter.write("FOOBAR", List.of(), List.of());
@@ -295,14 +285,11 @@ class NativeRelationshipStreamExporterTest extends BaseTest {
             .range(0, relationshipCount)
             .mapToObj(ignored -> relationship(randomVariable(rand, nodeCount), randomVariable(rand, nodeCount)));
 
-        var exporter = NativeRelationshipStreamExporter
-            .builder(
-                Log.noOpLog(),
-                TestSupport.fullAccessTransaction(db),
-                nodeTranslator,
-                relationshipStream,
-                TerminationFlag.RUNNING_TRUE
-            )
+        var transaction = TestSupport.fullAccessTransaction(db);
+        var exporter = new NativeRelationshipStreamExporterBuilder(Log.noOpLog(), transaction)
+            .withIdMappingOperator(nodeTranslator::toOriginalNodeId)
+            .withRelationships(relationshipStream)
+            .withTerminationFlag(TerminationFlag.RUNNING_TRUE)
             .withBatchSize(batchSize)
             .withProgressTracker(progressTracker)
             .build();
