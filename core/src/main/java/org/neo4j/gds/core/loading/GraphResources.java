@@ -22,6 +22,22 @@ package org.neo4j.gds.core.loading;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.ResultStore;
+import org.neo4j.gds.api.nodes.NodeSeeder;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 
 public record GraphResources(GraphStore graphStore, Graph graph, ResultStore resultStore) {
+
+    /**
+     * Translates between original node ids and the internal node ids of {@link #graph()}.
+     */
+    public NodeTranslator nodeTranslator() {
+        return graphStore.nodeTranslator(graph.rootNodeMapping());
+    }
+
+    /**
+     * Creates stable seed values for the mapped node ids of {@link #graph()}.
+     */
+    public NodeSeeder nodeSeeder() {
+        return graphStore.nodeSeeder(graph.rootNodeMapping());
+    }
 }
