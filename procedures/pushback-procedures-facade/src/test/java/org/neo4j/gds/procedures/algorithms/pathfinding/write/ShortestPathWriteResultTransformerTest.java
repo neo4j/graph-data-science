@@ -28,6 +28,7 @@ import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.pathfinding.ShortestPathWriteStep;
 import org.neo4j.gds.paths.dijkstra.PathFindingResult;
 import org.neo4j.gds.procedures.algorithms.results.StandardWriteRelationshipsResult;
@@ -66,7 +67,7 @@ class ShortestPathWriteResultTransformerTest {
 
         var relationshipsWritten = new RelationshipsWritten(42);
 
-        when(writeStepMock.execute(graphMock, graphStoreMock, resultStoreMock, pathFindingResult, jobIdMock))
+        when(writeStepMock.execute(new GraphResources(graphStoreMock, graphMock, resultStoreMock), pathFindingResult, jobIdMock))
                 .thenReturn(relationshipsWritten);
 
         var configuration = Map.<String, Object>of("key", "value");

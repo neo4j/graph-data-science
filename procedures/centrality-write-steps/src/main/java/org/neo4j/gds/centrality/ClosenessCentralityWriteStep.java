@@ -20,8 +20,6 @@
 package org.neo4j.gds.centrality;
 
 import org.neo4j.gds.algorithms.centrality.CentralityAlgorithmResult;
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmLabel;
 import org.neo4j.gds.applications.algorithms.machinery.WriteNodePropertyService;
@@ -30,6 +28,7 @@ import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.closeness.ClosenessCentralityResult;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.loading.GraphResources;
 
 import java.util.Optional;
 import java.util.function.Function;
@@ -54,12 +53,10 @@ public class ClosenessCentralityWriteStep implements WriteStep<ClosenessCentrali
 
     @Override
     public NodePropertiesWritten execute(
-        Graph graph,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         ClosenessCentralityResult result,
         JobId jobId
     ) {
-        return writeStep.execute(graph, graphStore, resultStore, result, jobId);
+        return writeStep.execute(graphResources, result, jobId);
     }
 }

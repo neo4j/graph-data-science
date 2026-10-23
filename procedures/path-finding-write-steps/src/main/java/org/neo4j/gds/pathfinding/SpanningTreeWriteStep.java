@@ -19,14 +19,13 @@
  */
 package org.neo4j.gds.pathfinding;
 
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmLabel;
 import org.neo4j.gds.applications.algorithms.machinery.WriteRelationshipService;
 import org.neo4j.gds.applications.algorithms.machinery.WriteStep;
 import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.spanningtree.SpanningGraph;
 import org.neo4j.gds.spanningtree.SpanningTree;
 
@@ -56,21 +55,19 @@ public class SpanningTreeWriteStep implements WriteStep<SpanningTree, Relationsh
 
     @Override
     public RelationshipsWritten execute(
-        Graph graph,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         SpanningTree result,
         JobId jobId
     ) {
-        var spanningGraph = new SpanningGraph(graph, result);
+        var spanningGraph = new SpanningGraph(graphResources.graph(), result);
 
         return writeRelationshipService.writeFromGraph(
             writeRelationshipType,
             writeProperty,
             spanningGraph,
-            graphStore.nodeTranslator(graph.rootNodeMapping()),
+            graphResources.nodeTranslator(),
             AlgorithmLabel.SpanningTree.asString(),
-            resultStoreResolver.apply(resultStore),
+            resultStoreResolver.apply(graphResources.resultStore()),
             this.jobId
         );
     }

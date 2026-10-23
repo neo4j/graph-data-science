@@ -29,6 +29,7 @@ import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.pathfinding.BellmanFordWriteStep;
 import org.neo4j.gds.paths.bellmanford.BellmanFordResult;
 import org.neo4j.gds.procedures.algorithms.pathfinding.BellmanFordWriteResult;
@@ -83,7 +84,7 @@ class BellmanFordWriteResultTransformerTest {
 
         var relationshipsWritten = new RelationshipsWritten(42);
 
-        when(bellmanFordWriteStepMock.execute(graphMock, graphStoreMock, resultStoreMock, bellmanFordResult, jobIdMock))
+        when(bellmanFordWriteStepMock.execute(new GraphResources(graphStoreMock, graphMock, resultStoreMock), bellmanFordResult, jobIdMock))
                 .thenReturn(relationshipsWritten);
 
         Stream<BellmanFordWriteResult> resultStream = transformer.apply(timedResultMock);
@@ -106,7 +107,7 @@ class BellmanFordWriteResultTransformerTest {
 
         var relationshipsWritten = new RelationshipsWritten(0);
 
-        when(bellmanFordWriteStepMock.execute(graphMock, graphStoreMock, resultStoreMock, bellmanFordResult, jobIdMock))                .thenReturn(relationshipsWritten);
+        when(bellmanFordWriteStepMock.execute(new GraphResources(graphStoreMock, graphMock, resultStoreMock), bellmanFordResult, jobIdMock))                .thenReturn(relationshipsWritten);
 
         var resultStream = transformer.apply(timedResultMock);
         var result = resultStream.findFirst().orElseThrow();

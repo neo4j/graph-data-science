@@ -28,6 +28,7 @@ import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.articulationpoints.ArticulationPointsResult;
 import org.neo4j.gds.centrality.ArticulationPointsWriteStep;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.result.TimedAlgorithmResult;
 
 import java.util.Map;
@@ -48,7 +49,7 @@ class ArticulationPointsWriteResultTransformerTest {
         when(result.articulationPoints()).thenReturn(bitset);
 
         var writeStep = mock(ArticulationPointsWriteStep.class);
-        when(writeStep.execute(any(Graph.class),any(GraphStore.class),any(ResultStore.class),eq(result),any(JobId.class)))
+        when(writeStep.execute(any(GraphResources.class),eq(result),any(JobId.class)))
             .thenReturn(new NodePropertiesWritten(42));
 
         var transformer = new ArticulationPointsWriteResultTransformer(

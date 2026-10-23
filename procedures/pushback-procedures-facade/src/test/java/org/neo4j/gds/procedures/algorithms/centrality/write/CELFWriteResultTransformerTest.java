@@ -26,6 +26,7 @@ import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.centrality.CelfWriteStep;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.influenceMaximization.CELFResult;
 import org.neo4j.gds.result.TimedAlgorithmResult;
 
@@ -48,7 +49,7 @@ class CELFWriteResultTransformerTest {
         when(graph.nodeCount()).thenReturn(11L);
 
         var writeStep = mock(CelfWriteStep.class);
-        when(writeStep.execute(any(Graph.class),any(GraphStore.class),any(ResultStore.class),eq(result),any(JobId.class)))
+        when(writeStep.execute(any(GraphResources.class),eq(result),any(JobId.class)))
             .thenReturn(new NodePropertiesWritten(42));
 
         var transformer = new CELFWriteResultTransformer(

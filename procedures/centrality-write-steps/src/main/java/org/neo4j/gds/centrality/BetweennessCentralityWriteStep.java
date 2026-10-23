@@ -20,9 +20,6 @@
 package org.neo4j.gds.centrality;
 
 import org.neo4j.gds.algorithms.centrality.CentralityAlgorithmResult;
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmLabel;
 import org.neo4j.gds.applications.algorithms.machinery.WriteNodePropertyService;
 import org.neo4j.gds.applications.algorithms.machinery.WriteStep;
@@ -30,6 +27,7 @@ import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.betweenness.BetweennessCentralityWriteConfig;
 import org.neo4j.gds.betweenness.BetwennessCentralityResult;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 
 public class BetweennessCentralityWriteStep implements WriteStep<BetwennessCentralityResult, NodePropertiesWritten> {
     private final GenericCentralityWriteStep<CentralityAlgorithmResult> writeStep;
@@ -46,12 +44,10 @@ public class BetweennessCentralityWriteStep implements WriteStep<BetwennessCentr
 
     @Override
     public NodePropertiesWritten execute(
-        Graph graph,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         BetwennessCentralityResult result,
         JobId jobId
     ) {
-        return writeStep.execute(graph,graphStore,resultStore,result,jobId);
+        return writeStep.execute(graphResources, result, jobId);
     }
 }

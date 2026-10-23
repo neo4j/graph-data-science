@@ -19,14 +19,13 @@
  */
 package org.neo4j.gds.pathfinding;
 
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmLabel;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies;
 import org.neo4j.gds.applications.algorithms.machinery.WriteContext;
 import org.neo4j.gds.applications.algorithms.machinery.WriteStep;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.progress.tracking.TaskProgressTracker;
@@ -68,31 +67,29 @@ public class KSpanningTreeWriteStep implements WriteStep<SpanningTree, Void> {
 
     @Override
     public Void execute(
-        Graph graph,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         SpanningTree spanningTree,
         JobId jobId
     ) {
-        var properties = new KSpanningTreeBackedNodePropertyValues(spanningTree, graph.nodeCount());
+        var properties = new KSpanningTreeBackedNodePropertyValues(spanningTree, graphResources.graph().nodeCount());
 
         var taskRegistry = requestScopedDependencies.taskRegistryFactory().newInstance(jobId);
 
         var progressTracker = TaskProgressTracker.create(
             log,
             new LoggerForProgressTrackingAdapter(log),
-            NodePropertyExporter.baseTask(AlgorithmLabel.KSpanningTree.asString(), writeConcurrency, graph.nodeCount()),
+            NodePropertyExporter.baseTask(AlgorithmLabel.KSpanningTree.asString(), writeConcurrency, graphResources.graph().nodeCount()),
             writeConcurrency,
             requestScopedDependencies.correlationId(),
             taskRegistry
         );
 
         var nodePropertyExporter = writeContext.nodePropertyExporterBuilder()
-            .withNodeTranslator(graphStore.nodeTranslator(graph.rootNodeMapping()))
-            .withNodeLabels(graph.availableNodeLabels())
+            .withNodeTranslator(graphResources.nodeTranslator())
+            .withNodeLabels(graphResources.graph().availableNodeLabels())
             .withTerminationFlag(requestScopedDependencies.terminationFlag())
             .withProgressTracker(progressTracker)
-            .withResultStore(resultStoreResolver.apply(resultStore))
+            .withResultStore(resultStoreResolver.apply(graphResources.resultStore()))
             .withJobId(this.jobId)
             .build();
 

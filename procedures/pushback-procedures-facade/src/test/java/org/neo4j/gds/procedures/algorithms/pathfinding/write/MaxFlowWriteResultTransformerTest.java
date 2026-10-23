@@ -25,6 +25,7 @@ import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.maxflow.FlowResult;
 import org.neo4j.gds.pathfinding.MaxFlowWriteStep;
 import org.neo4j.gds.result.TimedAlgorithmResult;
@@ -54,7 +55,7 @@ class MaxFlowWriteResultTransformerTest {
         when(algoResult.totalFlow()).thenReturn(3D);
 
         var relationshipsWritten = new RelationshipsWritten(5L);
-        when(writeStep.execute(any(), any(), any(), any(), any())).thenReturn(relationshipsWritten);
+        when(writeStep.execute(any(), any(), any())).thenReturn(relationshipsWritten);
 
         var timedResult = new TimedAlgorithmResult<>(algoResult, 123L);
 
@@ -71,7 +72,7 @@ class MaxFlowWriteResultTransformerTest {
 
         assertThat(result.relationshipsWritten()).isEqualTo(5L);
 
-        verify(writeStep, times(1)).execute(graph, graphStore, resultStore, algoResult, jobId);
+        verify(writeStep, times(1)).execute(new GraphResources(graphStore, graph, resultStore), algoResult, jobId);
         verifyNoMoreInteractions(writeStep);
     }
 
@@ -83,7 +84,7 @@ class MaxFlowWriteResultTransformerTest {
         var resultStore = mock(ResultStore.class);
         var jobId = new JobId();
         var writeStep = mock(MaxFlowWriteStep.class);
-        when(writeStep.execute(any(), any(), any(), any(), any())).thenReturn(new RelationshipsWritten(0L));
+        when(writeStep.execute(any(), any(), any())).thenReturn(new RelationshipsWritten(0L));
 
         var algoResult = FlowResult.EMPTY;
 

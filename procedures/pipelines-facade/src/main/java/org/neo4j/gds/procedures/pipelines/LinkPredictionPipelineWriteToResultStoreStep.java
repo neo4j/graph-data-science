@@ -21,14 +21,12 @@ package org.neo4j.gds.procedures.pipelines;
 
 import org.neo4j.gds.Aggregation;
 import org.neo4j.gds.RelationshipType;
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.api.ResultStoreEntry;
 import org.neo4j.gds.applications.algorithms.machinery.WriteStep;
 import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.logging.Log;
 import org.neo4j.gds.ml.linkmodels.LinkPredictionResult;
@@ -55,9 +53,7 @@ class LinkPredictionPipelineWriteToResultStoreStep implements WriteStep<LinkPred
 
     @Override
     public LinkPredictionPredictWriteMetadata execute(
-        Graph unused,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         LinkPredictionResult result,
         JobId jobId
     ) {
@@ -70,10 +66,10 @@ class LinkPredictionPipelineWriteToResultStoreStep implements WriteStep<LinkPred
             log,
             model.trainConfig(),
             configuration,
-            graphStore
+            graphResources.graphStore()
         );
 
-        var filteredGraph = graphStore.getGraph(lpGraphStoreFilter.predictNodeLabels());
+        var filteredGraph = graphResources.graphStore().getGraph(lpGraphStoreFilter.predictNodeLabels());
         var rootNodeMapping = filteredGraph.rootNodeMapping();
         var relationshipsBuilder = GraphFactory.initRelationshipsBuilder()
             .nodes(filteredGraph)
@@ -101,7 +97,7 @@ class LinkPredictionPipelineWriteToResultStoreStep implements WriteStep<LinkPred
         var relationships = relationshipsBuilder.build();
         var resultGraph = GraphFactory.create(filteredGraph.rootIdMap(), relationships);
 
-        resultStore.add(
+        graphResources.resultStore().add(
             jobId,
             new ResultStoreEntry.RelationshipsFromGraph(
                 configuration.writeRelationshipType(),
@@ -109,7 +105,7 @@ class LinkPredictionPipelineWriteToResultStoreStep implements WriteStep<LinkPred
                 resultGraph,
                 // FIXME: resultGraph uses root node ids, but this translates filtered graph ids.
                 //  Check this for filtered graphs.
-                graphStore.nodeTranslator(rootNodeMapping)::toOriginalNodeId
+                graphResources.graphStore().nodeTranslator(rootNodeMapping)::toOriginalNodeId
             )
         );
 

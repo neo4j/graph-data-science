@@ -21,15 +21,14 @@ package org.neo4j.gds.applications.algorithms.community;
 
 import org.apache.commons.lang3.tuple.Pair;
 import org.neo4j.gds.algorithms.community.CommunityCompanion;
-import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValuesAdapter;
 import org.neo4j.gds.applications.algorithms.machinery.WriteNodePropertyService;
 import org.neo4j.gds.applications.algorithms.machinery.WriteStep;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.leiden.LeidenResult;
 import org.neo4j.gds.leiden.LeidenWriteConfig;
 
@@ -46,19 +45,14 @@ class LeidenWriteStep implements WriteStep<LeidenResult, Pair<NodePropertiesWrit
 
     @Override
     public Pair<NodePropertiesWritten, NodePropertyValues> execute(
-        Graph graph,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         LeidenResult result,
         JobId jobId
     ) {
-        var nodePropertyValues = constructNodePropertyValues(graphStore, result);
+        var nodePropertyValues = constructNodePropertyValues(graphResources.graphStore(), result);
 
         var nodePropertiesWritten = writeNodePropertyService.perform(
-            graphStore.nodeTranslator(graph.rootNodeMapping()),
-            graph.availableNodeLabels(),
-            graphStore,
-            resultStore,
+            graphResources,
             configuration,
             Leiden,
             jobId,

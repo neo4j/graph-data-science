@@ -42,9 +42,7 @@ public class WriteSideEffect<RESULT_FROM_ALGORITHM, WRITE_METADATA> implements S
         Optional<RESULT_FROM_ALGORITHM> result
     ) {
         Function<RESULT_FROM_ALGORITHM, WRITE_METADATA> writeEffect = r -> writeStep.execute(
-            graphResources.graph(),
-            graphResources.graphStore(),
-            graphResources.resultStore(),
+            graphResources,
             r,
             jobId
         );

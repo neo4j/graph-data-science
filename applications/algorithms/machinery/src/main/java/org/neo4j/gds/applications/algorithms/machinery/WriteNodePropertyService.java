@@ -19,10 +19,7 @@
  */
 package org.neo4j.gds.applications.algorithms.machinery;
 
-import org.neo4j.gds.NodeLabel;
-import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.ResultStore;
-import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyRecord;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
@@ -30,11 +27,11 @@ import org.neo4j.gds.config.WriteConfig;
 import org.neo4j.gds.config.WritePropertyConfig;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.logging.Log;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 public class WriteNodePropertyService {
     private final Log log;
@@ -48,10 +45,7 @@ public class WriteNodePropertyService {
     }
 
     public NodePropertiesWritten perform(
-        NodeTranslator nodeTranslator,
-        Set<NodeLabel> nodeLabels,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         WritePropertyConfig writePropertyConfiguration,
         Label label,
         JobId jobId,
@@ -60,10 +54,7 @@ public class WriteNodePropertyService {
 
         var nodePropertyRecord = NodePropertyRecord.of(writePropertyConfiguration.writeProperty(), nodePropertyValues);
         return perform(
-            nodeTranslator,
-            nodeLabels,
-            graphStore,
-            resultStore,
+            graphResources,
             writePropertyConfiguration,
             label,
             jobId,
@@ -72,36 +63,24 @@ public class WriteNodePropertyService {
     }
 
     public NodePropertiesWritten perform(
-        NodeTranslator nodeTranslator,
-        Set<NodeLabel> nodeLabels,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         WriteConfig writeConfiguration,
         Label label,
         JobId jobId,
         List<NodePropertyRecord> nodeProperties
     ) {
-        return Neo4jDatabaseNodePropertyWriter.writeNodeProperties(
-            requestScopedDependencies.correlationId(),
-            writeContext.nodePropertyExporterBuilder(),
-            requestScopedDependencies.taskRegistryFactory(),
-            nodeTranslator,
-            nodeLabels,
-            graphStore,
+        return perform(
+            graphResources,
+            writeConfiguration.resolveResultStore(graphResources.resultStore()),
             writeConfiguration.writeConcurrency(),
-            nodeProperties,
-            label.asString(),
-            writeConfiguration.resolveResultStore(resultStore),
+            label,
             jobId,
-            requestScopedDependencies.terminationFlag(),
-            log
+            nodeProperties
         );
     }
 
     public NodePropertiesWritten perform(
-        NodeTranslator nodeTranslator,
-        Set<NodeLabel> nodeLabels,
-        GraphStore graphStore,
+        GraphResources graphResources,
         Optional<ResultStore> resolvedResultStore,
         Concurrency writeConcurrency,
         Label label,
@@ -113,9 +92,7 @@ public class WriteNodePropertyService {
         var nodePropertyRecord = NodePropertyRecord.of(writeProperty, nodePropertyValues);
 
         return perform(
-                nodeTranslator,
-                nodeLabels,
-                graphStore,
+                graphResources,
                 resolvedResultStore,
                 writeConcurrency,
                 label,
@@ -125,9 +102,7 @@ public class WriteNodePropertyService {
     }
 
     public NodePropertiesWritten perform(
-        NodeTranslator nodeTranslator,
-        Set<NodeLabel> nodeLabels,
-        GraphStore graphStore,
+        GraphResources graphResources,
         Optional<ResultStore> resolvedResultStore,
         Concurrency writeConcurrency,
         Label label,
@@ -138,9 +113,9 @@ public class WriteNodePropertyService {
             requestScopedDependencies.correlationId(),
             writeContext.nodePropertyExporterBuilder(),
             requestScopedDependencies.taskRegistryFactory(),
-            nodeTranslator,
-            nodeLabels,
-            graphStore,
+            graphResources.nodeTranslator(),
+            graphResources.graph().availableNodeLabels(),
+            graphResources.graphStore(),
             writeConcurrency,
             nodeProperties,
             label.asString(),

@@ -20,13 +20,11 @@
 package org.neo4j.gds.applications.algorithms.similarity;
 
 import org.apache.commons.lang3.tuple.Pair;
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.applications.algorithms.machinery.WriteRelationshipService;
 import org.neo4j.gds.applications.algorithms.machinery.WriteStep;
 import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.similarity.SimilarityGraphBuilder;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityResult;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityWriteConfig;
@@ -72,25 +70,23 @@ final class NodeSimilarityWriteStep implements WriteStep<NodeSimilarityResult, P
 
     @Override
     public Pair<RelationshipsWritten, Map<String, Object>> execute(
-        Graph graph,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         NodeSimilarityResult result,
         JobId jobId
     ) {
 
         var graphResult = new SimilarityGraphBuilder(
-            graph,
+            graphResources.graph(),
             configuration.concurrency(),
             terminationFlag,
             shouldComputeSimilarityDistribution
         ).build(result);
 
         return similarityWrite.execute(
-            graphStore,
+            graphResources.graphStore(),
             configuration,
             configuration,
-            configuration.resolveResultStore(resultStore),
+            configuration.resolveResultStore(graphResources.resultStore()),
             NodeSimilarity,
             graphResult.graph(),
             jobId

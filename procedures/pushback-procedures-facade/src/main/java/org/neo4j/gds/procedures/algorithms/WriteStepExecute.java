@@ -26,6 +26,7 @@ import org.neo4j.gds.applications.algorithms.machinery.WriteStep;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.core.utils.ProgressTimer;
 
 import java.util.concurrent.atomic.AtomicLong;
@@ -46,9 +47,7 @@ public final class WriteStepExecute {
         var writeMillis = new AtomicLong();
         try (var ignored = ProgressTimer.start(writeMillis::set)) {
             relationshipsWritten = writeStep.execute(
-                graph,
-                graphStore,
-                resultStore,
+                new GraphResources(graphStore, graph, resultStore),
                 algorithmResult,
                 jobId
             );
@@ -70,9 +69,7 @@ public final class WriteStepExecute {
         try (var ignored = ProgressTimer.start(builder::writeMillis)) {
             builder.nodePropertiesWritten(
                 writeStep.execute(
-                    graph,
-                    graphStore,
-                    resultStore,
+                    new GraphResources(graphStore, graph, resultStore),
                     algorithmResult,
                     jobId
                 )

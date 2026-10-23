@@ -19,13 +19,12 @@
  */
 package org.neo4j.gds.pathfinding;
 
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.applications.algorithms.machinery.WriteRelationshipService;
 import org.neo4j.gds.applications.algorithms.machinery.WriteStep;
 import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.pricesteiner.PrizeCollectingSteinerTreeResult;
 import org.neo4j.gds.spanningtree.SpanningGraph;
 import org.neo4j.gds.spanningtree.SpanningTree;
@@ -57,30 +56,28 @@ public class PrizeCollectingSteinerTreeWriteStep implements WriteStep<PrizeColle
 
     @Override
     public RelationshipsWritten execute(
-        Graph graph,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         PrizeCollectingSteinerTreeResult steinerTreeResult,
         JobId jobId
     ) {
 
         var spanningTree = new SpanningTree(
             -1,
-            graph.nodeCount(),
+            graphResources.graph().nodeCount(),
             steinerTreeResult.effectiveNodeCount(),
             steinerTreeResult.parentArray(),
             nodeId -> steinerTreeResult.relationshipToParentCost().get(nodeId),
             steinerTreeResult.totalWeight()
         );
-        var spanningGraph = new SpanningGraph(graph, spanningTree);
+        var spanningGraph = new SpanningGraph(graphResources.graph(), spanningTree);
 
         return writeRelationshipService.writeFromGraph(
             writeRelationshipType,
             writeProperty,
             spanningGraph,
-            graphStore.nodeTranslator(graph.rootNodeMapping()),
+            graphResources.nodeTranslator(),
             "PrizeCollectingSteinerWrite",
-            resultStoreResolver.apply(resultStore),
+            resultStoreResolver.apply(graphResources.resultStore()),
             this.jobId
         );
     }

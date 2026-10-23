@@ -21,15 +21,13 @@ package org.neo4j.gds.applications.algorithms.community;
 
 import org.apache.commons.lang3.tuple.Pair;
 import org.neo4j.gds.algorithms.community.CommunityCompanion;
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValuesAdapter;
 import org.neo4j.gds.applications.algorithms.machinery.WriteNodePropertyService;
 import org.neo4j.gds.applications.algorithms.machinery.WriteStep;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.labelpropagation.LabelPropagationResult;
 import org.neo4j.gds.labelpropagation.LabelPropagationWriteConfig;
 
@@ -46,9 +44,7 @@ class LabelPropagationWriteStep implements WriteStep<LabelPropagationResult, Pai
 
     @Override
     public Pair<NodePropertiesWritten, NodePropertyValues> execute(
-        Graph graph,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         LabelPropagationResult result,
         JobId jobId
     ) {
@@ -60,15 +56,12 @@ class LabelPropagationWriteStep implements WriteStep<LabelPropagationResult, Pai
             NodePropertyValuesAdapter.adapt(result.labels()),
             configuration.minCommunitySize(),
             configuration.concurrency(),
-            () -> graphStore.nodeProperty(configuration.seedProperty()),
+            () -> graphResources.graphStore().nodeProperty(configuration.seedProperty()),
             configuration.forceSeedOptimization()
         );
 
         var nodePropertiesWritten = writeNodePropertyService.perform(
-            graphStore.nodeTranslator(graph.rootNodeMapping()),
-            graph.availableNodeLabels(),
-            graphStore,
-            resultStore,
+            graphResources,
             configuration,
             WCC,
             jobId,

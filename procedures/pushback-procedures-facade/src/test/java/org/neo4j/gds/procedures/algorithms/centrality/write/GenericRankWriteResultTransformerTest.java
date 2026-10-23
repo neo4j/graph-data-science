@@ -29,6 +29,7 @@ import org.neo4j.gds.centrality.GenericRankWriteStep;
 import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.pagerank.PageRankResult;
 import org.neo4j.gds.result.TimedAlgorithmResult;
 import org.neo4j.gds.scaling.ScalerFactory;
@@ -57,7 +58,7 @@ class GenericRankWriteResultTransformerTest {
         var config = Map.of("a",(Object)("foo"));
 
         GenericRankWriteStep writeStep = mock(GenericRankWriteStep.class);
-        when(writeStep.execute(any(Graph.class),any(GraphStore.class),any(ResultStore.class),eq(result),any(JobId.class)))
+        when(writeStep.execute(any(GraphResources.class),eq(result),any(JobId.class)))
             .thenReturn(new NodePropertiesWritten(42));
 
         var transformer = new GenericRankWriteResultTransformer(
@@ -101,7 +102,7 @@ class GenericRankWriteResultTransformerTest {
         var config = Map.of("a",(Object)("foo"));
 
         GenericRankWriteStep writeStep = mock(GenericRankWriteStep.class);
-        when(writeStep.execute(any(Graph.class),any(GraphStore.class),any(ResultStore.class),eq(result),any(JobId.class)))
+        when(writeStep.execute(any(GraphResources.class),eq(result),any(JobId.class)))
             .thenReturn(new NodePropertiesWritten(42));
 
         var transformer = new GenericRankWriteResultTransformer(

@@ -19,13 +19,12 @@
  */
 package org.neo4j.gds.pathfinding;
 
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.applications.algorithms.machinery.WriteRelationshipService;
 import org.neo4j.gds.applications.algorithms.machinery.WriteStep;
 import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.mcmf.CostFlowResult;
 
 import java.util.Optional;
@@ -53,17 +52,13 @@ public class MCMFWriteStep implements WriteStep<CostFlowResult, RelationshipsWri
 
     @Override
     public RelationshipsWritten execute(
-        Graph graph,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         CostFlowResult result,
         JobId jobId
     ) {
 
        return maxFlowWriteStep.execute(
-            graph,
-            graphStore,
-            resultStore,
+            graphResources,
             result.flowResult(),
             jobId
         );

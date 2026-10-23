@@ -20,13 +20,11 @@
 package org.neo4j.gds.applications.algorithms.embeddings;
 
 import org.neo4j.gds.algorithms.embeddings.FloatEmbeddingNodePropertyValues;
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.applications.algorithms.machinery.WriteNodePropertyService;
 import org.neo4j.gds.applications.algorithms.machinery.WriteStep;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.embeddings.node2vec.Node2VecResult;
 import org.neo4j.gds.embeddings.node2vec.Node2VecWriteConfig;
 
@@ -43,19 +41,14 @@ class Node2VecWriteStep implements WriteStep<Node2VecResult, NodePropertiesWritt
 
     @Override
     public NodePropertiesWritten execute(
-        Graph graph,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         Node2VecResult result,
         JobId jobId
     ) {
         var nodePropertyValues = new FloatEmbeddingNodePropertyValues(result.embeddings());
 
         return writeNodePropertyService.perform(
-            graphStore.nodeTranslator(graph.rootNodeMapping()),
-            graph.availableNodeLabels(),
-            graphStore,
-            resultStore,
+            graphResources,
             configuration,
             Node2Vec,
             jobId,

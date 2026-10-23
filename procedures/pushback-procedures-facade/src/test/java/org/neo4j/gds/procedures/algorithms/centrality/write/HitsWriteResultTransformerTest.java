@@ -29,6 +29,7 @@ import org.neo4j.gds.beta.pregel.PregelResult;
 import org.neo4j.gds.centrality.HitsWriteStep;
 import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.hits.HitsResultWithGraph;
 import org.neo4j.gds.result.TimedAlgorithmResult;
 
@@ -59,7 +60,7 @@ class HitsWriteResultTransformerTest {
         when(result.graph()).thenReturn(mock(Graph.class));
         var writeStep = mock(HitsWriteStep.class);
 
-        when(writeStep.execute(any(Graph.class),any(GraphStore.class),any(ResultStore.class),eq(pregelResult),any(JobId.class)))
+        when(writeStep.execute(any(GraphResources.class),eq(pregelResult),any(JobId.class)))
             .thenReturn(new NodePropertiesWritten(42));
 
         var transformer = new HitsWriteResultTransformer(

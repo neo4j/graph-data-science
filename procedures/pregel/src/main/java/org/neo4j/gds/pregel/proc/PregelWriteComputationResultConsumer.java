@@ -20,7 +20,6 @@
 package org.neo4j.gds.pregel.proc;
 
 import org.neo4j.gds.Algorithm;
-import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies;
 import org.neo4j.gds.applications.algorithms.machinery.StandardLabel;
 import org.neo4j.gds.applications.algorithms.machinery.WriteContext;
@@ -28,6 +27,7 @@ import org.neo4j.gds.applications.algorithms.machinery.WriteNodePropertyService;
 import org.neo4j.gds.beta.pregel.PregelProcedureConfig;
 import org.neo4j.gds.beta.pregel.PregelResult;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.core.utils.ProgressTimer;
 import org.neo4j.gds.executor.ComputationResult;
 import org.neo4j.gds.executor.ComputationResultConsumer;
@@ -85,14 +85,13 @@ public class PregelWriteComputationResultConsumer<
                             writeContext
                         );
 
-                        var resultStore = config.resolveResultStore(computationResult.resultStore()).orElse(ResultStore.EMPTY);
-
-                        var graph = computationResult.graph();
-                        var nodePropsWritten = writeToDatabase.perform(
-                            computationResult.graphStore().nodeTranslator(graph.rootNodeMapping()),
-                            graph.availableNodeLabels(),
+                        var graphResources = new GraphResources(
                             computationResult.graphStore(),
-                            resultStore,
+                            computationResult.graph(),
+                            computationResult.resultStore()
+                        );
+                        var nodePropsWritten = writeToDatabase.perform(
+                            graphResources,
                             config,
                             new StandardLabel("PregelWrite"),
                             config.jobId(),

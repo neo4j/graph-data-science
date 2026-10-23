@@ -20,13 +20,11 @@
 package org.neo4j.gds.applications.algorithms.similarity;
 
 import org.apache.commons.lang3.tuple.Pair;
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.applications.algorithms.machinery.WriteRelationshipService;
 import org.neo4j.gds.applications.algorithms.machinery.WriteStep;
 import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnResult;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnWriteConfig;
 import org.neo4j.gds.termination.TerminationFlag;
@@ -71,19 +69,17 @@ final class FilteredKnnWriteStep implements WriteStep<FilteredKnnResult, Pair<Re
 
     @Override
     public Pair<RelationshipsWritten, Map<String, Object>> execute(
-        Graph graph,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         FilteredKnnResult result,
         JobId jobId
     ) {
         return similarityWrite.execute(
-            graph,
-            graphStore,
+            graphResources.graph(),
+            graphResources.graphStore(),
             configuration,
             configuration,
             configuration,
-            configuration.resolveResultStore(resultStore),
+            configuration.resolveResultStore(graphResources.resultStore()),
             result.similarityResultStream(),
             FilteredKNN,
             jobId,

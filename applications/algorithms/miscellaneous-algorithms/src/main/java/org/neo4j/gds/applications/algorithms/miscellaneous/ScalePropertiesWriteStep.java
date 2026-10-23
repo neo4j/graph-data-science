@@ -20,13 +20,11 @@
 package org.neo4j.gds.applications.algorithms.miscellaneous;
 
 import org.neo4j.gds.algorithms.misc.ScaledPropertiesNodePropertyValues;
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.applications.algorithms.machinery.WriteNodePropertyService;
 import org.neo4j.gds.applications.algorithms.machinery.WriteStep;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.scaleproperties.ScalePropertiesResult;
 import org.neo4j.gds.scaleproperties.ScalePropertiesWriteConfig;
 
@@ -43,19 +41,14 @@ class ScalePropertiesWriteStep implements WriteStep<ScalePropertiesResult, NodeP
 
     @Override
     public NodePropertiesWritten execute(
-        Graph graph,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         ScalePropertiesResult result,
         JobId jobId
     ) {
-        var nodePropertyValues = new ScaledPropertiesNodePropertyValues(graph.nodeCount(), result.scaledProperties());
+        var nodePropertyValues = new ScaledPropertiesNodePropertyValues(graphResources.graph().nodeCount(), result.scaledProperties());
 
         return writeNodePropertyService.perform(
-            graphStore.nodeTranslator(graph.rootNodeMapping()),
-            graph.availableNodeLabels(),
-            graphStore,
-            resultStore,
+            graphResources,
             configuration,
             ScaleProperties,
             jobId,

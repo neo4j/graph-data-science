@@ -19,13 +19,12 @@
  */
 package org.neo4j.gds.pathfinding;
 
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.applications.algorithms.machinery.WriteRelationshipService;
 import org.neo4j.gds.applications.algorithms.machinery.WriteStep;
 import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.spanningtree.SpanningGraph;
 import org.neo4j.gds.spanningtree.SpanningTree;
 import org.neo4j.gds.steiner.SteinerTreeResult;
@@ -58,22 +57,20 @@ public class SteinerTreeWriteStep implements WriteStep<SteinerTreeResult, Relati
 
     @Override
     public RelationshipsWritten execute(
-        Graph graph,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         SteinerTreeResult steinerTreeResult,
         JobId jobId
     ) {
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+        var nodeTranslator = graphResources.nodeTranslator();
         var spanningTree = new SpanningTree(
             nodeTranslator.toMappedNodeId(sourceNodeId),
-            graph.nodeCount(),
+            graphResources.graph().nodeCount(),
             steinerTreeResult.effectiveNodeCount(),
             steinerTreeResult.parentArray(),
             nodeId -> steinerTreeResult.relationshipToParentCost().get(nodeId),
             steinerTreeResult.totalCost()
         );
-        var spanningGraph = new SpanningGraph(graph, spanningTree);
+        var spanningGraph = new SpanningGraph(graphResources.graph(), spanningTree);
 
         return writeRelationshipService.writeFromGraph(
              writeRelationshipType,
@@ -81,7 +78,7 @@ public class SteinerTreeWriteStep implements WriteStep<SteinerTreeResult, Relati
              spanningGraph,
              nodeTranslator,
              "SteinerWrite",
-             resultStoreResolver.apply(resultStore),
+             resultStoreResolver.apply(graphResources.resultStore()),
             this.jobId
          );
     }

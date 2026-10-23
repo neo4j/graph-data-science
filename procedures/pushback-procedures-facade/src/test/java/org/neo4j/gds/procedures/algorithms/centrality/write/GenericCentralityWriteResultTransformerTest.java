@@ -29,6 +29,7 @@ import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.centrality.GenericCentralityWriteStep;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.result.TimedAlgorithmResult;
 
 import java.util.Map;
@@ -49,7 +50,7 @@ class GenericCentralityWriteResultTransformerTest {
         var config = Map.of("a",(Object)("foo"));
 
         var writeStep = mock(GenericCentralityWriteStep.class);
-        when(writeStep.execute(any(Graph.class),any(GraphStore.class),any(ResultStore.class),eq(result),any(JobId.class)))
+        when(writeStep.execute(any(GraphResources.class),eq(result),any(JobId.class)))
             .thenReturn(new NodePropertiesWritten(42));
 
         var transformer = new GenericCentralityWriteResultTransformer<CentralityAlgorithmResult>(
@@ -86,7 +87,7 @@ class GenericCentralityWriteResultTransformerTest {
         var config = Map.of("a",(Object)("foo"));
 
         var writeStep = mock(GenericCentralityWriteStep.class);
-        when(writeStep.execute(any(Graph.class),any(GraphStore.class),any(ResultStore.class),eq(result),any(JobId.class)))
+        when(writeStep.execute(any(GraphResources.class),eq(result),any(JobId.class)))
             .thenReturn(new NodePropertiesWritten(42));
 
         var transformer = new GenericCentralityWriteResultTransformer<CentralityAlgorithmResult>(

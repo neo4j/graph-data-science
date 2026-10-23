@@ -20,8 +20,6 @@
 package org.neo4j.gds.centrality;
 
 import org.neo4j.gds.algorithms.centrality.CentralityAlgorithmResult;
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.applications.algorithms.machinery.Label;
 import org.neo4j.gds.applications.algorithms.machinery.WriteNodePropertyService;
@@ -29,6 +27,7 @@ import org.neo4j.gds.applications.algorithms.machinery.WriteStep;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.pagerank.PageRankResult;
 
 import java.util.Optional;
@@ -57,13 +56,11 @@ public class GenericRankWriteStep implements WriteStep<PageRankResult, NodePrope
 
     @Override
     public NodePropertiesWritten execute(
-        Graph graph,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         PageRankResult result,
         JobId jobId
     ) {
-        return writeStep.execute(graph,graphStore,resultStore,result,jobId);
+        return writeStep.execute(graphResources, result, jobId);
 
     }
 }

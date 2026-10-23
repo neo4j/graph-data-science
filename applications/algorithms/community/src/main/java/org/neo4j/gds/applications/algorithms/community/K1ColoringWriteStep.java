@@ -20,13 +20,11 @@
 package org.neo4j.gds.applications.algorithms.community;
 
 import org.neo4j.gds.algorithms.community.CommunityCompanion;
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValuesAdapter;
 import org.neo4j.gds.applications.algorithms.machinery.WriteNodePropertyService;
 import org.neo4j.gds.applications.algorithms.machinery.WriteStep;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.k1coloring.K1ColoringResult;
 import org.neo4j.gds.k1coloring.K1ColoringWriteConfig;
 
@@ -43,9 +41,7 @@ class K1ColoringWriteStep implements WriteStep<K1ColoringResult, Void> {
 
     @Override
     public Void execute(
-        Graph graph,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         K1ColoringResult result,
         JobId jobId
     ) {
@@ -57,10 +53,7 @@ class K1ColoringWriteStep implements WriteStep<K1ColoringResult, Void> {
         );
 
         writeNodePropertyService.perform(
-            graphStore.nodeTranslator(graph.rootNodeMapping()),
-            graph.availableNodeLabels(),
-            graphStore,
-            resultStore,
+            graphResources,
             configuration,
             K1Coloring,
             jobId,

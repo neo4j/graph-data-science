@@ -22,6 +22,7 @@ package org.neo4j.gds.procedures.algorithms.pathfinding.write;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.ResultStore;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.core.utils.ProgressTimer;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.pathfinding.KSpanningTreeWriteStep;
@@ -66,9 +67,7 @@ class KSpanningTreeWriteResultTransformer implements ResultTransformer<TimedAlgo
             var result = algorithmResult.result();
             try (var ignored = ProgressTimer.start(writeMillis::set)) {
                 writeStep.execute(
-                    graph,
-                    graphStore,
-                    resultStore,
+                    new GraphResources(graphStore, graph, resultStore),
                     result,
                     jobId
                 );

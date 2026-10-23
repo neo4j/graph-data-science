@@ -19,9 +19,6 @@
  */
 package org.neo4j.gds.procedures.pipelines;
 
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValuesAdapter;
 import org.neo4j.gds.applications.algorithms.machinery.StandardLabel;
 import org.neo4j.gds.applications.algorithms.machinery.WriteNodePropertyService;
@@ -29,6 +26,7 @@ import org.neo4j.gds.applications.algorithms.machinery.WriteStep;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 
 class NodeRegressionPredictPipelineWriteStep implements WriteStep<HugeDoubleArray, NodePropertiesWritten> {
     private final WriteNodePropertyService writeNodePropertyService;
@@ -44,17 +42,12 @@ class NodeRegressionPredictPipelineWriteStep implements WriteStep<HugeDoubleArra
 
     @Override
     public NodePropertiesWritten execute(
-        Graph graph,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         HugeDoubleArray result,
         JobId jobId
     ) {
         return writeNodePropertyService.perform(
-            graphStore.nodeTranslator(graph.rootNodeMapping()),
-            graph.availableNodeLabels(),
-            graphStore,
-            resultStore,
+            graphResources,
             configuration,
             new StandardLabel("NodeRegressionPipelineWrite"),
             jobId,

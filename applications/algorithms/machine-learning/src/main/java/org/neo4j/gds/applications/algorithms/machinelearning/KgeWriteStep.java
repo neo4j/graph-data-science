@@ -21,9 +21,6 @@ package org.neo4j.gds.applications.algorithms.machinelearning;
 
 import org.neo4j.gds.algorithms.machinelearning.KGEPredictResult;
 import org.neo4j.gds.algorithms.machinelearning.KGEPredictWriteConfig;
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmLabel;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies;
@@ -31,6 +28,7 @@ import org.neo4j.gds.applications.algorithms.machinery.WriteContext;
 import org.neo4j.gds.applications.algorithms.machinery.WriteStep;
 import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
 import org.neo4j.gds.progress.tracking.TaskProgressTracker;
 import org.neo4j.gds.core.write.NodePropertyExporter;
@@ -58,13 +56,11 @@ class KgeWriteStep implements WriteStep<KGEPredictResult, RelationshipsWritten> 
 
     @Override
     public RelationshipsWritten execute(
-        Graph graph,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         KGEPredictResult result,
         JobId jobId
     ) {
-        var topKGraph = new TopKGraph(graph, result.topKMap());
+        var topKGraph = new TopKGraph(graphResources.graph(), result.topKMap());
 
         var taskRegistry = requestScopedDependencies.taskRegistryFactory().newInstance(jobId);
 
@@ -74,19 +70,19 @@ class KgeWriteStep implements WriteStep<KGEPredictResult, RelationshipsWritten> 
             NodePropertyExporter.baseTask(
                 AlgorithmLabel.KGE.asString(),
                 RelationshipExporterBuilder.TYPED_DEFAULT_WRITE_CONCURRENCY,
-                graph.nodeCount()
+                graphResources.graph().nodeCount()
             ),
             RelationshipExporterBuilder.TYPED_DEFAULT_WRITE_CONCURRENCY,
             requestScopedDependencies.correlationId(),
             taskRegistry
         );
 
-        NodeTranslator nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+        NodeTranslator nodeTranslator = graphResources.nodeTranslator();
         var relationshipExporter = writeContext.relationshipExporterBuilder()
             .withGraph(topKGraph)
             .withIdMappingOperator(nodeTranslator::toOriginalNodeId)
             .withJobId(jobId)
-            .withResultStore(configuration.resolveResultStore(resultStore))
+            .withResultStore(configuration.resolveResultStore(graphResources.resultStore()))
             .withProgressTracker(progressTracker)
             .withTerminationFlag(requestScopedDependencies.terminationFlag())
             .build();

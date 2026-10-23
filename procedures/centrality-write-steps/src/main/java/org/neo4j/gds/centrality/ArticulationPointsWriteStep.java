@@ -19,8 +19,6 @@
  */
 package org.neo4j.gds.centrality;
 
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.api.properties.nodes.LongNodePropertyValues;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmLabel;
@@ -30,6 +28,7 @@ import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.articulationpoints.ArticulationPointsResult;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.loading.GraphResources;
 
 import java.util.Optional;
 import java.util.function.Function;
@@ -55,9 +54,7 @@ public class ArticulationPointsWriteStep implements WriteStep<ArticulationPoints
 
     @Override
     public NodePropertiesWritten execute(
-        Graph graph,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         ArticulationPointsResult articulationPoints,
         JobId jobId
     ) {
@@ -70,15 +67,13 @@ public class ArticulationPointsWriteStep implements WriteStep<ArticulationPoints
 
             @Override
             public long nodeCount() {
-                return graph.nodeCount();
+                return graphResources.graph().nodeCount();
             }
         };
 
         return writeNodePropertyService.perform(
-            graphStore.nodeTranslator(graph.rootNodeMapping()),
-            graph.availableNodeLabels(),
-            graphStore,
-            resultStoreResolver.apply(resultStore),
+            graphResources,
+            resultStoreResolver.apply(graphResources.resultStore()),
             writeConcurrency,
             AlgorithmLabel.ArticulationPoints,
             jobId,

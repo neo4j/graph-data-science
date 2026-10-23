@@ -19,10 +19,8 @@
  */
 package org.neo4j.gds.applications.algorithms.machinery;
 
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 
 public interface WriteStep<RESULT_FROM_ALGORITHM, WRITE_METADATA> {
     /**
@@ -31,9 +29,7 @@ public interface WriteStep<RESULT_FROM_ALGORITHM, WRITE_METADATA> {
      * @return metadata for reporting, for example number of relationships written
      */
     WRITE_METADATA execute(
-        Graph graph,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         RESULT_FROM_ALGORITHM result,
         JobId jobId
     );

@@ -21,14 +21,13 @@ package org.neo4j.gds.pathfinding;
 
 import org.apache.commons.lang3.LongRange;
 import org.neo4j.gds.api.ExportedRelationship;
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.api.nodeproperties.ValueType;
 import org.neo4j.gds.applications.algorithms.machinery.WriteRelationshipService;
 import org.neo4j.gds.applications.algorithms.machinery.WriteStep;
 import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.maxflow.FlowResult;
 import org.neo4j.values.storable.Values;
 
@@ -60,9 +59,7 @@ public class MaxFlowWriteStep implements WriteStep<FlowResult, RelationshipsWrit
 
     @Override
     public RelationshipsWritten execute(
-        Graph graph,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         FlowResult result,
         JobId jobId
     ) {
@@ -80,9 +77,9 @@ public class MaxFlowWriteStep implements WriteStep<FlowResult, RelationshipsWrit
                 List.of(writeProperty),
                 List.of(ValueType.DOUBLE),
                 relationshipStream,
-                graphStore.nodeTranslator(graph.rootNodeMapping()),
+                graphResources.nodeTranslator(),
                 "Write maximum flow",
-                resultStoreResolver.apply(resultStore),
+                resultStoreResolver.apply(graphResources.resultStore()),
                 this.jobId
             );
         }

@@ -25,6 +25,7 @@ import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.pathfinding.SpanningTreeWriteStep;
 import org.neo4j.gds.result.TimedAlgorithmResult;
 import org.neo4j.gds.spanningtree.SpanningTree;
@@ -55,7 +56,7 @@ class SpanningTreeWriteResultTransformerTest {
         when(algoResult.totalWeight()).thenReturn(3d);
 
         var relationshipsWritten = new RelationshipsWritten(5L);
-        when(writeStep.execute(any(), any(), any(), any(), any())).thenReturn(relationshipsWritten);
+        when(writeStep.execute(any(), any(), any())).thenReturn(relationshipsWritten);
 
         var timedResult = new TimedAlgorithmResult<>(algoResult, 123L);
 
@@ -73,7 +74,7 @@ class SpanningTreeWriteResultTransformerTest {
 
         assertThat(result.relationshipsWritten()).isEqualTo(5L);
 
-        verify(writeStep, times(1)).execute(graph, graphStore, resultStore, algoResult, jobId);
+        verify(writeStep, times(1)).execute(new GraphResources(graphStore, graph, resultStore), algoResult, jobId);
         verifyNoMoreInteractions(writeStep);
     }
 
@@ -85,7 +86,7 @@ class SpanningTreeWriteResultTransformerTest {
         var resultStore = mock(ResultStore.class);
         var jobId = new JobId();
         var writeStep = mock(SpanningTreeWriteStep.class);
-        when(writeStep.execute(any(), any(), any(), any(), any())).thenReturn(new RelationshipsWritten(0L));
+        when(writeStep.execute(any(), any(), any())).thenReturn(new RelationshipsWritten(0L));
 
         var algoResult = SpanningTree.EMPTY;
 

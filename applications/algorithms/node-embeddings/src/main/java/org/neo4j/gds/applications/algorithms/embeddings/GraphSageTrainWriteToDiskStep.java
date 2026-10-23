@@ -19,12 +19,10 @@
  */
 package org.neo4j.gds.applications.algorithms.embeddings;
 
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.applications.algorithms.machinery.WriteStep;
 import org.neo4j.gds.applications.modelcatalog.ModelRepository;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.core.model.CustomInfo;
 import org.neo4j.gds.core.model.TypedModel;
 import org.neo4j.gds.embeddings.graphsage.ModelData;
@@ -52,9 +50,7 @@ class GraphSageTrainWriteToDiskStep implements WriteStep<TypedModel<ModelData, G
 
     @Override
     public Void execute(
-        Graph graph,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         TypedModel<ModelData, GraphSageTrainConfig, CustomInfo> result,
         JobId jobId
     ) {

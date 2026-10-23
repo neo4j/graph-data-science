@@ -19,8 +19,6 @@
  */
 package org.neo4j.gds.centrality;
 
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.api.properties.nodes.NodePropertyRecord;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValuesAdapter;
@@ -31,6 +29,7 @@ import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.beta.pregel.PregelResult;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.loading.GraphResources;
 
 import java.util.List;
 import java.util.Optional;
@@ -63,9 +62,7 @@ public class HitsWriteStep implements WriteStep<PregelResult, NodePropertiesWrit
 
     @Override
     public NodePropertiesWritten execute(
-        Graph graph,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         PregelResult result,
         JobId jobId
     ) {
@@ -79,10 +76,8 @@ public class HitsWriteStep implements WriteStep<PregelResult, NodePropertiesWrit
         var hubRecord = NodePropertyRecord.of(hubProperty, hubValues);
 
         return writeNodePropertyService.perform(
-            graphStore.nodeTranslator(graph.rootNodeMapping()),
-            graph.availableNodeLabels(),
-            graphStore,
-            resultStoreResolver.apply(resultStore),
+            graphResources,
+            resultStoreResolver.apply(graphResources.resultStore()),
             writeConcurrency,
             AlgorithmLabel.HITS,
             jobId,

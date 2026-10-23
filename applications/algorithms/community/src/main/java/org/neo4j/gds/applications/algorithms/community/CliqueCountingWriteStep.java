@@ -19,15 +19,13 @@
  */
 package org.neo4j.gds.applications.algorithms.community;
 
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValuesAdapter;
 import org.neo4j.gds.applications.algorithms.machinery.WriteNodePropertyService;
 import org.neo4j.gds.applications.algorithms.machinery.WriteStep;
 import org.neo4j.gds.cliqueCounting.CliqueCountingResult;
 import org.neo4j.gds.cliquecounting.CliqueCountingWriteConfig;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 
 import static org.neo4j.gds.applications.algorithms.machinery.AlgorithmLabel.CliqueCounting;
 
@@ -42,9 +40,7 @@ class CliqueCountingWriteStep implements WriteStep<CliqueCountingResult, Void> {
 
     @Override
     public Void execute(
-        Graph graph,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         CliqueCountingResult result,
         JobId jobId
     ) {
@@ -52,10 +48,7 @@ class CliqueCountingWriteStep implements WriteStep<CliqueCountingResult, Void> {
         var nodePropertyValues = NodePropertyValuesAdapter.adapt(result.perNodeCount());
 
         writeNodePropertyService.perform(
-            graphStore.nodeTranslator(graph.rootNodeMapping()),
-            graph.availableNodeLabels(),
-            graphStore,
-            resultStore,
+            graphResources,
             configuration,
             CliqueCounting,
             jobId,

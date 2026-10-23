@@ -19,8 +19,6 @@
  */
 package org.neo4j.gds.centrality;
 
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmLabel;
 import org.neo4j.gds.applications.algorithms.machinery.WriteNodePropertyService;
@@ -28,6 +26,7 @@ import org.neo4j.gds.applications.algorithms.machinery.WriteStep;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.influenceMaximization.CELFNodeProperties;
 import org.neo4j.gds.influenceMaximization.CELFResult;
 
@@ -53,19 +52,15 @@ public class CelfWriteStep implements WriteStep<CELFResult, NodePropertiesWritte
 
     @Override
     public NodePropertiesWritten execute(
-        Graph graph,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         CELFResult result,
         JobId jobId
     ) {
-        var nodePropertyValues = new CELFNodeProperties(result.seedSetNodes(), graph.nodeCount());
+        var nodePropertyValues = new CELFNodeProperties(result.seedSetNodes(), graphResources.graph().nodeCount());
 
         return writeNodePropertyService.perform(
-            graphStore.nodeTranslator(graph.rootNodeMapping()),
-            graph.availableNodeLabels(),
-            graphStore,
-            resultStoreResolver.apply(resultStore),
+            graphResources,
+            resultStoreResolver.apply(graphResources.resultStore()),
             writeConcurrency,
             AlgorithmLabel.CELF,
             jobId,

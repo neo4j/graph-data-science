@@ -19,14 +19,12 @@
  */
 package org.neo4j.gds.procedures.pipelines;
 
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.applications.algorithms.machinery.StandardLabel;
 import org.neo4j.gds.applications.algorithms.machinery.WriteNodePropertyService;
 import org.neo4j.gds.applications.algorithms.machinery.WriteStep;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 
 import java.util.Optional;
 
@@ -44,9 +42,7 @@ class NodeClassificationPredictPipelineWriteStep implements WriteStep<NodeClassi
 
     @Override
     public NodePropertiesWritten execute(
-        Graph graph,
-        GraphStore graphStore,
-        ResultStore resultStore,
+        GraphResources graphResources,
         NodeClassificationPipelineResult result,
         JobId jobId
     ) {
@@ -57,10 +53,7 @@ class NodeClassificationPredictPipelineWriteStep implements WriteStep<NodeClassi
         );
 
         return writeNodePropertyService.perform(
-            graphStore.nodeTranslator(graph.rootNodeMapping()),
-            graph.availableNodeLabels(),
-            graphStore,
-            resultStore,
+            graphResources,
             configuration,
             new StandardLabel("NodeClassificationPipelineWrite"),
             jobId,
