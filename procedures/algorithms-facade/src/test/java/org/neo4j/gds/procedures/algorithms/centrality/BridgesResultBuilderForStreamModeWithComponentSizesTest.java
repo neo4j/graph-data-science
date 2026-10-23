@@ -20,8 +20,8 @@
 package org.neo4j.gds.procedures.algorithms.centrality;
 
 import org.junit.jupiter.api.Test;
-import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.bridges.Bridge;
 import org.neo4j.gds.bridges.BridgeResult;
 
@@ -38,8 +38,8 @@ class BridgesResultBuilderForStreamModeWithComponentSizesTest {
 
     @Test
     void shouldMapCorrectly() {
-        var graphMock = mock(Graph.class);
-        when(graphMock.toOriginalNodeId(anyLong())).thenReturn(0L, 1L);
+        var nodeTranslatorMock = mock(NodeTranslator.class);
+        when(nodeTranslatorMock.toOriginalNodeId(anyLong())).thenReturn(0L, 1L);
 
         var bridgeResult = new BridgeResult(
             List.of(
@@ -48,7 +48,7 @@ class BridgesResultBuilderForStreamModeWithComponentSizesTest {
         );
 
         var bridgesResultStream = new BridgesResultBuilderForStreamModeWithComponentSizes().build(
-            graphMock,
+            nodeTranslatorMock,
             mock(GraphStore.class),
             Optional.of(bridgeResult)
         );
@@ -61,7 +61,7 @@ class BridgesResultBuilderForStreamModeWithComponentSizesTest {
     @Test
     void shouldReturnEmptyStreamWhenTheAlgorithmResultIsEmpty() {
         var bridgesResultStream = new BridgesResultBuilderForStreamModeWithComponentSizes().build(
-            mock(Graph.class),
+            mock(NodeTranslator.class),
             mock(GraphStore.class),
             Optional.empty()
         );
