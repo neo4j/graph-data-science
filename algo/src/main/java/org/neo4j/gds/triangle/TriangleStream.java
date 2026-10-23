@@ -158,11 +158,16 @@ public final class TriangleStream implements Algorithm<Stream<TriangleResult>> {
 
         void emit(long nodeA, long nodeB, long nodeC) {
             var result = new TriangleResult(
-                graph.toOriginalNodeId(nodeA),
-                graph.toOriginalNodeId(nodeB),
-                graph.toOriginalNodeId(nodeC)
+                nodeA,
+                nodeB,
+                nodeC
             );
-            resultQueue.offer(result);
+
+            try {
+                resultQueue.put(result);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
         }
     }
 
