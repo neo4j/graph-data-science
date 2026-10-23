@@ -19,8 +19,6 @@
  */
 package org.neo4j.gds.core.write;
 
-import org.jetbrains.annotations.TestOnly;
-import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.api.properties.nodes.NodePropertyRecord;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.properties.nodes.VectorNodePropertyValues;
@@ -59,14 +57,6 @@ public class NativeNodePropertyExporter extends StatementApi implements NodeProp
     protected final LongUnaryOperator toOriginalId;
     protected final LongAdder propertiesWritten;
     private final BooleanSupplier supportsVectorProperties;
-
-    @TestOnly
-    public static NodePropertyExporterBuilder builder(TransactionContext transactionContext, IdMap idMap, TerminationFlag terminationFlag) {
-        return new NativeNodePropertiesExporterBuilder(transactionContext, () -> true)
-            .withNodeTranslator(idMap.nodeTranslator())
-            .withNodeLabels(idMap.availableNodeLabels())
-            .withTerminationFlag(terminationFlag);
-    }
 
     record ResolvedNodeProperty(int token, String key, Neo4jNodePropertyValues values) {
 
