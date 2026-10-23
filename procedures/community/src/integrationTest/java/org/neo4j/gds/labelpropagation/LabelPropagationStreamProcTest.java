@@ -33,6 +33,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.BaseProcTest;
 import org.neo4j.gds.BaseTest;
 import org.neo4j.gds.GdsCypher;
+import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.catalog.GraphProjectProc;
 import org.neo4j.gds.core.loading.GraphStoreCatalog;
 import org.neo4j.gds.extension.IdFunction;
@@ -97,13 +98,18 @@ class LabelPropagationStreamProcTest extends BaseProcTest {
 
     @Test
     void testStream(SoftAssertions assertions) {
+        var graph = GraphStoreCatalog.get(
+            getUsername(),
+            DatabaseId.of(db.databaseName()),
+            "myGraph"
+        ).graphStore().getUnion();
 
         String query = "CALL gds.labelPropagation.stream('myGraph') YIELD nodeId, communityId " +
             "RETURN nodeId, communityId " +
             "ORDER BY nodeId";
 
         var expectedCommunities = Stream.of("c", "h", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l")
-            .map(idFunction::of)
+            .map(node -> graph.toMappedNodeId(idFunction.of(node)))
             .toList();
 
         var rowIdx = new MutableInt();
@@ -149,34 +155,34 @@ class LabelPropagationStreamProcTest extends BaseProcTest {
         communities.putAll(
             Map.of(
                 "a",
-                44L,
+                2L,
                 "b",
-                49L,
+                7L,
                 "c",
-                44L,
+                2L,
                 "d",
-                45L,
+                3L,
                 "e",
-                46L,
+                4L,
                 "f",
-                47L,
+                5L,
                 "g",
-                48L,
+                6L,
                 "h",
-                49L,
+                7L,
                 "i",
-                50L,
+                8L,
                 "j",
-                51L
+                9L
             )
         );
 
         communities.putAll(
             Map.of(
                 "k",
-                52L,
+                10L,
                 "l",
-                53L
+                11L
             )
         );
 
@@ -189,13 +195,13 @@ class LabelPropagationStreamProcTest extends BaseProcTest {
                 Map.of("minCommunitySize", 2),
                 Map.of(
                     "a",
-                    44L,
+                    2L,
                     "b",
-                    49L,
+                    7L,
                     "c",
-                    44L,
+                    2L,
                     "h",
-                    49L
+                    7L
                 )
             )
         );
@@ -234,8 +240,8 @@ class LabelPropagationStreamProcTest extends BaseProcTest {
                 .addParameter("nodeLabels", Arrays.asList("A", "B"))
                 .yields();
 
-            // offset is `42`
-            var expectedCommunities = List.of(44L, 49L, 44L, 45L, 46L, 47L, 48L, 49L, 50L, 51L, 52L, 53L);
+            // offset is `2`
+            var expectedCommunities = List.of(2L, 7L, 2L, 3L, 4L, 5L, 6L, 7L, 8L, 9L, 10L, 11L);
             var actualCommunities = new ArrayList<Long>();
             runQueryWithRowConsumer(query, row -> {
                 long communityId = row.getNumber("communityId").longValue();
