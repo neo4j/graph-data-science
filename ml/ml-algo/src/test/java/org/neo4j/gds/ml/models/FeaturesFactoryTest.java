@@ -22,6 +22,7 @@ package org.neo4j.gds.ml.models;
 import org.assertj.core.data.Offset;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.TestGraph;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
@@ -45,9 +46,12 @@ class FeaturesFactoryTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private GraphStore graphStore;
+
     @Test
     void lazyFeaturesSingleScalar() {
-        var features = FeaturesFactory.extractLazyFeatures(graph, List.of("a"));
+        var features = FeaturesFactory.extractLazyFeatures(graph, graphStore.nodeTranslator(graph.rootNodeMapping()), List.of("a"));
         assertThat(features.get(graph.toMappedNodeId("a"))).containsExactly(new double[]{1.2}, Offset.offset(1e-6));
         assertThat(features.get(graph.toMappedNodeId("b"))).containsExactly(new double[]{1.32}, Offset.offset(1e-6));
         assertThat(features.get(graph.toMappedNodeId("c"))).containsExactly(new double[]{1.3}, Offset.offset(1e-6));
@@ -57,7 +61,7 @@ class FeaturesFactoryTest {
 
     @Test
     void lazyFeaturesSingleArray() {
-        var features = FeaturesFactory.extractLazyFeatures(graph, List.of("arrayProperty"));
+        var features = FeaturesFactory.extractLazyFeatures(graph, graphStore.nodeTranslator(graph.rootNodeMapping()), List.of("arrayProperty"));
         assertThat(features.get(graph.toMappedNodeId("a"))).containsExactly(new double[]{1.2, 1.2}, Offset.offset(1e-6));
         assertThat(features.get(graph.toMappedNodeId("b"))).containsExactly(new double[]{1.32, 0.5}, Offset.offset(1e-6));
         assertThat(features.get(graph.toMappedNodeId("c"))).containsExactly(new double[]{1.3, 1.5}, Offset.offset(1e-6));
@@ -67,7 +71,7 @@ class FeaturesFactoryTest {
 
     @Test
     void lazyFeaturesArrayAndTwoScalars() {
-        var features = FeaturesFactory.extractLazyFeatures(graph, List.of("bananas", "arrayProperty", "a"));
+        var features = FeaturesFactory.extractLazyFeatures(graph, graphStore.nodeTranslator(graph.rootNodeMapping()), List.of("bananas", "arrayProperty", "a"));
         assertThat(features.get(graph.toMappedNodeId("a"))).containsExactly(new double[]{100.0, 1.2, 1.2, 1.2}, Offset.offset(1e-6));
         assertThat(features.get(graph.toMappedNodeId("b"))).containsExactly(new double[]{100.0, 1.32, 0.5, 1.32}, Offset.offset(1e-6));
         assertThat(features.get(graph.toMappedNodeId("c"))).containsExactly(new double[]{100.0, 1.3, 1.5, 1.3}, Offset.offset(1e-6));
@@ -77,7 +81,7 @@ class FeaturesFactoryTest {
 
     @Test
     void eagerFeaturesSingleScalar() {
-        var features = FeaturesFactory.extractEagerFeatures(graph, List.of("a"));
+        var features = FeaturesFactory.extractEagerFeatures(graph, graphStore.nodeTranslator(graph.rootNodeMapping()), List.of("a"));
         assertThat(features.get(graph.toMappedNodeId("a"))).containsExactly(new double[]{1.2}, Offset.offset(1e-6));
         assertThat(features.get(graph.toMappedNodeId("b"))).containsExactly(new double[]{1.32}, Offset.offset(1e-6));
         assertThat(features.get(graph.toMappedNodeId("c"))).containsExactly(new double[]{1.3}, Offset.offset(1e-6));
@@ -87,7 +91,7 @@ class FeaturesFactoryTest {
 
     @Test
     void eagerFeaturesSingleArray() {
-        var features = FeaturesFactory.extractEagerFeatures(graph, List.of("arrayProperty"));
+        var features = FeaturesFactory.extractEagerFeatures(graph, graphStore.nodeTranslator(graph.rootNodeMapping()), List.of("arrayProperty"));
         assertThat(features.get(graph.toMappedNodeId("a"))).containsExactly(new double[]{1.2, 1.2}, Offset.offset(1e-6));
         assertThat(features.get(graph.toMappedNodeId("b"))).containsExactly(new double[]{1.32, 0.5}, Offset.offset(1e-6));
         assertThat(features.get(graph.toMappedNodeId("c"))).containsExactly(new double[]{1.3, 1.5}, Offset.offset(1e-6));
@@ -97,7 +101,7 @@ class FeaturesFactoryTest {
 
     @Test
     void eagerFeaturesArrayAndTwoScalars() {
-        var features = FeaturesFactory.extractEagerFeatures(graph, List.of("bananas", "arrayProperty", "a"));
+        var features = FeaturesFactory.extractEagerFeatures(graph, graphStore.nodeTranslator(graph.rootNodeMapping()), List.of("bananas", "arrayProperty", "a"));
         assertThat(features.get(graph.toMappedNodeId("a"))).containsExactly(new double[]{100.0, 1.2, 1.2, 1.2}, Offset.offset(1e-6));
         assertThat(features.get(graph.toMappedNodeId("b"))).containsExactly(new double[]{100.0, 1.32, 0.5, 1.32}, Offset.offset(1e-6));
         assertThat(features.get(graph.toMappedNodeId("c"))).containsExactly(new double[]{100.0, 1.3, 1.5, 1.3}, Offset.offset(1e-6));

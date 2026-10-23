@@ -123,7 +123,11 @@ public final class NodeEmbeddingAlgorithmsWriteModeBusinessFacade {
             configuration,
             GraphSage,
             () -> estimationFacade.graphSage(configuration, false),
-            (graph, __) -> algorithms.graphSage(graph, configuration),
+            (graph, graphStore) -> algorithms.graphSage(
+                graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
+                configuration
+            ),
             writeStep,
             resultBuilder,
             graphSageProcessParameters.relationshipWeightPropertyFromTrainConfiguration(),

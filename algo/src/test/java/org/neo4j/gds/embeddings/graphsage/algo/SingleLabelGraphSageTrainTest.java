@@ -26,6 +26,7 @@ import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.embeddings.graphsage.SingleLabelFeatureFunction;
@@ -98,10 +99,19 @@ class SingleLabelGraphSageTrainTest {
     private TestGraph missingArrayGraph;
 
     @Inject
+    private GraphStore missingArrayGraphStore;
+
+    @Inject
     private TestGraph missingArray2Graph;
 
     @Inject
+    private GraphStore missingArray2GraphStore;
+
+    @Inject
     private TestGraph unequalGraph;
+
+    @Inject
+    private GraphStore unequalGraphStore;
 
     @Test
     void shouldStoreSingleLabelFeatureFunctionInModel() {
@@ -115,7 +125,7 @@ class SingleLabelGraphSageTrainTest {
 
         var SingleLabelGraphSageTrain = new SingleLabelGraphSageTrain(
             Log.noOpLog(),
-            ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE, weightedGraph,
+            ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE, weightedGraph, graphStore.nodeTranslator(weightedGraph.rootNodeMapping()),
             TrainConfigTransformer.toParameters(config),
             DefaultPool.INSTANCE,
             testGdsVersion,
@@ -146,7 +156,7 @@ class SingleLabelGraphSageTrainTest {
 
         var graphSageTrain = new SingleLabelGraphSageTrain(
             Log.noOpLog(),
-            ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE, weightedGraph,
+            ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE, weightedGraph, graphStore.nodeTranslator(weightedGraph.rootNodeMapping()),
             TrainConfigTransformer.toParameters(graphSageTrainConfig),
             DefaultPool.INSTANCE,
             testGdsVersion,
@@ -169,12 +179,24 @@ class SingleLabelGraphSageTrainTest {
 
     @Test
     void shouldFailMissingArrayPropertyNode0() {
-        shouldFailMissingArrayProperty(missingArrayGraph, "p2", missingArrayGraph.toOriginalNodeId("n0"));
+        var nodeTranslator = missingArrayGraphStore.nodeTranslator(missingArrayGraph.rootNodeMapping());
+        shouldFailMissingArrayProperty(
+            missingArrayGraph,
+            nodeTranslator,
+            "p2",
+            nodeTranslator.toOriginalNodeId(missingArrayGraph.toMappedNodeId("n0"))
+        );
     }
 
     @Test
     void shouldFailMissingArrayPropertyNode1() {
-        shouldFailMissingArrayProperty(missingArray2Graph, "p2", missingArray2Graph.toOriginalNodeId("n1"));
+        var nodeTranslator = missingArray2GraphStore.nodeTranslator(missingArray2Graph.rootNodeMapping());
+        shouldFailMissingArrayProperty(
+            missingArray2Graph,
+            nodeTranslator,
+            "p2",
+            nodeTranslator.toOriginalNodeId(missingArray2Graph.toMappedNodeId("n1"))
+        );
     }
 
     @Test
@@ -190,7 +212,7 @@ class SingleLabelGraphSageTrainTest {
 
         var SingleLabelGraphSageTrain = new SingleLabelGraphSageTrain(
             Log.noOpLog(),
-            ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE, unequalGraph,
+            ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE, unequalGraph, unequalGraphStore.nodeTranslator(unequalGraph.rootNodeMapping()),
             TrainConfigTransformer.toParameters(config),
             DefaultPool.INSTANCE,
             testGdsVersion,
@@ -204,7 +226,12 @@ class SingleLabelGraphSageTrainTest {
             );
     }
 
-    void shouldFailMissingArrayProperty(Graph graph, String property, long missingNode) {
+    void shouldFailMissingArrayProperty(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        String property,
+        long missingNode
+    ) {
         var config = GraphSageTrainConfigImpl.builder()
             .modelUser("")
             .featureProperties(List.of("p1", "p2"))
@@ -215,7 +242,7 @@ class SingleLabelGraphSageTrainTest {
 
         var SingleLabelGraphSageTrain = new SingleLabelGraphSageTrain(
             Log.noOpLog(),
-            ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE, graph,
+            ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE, graph, nodeTranslator,
             TrainConfigTransformer.toParameters(config),
             DefaultPool.INSTANCE,
             testGdsVersion,
@@ -266,7 +293,7 @@ class SingleLabelGraphSageTrainTest {
 
         var graphSageTrain = new SingleLabelGraphSageTrain(
             Log.noOpLog(),
-            ProgressTracker.NULL_TRACKER, TerminationFlag.STOP_RUNNING, weightedGraph,
+            ProgressTracker.NULL_TRACKER, TerminationFlag.STOP_RUNNING, weightedGraph, graphStore.nodeTranslator(weightedGraph.rootNodeMapping()),
             TrainConfigTransformer.toParameters(graphSageTrainConfig),
             DefaultPool.INSTANCE,
             testGdsVersion,

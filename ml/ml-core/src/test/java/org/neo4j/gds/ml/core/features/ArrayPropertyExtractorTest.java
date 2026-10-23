@@ -21,6 +21,7 @@ package org.neo4j.gds.ml.core.features;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.TestGraph;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
@@ -39,9 +40,13 @@ class ArrayPropertyExtractorTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private GraphStore graphStore;
+
     @Test
     void extracts() {
-        var extractor = new ArrayPropertyExtractor(2, graph, "q");
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+        var extractor = new ArrayPropertyExtractor(2, graph, nodeTranslator, "q");
 
         assertThat(extractor.dimension()).isEqualTo(2);
 
@@ -58,7 +63,7 @@ class ArrayPropertyExtractorTest {
             .hasMessageContaining(String.format(
                 Locale.US,
                 "Missing node property for property key `q` on node with id `%s`",
-                graph.toOriginalNodeId(2)
+                nodeTranslator.toOriginalNodeId(2)
             ));
 
         assertThatThrownBy(() -> extractor.extract(3))
@@ -66,7 +71,7 @@ class ArrayPropertyExtractorTest {
             .hasMessageContaining(String.format(
                 Locale.US,
                 "Node with ID `%s` has invalid feature property value NaN for property `q`",
-                graph.toOriginalNodeId(3)
+                nodeTranslator.toOriginalNodeId(3)
             ));
     }
 

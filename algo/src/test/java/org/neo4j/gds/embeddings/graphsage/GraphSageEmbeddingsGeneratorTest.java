@@ -24,6 +24,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.loading.CSRGraphStore;
@@ -64,6 +65,9 @@ class GraphSageEmbeddingsGeneratorTest {
     @Inject
     private Graph weightedGraph;
 
+    @Inject
+    private GraphStore weightedGraphStore;
+
     @ParameterizedTest
     @EnumSource(AggregatorType.class)
     void makesEmbeddings(AggregatorType aggregatorType) {
@@ -78,8 +82,13 @@ class GraphSageEmbeddingsGeneratorTest {
 
         var parameters = TrainConfigTransformer.toParameters(config);
 
-        var features = GraphSageHelper.initializeSingleLabelFeatures(weightedGraph, parameters.featureProperties());
-        var featureDimension = FeatureExtraction.featureCount(weightedGraph, parameters.featureProperties());
+        var nodeTranslator = weightedGraphStore.nodeTranslator(weightedGraph.rootNodeMapping());
+        var features = GraphSageHelper.initializeSingleLabelFeatures(weightedGraph, nodeTranslator, parameters.featureProperties());
+        var featureDimension = FeatureExtraction.featureCount(
+            weightedGraph,
+            nodeTranslator,
+            parameters.featureProperties()
+        );
         var trainModel = new GraphSageModelTrainer(
             Log.noOpLog(),
             parameters,
@@ -125,11 +134,13 @@ class GraphSageEmbeddingsGeneratorTest {
             .relationshipWeightProperty("times")
             .build();
 
+        var nodeTranslator = weightedGraphStore.nodeTranslator(weightedGraph.rootNodeMapping());
         var trainer = new MultiLabelGraphSageTrain(
             Log.noOpLog(),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE,
             weightedGraph,
+            nodeTranslator,
             TrainConfigTransformer.toParameters(config),
             5,
             DefaultPool.INSTANCE,
@@ -154,7 +165,7 @@ class GraphSageEmbeddingsGeneratorTest {
             weightedGraph,
             GraphSageHelper.initializeMultiLabelFeatures(
                 weightedGraph,
-                GraphSageHelper.multiLabelFeatureExtractors(weightedGraph, config.featureProperties())
+                GraphSageHelper.multiLabelFeatureExtractors(weightedGraph, nodeTranslator, config.featureProperties())
             )
         );
 
@@ -185,11 +196,13 @@ class GraphSageEmbeddingsGeneratorTest {
             .embeddingDimension(3)
             .build();
 
+        var nodeTranslator = graphStore.nodeTranslator(filteredGraph.rootNodeMapping());
         var trainer = new SingleLabelGraphSageTrain(
             Log.noOpLog(),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE,
             filteredGraph,
+            nodeTranslator,
             TrainConfigTransformer.toParameters(config),
             DefaultPool.INSTANCE,
             testGdsVersion,
@@ -211,7 +224,7 @@ class GraphSageEmbeddingsGeneratorTest {
 
         var embeddings = embeddingsGenerator.makeEmbeddings(
             filteredGraph,
-            GraphSageHelper.initializeSingleLabelFeatures(filteredGraph, config.featureProperties())
+            GraphSageHelper.initializeSingleLabelFeatures(filteredGraph, nodeTranslator, config.featureProperties())
         );
 
         assertThat(embeddings)

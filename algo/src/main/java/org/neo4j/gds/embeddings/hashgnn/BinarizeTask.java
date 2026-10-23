@@ -21,6 +21,7 @@ package org.neo4j.gds.embeddings.hashgnn;
 
 import org.apache.commons.lang3.mutable.MutableLong;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
@@ -74,6 +75,7 @@ class BinarizeTask implements Runnable {
     static HugeObjectArray<HugeAtomicBitSet> compute(
         Log log,
         Graph graph,
+        NodeTranslator nodeTranslator,
         List<Partition> partition,
         Concurrency concurrency,
         List<String> featureProperties,
@@ -85,7 +87,7 @@ class BinarizeTask implements Runnable {
     ) {
         progressTracker.beginSubTask(/*Binarize node property features*/);
 
-        var featureExtractors = FeatureExtraction.propertyExtractors(graph, featureProperties);
+        var featureExtractors = FeatureExtraction.propertyExtractors(graph, nodeTranslator, featureProperties);
 
         var inputDimension = FeatureExtraction.featureCount(featureExtractors);
         var propertyEmbeddings = embedProperties(binarizationParameters.dimension(), rng, inputDimension);

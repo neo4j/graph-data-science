@@ -53,6 +53,7 @@ class GraphSageTrainAlgorithmFactoryTest {
         var params = TrainConfigTransformer.toParameters(configuration);
         var algorithm = factory.create(
             null,
+            null,
             configuration,
             params,
             null,
@@ -76,6 +77,7 @@ class GraphSageTrainAlgorithmFactoryTest {
 
         var params = TrainConfigTransformer.toParameters(configuration);
         var algorithm = factory.create(
+            null,
             null,
             configuration,
             params,

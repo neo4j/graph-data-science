@@ -20,19 +20,20 @@
 package org.neo4j.gds.ml.core.features;
 
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 
 import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
 public class ArrayPropertyExtractor implements ArrayFeatureExtractor {
     private final int dimension;
-    private final Graph graph;
+    private final NodeTranslator nodeTranslator;
     private final String propertyKey;
     private final NodePropertyValues nodePropertyValues;
 
-    ArrayPropertyExtractor(int dimension, Graph graph, String propertyKey) {
+    ArrayPropertyExtractor(int dimension, Graph graph, NodeTranslator nodeTranslator, String propertyKey) {
         this.dimension = dimension;
-        this.graph = graph;
+        this.nodeTranslator = nodeTranslator;
         this.propertyKey = propertyKey;
         this.nodePropertyValues = graph.nodeProperties(propertyKey);
     }
@@ -49,7 +50,7 @@ public class ArrayPropertyExtractor implements ArrayFeatureExtractor {
             throw new IllegalArgumentException(formatWithLocale(
                 "Missing node property for property key `%s` on node with id `%s`. Consider using a default value in the property projection.",
                 propertyKey,
-                graph.toOriginalNodeId(nodeId)
+                nodeTranslator.toOriginalNodeId(nodeId)
             ));
         }
         if (propertyValue.length != dimension) {
@@ -65,7 +66,7 @@ public class ArrayPropertyExtractor implements ArrayFeatureExtractor {
             if (Double.isNaN(val)) {
                 throw new IllegalArgumentException(
                     formatWithLocale("Node with ID `%d` has invalid feature property value NaN for property `%s`",
-                        graph.toOriginalNodeId(nodeId),
+                        nodeTranslator.toOriginalNodeId(nodeId),
                         propertyKey
                     )
                 );

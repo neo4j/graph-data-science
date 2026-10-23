@@ -20,6 +20,7 @@
 package org.neo4j.gds.ml.core;
 
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
 import org.neo4j.gds.core.utils.partition.Partition;
@@ -35,32 +36,48 @@ public final class EmbeddingUtils {
 
     private EmbeddingUtils() {}
 
-    public static double[] getCheckedDoubleArrayNodeProperty(Graph graph, String propertyKey, long nodeId) {
+    public static double[] getCheckedDoubleArrayNodeProperty(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        String propertyKey,
+        long nodeId
+    ) {
         var propertyValue = graph.nodeProperties(propertyKey).doubleArrayValue(nodeId);
         if (propertyValue == null) {
             throw new IllegalArgumentException(formatWithLocale(
                 "Missing node property for property key `%s` on node with id `%s`. Consider using a default value in the property projection.",
                 propertyKey,
-                graph.toOriginalNodeId(nodeId)
+                nodeTranslator.toOriginalNodeId(nodeId)
             ));
         }
         return propertyValue;
     }
 
-    public static long[] getCheckedLongArrayNodeProperty(Graph graph, String propertyKey, long nodeId) {
+    public static long[] getCheckedLongArrayNodeProperty(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        String propertyKey,
+        long nodeId
+    ) {
         var propertyValue = graph.nodeProperties(propertyKey).longArrayValue(nodeId);
         if (propertyValue == null) {
             throw new IllegalArgumentException(formatWithLocale(
                 "Missing node property for property key `%s` on node with id `%s`. Consider using a default value in the property projection.",
                 propertyKey,
-                graph.toOriginalNodeId(nodeId)
+                nodeTranslator.toOriginalNodeId(nodeId)
             ));
         }
         return propertyValue;
     }
 
-    public static long[] getCheckedLongArrayNodeProperty(Graph graph, String propertyKey, long nodeId, int expectedLength) {
-        var propertyValue = getCheckedLongArrayNodeProperty(graph, propertyKey, nodeId);
+    public static long[] getCheckedLongArrayNodeProperty(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        String propertyKey,
+        long nodeId,
+        int expectedLength
+    ) {
+        var propertyValue = getCheckedLongArrayNodeProperty(graph, nodeTranslator, propertyKey, nodeId);
         if (propertyValue.length != expectedLength) {
             throw new IllegalArgumentException(formatWithLocale(
                 "The property `%s` contains arrays of differing lengths `%s` and `%s`.",

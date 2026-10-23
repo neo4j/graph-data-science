@@ -20,6 +20,7 @@
 package org.neo4j.gds.applications.algorithms.embeddings;
 
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.compat.GdsVersionInfoProvider;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
@@ -38,6 +39,7 @@ public class GraphSageTrainAlgorithmFactory {
 
     GraphSageTrain create(
         Graph graph,
+        NodeTranslator nodeTranslator,
         GraphSageTrainConfig configuration,
         GraphSageTrainParameters parameters,
         ProgressTracker progressTracker,
@@ -50,6 +52,7 @@ public class GraphSageTrainAlgorithmFactory {
             progressTracker,
             terminationFlag,
             graph,
+            nodeTranslator,
             parameters,
             configuration.projectedFeatureDimension().orElseThrow(),
             DefaultPool.INSTANCE,
@@ -62,6 +65,7 @@ public class GraphSageTrainAlgorithmFactory {
             progressTracker,
             terminationFlag,
             graph,
+            nodeTranslator,
             parameters,
             DefaultPool.INSTANCE,
             gdsVersion,

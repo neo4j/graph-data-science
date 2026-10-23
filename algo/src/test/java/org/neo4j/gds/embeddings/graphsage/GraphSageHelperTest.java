@@ -31,6 +31,8 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.embeddings.graphsage.algo.GraphSageTrainConfig;
 import org.neo4j.gds.embeddings.graphsage.algo.GraphSageTrainConfigImpl;
@@ -67,6 +69,9 @@ class GraphSageHelperTest {
     private TestGraph graph;
 
     @Inject
+    private GraphStore graphStore;
+
+    @Inject
     private MappedIdFunction mappedIdFunction;
 
     @InjectSoftAssertions
@@ -75,10 +80,19 @@ class GraphSageHelperTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource({"parameters"})
     void shouldInitializeFeaturesCorrectly(String name, GraphSageTrainConfig config, Map<String, double[]> expected) {
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var actual = config.isMultiLabel() ? GraphSageHelper.initializeMultiLabelFeatures(
             graph,
-            GraphSageHelper.multiLabelFeatureExtractors(graph, config.featureProperties())
-        ) : GraphSageHelper.initializeSingleLabelFeatures(graph, config.featureProperties());
+            GraphSageHelper.multiLabelFeatureExtractors(
+                graph,
+                nodeTranslator,
+                config.featureProperties()
+            )
+        ) : GraphSageHelper.initializeSingleLabelFeatures(
+            graph,
+            nodeTranslator,
+            config.featureProperties()
+        );
 
         soft.assertThat(actual.size()).isEqualTo(expected.size());
 
@@ -93,10 +107,15 @@ class GraphSageHelperTest {
 
     @Test
     void shouldValidateSingleLabelPerNode() {
-        var graph = GdlFactory.of("(:Foo:Bar)").build().getUnion();
+        var graphStore = GdlFactory.of("(:Foo:Bar)").build();
+        var graph = graphStore.getUnion();
         var exception = assertThrows(IllegalArgumentException.class, () ->
             GraphSageHelper.initializeMultiLabelFeatures(graph,
-                GraphSageHelper.multiLabelFeatureExtractors(graph, List.of("dummyProp"))
+                GraphSageHelper.multiLabelFeatureExtractors(
+                    graph,
+                    graphStore.nodeTranslator(graph.rootNodeMapping()),
+                    List.of("dummyProp")
+                )
             )
         );
         assertThat(exception).hasMessage(
@@ -148,14 +167,14 @@ class GraphSageHelperTest {
     class FailingFeatureExtraction extends FeatureExtractionBaseTest {
 
         @Override
-        public void makeExtractions(Graph graph) {
+        public void makeExtractions(Graph graph, NodeTranslator nodeTranslator) {
             GraphSageTrainConfig graphSageTrainConfig = GraphSageTrainConfigImpl.builder()
                 .modelName("foo")
                 .modelUser("")
                 .featureProperties(List.of("a", "b"))
                 .build();
 
-            GraphSageHelper.initializeSingleLabelFeatures(graph, graphSageTrainConfig.featureProperties());
+            GraphSageHelper.initializeSingleLabelFeatures(graph, nodeTranslator, graphSageTrainConfig.featureProperties());
         }
     }
 
@@ -171,6 +190,9 @@ class GraphSageHelperTest {
         private TestGraph validGraph;
 
         @Inject
+        private GraphStore validGraphStore;
+
+        @Inject
         private MappedIdFunction validMappedIdFunction;
 
         @Test
@@ -183,6 +205,7 @@ class GraphSageHelperTest {
 
             var features = GraphSageHelper.initializeSingleLabelFeatures(
                 validGraph,
+                validGraphStore.nodeTranslator(validGraph.rootNodeMapping()),
                 graphSageTrainConfig.featureProperties()
             );
             //TODO: check where rounding error is coming from
@@ -210,6 +233,9 @@ class GraphSageHelperTest {
         private Graph graph;
 
         @Inject
+        private GraphStore graphStore;
+
+        @Inject
         private IdFunction idFunction;
 
         @Test
@@ -223,6 +249,7 @@ class GraphSageHelperTest {
             assertThatExceptionOfType(IllegalArgumentException.class)
                 .isThrownBy(() -> GraphSageHelper.initializeSingleLabelFeatures(
                     graph,
+                    graphStore.nodeTranslator(graph.rootNodeMapping()),
                     graphSageTrainConfig.featureProperties()
                 ))
                 .withMessageContaining(
@@ -249,7 +276,11 @@ class GraphSageHelperTest {
                 .featureProperties(List.of("dummyProp", "numEmployees", "rating"))
                 .build();
 
-            var actual = GraphSageHelper.initializeSingleLabelFeatures(graph, config.featureProperties());
+            var actual = GraphSageHelper.initializeSingleLabelFeatures(
+                graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
+                config.featureProperties()
+            );
 
             var expected = HugeObjectArray.newArray(double[].class, 3);
             expected.setAll(i -> new double[] {5.0, 2.0, 7.0});

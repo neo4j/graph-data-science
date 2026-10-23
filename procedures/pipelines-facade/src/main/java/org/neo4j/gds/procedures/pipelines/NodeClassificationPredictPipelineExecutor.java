@@ -110,7 +110,11 @@ public class NodeClassificationPredictPipelineExecutor extends PredictPipelineEx
     @Override
     protected NodeClassificationPipelineResult execute() {
         var nodesGraph = graphStore.getGraph(predictGraphFilter.nodeLabels());
-        var features = FeaturesFactory.extractLazyFeatures(nodesGraph, pipeline.featureProperties());
+        var features = FeaturesFactory.extractLazyFeatures(
+            nodesGraph,
+            graphStore.nodeTranslator(nodesGraph.rootNodeMapping()),
+            pipeline.featureProperties()
+        );
 
         if (features.featureDimension() != modelData.featureDimension()) {
             throw new IllegalArgumentException(formatWithLocale(

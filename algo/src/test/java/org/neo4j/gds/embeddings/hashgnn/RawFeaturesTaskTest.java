@@ -73,7 +73,12 @@ class RawFeaturesTaskTest {
     @Test
     void shouldFailOnNonBinaryFeatures() {
         var partition = new Partition(0, nonBinaryGraph.nodeCount());
-        var featureExtractors = FeatureExtraction.propertyExtractors(nonBinaryGraph, List.of("f1", "f2"));
+        var nodeTranslator = nonBinaryGraphStore.nodeTranslator(nonBinaryGraph.rootNodeMapping());
+        var featureExtractors = FeatureExtraction.propertyExtractors(
+            nonBinaryGraph,
+            nodeTranslator,
+            List.of("f1", "f2")
+        );
         var features = HugeObjectArray.newArray(HugeAtomicBitSet.class, nonBinaryGraph.nodeCount());
         var inputDimension = FeatureExtraction.featureCount(featureExtractors);
 
@@ -81,7 +86,7 @@ class RawFeaturesTaskTest {
             new RawFeaturesTask(
                 partition,
                 nonBinaryGraph,
-                nonBinaryGraphStore.nodeTranslator(nonBinaryGraph.rootNodeMapping()),
+                nodeTranslator,
                 featureExtractors,
                 inputDimension,
                 features,
@@ -92,21 +97,26 @@ class RawFeaturesTaskTest {
                 Locale.US,
                 "Feature properties may only contain values 0 and 1 unless `binarizeFeatures` is used. " +
                     "Node %d and possibly other nodes have a feature property containing value 0.00000000010000000",
-                nonBinaryGraph.toOriginalNodeId("b")
+                nodeTranslator.toOriginalNodeId(nonBinaryGraph.toMappedNodeId("b"))
             ));
     }
 
     @Test
     void shouldPickCorrectFeatures() {
         var partition = new Partition(0, graph.nodeCount());
-        var featureExtractors = FeatureExtraction.propertyExtractors(graph, List.of("f1", "f2"));
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+        var featureExtractors = FeatureExtraction.propertyExtractors(
+            graph,
+            nodeTranslator,
+            List.of("f1", "f2")
+        );
         var features = HugeObjectArray.newArray(HugeAtomicBitSet.class, graph.nodeCount());
         var inputDimension = FeatureExtraction.featureCount(featureExtractors);
 
         new RawFeaturesTask(
             partition,
             graph,
-            graphStore.nodeTranslator(graph.rootNodeMapping()),
+            nodeTranslator,
             featureExtractors,
             inputDimension,
             features,

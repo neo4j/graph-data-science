@@ -20,6 +20,7 @@
 package org.neo4j.gds.ml.models;
 
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.ml.core.features.FeatureConsumer;
 import org.neo4j.gds.ml.core.features.FeatureExtraction;
@@ -29,8 +30,12 @@ import java.util.List;
 public final class FeaturesFactory {
     private FeaturesFactory() {}
 
-    public static Features extractLazyFeatures(Graph graph, List<String> featureProperties) {
-        var featureExtractors = FeatureExtraction.propertyExtractors(graph, featureProperties);
+    public static Features extractLazyFeatures(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        List<String> featureProperties
+    ) {
+        var featureExtractors = FeatureExtraction.propertyExtractors(graph, nodeTranslator, featureProperties);
         var numberOfFeatures = FeatureExtraction.featureCount(featureExtractors);
 
         Features features = new Features() {
@@ -65,8 +70,12 @@ public final class FeaturesFactory {
         return features;
     }
 
-    public static Features extractEagerFeatures(Graph graph, List<String> featureProperties) {
-        var featureExtractors = FeatureExtraction.propertyExtractors(graph, featureProperties);
+    public static Features extractEagerFeatures(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        List<String> featureProperties
+    ) {
+        var featureExtractors = FeatureExtraction.propertyExtractors(graph, nodeTranslator, featureProperties);
         var featuresArray = HugeObjectArray.newArray(double[].class, graph.nodeCount());
 
         FeatureExtraction.extract(graph, featureExtractors, featuresArray);

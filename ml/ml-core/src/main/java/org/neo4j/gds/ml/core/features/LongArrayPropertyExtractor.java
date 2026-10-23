@@ -21,15 +21,18 @@ package org.neo4j.gds.ml.core.features;
 
 import org.neo4j.gds.ml.core.EmbeddingUtils;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 
 public class LongArrayPropertyExtractor implements ArrayFeatureExtractor {
     private final int dimension;
     private final Graph graph;
+    private final NodeTranslator nodeTranslator;
     private final String propertyKey;
 
-    LongArrayPropertyExtractor(int dimension, Graph graph, String propertyKey) {
+    LongArrayPropertyExtractor(int dimension, Graph graph, NodeTranslator nodeTranslator, String propertyKey) {
         this.dimension = dimension;
         this.graph = graph;
+        this.nodeTranslator = nodeTranslator;
         this.propertyKey = propertyKey;
     }
 
@@ -40,7 +43,7 @@ public class LongArrayPropertyExtractor implements ArrayFeatureExtractor {
 
     @Override
     public double[] extract(long nodeId) {
-        var longProperties = EmbeddingUtils.getCheckedLongArrayNodeProperty(graph, propertyKey, nodeId, dimension);
+        var longProperties = EmbeddingUtils.getCheckedLongArrayNodeProperty(graph, nodeTranslator, propertyKey, nodeId, dimension);
         var result = new double[longProperties.length];
         for (int i = 0; i < result.length; i++) {
             result[i] = longProperties[i];

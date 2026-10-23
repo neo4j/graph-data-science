@@ -102,7 +102,11 @@ public class NodeEmbeddingAlgorithmsMutateModeBusinessFacade {
             configuration,
             GraphSage,
             () -> estimation.graphSage(configuration, true),
-            (graph, __) -> algorithms.graphSage(graph, configuration),
+            (graph, graphStore) -> algorithms.graphSage(
+                graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
+                configuration
+            ),
             mutateStep,
             resultBuilder,
             graphSageProcessParameters.relationshipWeightPropertyFromTrainConfiguration(),

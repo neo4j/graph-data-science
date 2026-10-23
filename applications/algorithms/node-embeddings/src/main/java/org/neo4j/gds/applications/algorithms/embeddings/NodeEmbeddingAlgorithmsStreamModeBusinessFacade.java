@@ -89,7 +89,11 @@ public class NodeEmbeddingAlgorithmsStreamModeBusinessFacade {
             configuration,
             GraphSage,
             () -> estimationFacade.graphSage(configuration, false),
-            (graph, __) -> algorithms.graphSage(graph, configuration),
+            (graph, graphStore) -> algorithms.graphSage(
+                graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
+                configuration
+            ),
             resultBuilder,
             Optional.of(List.of(graphSageProcessParameters.validationHook())),
             graphSageProcessParameters.relationshipWeightPropertyFromTrainConfiguration()

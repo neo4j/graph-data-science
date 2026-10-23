@@ -21,6 +21,7 @@ package org.neo4j.gds.embeddings.graphsage.algo;
 
 import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.model.CustomInfo;
@@ -45,6 +46,7 @@ public class GraphSage implements Algorithm<GraphSageResult> {
     private final TerminationFlag terminationFlag;
 
     private final Graph graph;
+    private final NodeTranslator nodeTranslator;
     private final TypedModel<ModelData, GraphSageTrainConfig, CustomInfo> model;
     private final ExecutorService executor;
     private final Concurrency concurrency;
@@ -52,6 +54,7 @@ public class GraphSage implements Algorithm<GraphSageResult> {
 
     public GraphSage(
         Graph graph,
+        NodeTranslator nodeTranslator,
         TypedModel<ModelData, GraphSageTrainConfig, CustomInfo> model,
         Concurrency concurrency,
         int batchSize,
@@ -62,6 +65,7 @@ public class GraphSage implements Algorithm<GraphSageResult> {
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
         this.graph = graph;
+        this.nodeTranslator = nodeTranslator;
         this.concurrency = concurrency;
         this.batchSize = batchSize;
         this.model = model;
@@ -86,8 +90,11 @@ public class GraphSage implements Algorithm<GraphSageResult> {
         GraphSageTrainConfig trainConfig = model.trainConfig();
 
         var features = trainConfig.isMultiLabel()
-            ? initializeMultiLabelFeatures(graph, GraphSageHelper.multiLabelFeatureExtractors(graph, trainConfig.featureProperties()))
-            : initializeSingleLabelFeatures(graph, trainConfig.featureProperties());
+            ? initializeMultiLabelFeatures(
+                graph,
+                GraphSageHelper.multiLabelFeatureExtractors(graph, nodeTranslator, trainConfig.featureProperties())
+            )
+            : initializeSingleLabelFeatures(graph, nodeTranslator, trainConfig.featureProperties());
 
         HugeObjectArray<double[]> embeddings = embeddingsGenerator.makeEmbeddings(
             graph,

@@ -20,6 +20,7 @@
 package org.neo4j.gds.embeddings.graphsage.algo;
 
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.model.CustomInfo;
 import org.neo4j.gds.core.model.TypedModel;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
@@ -38,6 +39,7 @@ public class SingleLabelGraphSageTrain extends GraphSageTrain {
     private final Log log;
     private final ProgressTracker progressTracker;
     private final Graph graph;
+    private final NodeTranslator nodeTranslator;
     private final ExecutorService executor;
     private final TerminationFlag terminationFlag;
     private final String gdsVersion;
@@ -49,6 +51,7 @@ public class SingleLabelGraphSageTrain extends GraphSageTrain {
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag,
         Graph graph,
+        NodeTranslator nodeTranslator,
         GraphSageTrainParameters parameters,
         ExecutorService executor,
         String gdsVersion,
@@ -58,6 +61,7 @@ public class SingleLabelGraphSageTrain extends GraphSageTrain {
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
         this.graph = graph;
+        this.nodeTranslator = nodeTranslator;
         this.parameters = parameters;
         this.executor = executor;
         this.gdsVersion = gdsVersion;
@@ -68,7 +72,7 @@ public class SingleLabelGraphSageTrain extends GraphSageTrain {
     public TypedModel<ModelData, GraphSageTrainConfig, CustomInfo> compute() {
         progressTracker.beginSubTask(/*GraphSageTrain*/);
 
-        var featureDimension = FeatureExtraction.featureCount(graph, parameters.featureProperties());
+        var featureDimension = FeatureExtraction.featureCount(graph, nodeTranslator, parameters.featureProperties());
         var graphSageModel = new GraphSageModelTrainer(
             log,
             parameters,
@@ -80,7 +84,7 @@ public class SingleLabelGraphSageTrain extends GraphSageTrain {
 
         GraphSageModelTrainer.ModelTrainResult trainResult = graphSageModel.train(
             graph,
-            initializeSingleLabelFeatures(graph, parameters.featureProperties())
+            initializeSingleLabelFeatures(graph, nodeTranslator, parameters.featureProperties())
         );
 
         progressTracker.endSubTask(/*GraphSageTrain*/);

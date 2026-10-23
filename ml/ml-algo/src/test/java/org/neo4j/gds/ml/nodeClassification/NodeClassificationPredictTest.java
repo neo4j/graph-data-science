@@ -24,6 +24,7 @@ import org.assertj.core.data.Offset;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.TestGraph;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.assertj.MemoryRangeRepresentation;
 import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
@@ -68,6 +69,9 @@ class NodeClassificationPredictTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private GraphStore graphStore;
+
     @BeforeAll
     static void setupAll() {
         Assertions.useRepresentation(new MemoryRangeRepresentation());
@@ -109,7 +113,7 @@ class NodeClassificationPredictTest {
 
         var result = new NodeClassificationPredict(
             LogisticRegressionClassifier.from(modelData),
-            FeaturesFactory.extractLazyFeatures(graph, featureProperties),
+            FeaturesFactory.extractLazyFeatures(graph, graphStore.nodeTranslator(graph.rootNodeMapping()), featureProperties),
             1,
             new Concurrency(1),
             true,
@@ -163,7 +167,7 @@ class NodeClassificationPredictTest {
 
         var result = new NodeClassificationPredict(
             LogisticRegressionClassifier.from(modelData),
-            FeaturesFactory.extractLazyFeatures(graph, featureProperties),
+            FeaturesFactory.extractLazyFeatures(graph, graphStore.nodeTranslator(graph.rootNodeMapping()), featureProperties),
             1,
             new Concurrency(1),
             true,
@@ -230,7 +234,7 @@ class NodeClassificationPredictTest {
 
         var mcnlrPredict = new NodeClassificationPredict(
             ClassifierFactory.create(modelData),
-            FeaturesFactory.extractLazyFeatures(graph, featureProperties),
+            FeaturesFactory.extractLazyFeatures(graph, graphStore.nodeTranslator(graph.rootNodeMapping()), featureProperties),
             100,
             concurrency,
             false,
