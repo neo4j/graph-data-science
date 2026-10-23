@@ -21,7 +21,6 @@ package org.neo4j.gds.procedures.pipelines;
 
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.core.model.ModelCatalog;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.progress.tasks.Task;
@@ -186,11 +185,12 @@ public class LinkPredictionPredictPipelineExecutor extends PredictPipelineExecut
             ));
         }
 
-        IdMap sourceNodes = graphStore.getGraph(graphStoreFilter.sourceNodeLabels());
-        IdMap targetNodes = graphStore.getGraph(graphStoreFilter.targetNodeLabels());
+        var predictRootNodeMapping = graph.rootNodeMapping();
+        var sourceRootNodeMapping = graphStore.getGraph(graphStoreFilter.sourceNodeLabels()).rootNodeMapping();
+        var targetRootNodeMapping = graphStore.getGraph(graphStoreFilter.targetNodeLabels()).rootNodeMapping();
 
-        var sourceNodeFilter = LPNodeFilter.of(graph, sourceNodes);
-        var targetNodeFilter = LPNodeFilter.of(graph, targetNodes);
+        var sourceNodeFilter = LPNodeFilter.of(predictRootNodeMapping, sourceRootNodeMapping);
+        var targetNodeFilter = LPNodeFilter.of(predictRootNodeMapping, targetRootNodeMapping);
 
         if (isApproximateStrategy) {
             return new ApproximateLinkPrediction(

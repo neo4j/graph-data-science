@@ -89,7 +89,7 @@ class LinkPredictionSimilarityComputerTest {
 
     @Test
     void filterExistingRelationships() {
-        var nodeFilter = LPNodeFilter.of(graph, graph);
+        var nodeFilter = LPNodeFilter.of(graph.rootNodeMapping(), graph.rootNodeMapping());
         NeighborFilter filter = new LinkFilterFactory(graph, nodeFilter, nodeFilter).create();
 
         // The node filter does not support self-loops as a node is always similar to itself so a-->a should be false.
@@ -106,7 +106,8 @@ class LinkPredictionSimilarityComputerTest {
 
     @Test
     void filterNodeLabelsAndExistingRelationships() {
-        var nodeFilter = LPNodeFilter.of(graph, graphStore.getGraph(NodeLabel.of("N")));
+        var labelRootNodeMapping = graphStore.getGraph(NodeLabel.of("N")).rootNodeMapping();
+        var nodeFilter = LPNodeFilter.of(graph.rootNodeMapping(), labelRootNodeMapping);
         NeighborFilter filter = new LinkFilterFactory(graph, nodeFilter, nodeFilter).create();
 
         // The node filter does not support self-loops as a node is always similar to itself so a-->a should be false.
@@ -124,7 +125,7 @@ class LinkPredictionSimilarityComputerTest {
 
     @Test
     void neighbourEstimates() {
-        var nodeFilter = LPNodeFilter.of(graph, graph);
+        var nodeFilter = LPNodeFilter.of(graph.rootNodeMapping(), graph.rootNodeMapping());
         NeighborFilter filter = new LinkFilterFactory(graph, nodeFilter, nodeFilter).create();
 
         assertThat(filter.lowerBoundOfPotentialNeighbours(graph.toMappedNodeId("a")))

@@ -120,8 +120,8 @@ class ExhaustiveLinkPredictionTest {
             LogisticRegressionClassifier.from(modelData),
             linkFeatureExtractor,
             graph,
-            LPNodeFilter.of(graph, graphStore.getGraph(NodeLabel.of("N"))),
-            LPNodeFilter.of(graph, graphStore.getGraph(NodeLabel.of("N"))),
+            LPNodeFilter.of(graph.rootNodeMapping(), graphStore.getGraph(NodeLabel.of("N")).rootNodeMapping()),
+            LPNodeFilter.of(graph.rootNodeMapping(), graphStore.getGraph(NodeLabel.of("N")).rootNodeMapping()),
             new Concurrency(concurrency),
             topN,
             0D,
@@ -186,8 +186,8 @@ class ExhaustiveLinkPredictionTest {
             LogisticRegressionClassifier.from(modelData),
             linkFeatureExtractor,
             graph,
-            LPNodeFilter.of(graph, graphStore.getGraph(NodeLabel.of("N"))),
-            LPNodeFilter.of(graph, graphStore.getGraph(NodeLabel.of("N"))),
+            LPNodeFilter.of(graph.rootNodeMapping(), graphStore.getGraph(NodeLabel.of("N")).rootNodeMapping()),
+            LPNodeFilter.of(graph.rootNodeMapping(), graphStore.getGraph(NodeLabel.of("N")).rootNodeMapping()),
             new Concurrency(4),
             6,
             threshold,
@@ -223,12 +223,15 @@ class ExhaustiveLinkPredictionTest {
             Optional.empty()
         );
         var linkFeatureExtractor = LinkFeatureExtractor.of(graph, List.of(featureStep));
+        var allRootNodeMapping = multiLabelGraph.rootNodeMapping();
+        var rootNodeMappingA = multiLabelGraphStore.getGraph(NodeLabel.of("A")).rootNodeMapping();
+        var rootNodeMappingB = multiLabelGraphStore.getGraph(NodeLabel.of("B")).rootNodeMapping();
         var linkPrediction = new ExhaustiveLinkPrediction(
             LogisticRegressionClassifier.from(modelData),
             linkFeatureExtractor,
             multiLabelGraph,
-            LPNodeFilter.of(multiLabelGraph, multiLabelGraphStore.getGraph(NodeLabel.of("A"))),
-            LPNodeFilter.of(multiLabelGraph, multiLabelGraphStore.getGraph(NodeLabel.of("B"))),
+            LPNodeFilter.of(allRootNodeMapping, rootNodeMappingA),
+            LPNodeFilter.of(allRootNodeMapping, rootNodeMappingB),
             new Concurrency(4),
             topN,
             0D,

@@ -101,8 +101,8 @@ class ApproximateLinkPredictionTest {
             LogisticRegressionClassifier.from(modelData),
             LinkFeatureExtractor.of(graphN, List.of(new L2FeatureStep(List.of("a", "b", "c")))),
             graphN,
-            LPNodeFilter.of(graphN, graphN),
-            LPNodeFilter.of(graphN, graphN),
+            LPNodeFilter.of(graphN.rootNodeMapping(), graphN.rootNodeMapping()),
+            LPNodeFilter.of(graphN.rootNodeMapping(), graphN.rootNodeMapping()),
             KnnParametersSansNodeCount.create(
                 new Concurrency(1),
                 4,
@@ -180,8 +180,8 @@ class ApproximateLinkPredictionTest {
                 LogisticRegressionClassifier.from(modelData),
                 LinkFeatureExtractor.of(graphN, List.of(new L2FeatureStep(List.of("a", "b", "c")))),
                 graphN,
-                LPNodeFilter.of(graphN, graphN),
-                LPNodeFilter.of(graphN, graphN),
+                LPNodeFilter.of(graphN.rootNodeMapping(), graphN.rootNodeMapping()),
+                LPNodeFilter.of(graphN.rootNodeMapping(), graphN.rootNodeMapping()),
                 KnnParametersSansNodeCount.create(
                     new Concurrency(1),
                     10,
@@ -231,8 +231,8 @@ class ApproximateLinkPredictionTest {
             LogisticRegressionClassifier.from(modelData),
             LinkFeatureExtractor.of(graphN, List.of(new L2FeatureStep(List.of("a", "b", "c")))),
             graphN,
-            LPNodeFilter.of(graphN, graphN),
-            LPNodeFilter.of(graphN, graphN),
+            LPNodeFilter.of(graphN.rootNodeMapping(), graphN.rootNodeMapping()),
+            LPNodeFilter.of(graphN.rootNodeMapping(), graphN.rootNodeMapping()),
             KnnParametersSansNodeCount.create(
                 new Concurrency(1),
                 10,
@@ -280,8 +280,10 @@ class ApproximateLinkPredictionTest {
         NodeLabel targetLabel = NodeLabel.of("M");
 
         var graph = graphStore.getGraph(List.of(sourceLabel, targetLabel));
-        var sourceNodeLabelFilter = LPNodeFilter.of(graph, graphStore.getGraph(sourceLabel));
-        var targetNodeLabelFilter = LPNodeFilter.of(graph, graphStore.getGraph(targetLabel));
+        var sourceRootNodeMapping = graphStore.getGraph(sourceLabel).rootNodeMapping();
+        var targetRootNodeMapping = graphStore.getGraph(targetLabel).rootNodeMapping();
+        var sourceNodeLabelFilter = LPNodeFilter.of(graph.rootNodeMapping(), sourceRootNodeMapping);
+        var targetNodeLabelFilter = LPNodeFilter.of(graph.rootNodeMapping(), targetRootNodeMapping);
 
         var linkPrediction = new ApproximateLinkPrediction(
             LogisticRegressionClassifier.from(modelData),
