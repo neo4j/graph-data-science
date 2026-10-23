@@ -20,7 +20,6 @@
 package org.neo4j.gds.maxflow;
 
 import org.neo4j.gds.TranslatedInputNodes;
-import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 
@@ -52,7 +51,7 @@ public final class NodeConstraintsFromPropertyIdMap implements NodeConstraintsId
     }
 
     public static NodeConstraintsIdMap create(
-        IdMap idMap,
+        long nodeCount,
         long relationshipCount,
         NodePropertyValues nodePropertyValues,
         TranslatedInputNodes sources,
@@ -60,7 +59,7 @@ public final class NodeConstraintsFromPropertyIdMap implements NodeConstraintsId
     ) {
         LongPredicate hasValue = (s) -> !Double.isNaN(nodePropertyValues.doubleValue(s));
         var numberOfConstraints = 0;
-        for (long nodeId = 0; nodeId < idMap.nodeCount(); ++nodeId) {
+        for (long nodeId = 0; nodeId < nodeCount; ++nodeId) {
             if (hasValue.test(nodeId)) {
                 numberOfConstraints++;
             }
@@ -76,7 +75,7 @@ public final class NodeConstraintsFromPropertyIdMap implements NodeConstraintsId
             }
         }
         if (numberOfConstraints == 0) return new IgnoreNodeConstraints();
-        var toMappedId = HugeLongArray.newArray(idMap.nodeCount());
+        var toMappedId = HugeLongArray.newArray(nodeCount);
         for (var node : sources.inputNodes()) {
             toMappedId.set(node, -1);
         }
@@ -85,7 +84,7 @@ public final class NodeConstraintsFromPropertyIdMap implements NodeConstraintsId
         }
         var realIndices = HugeLongArray.newArray(numberOfConstraints);
         long index = 0;
-        for (long nodeId = 0; nodeId < idMap.nodeCount(); ++nodeId) {
+        for (long nodeId = 0; nodeId < nodeCount; ++nodeId) {
             if (toMappedId.get(nodeId) == -1) {
                 continue;
             }
@@ -99,8 +98,8 @@ public final class NodeConstraintsFromPropertyIdMap implements NodeConstraintsId
         return new NodeConstraintsFromPropertyIdMap(
             toMappedId,
             realIndices,
-            idMap.nodeCount(),
-            idMap.nodeCount() + 2,
+            nodeCount,
+            nodeCount + 2,
             relationshipCount + sources.inputNodes().size() + sinks.inputNodes().size(),
             nodePropertyValues
         );

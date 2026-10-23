@@ -20,7 +20,6 @@
 package org.neo4j.gds.kmeans;
 
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmLabel;
 import org.neo4j.gds.progress.tasks.Task;
 import org.neo4j.gds.progress.tasks.Tasks;
@@ -38,15 +37,15 @@ public final class KMeansTaskFactory {
         var iterations = parameters.numberOfRestarts();
 
         if (iterations == 1) {
-            return kMeansSolo(graph, label, parameters);
+            return kMeansSolo(graph.nodeCount(), label, parameters);
         } else {
-            return kMeansWithRestarts(label,graph, parameters);
+            return kMeansWithRestarts(label, graph.nodeCount(), parameters);
         }
 
     }
 
-    private static Task silhouetteTask(IdMap graph, KmeansParameters parameters) {
-        return Tasks.leaf("Silhouette", parameters.concurrency(), graph.nodeCount());
+    private static Task silhouetteTask(long nodeCount, KmeansParameters parameters) {
+        return Tasks.leaf("Silhouette", parameters.concurrency(), nodeCount);
     }
 
     private static Supplier<ArrayList<Task>> baseKmeansTaskList(KmeansParameters parameters) {
@@ -60,11 +59,11 @@ public final class KMeansTaskFactory {
         ));
         return () -> tasksList;
     }
-    private static Task kMeansSolo(IdMap idMap, String description, KmeansParameters parameters) {
+    private static Task kMeansSolo(long nodeCount, String description, KmeansParameters parameters) {
 
         var tasksList = baseKmeansTaskList(parameters).get();
         if (parameters.computeSilhouette()) {
-            tasksList.add(silhouetteTask(idMap, parameters));
+            tasksList.add(silhouetteTask(nodeCount, parameters));
         }
         return Tasks.task(
             description,
@@ -73,7 +72,7 @@ public final class KMeansTaskFactory {
         );
     }
 
-    private static Task kMeansWithRestarts(String label,IdMap idMap, KmeansParameters parameters) {
+    private static Task kMeansWithRestarts(String label, long nodeCount, KmeansParameters parameters) {
 
         var iterativeTask = Tasks.iterativeFixed(
             "K-Means Restarts",
@@ -85,7 +84,7 @@ public final class KMeansTaskFactory {
        return Tasks.task(
             label,
             parameters.concurrency(),
-            parameters.computeSilhouette() ? List.of(iterativeTask, silhouetteTask(idMap, parameters)) : List.of(iterativeTask)
+            parameters.computeSilhouette() ? List.of(iterativeTask, silhouetteTask(nodeCount, parameters)) : List.of(iterativeTask)
         );
     }
 }

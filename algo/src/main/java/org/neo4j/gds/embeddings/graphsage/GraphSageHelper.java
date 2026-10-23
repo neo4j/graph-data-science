@@ -22,8 +22,8 @@ package org.neo4j.gds.embeddings.graphsage;
 import org.apache.commons.lang3.mutable.MutableInt;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeLabels;
 import org.neo4j.gds.api.nodes.NodeTranslator;
-import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.api.schema.GraphSchema;
 import org.neo4j.gds.api.schema.NodePropertySchema;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
@@ -333,18 +333,18 @@ public final class GraphSageHelper {
             ));
     }
 
-    private static NodeLabel labelOf(IdMap idMap, long nodeId) {
+    private static NodeLabel labelOf(NodeLabels nodeLabels, long nodeId) {
         var labelRef = new AtomicReference<NodeLabel>();
         var labelCount = new MutableInt(0);
 
-        idMap.forEachNodeLabel(nodeId, nodeLabel -> {
+        nodeLabels.forEachNodeLabel(nodeId, nodeLabel -> {
             labelRef.set(nodeLabel);
             return labelCount.getAndIncrement() == 0;
         });
 
         if (labelCount.intValue() != 1) {
             throw new IllegalArgumentException(
-                formatWithLocale("Each node must have exactly one label: nodeId=%d, labels=%s", nodeId, idMap.nodeLabels(nodeId))
+                formatWithLocale("Each node must have exactly one label: nodeId=%d, labels=%s", nodeId, nodeLabels.nodeLabels(nodeId))
             );
         }
 

@@ -126,6 +126,6 @@ public final class PathFindingAlgorithmTasks {
     }
 
     public static Task topologicalSort(Graph graph, Concurrency concurrency) {
-        return TopologicalSortTask.create(graph, concurrency);
+        return TopologicalSortTask.create(concurrency, graph.nodeCount());
     }
 }

@@ -22,7 +22,6 @@ package org.neo4j.gds.similarity.nodesim;
 import com.carrotsearch.hppc.BitSet;
 import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.properties.relationships.RelationshipConsumer;
 import org.neo4j.gds.collections.ha.HugeLongArray;
@@ -388,11 +387,11 @@ public class NodeSimilarity implements Algorithm<NodeSimilarityResult> {
             .filter(Objects::nonNull);
     }
 
-    private static LongUnaryOperator initComponentIdMapping(IdMap idMap, LongUnaryOperator originComponentIdMapper) {
+    private static LongUnaryOperator initComponentIdMapping(Graph graph, LongUnaryOperator originComponentIdMapper) {
         var componentIdMappings = new HugeLongLongMap();
         var mappedComponentId = new AtomicLong(0L);
-        var mappedComponentIdPerNode = HugeLongArray.newArray(idMap.nodeCount());
-        idMap.forEachNode(n -> {
+        var mappedComponentIdPerNode = HugeLongArray.newArray(graph.nodeCount());
+        graph.forEachNode(n -> {
             long originComponentIdForNode = originComponentIdMapper.applyAsLong(n);
             long mappedComponentIdForNode = componentIdMappings.getOrDefault(originComponentIdMapper.applyAsLong(n),
                 mappedComponentId.getAndIncrement());

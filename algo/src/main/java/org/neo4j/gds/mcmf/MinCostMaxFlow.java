@@ -64,7 +64,7 @@ public final class MinCostMaxFlow implements Algorithm<CostFlowResult> {
         } else {
             var nodePropertyValues = graphOfFlows.nodeProperties(maxFlowParams.nodeCapacityProperty().get());
             nodeConstraints = NodeConstraintsFromPropertyIdMap.create(
-                graphOfFlows,
+                graphOfFlows.nodeCount(),
                 graphOfFlows.relationshipCount(),
                 nodePropertyValues,
                 maxFlowParams.sourceNodes(),
