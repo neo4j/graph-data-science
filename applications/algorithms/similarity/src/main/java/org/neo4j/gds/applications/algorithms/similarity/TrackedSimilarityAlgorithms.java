@@ -54,7 +54,7 @@ class TrackedSimilarityAlgorithms {
         var progressTracker = progressTrackerCreator.create(task, configuration);
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
-            () -> similarityAlgorithms.filteredKnn(graph, parameters, progressTracker),
+            () -> similarityAlgorithms.filteredKnn(graph, nodeTranslator, parameters, progressTracker),
             progressTracker,
             true
         );
@@ -77,14 +77,14 @@ class TrackedSimilarityAlgorithms {
         );
     }
 
-    KnnResult knn(Graph graph, KnnBaseConfig configuration) {
+    KnnResult knn(Graph graph, NodeTranslator nodeTranslator, KnnBaseConfig configuration) {
         var parameters = configuration.toParameters().finalize(graph.nodeCount());
 
         var task = SimilarityAlgorithmTasks.knn(graph, parameters);
         var progressTracker = progressTrackerCreator.create(task, configuration);
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
-            () -> similarityAlgorithms.knn(graph, parameters, progressTracker),
+            () -> similarityAlgorithms.knn(graph, nodeTranslator, parameters, progressTracker),
             progressTracker,
             true
         );

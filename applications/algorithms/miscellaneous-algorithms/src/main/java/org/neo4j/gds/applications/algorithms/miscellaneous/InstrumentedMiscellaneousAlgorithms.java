@@ -117,7 +117,11 @@ final class InstrumentedMiscellaneousAlgorithms {
             graphName,
             configuration,
             GraphLoadETLBuilder.from(configuration),
-            (graphResources, __) -> trackedAlgorithms.scaleProperties(graphResources.graph(), configuration),
+            (graphResources, __) -> trackedAlgorithms.scaleProperties(
+                graphResources.graph(),
+                graphResources.nodeTranslator(),
+                configuration
+            ),
             () -> estimations.scaleProperties(configuration),
             AlgorithmLabel.ScaleProperties,
             sideEffect,

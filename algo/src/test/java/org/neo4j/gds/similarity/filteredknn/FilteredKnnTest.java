@@ -22,6 +22,7 @@ package org.neo4j.gds.similarity.filteredknn;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.TestGraph;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -58,6 +59,9 @@ class FilteredKnnTest {
         ", (c { knn: 42.0, prop: 10.0 } )";
     @Inject
     private TestGraph graph;
+
+    @Inject
+    private GraphStore graphStore;
 
     @Inject
     private MappedIdFunction mappedIdFunction;
@@ -109,7 +113,7 @@ class FilteredKnnTest {
 
         var knnContext = KnnContext.empty();
 
-        var knn = FilteredKnn.createWithoutSeeding(graph, params, knnContext, TerminationFlag.RUNNING_TRUE);
+        var knn = FilteredKnn.createWithoutSeeding(graph, graphStore.nodeTranslator(graph.rootNodeMapping()), params, knnContext, TerminationFlag.RUNNING_TRUE);
         var result = knn.compute();
 
         assertThat(result).isNotNull();
@@ -182,7 +186,7 @@ class FilteredKnnTest {
             var params = filteredSans.finalize(graph.nodeCount());
 
             var knnContext = KnnContext.empty();
-            var knn = FilteredKnn.createWithoutSeeding(graph, params, knnContext, TerminationFlag.RUNNING_TRUE);
+            var knn = FilteredKnn.createWithoutSeeding(graph, graphStore.nodeTranslator(graph.rootNodeMapping()), params, knnContext, TerminationFlag.RUNNING_TRUE);
 
             var result = knn.compute();
 
@@ -221,7 +225,7 @@ class FilteredKnnTest {
             var params = filteredSans.finalize(graph.nodeCount());
 
             var knnContext = KnnContext.empty();
-            var knn = FilteredKnn.createWithoutSeeding(graph, params, knnContext, TerminationFlag.RUNNING_TRUE);
+            var knn = FilteredKnn.createWithoutSeeding(graph, graphStore.nodeTranslator(graph.rootNodeMapping()), params, knnContext, TerminationFlag.RUNNING_TRUE);
             var result = knn.compute();
 
             assertThat(result.similarityResultStream()
@@ -276,7 +280,7 @@ class FilteredKnnTest {
             var knnContext = KnnContext.empty();
 
 
-            var knn = FilteredKnn.createWithoutSeeding(graph, params, knnContext, TerminationFlag.RUNNING_TRUE);
+            var knn = FilteredKnn.createWithoutSeeding(graph, graphStore.nodeTranslator(graph.rootNodeMapping()), params, knnContext, TerminationFlag.RUNNING_TRUE);
             var result = knn.compute();
 
             assertThat(result.similarityResultStream()
@@ -314,7 +318,7 @@ class FilteredKnnTest {
 
             var knnContext = KnnContext.empty();
 
-            var knn = FilteredKnn.createWithoutSeeding(graph, params, knnContext, TerminationFlag.RUNNING_TRUE);
+            var knn = FilteredKnn.createWithoutSeeding(graph, graphStore.nodeTranslator(graph.rootNodeMapping()), params, knnContext, TerminationFlag.RUNNING_TRUE);
             var result = knn.compute();
 
             assertThat(result.similarityResultStream()
@@ -363,7 +367,7 @@ class FilteredKnnTest {
 
             var knnContext = KnnContext.empty();
 
-            var knn = FilteredKnn.createWithoutSeeding(graph, params, knnContext, TerminationFlag.RUNNING_TRUE);
+            var knn = FilteredKnn.createWithoutSeeding(graph, graphStore.nodeTranslator(graph.rootNodeMapping()), params, knnContext, TerminationFlag.RUNNING_TRUE);
             var result = knn.compute();
 
             /*
@@ -444,7 +448,7 @@ class FilteredKnnTest {
 
             var knnContext = KnnContext.empty();
 
-            var knn = FilteredKnn.createWithDefaultSeeding(graph, params, knnContext, TerminationFlag.RUNNING_TRUE);
+            var knn = FilteredKnn.createWithDefaultSeeding(graph, graphStore.nodeTranslator(graph.rootNodeMapping()), params, knnContext, TerminationFlag.RUNNING_TRUE);
             var result = knn.compute();
 
             /*

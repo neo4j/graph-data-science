@@ -22,6 +22,7 @@ package org.neo4j.gds.similarity.knn;
 import com.carrotsearch.hppc.LongArrayList;
 import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
@@ -115,6 +116,7 @@ public final class Knn implements Algorithm<KnnResult> {
 
     public static Knn create(
         Graph graph,
+        NodeTranslator nodeTranslator,
         KnnParameters parameters,
         NeighborFilterFactory neighborFilterFactory,
         KnnContext context,
@@ -123,6 +125,7 @@ public final class Knn implements Algorithm<KnnResult> {
     ) {
         var similarityComputer = SimilarityComputer.ofProperties(
             graph,
+            nodeTranslator,
             parameters.nodePropertySpecs()
         );
         var similarityFunction = new SimilarityFunction(similarityComputer);

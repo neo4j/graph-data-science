@@ -20,6 +20,7 @@
 package org.neo4j.gds.applications.algorithms.similarity;
 
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.similarity.filteredknn.FilteredKNNFactory;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnParameters;
@@ -50,12 +51,13 @@ public class SimilarityAlgorithms {
 
     public FilteredKnnResult filteredKnn(
         Graph graph,
+        NodeTranslator nodeTranslator,
         FilteredKnnParameters parameters,
         ProgressTracker progressTracker
     ) {
         var knnContext = new KnnContext(progressTracker);
 
-        var algorithm = FilteredKNNFactory.create(graph, parameters, knnContext,terminationFlag);
+        var algorithm = FilteredKNNFactory.create(graph, nodeTranslator, parameters, knnContext, terminationFlag);
 
         return algorithm.compute();
     }
@@ -80,12 +82,12 @@ public class SimilarityAlgorithms {
         return algorithm.compute();
     }
 
-    KnnResult knn(Graph graph, KnnParameters parameters, ProgressTracker progressTracker) {
+    KnnResult knn(Graph graph, NodeTranslator nodeTranslator, KnnParameters parameters, ProgressTracker progressTracker) {
 
         var algorithm = Knn.create(
             graph,
             parameters,
-            new SimilarityFunction(SimilarityComputer.ofProperties(graph, parameters.nodePropertySpecs())),
+            new SimilarityFunction(SimilarityComputer.ofProperties(graph, nodeTranslator, parameters.nodePropertySpecs())),
             new KnnNeighborFilterFactory(graph.nodeCount()),
             Optional.empty(),
             new KnnContext(progressTracker),
