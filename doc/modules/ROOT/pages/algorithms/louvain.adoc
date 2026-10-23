@@ -481,9 +481,9 @@ ORDER BY name ASC
 | "Alice"   | 42
 | "Bridget" | 42
 | "Charles" | 42
-| "Doug"    | 47
-| "Mark"    | 47
-| "Michael" | 47
+| "Doug"    | 45
+| "Mark"    | 45
+| "Michael" | 45
 |===
 --
 

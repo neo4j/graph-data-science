@@ -225,7 +225,7 @@ public final class ModularityOptimization implements Algorithm<ModularityOptimiz
             return;
         }
 
-        long maxSeedCommunity = seedProperty.getMaxLongPropertyValue().orElse(0L);
+        long nextAvailableSeedCommunity = seedProperty.getMaxLongPropertyValue().orElse(0L);
 
         HugeLongLongMap communityMapping = new HugeLongLongMap(nodeCount);
         long nextAvailableInternalCommunityId = -1;
@@ -240,7 +240,7 @@ public final class ModularityOptimization implements Algorithm<ModularityOptimiz
                 seedCommunity = -1;
             }
 
-            seedCommunity = seedCommunity >= 0 ? seedCommunity : graph.toOriginalNodeId(nodeId) + maxSeedCommunity;
+            seedCommunity = seedCommunity >= 0 ? seedCommunity : ++nextAvailableSeedCommunity;
             if (communityMapping.getOrDefault(seedCommunity, -1) < 0) {
                 communityMapping.addTo(seedCommunity, ++nextAvailableInternalCommunityId);
             }

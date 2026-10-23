@@ -156,8 +156,8 @@ class ModularityOptimizationWithoutOrientationTest {
 
         assertThat(actualCommunities)
             // this is a new color based on the largest seed value and the original id
-            .matches(communities -> communities[0] == 5580L)
-            .matches(communities -> communities[1] == 5580L)
+            .matches(communities -> communities[0] == 4243L)
+            .matches(communities -> communities[1] == 4243L)
             // these are the seed communities
             .matches(communities -> communities[2] == 4242)
             .matches(communities -> communities[3] == 3333);
