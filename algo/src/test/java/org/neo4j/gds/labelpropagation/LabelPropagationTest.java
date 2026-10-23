@@ -38,7 +38,6 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
 import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
@@ -92,9 +91,6 @@ class LabelPropagationTest {
     @Inject
     private MappedIdFunction mappedIdFunction;
 
-    @Inject
-    private IdFunction idFunction;
-
     @InjectSoftAssertions
     SoftAssertions soft;
 
@@ -109,12 +105,12 @@ class LabelPropagationTest {
         );
         assertArrayEquals(
             new long[]{
-                idFunction.of("nBridget"),
-                idFunction.of("nBridget"),
-                idFunction.of("nDoug"),
-                idFunction.of("nMark"),
-                idFunction.of("nMark"),
-                idFunction.of("nBridget")
+                mappedIdFunction.of("nBridget"),
+                mappedIdFunction.of("nBridget"),
+                mappedIdFunction.of("nDoug"),
+                mappedIdFunction.of("nMark"),
+                mappedIdFunction.of("nMark"),
+                mappedIdFunction.of("nBridget")
             },
             lp.compute().labels().toArray(),
             "Incorrect result assuming initial labels are neo4j id"
@@ -195,7 +191,7 @@ class LabelPropagationTest {
             .hasSize(2);
 
         var firstCommunity = Stream.of("nAlice", "nBridget", "nMichael")
-            .map(idFunction::of)
+            .map(mappedIdFunction::of)
             .collect(Collectors.toSet());
 
         for (IntObjectCursor<IntArrayList> cursor : cluster) {
