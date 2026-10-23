@@ -19,13 +19,14 @@
  */
 package org.neo4j.gds.walking;
 
+import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.core.loading.construction.RelationshipsBuilder;
 import org.neo4j.gds.msbfs.BfsSources;
 
 final class NoLoopTraversalConsumer extends TraversalConsumer {
 
-    NoLoopTraversalConsumer(RelationshipsBuilder relImporter, int targetDepth) {
-        super(relImporter, targetDepth);
+    NoLoopTraversalConsumer(RelationshipsBuilder relImporter, RootNodeMapping rootNodeMapping, int targetDepth) {
+        super(relImporter, rootNodeMapping, targetDepth);
     }
 
     @Override
@@ -34,7 +35,10 @@ final class NoLoopTraversalConsumer extends TraversalConsumer {
             while (sourceNode.hasNext()) {
                 var sourceNodeId = sourceNode.nextLong();
                 if (sourceNodeId != targetNode) {
-                    relImporter.addFromInternal(sourceNodeId, targetNode);
+                    relImporter.addFromInternal(
+                        rootNodeMapping.toRootNodeId(sourceNodeId),
+                        rootNodeMapping.toRootNodeId(targetNode)
+                    );
                 }
             }
         }

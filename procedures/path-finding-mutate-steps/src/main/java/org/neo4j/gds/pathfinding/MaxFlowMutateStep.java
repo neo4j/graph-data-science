@@ -59,9 +59,14 @@ public class MaxFlowMutateStep implements MutateStep<FlowResult, RelationshipsWr
             .propertyConfigs(List.of(new GraphFactory.PropertyConfig(mutateProperty)))
             .build();
 
+        var rootNodeMapping = graph.rootNodeMapping();
         for(long idx = 0; idx < result.flow().size(); idx++){
             var rel = result.flow().get(idx);
-            relationshipsBuilder.addFromInternal(rel.sourceId(), rel.targetId(), rel.flow());
+            relationshipsBuilder.addFromInternal(
+                rootNodeMapping.toRootNodeId(rel.sourceId()),
+                rootNodeMapping.toRootNodeId(rel.targetId()),
+                rel.flow()
+            );
         }
 
         var relationships = relationshipsBuilder.build();
