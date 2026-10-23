@@ -91,13 +91,13 @@ class NativeNodePropertyExporterTest extends BaseTest {
 
     @Test
     void exportSingleNodeProperty() {
-        Graph graph = createStoreLoaderBuilder()
+        var graphStore = createStoreLoaderBuilder()
             .addNodeProperty(PropertyMapping.of(Key.of("newProp1", "prop1"), DefaultValue.of(42.0), Aggregation.NONE))
             .build()
-            .graph();
+            .graphStore();
 
         var exporter = NativeNodePropertyExporter
-            .builder(TestSupport.fullAccessTransaction(db), graph, TerminationFlag.RUNNING_TRUE)
+            .builder(TestSupport.fullAccessTransaction(db), graphStore.nodes(), TerminationFlag.RUNNING_TRUE)
             .build();
 
         int[] intData = {23, 42, 84};
@@ -124,14 +124,14 @@ class NativeNodePropertyExporterTest extends BaseTest {
 
     @Test
     void exportMultipleNodeProperties() {
-        Graph graph = createStoreLoaderBuilder()
+        var graphStore = createStoreLoaderBuilder()
             .addNodeProperty(PropertyMapping.of(Key.of("newProp1", "prop1"), DefaultValue.of(42.0), Aggregation.NONE))
             .addNodeProperty(PropertyMapping.of(Key.of("newProp2", "prop2"), DefaultValue.of(42.0), Aggregation.NONE))
             .build()
-            .graph();
+            .graphStore();
 
         var exporter = NativeNodePropertyExporter
-            .builder(TestSupport.fullAccessTransaction(db), graph, TerminationFlag.RUNNING_TRUE)
+            .builder(TestSupport.fullAccessTransaction(db), graphStore.nodes(), TerminationFlag.RUNNING_TRUE)
             .build();
 
         int[] intData = {23, 42, 84};
@@ -179,7 +179,7 @@ class NativeNodePropertyExporterTest extends BaseTest {
     void progressLogging(boolean parallel) {
         // given a graph of 20 nodes
         runQuery("UNWIND range(1, 20) AS i CREATE (:A)");
-        Graph graph = createStoreLoaderBuilder().addNodeLabel("A").build().graph();
+        var graphStore = createStoreLoaderBuilder().addNodeLabel("A").build().graphStore();
 
         // with a node exporter
         var log = new GdsTestLog();
@@ -188,14 +188,14 @@ class NativeNodePropertyExporterTest extends BaseTest {
         var progressTracker = TaskProgressTracker.create(
             log,
             new LoggerForProgressTrackingAdapter(log),
-            NodePropertyExporter.baseTask("AlgoNameGoesHere", writeConcurrency, graph.nodeCount()),
+            NodePropertyExporter.baseTask("AlgoNameGoesHere", writeConcurrency, graphStore.nodeCount()),
             writeConcurrency,
             PlainSimpleRequestCorrelationId.create(),
             TaskRegistry.noOpTaskRegistry()
         );
 
         var exporterBuilder = NativeNodePropertyExporter
-            .builder(TestSupport.fullAccessTransaction(db), graph, TerminationFlag.RUNNING_TRUE)
+            .builder(TestSupport.fullAccessTransaction(db), graphStore.nodes(), TerminationFlag.RUNNING_TRUE)
             .withProgressTracker(progressTracker);
         if (parallel) {
             exporterBuilder = exporterBuilder.parallel(DefaultPool.INSTANCE, writeConcurrency);
