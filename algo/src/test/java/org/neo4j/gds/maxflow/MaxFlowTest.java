@@ -27,7 +27,7 @@ import org.neo4j.gds.InputNodes;
 import org.neo4j.gds.ListInputNodes;
 import org.neo4j.gds.MapInputNodes;
 import org.neo4j.gds.Orientation;
-import org.neo4j.gds.TestGraph;
+import org.neo4j.gds.TestGraphWithIdFunctions;
 import org.neo4j.gds.TestProgressTracker;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.beta.generator.PropertyProducer;
@@ -46,7 +46,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.neo4j.gds.GdlSupport.fromGdl;
+import static org.neo4j.gds.GdlSupport.fromGdlWithIdFunctions;
 import static org.neo4j.gds.assertj.Extractors.removingThreadId;
 import static org.neo4j.gds.assertj.Extractors.replaceTimings;
 import static org.neo4j.gds.beta.generator.RelationshipDistribution.UNIFORM;
@@ -76,7 +76,7 @@ class MaxFlowTest {
             true,
             Optional.empty()
         );
-        var x =   MaxFlow.create(graph, params, ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE);
+        var x = MaxFlow.create(graph, params, ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE);
         var result = x.compute();
         assertThat(result.totalFlow()).isCloseTo(expectedFlow, Offset.offset(TOLERANCE));
     }
@@ -88,13 +88,23 @@ class MaxFlowTest {
         testGraph(graph, sourceNodes, targetNodes, expectedFlow, 1);
     }
 
-    void testGraph(TestGraph graph, String sourceNode, String targetNode, double expectedFlow) {
-        testGraph(graph.graph(), graph.toOriginalNodeId(sourceNode), graph.toOriginalNodeId(targetNode), expectedFlow);
+    void testGraph(
+        TestGraphWithIdFunctions graphAndMappings,
+        String sourceNode,
+        String targetNode,
+        double expectedFlow
+    ) {
+        testGraph(
+            graphAndMappings.graph().graph(),
+            graphAndMappings.idFunction().of(sourceNode),
+            graphAndMappings.idFunction().of(targetNode),
+            expectedFlow
+        );
     }
 
     @Test
     void testA() {
-        var graph = fromGdl("""
+        var graph = fromGdlWithIdFunctions("""
             CREATE
                 (a:Node {id: 0}),
                 (b:Node {id: 1}),
@@ -113,7 +123,7 @@ class MaxFlowTest {
 
     @Test
     void testB() {
-        var graph = fromGdl("""
+        var graph = fromGdlWithIdFunctions("""
             CREATE
             (a0),(a1),(a3),(a4),(a5),(a6),
               (a0)-[:R{w:5.0}]->(a2),
@@ -141,23 +151,25 @@ class MaxFlowTest {
 
     @Test
     void test1() {
-        var graph = fromGdl("""
-            CREATE
-            (a0),
-            (a1),
-            (a2),
-            (a3),
-            (a4),
-            (a0)-[:R {u: 1.0}]->(a2),
-            (a0)-[:R {u: 7.0}]->(a3),
-            (a1)-[:R {u: 7.0}]->(a2),
-            (a1)-[:R {u: 2.0}]->(a3),
-            (a2)-[:R {u: 10.0}]->(a3),
-            (a3)-[:R {u: 3.0}]->(a0),
-            (a3)-[:R {u: 9.0}]->(a4),
-            (a4)-[:R {u: 4.0}]->(a0),
-            (a4)-[:R {u: 8.0}]->(a1)
-            """, Orientation.NATURAL
+        var graph = fromGdlWithIdFunctions(
+            """
+                CREATE
+                (a0),
+                (a1),
+                (a2),
+                (a3),
+                (a4),
+                (a0)-[:R {u: 1.0}]->(a2),
+                (a0)-[:R {u: 7.0}]->(a3),
+                (a1)-[:R {u: 7.0}]->(a2),
+                (a1)-[:R {u: 2.0}]->(a3),
+                (a2)-[:R {u: 10.0}]->(a3),
+                (a3)-[:R {u: 3.0}]->(a0),
+                (a3)-[:R {u: 9.0}]->(a4),
+                (a4)-[:R {u: 4.0}]->(a0),
+                (a4)-[:R {u: 8.0}]->(a1)
+                """,
+            Orientation.NATURAL
         );
 
         testGraph(graph, "a3", "a2", 8.0);
@@ -165,7 +177,7 @@ class MaxFlowTest {
 
     @Test
     void test2a() {
-        var graph = fromGdl(
+        var graph = fromGdlWithIdFunctions(
             """
                 CREATE
                     (a0)-[:R {capacity: 91}]->(a1),
@@ -183,7 +195,7 @@ class MaxFlowTest {
 
     @Test
     void test2() {
-        var graph = fromGdl(
+        var graph = fromGdlWithIdFunctions(
             """
                 CREATE
                     (a0)-[:R {capacity: 50}]->(a5),
@@ -220,7 +232,7 @@ class MaxFlowTest {
 
     @Test
     void test3() {
-        var graph = fromGdl(
+        var graph = fromGdlWithIdFunctions(
             """
                 CREATE
                     (a0)-[:R {capacity: 50}]->(a10),
@@ -383,11 +395,13 @@ class MaxFlowTest {
         var graph = generate(200L, 10, UNIFORM);
         testGraph(graph, 50, 100, 434.3606561583014);
 
-        testGraph(graph,
+        testGraph(
+            graph,
             new MapInputNodes(Map.of(1L, 103.1, 23L, 129.5, 101L, 242.2)),
             new MapInputNodes(Map.of(5L, 117.7, 199L, 199.0, 150L, 204.5)),
             474.8,
-            1);
+            1
+        );
     }
 
     @Test
@@ -396,11 +410,13 @@ class MaxFlowTest {
         testGraph(graph, 100, 200, 1091.5727039914948);
 
 
-        testGraph(graph,
+        testGraph(
+            graph,
             new MapInputNodes(Map.of(1L, 100.1, 23L, 120.5, 501L, 142.2)),
             new MapInputNodes(Map.of(5L, 157.7, 299L, 109.0, 450L, 204.5)),
             362.79999999999995,
-            4);
+            4
+        );
     }
 
     @Test
@@ -415,7 +431,7 @@ class MaxFlowTest {
             EmptyTaskRegistryFactory.INSTANCE
         );
 
-          MaxFlow.create(
+        MaxFlow.create(
             graph,
             new MaxFlowParameters(
                 new ListInputNodes(List.of(0L)).translate(graph),

@@ -157,8 +157,7 @@ class PageRankTest {
             value = {
                 "a;e,expectedPersonalizedRank1",
                 "k;b,expectedPersonalizedRank2"
-            }
-        )
+            })
         void withSourceNodes(String sourceNodesString, String expectedPropertyKey) {
             // ids are converted to mapped ids within the algorithms
             var sourceNodeIds = Arrays.stream(sourceNodesString.split(";"))

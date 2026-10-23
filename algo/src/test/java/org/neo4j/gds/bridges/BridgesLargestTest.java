@@ -37,42 +37,40 @@ class BridgesLargestTest {
 
     // https://upload.wikimedia.org/wikipedia/commons/d/df/Graph_cut_edges.svg
     @GdlGraph(orientation = Orientation.UNDIRECTED, idOffset = 1)
-    private static final String GRAPH =
-
-        """
-            CREATE
-               (a1:Node),
-               (a2:Node),
-               (a3:Node),
-               (a4:Node),
-               (a5:Node),
-               (a6:Node),
-               (a7:Node),
-               (a8:Node),
-               (a9:Node),
-               (a10:Node),
-               (a11:Node),
-               (a12:Node),
-               (a13:Node),
-               (a14:Node),
-               (a15:Node),
-               (a16:Node),
-               (a1)-[:R]->(a2),
-               (a3)-[:R]->(a4),
-               (a3)-[:R]->(a7),
-               (a7)-[:R]->(a8),
-               (a5)-[:R]->(a9),
-               (a5)-[:R]->(a10),
-               (a9)-[:R]->(a10),
-               (a9)-[:R]->(a14),
-               (a10)-[:R]->(a11),
-               (a11)-[:R]->(a12),
-               (a10)-[:R]->(a14),
-               (a11)-[:R]->(a15),
-               (a12)-[:R]->(a16),
-               (a13)-[:R]->(a14),
-               (a15)-[:R]->(a16)
-            """;
+    private static final String GRAPH = """
+        CREATE
+           (a1:Node),
+           (a2:Node),
+           (a3:Node),
+           (a4:Node),
+           (a5:Node),
+           (a6:Node),
+           (a7:Node),
+           (a8:Node),
+           (a9:Node),
+           (a10:Node),
+           (a11:Node),
+           (a12:Node),
+           (a13:Node),
+           (a14:Node),
+           (a15:Node),
+           (a16:Node),
+           (a1)-[:R]->(a2),
+           (a3)-[:R]->(a4),
+           (a3)-[:R]->(a7),
+           (a7)-[:R]->(a8),
+           (a5)-[:R]->(a9),
+           (a5)-[:R]->(a10),
+           (a9)-[:R]->(a10),
+           (a9)-[:R]->(a14),
+           (a10)-[:R]->(a11),
+           (a11)-[:R]->(a12),
+           (a10)-[:R]->(a14),
+           (a11)-[:R]->(a15),
+           (a12)-[:R]->(a16),
+           (a13)-[:R]->(a14),
+           (a15)-[:R]->(a16)
+        """;
 
     @Inject
     private TestGraph graph;

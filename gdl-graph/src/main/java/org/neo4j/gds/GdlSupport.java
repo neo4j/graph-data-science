@@ -27,6 +27,8 @@ import org.neo4j.gds.TestSupportGdlRecords.RelationshipTypeProperties;
 import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.properties.nodes.NodeProperty;
+import org.neo4j.gds.extension.IdFunction;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.gdl.GdlFactory;
 import org.neo4j.gds.gdl.GraphProjectFromGdlConfigImpl;
 
@@ -41,10 +43,39 @@ public final class GdlSupport {
     public static final String DATABASE_NAME = "GDL";
     public static final DatabaseId DATABASE_ID = DatabaseId.of(DATABASE_NAME);
 
-    private GdlSupport() {}
+    private GdlSupport() {
+    }
 
     public static TestGraph fromGdl(String gdl) {
         return new GdlBuilder().gdl(gdl).build();
+    }
+
+    public static TestGraphWithIdFunctions fromGdlWithIdFunctions(String gdl) {
+        return fromGdlWithIdFunctions(gdl, Orientation.NATURAL);
+    }
+
+    public static TestGraphWithIdFunctions fromGdlWithIdFunctions(String gdl, Orientation orientation) {
+        var gdlFactory = gdlFactory(
+            gdl,
+            "graph",
+            Optional.of(orientation),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty()
+        );
+        var graphStore = gdlFactory.build();
+        var graph = graphStore.getUnion();
+        IdFunction idFunction = gdlFactory::nodeId;
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+        MappedIdFunction mappedIdFunction = variable -> nodeTranslator.toMappedNodeId(idFunction.of(variable));
+
+        return new TestGraphWithIdFunctions(
+            new TestGraph(graph, idFunction, "graph"),
+            idFunction,
+            mappedIdFunction
+        );
     }
 
     public static TestGraph fromGdl(String gdl, long idOffset) {
@@ -79,11 +110,14 @@ public final class GdlSupport {
 
             List<String> labels = nodeLabels.stream()
                 .filter(label -> !label.equals(ALL_NODES))
-                .map(NodeLabel::name).toList();
+                .map(NodeLabel::name)
+                .toList();
 
-            List<Pair<String, NodeProperty>> properties = graphStore.nodePropertyKeys().stream()
+            List<Pair<String, NodeProperty>> properties = graphStore.nodePropertyKeys()
+                .stream()
                 .filter(key -> graphStore.hasNodeProperty(nodeLabels, key))
-                .map(key -> Pair.of(key, graphStore.nodeProperty(key))).toList();
+                .map(key -> Pair.of(key, graphStore.nodeProperty(key)))
+                .toList();
 
             NodeLabelsAndProperties node = new NodeLabelsAndProperties(nodeId, labels, properties);
             sb.append(node.toGdl());

@@ -103,12 +103,12 @@ class TriangleStreamTest {
         AtomicInteger allAppearances = new AtomicInteger();
 
         TriangleStream.create(
-                TerminationFlag.RUNNING_TRUE,
-                graph,
-                DefaultPool.INSTANCE,
-                new Concurrency(concurrency),
-                Collections.emptyList()
-            )
+            TerminationFlag.RUNNING_TRUE,
+            graph,
+            DefaultPool.INSTANCE,
+            new Concurrency(concurrency),
+            Collections.emptyList()
+        )
             .compute()
             .forEach(r -> {
                 if (r.nodeA() == centerId || r.nodeB() == centerId || r.nodeC() == centerId) {
