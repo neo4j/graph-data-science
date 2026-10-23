@@ -72,7 +72,8 @@ public class RandomNegativeSampler implements NegativeSampler {
         var validTargetMapping = validTargetNodes.rootNodeMapping();
 
         graph.forEachNode(nodeId -> {
-            if (!validSourceMapping.containsRootNodeId(rootNodeMapping.toRootNodeId(nodeId))) {
+            var sourceRootId = rootNodeMapping.toRootNodeId(nodeId);
+            if (!validSourceMapping.containsRootNodeId(sourceRootId)) {
                 return true;
             }
             var masterDegree = graph.degree(nodeId);
@@ -100,14 +101,14 @@ public class RandomNegativeSampler implements NegativeSampler {
                     if (sample(remainingTestSamples.doubleValue()/(remainingTestSamples.doubleValue() + remainingTrainSamples.doubleValue()))) {
                         remainingTestSamples.decrement();
                         testSetBuilder.addFromInternal(
-                            rootNodeMapping.toRootNodeId(nodeId),
+                            sourceRootId,
                             negativeTargetRootId,
                             NEGATIVE
                         );
                     } else {
                         remainingTrainSamples.decrement();
                         trainSetBuilder.addFromInternal(
-                            rootNodeMapping.toRootNodeId(nodeId),
+                            sourceRootId,
                             negativeTargetRootId,
                             NEGATIVE
                         );
