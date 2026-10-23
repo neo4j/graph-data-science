@@ -23,3 +23,15 @@ allprojects { proj ->
     }
 
 }
+
+// Root-level aggregators, so `spotlessApply`/`spotlessCheck` can be run from the root project
+// (Gradle does not run subproject tasks by name from the root).
+["spotlessApply", "spotlessCheck"].each { taskName ->
+    tasks.register(taskName) { aggregateTask ->
+        allprojects { proj ->
+            proj.plugins.withId("com.diffplug.spotless") {
+                aggregateTask.dependsOn proj.tasks.named(taskName)
+            }
+        }
+    }
+}
