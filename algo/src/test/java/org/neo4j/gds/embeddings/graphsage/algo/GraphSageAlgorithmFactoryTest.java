@@ -246,7 +246,7 @@ class GraphSageAlgorithmFactoryTest {
         var expectedMemory = evaluateLossMemory
             .add(MemoryRange.of(initialFeaturesMemory))
             .add(MemoryRange.of(resultFeaturesMemory))
-            .add(MemoryRange.of(40L)); // GraphSage.class
+            .add(MemoryRange.of(48L)); // GraphSage.class
 
 
         var memoryEstimateParameters = TrainConfigTransformer.toMemoryEstimateParameters(
@@ -492,8 +492,8 @@ class GraphSageAlgorithmFactoryTest {
 
         MemoryRange actual = actualTree.memoryUsage();
 
-        assertEquals(6861864, actual.min);
-        assertEquals(18593064, actual.max);
+        assertEquals(6861872, actual.min);
+        assertEquals(18593072, actual.max);
 
         assertThat(actualTree.residentMemory())
             .isPresent()

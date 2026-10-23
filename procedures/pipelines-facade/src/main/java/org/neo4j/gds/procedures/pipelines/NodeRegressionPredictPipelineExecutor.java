@@ -90,7 +90,11 @@ public class NodeRegressionPredictPipelineExecutor extends PredictPipelineExecut
     @Override
     protected HugeDoubleArray execute() {
         var nodesGraph = graphStore.getGraph(predictGraphFilter.nodeLabels());
-        Features features = FeaturesFactory.extractLazyFeatures(nodesGraph, pipeline.featureProperties());
+        Features features = FeaturesFactory.extractLazyFeatures(
+            nodesGraph,
+            graphStore.nodeTranslator(nodesGraph.rootNodeMapping()),
+            pipeline.featureProperties()
+        );
 
         if (features.featureDimension() != regressor.data().featureDimension()) {
             throw new IllegalArgumentException(formatWithLocale(

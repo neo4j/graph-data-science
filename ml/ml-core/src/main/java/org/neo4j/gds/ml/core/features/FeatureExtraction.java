@@ -20,6 +20,7 @@
 package org.neo4j.gds.ml.core.features;
 
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.mem.Estimate;
 import org.neo4j.gds.ml.core.EmbeddingUtils;
@@ -105,19 +106,28 @@ public final class FeatureExtraction {
         return features;
     }
 
-    public static int featureCount(Graph graph, Collection<String> featureProperties) {
-        return featureCount(propertyExtractors(graph, featureProperties));
+    public static int featureCount(Graph graph, NodeTranslator nodeTranslator, Collection<String> featureProperties) {
+        return featureCount(propertyExtractors(graph, nodeTranslator, featureProperties));
     }
 
     public static int featureCount(Collection<FeatureExtractor> extractors) {
         return extractors.stream().mapToInt(FeatureExtractor::dimension).sum();
     }
 
-    public static List<FeatureExtractor> propertyExtractors(Graph graph, Collection<String> featureProperties) {
-        return propertyExtractors(graph, featureProperties, 0);
+    public static List<FeatureExtractor> propertyExtractors(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        Collection<String> featureProperties
+    ) {
+        return propertyExtractors(graph, nodeTranslator, featureProperties, 0);
     }
 
-    public static List<FeatureExtractor> propertyExtractors(Graph graph, Collection<String> featureProperties, long initNodeId) {
+    public static List<FeatureExtractor> propertyExtractors(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        Collection<String> featureProperties,
+        long initNodeId
+    ) {
         return featureProperties.stream()
             .map(propertyKey -> {
                 var property = graph.nodeProperties(propertyKey);
@@ -126,21 +136,23 @@ public final class FeatureExtraction {
                     case DOUBLE_ARRAY, FLOAT_ARRAY, DOUBLE_VECTOR, FLOAT_VECTOR -> {
                         var propertyValues = EmbeddingUtils.getCheckedDoubleArrayNodeProperty(
                             graph,
+                            nodeTranslator,
                             propertyKey,
                             initNodeId
                         );
-                        return new ArrayPropertyExtractor(propertyValues.length, graph, propertyKey);
+                        return new ArrayPropertyExtractor(propertyValues.length, graph, nodeTranslator, propertyKey);
                     }
                     case LONG_ARRAY -> {
                         var propertyValues = EmbeddingUtils.getCheckedLongArrayNodeProperty(
                             graph,
+                            nodeTranslator,
                             propertyKey,
                             initNodeId
                         );
-                        return new LongArrayPropertyExtractor(propertyValues.length, graph, propertyKey);
+                        return new LongArrayPropertyExtractor(propertyValues.length, graph, nodeTranslator, propertyKey);
                     }
                     case DOUBLE, LONG -> {
-                        return new ScalarPropertyExtractor(graph, propertyKey);
+                        return new ScalarPropertyExtractor(graph, nodeTranslator, propertyKey);
                     }
                     case null, default -> throw new IllegalStateException(formatWithLocale(
                         "Unknown ValueType %s",
@@ -150,8 +162,8 @@ public final class FeatureExtraction {
             }).collect(Collectors.toList());
     }
 
-    public static int featureCountWithBias(Graph graph, List<String> featureProperties) {
-        var featureExtractors = propertyExtractors(graph, featureProperties);
+    public static int featureCountWithBias(Graph graph, NodeTranslator nodeTranslator, List<String> featureProperties) {
+        var featureExtractors = propertyExtractors(graph, nodeTranslator, featureProperties);
         featureExtractors.add(new BiasFeature());
         return featureCount(featureExtractors);
     }

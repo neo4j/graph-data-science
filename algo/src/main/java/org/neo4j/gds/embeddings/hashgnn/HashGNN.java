@@ -229,6 +229,7 @@ public class HashGNN implements Algorithm<HashGNNResult> {
             BinarizeTask.compute(
                 log,
                 graph,
+                nodeTranslator,
                 partition,
                 concurrency,
                 parameters.featureProperties(),

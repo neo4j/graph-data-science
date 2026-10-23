@@ -29,13 +29,16 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.neo4j.gds.Orientation;
+import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.beta.generator.PropertyProducer;
 import org.neo4j.gds.beta.generator.RandomGraphGenerator;
 import org.neo4j.gds.beta.generator.RelationshipDistribution;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
+import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
+import org.neo4j.gds.core.loading.CSRGraphStoreUtil;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.embeddings.graphsage.algo.ActivationFunctionType;
 import org.neo4j.gds.embeddings.graphsage.algo.AggregatorType;
@@ -83,6 +86,9 @@ class GraphSageModelTrainerTest {
     private Graph unweightedGraph;
     @Inject
     private Graph arrayGraph;
+
+    @Inject
+    private GraphStore arrayGraphStore;
 
     private HugeObjectArray<double[]> features;
     private GraphSageTrainConfigImpl.Builder configBuilder;
@@ -134,8 +140,19 @@ class GraphSageModelTrainerTest {
             .build()
             .generate();
 
+        var bigGraphStore = CSRGraphStoreUtil.createFromGraph(
+            DatabaseId.random(),
+            bigGraph,
+            Optional.empty(),
+            new Concurrency(1)
+        );
+
         var parameters = TrainConfigTransformer.toParameters(config);
-        var featureDimension = FeatureExtraction.featureCount(bigGraph, parameters.featureProperties());
+        var featureDimension = FeatureExtraction.featureCount(
+            bigGraph,
+            bigGraphStore.nodeTranslator(bigGraph.rootNodeMapping()),
+            parameters.featureProperties()
+        );
         var trainModel = new GraphSageModelTrainer(
             Log.noOpLog(),
             parameters,
@@ -175,7 +192,11 @@ class GraphSageModelTrainerTest {
         var parameters = TrainConfigTransformer.toParameters(config);
 
         var graph = graphStore.getGraph(graphStore.nodeLabels(), graphStore.relationshipTypes(), maybeWeights);
-        int featureDimension = FeatureExtraction.featureCount(graph, parameters.featureProperties());
+        int featureDimension = FeatureExtraction.featureCount(
+            graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
+            parameters.featureProperties()
+        );
         var trainModel = new GraphSageModelTrainer(
             Log.noOpLog(),
             parameters,
@@ -223,7 +244,11 @@ class GraphSageModelTrainerTest {
             .build();
 
         var parameters = TrainConfigTransformer.toParameters(config);
-        var featureDimension = FeatureExtraction.featureCount(graph, parameters.featureProperties());
+        var featureDimension = FeatureExtraction.featureCount(
+            graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
+            parameters.featureProperties()
+        );
         var trainModel = new GraphSageModelTrainer(
             Log.noOpLog(),
             parameters,
@@ -281,7 +306,11 @@ class GraphSageModelTrainerTest {
             .modelUser("")
             .build();
         var parameters = TrainConfigTransformer.toParameters(config);
-        var featureDimension = FeatureExtraction.featureCount(arrayGraph, parameters.featureProperties());
+        var featureDimension = FeatureExtraction.featureCount(
+            arrayGraph,
+            arrayGraphStore.nodeTranslator(arrayGraph.rootNodeMapping()),
+            parameters.featureProperties()
+        );
 
         var trainer = new GraphSageModelTrainer(
             Log.noOpLog(),
@@ -314,7 +343,11 @@ class GraphSageModelTrainerTest {
             .build();
 
         var parameters = TrainConfigTransformer.toParameters(config);
-        var featureDimension = FeatureExtraction.featureCount(unweightedGraph, parameters.featureProperties());
+        var featureDimension = FeatureExtraction.featureCount(
+            unweightedGraph,
+            graphStore.nodeTranslator(unweightedGraph.rootNodeMapping()),
+            parameters.featureProperties()
+        );
 
         var trainer = new GraphSageModelTrainer(
             Log.noOpLog(),
@@ -353,7 +386,11 @@ class GraphSageModelTrainerTest {
             .build();
 
         var parameters = TrainConfigTransformer.toParameters(config);
-        var featureDimension = FeatureExtraction.featureCount(unweightedGraph, parameters.featureProperties());
+        var featureDimension = FeatureExtraction.featureCount(
+            unweightedGraph,
+            graphStore.nodeTranslator(unweightedGraph.rootNodeMapping()),
+            parameters.featureProperties()
+        );
 
         var trainer = new GraphSageModelTrainer(
             Log.noOpLog(),
@@ -380,7 +417,11 @@ class GraphSageModelTrainerTest {
     void testConvergence() {
         var config = configBuilder.modelName("convergingModel:)").tolerance(100.0).epochs(10).build();
         var parameters = TrainConfigTransformer.toParameters(config);
-        var featureDimension = FeatureExtraction.featureCount(unweightedGraph, parameters.featureProperties());
+        var featureDimension = FeatureExtraction.featureCount(
+            unweightedGraph,
+            graphStore.nodeTranslator(unweightedGraph.rootNodeMapping()),
+            parameters.featureProperties()
+        );
         var trainer = new GraphSageModelTrainer(
             Log.noOpLog(),
             parameters,
@@ -412,10 +453,15 @@ class GraphSageModelTrainerTest {
 
         var parameters1 = TrainConfigTransformer.toParameters(configBuilder.maybeBatchSamplingRatio(1.0).build());
 
+        var nodeTranslator = graphStore.nodeTranslator(unweightedGraph.rootNodeMapping());
         var trainResultWithoutSampling = new GraphSageModelTrainer(
             Log.noOpLog(),
             parameters1,
-            FeatureExtraction.featureCount(unweightedGraph, parameters1.featureProperties()),
+            FeatureExtraction.featureCount(
+                unweightedGraph,
+                nodeTranslator,
+                parameters1.featureProperties()
+            ),
             DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -425,7 +471,11 @@ class GraphSageModelTrainerTest {
         var trainResultWithSampling = new GraphSageModelTrainer(
             Log.noOpLog(),
             parameters2,
-            FeatureExtraction.featureCount(unweightedGraph, parameters2.featureProperties()),
+            FeatureExtraction.featureCount(
+                unweightedGraph,
+                nodeTranslator,
+                parameters2.featureProperties()
+            ),
             DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -450,7 +500,11 @@ class GraphSageModelTrainerTest {
             .randomSeed(42L)
             .build();
         var parameters = TrainConfigTransformer.toParameters(config);
-        var featureDimension = FeatureExtraction.featureCount(unweightedGraph, parameters.featureProperties());
+        var featureDimension = FeatureExtraction.featureCount(
+            unweightedGraph,
+            graphStore.nodeTranslator(unweightedGraph.rootNodeMapping()),
+            parameters.featureProperties()
+        );
 
         var result = new GraphSageModelTrainer(
             Log.noOpLog(),
@@ -475,7 +529,11 @@ class GraphSageModelTrainerTest {
             .concurrency(1)
             .build();
         var parameters = TrainConfigTransformer.toParameters(config);
-        var featureDimension = FeatureExtraction.featureCount(unweightedGraph, parameters.featureProperties());
+        var featureDimension = FeatureExtraction.featureCount(
+            unweightedGraph,
+            graphStore.nodeTranslator(unweightedGraph.rootNodeMapping()),
+            parameters.featureProperties()
+        );
 
         var trainer = new GraphSageModelTrainer(
             Log.noOpLog(),
@@ -511,7 +569,11 @@ class GraphSageModelTrainerTest {
             .batchSize(5)
             .build();
         var parameters = TrainConfigTransformer.toParameters(config);
-        var featureDimension = FeatureExtraction.featureCount(unweightedGraph, parameters.featureProperties());
+        var featureDimension = FeatureExtraction.featureCount(
+            unweightedGraph,
+            graphStore.nodeTranslator(unweightedGraph.rootNodeMapping()),
+            parameters.featureProperties()
+        );
 
         var trainer = new GraphSageModelTrainer(
             Log.noOpLog(),

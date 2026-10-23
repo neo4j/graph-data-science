@@ -71,7 +71,7 @@ public class NodeEmbeddingAlgorithms {
         ProgressTracker progressTracker
     ) {
 
-        var featureExtractors = FeatureExtraction.propertyExtractors(graph, parameters.featureProperties());
+        var featureExtractors = FeatureExtraction.propertyExtractors(graph, nodeTranslator, parameters.featureProperties());
 
         var algorithm = new FastRP(
             graph,
@@ -88,7 +88,12 @@ public class NodeEmbeddingAlgorithms {
     }
 
 
-    public GraphSageResult graphSage(Graph graph, GraphSageParameters parameters, ProgressTracker progressTracker) {
+    public GraphSageResult graphSage(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        GraphSageParameters parameters,
+        ProgressTracker progressTracker
+    ) {
         var modeParameters = parameters.modeParameters();
         var model = graphSageModelCatalog.get(
             modeParameters.username(),
@@ -97,6 +102,7 @@ public class NodeEmbeddingAlgorithms {
 
         var algorithm = new GraphSage(
             graph,
+            nodeTranslator,
             model,
             parameters.algorithmParameters().concurrency(),
             parameters.algorithmParameters().batchSize(),
@@ -111,12 +117,14 @@ public class NodeEmbeddingAlgorithms {
 
     public TypedModel<ModelData, GraphSageTrainConfig, CustomInfo> graphSageTrain(
         Graph graph,
+        NodeTranslator nodeTranslator,
         GraphSageTrainParameters parameters,
         GraphSageTrainConfig config,
         ProgressTracker progressTracker
     ) {
         var algorithm = graphSageTrainAlgorithmFactory.create(
             graph,
+            nodeTranslator,
             config,
             parameters,
             progressTracker,
@@ -146,10 +154,16 @@ public class NodeEmbeddingAlgorithms {
         return algorithm.compute();
     }
 
-    Node2VecResult node2Vec(Graph graph, Node2VecParameters parameters, ProgressTracker progressTracker) {
+    Node2VecResult node2Vec(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        Node2VecParameters parameters,
+        ProgressTracker progressTracker
+    ) {
         var algorithm = Node2Vec.create(
             log,
             graph,
+            nodeTranslator,
             parameters,
             progressTracker,
             terminationFlag

@@ -260,13 +260,14 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    Stream<long[]> randomWalk(Graph graph, RandomWalkBaseConfig configuration) {
+    Stream<long[]> randomWalk(Graph graph, NodeTranslator nodeTranslator, RandomWalkBaseConfig configuration) {
         var task = PathFindingAlgorithmTasks.randomWalk(graph, configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.randomWalk(
                 graph,
+                nodeTranslator,
                 configuration.toParameters(),
                 progressTracker,
                 requestScopedDependencies.terminationFlag(),
@@ -277,13 +278,18 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    HugeAtomicLongArray randomWalkCountingNodeVisits(Graph graph, RandomWalkBaseConfig configuration) {
+    HugeAtomicLongArray randomWalkCountingNodeVisits(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        RandomWalkBaseConfig configuration
+    ) {
         var task = PathFindingAlgorithmTasks.randomWalkCountingVisits(graph, configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.randomWalkCountingNodeVisits(
                 graph,
+                nodeTranslator,
                 configuration.toParameters(),
                 progressTracker,
                 requestScopedDependencies.terminationFlag(),

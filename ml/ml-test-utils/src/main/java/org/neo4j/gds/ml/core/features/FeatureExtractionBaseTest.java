@@ -22,6 +22,8 @@ package org.neo4j.gds.ml.core.features;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
@@ -88,41 +90,59 @@ public abstract class FeatureExtractionBaseTest {
     @Inject
     protected TestGraph invalidGraph;
 
-    public abstract void makeExtractions(Graph graph);
+    @Inject
+    protected GraphStore validGraphStore;
+
+    @Inject
+    protected GraphStore missingArrayGraphStore;
+
+    @Inject
+    protected GraphStore missingArray2GraphStore;
+
+    @Inject
+    protected GraphStore missingScalarGraphStore;
+
+    @Inject
+    protected GraphStore invalidGraphStore;
+
+    public abstract void makeExtractions(Graph graph, NodeTranslator nodeTranslator);
 
     @Test
     void shouldFailOnMissingScalarProperty() {
+        var nodeTranslator = missingScalarGraphStore.nodeTranslator(missingScalarGraph.rootNodeMapping());
         assertThatExceptionOfType(IllegalArgumentException.class)
-            .isThrownBy(() -> makeExtractions(missingScalarGraph))
+            .isThrownBy(() -> makeExtractions(missingScalarGraph, nodeTranslator))
             .withMessageContaining(String.format(
                 Locale.US,
                 "Node with ID `%d` has invalid feature property value `NaN` for property `b`",
-                missingScalarGraph.toOriginalNodeId("n1")
+                nodeTranslator.toOriginalNodeId(missingScalarGraph.toMappedNodeId("n1"))
             ));
     }
 
     @Test
     void shouldFailOnMissingArrayPropertyFirstNode() {
+        var nodeTranslator = missingArrayGraphStore.nodeTranslator(missingArrayGraph.rootNodeMapping());
         assertThatExceptionOfType(IllegalArgumentException.class)
-            .isThrownBy(() -> makeExtractions(missingArrayGraph))
+            .isThrownBy(() -> makeExtractions(missingArrayGraph, nodeTranslator))
             .withMessageContaining(
                 String.format(
                     Locale.US,
                     "Missing node property for property key `a` on node with id `%d`.",
-                    missingArrayGraph.toOriginalNodeId("n1")
+                    nodeTranslator.toOriginalNodeId(missingArrayGraph.toMappedNodeId("n1"))
                 )
             );
     }
 
     @Test
     void shouldFailOnMissingArrayPropertySecondNode() {
+        var nodeTranslator = missingArray2GraphStore.nodeTranslator(missingArray2Graph.rootNodeMapping());
         assertThatExceptionOfType(IllegalArgumentException.class)
-            .isThrownBy(() -> makeExtractions(missingArray2Graph))
+            .isThrownBy(() -> makeExtractions(missingArray2Graph, nodeTranslator))
             .withMessageContaining(
                 String.format(
                     Locale.US,
                     "Missing node property for property key `a` on node with id `%d`.",
-                    missingArray2Graph.toOriginalNodeId("n2")
+                    nodeTranslator.toOriginalNodeId(missingArray2Graph.toMappedNodeId("n2"))
                 )
 
             );
@@ -131,7 +151,10 @@ public abstract class FeatureExtractionBaseTest {
     @Test
     void shouldFailOnUnequalLengths() {
         assertThatExceptionOfType(IllegalArgumentException.class)
-            .isThrownBy(() -> makeExtractions(invalidGraph))
+            .isThrownBy(() -> makeExtractions(
+                invalidGraph,
+                invalidGraphStore.nodeTranslator(invalidGraph.rootNodeMapping())
+            ))
             .withMessageContaining(
                 "The property `a` contains arrays of differing lengths `1` and `2`."
             );

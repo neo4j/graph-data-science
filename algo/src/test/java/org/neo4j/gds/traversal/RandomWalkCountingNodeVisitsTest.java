@@ -25,6 +25,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.neo4j.gds.TestGraph;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.extension.GdlExtension;
@@ -60,6 +61,9 @@ class RandomWalkCountingNodeVisitsTest {
     private TestGraph graph;
 
     @Inject
+    private GraphStore graphStore;
+
+    @Inject
     private MappedIdFunction mappedIdFunction;
 
     @ParameterizedTest(name = "Concurrency: {0}")
@@ -68,6 +72,7 @@ class RandomWalkCountingNodeVisitsTest {
 
         var randomWalks = RandomWalkCountingNodeVisits.create(
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             new Concurrency(concurrency),
             new WalkParameters(10, 80, 1.0, 1.0),
             List.of(),

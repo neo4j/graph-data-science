@@ -123,7 +123,11 @@ public final class NodeEmbeddingAlgorithmsWriteModeBusinessFacade {
             configuration,
             GraphSage,
             () -> estimationFacade.graphSage(configuration, false),
-            (graph, __) -> algorithms.graphSage(graph, configuration),
+            (graph, graphStore) -> algorithms.graphSage(
+                graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
+                configuration
+            ),
             writeStep,
             resultBuilder,
             graphSageProcessParameters.relationshipWeightPropertyFromTrainConfiguration(),
@@ -158,7 +162,11 @@ public final class NodeEmbeddingAlgorithmsWriteModeBusinessFacade {
             configuration,
             Node2Vec,
             () -> estimationFacade.node2Vec(configuration),
-            (graph, __) -> algorithms.node2Vec(graph, configuration),
+            (graph, graphStore) -> algorithms.node2Vec(
+                graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
+                configuration
+            ),
             writeStep,
             resultBuilder,
             Optional.empty(),

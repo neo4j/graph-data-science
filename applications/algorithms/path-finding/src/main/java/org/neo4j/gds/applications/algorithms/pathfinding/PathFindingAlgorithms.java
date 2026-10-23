@@ -256,6 +256,7 @@ class PathFindingAlgorithms {
 
     Stream<long[]> randomWalk(
         Graph graph,
+        NodeTranslator nodeTranslator,
         RandomWalkParameters parameters,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag,
@@ -264,6 +265,7 @@ class PathFindingAlgorithms {
         var algorithm = RandomWalk.create(
             log,
             graph,
+            nodeTranslator,
             parameters.concurrency(),
             parameters.walkParameters(),
             parameters.sourceNodes(),
@@ -297,6 +299,7 @@ class PathFindingAlgorithms {
 
     HugeAtomicLongArray randomWalkCountingNodeVisits(
         Graph graph,
+        NodeTranslator nodeTranslator,
         RandomWalkParameters parameters,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag,
@@ -304,6 +307,7 @@ class PathFindingAlgorithms {
     ) {
         var algorithm = RandomWalkCountingNodeVisits.create(
             graph,
+            nodeTranslator,
             parameters.concurrency(),
             parameters.walkParameters(),
             parameters.sourceNodes(),

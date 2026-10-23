@@ -150,11 +150,13 @@ class GraphSageTest {
             .concurrency(4)
             .build();
 
+        var nodeTranslator = orphanGraphStore.nodeTranslator(orphanGraph.rootNodeMapping());
         var trainAlgo = new SingleLabelGraphSageTrain(
             Log.noOpLog(),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE,
             orphanGraph,
+            nodeTranslator,
             TrainConfigTransformer.toParameters(trainConfig),
             DefaultPool.INSTANCE,
             testGdsVersion,
@@ -173,6 +175,7 @@ class GraphSageTest {
 
         var algorithm = new GraphSage(
             orphanGraph,
+            nodeTranslator,
             model,
             parameters.algorithmParameters().concurrency(),
             parameters.algorithmParameters().batchSize(),
@@ -203,6 +206,7 @@ class GraphSageTest {
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE,
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             TrainConfigTransformer.toParameters(trainConfig),
             DefaultPool.INSTANCE,
             testGdsVersion,
@@ -223,9 +227,16 @@ class GraphSageTest {
             .allowSelfLoops(RandomGraphGeneratorConfig.AllowSelfLoops.NO)
             .build()
             .generate();
+        var trainGraphStore = CSRGraphStoreUtil.createFromGraph(
+            DatabaseId.random(),
+            trainGraph,
+            Optional.of("weight"),
+            new Concurrency(4)
+        );
 
         var graphSage = new GraphSage(
             trainGraph,
+            trainGraphStore.nodeTranslator(trainGraph.rootNodeMapping()),
             model,
             new Concurrency(4),
             2,
@@ -246,11 +257,13 @@ class GraphSageTest {
             .relationshipWeightProperty("weight")
             .build();
 
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var graphSageTrain = new SingleLabelGraphSageTrain(
             Log.noOpLog(),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE,
             graph,
+            nodeTranslator,
             TrainConfigTransformer.toParameters(trainConfig),
             DefaultPool.INSTANCE,
             testGdsVersion,
@@ -272,6 +285,7 @@ class GraphSageTest {
 
         var graphSage = new GraphSage(
             graph,
+            nodeTranslator,
             resultModel,
             new Concurrency(4),
             1,
@@ -324,11 +338,13 @@ class GraphSageTest {
 
         doNothing().when(terminationFlag).assertRunning();
 
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var resultModel = new SingleLabelGraphSageTrain(
             Log.noOpLog(),
             ProgressTracker.NULL_TRACKER,
             terminationFlag,
             graph,
+            nodeTranslator,
             TrainConfigTransformer.toParameters(trainConfig),
             DefaultPool.INSTANCE,
             testGdsVersion,
@@ -340,6 +356,7 @@ class GraphSageTest {
 
         var graphSage = new GraphSage(
             graph,
+            nodeTranslator,
             resultModel,
             new Concurrency(4),
             1,

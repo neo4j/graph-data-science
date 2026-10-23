@@ -78,6 +78,7 @@ public class NodeEmbeddingComputeBusinessFacade {
 
         return computeFacade.node2Vec(
             graphResources.graph(),
+            graphResources.graphStore().nodeTranslator(graphResources.graph().rootNodeMapping()),
             parameters,
             jobId,
             logProgress,

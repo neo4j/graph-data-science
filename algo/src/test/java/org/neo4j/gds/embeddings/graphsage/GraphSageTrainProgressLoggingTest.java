@@ -23,6 +23,8 @@ import org.junit.jupiter.api.Test;
 import org.neo4j.gds.NodeEmbeddingsAlgorithmTasks;
 import org.neo4j.gds.TestProgressTrackerHelper;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.compat.GdsVersionInfoProvider;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
@@ -59,6 +61,9 @@ class GraphSageTrainProgressLoggingTest {
     @Inject
     private Graph graph;
 
+    @Inject
+    private GraphStore graphStore;
+
     @Test
     void testLogProgressForGraphSageTrain() {
         var config = GraphSageTrainConfigImpl.builder()
@@ -86,7 +91,7 @@ class GraphSageTrainProgressLoggingTest {
         var progressTracker = progressTrackerWithLog.progressTracker();
         var log = progressTrackerWithLog.log();
 
-        graphSageTrain(log, graph, config, params, progressTracker).compute();
+        graphSageTrain(log, graph, graphStore.nodeTranslator(graph.rootNodeMapping()), config, params, progressTracker).compute();
 
         assertThat(log.getMessages(INFO))
             // avoid asserting on the thread id
@@ -142,6 +147,7 @@ class GraphSageTrainProgressLoggingTest {
     private GraphSageTrain graphSageTrain(
         Log log,
         Graph graph,
+        NodeTranslator nodeTranslator,
         GraphSageTrainConfig configuration,
         GraphSageTrainParameters parameters,
         ProgressTracker progressTracker
@@ -153,6 +159,7 @@ class GraphSageTrainProgressLoggingTest {
             progressTracker,
             TerminationFlag.RUNNING_TRUE,
             graph,
+            nodeTranslator,
             parameters,
             configuration.projectedFeatureDimension().orElseThrow(),
             DefaultPool.INSTANCE,
@@ -165,6 +172,7 @@ class GraphSageTrainProgressLoggingTest {
             progressTracker,
             TerminationFlag.RUNNING_TRUE,
             graph,
+            nodeTranslator,
             parameters,
             DefaultPool.INSTANCE,
             gdsVersion,

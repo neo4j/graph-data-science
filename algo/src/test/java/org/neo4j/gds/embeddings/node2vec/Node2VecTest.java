@@ -133,6 +133,7 @@ class Node2VecTest {
         var node2Vec = Node2Vec.create(
             Log.noOpLog(),
             currentGraph,
+            graphStore.nodeTranslator(currentGraph.rootNodeMapping()),
             new Node2VecParameters(
                 samplingWalkParameters,
                 trainParameters,
@@ -153,7 +154,8 @@ class Node2VecTest {
 
     @Test
     void failOnNegativeWeights() {
-        var negativeGraph = GdlFactory.of("CREATE (a)-[:REL {weight: -1}]->(b)").build().getUnion();
+        var negativeGraphStore = GdlFactory.of("CREATE (a)-[:REL {weight: -1}]->(b)").build();
+        var negativeGraph = negativeGraphStore.getUnion();
 
         var walkParameters = new SamplingWalkParameters(
             NO_SOURCE_NODES,
@@ -179,6 +181,7 @@ class Node2VecTest {
         var node2Vec = Node2Vec.create(
             Log.noOpLog(),
             negativeGraph,
+            negativeGraphStore.nodeTranslator(negativeGraph.rootNodeMapping()),
             new Node2VecParameters(walkParameters, trainParameters, new Concurrency(4), NO_RANDOM_SEED,false),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -219,9 +222,11 @@ class Node2VecTest {
             EmbeddingInitializer.NORMALIZED
         );
 
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var firstRunEmbeddings = Node2Vec.create(
             Log.noOpLog(),
             graph,
+            nodeTranslator,
             new Node2VecParameters(walkParameters, trainParameters, concurrency, Optional.of(1337L),false),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -230,6 +235,7 @@ class Node2VecTest {
         var secondRunEmbedding = Node2Vec.create(
             Log.noOpLog(),
             graph,
+            nodeTranslator,
             new Node2VecParameters(walkParameters, trainParameters, concurrency, Optional.of(1337L),false),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -269,9 +275,11 @@ class Node2VecTest {
             EmbeddingInitializer.NORMALIZED
         );
 
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var firstRunEmbeddings = Node2Vec.create(
             Log.noOpLog(),
             graph,
+            nodeTranslator,
             new Node2VecParameters(walkParameters, trainParameters, new Concurrency(concurrency), Optional.of(1337L),false),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -280,6 +288,7 @@ class Node2VecTest {
         var secondRunEmbedding = Node2Vec.create(
             Log.noOpLog(),
             graph,
+            nodeTranslator,
             new Node2VecParameters(walkParameters, trainParameters, new Concurrency(concurrency), Optional.of(1337L),false),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -331,9 +340,11 @@ class Node2VecTest {
             EmbeddingInitializer.NORMALIZED
         );
 
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var firstRunEmbeddings = Node2Vec.create(
             Log.noOpLog(),
             graph,
+            nodeTranslator,
             new Node2VecParameters(walkParameters, trainParameters, new Concurrency(4), Optional.of(1337L),false),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -342,6 +353,7 @@ class Node2VecTest {
         var secondRunEmbedding = Node2Vec.create(
             Log.noOpLog(),
             graph,
+            nodeTranslator,
             new Node2VecParameters(walkParameters, trainParameters, new Concurrency(8), Optional.of(1337L),false),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -480,6 +492,7 @@ class Node2VecTest {
         var firstEmbeddings = Node2Vec.create(
             Log.noOpLog(),
             firstGraph,
+            firstNodeTranslator,
             new Node2VecParameters(walkParameters, trainParameters, new Concurrency(4), Optional.of(1337L),false),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -488,6 +501,7 @@ class Node2VecTest {
         var secondEmbeddings = Node2Vec.create(
             Log.noOpLog(),
             secondGraph,
+            secondNodeTranslator,
             new Node2VecParameters(walkParameters, trainParameters, new Concurrency(4), Optional.of(1337L),false),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -547,7 +561,7 @@ class Node2VecTest {
         var progressTracker = progressTrackerWithLog.progressTracker();
         var log = progressTrackerWithLog.log();
 
-        var node2Vec = Node2Vec.create(log, unweighted, params, progressTracker, TerminationFlag.RUNNING_TRUE);
+        var node2Vec = Node2Vec.create(log, unweighted, graphStore.nodeTranslator(unweighted.rootNodeMapping()), params, progressTracker, TerminationFlag.RUNNING_TRUE);
         node2Vec.compute();
 
         assertThat(log.getMessages(TestLog.INFO))
@@ -608,7 +622,7 @@ class Node2VecTest {
         var progressTracker = progressTrackerWithLog.progressTracker();
         var log = progressTrackerWithLog.log();
 
-        var node2Vec = Node2Vec.create(log, graph, params, progressTracker, TerminationFlag.RUNNING_TRUE);
+        var node2Vec = Node2Vec.create(log, graph, graphStore.nodeTranslator(graph.rootNodeMapping()), params, progressTracker, TerminationFlag.RUNNING_TRUE);
         node2Vec.compute();
 
         assertThat(log.getMessages(TestLog.INFO))
@@ -672,6 +686,7 @@ class Node2VecTest {
         var node2Vec = Node2Vec.create(
             Log.noOpLog(),
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             params,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -731,9 +746,11 @@ class Node2VecTest {
             samplingWalkParameters.negativeSamplingExponent()
         );
 
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var node2Vec1 = Node2Vec.create(
             Log.noOpLog(),
             graph,
+            nodeTranslator,
             params1,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -742,6 +759,7 @@ class Node2VecTest {
         var node2Vec2 = Node2Vec.create(
             Log.noOpLog(),
             graph,
+            nodeTranslator,
             params2,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE

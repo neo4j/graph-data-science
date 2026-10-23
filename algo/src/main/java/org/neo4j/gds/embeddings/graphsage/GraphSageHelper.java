@@ -22,6 +22,7 @@ package org.neo4j.gds.embeddings.graphsage;
 import org.apache.commons.lang3.mutable.MutableInt;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.api.schema.GraphSchema;
 import org.neo4j.gds.api.schema.NodePropertySchema;
@@ -232,15 +233,20 @@ public final class GraphSageHelper {
 
     public static HugeObjectArray<double[]> initializeSingleLabelFeatures(
         Graph graph,
+        NodeTranslator nodeTranslator,
         Collection<String> featureProperties
     ) {
         var features = HugeObjectArray.newArray(double[].class, graph.nodeCount());
-        var extractors = FeatureExtraction.propertyExtractors(graph, featureProperties);
+        var extractors = FeatureExtraction.propertyExtractors(graph, nodeTranslator, featureProperties);
 
         return FeatureExtraction.extract(graph, extractors, features);
     }
 
-    public static MultiLabelFeatureExtractors multiLabelFeatureExtractors(Graph graph, List<String> featureProperties) {
+    public static MultiLabelFeatureExtractors multiLabelFeatureExtractors(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        List<String> featureProperties
+    ) {
         var filteredKeysPerLabel = filteredPropertyKeysPerNodeLabel(graph, featureProperties);
         var featureCountPerLabel = new HashMap<NodeLabel, Integer>();
         var extractorsPerLabel = new HashMap<NodeLabel, List<FeatureExtractor>>();
@@ -248,7 +254,7 @@ public final class GraphSageHelper {
             var nodeLabel = labelOf(graph, nodeId);
             extractorsPerLabel.computeIfAbsent(nodeLabel, label -> {
                 var propertyKeys = filteredKeysPerLabel.get(label);
-                var featureExtractors = new ArrayList<>(FeatureExtraction.propertyExtractors(graph, propertyKeys, nodeId));
+                var featureExtractors = new ArrayList<>(FeatureExtraction.propertyExtractors(graph, nodeTranslator, propertyKeys, nodeId));
                 featureExtractors.add(new BiasFeature());
                 return featureExtractors;
             });

@@ -21,6 +21,7 @@ package org.neo4j.gds.applications.algorithms.embeddings;
 
 import org.neo4j.gds.NodeEmbeddingsAlgorithmTasks;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerManager;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.core.model.CustomInfo;
@@ -48,14 +49,14 @@ public class NodeEmbeddingBusinessAlgorithms {
         this.progressTrackerCreator = progressTrackerCreator;
     }
 
-    Node2VecResult node2Vec(Graph graph, Node2VecBaseConfig configuration) {
+    Node2VecResult node2Vec(Graph graph, NodeTranslator nodeTranslator, Node2VecBaseConfig configuration) {
         var params = Node2VecConfigTransformer.toParameters(configuration);
 
         var task = NodeEmbeddingsAlgorithmTasks.node2Vec(graph, params);
         var progressTracker = progressTrackerCreator.create(task, configuration);
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
-            () -> algorithms.node2Vec(graph, params, progressTracker),
+            () -> algorithms.node2Vec(graph, nodeTranslator, params, progressTracker),
             progressTracker,
             true
         );
@@ -63,6 +64,7 @@ public class NodeEmbeddingBusinessAlgorithms {
 
     public TypedModel<ModelData, GraphSageTrainConfig, CustomInfo> graphSageTrain(
         Graph graph,
+        NodeTranslator nodeTranslator,
         GraphSageTrainConfig configuration
     ) {
         var params = TrainConfigTransformer.toParameters(configuration);
@@ -71,18 +73,18 @@ public class NodeEmbeddingBusinessAlgorithms {
         var progressTracker = progressTrackerCreator.create(task, configuration);
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
-            () -> algorithms.graphSageTrain(graph, params, configuration, progressTracker),
+            () -> algorithms.graphSageTrain(graph, nodeTranslator, params, configuration, progressTracker),
             progressTracker,
             true
         );
     }
 
-    public GraphSageResult graphSage(Graph graph, GraphSageBaseConfig configuration) {
+    public GraphSageResult graphSage(Graph graph, NodeTranslator nodeTranslator, GraphSageBaseConfig configuration) {
         var task = NodeEmbeddingsAlgorithmTasks.graphSage(graph, configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
-            () -> algorithms.graphSage(graph, configuration.toParameters(), progressTracker),
+            () -> algorithms.graphSage(graph, nodeTranslator, configuration.toParameters(), progressTracker),
             progressTracker,
             true
         );

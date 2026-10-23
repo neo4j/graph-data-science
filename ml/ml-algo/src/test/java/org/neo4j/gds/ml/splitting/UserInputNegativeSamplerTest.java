@@ -24,6 +24,7 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -61,6 +62,9 @@ class UserInputNegativeSamplerTest {
     private Graph graph;
 
     @Inject
+    private GraphStore graphStore;
+
+    @Inject
     private IdFunction idFunction;
 
 
@@ -68,6 +72,7 @@ class UserInputNegativeSamplerTest {
     void generateNegativeSamples() {
         var sampler = new UserInputNegativeSampler(
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             (double) 1/3,
             Optional.of(42L),
             List.of(NodeLabel.of("A")),
@@ -120,6 +125,7 @@ class UserInputNegativeSamplerTest {
     void shouldValidateNegativeExamplesRespectNodeLabels() {
         assertThatThrownBy(() -> new UserInputNegativeSampler(
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             (double) 1 / 3,
             Optional.of(42L),
             List.of(NodeLabel.of("B")),

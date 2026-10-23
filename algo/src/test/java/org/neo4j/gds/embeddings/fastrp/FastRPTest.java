@@ -150,13 +150,18 @@ class FastRPTest {
             Optional.of(42L)
         );
 
+        var nodeTranslator = scalarGraphStore.nodeTranslator(graph.rootNodeMapping());
         FastRP fastRP = new FastRP(
             graph,
             scalarGraphStore.nodeSeeder(graph.rootNodeMapping()),
-            scalarGraphStore.nodeTranslator(graph.rootNodeMapping()),
+            nodeTranslator,
             parameters,
             minBatchSize,
-            FeatureExtraction.propertyExtractors(graph, parameters.featureProperties()),
+            FeatureExtraction.propertyExtractors(
+                graph,
+                nodeTranslator,
+                parameters.featureProperties()
+            ),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -197,13 +202,18 @@ class FastRPTest {
             Optional.of(42L)
         );
 
+        var nodeTranslator = scalarGraphStore.nodeTranslator(graph.rootNodeMapping());
         FastRP fastRP = new FastRP(
             graph,
             scalarGraphStore.nodeSeeder(graph.rootNodeMapping()),
-            scalarGraphStore.nodeTranslator(graph.rootNodeMapping()),
+            nodeTranslator,
             parameters,
             minBatchSize,
-            FeatureExtraction.propertyExtractors(graph, parameters.featureProperties()),
+            FeatureExtraction.propertyExtractors(
+                graph,
+                nodeTranslator,
+                parameters.featureProperties()
+            ),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -248,13 +258,18 @@ class FastRPTest {
             Optional.empty()
         );
 
+        var nodeTranslator = scalarGraphStore.nodeTranslator(graph.rootNodeMapping());
         FastRP fastRP = new FastRP(
             graph,
             scalarGraphStore.nodeSeeder(graph.rootNodeMapping()),
-            scalarGraphStore.nodeTranslator(graph.rootNodeMapping()),
+            nodeTranslator,
             parameters,
             minBatchSize,
-            FeatureExtraction.propertyExtractors(graph, parameters.featureProperties()),
+            FeatureExtraction.propertyExtractors(
+                graph,
+                nodeTranslator,
+                parameters.featureProperties()
+            ),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -330,7 +345,7 @@ class FastRPTest {
             nodeTranslator,
             parameters,
             minBatchSize,
-            FeatureExtraction.propertyExtractors(graph, parameters.featureProperties()),
+            FeatureExtraction.propertyExtractors(graph, nodeTranslator, parameters.featureProperties()),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -803,7 +818,7 @@ class FastRPTest {
             nodeTranslator,
             concParams,
             minBatchSize,
-            FeatureExtraction.propertyExtractors(graph, concParams.featureProperties()),
+            FeatureExtraction.propertyExtractors(graph, nodeTranslator, concParams.featureProperties()),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -817,7 +832,7 @@ class FastRPTest {
             nodeTranslator,
             seqParams,
             minBatchSize,
-            FeatureExtraction.propertyExtractors(graph, seqParams.featureProperties()),
+            FeatureExtraction.propertyExtractors(graph, nodeTranslator, seqParams.featureProperties()),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -861,7 +876,7 @@ class FastRPTest {
             nodeTranslator,
             parameters,
             minBatchSize,
-            FeatureExtraction.propertyExtractors(graph, parameters.featureProperties()),
+            FeatureExtraction.propertyExtractors(graph, nodeTranslator, parameters.featureProperties()),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -1094,7 +1109,7 @@ class FastRPTest {
                 nodeTranslator,
                 parameters,
                 minBatchSize,
-                FeatureExtraction.propertyExtractors(graph, List.of("prop")),
+                FeatureExtraction.propertyExtractors(graph, nodeTranslator, List.of("prop")),
                 ProgressTracker.NULL_TRACKER,
                 TerminationFlag.RUNNING_TRUE
             );
@@ -1308,7 +1323,7 @@ class FastRPTest {
             nodeTranslator,
             parameters,
             minBatchSize,
-            FeatureExtraction.propertyExtractors(graph, properties),
+            FeatureExtraction.propertyExtractors(graph, nodeTranslator, properties),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );

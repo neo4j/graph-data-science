@@ -21,6 +21,7 @@ package org.neo4j.gds.ml.core.features;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.TestGraph;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
@@ -37,9 +38,13 @@ class ScalarPropertyExtractorTest {
     @Inject
     private TestGraph graph;
 
+    @Inject
+    private GraphStore graphStore;
+
     @Test
     void extracts() {
-        var extractor = new ScalarPropertyExtractor(graph, "q");
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+        var extractor = new ScalarPropertyExtractor(graph, nodeTranslator, "q");
 
         assertThat(extractor.dimension()).isEqualTo(1);
 
@@ -49,12 +54,12 @@ class ScalarPropertyExtractorTest {
         // failure conditions
         assertThatThrownBy(() -> extractor.extract(graph.toMappedNodeId("b")))
             .isInstanceOf(IllegalArgumentException.class)
-            .hasMessageContaining("Node with ID `" + graph.toOriginalNodeId("b") + "` has invalid feature property value `NaN` for property `q`");
+            .hasMessageContaining("Node with ID `" + nodeTranslator.toOriginalNodeId(graph.toMappedNodeId("b")) + "` has invalid feature property value `NaN` for property `q`");
 
         // missing is default NaN
         assertThatThrownBy(() -> extractor.extract(graph.toMappedNodeId("c")))
             .isInstanceOf(IllegalArgumentException.class)
-            .hasMessageContaining("Node with ID `" + graph.toOriginalNodeId("c") + "` has invalid feature property value `NaN` for property `q`");
+            .hasMessageContaining("Node with ID `" + nodeTranslator.toOriginalNodeId(graph.toMappedNodeId("c")) + "` has invalid feature property value `NaN` for property `q`");
     }
 
 }

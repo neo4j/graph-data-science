@@ -29,13 +29,15 @@ import org.neo4j.gds.ml.core.EmbeddingUtils;
 class GraphSageTrainValidationHook implements PostLoadValidationHook {
     private final GraphSageTrainConfig configuration;
 
+    private GraphStore graphStore;
+
     GraphSageTrainValidationHook(GraphSageTrainConfig configuration) {
         this.configuration = configuration;
     }
 
     @Override
     public void onGraphStoreLoaded(GraphStore graphStore) {
-        // do nothing, or rather, it is automatic
+        this.graphStore = graphStore;
     }
 
     @Override
@@ -44,6 +46,7 @@ class GraphSageTrainValidationHook implements PostLoadValidationHook {
 
         EmbeddingUtils.validateRelationshipWeightPropertyValue(
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             configuration.concurrency(),
             DefaultPool.INSTANCE
         );

@@ -20,17 +20,18 @@
 package org.neo4j.gds.ml.core.features;
 
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 
 import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
 public class ScalarPropertyExtractor implements ScalarFeatureExtractor {
-    private final Graph graph;
+    private final NodeTranslator nodeTranslator;
     private final String propertyKey;
     private final NodePropertyValues nodePropertyValues;
 
-    ScalarPropertyExtractor(Graph graph, String propertyKey) {
-        this.graph = graph;
+    ScalarPropertyExtractor(Graph graph, NodeTranslator nodeTranslator, String propertyKey) {
+        this.nodeTranslator = nodeTranslator;
         this.propertyKey = propertyKey;
         this.nodePropertyValues = graph.nodeProperties(propertyKey);
     }
@@ -41,7 +42,7 @@ public class ScalarPropertyExtractor implements ScalarFeatureExtractor {
         if (Double.isNaN(propertyValue)) {
             throw new IllegalArgumentException(formatWithLocale(
                 "Node with ID `%d` has invalid feature property value `NaN` for property `%s`",
-                graph.toOriginalNodeId(nodeId),
+                nodeTranslator.toOriginalNodeId(nodeId),
                 propertyKey
             ));
         }

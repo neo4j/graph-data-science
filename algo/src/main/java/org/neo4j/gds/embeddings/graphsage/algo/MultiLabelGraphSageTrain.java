@@ -21,6 +21,7 @@ package org.neo4j.gds.embeddings.graphsage.algo;
 
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.model.CustomInfo;
 import org.neo4j.gds.core.model.TypedModel;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
@@ -49,6 +50,7 @@ public class MultiLabelGraphSageTrain extends GraphSageTrain {
     private final ProgressTracker progressTracker;
     private final TerminationFlag terminationFlag;
     private final Graph graph;
+    private final NodeTranslator nodeTranslator;
     private final GraphSageTrainParameters parameters;
     private final int featureDimension;
     private final ExecutorService executor;
@@ -60,6 +62,7 @@ public class MultiLabelGraphSageTrain extends GraphSageTrain {
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag,
         Graph graph,
+        NodeTranslator nodeTranslator,
         GraphSageTrainParameters parameters,
         int projectedFeatureDimension,
         ExecutorService executor,
@@ -70,6 +73,7 @@ public class MultiLabelGraphSageTrain extends GraphSageTrain {
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
         this.graph = graph;
+        this.nodeTranslator = nodeTranslator;
         this.featureDimension = projectedFeatureDimension;
         this.parameters = parameters;
         this.executor = executor;
@@ -83,6 +87,7 @@ public class MultiLabelGraphSageTrain extends GraphSageTrain {
         terminationFlag.assertRunning();
         var multiLabelFeatureExtractors = GraphSageHelper.multiLabelFeatureExtractors(
             graph,
+            nodeTranslator,
             parameters.featureProperties()
         );
         var weightsByLabel = makeWeightsByLabel(parameters.randomSeed(), featureDimension, multiLabelFeatureExtractors);

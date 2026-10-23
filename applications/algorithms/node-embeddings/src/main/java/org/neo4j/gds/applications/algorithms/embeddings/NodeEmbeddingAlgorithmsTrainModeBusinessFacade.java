@@ -72,7 +72,11 @@ public class NodeEmbeddingAlgorithmsTrainModeBusinessFacade {
             configuration,
             GraphSageTrain,
             () -> estimation.graphSageTrain(configuration),
-            (graph, __) -> algorithms.graphSageTrain(graph, configuration),
+            (graph, graphStore) -> algorithms.graphSageTrain(
+                graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
+                configuration
+            ),
             writeToDiskStep,
             resultBuilder,
             Optional.<String>empty(),

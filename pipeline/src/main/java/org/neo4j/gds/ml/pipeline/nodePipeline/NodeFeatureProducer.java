@@ -77,11 +77,12 @@ public final class NodeFeatureProducer<PIPELINE_CONFIG extends NodePropertyPipel
 
             // We create a filtered graph with only targetNodeLabels, that contains the newly created node properties from the steps
             var targetNodeLabelGraph = graphStore.getGraph(targetNodeLabels);
+            var nodeTranslator = graphStore.nodeTranslator(targetNodeLabelGraph.rootNodeMapping());
             if (pipeline.requireEagerFeatures()) {
                 // Random forest uses feature vectors many times each.
-                return FeaturesFactory.extractEagerFeatures(targetNodeLabelGraph, pipeline.featureProperties());
+                return FeaturesFactory.extractEagerFeatures(targetNodeLabelGraph, nodeTranslator, pipeline.featureProperties());
             } else {
-                return FeaturesFactory.extractLazyFeatures(targetNodeLabelGraph, pipeline.featureProperties());
+                return FeaturesFactory.extractLazyFeatures(targetNodeLabelGraph, nodeTranslator, pipeline.featureProperties());
             }
         } finally {
             stepExecutor.cleanupIntermediateProperties(pipeline.nodePropertySteps());

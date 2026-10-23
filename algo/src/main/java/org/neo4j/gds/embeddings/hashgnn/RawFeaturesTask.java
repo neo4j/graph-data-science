@@ -78,7 +78,7 @@ class RawFeaturesTask implements Runnable {
     ) {
         progressTracker.beginSubTask(/*Extract raw node property features*/);
 
-        var featureExtractors = FeatureExtraction.propertyExtractors(graph, featureProperties);
+        var featureExtractors = FeatureExtraction.propertyExtractors(graph, nodeTranslator, featureProperties);
         int inputDimension = FeatureExtraction.featureCount(featureExtractors);
 
         var features = HugeObjectArray.newArray(HugeAtomicBitSet.class, graph.nodeCount());

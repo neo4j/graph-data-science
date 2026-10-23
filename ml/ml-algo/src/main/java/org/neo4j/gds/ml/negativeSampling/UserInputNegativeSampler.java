@@ -22,6 +22,7 @@ package org.neo4j.gds.ml.negativeSampling;
 import org.apache.commons.lang3.mutable.MutableLong;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.loading.construction.RelationshipsBuilder;
 
 import java.util.Collection;
@@ -32,11 +33,13 @@ import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
 public class UserInputNegativeSampler implements NegativeSampler {
     private final Graph negativeExampleGraph;
+    private final NodeTranslator nodeTranslator;
     private final double testTrainFraction;
     private final SplittableRandom rng;
 
     public UserInputNegativeSampler(
         Graph negativeExampleGraph,
+        NodeTranslator nodeTranslator,
         double testTrainFraction,
         Optional<Long> randomSeed,
         Collection<NodeLabel> sourceLabels,
@@ -46,6 +49,7 @@ public class UserInputNegativeSampler implements NegativeSampler {
             throw new IllegalArgumentException("UserInputNegativeSampler requires graph to be UNDIRECTED.");
         }
         this.negativeExampleGraph = negativeExampleGraph;
+        this.nodeTranslator = nodeTranslator;
         this.testTrainFraction = testTrainFraction;
         this.rng = randomSeed.map(SplittableRandom::new).orElseGet(SplittableRandom::new);
 
@@ -95,7 +99,7 @@ public class UserInputNegativeSampler implements NegativeSampler {
                     if (!negativeRelHasCorrectType) {
                         throw new IllegalArgumentException(formatWithLocale(
                             "There is a relationship of negativeRelationshipType between nodes %s and %s. The nodes have types %s and %s. However, they need to be between %s and %s.",
-                            negativeExampleGraph.toOriginalNodeId(s), negativeExampleGraph.toOriginalNodeId(t),
+                            nodeTranslator.toOriginalNodeId(s), nodeTranslator.toOriginalNodeId(t),
                             negativeExampleGraph.nodeLabels(s), negativeExampleGraph.nodeLabels(t), validSourceLabel.toString(), validTargetLabel.toString()
                         ));
                     }

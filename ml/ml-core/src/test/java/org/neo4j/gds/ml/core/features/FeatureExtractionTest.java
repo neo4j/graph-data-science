@@ -22,6 +22,7 @@ package org.neo4j.gds.ml.core.features;
 import org.assertj.core.data.Offset;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.ml.core.batch.RangeBatch;
 import org.neo4j.gds.ml.core.tensor.Matrix;
@@ -36,8 +37,8 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 public class FeatureExtractionTest extends FeatureExtractionBaseTest {
 
     @Override
-    public void makeExtractions(Graph graph) {
-        var featureExtractors = FeatureExtraction.propertyExtractors(graph, List.of("a", "b"));
+    public void makeExtractions(Graph graph, NodeTranslator nodeTranslator) {
+        var featureExtractors = FeatureExtraction.propertyExtractors(graph, nodeTranslator, List.of("a", "b"));
         graph.forEachNode(nodeId -> {
             FeatureExtraction.extract(nodeId, nodeId, featureExtractors, FeatureConsumer.NOOP);
             return true;
@@ -46,7 +47,7 @@ public class FeatureExtractionTest extends FeatureExtractionBaseTest {
 
     @Test
     void shouldConcatenateFeatures() {
-        var featureExtractors = FeatureExtraction.propertyExtractors(validGraph, List.of("a", "b"));
+        var featureExtractors = FeatureExtraction.propertyExtractors(validGraph, validGraphStore.nodeTranslator(validGraph.rootNodeMapping()), List.of("a", "b"));
         var allNodesBatch = new RangeBatch(0, (int) validGraph.nodeCount(), validGraph.nodeCount());
         var featuresMatrix = FeatureExtraction.extract(allNodesBatch, featureExtractors);
 
@@ -56,7 +57,7 @@ public class FeatureExtractionTest extends FeatureExtractionBaseTest {
 
     @Test
     void shouldConcatenateFeaturesWithBias() {
-        var allExtractors = new ArrayList<>(FeatureExtraction.propertyExtractors(validGraph, List.of("a", "b")));
+        var allExtractors = new ArrayList<>(FeatureExtraction.propertyExtractors(validGraph, validGraphStore.nodeTranslator(validGraph.rootNodeMapping()), List.of("a", "b")));
         allExtractors.add(new BiasFeature());
         var allNodesBatch = new RangeBatch(0, (int) validGraph.nodeCount(), validGraph.nodeCount());
         var featuresMatrix = FeatureExtraction.extract(allNodesBatch, allExtractors);
@@ -67,7 +68,7 @@ public class FeatureExtractionTest extends FeatureExtractionBaseTest {
 
     @Test
     void shouldConcatenateFeaturesHOA() {
-        var featureExtractors = FeatureExtraction.propertyExtractors(validGraph, List.of("a", "b"));
+        var featureExtractors = FeatureExtraction.propertyExtractors(validGraph, validGraphStore.nodeTranslator(validGraph.rootNodeMapping()), List.of("a", "b"));
         var features = HugeObjectArray.newArray(double[].class, 4);
         FeatureExtraction.extract(validGraph, featureExtractors, features);
         assertThat(features.get(0)).contains(
@@ -90,7 +91,7 @@ public class FeatureExtractionTest extends FeatureExtractionBaseTest {
 
     @Test
     void shouldConcatenateFeaturesHOAWithDegreeFeature() {
-        var featureExtractors = new ArrayList<>(FeatureExtraction.propertyExtractors(validGraph, List.of("a", "b")));
+        var featureExtractors = new ArrayList<>(FeatureExtraction.propertyExtractors(validGraph, validGraphStore.nodeTranslator(validGraph.rootNodeMapping()), List.of("a", "b")));
         var features = HugeObjectArray.newArray(double[].class, 4);
         FeatureExtraction.extract(validGraph, featureExtractors, features);
         assertThat(features.get(0)).contains(
@@ -113,13 +114,18 @@ public class FeatureExtractionTest extends FeatureExtractionBaseTest {
 
     @Test
     void shouldFailOnMissingArrayPropertyFirstNode() {
+        var nodeTranslator = missingArrayGraphStore.nodeTranslator(missingArrayGraph.rootNodeMapping());
         assertThatExceptionOfType(IllegalArgumentException.class)
-            .isThrownBy(() -> FeatureExtraction.propertyExtractors(missingArrayGraph, List.of("a", "b")))
+            .isThrownBy(() -> FeatureExtraction.propertyExtractors(
+                missingArrayGraph,
+                nodeTranslator,
+                List.of("a", "b")
+            ))
             .withMessageContaining(
                 String.format(
                     Locale.US,
                 "Missing node property for property key `a` on node with id `%s`.",
-                    missingArrayGraph.toOriginalNodeId("n1")
+                    nodeTranslator.toOriginalNodeId(missingArrayGraph.toMappedNodeId("n1"))
             ));
     }
 

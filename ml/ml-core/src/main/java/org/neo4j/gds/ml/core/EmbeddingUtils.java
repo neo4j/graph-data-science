@@ -20,6 +20,7 @@
 package org.neo4j.gds.ml.core;
 
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
 import org.neo4j.gds.core.utils.partition.Partition;
@@ -35,32 +36,48 @@ public final class EmbeddingUtils {
 
     private EmbeddingUtils() {}
 
-    public static double[] getCheckedDoubleArrayNodeProperty(Graph graph, String propertyKey, long nodeId) {
+    public static double[] getCheckedDoubleArrayNodeProperty(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        String propertyKey,
+        long nodeId
+    ) {
         var propertyValue = graph.nodeProperties(propertyKey).doubleArrayValue(nodeId);
         if (propertyValue == null) {
             throw new IllegalArgumentException(formatWithLocale(
                 "Missing node property for property key `%s` on node with id `%s`. Consider using a default value in the property projection.",
                 propertyKey,
-                graph.toOriginalNodeId(nodeId)
+                nodeTranslator.toOriginalNodeId(nodeId)
             ));
         }
         return propertyValue;
     }
 
-    public static long[] getCheckedLongArrayNodeProperty(Graph graph, String propertyKey, long nodeId) {
+    public static long[] getCheckedLongArrayNodeProperty(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        String propertyKey,
+        long nodeId
+    ) {
         var propertyValue = graph.nodeProperties(propertyKey).longArrayValue(nodeId);
         if (propertyValue == null) {
             throw new IllegalArgumentException(formatWithLocale(
                 "Missing node property for property key `%s` on node with id `%s`. Consider using a default value in the property projection.",
                 propertyKey,
-                graph.toOriginalNodeId(nodeId)
+                nodeTranslator.toOriginalNodeId(nodeId)
             ));
         }
         return propertyValue;
     }
 
-    public static long[] getCheckedLongArrayNodeProperty(Graph graph, String propertyKey, long nodeId, int expectedLength) {
-        var propertyValue = getCheckedLongArrayNodeProperty(graph, propertyKey, nodeId);
+    public static long[] getCheckedLongArrayNodeProperty(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        String propertyKey,
+        long nodeId,
+        int expectedLength
+    ) {
+        var propertyValue = getCheckedLongArrayNodeProperty(graph, nodeTranslator, propertyKey, nodeId);
         if (propertyValue.length != expectedLength) {
             throw new IllegalArgumentException(formatWithLocale(
                 "The property `%s` contains arrays of differing lengths `%s` and `%s`.",
@@ -74,13 +91,28 @@ public final class EmbeddingUtils {
 
     public static void validateRelationshipWeightPropertyValue(
         Graph graph,
+        NodeTranslator nodeTranslator,
         Concurrency concurrency,
         ExecutorService executorService
     ) {
-        validateRelationshipWeightPropertyValue(graph, concurrency, weight -> !Double.isNaN(weight), "Consider using `defaultValue` when loading the graph.", executorService);
+        validateRelationshipWeightPropertyValue(
+            graph,
+            nodeTranslator,
+            concurrency,
+            weight -> !Double.isNaN(weight),
+            "Consider using `defaultValue` when loading the graph.",
+            executorService
+        );
     }
 
-    public static void validateRelationshipWeightPropertyValue(Graph graph, Concurrency concurrency, DoublePredicate validator, String errorDetails, ExecutorService executorService) {
+    public static void validateRelationshipWeightPropertyValue(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        Concurrency concurrency,
+        DoublePredicate validator,
+        String errorDetails,
+        ExecutorService executorService
+    ) {
         if (!graph.hasRelationshipProperty()) {
             throw new IllegalStateException("Expected a weighted graph");
         }
@@ -88,7 +120,7 @@ public final class EmbeddingUtils {
         var tasks = PartitionUtils.degreePartition(
             graph,
             concurrency,
-            partition -> new RelationshipValidator(graph, partition, validator, errorDetails),
+            partition -> new RelationshipValidator(graph, nodeTranslator, partition, validator, errorDetails),
             Optional.empty()
         );
 
@@ -102,17 +134,20 @@ public final class EmbeddingUtils {
     private static class RelationshipValidator implements Runnable {
 
         private final Graph graph;
+        private final NodeTranslator nodeTranslator;
         private final Partition partition;
         private final DoublePredicate validator;
         private final String errorDetails;
 
         RelationshipValidator(
             Graph graph,
+            NodeTranslator nodeTranslator,
             Partition partition,
             DoublePredicate validator,
             String errorDetails
         ) {
             this.graph = graph;
+            this.nodeTranslator = nodeTranslator;
             this.partition = partition;
             this.validator = validator;
             this.errorDetails = errorDetails;
@@ -129,8 +164,8 @@ public final class EmbeddingUtils {
                         throw new IllegalStateException(
                             formatWithLocale(
                                 "Found an invalid relationship weight between nodes `%d` and `%d` with the property value of `%f`. %s",
-                                partitionLocalGraph.toOriginalNodeId(sourceNodeId),
-                                partitionLocalGraph.toOriginalNodeId(targetNodeId),
+                                nodeTranslator.toOriginalNodeId(sourceNodeId),
+                                nodeTranslator.toOriginalNodeId(targetNodeId),
                                 property,
                                 errorDetails
                             )

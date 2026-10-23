@@ -21,6 +21,7 @@ package org.neo4j.gds.embeddings.hashgnn;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.utils.paged.HugeAtomicBitSet;
 import org.neo4j.gds.core.utils.partition.Partition;
@@ -49,12 +50,19 @@ class BinarizeTaskTest {
     private Graph graph;
 
     @Inject
+    private GraphStore graphStore;
+
+    @Inject
     private MappedIdFunction mappedIdFunction;
 
     @Test
     void shouldPerformHyperplaneRounding() {
         var partition = new Partition(0, graph.nodeCount());
-        var featureExtractors = FeatureExtraction.propertyExtractors(graph, List.of("f1", "f2"));
+        var featureExtractors = FeatureExtraction.propertyExtractors(
+            graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
+            List.of("f1", "f2")
+        );
         var features = HugeObjectArray.newArray(HugeAtomicBitSet.class, graph.nodeCount());
         var propertyEmbeddings = new double[][]{{-0.3, 0.1, 0.8, -0.3}, {0.6, 0.2, -0.1, -0.2}};
 
@@ -93,7 +101,11 @@ class BinarizeTaskTest {
     @Test
     void shouldPerformHyperplaneRoundingWithThreshold() {
         var partition = new Partition(0, graph.nodeCount());
-        var featureExtractors = FeatureExtraction.propertyExtractors(graph, List.of("f1", "f2"));
+        var featureExtractors = FeatureExtraction.propertyExtractors(
+            graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
+            List.of("f1", "f2")
+        );
         var features = HugeObjectArray.newArray(HugeAtomicBitSet.class, graph.nodeCount());
         var propertyEmbeddings = new double[][]{{-0.3, 0.1, 0.8, -0.3}, {0.6, 0.2, -0.1, -0.2}};
 
