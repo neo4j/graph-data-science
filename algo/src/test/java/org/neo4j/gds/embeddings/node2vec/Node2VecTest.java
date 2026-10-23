@@ -80,19 +80,18 @@ class Node2VecTest {
     private static final Optional<Long> NO_RANDOM_SEED = Optional.empty();
 
     @GdlGraph
-    private static final String DB_CYPHER =
-        "CREATE" +
-            "  (a:Node1)" +
-            ", (b:Node1)" +
-            ", (c:Node2)" +
-            ", (d:Isolated)" +
-            ", (e:Isolated)" +
-            ", (a)-[:REL {prop: 1.0}]->(b)" +
-            ", (b)-[:REL {prop: 1.0}]->(a)" +
-            ", (a)-[:REL {prop: 1.0}]->(c)" +
-            ", (c)-[:REL {prop: 1.0}]->(a)" +
-            ", (b)-[:REL {prop: 1.0}]->(c)" +
-            ", (c)-[:REL {prop: 1.0}]->(b)";
+    private static final String DB_CYPHER = "CREATE" +
+        "  (a:Node1)" +
+        ", (b:Node1)" +
+        ", (c:Node2)" +
+        ", (d:Isolated)" +
+        ", (e:Isolated)" +
+        ", (a)-[:REL {prop: 1.0}]->(b)" +
+        ", (b)-[:REL {prop: 1.0}]->(a)" +
+        ", (a)-[:REL {prop: 1.0}]->(c)" +
+        ", (c)-[:REL {prop: 1.0}]->(a)" +
+        ", (b)-[:REL {prop: 1.0}]->(c)" +
+        ", (c)-[:REL {prop: 1.0}]->(b)";
 
     @Inject
     private Graph graph;
@@ -137,6 +136,7 @@ class Node2VecTest {
         var node2Vec = Node2Vec.create(
             Log.noOpLog(),
             currentGraph,
+            graphStore.nodeSeeder(graph.rootNodeMapping()),
             graphStore.nodeTranslator(currentGraph.rootNodeMapping()),
             new Node2VecParameters(
                 samplingWalkParameters,
@@ -185,8 +185,9 @@ class Node2VecTest {
         var node2Vec = Node2Vec.create(
             Log.noOpLog(),
             negativeGraph,
+            negativeGraphStore.nodeSeeder(graph.rootNodeMapping()),
             negativeGraphStore.nodeTranslator(negativeGraph.rootNodeMapping()),
-            new Node2VecParameters(walkParameters, trainParameters, new Concurrency(4), NO_RANDOM_SEED,false),
+            new Node2VecParameters(walkParameters, trainParameters, new Concurrency(4), NO_RANDOM_SEED, false),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -195,7 +196,8 @@ class Node2VecTest {
             .isInstanceOf(RuntimeException.class)
             .hasMessage(
                 "Found an invalid relationship weight between nodes `0` and `1` with the property value of `-1.000000`." +
-                    " Node2Vec only supports non-negative weights.");
+                    " Node2Vec only supports non-negative weights."
+            );
 
     }
 
@@ -226,11 +228,13 @@ class Node2VecTest {
             EmbeddingInitializer.NORMALIZED
         );
 
+        var nodeSeeder = graphStore.nodeSeeder(graph.rootNodeMapping());
         var firstRunEmbeddings = Node2Vec.create(
             Log.noOpLog(),
             graph,
+            nodeSeeder,
             nodeTranslator,
-            new Node2VecParameters(walkParameters, trainParameters, concurrency, Optional.of(1337L),false),
+            new Node2VecParameters(walkParameters, trainParameters, concurrency, Optional.of(1337L), false),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute().embeddings();
@@ -238,8 +242,9 @@ class Node2VecTest {
         var secondRunEmbedding = Node2Vec.create(
             Log.noOpLog(),
             graph,
+            nodeSeeder,
             nodeTranslator,
-            new Node2VecParameters(walkParameters, trainParameters, concurrency, Optional.of(1337L),false),
+            new Node2VecParameters(walkParameters, trainParameters, concurrency, Optional.of(1337L), false),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute().embeddings();
@@ -278,11 +283,19 @@ class Node2VecTest {
             EmbeddingInitializer.NORMALIZED
         );
 
+        var nodeSeeder = graphStore.nodeSeeder(graph.rootNodeMapping());
         var firstRunEmbeddings = Node2Vec.create(
             Log.noOpLog(),
             graph,
+            nodeSeeder,
             nodeTranslator,
-            new Node2VecParameters(walkParameters, trainParameters, new Concurrency(concurrency), Optional.of(1337L),false),
+            new Node2VecParameters(
+                walkParameters,
+                trainParameters,
+                new Concurrency(concurrency),
+                Optional.of(1337L),
+                false
+            ),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute().embeddings();
@@ -290,8 +303,15 @@ class Node2VecTest {
         var secondRunEmbedding = Node2Vec.create(
             Log.noOpLog(),
             graph,
+            nodeSeeder,
             nodeTranslator,
-            new Node2VecParameters(walkParameters, trainParameters, new Concurrency(concurrency), Optional.of(1337L),false),
+            new Node2VecParameters(
+                walkParameters,
+                trainParameters,
+                new Concurrency(concurrency),
+                Optional.of(1337L),
+                false
+            ),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute().embeddings();
@@ -342,11 +362,13 @@ class Node2VecTest {
             EmbeddingInitializer.NORMALIZED
         );
 
+        var nodeSeeder = graphStore.nodeSeeder(graph.rootNodeMapping());
         var firstRunEmbeddings = Node2Vec.create(
             Log.noOpLog(),
             graph,
+            nodeSeeder,
             nodeTranslator,
-            new Node2VecParameters(walkParameters, trainParameters, new Concurrency(4), Optional.of(1337L),false),
+            new Node2VecParameters(walkParameters, trainParameters, new Concurrency(4), Optional.of(1337L), false),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute().embeddings();
@@ -354,8 +376,9 @@ class Node2VecTest {
         var secondRunEmbedding = Node2Vec.create(
             Log.noOpLog(),
             graph,
+            nodeSeeder,
             nodeTranslator,
-            new Node2VecParameters(walkParameters, trainParameters, new Concurrency(8), Optional.of(1337L),false),
+            new Node2VecParameters(walkParameters, trainParameters, new Concurrency(8), Optional.of(1337L), false),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute().embeddings();
@@ -411,7 +434,8 @@ class Node2VecTest {
                 firstOriginalToMappedBuilder.build(),
                 nodeCount,
                 nodeCount - 1
-            ), LabelInformationBuilders.singleLabel(NodeLabel.of("hello")).build(nodeCount, firstMappedToOriginal::get)
+            ),
+            LabelInformationBuilders.singleLabel(NodeLabel.of("hello")).build(nodeCount, firstMappedToOriginal::get)
         );
         RelationshipsBuilder firstRelationshipsBuilder = GraphFactory.initRelationshipsBuilder()
             .nodes(firstIdMap)
@@ -433,7 +457,8 @@ class Node2VecTest {
                 secondOriginalToMappedBuilder.build(),
                 nodeCount,
                 nodeCount - 1
-            ), LabelInformationBuilders.singleLabel(NodeLabel.of("hello")).build(nodeCount, secondMappedToOriginal::get)
+            ),
+            LabelInformationBuilders.singleLabel(NodeLabel.of("hello")).build(nodeCount, secondMappedToOriginal::get)
         );
         RelationshipsBuilder secondRelationshipsBuilder = GraphFactory.initRelationshipsBuilder()
             .nodes(secondIdMap)
@@ -493,8 +518,9 @@ class Node2VecTest {
         var firstEmbeddings = Node2Vec.create(
             Log.noOpLog(),
             firstGraph,
+            firstGraphStore.nodeSeeder(firstGraph.rootNodeMapping()),
             firstNodeTranslator,
-            new Node2VecParameters(walkParameters, trainParameters, new Concurrency(4), Optional.of(1337L),false),
+            new Node2VecParameters(walkParameters, trainParameters, new Concurrency(4), Optional.of(1337L), false),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute().embeddings();
@@ -502,8 +528,9 @@ class Node2VecTest {
         var secondEmbeddings = Node2Vec.create(
             Log.noOpLog(),
             secondGraph,
+            secondGraphStore.nodeSeeder(secondGraph.rootNodeMapping()),
             secondNodeTranslator,
-            new Node2VecParameters(walkParameters, trainParameters, new Concurrency(4), Optional.of(1337L),false),
+            new Node2VecParameters(walkParameters, trainParameters, new Concurrency(4), Optional.of(1337L), false),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute().embeddings();
@@ -562,7 +589,17 @@ class Node2VecTest {
         var progressTracker = progressTrackerWithLog.progressTracker();
         var log = progressTrackerWithLog.log();
 
-        var node2Vec = Node2Vec.create(log, unweighted, graphStore.nodeTranslator(unweighted.rootNodeMapping()), params, progressTracker, TerminationFlag.RUNNING_TRUE);
+        var nodeTranslator = graphStore.nodeTranslator(unweighted.rootNodeMapping());
+        var nodeSeeder = graphStore.nodeSeeder(unweighted.rootNodeMapping());
+        var node2Vec = Node2Vec.create(
+            log,
+            unweighted,
+            nodeSeeder,
+            nodeTranslator,
+            params,
+            progressTracker,
+            TerminationFlag.RUNNING_TRUE
+        );
         node2Vec.compute();
 
         assertThat(log.getMessages(TestLog.INFO))
@@ -623,7 +660,9 @@ class Node2VecTest {
         var progressTracker = progressTrackerWithLog.progressTracker();
         var log = progressTrackerWithLog.log();
 
-        var node2Vec = Node2Vec.create(log, graph, nodeTranslator, params, progressTracker, TerminationFlag.RUNNING_TRUE);
+        var nodeSeeder = graphStore.nodeSeeder(graph.rootNodeMapping());
+        var node2Vec = Node2Vec
+            .create(log, graph, nodeSeeder, nodeTranslator, params, progressTracker, TerminationFlag.RUNNING_TRUE);
         node2Vec.compute();
 
         assertThat(log.getMessages(TestLog.INFO))
@@ -647,7 +686,7 @@ class Node2VecTest {
     }
 
     @Test
-    void shouldCreateWalks(){
+    void shouldCreateWalks() {
         var trainParameters = new TrainParameters(
             0.025,
             0.0001,
@@ -687,6 +726,7 @@ class Node2VecTest {
         var node2Vec = Node2Vec.create(
             Log.noOpLog(),
             graph,
+            graphStore.nodeSeeder(graph.rootNodeMapping()),
             nodeTranslator,
             params,
             ProgressTracker.NULL_TRACKER,
@@ -695,15 +735,15 @@ class Node2VecTest {
 
         var walks = node2Vec.createWalks(probabilitiesBuilder);
 
-        assertThat(walks.size()).isEqualTo(10*3);
-        for (int i=0;i<walks.size();++i){
+        assertThat(walks.size()).isEqualTo(10 * 3);
+        for (int i = 0; i < walks.size(); ++i) {
             assertThat(walks.walkLength(i)).isEqualTo(80);
         }
 
     }
 
     @Test
-    void walksShouldDifferWithRandomSeed(){
+    void walksShouldDifferWithRandomSeed() {
         var trainParameters = new TrainParameters(
             0.025,
             0.0001,
@@ -747,9 +787,11 @@ class Node2VecTest {
             samplingWalkParameters.negativeSamplingExponent()
         );
 
+        var nodeSeeder = graphStore.nodeSeeder(graph.rootNodeMapping());
         var node2Vec1 = Node2Vec.create(
             Log.noOpLog(),
             graph,
+            nodeSeeder,
             nodeTranslator,
             params1,
             ProgressTracker.NULL_TRACKER,
@@ -759,6 +801,7 @@ class Node2VecTest {
         var node2Vec2 = Node2Vec.create(
             Log.noOpLog(),
             graph,
+            nodeSeeder,
             nodeTranslator,
             params2,
             ProgressTracker.NULL_TRACKER,
@@ -767,19 +810,18 @@ class Node2VecTest {
 
         var walks1 = node2Vec1.createWalks(probabilitiesBuilder);
         var walks2 = node2Vec2.createWalks(probabilitiesBuilder);
-        var iterator1 = walks1.iterator(0,walks1.size());
-        var iterator2 = walks2.iterator(0,walks1.size());
+        var iterator1 = walks1.iterator(0, walks1.size());
+        var iterator2 = walks2.iterator(0, walks1.size());
         assertThat(walks2.size()).isEqualTo(walks1.size());
-        int  uneven =0;
-        while (iterator2.hasNext()){
+        int uneven = 0;
+        while (iterator2.hasNext()) {
             var walk1 = iterator1.next();
             var walk2 = iterator2.next();
-            if (walk1.length!=walk2.length){
+            if (walk1.length != walk2.length) {
                 uneven++;
-            }
-            else{
-                for (int j=0;j<walk2.length;++j){
-                    if (walk1[j]!=walk2[j]){
+            } else {
+                for (int j = 0; j < walk2.length; ++j) {
+                    if (walk1[j] != walk2[j]) {
                         uneven++;
                         break;
                     }

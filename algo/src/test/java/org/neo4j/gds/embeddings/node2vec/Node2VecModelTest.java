@@ -38,7 +38,6 @@ import org.neo4j.gds.termination.TerminationFlag;
 import java.util.Optional;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.LongUnaryOperator;
 import java.util.stream.LongStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -84,7 +83,15 @@ class Node2VecModelTest {
         );
 
         var embeddingDimension = 10;
-        var trainParameters = new TrainParameters(0.05, 0.0001, 5, 10, 1, embeddingDimension, EmbeddingInitializer.NORMALIZED);
+        var trainParameters = new TrainParameters(
+            0.05,
+            0.0001,
+            5,
+            10,
+            1,
+            embeddingDimension,
+            EmbeddingInitializer.NORMALIZED
+        );
 
         int nodeCount = numberOfClusters * clusterSize;
 
@@ -119,11 +126,11 @@ class Node2VecModelTest {
 
         double innerClusterSum = LongStream.range(0, numberOfClusters)
             .boxed()
-            .flatMap(clusterId ->
-                LongStream.range(clusterSize * clusterId, clusterSize * (clusterId + 1))
+            .flatMap(
+                clusterId -> LongStream.range(clusterSize * clusterId, clusterSize * (clusterId + 1))
                     .boxed()
-                    .flatMap(nodeId ->
-                        LongStream.range(0, clusterSize)
+                    .flatMap(
+                        nodeId -> LongStream.range(0, clusterSize)
                             .mapToObj(ignore -> {
                                 var e1 = embeddings.get(nodeId).data();
                                 var e2 = embeddings
@@ -132,7 +139,8 @@ class Node2VecModelTest {
                                 return Intersections.cosine(e1, e2, e1.length);
                             })
                     )
-            ).mapToDouble(foo -> foo)
+            )
+            .mapToDouble(foo -> foo)
             .sum();
 
         assertEquals(
@@ -144,13 +152,14 @@ class Node2VecModelTest {
 
         var extraClusterSum = LongStream.range(0, numberOfClusters)
             .boxed()
-            .flatMap(clusterId ->
-                LongStream.range(clusterSize * clusterId, clusterSize * (clusterId + 1))
+            .flatMap(
+                clusterId -> LongStream.range(clusterSize * clusterId, clusterSize * (clusterId + 1))
                     .boxed()
-                    .flatMap(nodeId ->
-                        LongStream.range(0, clusterSize)
+                    .flatMap(
+                        nodeId -> LongStream.range(0, clusterSize)
                             .mapToObj(ignore -> {
-                                long otherClusterId = (clusterId + random.nextInt(numberOfClusters - 1) + 1) % numberOfClusters;
+                                long otherClusterId = (clusterId + random
+                                    .nextInt(numberOfClusters - 1) + 1) % numberOfClusters;
                                 var e1 = embeddings.get(nodeId).data();
                                 var e2 = embeddings
                                     .get(random.nextInt(clusterSize) + (otherClusterId * clusterSize))
@@ -158,7 +167,8 @@ class Node2VecModelTest {
                                 return Intersections.cosine(e1, e2, e1.length);
                             })
                     )
-            ).mapToDouble(foo -> foo)
+            )
+            .mapToDouble(foo -> foo)
             .sum();
 
         assertEquals(
@@ -186,7 +196,14 @@ class Node2VecModelTest {
             0.75
         );
 
-        CompressedRandomWalks walks = generateRandomWalks(probabilitiesBuilder, numberOfClusters, clusterSize, numberOfWalks, walkLength, random);
+        CompressedRandomWalks walks = generateRandomWalks(
+            probabilitiesBuilder,
+            numberOfClusters,
+            clusterSize,
+            numberOfWalks,
+            walkLength,
+            random
+        );
 
         var trainParameters = new TrainParameters(0.05, 0.0001, iterations, 10, 1, 2, EmbeddingInitializer.NORMALIZED);
 
@@ -242,8 +259,8 @@ class Node2VecModelTest {
 
         var node2VecModel = spy(
             new Node2VecModel(
-            Log.noOpLog(),
-                LongUnaryOperator.identity(),
+                Log.noOpLog(),
+                nodeId -> nodeId,
                 1000,
                 trainParametersMock,
                 new Concurrency(4),
@@ -260,12 +277,12 @@ class Node2VecModelTest {
 
         assertThat(trainingTasks).hasSize(5);
 
-        verify(node2VecModel, times(5)).createPositiveSampleProducer(any(), anyLong(),any(ProgressTracker.class));
-        verify(node2VecModel, times(1)).createPositiveSampleProducer(any(), eq(1L),any(ProgressTracker.class));
-        verify(node2VecModel, times(1)).createPositiveSampleProducer(any(), eq(2L),any(ProgressTracker.class));
-        verify(node2VecModel, times(1)).createPositiveSampleProducer(any(), eq(3L),any(ProgressTracker.class));
-        verify(node2VecModel, times(1)).createPositiveSampleProducer(any(), eq(4L),any(ProgressTracker.class));
-        verify(node2VecModel, times(1)).createPositiveSampleProducer(any(), eq(5L),any(ProgressTracker.class));
+        verify(node2VecModel, times(5)).createPositiveSampleProducer(any(), anyLong(), any(ProgressTracker.class));
+        verify(node2VecModel, times(1)).createPositiveSampleProducer(any(), eq(1L), any(ProgressTracker.class));
+        verify(node2VecModel, times(1)).createPositiveSampleProducer(any(), eq(2L), any(ProgressTracker.class));
+        verify(node2VecModel, times(1)).createPositiveSampleProducer(any(), eq(3L), any(ProgressTracker.class));
+        verify(node2VecModel, times(1)).createPositiveSampleProducer(any(), eq(4L), any(ProgressTracker.class));
+        verify(node2VecModel, times(1)).createPositiveSampleProducer(any(), eq(5L), any(ProgressTracker.class));
 
         verify(node2VecModel, times(5)).createNegativeSampleProducer(anyLong());
         verify(node2VecModel, times(1)).createNegativeSampleProducer(1L);
@@ -308,7 +325,7 @@ class Node2VecModelTest {
     }
 
     @Test
-    void shouldHaveCorrectLearningRate(){
+    void shouldHaveCorrectLearningRate() {
         var trainParams = mock(TrainParameters.class);
         when(trainParams.initialLearningRate()).thenReturn(10d);
         when(trainParams.minLearningRate()).thenReturn(5d);
@@ -365,6 +382,7 @@ class Node2VecModelTest {
 
         var terminationFlag = new TerminationFlag() {
             private int callCount = 0;
+
             @Override
             public boolean running() {
                 ++callCount;

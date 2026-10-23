@@ -21,6 +21,7 @@ package org.neo4j.gds.embeddings.node2vec;
 
 import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeSeeder;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
@@ -48,10 +49,12 @@ public final class Node2Vec implements Algorithm<Node2VecResult> {
     private final SamplingWalkParameters samplingWalkParameters;
     private final Optional<Long> maybeRandomSeed;
     private final TrainParameters trainParameters;
+    private final NodeSeeder nodeSeeder;
 
     public static Node2Vec create(
         Log log,
         Graph graph,
+        NodeSeeder nodeSeeder,
         NodeTranslator nodeTranslator,
         Node2VecParameters node2VecParameters,
         ProgressTracker progressTracker,
@@ -60,6 +63,7 @@ public final class Node2Vec implements Algorithm<Node2VecResult> {
         return new Node2Vec(
             log,
             graph,
+            nodeSeeder,
             nodeTranslator,
             node2VecParameters.samplingWalkParameters(),
             node2VecParameters.trainParameters(),
@@ -70,9 +74,11 @@ public final class Node2Vec implements Algorithm<Node2VecResult> {
         );
 
     }
+
     private Node2Vec(
         Log log,
         Graph graph,
+        NodeSeeder nodeSeeder,
         NodeTranslator nodeTranslator,
         SamplingWalkParameters samplingWalkParameters,
         TrainParameters trainParameters,
@@ -85,6 +91,7 @@ public final class Node2Vec implements Algorithm<Node2VecResult> {
         this.terminationFlag = terminationFlag;
         this.log = log;
         this.graph = graph;
+        this.nodeSeeder = nodeSeeder;
         this.nodeTranslator = nodeTranslator;
         this.concurrency = concurrency;
         this.samplingWalkParameters = samplingWalkParameters;
@@ -118,7 +125,7 @@ public final class Node2Vec implements Algorithm<Node2VecResult> {
 
         var node2VecModel = new Node2VecModel(
             log,
-            graph::toOriginalNodeId,
+            nodeSeeder,
             graph.nodeCount(),
             trainParameters,
             concurrency,
@@ -162,28 +169,30 @@ public final class Node2Vec implements Algorithm<Node2VecResult> {
         var index = new AtomicLong();
         var c = concurrency.value();
         for (int i = 0; i < c; ++i) {
-            tasks.add(new Node2VecRandomWalkTask(
-                graph.concurrentCopy(),
-                nextNodeSupplier,
-                samplingWalkParameters.walksPerNode(),
-                cumulativeWeightsSupplier,
-                progressTracker,
-                terminationFlag,
-                index,
-                compressedRandomWalks,
-                randomWalkPropabilitiesBuilder,
-                walkBufferSize,
-                randomSeed,
-                samplingWalkParameters.walkLength(),
-                samplingWalkParameters.returnFactor(),
-                samplingWalkParameters.inOutFactor()
-            ));
+            tasks.add(
+                new Node2VecRandomWalkTask(
+                    graph.concurrentCopy(),
+                    nextNodeSupplier,
+                    samplingWalkParameters.walksPerNode(),
+                    cumulativeWeightsSupplier,
+                    progressTracker,
+                    terminationFlag,
+                    index,
+                    compressedRandomWalks,
+                    randomWalkPropabilitiesBuilder,
+                    walkBufferSize,
+                    randomSeed,
+                    samplingWalkParameters.walkLength(),
+                    samplingWalkParameters.returnFactor(),
+                    samplingWalkParameters.inOutFactor()
+                )
+            );
         }
         return tasks;
     }
 
 
-    CompressedRandomWalks createWalks(RandomWalkProbabilitiesBuilder probabilitiesBuilder){
+    CompressedRandomWalks createWalks(RandomWalkProbabilitiesBuilder probabilitiesBuilder) {
         var walks = new CompressedRandomWalks(graph.nodeCount() * samplingWalkParameters.walksPerNode());
 
         progressTracker.beginSubTask(/*RandomWalk*/);
@@ -204,15 +213,19 @@ public final class Node2Vec implements Algorithm<Node2VecResult> {
 
         progressTracker.beginSubTask(/*create walks*/);
         RunWithConcurrency.builder().concurrency(concurrency).tasks(tasks).run();
-        walks.setMaxWalkLength(tasks.stream()
-            .map(Node2VecRandomWalkTask::maxWalkLength)
-            .max(Integer::compareTo)
-            .orElse(0));
+        walks.setMaxWalkLength(
+            tasks.stream()
+                .map(Node2VecRandomWalkTask::maxWalkLength)
+                .max(Integer::compareTo)
+                .orElse(0)
+        );
 
-        walks.setSize(tasks.stream()
-            .map(task -> (1 + task.maxIndex()))
-            .max(Long::compareTo)
-            .orElse(0L));
+        walks.setSize(
+            tasks.stream()
+                .map(task -> (1 + task.maxIndex()))
+                .max(Long::compareTo)
+                .orElse(0L)
+        );
 
         progressTracker.endSubTask(/*create walks*/);
         progressTracker.endSubTask(/*RandomWalk*/);

@@ -71,7 +71,8 @@ public class NodeEmbeddingAlgorithms {
         ProgressTracker progressTracker
     ) {
 
-        var featureExtractors = FeatureExtraction.propertyExtractors(graph, nodeTranslator, parameters.featureProperties());
+        var featureExtractors = FeatureExtraction
+            .propertyExtractors(graph, nodeTranslator, parameters.featureProperties());
 
         var algorithm = new FastRP(
             graph,
@@ -156,6 +157,7 @@ public class NodeEmbeddingAlgorithms {
 
     Node2VecResult node2Vec(
         Graph graph,
+        NodeSeeder nodeSeeder,
         NodeTranslator nodeTranslator,
         Node2VecParameters parameters,
         ProgressTracker progressTracker
@@ -163,6 +165,7 @@ public class NodeEmbeddingAlgorithms {
         var algorithm = Node2Vec.create(
             log,
             graph,
+            nodeSeeder,
             nodeTranslator,
             parameters,
             progressTracker,

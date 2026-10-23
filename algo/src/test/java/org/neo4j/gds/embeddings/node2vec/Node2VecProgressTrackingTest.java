@@ -94,20 +94,20 @@ class Node2VecProgressTrackingTest {
         var iteration1reached100At = new MutableLong();
         doAnswer(invocation -> {
             var infoMessage = invocation.getArgument(0, String.class);
-            if (infoMessage.contains("iteration 1 of 1 100%")){
+            if (infoMessage.contains("iteration 1 of 1 100%")) {
                 iteration1reached100At.set(System.currentTimeMillis());
             }
-            return  null;
-            }).when(log).info(anyString());
+            return null;
+        }).when(log).info(anyString());
         var finishedIteration1At = new MutableLong();
         doAnswer(invocation -> {
             var task = invocation.getArgument(2, String.class);
             var infoMessage = invocation.getArgument(3, String.class);
-            if (task.contains("iteration 1 of 1") && infoMessage.contains("Finished")){
+            if (task.contains("iteration 1 of 1") && infoMessage.contains("Finished")) {
                 finishedIteration1At.set(System.currentTimeMillis());
             }
             return null;
-        }).when(log).info(anyString(),anyString(),anyString(),anyString());
+        }).when(log).info(anyString(), anyString(), anyString(), anyString());
 
         var progressTracker = TestProgressTracker.create(
             log,
@@ -121,6 +121,7 @@ class Node2VecProgressTrackingTest {
             Node2Vec.create(
                 Log.noOpLog(),
                 graph,
+                graphStore.nodeSeeder(graph.rootNodeMapping()),
                 graphStore.nodeTranslator(graph.rootNodeMapping()),
                 parameters,
                 progressTracker,

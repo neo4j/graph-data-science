@@ -70,15 +70,16 @@ public class NodeEmbeddingComputeBusinessFacade {
             relationshipProperty,
             GraphStoreValidation.DISABLED,
             true,
-            Optional.of(new Node2VecGraphValidation(
-                parameters.samplingWalkParameters().walksPerNode(),
-                parameters.samplingWalkParameters().walkLength()
-            ))
+            Optional.of(
+                new Node2VecGraphValidation(
+                    parameters.samplingWalkParameters().walksPerNode(),
+                    parameters.samplingWalkParameters().walkLength()
+                )
+            )
         );
 
         return computeFacade.node2Vec(
-            graphResources.graph(),
-            graphResources.graphStore().nodeTranslator(graphResources.graph().rootNodeMapping()),
+            graphResources,
             parameters,
             jobId,
             logProgress,

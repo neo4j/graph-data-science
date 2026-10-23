@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.embeddings.node2vec;
 
+import org.neo4j.gds.api.nodes.NodeSeeder;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
@@ -36,7 +37,6 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.SplittableRandom;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.LongUnaryOperator;
 
 import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
@@ -62,7 +62,7 @@ public class Node2VecModel {
 
     Node2VecModel(
         Log log,
-        LongUnaryOperator toOriginalId,
+        NodeSeeder nodeSeeder,
         long nodeCount,
         TrainParameters trainParameters,
         Concurrency concurrency,
@@ -74,7 +74,7 @@ public class Node2VecModel {
     ) {
         this(
             log,
-            toOriginalId,
+            nodeSeeder,
             nodeCount,
             trainParameters.initialLearningRate(),
             trainParameters.minLearningRate(),
@@ -94,7 +94,7 @@ public class Node2VecModel {
 
     private Node2VecModel(
         Log log,
-        LongUnaryOperator toOriginalId,
+        NodeSeeder nodeSeeder,
         long nodeCount,
         double initialLearningRate,
         double minLearningRate,
@@ -126,8 +126,8 @@ public class Node2VecModel {
         this.terminationFlag = terminationFlag;
 
         var random = new Random();
-        centerEmbeddings = initializeEmbeddings(toOriginalId, nodeCount, embeddingDimension, random);
-        contextEmbeddings = initializeEmbeddings(toOriginalId, nodeCount, embeddingDimension, random);
+        centerEmbeddings = initializeEmbeddings(nodeSeeder, nodeCount, embeddingDimension, random);
+        contextEmbeddings = initializeEmbeddings(nodeSeeder, nodeCount, embeddingDimension, random);
     }
 
     Node2VecResult train() {
@@ -162,7 +162,7 @@ public class Node2VecModel {
     }
 
     private HugeObjectArray<FloatVector> initializeEmbeddings(
-        LongUnaryOperator toOriginalNodeId,
+        NodeSeeder nodeSeeder,
         long nodeCount,
         int embeddingDimensions,
         Random random
@@ -177,7 +177,7 @@ public class Node2VecModel {
         };
 
         for (var i = 0L; i < nodeCount; i++) {
-            random.setSeed(toOriginalNodeId.applyAsLong(i) + randomSeed);
+            random.setSeed(nodeSeeder.seedValue(i) + randomSeed);
             var data = random.doubles(embeddingDimensions, -bound, bound)
                 .collect(
                     () -> new FloatConsumer(embeddingDimensions),
@@ -251,9 +251,9 @@ public class Node2VecModel {
         );
     }
 
-    float learningRate(int iteration){
+    float learningRate(int iteration) {
         var learningRateAlpha = (initialLearningRate - minLearningRate) / iterations;
-        return  (float) Math.max(
+        return (float) Math.max(
             minLearningRate,
             initialLearningRate - iteration * learningRateAlpha
         );

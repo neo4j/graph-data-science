@@ -79,14 +79,20 @@ public class NodeEmbeddingAlgorithmsMutateModeBusinessFacade {
         FastRPMutateConfig configuration,
         ResultBuilder<FastRPMutateConfig, FastRPResult, RESULT, NodePropertiesWritten> resultBuilder
     ) {
-        var mutateStep = new FastRPMutateStep(mutateNodePropertyService, configuration.mutateProperty(),configuration.nodeLabels());
+        var mutateStep = new FastRPMutateStep(
+            mutateNodePropertyService,
+            configuration.mutateProperty(),
+            configuration.nodeLabels()
+        );
 
-        return synchroniser.synchronise(() -> instrumentedAlgorithms.fastRP(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedAlgorithms.fastRP(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT graphSage(
@@ -94,7 +100,11 @@ public class NodeEmbeddingAlgorithmsMutateModeBusinessFacade {
         GraphSageMutateConfig configuration,
         ResultBuilder<GraphSageMutateConfig, GraphSageResult, RESULT, NodePropertiesWritten> resultBuilder
     ) {
-        var mutateStep = new GraphSageMutateStep(mutateNodePropertyService, configuration.mutateProperty(),configuration.nodeLabels());
+        var mutateStep = new GraphSageMutateStep(
+            mutateNodePropertyService,
+            configuration.mutateProperty(),
+            configuration.nodeLabels()
+        );
         var graphSageProcessParameters = graphSageAlgorithmProcessing.graphSageValidationHook(configuration);
 
         return algorithmProcessingTemplateConvenience.processAlgorithmInMutateMode(
@@ -119,14 +129,20 @@ public class NodeEmbeddingAlgorithmsMutateModeBusinessFacade {
         HashGNNMutateConfig configuration,
         ResultBuilder<HashGNNMutateConfig, HashGNNResult, RESULT, NodePropertiesWritten> resultBuilder
     ) {
-        var mutateStep = new HashGnnMutateStep(mutateNodePropertyService, configuration.mutateProperty(),configuration.nodeLabels());
+        var mutateStep = new HashGnnMutateStep(
+            mutateNodePropertyService,
+            configuration.mutateProperty(),
+            configuration.nodeLabels()
+        );
 
-        return synchroniser.synchronise(() -> instrumentedAlgorithms.hashGnn(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedAlgorithms.hashGnn(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT node2Vec(
@@ -134,7 +150,11 @@ public class NodeEmbeddingAlgorithmsMutateModeBusinessFacade {
         Node2VecMutateConfig configuration,
         ResultBuilder<Node2VecMutateConfig, Node2VecResult, RESULT, NodePropertiesWritten> resultBuilder
     ) {
-        var mutateStep = new Node2VecMutateStep(mutateNodePropertyService, configuration.mutateProperty(),configuration.nodeLabels());
+        var mutateStep = new Node2VecMutateStep(
+            mutateNodePropertyService,
+            configuration.mutateProperty(),
+            configuration.nodeLabels()
+        );
         var validationHook = new Node2VecValidationHook(configuration);
 
         return algorithmProcessingTemplateConvenience.processAlgorithmInMutateMode(
@@ -143,8 +163,7 @@ public class NodeEmbeddingAlgorithmsMutateModeBusinessFacade {
             Node2Vec,
             () -> estimation.node2Vec(configuration),
             graphResources -> algorithms.node2Vec(
-                graphResources.graph(),
-                graphResources.nodeTranslator(),
+                graphResources,
                 configuration
             ),
             mutateStep,

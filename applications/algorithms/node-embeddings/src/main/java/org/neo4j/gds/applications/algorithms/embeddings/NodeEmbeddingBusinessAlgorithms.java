@@ -24,6 +24,7 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerManager;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.core.model.CustomInfo;
 import org.neo4j.gds.core.model.TypedModel;
 import org.neo4j.gds.embeddings.graphsage.ModelData;
@@ -49,14 +50,20 @@ public class NodeEmbeddingBusinessAlgorithms {
         this.progressTrackerCreator = progressTrackerCreator;
     }
 
-    Node2VecResult node2Vec(Graph graph, NodeTranslator nodeTranslator, Node2VecBaseConfig configuration) {
+    Node2VecResult node2Vec(GraphResources graphResources, Node2VecBaseConfig configuration) {
         var params = Node2VecConfigTransformer.toParameters(configuration);
 
-        var task = NodeEmbeddingsAlgorithmTasks.node2Vec(graph, params);
+        var task = NodeEmbeddingsAlgorithmTasks.node2Vec(graphResources.graph(), params);
         var progressTracker = progressTrackerCreator.create(task, configuration);
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
-            () -> algorithms.node2Vec(graph, nodeTranslator, params, progressTracker),
+            () -> algorithms.node2Vec(
+                graphResources.graph(),
+                graphResources.nodeSeeder(),
+                graphResources.nodeTranslator(),
+                params,
+                progressTracker
+            ),
             progressTracker,
             true
         );

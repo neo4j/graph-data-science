@@ -20,10 +20,9 @@
 package org.neo4j.gds.embeddings;
 
 import org.neo4j.gds.NodeEmbeddingsAlgorithmTasks;
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.async.AsyncAlgorithmCaller;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.embeddings.node2vec.Node2Vec;
 import org.neo4j.gds.embeddings.node2vec.Node2VecParameters;
 import org.neo4j.gds.embeddings.node2vec.Node2VecResult;
@@ -56,13 +55,14 @@ public class NodeEmbeddingComputeFacade {
     }
 
     public CompletableFuture<TimedAlgorithmResult<Node2VecResult>> node2Vec(
-        Graph graph,
-        NodeTranslator nodeTranslator,
+        GraphResources graphResources,
         Node2VecParameters parameters,
         JobId jobId,
         boolean logProgress,
         TerminationFlag terminationFlag
     ) {
+        var graph = graphResources.graph();
+
         if (graph.isEmpty()) {
             return CompletableFuture.completedFuture(TimedAlgorithmResult.empty(Node2VecResult.empty()));
         }
@@ -77,7 +77,8 @@ public class NodeEmbeddingComputeFacade {
         var node2Vec = Node2Vec.create(
             log,
             graph,
-            nodeTranslator,
+            graphResources.nodeSeeder(),
+            graphResources.nodeTranslator(),
             parameters,
             progressTracker,
             terminationFlag

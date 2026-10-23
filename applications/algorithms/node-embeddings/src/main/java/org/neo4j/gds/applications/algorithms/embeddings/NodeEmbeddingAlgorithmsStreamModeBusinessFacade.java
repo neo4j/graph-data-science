@@ -69,12 +69,14 @@ public class NodeEmbeddingAlgorithmsStreamModeBusinessFacade {
         FastRPBaseConfig configuration,
         StreamResultBuilder<FastRPResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedAlgorithms.fastRP(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedAlgorithms.fastRP(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> graphSage(
@@ -105,12 +107,14 @@ public class NodeEmbeddingAlgorithmsStreamModeBusinessFacade {
         HashGNNConfig configuration,
         StreamResultBuilder<HashGNNResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedAlgorithms.hashGnn(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedAlgorithms.hashGnn(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> node2Vec(
@@ -124,8 +128,7 @@ public class NodeEmbeddingAlgorithmsStreamModeBusinessFacade {
             Node2Vec,
             () -> estimationFacade.node2Vec(configuration),
             graphResources -> algorithms.node2Vec(
-                graphResources.graph(),
-                graphResources.nodeTranslator(),
+                graphResources,
                 configuration
             ),
             resultBuilder,

@@ -26,10 +26,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.async.AsyncAlgorithmCaller;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.embeddings.node2vec.EmbeddingInitializer;
 import org.neo4j.gds.embeddings.node2vec.Node2VecParameters;
 import org.neo4j.gds.embeddings.node2vec.SamplingWalkParameters;
@@ -87,21 +89,20 @@ class NodeEmbeddingComputeFacadeTest {
     class Node2VecTest {
 
         @GdlGraph(graphNamePrefix = "node2Vec")
-        private static final String NODE_2_VEC =
-            """
-                    CREATE
-                      (a:Node1),
-                      (b:Node1),
-                      (c:Node2),
-                      (d:Isolated),
-                      (e:Isolated),
-                      (a)-[:REL {prop: 1.0}]->(b),
-                      (b)-[:REL {prop: 1.0}]->(a),
-                      (a)-[:REL {prop: 1.0}]->(c),
-                      (c)-[:REL {prop: 1.0}]->(a),
-                      (b)-[:REL {prop: 1.0}]->(c),
-                      (c)-[:REL {prop: 1.0}]->(b)
-                """;
+        private static final String NODE_2_VEC = """
+                CREATE
+                  (a:Node1),
+                  (b:Node1),
+                  (c:Node2),
+                  (d:Isolated),
+                  (e:Isolated),
+                  (a)-[:REL {prop: 1.0}]->(b),
+                  (b)-[:REL {prop: 1.0}]->(a),
+                  (a)-[:REL {prop: 1.0}]->(c),
+                  (c)-[:REL {prop: 1.0}]->(a),
+                  (b)-[:REL {prop: 1.0}]->(c),
+                  (c)-[:REL {prop: 1.0}]->(b)
+            """;
 
 
         @Inject
@@ -109,6 +110,9 @@ class NodeEmbeddingComputeFacadeTest {
 
         @Inject
         private NodeTranslator node2VecNodeTranslator;
+
+        @Inject
+        private GraphStore node2VecGraphStore;
 
         @Test
         void node2Vec() {
@@ -143,9 +147,14 @@ class NodeEmbeddingComputeFacadeTest {
                 false
             );
 
-            var timedAlgorithmResult = facade.node2Vec(
+            var graphResources = new GraphResources(
+                node2VecGraphStore,
                 node2VecGraph,
-                node2VecNodeTranslator,
+                null
+            );
+
+            var timedAlgorithmResult = facade.node2Vec(
+                graphResources,
                 parameters,
                 jobIdMock,
                 true,

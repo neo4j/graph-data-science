@@ -58,7 +58,8 @@ public final class NodeEmbeddingAlgorithmsWriteModeBusinessFacade {
         NodeEmbeddingAlgorithmsEstimationModeBusinessFacade estimationFacade,
         NodeEmbeddingBusinessAlgorithms algorithms,
         AlgorithmProcessingTemplateConvenience algorithmProcessingTemplateConvenience,
-        WriteNodePropertyService writeNodePropertyService, GraphSageAlgorithmProcessing graphSageAlgorithmProcessing,
+        WriteNodePropertyService writeNodePropertyService,
+        GraphSageAlgorithmProcessing graphSageAlgorithmProcessing,
         InstrumentedNodeEmbeddingAlgorithms instrumentedAlgorithms,
         Synchroniser synchroniser
     ) {
@@ -102,12 +103,14 @@ public final class NodeEmbeddingAlgorithmsWriteModeBusinessFacade {
     ) {
         var writeStep = new FastRPWriteStep(writeNodePropertyService, configuration);
 
-        return synchroniser.synchronise(() -> instrumentedAlgorithms.fastRP(
-            graphName,
-            configuration,
-            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-            new WriteResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedAlgorithms.fastRP(
+                graphName,
+                configuration,
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT graphSage(
@@ -134,6 +137,7 @@ public final class NodeEmbeddingAlgorithmsWriteModeBusinessFacade {
             Optional.of(List.of(graphSageProcessParameters.validationHook()))
         );
     }
+
     public <RESULT> RESULT hashGnn(
         GraphName graphName,
         HashGNNWriteConfig configuration,
@@ -141,12 +145,14 @@ public final class NodeEmbeddingAlgorithmsWriteModeBusinessFacade {
     ) {
         var writeStep = new HashGnnWriteStep(writeNodePropertyService, configuration);
 
-        return synchroniser.synchronise(() -> instrumentedAlgorithms.hashGnn(
-            graphName,
-            configuration,
-            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-            new WriteResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedAlgorithms.hashGnn(
+                graphName,
+                configuration,
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT node2Vec(
@@ -163,8 +169,7 @@ public final class NodeEmbeddingAlgorithmsWriteModeBusinessFacade {
             Node2Vec,
             () -> estimationFacade.node2Vec(configuration),
             graphResources -> algorithms.node2Vec(
-                graphResources.graph(),
-                graphResources.nodeTranslator(),
+                graphResources,
                 configuration
             ),
             writeStep,

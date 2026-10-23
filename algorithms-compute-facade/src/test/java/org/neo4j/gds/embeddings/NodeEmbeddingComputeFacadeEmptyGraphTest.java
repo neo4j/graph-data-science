@@ -25,9 +25,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.async.AsyncAlgorithmCaller;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.embeddings.node2vec.Node2VecParameters;
 import org.neo4j.gds.logging.Log;
 import org.neo4j.gds.progress.tracking.ProgressTrackerFactory;
@@ -66,9 +66,10 @@ class NodeEmbeddingComputeFacadeEmptyGraphTest {
 
     @Test
     void node2Vec() {
+        var graphResources = new GraphResources(null, graph, null);
+
         var future = facade.node2Vec(
-            graph,
-            mock(NodeTranslator.class),
+            graphResources,
             mock(Node2VecParameters.class),
             jobIdMock,
             true,
