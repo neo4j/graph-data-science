@@ -70,7 +70,7 @@ public class NativeRelationshipPropertiesExporter extends StatementApi implement
         List<String> propertyKeys
     ) {
         var graph = graphStore.getGraph(RelationshipType.of(relationshipType));
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+        var nodeTranslator = graphStore.nodeTranslator();
         var relationshipToken = getOrCreateRelationshipToken(relationshipType);
         var propertyTokens = propertyKeys.stream()
             .map(this::getOrCreatePropertyToken)
