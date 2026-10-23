@@ -55,7 +55,7 @@ public class SpanningTreeMutateStep implements MutateStep<SpanningTree, Relation
         var relationshipsBuilder = GraphFactory
             .initRelationshipsBuilder()
             .relationshipType(RelationshipType.of(mutateRelationshipType))
-            .nodes(graph)
+            .nodeCount(graphStore.nodeCount())
             .propertyConfigs(List.of(new GraphFactory.PropertyConfig(mutateProperty)))
             .build();
 

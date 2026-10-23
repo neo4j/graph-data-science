@@ -55,7 +55,7 @@ public class MaxFlowMutateStep implements MutateStep<FlowResult, RelationshipsWr
         var relationshipsBuilder = GraphFactory
             .initRelationshipsBuilder()
             .relationshipType(RelationshipType.of(mutateRelationshipType))
-            .nodes(graph)
+            .nodeCount(graphStore.nodeCount())
             .propertyConfigs(List.of(new GraphFactory.PropertyConfig(mutateProperty)))
             .build();
 

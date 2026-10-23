@@ -54,7 +54,7 @@ public class PrizeCollectingSteinerTreeMutateStep implements MutateStep<PrizeCol
     ) {
 
         var relationshipsBuilder = GraphFactory.initRelationshipsBuilder()
-            .nodes(graph)
+            .nodeCount(graphStore.nodeCount())
             .relationshipType(RelationshipType.of(mutateRelationshipType))
             .propertyConfigs(List.of(new GraphFactory.PropertyConfig(mutateProperty)))
             .build();
