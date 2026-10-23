@@ -47,7 +47,7 @@ class BetaClosenessCentralityResultBuilderForMutateMode implements ResultBuilder
         Optional<NodePropertiesWritten> metadata
     ) {
         var centralityMutateResult = genericResultBuilder.build(
-            graph,
+            graph.nodeCount(),
             configuration,
             result,
             timings,

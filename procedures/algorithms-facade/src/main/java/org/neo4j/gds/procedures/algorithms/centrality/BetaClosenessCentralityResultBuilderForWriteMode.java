@@ -47,7 +47,7 @@ class BetaClosenessCentralityResultBuilderForWriteMode implements ResultBuilder<
         Optional<NodePropertiesWritten> metadata
     ) {
         var writeResult = genericResultBuilder.build(
-            graph,
+            graph.nodeCount(),
             configuration,
             result,
             timings,

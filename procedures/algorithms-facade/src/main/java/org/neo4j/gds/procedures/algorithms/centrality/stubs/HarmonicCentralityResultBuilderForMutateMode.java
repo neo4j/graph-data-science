@@ -47,7 +47,7 @@ public class HarmonicCentralityResultBuilderForMutateMode implements ResultBuild
         Optional<NodePropertiesWritten> metadata
     ) {
         return genericResultBuilder.build(
-            graph,
+            graph.nodeCount(),
             configuration,
             result,
             timings,

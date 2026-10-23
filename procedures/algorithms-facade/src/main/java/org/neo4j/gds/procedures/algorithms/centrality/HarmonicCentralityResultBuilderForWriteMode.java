@@ -48,7 +48,7 @@ class HarmonicCentralityResultBuilderForWriteMode implements ResultBuilder<Harmo
     ) {
         return Stream.of(
             genericResultBuilder.build(
-                graph,
+                graph.nodeCount(),
                 configuration,
                 result,
                 timings,

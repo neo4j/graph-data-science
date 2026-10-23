@@ -47,7 +47,7 @@ public class ClosenessCentralityResultBuilderForMutateMode implements ResultBuil
         Optional<NodePropertiesWritten> metadata
     ) {
         return genericResultBuilder.build(
-            graph,
+            graph.nodeCount(),
             configuration,
             result,
             timings,

@@ -48,7 +48,7 @@ class BetweennessCentralityResultBuilderForWriteMode implements ResultBuilder<Be
     ) {
         return Stream.of(
             genericResultBuilder.build(
-                graph,
+                graph.nodeCount(),
                 configuration,
                 result,
                 timings,
