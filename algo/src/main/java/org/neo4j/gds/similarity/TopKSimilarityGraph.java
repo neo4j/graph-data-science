@@ -49,7 +49,7 @@ public class TopKSimilarityGraph extends SimilarityGraph{
         TopKGraph topKGraph = (TopKGraph) graph;
 
         RelationshipsBuilder relationshipsBuilder = GraphFactory.initRelationshipsBuilder()
-            .nodes(topKGraph)
+            .nodeCount(topKGraph.rootNodeMapping().rootNodeCount())
             .relationshipType(RelationshipType.of(relationshipType))
             .propertyConfigs(List.of(new GraphFactory.PropertyConfig(similarityPropertyName)))
             .build();

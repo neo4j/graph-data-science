@@ -39,7 +39,7 @@ final class PathFindingSingleTypeRelationshipsFactory {
             var relationshipsBuilder = GraphFactory
                 .initRelationshipsBuilder()
                 .relationshipType(RelationshipType.of(mutateRelationshipType))
-                .nodes(graph)
+                .nodeCount(graph.rootNodeMapping().rootNodeCount())
                 .propertyConfigs(List.of(new GraphFactory.PropertyConfig(TOTAL_COST_KEY)))
                 .build();
 

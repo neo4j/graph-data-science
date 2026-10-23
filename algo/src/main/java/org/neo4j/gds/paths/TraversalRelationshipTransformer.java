@@ -34,7 +34,7 @@ public final class TraversalRelationshipTransformer {
     public static SingleTypeRelationships buildRelationships(Graph graph, String relType, HugeLongArray result) {
         var relationshipsBuilder = GraphFactory
             .initRelationshipsBuilder()
-            .nodes(graph)
+            .nodeCount(graph.rootNodeMapping().rootNodeCount())
             .relationshipType(RelationshipType.of(relType))
             .build();
 
@@ -51,7 +51,7 @@ public final class TraversalRelationshipTransformer {
     public static SingleTypeRelationships buildRelationshipsWithIndex(Graph graph, String relType, String indexProperty, HugeLongArray result) {
         var relationshipsBuilder = GraphFactory
             .initRelationshipsBuilder()
-            .nodes(graph)
+            .nodeCount(graph.rootNodeMapping().rootNodeCount())
             .relationshipType(RelationshipType.of(relType))
             .propertyConfigs(List.of(new GraphFactory.PropertyConfig(indexProperty)))
             .build();

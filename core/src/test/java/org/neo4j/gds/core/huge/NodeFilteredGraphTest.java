@@ -198,6 +198,15 @@ class NodeFilteredGraphTest {
     }
 
     @Test
+    void shouldReturnRootNodeCount() {
+        var personGraph = graphStore.getGraph(NodeLabel.of("Person"));
+
+        assertThat(personGraph.rootNodeMapping().nodeCount()).isEqualTo(4);
+        assertThat(personGraph.rootNodeMapping().rootNodeCount()).isEqualTo(6);
+        assertThat(graphStore.getUnion().rootNodeMapping().rootNodeCount()).isEqualTo(6);
+    }
+
+    @Test
     void shouldStreamRelationshipsCorrectly() {
         var ids = new MutableLong(42);
         String gdl = " (a:A)," +

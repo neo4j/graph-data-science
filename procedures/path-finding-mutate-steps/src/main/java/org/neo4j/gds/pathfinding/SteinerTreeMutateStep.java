@@ -58,7 +58,7 @@ public class SteinerTreeMutateStep implements MutateStep<SteinerTreeResult, Rela
         SteinerTreeResult steinerTreeResult
     ) {
         var relationshipsBuilder = GraphFactory.initRelationshipsBuilder()
-            .nodes(graph)
+            .nodeCount(graphStore.nodeCount())
             .relationshipType(RelationshipType.of(mutateRelationshipType))
             .propertyConfigs(List.of(new GraphFactory.PropertyConfig(mutateProperty)))
             .build();

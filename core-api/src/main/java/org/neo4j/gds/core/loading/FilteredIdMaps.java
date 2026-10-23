@@ -95,6 +95,11 @@ public final class FilteredIdMaps {
                 }
 
                 @Override
+                public long rootNodeCount() {
+                    return rootIdMap.nodeCount();
+                }
+
+                @Override
                 public long toRootNodeId(long filteredNodeId) {
                     return filteredTranslator.toOriginalNodeId(filteredNodeId);
                 }

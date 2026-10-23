@@ -56,6 +56,30 @@ public final class RelationshipsBuilderBuilder {
         return this;
     }
 
+    /**
+     * Sizes the relationships for {@code nodeCount} nodes without an id mapping.
+     * The resulting builder only accepts relationships via {@code addFromInternal},
+     * adding relationships by original node ids throws.
+     *
+     * @param nodeCount number of nodes in the root id space, i.e. the node count of the graph store
+     */
+    public RelationshipsBuilderBuilder nodeCount(long nodeCount) {
+        this.nodes = new PartialIdMap() {
+            @Override
+            public long toMappedNodeId(long originalNodeId) {
+                throw new UnsupportedOperationException(
+                    "Relationships builder has no id mapping, use `addFromInternal` instead."
+                );
+            }
+
+            @Override
+            public long nodeCount() {
+                return nodeCount;
+            }
+        };
+        return this;
+    }
+
     public RelationshipsBuilderBuilder nodes(PartialIdMap nodes) {
         this.nodes = Objects.requireNonNull(nodes);
         return this;

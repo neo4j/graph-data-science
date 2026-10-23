@@ -72,7 +72,7 @@ public class CollapsePath implements Algorithm<SingleTypeRelationships> {
     @Override
     public SingleTypeRelationships compute() {
         RelationshipsBuilder relImporter = GraphFactory.initRelationshipsBuilder()
-            .nodes(pathTemplates.get(0)[0]) // just need any arbitrary graph
+            .nodeCount(pathTemplates.get(0)[0].rootNodeMapping().rootNodeCount()) // just need any arbitrary graph
             .relationshipType(mutateRelationshipType)
             .concurrency(concurrency)
             .build();

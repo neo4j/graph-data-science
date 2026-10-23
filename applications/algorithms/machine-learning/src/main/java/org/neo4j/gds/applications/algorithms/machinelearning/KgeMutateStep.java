@@ -59,7 +59,7 @@ class KgeMutateStep implements MutateStep<KGEPredictResult, RelationshipsWritten
         var concurrency = configuration.concurrency();
 
         var relationshipsBuilder = GraphFactory.initRelationshipsBuilder()
-            .nodes(graph)
+            .nodeCount(graphStore.nodeCount())
             .relationshipType(mutateRelationshipType)
             .propertyConfigs(List.of(new GraphFactory.PropertyConfig(configuration.mutateProperty(),  Aggregation.NONE)))
             .concurrency(concurrency)
