@@ -29,6 +29,7 @@ import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
+import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
 import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
@@ -76,6 +77,9 @@ class IndirectExposureTest {
     @Inject
     private MappedIdFunction mappedIdFunction;
 
+    @Inject
+    private IdFunction idFunction;
+
     @Test
     void compute(SoftAssertions softly) {
         var expectedResults = new HashMap<String, List<Object>>();
@@ -91,12 +95,15 @@ class IndirectExposureTest {
         expectedResults.put("e31", List.of(0.026, 3L, "e22", "e00"));
         expectedResults.put("e41", List.of(0.026, 4L, "e31", "e00"));
         // disconnected and not sanctioned, should get default values
-        expectedResults.put("e42", List.of(
-            DEFAULT_EXPOSURE.doubleValue(),
-            UNDEFINED.longValue(),
-            UNDEFINED.longValue(),
-            UNDEFINED.longValue()
-        ));
+        expectedResults.put(
+            "e42",
+            List.of(
+                DEFAULT_EXPOSURE.doubleValue(),
+                UNDEFINED.longValue(),
+                UNDEFINED.longValue(),
+                UNDEFINED.longValue()
+            )
+        );
 
         var config = IndirectExposureConfigImpl.builder()
             .concurrency(1)
@@ -143,7 +150,7 @@ class IndirectExposureTest {
 
     private long getId(Object idObject) {
         if (idObject instanceof String s) {
-            return this.graph.toOriginalNodeId(s);
+            return this.idFunction.of(s);
         }
         if (idObject instanceof Long l) {
             return l;

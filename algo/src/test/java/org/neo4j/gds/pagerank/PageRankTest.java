@@ -74,8 +74,7 @@ class PageRankTest {
 
         // https://en.wikipedia.org/wiki/PageRank#/media/File:PageRanks-Example.jpg
         @GdlGraph
-        private static final String DB_CYPHER =
-            "CREATE" +
+        private static final String DB_CYPHER = "CREATE" +
             "  (a:Node { expectedRank: 0.3040965, expectedPersonalizedRank1: 0.17053529152163158 , expectedPersonalizedRank2: 0.017454997930076894 , expectedBiasedPersonalizedRank: 0.0052365       })" +
             ", (b:Node { expectedRank: 3.5604297, expectedPersonalizedRank1: 0.3216114449911402  , expectedPersonalizedRank2: 0.813246950528992    , expectedBiasedPersonalizedRank: 1.30106015 })" +
             ", (c:Node { expectedRank: 3.1757906, expectedPersonalizedRank1: 0.27329311398643763 , expectedPersonalizedRank2: 0.690991752640184    , expectedBiasedPersonalizedRank: 1.105901 })" +
@@ -107,6 +106,9 @@ class PageRankTest {
 
         @Inject
         private TestGraph graph;
+
+        @Inject
+        private IdFunction idFunction;
 
         @Test
         void withoutTolerance() {
@@ -140,7 +142,9 @@ class PageRankTest {
 
             var pageRank = pageRank(
                 graph,
-                config, ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE
+                config,
+                ProgressTracker.NULL_TRACKER,
+                TerminationFlag.RUNNING_TRUE
             );
             var pregelResult = pageRank.compute();
 
@@ -149,14 +153,15 @@ class PageRankTest {
         }
 
         @ParameterizedTest
-        @CsvSource(value = {
-            "a;e,expectedPersonalizedRank1",
-            "k;b,expectedPersonalizedRank2"
-        })
+        @CsvSource(
+            value = {
+                "a;e,expectedPersonalizedRank1",
+                "k;b,expectedPersonalizedRank2"
+            })
         void withSourceNodes(String sourceNodesString, String expectedPropertyKey) {
             // ids are converted to mapped ids within the algorithms
             var sourceNodeIds = Arrays.stream(sourceNodesString.split(";"))
-                .map(graph::toOriginalNodeId)
+                .map(idFunction::of)
                 .collect(Collectors.toList());
 
             var config = PageRankConfigImpl.builder()
@@ -183,11 +188,11 @@ class PageRankTest {
         @Test
         void withBiasedSourceNodes() {
 
-            BiFunction<String, Double, List<?>> entry = (a,b) -> List.of(graph.toOriginalNodeId(a),b);
+            BiFunction<String, Double, List<?>> entry = (a, b) -> List.of(idFunction.of(a), b);
             var sourceNodesMap = List.of(
-                    entry.apply("b",2d),
-                    entry.apply("f",0.6d)
-                );
+                entry.apply("b", 2d),
+                entry.apply("f", 0.6d)
+            );
 
             var config = PageRankConfigImpl.builder()
                 .maxIterations(100)
@@ -305,8 +310,12 @@ class PageRankTest {
 
             assertThrows(
                 TerminatedException.class,
-                () -> pageRank(graph, config, ProgressTracker.NULL_TRACKER,
-                TerminationFlag.STOP_RUNNING).compute()
+                () -> pageRank(
+                    graph,
+                    config,
+                    ProgressTracker.NULL_TRACKER,
+                    TerminationFlag.STOP_RUNNING
+                ).compute()
             );
         }
     }
@@ -316,8 +325,7 @@ class PageRankTest {
     class Weighted {
         // https://en.wikipedia.org/wiki/PageRank#/media/File:PageRanks-Example.jpg
         @GdlGraph
-        private static final String DB_CYPHER =
-            "CREATE" +
+        private static final String DB_CYPHER = "CREATE" +
             "  (a:Node { expectedRank: 0.24919, expectedBiasedPersonalizedRank: 0.02277154 })" +
             ", (b:Node { expectedRank: 3.69822, expectedBiasedPersonalizedRank: 1.15153359 })" +
             ", (c:Node { expectedRank: 3.29307, expectedBiasedPersonalizedRank: 0.97880374 })" +
@@ -348,8 +356,7 @@ class PageRankTest {
             ", (k)-[:TYPE { weight: 1.0,   unnormalizedWeight: 10.0 }]->(e)";
 
         @GdlGraph(graphNamePrefix = "zeroWeights")
-        private static final String DB_ZERO_WEIGHTS =
-            "CREATE" +
+        private static final String DB_ZERO_WEIGHTS = "CREATE" +
             "  (a:Node { expectedRank: 0.15 })" +
             ", (b:Node { expectedRank: 0.15 })" +
             ", (c:Node { expectedRank: 0.15 })" +
@@ -372,6 +379,9 @@ class PageRankTest {
 
         @Inject
         private TestGraph graph;
+
+        @Inject
+        private IdFunction idFunction;
 
         @Inject
         private Graph zeroWeightsGraph;
@@ -408,7 +418,10 @@ class PageRankTest {
                 .concurrency(1)
                 .build();
 
-            var result = pageRank(zeroWeightsGraph, config, ProgressTracker.NULL_TRACKER,
+            var result = pageRank(
+                zeroWeightsGraph,
+                config,
+                ProgressTracker.NULL_TRACKER,
                 TerminationFlag.RUNNING_TRUE
             ).compute();
             var rankProvider = result.centralityScoreProvider();
@@ -426,10 +439,10 @@ class PageRankTest {
         @Test
         void withWeightsAndBiasedSourceNodes() {
 
-            BiFunction<String, Double, List<?>> entry = (a,b) -> List.of(graph.toOriginalNodeId(a),b);
+            BiFunction<String, Double, List<?>> entry = (a, b) -> List.of(idFunction.of(a), b);
             var sourceNodesMap = List.of(
-                entry.apply("d",0.1d),
-                entry.apply("i",3d)
+                entry.apply("d", 0.1d),
+                entry.apply("i", 3d)
             );
 
             var config = PageRankConfigImpl.builder()
@@ -459,8 +472,7 @@ class PageRankTest {
     class ArticleRank {
 
         @GdlGraph
-        private static final String DB_CYPHER =
-            "CREATE" +
+        private static final String DB_CYPHER = "CREATE" +
             "  (a:Node { expectedRank: 0.20720 , expectedBiasedPersonalizedRank: 0.00614168 })" +
             ", (b:Node { expectedRank: 0.47091 , expectedBiasedPersonalizedRank: 0.41661876  })" +
             ", (c:Node { expectedRank: 0.36067 , expectedBiasedPersonalizedRank: 0.18638208 })" +
@@ -482,8 +494,7 @@ class PageRankTest {
             ", (f)-[:TYPE]->(e)";
 
         @GdlGraph(graphNamePrefix = "paper")
-        public static final String DB_PAPERS =
-            "CREATE" +
+        public static final String DB_PAPERS = "CREATE" +
             "  (a:Node { expectedRank: 0.34627 })" +
             ", (b:Node { expectedRank: 0.31950 })" +
             ", (c:Node { expectedRank: 0.21092 })" +
@@ -508,6 +519,9 @@ class PageRankTest {
 
         @Inject
         private TestGraph graph;
+
+        @Inject
+        private IdFunction idFunction;
 
         @Inject
         private Graph paperGraph;
@@ -563,10 +577,10 @@ class PageRankTest {
 
         @Test
         void withBiasedSourceNodes() {
-            BiFunction<String, Double, List<?>> entry = (a,b) -> List.of(graph.toOriginalNodeId(a),b);
+            BiFunction<String, Double, List<?>> entry = (a, b) -> List.of(idFunction.of(a), b);
             var sourceNodesMap = List.of(
-                entry.apply("b",2d),
-                entry.apply("e",0.6d)
+                entry.apply("b", 2d),
+                entry.apply("e", 0.6d)
             );
             var config = ArticleRankStreamConfigImpl.builder()
                 .maxIterations(100)
@@ -598,8 +612,7 @@ class PageRankTest {
     class Eigenvector {
 
         @GdlGraph
-        private static final String DB_CYPHER =
-            "CREATE" +
+        private static final String DB_CYPHER = "CREATE" +
             "  (a:Node { expectedRank: 0.01262, expectedWeightedRank: 0.00210, expectedPersonalizedRank:  0.00997 })" +
             ", (b:Node { expectedRank: 0.71623, expectedWeightedRank: 0.70774, expectedPersonalizedRank:  0.70735 })" +
             ", (c:Node { expectedRank: 0.69740, expectedWeightedRank: 0.70645, expectedPersonalizedRank:  0.70678 })" +
@@ -705,8 +718,7 @@ class PageRankTest {
     @GdlExtension
     class Scaling {
         @GdlGraph
-        private static final String DB_CYPHER =
-            "CREATE" +
+        private static final String DB_CYPHER = "CREATE" +
             "  (a:Node { expectedL1: 0.04658, expectedMinMax: 0.05268, expectedStdScore: -0.41956 })" +
             ", (b:Node { expectedL1: 0.36717, expectedMinMax: 1.0,     expectedStdScore:  2.09854 })" +
             ", (c:Node { expectedL1: 0.34073, expectedMinMax: 0.92189, expectedStdScore:  1.89092 })" +
@@ -775,7 +787,8 @@ class PageRankTest {
         var multiThreaded = result2.centralityScoreProvider();
 
         for (long nodeId = 0; nodeId < graph.nodeCount(); nodeId++) {
-            assertThat(singleThreaded.applyAsDouble(nodeId)).isEqualTo(multiThreaded.applyAsDouble(nodeId), Offset.offset(1e-5));
+            assertThat(singleThreaded.applyAsDouble(nodeId))
+                .isEqualTo(multiThreaded.applyAsDouble(nodeId), Offset.offset(1e-5));
         }
     }
 
@@ -845,7 +858,9 @@ class PageRankTest {
         EigenvectorConfig config
     ) {
         var mappedSourceNodes = new LongScatterSet(config.sourceNodes().inputNodes().size());
-        config.sourceNodes().inputNodes().stream()
+        config.sourceNodes()
+            .inputNodes()
+            .stream()
             .mapToLong(nodeTranslator::toMappedNodeId)
             .forEach(mappedSourceNodes::add);
 

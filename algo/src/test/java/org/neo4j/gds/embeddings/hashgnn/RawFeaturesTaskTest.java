@@ -42,15 +42,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class RawFeaturesTaskTest {
 
     @GdlGraph
-    private static final String DB_CYPHER =
-        "CREATE" +
+    private static final String DB_CYPHER = "CREATE" +
         "  (a:N {f1: 1, f2: [1.0, 1.0]})" +
         ", (b:N {f1: 1, f2: [1.0, 0.0]})" +
         ", (c:N {f1: 1, f2: [0.0, 1.0]})";
 
     @GdlGraph(graphNamePrefix = "nonBinary")
-    private static final String NON_BINARY =
-        "CREATE" +
+    private static final String NON_BINARY = "CREATE" +
         "  (a:N {f1: 1, f2: [1.0, 1.0]})" +
         ", (b:N {f1: 1, f2: [1.0, 0.0000000001]})" +
         ", (c:N {f1: 1, f2: [0.0, 1.0]})";
@@ -63,6 +61,9 @@ class RawFeaturesTaskTest {
 
     @Inject
     private MappedIdFunction mappedIdFunction;
+
+    @Inject
+    private MappedIdFunction nonBinaryMappedIdFunction;
 
     @Inject
     private TestGraph nonBinaryGraph;
@@ -93,12 +94,14 @@ class RawFeaturesTaskTest {
                 ProgressTracker.NULL_TRACKER
             ).run();
         }).isInstanceOf(IllegalArgumentException.class)
-            .hasMessage(String.format(
-                Locale.US,
-                "Feature properties may only contain values 0 and 1 unless `binarizeFeatures` is used. " +
-                    "Node %d and possibly other nodes have a feature property containing value 0.00000000010000000",
-                nodeTranslator.toOriginalNodeId(nonBinaryGraph.toMappedNodeId("b"))
-            ));
+            .hasMessage(
+                String.format(
+                    Locale.US,
+                    "Feature properties may only contain values 0 and 1 unless `binarizeFeatures` is used. " +
+                        "Node %d and possibly other nodes have a feature property containing value 0.00000000010000000",
+                    nodeTranslator.toOriginalNodeId(nonBinaryMappedIdFunction.of("b"))
+                )
+            );
     }
 
     @Test

@@ -67,8 +67,7 @@ class LabelPropagationTest {
 
     // override idOffset for seedId to be actual neo4j ids
     @GdlGraph
-    private static final String GRAPH =
-        "CREATE" +
+    private static final String GRAPH = "CREATE" +
         "  (nAlice:User   {seedId: 2})" +
         ", (nBridget:User {seedId: 3})" +
         ", (nCharles:User {seedId: 4})" +
@@ -106,12 +105,12 @@ class LabelPropagationTest {
         );
         assertArrayEquals(
             new long[]{
-                graph.toMappedNodeId("nBridget"),
-                graph.toMappedNodeId("nBridget"),
-                graph.toMappedNodeId("nDoug"),
-                graph.toMappedNodeId("nMark"),
-                graph.toMappedNodeId("nMark"),
-                graph.toMappedNodeId("nBridget")
+                mappedIdFunction.of("nBridget"),
+                mappedIdFunction.of("nBridget"),
+                mappedIdFunction.of("nDoug"),
+                mappedIdFunction.of("nMark"),
+                mappedIdFunction.of("nMark"),
+                mappedIdFunction.of("nBridget")
             },
             lp.compute().labels().toArray(),
             "Incorrect result assuming initial labels are neo4j id"
@@ -177,7 +176,7 @@ class LabelPropagationTest {
         var labels = result.labels();
         assertThat(labels).isNotNull();
 
-       var cluster = groupByPartitionInt(labels);
+        var cluster = groupByPartitionInt(labels);
 
         assertThat(result.didConverge())
             .as("The algorithms should have converged.")
@@ -192,7 +191,7 @@ class LabelPropagationTest {
             .hasSize(2);
 
         var firstCommunity = Stream.of("nAlice", "nBridget", "nMichael")
-            .map(graph::toMappedNodeId)
+            .map(mappedIdFunction::of)
             .collect(Collectors.toSet());
 
         for (IntObjectCursor<IntArrayList> cursor : cluster) {
@@ -228,24 +227,23 @@ class LabelPropagationTest {
     class ProgressTrackingTest {
 
         @GdlGraph
-        private static final String GRAPH =
-            "CREATE" +
-                "  (nAlice:User   {seedId: 2})" +
-                ", (nBridget:User {seedId: 3})" +
-                ", (nCharles:User {seedId: 4})" +
-                ", (nDoug:User    {seedId: 3})" +
-                ", (nMark:User    {seedId: 4})" +
-                ", (nMichael:User {seedId: 2})" +
-                ", (nAlice)-[:FOLLOW]->(nBridget)" +
-                ", (nAlice)-[:FOLLOW]->(nCharles)" +
-                ", (nMark)-[:FOLLOW]->(nDoug)" +
-                ", (nBridget)-[:FOLLOW]->(nMichael)" +
-                ", (nDoug)-[:FOLLOW]->(nMark)" +
-                ", (nMichael)-[:FOLLOW]->(nAlice)" +
-                ", (nAlice)-[:FOLLOW]->(nMichael)" +
-                ", (nBridget)-[:FOLLOW]->(nAlice)" +
-                ", (nMichael)-[:FOLLOW]->(nBridget)" +
-                ", (nCharles)-[:FOLLOW]->(nDoug)";
+        private static final String GRAPH = "CREATE" +
+            "  (nAlice:User   {seedId: 2})" +
+            ", (nBridget:User {seedId: 3})" +
+            ", (nCharles:User {seedId: 4})" +
+            ", (nDoug:User    {seedId: 3})" +
+            ", (nMark:User    {seedId: 4})" +
+            ", (nMichael:User {seedId: 2})" +
+            ", (nAlice)-[:FOLLOW]->(nBridget)" +
+            ", (nAlice)-[:FOLLOW]->(nCharles)" +
+            ", (nMark)-[:FOLLOW]->(nDoug)" +
+            ", (nBridget)-[:FOLLOW]->(nMichael)" +
+            ", (nDoug)-[:FOLLOW]->(nMark)" +
+            ", (nMichael)-[:FOLLOW]->(nAlice)" +
+            ", (nAlice)-[:FOLLOW]->(nMichael)" +
+            ", (nBridget)-[:FOLLOW]->(nAlice)" +
+            ", (nMichael)-[:FOLLOW]->(nBridget)" +
+            ", (nCharles)-[:FOLLOW]->(nDoug)";
 
         @Inject
         private TestGraph graph;
@@ -276,10 +274,12 @@ class LabelPropagationTest {
             progresses.forEach(progress -> assertTrue(progress.get() <= graph.relationshipCount()));
             assertTrue(log.containsMessage(TestLog.INFO, ":: Start"));
             LongStream.range(1, result.ranIterations() + 1).forEach(iteration -> {
-                assertTrue(log.containsMessage(
-                    TestLog.INFO,
-                    "Iteration %d of %d :: Start".formatted(iteration, parameters.maxIterations())
-                ));
+                assertTrue(
+                    log.containsMessage(
+                        TestLog.INFO,
+                        "Iteration %d of %d :: Start".formatted(iteration, parameters.maxIterations())
+                    )
+                );
             });
             assertTrue(log.containsMessage(TestLog.INFO, ":: Finished"));
         }

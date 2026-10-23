@@ -27,6 +27,7 @@ import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
+import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
 import org.neo4j.gds.extension.MappedIdFunction;
 
@@ -43,20 +44,19 @@ import static org.mockito.Mockito.when;
 class SupplyAndDemandFactoryTest {
 
     @GdlGraph
-    private static final String GRAPH =
-        """
-            CREATE
-                (a:Node {id: 0}),
-                (b:Node {id: 1}),
-                (c:Node {id: 2}),
-                (d:Node {id: 3}),
-                (e:Node {id: 4}),
-                (a)-[:R {w: 4.0}]->(d),
-                (b)-[:R {w: 3.0}]->(a),
-                (c)-[:R {w: 2.0}]->(a),
-                (c)-[:R {w: 0.0}]->(b),
-                (d)-[:R {w: 5.0}]->(e)
-            """;
+    private static final String GRAPH = """
+        CREATE
+            (a:Node {id: 0}),
+            (b:Node {id: 1}),
+            (c:Node {id: 2}),
+            (d:Node {id: 3}),
+            (e:Node {id: 4}),
+            (a)-[:R {w: 4.0}]->(d),
+            (b)-[:R {w: 3.0}]->(a),
+            (c)-[:R {w: 2.0}]->(a),
+            (c)-[:R {w: 0.0}]->(b),
+            (d)-[:R {w: 5.0}]->(e)
+        """;
 
     @Inject
     private TestGraph graph;
@@ -64,16 +64,19 @@ class SupplyAndDemandFactoryTest {
     @Inject
     private MappedIdFunction mappedIdFunction;
 
+    @Inject
+    private IdFunction idFunction;
+
     @Test
     void testCreateWithListSourceAndListTargetNodes() {
         var a = mappedIdFunction.of("a");
         var b = mappedIdFunction.of("b");
         var c = mappedIdFunction.of("c");
         var d = mappedIdFunction.of("d");
-        var aOriginal = graph.toOriginalNodeId("a");
-        var bOriginal = graph.toOriginalNodeId("b");
-        var cOriginal = graph.toOriginalNodeId("c");
-        var dOriginal = graph.toOriginalNodeId("d");
+        var aOriginal = idFunction.of("a");
+        var bOriginal = idFunction.of("b");
+        var cOriginal = idFunction.of("c");
+        var dOriginal = idFunction.of("d");
 
         var sourceNodes = new ListInputNodes(List.of(aOriginal, bOriginal));
         var targetNodes = new ListInputNodes(List.of(cOriginal, dOriginal));
@@ -91,10 +94,10 @@ class SupplyAndDemandFactoryTest {
         var c = mappedIdFunction.of("c");
         var e = mappedIdFunction.of("e");
 
-        var aOriginal = graph.toOriginalNodeId("a");
-        var bOriginal = graph.toOriginalNodeId("b");
-        var cOriginal = graph.toOriginalNodeId("c");
-        var eOriginal = graph.toOriginalNodeId("e");
+        var aOriginal = idFunction.of("a");
+        var bOriginal = idFunction.of("b");
+        var cOriginal = idFunction.of("c");
+        var eOriginal = idFunction.of("e");
 
         // Arrange
         var sourceNodes = new ListInputNodes(List.of(aOriginal, bOriginal));
@@ -115,10 +118,10 @@ class SupplyAndDemandFactoryTest {
         var d = mappedIdFunction.of("d");
         var e = mappedIdFunction.of("e");
 
-        var aOriginal = graph.toOriginalNodeId("a");
-        var cOriginal = graph.toOriginalNodeId("c");
-        var dOriginal = graph.toOriginalNodeId("d");
-        var eOriginal = graph.toOriginalNodeId("e");
+        var aOriginal = idFunction.of("a");
+        var cOriginal = idFunction.of("c");
+        var dOriginal = idFunction.of("d");
+        var eOriginal = idFunction.of("e");
 
         var sourceNodes = new MapInputNodes(Map.of(aOriginal, 1.2, dOriginal, 10.0));
         var targetNodes = new ListInputNodes(List.of(cOriginal, eOriginal));
@@ -136,10 +139,10 @@ class SupplyAndDemandFactoryTest {
         var d = mappedIdFunction.of("d");
         var e = mappedIdFunction.of("e");
 
-        var aOriginal = graph.toOriginalNodeId("a");
-        var cOriginal = graph.toOriginalNodeId("c");
-        var dOriginal = graph.toOriginalNodeId("d");
-        var eOriginal = graph.toOriginalNodeId("e");
+        var aOriginal = idFunction.of("a");
+        var cOriginal = idFunction.of("c");
+        var dOriginal = idFunction.of("d");
+        var eOriginal = idFunction.of("e");
 
         var sourceNodes = new MapInputNodes(Map.of(aOriginal, 1.0, cOriginal, 3.0));
         var targetNodes = new MapInputNodes(Map.of(dOriginal, 5.1, eOriginal, 9.0));
@@ -153,38 +156,42 @@ class SupplyAndDemandFactoryTest {
     @Test
     void shouldThrowForParsingBothNodeCapacityAndMap() {
 
-        var aOriginal = graph.toOriginalNodeId("a");
-        var eOriginal = graph.toOriginalNodeId("e");
+        var aOriginal = idFunction.of("a");
+        var eOriginal = idFunction.of("e");
 
         var sourceNodes = new MapInputNodes(Map.of(aOriginal, 1.0));
         var targetNodes = new MapInputNodes(Map.of(eOriginal, 9.0));
 
         var props = mock(NodePropertyValues.class);
         when(props.doubleValue(anyLong())).thenReturn(20d);
-        assertThatThrownBy(() -> SupplyAndDemandFactory.create(
-            graph,
-            props,
-            sourceNodes.translate(graph),
-            targetNodes.translate(graph)
-        ))
+        assertThatThrownBy(
+            () -> SupplyAndDemandFactory.create(
+                graph,
+                props,
+                sourceNodes.translate(graph),
+                targetNodes.translate(graph)
+            )
+        )
             .hasMessage("Passing source node constraints via both `nodeCapacityProperty` and map is not accepted");
 
         var sourcesNodes2 = new ListInputNodes(List.of(aOriginal));
 
-        assertThatThrownBy(() -> SupplyAndDemandFactory.create(
-            graph,
-            props,
-            sourcesNodes2.translate(graph),
-            targetNodes.translate(graph)
-        ))
+        assertThatThrownBy(
+            () -> SupplyAndDemandFactory.create(
+                graph,
+                props,
+                sourcesNodes2.translate(graph),
+                targetNodes.translate(graph)
+            )
+        )
             .hasMessage("Passing target node constraints via both `nodeCapacityProperty` and map is not accepted");
     }
 
     @Test
     void shouldThrowForNegativeNodePropertyValues() {
 
-        var aOriginal = graph.toOriginalNodeId("a");
-        var eOriginal = graph.toOriginalNodeId("e");
+        var aOriginal = idFunction.of("a");
+        var eOriginal = idFunction.of("e");
 
         var props = mock(NodePropertyValues.class);
         when(props.doubleValue(ArgumentMatchers.eq(mappedIdFunction.of("a")))).thenReturn(20d);
@@ -194,30 +201,34 @@ class SupplyAndDemandFactoryTest {
         var goodSourceNodes = new ListInputNodes(List.of(aOriginal));
         var targetNodes = new ListInputNodes(List.of(eOriginal));
 
-        assertThatThrownBy(() -> SupplyAndDemandFactory.create(
-            graph,
-            props,
-            badSourceNodes.translate(graph),
-            targetNodes.translate(graph)
-        ))
+        assertThatThrownBy(
+            () -> SupplyAndDemandFactory.create(
+                graph,
+                props,
+                badSourceNodes.translate(graph),
+                targetNodes.translate(graph)
+            )
+        )
             .hasMessage("Source node values must be positive, but found a negative value.");
 
-        assertThatThrownBy(() -> SupplyAndDemandFactory.create(
-            graph,
-            props,
-            goodSourceNodes.translate(graph),
-            targetNodes.translate(graph)
-        ))
+        assertThatThrownBy(
+            () -> SupplyAndDemandFactory.create(
+                graph,
+                props,
+                goodSourceNodes.translate(graph),
+                targetNodes.translate(graph)
+            )
+        )
             .hasMessage("Target node values must be positive, but found a negative value.");
     }
 
     @Test
     void shouldCreateFromNodePropertyValues() {
 
-        var aOriginal = graph.toOriginalNodeId("a");
-        var bOriginal = graph.toOriginalNodeId("b");
-        var cOriginal = graph.toOriginalNodeId("c");
-        var eOriginal = graph.toOriginalNodeId("e");
+        var aOriginal = idFunction.of("a");
+        var bOriginal = idFunction.of("b");
+        var cOriginal = idFunction.of("c");
+        var eOriginal = idFunction.of("e");
 
         var props = mock(NodePropertyValues.class);
         when(props.doubleValue(ArgumentMatchers.eq(mappedIdFunction.of("a")))).thenReturn(10d);
@@ -225,8 +236,8 @@ class SupplyAndDemandFactoryTest {
         when(props.doubleValue(ArgumentMatchers.eq(mappedIdFunction.of("c")))).thenReturn(Double.NaN);
         when(props.doubleValue(ArgumentMatchers.eq(mappedIdFunction.of("e")))).thenReturn(20d);
 
-        var sourceNodes = new ListInputNodes(List.of(aOriginal,bOriginal));
-        var targetNodes = new ListInputNodes(List.of(cOriginal,eOriginal));
+        var sourceNodes = new ListInputNodes(List.of(aOriginal, bOriginal));
+        var targetNodes = new ListInputNodes(List.of(cOriginal, eOriginal));
 
         var output = SupplyAndDemandFactory.create(
             graph,
@@ -234,8 +245,8 @@ class SupplyAndDemandFactoryTest {
             sourceNodes.translate(graph),
             targetNodes.translate(graph)
         );
-        assertThat(output.getLeft()[0].value()).isEqualTo( 10d);
-        assertThat(output.getLeft()[1].value()).isEqualTo( 3d);
+        assertThat(output.getLeft()[0].value()).isEqualTo(10d);
+        assertThat(output.getLeft()[1].value()).isEqualTo(3d);
         assertThat(output.getRight()[0].value()).isEqualTo(13d);
         assertThat(output.getRight()[1].value()).isEqualTo(20d);
 
@@ -244,10 +255,10 @@ class SupplyAndDemandFactoryTest {
     @Test
     void shouldUseMapValuesForMapTargetsWhenNodePropertyIsMissing() {
 
-        var aOriginal = graph.toOriginalNodeId("a");
-        var cOriginal = graph.toOriginalNodeId("c");
-        var dOriginal = graph.toOriginalNodeId("d");
-        var eOriginal = graph.toOriginalNodeId("e");
+        var aOriginal = idFunction.of("a");
+        var cOriginal = idFunction.of("c");
+        var dOriginal = idFunction.of("d");
+        var eOriginal = idFunction.of("e");
 
         var sourceNodes = new ListInputNodes(List.of(aOriginal));
         var targetNodes = new MapInputNodes(Map.of(cOriginal, 5.0, eOriginal, 9.0));

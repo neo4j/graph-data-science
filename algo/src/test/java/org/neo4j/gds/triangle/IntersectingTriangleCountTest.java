@@ -658,18 +658,18 @@ class IntersectingTriangleCountTest {
             " ,(b)-[:X]->(x)" +
             " ,(b)-[:Y]->(y)" +
             " ,(a)-[:T]->(c)";
-        var testGraph = GdlSupport.fromGdl(gdl, UNDIRECTED);
-        var nodeTranslator = GdlSupport.graphStoreFromGDL(gdl).nodeTranslator(testGraph.rootNodeMapping());
+        var graphAndMappings = GdlSupport.fromGdlWithIdFunctions(gdl, UNDIRECTED);
 
-        var result = compute(testGraph.graph(), new Concurrency(4), Long.MAX_VALUE);
+        var result = compute(graphAndMappings.graph().graph(), new Concurrency(4), Long.MAX_VALUE);
 
         assertThat(result.globalTriangles()).isEqualTo(0L);
         assertThat(result.localTriangles())
-            .returns(0L, t -> t.get(nodeTranslator.toMappedNodeId(testGraph.toOriginalNodeId("a"))))
-            .returns(0L, t -> t.get(nodeTranslator.toMappedNodeId(testGraph.toOriginalNodeId("b"))))
-            .returns(0L, t -> t.get(nodeTranslator.toMappedNodeId(testGraph.toOriginalNodeId("c"))))
-            .returns(0L, t -> t.get(nodeTranslator.toMappedNodeId(testGraph.toOriginalNodeId("x"))))
-            .returns(0L, t -> t.get(nodeTranslator.toMappedNodeId(testGraph.toOriginalNodeId("y"))));
+
+            .returns(0L, t -> t.get(graphAndMappings.mappedIdFunction().of("a")))
+            .returns(0L, t -> t.get(graphAndMappings.mappedIdFunction().of("b")))
+            .returns(0L, t -> t.get(graphAndMappings.mappedIdFunction().of("c")))
+            .returns(0L, t -> t.get(graphAndMappings.mappedIdFunction().of("x")))
+            .returns(0L, t -> t.get(graphAndMappings.mappedIdFunction().of("y")));
     }
 
     private TriangleCountResult compute(Graph graph) {
