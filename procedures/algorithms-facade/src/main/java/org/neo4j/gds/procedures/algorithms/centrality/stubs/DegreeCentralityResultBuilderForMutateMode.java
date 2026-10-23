@@ -47,7 +47,7 @@ public class DegreeCentralityResultBuilderForMutateMode implements ResultBuilder
         Optional<NodePropertiesWritten> metadata
     ) {
         return genericResultBuilder.build(
-            graph,
+            graph.nodeCount(),
             configuration,
             result,
             timings,

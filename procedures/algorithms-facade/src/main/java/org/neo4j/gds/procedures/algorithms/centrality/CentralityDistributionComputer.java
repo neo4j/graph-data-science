@@ -19,7 +19,6 @@
  */
 package org.neo4j.gds.procedures.algorithms.centrality;
 
-import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.config.ConcurrencyConfig;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.result.CentralityDistribution;
@@ -32,13 +31,13 @@ public class CentralityDistributionComputer {
      * @return centrality distribution and the time it took to compute it
      */
     public CentralityDistribution compute(
-        IdMap graph,
+        long nodeCount,
         LongToDoubleFunction centralityFunction,
         ConcurrencyConfig configuration,
         boolean shouldComputeCentralityDistribution
     ) {
         var centralityStatistics = CentralityStatistics.centralityStatistics(
-            graph.nodeCount(),
+            nodeCount,
             centralityFunction,
             DefaultPool.INSTANCE,
             configuration.concurrency(),

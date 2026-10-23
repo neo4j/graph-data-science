@@ -20,7 +20,6 @@
 package org.neo4j.gds.procedures.algorithms.centrality.stubs;
 
 import org.neo4j.gds.algorithms.centrality.CentralityAlgorithmResult;
-import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmProcessingTimings;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.config.ConcurrencyConfig;
@@ -34,7 +33,7 @@ class GenericCentralityResultBuilderForMutateMode {
     private final CentralityDistributionComputer centralityDistributionComputer = new CentralityDistributionComputer();
 
     <CONFIGURATION extends ConcurrencyConfig & ToMapConvertible> CentralityMutateResult build(
-        IdMap graph,
+        long nodeCount,
         CONFIGURATION configuration,
         Optional<? extends CentralityAlgorithmResult> result,
         AlgorithmProcessingTimings timings,
@@ -48,7 +47,7 @@ class GenericCentralityResultBuilderForMutateMode {
         var centralityResult = result.get();
 
         var centralityDistributionAndTiming = centralityDistributionComputer.compute(
-            graph,
+            nodeCount,
             centralityResult.centralityScoreProvider(),
             configuration,
             shouldComputeCentralityDistribution

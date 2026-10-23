@@ -49,7 +49,7 @@ class ClosenessCentralityResultBuilderForStatsMode implements StatsResultBuilder
         AlgorithmProcessingTimings timings
     ) {
         var centralityStatsResult = genericResultBuilder.build(
-            graph,
+            graph.nodeCount(),
             configuration,
             result,
             timings,

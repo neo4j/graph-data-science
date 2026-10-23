@@ -48,7 +48,7 @@ class ClosenessCentralityResultBuilderForWriteMode implements ResultBuilder<Clos
     ) {
         return Stream.of(
             genericResultBuilder.build(
-                graph,
+                graph.nodeCount(),
                 configuration,
                 result,
                 timings,

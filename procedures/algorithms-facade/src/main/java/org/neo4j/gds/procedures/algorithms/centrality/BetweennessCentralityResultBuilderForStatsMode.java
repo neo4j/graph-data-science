@@ -49,7 +49,7 @@ class BetweennessCentralityResultBuilderForStatsMode implements StatsResultBuild
         AlgorithmProcessingTimings timings
     ) {
         var centralityStatsResult = genericResultBuilder.build(
-            graph,
+            graph.nodeCount(),
             configuration,
             result,
             timings,

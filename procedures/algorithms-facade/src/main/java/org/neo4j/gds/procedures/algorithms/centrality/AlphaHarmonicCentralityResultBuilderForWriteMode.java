@@ -49,7 +49,7 @@ class AlphaHarmonicCentralityResultBuilderForWriteMode implements ResultBuilder<
         if (result.isEmpty()) return Stream.of(AlphaHarmonicWriteResult.emptyFrom(timings, configuration));
 
         var centralityDistributionAndTiming = centralityDistributionComputer.compute(
-            graph,
+            graph.nodeCount(),
             result.get().centralityScoreProvider(),
             configuration,
             shouldComputeCentralityDistribution

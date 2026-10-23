@@ -49,7 +49,7 @@ class DegreeCentralityResultBuilderForStatsMode implements StatsResultBuilder<De
         AlgorithmProcessingTimings timings
     ) {
         var centralityStatsResult = genericResultBuilder.build(
-            graph,
+            graph.nodeCount(),
             configuration,
             result,
             timings,

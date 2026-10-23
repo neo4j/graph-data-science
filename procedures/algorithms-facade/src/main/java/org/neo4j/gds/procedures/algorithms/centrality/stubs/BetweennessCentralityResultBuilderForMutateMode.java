@@ -47,7 +47,7 @@ public class BetweennessCentralityResultBuilderForMutateMode implements ResultBu
         Optional<NodePropertiesWritten> metadata
     ) {
         return genericResultBuilder.build(
-            graph,
+            graph.nodeCount(),
             configuration,
             result,
             timings,

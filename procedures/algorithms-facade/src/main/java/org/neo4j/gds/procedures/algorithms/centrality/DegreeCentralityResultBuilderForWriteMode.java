@@ -48,7 +48,7 @@ class DegreeCentralityResultBuilderForWriteMode implements ResultBuilder<DegreeC
     ) {
         return Stream.of(
             genericResultBuilder.build(
-                graph,
+                graph.nodeCount(),
                 configuration,
                 result,
                 timings,

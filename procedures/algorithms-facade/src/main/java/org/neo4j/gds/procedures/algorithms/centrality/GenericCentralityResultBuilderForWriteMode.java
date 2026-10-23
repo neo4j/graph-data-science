@@ -20,7 +20,6 @@
 package org.neo4j.gds.procedures.algorithms.centrality;
 
 import org.neo4j.gds.algorithms.centrality.CentralityAlgorithmResult;
-import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmProcessingTimings;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.config.ConcurrencyConfig;
@@ -32,7 +31,7 @@ class GenericCentralityResultBuilderForWriteMode {
     private final CentralityDistributionComputer centralityDistributionComputer = new CentralityDistributionComputer();
 
     <CONFIGURATION extends ConcurrencyConfig & ToMapConvertible> CentralityWriteResult build(
-        IdMap idMap,
+        long nodeCount,
         CONFIGURATION configuration,
         Optional<? extends CentralityAlgorithmResult> result,
         AlgorithmProcessingTimings timings,
@@ -44,7 +43,7 @@ class GenericCentralityResultBuilderForWriteMode {
         if (result.isEmpty()) return CentralityWriteResult.emptyFrom(timings, configurationMap);
 
         var centralityDistributionAndTiming = centralityDistributionComputer.compute(
-            idMap,
+            nodeCount,
             result.get().centralityScoreProvider(),
             configuration,
             shouldComputeCentralityDistribution
