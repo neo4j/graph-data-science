@@ -45,6 +45,11 @@ public interface RootNodeMapping {
             }
 
             @Override
+            public long rootNodeCount() {
+                return nodeCount;
+            }
+
+            @Override
             public long toRootNodeId(long mappedNodeId) {
                 return mappedNodeId;
             }
@@ -73,6 +78,11 @@ public interface RootNodeMapping {
      * The number of (potentially filtered) nodes represented by this mapping.
      */
     long nodeCount();
+
+    /**
+     * The number of nodes in the root id space.
+     */
+    long rootNodeCount();
 
     /**
      * Maps a mapped node id to its root node id.
