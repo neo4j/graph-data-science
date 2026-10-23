@@ -21,6 +21,7 @@ package org.neo4j.gds.embeddings.node2vec;
 
 import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
@@ -42,6 +43,7 @@ public final class Node2Vec implements Algorithm<Node2VecResult> {
     private final TerminationFlag terminationFlag;
     private final Log log;
     private final Graph graph;
+    private final NodeTranslator nodeTranslator;
     private final Concurrency concurrency;
     private final SamplingWalkParameters samplingWalkParameters;
     private final Optional<Long> maybeRandomSeed;
@@ -50,6 +52,7 @@ public final class Node2Vec implements Algorithm<Node2VecResult> {
     public static Node2Vec create(
         Log log,
         Graph graph,
+        NodeTranslator nodeTranslator,
         Node2VecParameters node2VecParameters,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
@@ -57,6 +60,7 @@ public final class Node2Vec implements Algorithm<Node2VecResult> {
         return new Node2Vec(
             log,
             graph,
+            nodeTranslator,
             node2VecParameters.samplingWalkParameters(),
             node2VecParameters.trainParameters(),
             node2VecParameters.concurrency(),
@@ -69,6 +73,7 @@ public final class Node2Vec implements Algorithm<Node2VecResult> {
     private Node2Vec(
         Log log,
         Graph graph,
+        NodeTranslator nodeTranslator,
         SamplingWalkParameters samplingWalkParameters,
         TrainParameters trainParameters,
         Concurrency concurrency,
@@ -80,6 +85,7 @@ public final class Node2Vec implements Algorithm<Node2VecResult> {
         this.terminationFlag = terminationFlag;
         this.log = log;
         this.graph = graph;
+        this.nodeTranslator = nodeTranslator;
         this.concurrency = concurrency;
         this.samplingWalkParameters = samplingWalkParameters;
         this.maybeRandomSeed = maybeRandomSeed;
@@ -93,6 +99,7 @@ public final class Node2Vec implements Algorithm<Node2VecResult> {
         if (graph.hasRelationshipProperty()) {
             EmbeddingUtils.validateRelationshipWeightPropertyValue(
                 graph,
+                nodeTranslator,
                 concurrency,
                 weight -> weight >= 0,
                 "Node2Vec only supports non-negative weights.",

@@ -21,6 +21,7 @@ package org.neo4j.gds.traversal;
 
 import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.haa.HugeAtomicLongArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
@@ -50,6 +51,7 @@ public final class RandomWalkCountingNodeVisits implements Algorithm<HugeAtomicL
 
     public static RandomWalkCountingNodeVisits create(
         Graph graph,
+        NodeTranslator nodeTranslator,
         Concurrency concurrency,
         WalkParameters walkParameters,
         List<Long> sourceNodes,
@@ -61,6 +63,7 @@ public final class RandomWalkCountingNodeVisits implements Algorithm<HugeAtomicL
         if (graph.hasRelationshipProperty()) {
             EmbeddingUtils.validateRelationshipWeightPropertyValue(
                 graph,
+                nodeTranslator,
                 concurrency,
                 weight -> weight >= 0,
                 "RandomWalk only supports non-negative weights.",

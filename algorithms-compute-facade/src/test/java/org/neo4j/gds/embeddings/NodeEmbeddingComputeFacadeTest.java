@@ -26,6 +26,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.async.AsyncAlgorithmCaller;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -106,6 +107,9 @@ class NodeEmbeddingComputeFacadeTest {
         @Inject
         private Graph node2VecGraph;
 
+        @Inject
+        private GraphStore node2VecGraphStore;
+
         @Test
         void node2Vec() {
             int embeddingDimension = 128;
@@ -141,6 +145,7 @@ class NodeEmbeddingComputeFacadeTest {
 
             var timedAlgorithmResult = facade.node2Vec(
                 node2VecGraph,
+                node2VecGraphStore.nodeTranslator(node2VecGraph.rootNodeMapping()),
                 parameters,
                 jobIdMock,
                 true,

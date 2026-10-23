@@ -354,7 +354,11 @@ public final class InstrumentedPathFindingAlgorithms {
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, ___) -> algorithms.randomWalk(graph, configuration),
+            (graph, __, graphStore) -> algorithms.randomWalk(
+                graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
+                configuration
+            ),
             () -> estimationFacade.randomWalk(configuration),
             AlgorithmLabel.RandomWalk,
             sideEffect,
@@ -383,7 +387,11 @@ public final class InstrumentedPathFindingAlgorithms {
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graph, __, ___) -> algorithms.randomWalkCountingNodeVisits(graph, configuration),
+            (graph, __, graphStore) -> algorithms.randomWalkCountingNodeVisits(
+                graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
+                configuration
+            ),
             () -> estimationFacade.randomWalkCountingVisits(configuration),
             AlgorithmLabel.RandomWalk, // nope, they didn't create a new label
             sideEffect,

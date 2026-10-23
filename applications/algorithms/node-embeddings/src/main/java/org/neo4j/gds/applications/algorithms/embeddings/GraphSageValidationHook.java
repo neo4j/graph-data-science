@@ -34,6 +34,8 @@ class GraphSageValidationHook implements PostLoadValidationHook {
     private final GraphSageBaseConfig configuration;
     private final TypedModel<ModelData, GraphSageTrainConfig, CustomInfo> model;
 
+    private GraphStore graphStore;
+
     GraphSageValidationHook(
         GraphSageBaseConfig configuration,
         TypedModel<ModelData, GraphSageTrainConfig, CustomInfo> model
@@ -44,6 +46,8 @@ class GraphSageValidationHook implements PostLoadValidationHook {
 
     @Override
     public void onGraphStoreLoaded(GraphStore graphStore) {
+        this.graphStore = graphStore;
+
         var trainConfig = model.trainConfig();
 
         trainConfig.graphStoreValidation(
@@ -59,6 +63,7 @@ class GraphSageValidationHook implements PostLoadValidationHook {
 
         EmbeddingUtils.validateRelationshipWeightPropertyValue(
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             configuration.concurrency(),
             DefaultPool.INSTANCE
         );

@@ -49,14 +49,14 @@ public class NodeEmbeddingBusinessAlgorithms {
         this.progressTrackerCreator = progressTrackerCreator;
     }
 
-    Node2VecResult node2Vec(Graph graph, Node2VecBaseConfig configuration) {
+    Node2VecResult node2Vec(Graph graph, NodeTranslator nodeTranslator, Node2VecBaseConfig configuration) {
         var params = Node2VecConfigTransformer.toParameters(configuration);
 
         var task = NodeEmbeddingsAlgorithmTasks.node2Vec(graph, params);
         var progressTracker = progressTrackerCreator.create(task, configuration);
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
-            () -> algorithms.node2Vec(graph, params, progressTracker),
+            () -> algorithms.node2Vec(graph, nodeTranslator, params, progressTracker),
             progressTracker,
             true
         );

@@ -123,7 +123,11 @@ public class NodeEmbeddingAlgorithmsStreamModeBusinessFacade {
             configuration,
             Node2Vec,
             () -> estimationFacade.node2Vec(configuration),
-            (graph, __) -> algorithms.node2Vec(graph, configuration),
+            (graph, graphStore) -> algorithms.node2Vec(
+                graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
+                configuration
+            ),
             resultBuilder,
             Optional.of(List.of(new Node2VecValidationHook(configuration))),
             Optional.empty()

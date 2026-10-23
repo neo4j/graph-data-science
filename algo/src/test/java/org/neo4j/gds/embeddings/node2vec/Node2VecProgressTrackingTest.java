@@ -23,6 +23,8 @@ import org.agrona.collections.MutableLong;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.TestProgressTracker;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.DatabaseId;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.beta.generator.RandomGraphGeneratorBuilder;
 import org.neo4j.gds.beta.generator.RelationshipDistribution;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -44,13 +46,15 @@ class Node2VecProgressTrackingTest {
 
     private static final List<Long> NO_SOURCE_NODES = List.of();
 
-    private static final Graph graph = new RandomGraphGeneratorBuilder()
+    private static final GraphStore graphStore = new RandomGraphGeneratorBuilder()
         .nodeCount(300)
         .relationshipDistribution(RelationshipDistribution.RANDOM)
         .averageDegree(15)
         .seed(19L)
         .build()
-        .generate();
+        .generateGraphstore(DatabaseId.random(), new Concurrency(1));
+
+    private static final Graph graph = graphStore.getUnion();
 
 
     @Test
@@ -117,6 +121,7 @@ class Node2VecProgressTrackingTest {
             Node2Vec.create(
                 Log.noOpLog(),
                 graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
                 parameters,
                 progressTracker,
                 TerminationFlag.RUNNING_TRUE

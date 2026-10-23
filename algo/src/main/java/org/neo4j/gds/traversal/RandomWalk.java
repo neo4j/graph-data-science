@@ -21,6 +21,7 @@ package org.neo4j.gds.traversal;
 
 import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.ExecutorServiceUtil;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
@@ -62,6 +63,7 @@ public final class RandomWalk implements Algorithm<Stream<long[]>> {
     public static RandomWalk create(
         Log log,
         Graph graph,
+        NodeTranslator nodeTranslator,
         Concurrency concurrency,
         WalkParameters walkParameters,
         List<Long> sourceNodes,
@@ -74,6 +76,7 @@ public final class RandomWalk implements Algorithm<Stream<long[]>> {
         if (graph.hasRelationshipProperty()) {
             EmbeddingUtils.validateRelationshipWeightPropertyValue(
                 graph,
+                nodeTranslator,
                 concurrency,
                 weight -> weight >= 0,
                 "RandomWalk only supports non-negative weights.",

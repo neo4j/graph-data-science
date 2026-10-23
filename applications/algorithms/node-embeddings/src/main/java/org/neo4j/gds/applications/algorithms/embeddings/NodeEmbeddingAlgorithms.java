@@ -154,10 +154,16 @@ public class NodeEmbeddingAlgorithms {
         return algorithm.compute();
     }
 
-    Node2VecResult node2Vec(Graph graph, Node2VecParameters parameters, ProgressTracker progressTracker) {
+    Node2VecResult node2Vec(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        Node2VecParameters parameters,
+        ProgressTracker progressTracker
+    ) {
         var algorithm = Node2Vec.create(
             log,
             graph,
+            nodeTranslator,
             parameters,
             progressTracker,
             terminationFlag

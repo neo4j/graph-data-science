@@ -27,6 +27,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.neo4j.gds.TestGraph;
+import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.TestProgressTracker;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
@@ -67,7 +68,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.neo4j.gds.GdlSupport.fromGdl;
+import static org.neo4j.gds.GdlSupport.graphStoreFromGDL;
 import static org.neo4j.gds.assertj.Extractors.removingThreadId;
 import static org.neo4j.gds.assertj.Extractors.replaceTimings;
 import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
@@ -138,10 +139,16 @@ class RandomWalkTest {
     private TestGraph graph;
 
     @Inject
+    private GraphStore graphStore;
+
+    @Inject
     private MappedIdFunction mappedIdFunction;
 
     @Inject
     private TestGraph offsetGraph;
+
+    @Inject
+    private GraphStore offsetGraphStore;
 
     @Inject
     private IdFunction offsetIdFunction;
@@ -173,6 +180,7 @@ class RandomWalkTest {
         var randomWalk = RandomWalk.create(
             Log.noOpLog(),
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             new Concurrency(4),
             walkParameters,
             List.of(),
@@ -205,9 +213,11 @@ class RandomWalkTest {
         var sourceNodes = List.<Long>of();
         var walkBufferSize = 1000;
 
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var firstResult = RandomWalk.create(
             Log.noOpLog(),
             graph,
+            nodeTranslator,
             new Concurrency(concurrency),
             walkParameters,
             sourceNodes,
@@ -221,6 +231,7 @@ class RandomWalkTest {
         var secondResult = RandomWalk.create(
             Log.noOpLog(),
             graph,
+            nodeTranslator,
             new Concurrency(concurrency),
             walkParameters,
             sourceNodes,
@@ -248,6 +259,7 @@ class RandomWalkTest {
         RandomWalk randomWalk = RandomWalk.create(
             Log.noOpLog(),
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             new Concurrency(4),
             walkParameters,
             List.of(),
@@ -275,9 +287,11 @@ class RandomWalkTest {
     void returnFactorShouldMakeWalksIncludeStartNodeMoreOften() {
         var walkParameters = new WalkParameters(100, 10, 0.01, 1.0);
 
+        var nodeTranslator = returnFactorGraphStore.nodeTranslator(returnFactorGraph.rootNodeMapping());
         RandomWalk randomWalk = RandomWalk.create(
             Log.noOpLog(),
             returnFactorGraph,
+            nodeTranslator,
             new Concurrency(4),
             walkParameters,
             List.of(),
@@ -288,7 +302,6 @@ class RandomWalkTest {
             TerminationFlag.RUNNING_TRUE
         );
 
-        var nodeTranslator = returnFactorGraphStore.nodeTranslator(returnFactorGraph.rootNodeMapping());
         var nodeCounter = new HashMap<Long, Long>();
         randomWalk
             .compute()
@@ -314,9 +327,11 @@ class RandomWalkTest {
     void largeInOutFactorShouldMakeTheWalkKeepTheSameDistance() {
         var walkParameters = new WalkParameters(1000, 10, 0.1, 100_000.0);
 
+        var nodeTranslator = largeInOutGraphStore.nodeTranslator(largeInOutGraph.rootNodeMapping());
         RandomWalk randomWalk = RandomWalk.create(
             Log.noOpLog(),
             largeInOutGraph,
+            nodeTranslator,
             new Concurrency(4),
             walkParameters,
             List.of(),
@@ -327,7 +342,6 @@ class RandomWalkTest {
             TerminationFlag.RUNNING_TRUE
         );
 
-        var nodeTranslator = largeInOutGraphStore.nodeTranslator(largeInOutGraph.rootNodeMapping());
         var nodeCounter = new HashMap<Long, Long>();
         randomWalk
             .compute()
@@ -352,9 +366,11 @@ class RandomWalkTest {
     void shouldRespectRelationshipWeights() {
         var walkParameters = new WalkParameters(1, 1000, 1.0, 1.0);
 
+        var nodeTranslator = weightedWalkGraphStore.nodeTranslator(weightedWalkGraph.rootNodeMapping());
         RandomWalk randomWalk = RandomWalk.create(
             Log.noOpLog(),
             weightedWalkGraph,
+            nodeTranslator,
             new Concurrency(1),
             walkParameters,
             List.of(),
@@ -365,7 +381,6 @@ class RandomWalkTest {
             TerminationFlag.RUNNING_TRUE
         );
 
-        var nodeTranslator = weightedWalkGraphStore.nodeTranslator(weightedWalkGraph.rootNodeMapping());
         var nodeCounter = new HashMap<Long, Long>();
         randomWalk
             .compute()
@@ -383,7 +398,8 @@ class RandomWalkTest {
     @ParameterizedTest
     @ValueSource(doubles = {-1, Double.NaN})
     void failOnInvalidRelationshipWeights(double invalidWeight) {
-        var graph = fromGdl(formatWithLocale("(a)-[:REL {weight: %f}]->(b)", invalidWeight));
+        var graphStore = graphStoreFromGDL(formatWithLocale("(a)-[:REL {weight: %f}]->(b)", invalidWeight));
+        var graph = graphStore.getUnion();
 
         var walkParameters = new WalkParameters(1, 1000, 1.0, 1.0);
 
@@ -391,6 +407,7 @@ class RandomWalkTest {
             () -> RandomWalk.create(
                 Log.noOpLog(),
                 graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
                 new Concurrency(1),
                 walkParameters,
                 List.of(),
@@ -410,14 +427,15 @@ class RandomWalkTest {
     @Test
     void parallelWeighted() {
         int nodeCount = 20_000;
-        var graph = new RandomGraphGeneratorBuilder()
+        var graphStore = new RandomGraphGeneratorBuilder()
             .nodeCount(nodeCount)
             .averageDegree(10)
             .relationshipPropertyProducer(PropertyProducer.randomDouble("weight", 0, 0.1))
             .relationshipDistribution(RelationshipDistribution.POWER_LAW)
             .seed(24L)
             .build()
-            .generate();
+            .generateGraphstore(DatabaseId.random(), new Concurrency(4));
+        var graph = graphStore.getUnion();
 
         int walksPerNode = 1;
         int walkLength = 10;
@@ -426,6 +444,7 @@ class RandomWalkTest {
         var randomWalk = RandomWalk.create(
             Log.noOpLog(),
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             new Concurrency(4),
             walkParameters,
             List.of(),
@@ -456,6 +475,7 @@ class RandomWalkTest {
         var randomWalk = RandomWalk.create(
             Log.noOpLog(),
             offsetGraph,
+            offsetGraphStore.nodeTranslator(offsetGraph.rootNodeMapping()),
             new Concurrency(4),
             walkParameters,
             sourceNodes,
@@ -491,6 +511,7 @@ class RandomWalkTest {
             var randomWalk = RandomWalk.create(
                 Log.noOpLog(),
                 graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
                 new Concurrency(4),
                 new WalkParameters(10, 80, 1.0, 1.0),
                 List.of(),
@@ -538,6 +559,9 @@ class RandomWalkTest {
         @Inject
         private TestGraph graph;
 
+        @Inject
+        private GraphStore graphStore;
+
         @GdlGraph(graphNamePrefix = "weighted")
         public static final String WEIGHTED_GDL =
             "CREATE " +
@@ -563,6 +587,9 @@ class RandomWalkTest {
         @Inject
         private TestGraph weightedGraph;
 
+        @Inject
+        private GraphStore weightedGraphStore;
+
         @Test
         void progressLogging() {
             var log = new GdsTestLog();
@@ -579,6 +606,7 @@ class RandomWalkTest {
                 var randomWalksStream = RandomWalk.create(
                     Log.noOpLog(),
                     graph,
+                    graphStore.nodeTranslator(graph.rootNodeMapping()),
                     new Concurrency(4),
                     new WalkParameters(1000, 10, 0.1, 100_000),
                     List.of(),
@@ -632,6 +660,7 @@ class RandomWalkTest {
                 var randomWalksStream = RandomWalk.create(
                     Log.noOpLog(),
                     weightedGraph,
+                    weightedGraphStore.nodeTranslator(weightedGraph.rootNodeMapping()),
                     new Concurrency(4),
                     new WalkParameters(1000, 10, 0.1, 100_000),
                     List.of(),
@@ -690,6 +719,7 @@ class RandomWalkTest {
             var result = RandomWalk.create(
                 Log.noOpLog(),
                 graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
                 new Concurrency(4),
                 new WalkParameters(10, 80, 1.0, 1.0),
                 List.of(),

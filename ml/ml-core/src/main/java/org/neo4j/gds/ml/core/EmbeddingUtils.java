@@ -91,13 +91,28 @@ public final class EmbeddingUtils {
 
     public static void validateRelationshipWeightPropertyValue(
         Graph graph,
+        NodeTranslator nodeTranslator,
         Concurrency concurrency,
         ExecutorService executorService
     ) {
-        validateRelationshipWeightPropertyValue(graph, concurrency, weight -> !Double.isNaN(weight), "Consider using `defaultValue` when loading the graph.", executorService);
+        validateRelationshipWeightPropertyValue(
+            graph,
+            nodeTranslator,
+            concurrency,
+            weight -> !Double.isNaN(weight),
+            "Consider using `defaultValue` when loading the graph.",
+            executorService
+        );
     }
 
-    public static void validateRelationshipWeightPropertyValue(Graph graph, Concurrency concurrency, DoublePredicate validator, String errorDetails, ExecutorService executorService) {
+    public static void validateRelationshipWeightPropertyValue(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        Concurrency concurrency,
+        DoublePredicate validator,
+        String errorDetails,
+        ExecutorService executorService
+    ) {
         if (!graph.hasRelationshipProperty()) {
             throw new IllegalStateException("Expected a weighted graph");
         }
@@ -105,7 +120,7 @@ public final class EmbeddingUtils {
         var tasks = PartitionUtils.degreePartition(
             graph,
             concurrency,
-            partition -> new RelationshipValidator(graph, partition, validator, errorDetails),
+            partition -> new RelationshipValidator(graph, nodeTranslator, partition, validator, errorDetails),
             Optional.empty()
         );
 
@@ -119,17 +134,20 @@ public final class EmbeddingUtils {
     private static class RelationshipValidator implements Runnable {
 
         private final Graph graph;
+        private final NodeTranslator nodeTranslator;
         private final Partition partition;
         private final DoublePredicate validator;
         private final String errorDetails;
 
         RelationshipValidator(
             Graph graph,
+            NodeTranslator nodeTranslator,
             Partition partition,
             DoublePredicate validator,
             String errorDetails
         ) {
             this.graph = graph;
+            this.nodeTranslator = nodeTranslator;
             this.partition = partition;
             this.validator = validator;
             this.errorDetails = errorDetails;
@@ -146,8 +164,8 @@ public final class EmbeddingUtils {
                         throw new IllegalStateException(
                             formatWithLocale(
                                 "Found an invalid relationship weight between nodes `%d` and `%d` with the property value of `%f`. %s",
-                                partitionLocalGraph.toOriginalNodeId(sourceNodeId),
-                                partitionLocalGraph.toOriginalNodeId(targetNodeId),
+                                nodeTranslator.toOriginalNodeId(sourceNodeId),
+                                nodeTranslator.toOriginalNodeId(targetNodeId),
                                 property,
                                 errorDetails
                             )

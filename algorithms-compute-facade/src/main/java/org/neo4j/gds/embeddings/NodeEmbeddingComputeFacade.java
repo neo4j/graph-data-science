@@ -21,6 +21,7 @@ package org.neo4j.gds.embeddings;
 
 import org.neo4j.gds.NodeEmbeddingsAlgorithmTasks;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.async.AsyncAlgorithmCaller;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.embeddings.node2vec.Node2Vec;
@@ -56,6 +57,7 @@ public class NodeEmbeddingComputeFacade {
 
     public CompletableFuture<TimedAlgorithmResult<Node2VecResult>> node2Vec(
         Graph graph,
+        NodeTranslator nodeTranslator,
         Node2VecParameters parameters,
         JobId jobId,
         boolean logProgress,
@@ -75,6 +77,7 @@ public class NodeEmbeddingComputeFacade {
         var node2Vec = Node2Vec.create(
             log,
             graph,
+            nodeTranslator,
             parameters,
             progressTracker,
             terminationFlag
