@@ -665,6 +665,7 @@ class IntersectingTriangleCountTest {
 
         assertThat(result.globalTriangles()).isEqualTo(0L);
         assertThat(result.localTriangles())
+
             .returns(0L, t -> t.get(nodeTranslator.toMappedNodeId(testGraph.toOriginalNodeId("a"))))
             .returns(0L, t -> t.get(nodeTranslator.toMappedNodeId(testGraph.toOriginalNodeId("b"))))
             .returns(0L, t -> t.get(nodeTranslator.toMappedNodeId(testGraph.toOriginalNodeId("c"))))

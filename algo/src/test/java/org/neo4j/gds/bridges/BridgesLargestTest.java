@@ -25,6 +25,7 @@ import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
+import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
@@ -79,38 +80,46 @@ class BridgesLargestTest {
     @Inject
     private GraphStore graphStore;
 
+    @Inject
+    private IdFunction idFunction;
+
     private Bridge bridge(String from, String to, long[] remainingSizes) {
-        return new Bridge(graph.toOriginalNodeId(from), graph.toOriginalNodeId(to), remainingSizes);
+        return new Bridge(idFunction.of(from), idFunction.of(to), remainingSizes);
     }
 
 
     @Test
     void shouldFindAllBridges() {
         var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
-        var bridges =  Bridges.create(
+        var bridges = Bridges.create(
             graph,
             ProgressTracker.NULL_TRACKER,
             true,
             TerminationFlag.RUNNING_TRUE
         );
 
-        var result = bridges.compute().bridges().stream()
-            .map(b -> new Bridge(
-                nodeTranslator.toOriginalNodeId(b.from()),
-                nodeTranslator.toOriginalNodeId(b.to()),
-                b.remainingSizes()
-        )).toList();
+        var result = bridges.compute()
+            .bridges()
+            .stream()
+            .map(
+                b -> new Bridge(
+                    nodeTranslator.toOriginalNodeId(b.from()),
+                    nodeTranslator.toOriginalNodeId(b.to()),
+                    b.remainingSizes()
+                )
+            )
+            .toList();
 
         assertThat(result)
             .isNotNull()
             .usingRecursiveFieldByFieldElementComparator()
             .containsExactlyInAnyOrder(
-                bridge("a1", "a2",   new long[]{1,1}),
-                bridge("a3", "a4",   new long[]{3,1}),
-                bridge("a3", "a7",   new long[]{2,2}),
-                bridge("a7", "a8",   new long[]{3,1}),
-                bridge("a10", "a11", new long[]{5,4}),
-                bridge("a14", "a13", new long[]{8,1})
+                bridge("a1", "a2", new long[]{1, 1}),
+                bridge("a3", "a4", new long[]{3, 1}),
+                bridge("a3", "a7", new long[]{2, 2}),
+                bridge("a7", "a8", new long[]{3, 1}),
+                bridge("a10", "a11", new long[]{5, 4}),
+                bridge("a14", "a13", new long[]{8, 1})
             );
     }
 }

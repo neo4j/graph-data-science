@@ -28,14 +28,15 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.DefaultPool;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.embeddings.graphsage.GraphSageTestGraph;
 import org.neo4j.gds.embeddings.graphsage.MultiLabelFeatureFunction;
 import org.neo4j.gds.embeddings.graphsage.TrainConfigTransformer;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.logging.Log;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminatedException;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -59,8 +60,7 @@ class MultiLabelGraphSageTrainTest {
     private static final String GDL = GraphSageTestGraph.GDL;
 
     @GdlGraph(graphNamePrefix = "missingArray")
-    public static final String MISSING_ARRAY_GRAPH =
-        " CREATE" +
+    public static final String MISSING_ARRAY_GRAPH = " CREATE" +
         "  (n0:A {p1: 2.0})" +
         "  (n1:A {p1: 2.0, p2: [2.0, 2.0]})" +
         "  (n2:B {p1: 2.0, p2: [2.0, 2.0]})" +
@@ -68,8 +68,7 @@ class MultiLabelGraphSageTrainTest {
         "  (n0)-[:T]->(n1)";
 
     @GdlGraph(graphNamePrefix = "missingArray2")
-    public static final String MISSING_ARRAY_GRAPH2 =
-        " CREATE" +
+    public static final String MISSING_ARRAY_GRAPH2 = " CREATE" +
         "  (n0:A {p1: 2.0, p2: [2.0, 2.0]})" +
         "  (n1:A {p1: 2.0})" +
         "  (n2:B {p1: 2.0, p2: [2.0, 2.0]})" +
@@ -77,8 +76,7 @@ class MultiLabelGraphSageTrainTest {
         "  (n0)-[:T]->(n1)";
 
     @GdlGraph(graphNamePrefix = "unequal")
-    public static final String UNEQUAL_ARRAY_GRAPH =
-        " CREATE" +
+    public static final String UNEQUAL_ARRAY_GRAPH = " CREATE" +
         "  (n0:A {p1: 2.0, p2: [2.0, 2.0]})" +
         "  (n1:A {p1: 2.0, p2: [2.0]})" +
         "  (n2:B {p1: 2.0, p2: [2.0, 2.0]})" +
@@ -98,10 +96,16 @@ class MultiLabelGraphSageTrainTest {
     private GraphStore missingArrayGraphStore;
 
     @Inject
+    private MappedIdFunction missingArrayMappedIdFunction;
+
+    @Inject
     private TestGraph missingArray2Graph;
 
     @Inject
     private GraphStore missingArray2GraphStore;
+
+    @Inject
+    private MappedIdFunction missingArray2MappedIdFunction;
 
     @Inject
     private TestGraph unequalGraph;
@@ -194,7 +198,10 @@ class MultiLabelGraphSageTrainTest {
         GraphSageTrainConfig trainConfig = model.trainConfig();
         assertNotNull(trainConfig);
         assertEquals(1, trainConfig.concurrency().value());
-        assertEquals(List.of("numEmployees", "numIngredients", "rating", "numPurchases", "embedding"), trainConfig.featureProperties());
+        assertEquals(
+            List.of("numEmployees", "numIngredients", "rating", "numPurchases", "embedding"),
+            trainConfig.featureProperties()
+        );
         assertEquals("MEAN", AggregatorType.toString(trainConfig.aggregator()));
         assertEquals("SIGMOID", ActivationFunctionType.toString(trainConfig.activationFunction()));
         assertEquals(64, trainConfig.embeddingDimension());
@@ -207,7 +214,7 @@ class MultiLabelGraphSageTrainTest {
             missingArrayGraph,
             nodeTranslator,
             "p2",
-            nodeTranslator.toOriginalNodeId(missingArrayGraph.toMappedNodeId("n0"))
+            nodeTranslator.toOriginalNodeId(missingArrayMappedIdFunction.of("n0"))
         );
     }
 
@@ -218,7 +225,7 @@ class MultiLabelGraphSageTrainTest {
             missingArray2Graph,
             nodeTranslator,
             "p2",
-            nodeTranslator.toOriginalNodeId(missingArray2Graph.toMappedNodeId("n1"))
+            nodeTranslator.toOriginalNodeId(missingArray2MappedIdFunction.of("n1"))
         );
     }
 
@@ -284,7 +291,11 @@ class MultiLabelGraphSageTrainTest {
         assertThatExceptionOfType(IllegalArgumentException.class)
             .isThrownBy(multiLabelGraphSageTrain::compute)
             .withMessageContaining(
-                formatWithLocale("Missing node property for property key `%s` on node with id `%d`.", property, missingNode)
+                formatWithLocale(
+                    "Missing node property for property key `%s` on node with id `%d`.",
+                    property,
+                    missingNode
+                )
             );
 
     }
@@ -299,11 +310,16 @@ class MultiLabelGraphSageTrainTest {
             .modelName("foo");
         return Stream.of(
             Arguments.of(
-                "default", builder.build()
-            ), Arguments.of(
-                "larger projection", builder.projectedFeatureDimension(10).build()
-            ), Arguments.of(
-                "smaller projection", builder.projectedFeatureDimension(2).build()
+                "default",
+                builder.build()
+            ),
+            Arguments.of(
+                "larger projection",
+                builder.projectedFeatureDimension(10).build()
+            ),
+            Arguments.of(
+                "smaller projection",
+                builder.projectedFeatureDimension(2).build()
             )
         );
 

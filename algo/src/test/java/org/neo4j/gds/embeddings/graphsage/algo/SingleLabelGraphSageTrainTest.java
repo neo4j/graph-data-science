@@ -28,13 +28,14 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.DefaultPool;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.embeddings.graphsage.SingleLabelFeatureFunction;
 import org.neo4j.gds.embeddings.graphsage.TrainConfigTransformer;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.logging.Log;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminatedException;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -54,7 +55,7 @@ import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 class SingleLabelGraphSageTrainTest {
 
     @GdlGraph
-    private static final String DB_CYPHER =         " CREATE" +
+    private static final String DB_CYPHER = " CREATE" +
         "  (n0:Restaurant {dummyProp: 5.0, numEmployees: 2.0,   rating: 5.0, embedding: [1.0, 42.42] })" +
         ", (n1:Restaurant {dummyProp: 5.0, numEmployees: 2.0,   rating: 5.0, embedding: [1.0, 42.42] })" +
         ", (n4:Dish       {dummyProp: 5.0, numIngredients: 5.0, rating: 5.0})" +
@@ -69,8 +70,7 @@ class SingleLabelGraphSageTrainTest {
     private GraphStore graphStore;
 
     @GdlGraph(graphNamePrefix = "missingArray")
-    public static final String MISSING_ARRAY_GRAPH =
-        " CREATE" +
+    public static final String MISSING_ARRAY_GRAPH = " CREATE" +
         "  (n0:A {p1: 2.0})" +
         "  (n1:A {p1: 2.0, p2: [2.0, 2.0]})" +
         "  (n2:B {p1: 2.0, p2: [2.0, 2.0]})" +
@@ -78,8 +78,7 @@ class SingleLabelGraphSageTrainTest {
         "  (n0)-[:T]->(n1)";
 
     @GdlGraph(graphNamePrefix = "missingArray2")
-    public static final String MISSING_ARRAY_GRAPH2 =
-        " CREATE" +
+    public static final String MISSING_ARRAY_GRAPH2 = " CREATE" +
         "  (n0:A {p1: 2.0, p2: [2.0, 2.0]})" +
         "  (n1:A {p1: 2.0})" +
         "  (n2:B {p1: 2.0, p2: [2.0, 2.0]})" +
@@ -87,8 +86,7 @@ class SingleLabelGraphSageTrainTest {
         "  (n0)-[:T]->(n1)";
 
     @GdlGraph(graphNamePrefix = "unequal")
-    public static final String UNEQUAL_ARRAY_GRAPH =
-        " CREATE" +
+    public static final String UNEQUAL_ARRAY_GRAPH = " CREATE" +
         "  (n0:A {p1: 2.0, p2: [2.0, 2.0]})" +
         "  (n1:A {p1: 2.0, p2: [2.0]})" +
         "  (n2:B {p1: 2.0, p2: [2.0, 2.0]})" +
@@ -102,10 +100,16 @@ class SingleLabelGraphSageTrainTest {
     private GraphStore missingArrayGraphStore;
 
     @Inject
+    private MappedIdFunction missingArrayMappedIdFunction;
+
+    @Inject
     private TestGraph missingArray2Graph;
 
     @Inject
     private GraphStore missingArray2GraphStore;
+
+    @Inject
+    private MappedIdFunction missingArray2MappedIdFunction;
 
     @Inject
     private TestGraph unequalGraph;
@@ -115,17 +119,21 @@ class SingleLabelGraphSageTrainTest {
 
     @Test
     void shouldStoreSingleLabelFeatureFunctionInModel() {
-        Graph weightedGraph = graphStore.getGraph(NodeLabel.of("Dish"), RelationshipType.of("REPLACES"), Optional.empty());
+        Graph weightedGraph = graphStore
+            .getGraph(NodeLabel.of("Dish"), RelationshipType.of("REPLACES"), Optional.empty());
         var config = GraphSageTrainConfigImpl.builder()
             .modelUser("")
-            .featureProperties(List.of( "numIngredients", "rating"))
+            .featureProperties(List.of("numIngredients", "rating"))
             .modelName("foo")
             .relationshipWeightProperty("times")
             .build();
 
         var SingleLabelGraphSageTrain = new SingleLabelGraphSageTrain(
             Log.noOpLog(),
-            ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE, weightedGraph, graphStore.nodeTranslator(weightedGraph.rootNodeMapping()),
+            ProgressTracker.NULL_TRACKER,
+            TerminationFlag.RUNNING_TRUE,
+            weightedGraph,
+            graphStore.nodeTranslator(weightedGraph.rootNodeMapping()),
             TrainConfigTransformer.toParameters(config),
             DefaultPool.INSTANCE,
             testGdsVersion,
@@ -141,7 +149,8 @@ class SingleLabelGraphSageTrainTest {
     void runsTrainingOnSingleLabelGraph() {
         String modelName = "gsModel";
 
-        Graph weightedGraph = graphStore.getGraph(NodeLabel.of("Dish"), RelationshipType.of("REPLACES"), Optional.empty());
+        Graph weightedGraph = graphStore
+            .getGraph(NodeLabel.of("Dish"), RelationshipType.of("REPLACES"), Optional.empty());
 
         var graphSageTrainConfig = GraphSageTrainConfigImpl.builder()
             .modelUser("")
@@ -156,7 +165,10 @@ class SingleLabelGraphSageTrainTest {
 
         var graphSageTrain = new SingleLabelGraphSageTrain(
             Log.noOpLog(),
-            ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE, weightedGraph, graphStore.nodeTranslator(weightedGraph.rootNodeMapping()),
+            ProgressTracker.NULL_TRACKER,
+            TerminationFlag.RUNNING_TRUE,
+            weightedGraph,
+            graphStore.nodeTranslator(weightedGraph.rootNodeMapping()),
             TrainConfigTransformer.toParameters(graphSageTrainConfig),
             DefaultPool.INSTANCE,
             testGdsVersion,
@@ -184,7 +196,7 @@ class SingleLabelGraphSageTrainTest {
             missingArrayGraph,
             nodeTranslator,
             "p2",
-            nodeTranslator.toOriginalNodeId(missingArrayGraph.toMappedNodeId("n0"))
+            nodeTranslator.toOriginalNodeId(missingArrayMappedIdFunction.of("n0"))
         );
     }
 
@@ -195,7 +207,7 @@ class SingleLabelGraphSageTrainTest {
             missingArray2Graph,
             nodeTranslator,
             "p2",
-            nodeTranslator.toOriginalNodeId(missingArray2Graph.toMappedNodeId("n1"))
+            nodeTranslator.toOriginalNodeId(missingArray2MappedIdFunction.of("n1"))
         );
     }
 
@@ -212,7 +224,10 @@ class SingleLabelGraphSageTrainTest {
 
         var SingleLabelGraphSageTrain = new SingleLabelGraphSageTrain(
             Log.noOpLog(),
-            ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE, unequalGraph, unequalGraphStore.nodeTranslator(unequalGraph.rootNodeMapping()),
+            ProgressTracker.NULL_TRACKER,
+            TerminationFlag.RUNNING_TRUE,
+            unequalGraph,
+            unequalGraphStore.nodeTranslator(unequalGraph.rootNodeMapping()),
             TrainConfigTransformer.toParameters(config),
             DefaultPool.INSTANCE,
             testGdsVersion,
@@ -242,7 +257,10 @@ class SingleLabelGraphSageTrainTest {
 
         var SingleLabelGraphSageTrain = new SingleLabelGraphSageTrain(
             Log.noOpLog(),
-            ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE, graph, nodeTranslator,
+            ProgressTracker.NULL_TRACKER,
+            TerminationFlag.RUNNING_TRUE,
+            graph,
+            nodeTranslator,
             TrainConfigTransformer.toParameters(config),
             DefaultPool.INSTANCE,
             testGdsVersion,
@@ -251,7 +269,11 @@ class SingleLabelGraphSageTrainTest {
         assertThatExceptionOfType(IllegalArgumentException.class)
             .isThrownBy(SingleLabelGraphSageTrain::compute)
             .withMessageContaining(
-                formatWithLocale("Missing node property for property key `%s` on node with id `%d`.", property, missingNode)
+                formatWithLocale(
+                    "Missing node property for property key `%s` on node with id `%d`.",
+                    property,
+                    missingNode
+                )
             );
 
     }
@@ -265,11 +287,16 @@ class SingleLabelGraphSageTrainTest {
             .modelName("foo");
         return Stream.of(
             Arguments.of(
-                "default", builder.build()
-            ), Arguments.of(
-                "larger projection", builder.projectedFeatureDimension(10).build()
-            ), Arguments.of(
-                "smaller projection", builder.projectedFeatureDimension(2).build()
+                "default",
+                builder.build()
+            ),
+            Arguments.of(
+                "larger projection",
+                builder.projectedFeatureDimension(10).build()
+            ),
+            Arguments.of(
+                "smaller projection",
+                builder.projectedFeatureDimension(2).build()
             )
         );
 
@@ -278,7 +305,8 @@ class SingleLabelGraphSageTrainTest {
     @Test
     void testTermination() {
         String modelName = "gsModel";
-        Graph weightedGraph = graphStore.getGraph(NodeLabel.of("Dish"), RelationshipType.of("REPLACES"), Optional.empty());
+        Graph weightedGraph = graphStore
+            .getGraph(NodeLabel.of("Dish"), RelationshipType.of("REPLACES"), Optional.empty());
 
         var graphSageTrainConfig = GraphSageTrainConfigImpl.builder()
             .modelUser("")
@@ -293,7 +321,10 @@ class SingleLabelGraphSageTrainTest {
 
         var graphSageTrain = new SingleLabelGraphSageTrain(
             Log.noOpLog(),
-            ProgressTracker.NULL_TRACKER, TerminationFlag.STOP_RUNNING, weightedGraph, graphStore.nodeTranslator(weightedGraph.rootNodeMapping()),
+            ProgressTracker.NULL_TRACKER,
+            TerminationFlag.STOP_RUNNING,
+            weightedGraph,
+            graphStore.nodeTranslator(weightedGraph.rootNodeMapping()),
             TrainConfigTransformer.toParameters(graphSageTrainConfig),
             DefaultPool.INSTANCE,
             testGdsVersion,

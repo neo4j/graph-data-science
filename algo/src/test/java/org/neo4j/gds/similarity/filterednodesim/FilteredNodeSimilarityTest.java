@@ -30,6 +30,7 @@ import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
+import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.similarity.FilteringParameters;
@@ -52,28 +53,30 @@ import static org.neo4j.gds.compat.TestLog.INFO;
 class FilteredNodeSimilarityTest {
 
     @GdlGraph
-    private static final String DB_CYPHER =
-        "CREATE" +
-            "  (a:Person)" +
-            ", (b:Person)" +
-            ", (c:Person)" +
-            ", (d:Person)" +
-            ", (i1:Item)" +
-            ", (i2:Item)" +
-            ", (i3:Item)" +
-            ", (i4:Item)" +
-            ", (a)-[:LIKES {prop: 1.0}]->(i1)" +
-            ", (a)-[:LIKES {prop: 1.0}]->(i2)" +
-            ", (a)-[:LIKES {prop: 2.0}]->(i3)" +
-            ", (b)-[:LIKES {prop: 1.0}]->(i1)" +
-            ", (b)-[:LIKES {prop: 1.0}]->(i2)" +
-            ", (c)-[:LIKES {prop: 1.0}]->(i3)" +
-            ", (d)-[:LIKES {prop: 0.5}]->(i1)" +
-            ", (d)-[:LIKES {prop: 1.0}]->(i2)" +
-            ", (d)-[:LIKES {prop: 1.0}]->(i3)";
+    private static final String DB_CYPHER = "CREATE" +
+        "  (a:Person)" +
+        ", (b:Person)" +
+        ", (c:Person)" +
+        ", (d:Person)" +
+        ", (i1:Item)" +
+        ", (i2:Item)" +
+        ", (i3:Item)" +
+        ", (i4:Item)" +
+        ", (a)-[:LIKES {prop: 1.0}]->(i1)" +
+        ", (a)-[:LIKES {prop: 1.0}]->(i2)" +
+        ", (a)-[:LIKES {prop: 2.0}]->(i3)" +
+        ", (b)-[:LIKES {prop: 1.0}]->(i1)" +
+        ", (b)-[:LIKES {prop: 1.0}]->(i2)" +
+        ", (c)-[:LIKES {prop: 1.0}]->(i3)" +
+        ", (d)-[:LIKES {prop: 0.5}]->(i1)" +
+        ", (d)-[:LIKES {prop: 1.0}]->(i2)" +
+        ", (d)-[:LIKES {prop: 1.0}]->(i3)";
 
     @Inject
     private TestGraph graph;
+
+    @Inject
+    private IdFunction idFunction;
 
     @Inject
     private GraphStore graphStore;
@@ -81,7 +84,7 @@ class FilteredNodeSimilarityTest {
     @Test
     void should() {
         var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
-        var sourceNodeFilter = Stream.of("a", "b", "c").map(graph::toOriginalNodeId).collect(Collectors.toSet());
+        var sourceNodeFilter = Stream.of("a", "b", "c").map(idFunction::of).collect(Collectors.toSet());
 
         var nodeSimParams = createNodeSimParams(1, 10, false);
         var params = createFilteredNodeSimParams(sourceNodeFilter, nodeSimParams);
@@ -114,7 +117,7 @@ class FilteredNodeSimilarityTest {
     @Test
     void shouldSurviveIoannisObjections() {
         var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
-        var sourceNodeFilter = Set.of(graph.toOriginalNodeId("d"));
+        var sourceNodeFilter = Set.of(idFunction.of("d"));
 
         var nodeSimParams = createNodeSimParams(1, 10, false);
         var params = createFilteredNodeSimParams(sourceNodeFilter, nodeSimParams);
@@ -147,7 +150,7 @@ class FilteredNodeSimilarityTest {
     @ValueSource(booleans = {true, false})
     void shouldSurviveIoannisFurtherObjections(boolean enableWcc) {
         var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
-        var sourceNodeFilter = Set.of(graph.toOriginalNodeId("d"));
+        var sourceNodeFilter = Set.of(idFunction.of("d"));
 
         var nodeSimParams = createNodeSimParams(1, 1, enableWcc);
         var params = createFilteredNodeSimParams(sourceNodeFilter, nodeSimParams);
@@ -179,7 +182,7 @@ class FilteredNodeSimilarityTest {
     @ParameterizedTest
     @ValueSource(ints = {1, 2})
     void shouldLogProgressAccurately(int concurrencyValue) {
-        var sourceNodeFilter = Set.of(graph.toOriginalNodeId("c"), graph.toOriginalNodeId("d"));
+        var sourceNodeFilter = Set.of(idFunction.of("c"), idFunction.of("d"));
 
         var nodeSimParams = createNodeSimParams(concurrencyValue, 1, false);
         var params = createFilteredNodeSimParams(sourceNodeFilter, nodeSimParams);
