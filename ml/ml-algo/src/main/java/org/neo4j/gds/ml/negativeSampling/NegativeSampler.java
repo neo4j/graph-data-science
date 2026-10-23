@@ -58,6 +58,7 @@ public interface NegativeSampler {
 
             return new UserInputNegativeSampler(
                 negativeExampleGraph,
+                graphStore.nodeTranslator(negativeExampleGraph.rootNodeMapping()),
                 testTrainFraction,
                 randomSeed,
                 sourceLabels,
