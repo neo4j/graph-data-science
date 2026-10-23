@@ -49,7 +49,7 @@ class TelemetryLoggerImplTest {
 
         assertThat(entry).isEqualTo(new TelemetryLoggerImpl.AlgorithmLogEntry(
             42,
-            testConfig.jobId().asString(),
+            testConfig.jobId().value(),
             "pageRank",
             1500L,
             List.of(),
@@ -74,7 +74,7 @@ class TelemetryLoggerImplTest {
 
         assertThat(entry).isEqualTo(new TelemetryLoggerImpl.AlgorithmLogEntry(
             1337,
-            configWithParams.jobId().asString(),
+            configWithParams.jobId().value(),
             "louvain",
             2500L,
             List.of("optionalParam"),

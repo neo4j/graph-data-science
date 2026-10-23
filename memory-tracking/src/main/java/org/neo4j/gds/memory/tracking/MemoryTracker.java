@@ -53,7 +53,7 @@ public final class MemoryTracker implements TaskStoreListener, GraphStoreAddedEv
     }
 
     public synchronized void track(String username, String taskName, JobId jobId, long memoryEstimate) {
-        log.debug("Tracking %s:  %s bytes", jobId.asString(), memoryEstimate);
+        log.debug("Tracking %s:  %s bytes", jobId.value(), memoryEstimate);
         taskMemoryContainer.reserve(username, taskName, jobId, memoryEstimate);
         log.debug("Available memory after tracking task: %s bytes", availableMemory());
     }
@@ -69,7 +69,7 @@ public final class MemoryTracker implements TaskStoreListener, GraphStoreAddedEv
             throw new TotalMemoryReservationExceededException(taskName, memoryEstimate, initialMemory);
         }
         var availableMemory = availableMemory();
-        log.debug("Trying to track %s:  %s bytes. Available memory: %s bytes", jobId.asString(), memoryEstimate, availableMemory);
+        log.debug("Trying to track %s:  %s bytes. Available memory: %s bytes", jobId.value(), memoryEstimate, availableMemory);
         if (memoryEstimate > availableMemory) {
             throw new AvailableMemoryReservationExceededException(taskName, memoryEstimate, availableMemory);
         }
@@ -119,7 +119,7 @@ public final class MemoryTracker implements TaskStoreListener, GraphStoreAddedEv
         log.debug("Removing task: %s", taskDescription);
         var jobId = storedTask.jobId();
         var removed = taskMemoryContainer.removeTask(storedTask);
-        log.debug("Removed task %s (%s):  %s bytes", taskDescription, jobId.asString(), removed);
+        log.debug("Removed task %s (%s):  %s bytes", taskDescription, jobId.value(), removed);
         log.debug("Available memory after removing task: %s bytes", availableMemory());
         log.debug("Done removing task: %s", taskDescription);
     }

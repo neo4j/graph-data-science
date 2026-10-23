@@ -26,7 +26,4 @@ public record JobId(String value) {
         this("jid-" + UUID.randomUUID());
     }
 
-    public String asString() {
-        return value;
-    }
 }

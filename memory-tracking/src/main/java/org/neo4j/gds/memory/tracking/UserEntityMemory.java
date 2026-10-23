@@ -31,6 +31,6 @@ public record UserEntityMemory(String user, String name, String entity, long mem
     }
 
     static UserEntityMemory createTask(String username, String name, JobId jobId, long memoryInBytes) {
-        return new UserEntityMemory(username, name, jobId.asString(), memoryInBytes);
+        return new UserEntityMemory(username, name, jobId.value(), memoryInBytes);
     }
 }

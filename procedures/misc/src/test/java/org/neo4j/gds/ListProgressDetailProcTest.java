@@ -66,7 +66,7 @@ class ListProgressDetailProcTest extends BaseProgressTest {
             "CALL gds.listProgress() YIELD jobId RETURN jobId",
             row -> jobIdRef.set(new JobId(row.getString("jobId")))
         );
-        this.jobId = jobIdRef.get().asString();
+        this.jobId = jobIdRef.get().value();
     }
 
     @Test

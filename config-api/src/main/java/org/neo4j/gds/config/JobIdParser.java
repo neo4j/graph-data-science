@@ -44,6 +44,6 @@ public final class JobIdParser {
     }
 
     public static String asString(JobId jobId) {
-        return jobId.asString();
+        return jobId.value();
     }
 }

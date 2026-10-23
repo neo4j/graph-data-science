@@ -78,7 +78,7 @@ public class TelemetryLoggerImpl implements TelemetryLogger {
         try {
             var logEntry = new AlgorithmLogEntry(
                 graphId,
-                jobId.asString(),
+                jobId.value(),
                 algorithm,
                 computeMillis,
                 configuredParameters,
@@ -116,7 +116,7 @@ public class TelemetryLoggerImpl implements TelemetryLogger {
         try {
             var logEntry = new ExportLogEntry(
                 graphName,
-                jobId.asString(),
+                jobId.value(),
                 kind,
                 exportedRecords,
                 exportedBytes,

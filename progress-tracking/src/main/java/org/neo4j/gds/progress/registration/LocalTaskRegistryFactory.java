@@ -52,7 +52,7 @@ public class LocalTaskRegistryFactory implements TaskRegistryFactory {
             throw new IllegalArgumentException(
                 formatWithLocale(
                     "There's already a job running with jobId '%s'. Existing Job: (desc: `%s`, status: `%s`)",
-                    jobId.asString(),
+                    jobId.value(),
                     firstActiveTask.description(),
                     firstActiveTask.status()
                 )
@@ -67,7 +67,7 @@ public class LocalTaskRegistryFactory implements TaskRegistryFactory {
         var tasks = taskStore.lookup(user, jobId);
 
         if (tasks.isEmpty()) {
-            log.warn("cannot attach to job '" + jobId.asString() + "'");
+            log.warn("cannot attach to job '" + jobId.value() + "'");
 
             // if you got here, it is because something went wrong.
             // that this corner case exists is an artifact of the design, c'est la vie. go fix that.
@@ -80,7 +80,7 @@ public class LocalTaskRegistryFactory implements TaskRegistryFactory {
             // we can't tell, and thus we are left with what to do. throw an exception, throw toys out the pram?
             // tempting, but no, that would be disproportionately disruptive for users.
             // so we fall back to newing up, like nothing happened; and hope we fix the design in future
-            log.warn("falling back to overriding job '" + jobId.asString() + "'");
+            log.warn("falling back to overriding job '" + jobId.value() + "'");
             return newInstance(jobId);
         }
 

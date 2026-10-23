@@ -136,7 +136,7 @@ class PerDatabaseTaskStoreTest {
             .allMatch(task -> task.user().equals(alice));
 
         assertThat(taskStore.lookup(alice, new JobId("42"))).first()
-            .matches(task -> task.jobId().asString().equals("42"))
+            .matches(task -> task.jobId().value().equals("42"))
             .matches(task -> task.user().equals(alice));
     }
 

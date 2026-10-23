@@ -78,7 +78,7 @@ public record ProgressResult(
     public ProgressResult(String username, Task task, JobId jobId, String taskName) {
         this(
             username,
-            jobId.asString(),
+            jobId.value(),
             taskName,
             StructuredOutputHelper.computeProgress(task.getProgress()),
             StructuredOutputHelper.progressBar(task.getProgress(), 10),
