@@ -19,7 +19,7 @@
  */
 package org.neo4j.gds.embeddings;
 
-import org.neo4j.gds.InputNodes;
+import org.neo4j.gds.TranslatedInputNodes;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -57,7 +57,6 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class NodeEmbeddingComputeFacadeTest {
     private static final Optional<Long> NO_RANDOM_SEED = Optional.empty();
-    private static final InputNodes NO_SOURCE_NODES = InputNodes.EMPTY_INPUT_NODES;
 
     @Mock(strictness = Mock.Strictness.LENIENT)
     private ProgressTrackerFactory progressTrackerFactoryMock;
@@ -129,7 +128,7 @@ class NodeEmbeddingComputeFacadeTest {
             );
 
             var samplingWalkParameters = new SamplingWalkParameters(
-                NO_SOURCE_NODES,
+                TranslatedInputNodes.EMPTY,
                 10,
                 80,
                 1.0,

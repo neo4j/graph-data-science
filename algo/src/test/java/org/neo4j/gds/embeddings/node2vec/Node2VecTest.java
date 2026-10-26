@@ -32,7 +32,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.neo4j.gds.NodeEmbeddingsAlgorithmTasks;
-import org.neo4j.gds.InputNodes;
+import org.neo4j.gds.TranslatedInputNodes;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.RelationshipType;
@@ -77,7 +77,6 @@ import static org.neo4j.gds.assertj.Extractors.removingThreadId;
 @GdlExtension
 class Node2VecTest {
 
-    private static final InputNodes NO_SOURCE_NODES = InputNodes.EMPTY_INPUT_NODES;
     private static final Optional<Long> NO_RANDOM_SEED = Optional.empty();
 
     @GdlGraph
@@ -124,7 +123,7 @@ class Node2VecTest {
         );
 
         var samplingWalkParameters = new SamplingWalkParameters(
-            NO_SOURCE_NODES,
+            TranslatedInputNodes.EMPTY,
             10,
             80,
             1.0,
@@ -163,7 +162,7 @@ class Node2VecTest {
         var negativeGraph = negativeGraphStore.getUnion();
 
         var walkParameters = new SamplingWalkParameters(
-            NO_SOURCE_NODES,
+            TranslatedInputNodes.EMPTY,
             10,
             80,
             1.0,
@@ -209,7 +208,7 @@ class Node2VecTest {
         var concurrency = new Concurrency(1);
         int embeddingDimension = 8;
         var walkParameters = new SamplingWalkParameters(
-            NO_SOURCE_NODES,
+            TranslatedInputNodes.EMPTY,
             1,
             20,
             1.0,
@@ -264,7 +263,7 @@ class Node2VecTest {
 
         int embeddingDimension = 8;
         var walkParameters = new SamplingWalkParameters(
-            NO_SOURCE_NODES,
+            TranslatedInputNodes.EMPTY,
             1,
             20,
             1.0,
@@ -343,7 +342,7 @@ class Node2VecTest {
     void twoRunsSameRandomSeedDifferentConcurrency() {
         int embeddingDimension = 8;
         var walkParameters = new SamplingWalkParameters(
-            NO_SOURCE_NODES,
+            TranslatedInputNodes.EMPTY,
             1,
             20,
             1.0,
@@ -496,7 +495,7 @@ class Node2VecTest {
         var secondNodeTranslator = secondGraphStore.nodeTranslator(secondGraph.rootNodeMapping());
 
         var walkParameters = new SamplingWalkParameters(
-            NO_SOURCE_NODES,
+            TranslatedInputNodes.EMPTY,
             10,
             80,
             1.0,
@@ -554,7 +553,7 @@ class Node2VecTest {
         var unweighted = graphStore.getGraph(RelationshipType.of("REL"), Optional.empty());
 
         var walkParameters = new SamplingWalkParameters(
-            NO_SOURCE_NODES,
+            TranslatedInputNodes.EMPTY,
             10,
             80,
             1.0,
@@ -625,7 +624,7 @@ class Node2VecTest {
     void shouldLogProgressForNode2VecWithRelationshipWeights() {
 
         var walkParameters = new SamplingWalkParameters(
-            NO_SOURCE_NODES,
+            TranslatedInputNodes.EMPTY,
             10,
             80,
             1.0,
@@ -699,7 +698,7 @@ class Node2VecTest {
         );
 
         var samplingWalkParameters = new SamplingWalkParameters(
-            NO_SOURCE_NODES,
+            TranslatedInputNodes.EMPTY,
             10,
             80,
             1.0,
@@ -756,7 +755,7 @@ class Node2VecTest {
         );
 
         var samplingWalkParameters = new SamplingWalkParameters(
-            NO_SOURCE_NODES,
+            TranslatedInputNodes.EMPTY,
             10,
             80,
             1.0,

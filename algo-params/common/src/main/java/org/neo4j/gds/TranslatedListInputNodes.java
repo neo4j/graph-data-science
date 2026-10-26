@@ -19,19 +19,7 @@
  */
 package org.neo4j.gds;
 
-import java.util.Collection;
 import java.util.List;
 
-public class TranslatedListInputNodes implements TranslatedInputNodes {
-    private final List<Long> sourceNodes;
-
-    public TranslatedListInputNodes(List<Long> sourceNodes) {
-        this.sourceNodes = sourceNodes;
-    }
-
-    @Override
-    public Collection<Long> inputNodes() {
-        return sourceNodes;
-    }
-
+public record TranslatedListInputNodes(List<Long> inputNodes) implements TranslatedInputNodes {
 }

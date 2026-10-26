@@ -20,8 +20,11 @@
 package org.neo4j.gds;
 
 import java.util.Collection;
+import java.util.List;
 
 public interface TranslatedInputNodes {
+    TranslatedInputNodes EMPTY = List::of;
+
     Collection<Long> inputNodes();
 
     default int size() {

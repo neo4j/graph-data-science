@@ -19,7 +19,7 @@
  */
 package org.neo4j.gds.embeddings.node2vec;
 
-import org.neo4j.gds.InputNodes;
+import org.neo4j.gds.TranslatedInputNodes;
 
 import org.agrona.collections.MutableLong;
 import org.junit.jupiter.api.Test;
@@ -45,8 +45,6 @@ import static org.mockito.Mockito.mock;
 
 class Node2VecProgressTrackingTest {
 
-    private static final InputNodes NO_SOURCE_NODES = InputNodes.EMPTY_INPUT_NODES;
-
     private static final GraphStore graphStore = new RandomGraphGeneratorBuilder()
         .nodeCount(300)
         .relationshipDistribution(RelationshipDistribution.RANDOM)
@@ -62,7 +60,7 @@ class Node2VecProgressTrackingTest {
     void iterationLoggingShouldNotHang() {
         var concurrency = 8;
         var walkParameters = new SamplingWalkParameters(
-            NO_SOURCE_NODES,
+            TranslatedInputNodes.EMPTY,
             50,
             80,
             2.0,

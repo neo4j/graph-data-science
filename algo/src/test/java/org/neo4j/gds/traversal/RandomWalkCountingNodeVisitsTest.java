@@ -75,7 +75,7 @@ class RandomWalkCountingNodeVisitsTest {
             nodeTranslator,
             new Concurrency(concurrency),
             new WalkParameters(10, 80, 1.0, 1.0),
-            new ListInputNodes(List.of()).translate(graphStore.nodeTranslator(graph.rootNodeMapping())),
+            new ListInputNodes(List.of()).translate(nodeTranslator),
             Optional.of(19L),
             ProgressTracker.NULL_TRACKER,
             DefaultPool.INSTANCE,
