@@ -20,7 +20,6 @@
 package org.neo4j.gds.core.write;
 
 import org.neo4j.gds.api.ExportedRelationship;
-import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.nodeproperties.ValueType;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
@@ -48,19 +47,6 @@ public final class NativeRelationshipStreamExporter extends StatementApi impleme
     private final int batchSize;
     private final TerminationFlag terminationFlag;
     private final ProgressTracker progressTracker;
-
-    public static RelationshipStreamExporterBuilder builder(
-        Log log,
-        TransactionContext transactionContext,
-        NodeTranslator nodeTranslator,
-        Stream<ExportedRelationship> relationships,
-        TerminationFlag terminationFlag
-    ) {
-        return new NativeRelationshipStreamExporterBuilder(log, transactionContext)
-            .withRelationships(relationships)
-            .withIdMappingOperator(nodeTranslator::toOriginalNodeId)
-            .withTerminationFlag(terminationFlag);
-    }
 
     NativeRelationshipStreamExporter(
         Log log,

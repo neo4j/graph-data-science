@@ -94,13 +94,17 @@ class NativeRelationshipExporterTest extends BaseTest {
 
     @Test
     void doesNotExportWhenNotAllowed() {
-        Graph graph = createStoreLoaderBuilder()
+        var graphStore = createStoreLoaderBuilder()
             .graphName("foo")
             .build()
-            .graph();
+            .graphStore();
 
         var secureTransaction = TestSupport.fullAccessTransaction(db).withRestrictedAccess(StaticAccessMode.READ);
-        var exporter = NativeRelationshipExporter.builder(secureTransaction, graph, RUNNING_TRUE).build();
+        var exporter = new NativeRelationshipExporterBuilder(secureTransaction)
+            .withGraph(graphStore.getUnion())
+            .withIdMappingOperator(graphStore.nodeTranslator()::toOriginalNodeId)
+            .withTerminationFlag(RUNNING_TRUE)
+            .build();
 
         assertThatExceptionOfType(AuthorizationViolationException.class)
             .isThrownBy(() -> exporter.write("OUT_TYPE"));
@@ -127,12 +131,10 @@ class NativeRelationshipExporterTest extends BaseTest {
             .build()
             .graphStore();
 
-        NativeRelationshipExporter
-            .builder(
-                TestSupport.fullAccessTransaction(db),
-                graphStore.getGraph(RelationshipType.of("NEW_REL"), Optional.of("newWeight")),
-                RUNNING_TRUE
-            )
+        new NativeRelationshipExporterBuilder(TestSupport.fullAccessTransaction(db))
+            .withGraph(graphStore.getGraph(RelationshipType.of("NEW_REL"), Optional.of("newWeight")))
+            .withIdMappingOperator(graphStore.nodeTranslator()::toOriginalNodeId)
+            .withTerminationFlag(RUNNING_TRUE)
             .withRelationPropertyTranslator(relProperty -> Values.longValue((long) relProperty))
             .build()
             .write("NEW_REL", "newWeight");
@@ -175,7 +177,8 @@ class NativeRelationshipExporterTest extends BaseTest {
     void progressLogging() {
         // given a graph of 20 rels
         // this abuses id mapping
-        Graph graph = GdlFactory.of("(a)-[:T]->(b),".repeat(20)).build().getUnion();
+        var graphStore = GdlFactory.of("(a)-[:T]->(b),".repeat(20)).build();
+        Graph graph = graphStore.getUnion();
 
         // with a rel exporter
         var log = new GdsTestLog();
@@ -189,8 +192,10 @@ class NativeRelationshipExporterTest extends BaseTest {
             TaskRegistry.noOpTaskRegistry()
         );
 
-        var exporter = NativeRelationshipExporter
-            .builder(TestSupport.fullAccessTransaction(db), graph, TerminationFlag.RUNNING_TRUE)
+        var exporter = new NativeRelationshipExporterBuilder(TestSupport.fullAccessTransaction(db))
+            .withGraph(graph)
+            .withIdMappingOperator(graphStore.nodeTranslator()::toOriginalNodeId)
+            .withTerminationFlag(TerminationFlag.RUNNING_TRUE)
             .withProgressTracker(progressTracker)
             .build();
 
@@ -237,14 +242,16 @@ class NativeRelationshipExporterTest extends BaseTest {
             storeLoaderBuilder.addRelationshipProperty(PropertyMapping.of(Key.simple("weight"), DefaultValue.of(PROPERTY_VALUE_IF_MISSING)));
         }
 
-        Graph fromGraph = storeLoaderBuilder
+        var fromGraphStore = storeLoaderBuilder
             .build()
-            .graph();
+            .graphStore();
 
 
         // export into new database
-        return NativeRelationshipExporter
-            .builder(TestSupport.fullAccessTransaction(db), fromGraph, RUNNING_TRUE)
+        return new NativeRelationshipExporterBuilder(TestSupport.fullAccessTransaction(db))
+            .withGraph(fromGraphStore.getUnion())
+            .withIdMappingOperator(fromGraphStore.nodeTranslator()::toOriginalNodeId)
+            .withTerminationFlag(RUNNING_TRUE)
             .withBatchSize(1)
             .build();
     }
