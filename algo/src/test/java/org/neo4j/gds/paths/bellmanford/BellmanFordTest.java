@@ -21,6 +21,7 @@ package org.neo4j.gds.paths.bellmanford;
 
 import org.assertj.core.data.Offset;
 import org.junit.jupiter.api.Test;
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.TestProgressTracker;
 import org.neo4j.gds.api.schema.Direction;
@@ -49,18 +50,17 @@ import static org.neo4j.gds.compat.TestLog.INFO;
 @GdlExtension
 class BellmanFordTest {
     @GdlGraph
-    private static final String DB_CYPHER =
-        "CREATE " +
-            "  (a0)," +
-            "  (a1)," +
-            "  (a2)," +
-            "  (a3)," +
-            "  (a4)," +
-            "  (a0)-[:R {weight:  1.0}]->(a1)," +
-            "  (a0)-[:R {weight: -1.0}]->(a2)," +
-            "  (a0)-[:R {weight: 10.0}]->(a3)," +
-            "  (a3)-[:R {weight: -8.0}]->(a4)," +
-            "  (a1)-[:R {weight:  3.0}]->(a4) ";
+    private static final String DB_CYPHER = "CREATE " +
+        "  (a0)," +
+        "  (a1)," +
+        "  (a2)," +
+        "  (a3)," +
+        "  (a4)," +
+        "  (a0)-[:R {weight:  1.0}]->(a1)," +
+        "  (a0)-[:R {weight: -1.0}]->(a2)," +
+        "  (a0)-[:R {weight: 10.0}]->(a3)," +
+        "  (a3)-[:R {weight: -8.0}]->(a4)," +
+        "  (a1)-[:R {weight:  3.0}]->(a4) ";
 
     @Inject
     private TestGraph graph;
@@ -69,18 +69,17 @@ class BellmanFordTest {
     private MappedIdFunction mappedIdFunction;
 
     @GdlGraph(graphNamePrefix = "loop")
-    private static final String LOOP_DB_CYPHER =
-        "CREATE " +
-            "  (a0)," +
-            "  (a1)," +
-            "  (a2)," +
-            "  (a3)," +
-            "  (a4)," +
-            "  (a0)-[:R {weight:  1.0}]->(a1)," +
-            "  (a0)-[:R {weight: 10.0}]->(a2)," +
-            "  (a2)-[:R {weight: -8.0}]->(a3)," +
-            "  (a3)-[:R {weight: -4.0}]->(a4)," +
-            "  (a4)-[:R {weight:  1.0}]->(a2) ";
+    private static final String LOOP_DB_CYPHER = "CREATE " +
+        "  (a0)," +
+        "  (a1)," +
+        "  (a2)," +
+        "  (a3)," +
+        "  (a4)," +
+        "  (a0)-[:R {weight:  1.0}]->(a1)," +
+        "  (a0)-[:R {weight: 10.0}]->(a2)," +
+        "  (a2)-[:R {weight: -8.0}]->(a3)," +
+        "  (a3)-[:R {weight: -4.0}]->(a4)," +
+        "  (a4)-[:R {weight:  1.0}]->(a2) ";
 
     @Inject
     private TestGraph loopGraph;
@@ -90,24 +89,23 @@ class BellmanFordTest {
 
     // another graph: https://www.javatpoint.com/bellman-ford-algorithm
     @GdlGraph(graphNamePrefix = "third")
-    private static final String EXAMPLE_2_DB_CYPHER =
-        "CREATE " +
-            "  (A)," +
-            "  (B)," +
-            "  (C)," +
-            "  (D)," +
-            "  (E)," +
-            "  (F)," +
-            "  (L)," +
-            "  (A)-[:R {weight:  6.0}]->(B)," +
-            "  (A)-[:R {weight:  4.0}]->(C)," +
-            "  (A)-[:R {weight:  5.0}]->(D)," +
-            "  (B)-[:R {weight: -1.0}]->(E)," +
-            "  (C)-[:R {weight: -2.0}]->(B)," +
-            "  (C)-[:R {weight:  3.0}]->(E)," +
-            "  (D)-[:R {weight: -2.0}]->(C)," +
-            "  (D)-[:R {weight: -1.0}]->(F)," +
-            "  (E)-[:R {weight:  3.0}]->(F) ";
+    private static final String EXAMPLE_2_DB_CYPHER = "CREATE " +
+        "  (A)," +
+        "  (B)," +
+        "  (C)," +
+        "  (D)," +
+        "  (E)," +
+        "  (F)," +
+        "  (L)," +
+        "  (A)-[:R {weight:  6.0}]->(B)," +
+        "  (A)-[:R {weight:  4.0}]->(C)," +
+        "  (A)-[:R {weight:  5.0}]->(D)," +
+        "  (B)-[:R {weight: -1.0}]->(E)," +
+        "  (C)-[:R {weight: -2.0}]->(B)," +
+        "  (C)-[:R {weight:  3.0}]->(E)," +
+        "  (D)-[:R {weight: -2.0}]->(C)," +
+        "  (D)-[:R {weight: -1.0}]->(F)," +
+        "  (E)-[:R {weight:  3.0}]->(F) ";
 
     @Inject
     private TestGraph thirdGraph;
@@ -127,7 +125,7 @@ class BellmanFordTest {
         var result = new BellmanFord(
             graph,
             ProgressTracker.NULL_TRACKER,
-            a[0],
+            new TranslatedInputNode(a[0]),
             true,
             true,
             new Concurrency(1),
@@ -164,7 +162,7 @@ class BellmanFordTest {
         var result = new BellmanFord(
             loopGraph,
             ProgressTracker.NULL_TRACKER,
-            a0,
+            new TranslatedInputNode(a0),
             true,
             true,
             new Concurrency(1),
@@ -183,7 +181,7 @@ class BellmanFordTest {
         var result = new BellmanFord(
             loopGraph,
             ProgressTracker.NULL_TRACKER,
-            a0,
+            new TranslatedInputNode(a0),
             false,
             true,
             new Concurrency(1),
@@ -210,7 +208,7 @@ class BellmanFordTest {
         var result = new BellmanFord(
             thirdGraph,
             ProgressTracker.NULL_TRACKER,
-            nodes[0],
+            new TranslatedInputNode(nodes[0]),
             true,
             true,
             new Concurrency(1),
@@ -248,7 +246,7 @@ class BellmanFordTest {
     @Test
     void shouldLogProgress() {
         var parameters = new BellmanFordParameters(
-            mappedIdFunction.of("a0"),
+            new TranslatedInputNode(mappedIdFunction.of("a0")),
             false,
             true,
             new Concurrency(4)
@@ -306,7 +304,7 @@ class BellmanFordTest {
         var bellmanFord = new BellmanFord(
             newGraph,
             ProgressTracker.NULL_TRACKER,
-            start,
+            new TranslatedInputNode(start),
             true,
             true,
             new Concurrency(4),
@@ -319,7 +317,7 @@ class BellmanFordTest {
         var dijkstraAlgo = DijkstraFactory
             .singleSource(
                 newGraph,
-                start,
+                new TranslatedInputNode(start),
                 true,
                 Optional.empty(),
                 ProgressTracker.NULL_TRACKER,

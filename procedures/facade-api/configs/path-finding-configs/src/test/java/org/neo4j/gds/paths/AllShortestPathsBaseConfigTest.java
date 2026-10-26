@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.paths;
 
+import org.neo4j.gds.InputNode;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.core.CypherMapWrapper;
 import org.neo4j.gds.paths.dijkstra.config.AllShortestPathsDijkstraStreamConfigImpl;
@@ -36,7 +37,7 @@ class AllShortestPathsBaseConfigTest {
 
         var config = new AllShortestPathsDijkstraStreamConfigImpl(cypherMapWrapper);
 
-        assertThat(config.sourceNode()).isEqualTo(42L);
+        assertThat(config.sourceNode()).isEqualTo(new InputNode(42L));
     }
 
     @Test
@@ -47,7 +48,7 @@ class AllShortestPathsBaseConfigTest {
 
         var config = new AllShortestPathsDijkstraStreamConfigImpl(cypherMapWrapper);
 
-        assertThat(config.sourceNode()).isEqualTo(42L);
+        assertThat(config.sourceNode()).isEqualTo(new InputNode(42L));
     }
 
     @Test

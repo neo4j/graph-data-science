@@ -21,6 +21,7 @@ package org.neo4j.gds.paths.traverse.bfs;
 
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.TestProgressTracker;
@@ -51,11 +52,11 @@ import static org.neo4j.gds.compat.TestLog.INFO;
 /**
  * Graph:
  *
- * (b)   (e)
+ * (b) (e)
  * 2/ 1\ 2/ 1\
- * >(a)  (d)  ((g))
+ * >(a) (d) ((g))
  * 1\ 2/ 1\ 2/
- * (c)   (f)
+ * (c) (f)
  */
 
 @GdlExtension
@@ -64,8 +65,7 @@ class BFSTest {
     @GdlGraph(graphNamePrefix = "natural")
     @GdlGraph(graphNamePrefix = "reverse", orientation = Orientation.REVERSE)
     @GdlGraph(graphNamePrefix = "undirected", orientation = Orientation.UNDIRECTED)
-    private static final String CYPHER =
-        "CREATE (a:Node)" +
+    private static final String CYPHER = "CREATE (a:Node)" +
         ", (b:Node)" +
         ", (c:Node)" +
         ", (d:Node)" +
@@ -83,8 +83,7 @@ class BFSTest {
         ", (f)-[:REL {cost:1.0}]->(g)";
 
     @GdlGraph(graphNamePrefix = "loop")
-    private static final String LOOP_CYPHER =
-        "CREATE (a)-[:REL]->(b)-[:REL]->(a)";
+    private static final String LOOP_CYPHER = "CREATE (a)-[:REL]->(b)-[:REL]->(a)";
 
 
     @Inject
@@ -121,7 +120,7 @@ class BFSTest {
         long target = naturalNodeTranslator.toMappedNodeId(naturalIdFunction.of("d"));
         long[] nodes = BFS.create(
             naturalGraph,
-            source,
+            new TranslatedInputNode(source),
             (s, t, w) -> t == target ? Result.BREAK : Result.FOLLOW,
             (s, t, w) -> 1.,
             TraversalParameters.NO_MAX_DEPTH,
@@ -151,7 +150,7 @@ class BFSTest {
         long target = reverseNodeTranslator.toMappedNodeId(reverseIdFunction.of("a"));
         long[] nodes = BFS.create(
             reverseGraph,
-            source,
+            new TranslatedInputNode(source),
             (s, t, w) -> t == target ? Result.BREAK : Result.FOLLOW,
             Aggregator.NO_AGGREGATION,
             TraversalParameters.NO_MAX_DEPTH,
@@ -176,7 +175,7 @@ class BFSTest {
         long maxHops = 4;
         long[] nodes = BFS.create(
             naturalGraph,
-            source,
+            new TranslatedInputNode(source),
             (s, t, w) -> w >= maxHops ? Result.CONTINUE : Result.FOLLOW,
             (s, t, w) -> w + 1.,
             maxHops - 1,
@@ -198,7 +197,7 @@ class BFSTest {
     void testBfsOnLoopGraph(int concurrency) {
         BFS.create(
             loopGraph,
-            0,
+            new TranslatedInputNode(0),
             (s, t, w) -> Result.FOLLOW,
             Aggregator.NO_AGGREGATION,
             TraversalParameters.NO_MAX_DEPTH,
@@ -223,7 +222,7 @@ class BFSTest {
         );
         BFS.create(
             naturalGraph,
-            0,
+            new TranslatedInputNode(0),
             (s, t, w) -> Result.FOLLOW,
             Aggregator.NO_AGGREGATION,
             TraversalParameters.NO_MAX_DEPTH,

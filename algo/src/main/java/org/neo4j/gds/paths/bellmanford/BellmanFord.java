@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.paths.bellmanford;
 
+import org.neo4j.gds.TranslatedInputNode;
 import com.carrotsearch.hppc.DoubleArrayDeque;
 import com.carrotsearch.hppc.LongArrayDeque;
 import org.apache.commons.lang3.mutable.MutableDouble;
@@ -60,7 +61,7 @@ public class BellmanFord implements Algorithm<BellmanFordResult> {
     public BellmanFord(
         Graph graph,
         ProgressTracker progressTracker,
-        long sourceNode,
+        TranslatedInputNode sourceNode,
         boolean trackNegativeCycles,
         boolean trackPaths,
         Concurrency concurrency,
@@ -70,7 +71,7 @@ public class BellmanFord implements Algorithm<BellmanFordResult> {
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
         this.graph = graph;
-        this.sourceNode = sourceNode;
+        this.sourceNode = sourceNode.node();
         this.trackNegativeCycles = trackNegativeCycles;
         this.trackPaths = trackPaths;
         this.concurrency = concurrency;
@@ -108,19 +109,21 @@ public class BellmanFord implements Algorithm<BellmanFordResult> {
             graph.nodeCount(),
             concurrency
         );
-        var negativeCycles = NegativeCycles.create(graph.nodeCount(),trackNegativeCycles);
+        var negativeCycles = NegativeCycles.create(graph.nodeCount(), trackNegativeCycles);
         var tasks = new ArrayList<BellmanFordTask>();
 
         for (int i = 0; i < concurrency.value(); ++i) {
-            tasks.add(new BellmanFordTask(
-                graph.concurrentCopy(),
-                distances,
-                frontier,
-                frontierIndex,
-                frontierSize,
-                validBitset,
-                negativeCycles
-            ));
+            tasks.add(
+                new BellmanFordTask(
+                    graph.concurrentCopy(),
+                    distances,
+                    frontier,
+                    frontierIndex,
+                    frontierSize,
+                    validBitset,
+                    negativeCycles
+                )
+            );
         }
 
         frontier.set(0, sourceNode);
@@ -151,7 +154,12 @@ public class BellmanFord implements Algorithm<BellmanFordResult> {
         }
         progressTracker.endSubTask();
         boolean containsNegativeCycle = negativeCycles.containsNegativeCycles();
-        return produceResult(containsNegativeCycle, negativeCycles.negativeCycles(),  negativeCycles.numberOfNegativeCycles(), distances);
+        return produceResult(
+            containsNegativeCycle,
+            negativeCycles.negativeCycles(),
+            negativeCycles.numberOfNegativeCycles(),
+            distances
+        );
     }
 
     private BellmanFordResult produceResult(
@@ -160,8 +168,8 @@ public class BellmanFord implements Algorithm<BellmanFordResult> {
         long numberOfNegativeCycles,
         DistanceTracker distanceTracker
     ) {
-        Stream<PathResult> paths = (containsNegativeCycle || !trackPaths) ?
-            Stream.empty()
+        Stream<PathResult> paths = (containsNegativeCycle || !trackPaths)
+            ? Stream.empty()
             : pathResults(
                 distanceTracker,
                 sourceNode,
@@ -214,14 +222,17 @@ public class BellmanFord implements Algorithm<BellmanFordResult> {
                 var localGraph = graph.concurrentCopy();
                 return LongStream
                     .range(partition.startNode(), partition.startNode() + partition.nodeCount())
-                    .mapToObj(indexId -> negativeCycleResult(
-                        cycleIndex,
-                        negativeCycleVertices.get(indexId),
-                        tentativeDistances,
-                        localGraph,
-                        nodeCount,
-                        alreadyEmitted
-                    )).filter(cycle -> cycle != PathResult.EMPTY);
+                    .mapToObj(
+                        indexId -> negativeCycleResult(
+                            cycleIndex,
+                            negativeCycleVertices.get(indexId),
+                            tentativeDistances,
+                            localGraph,
+                            nodeCount,
+                            alreadyEmitted
+                        )
+                    )
+                    .filter(cycle -> cycle != PathResult.EMPTY);
             })
         );
     }
@@ -252,13 +263,15 @@ public class BellmanFord implements Algorithm<BellmanFordResult> {
                 return LongStream
                     .range(partition.startNode(), partition.startNode() + partition.nodeCount())
                     .filter(target -> tentativeDistances.predecessor(target) != NO_PREDECESSOR)
-                    .mapToObj(targetNode -> pathResult(
-                        pathResultBuilder,
-                        localPathIndex.getAndIncrement(),
-                        sourceNode,
-                        targetNode,
-                        tentativeDistances
-                    ));
+                    .mapToObj(
+                        targetNode -> pathResult(
+                            pathResultBuilder,
+                            localPathIndex.getAndIncrement(),
+                            sourceNode,
+                            targetNode,
+                            tentativeDistances
+                        )
+                    );
             })
         );
     }
@@ -319,7 +332,7 @@ public class BellmanFord implements Algorithm<BellmanFordResult> {
             //this is an edge-case where start node is in a negative cycle originally, but gets updated by
             //a non-cycle edge(that leads back to  sourceNode), and all its cycle neighbors have been moved to
             //other cyclesp
-            if (predecessor == -1){
+            if (predecessor == -1) {
                 return PathResult.EMPTY;
             }
             length++;
@@ -357,7 +370,7 @@ public class BellmanFord implements Algorithm<BellmanFordResult> {
         //some cycles might be located from different starting nodes with nodes in different order
         //note that since the `previous` relationship defines an 1-out graph, any node is contained in max one cycle
         //hence, we can use the minimum element to identify if the path has been output before
-        for (long  pathElement : pathArray) {
+        for (long pathElement : pathArray) {
             if (min > pathElement) {
                 min = pathElement;
             }
@@ -377,8 +390,8 @@ public class BellmanFord implements Algorithm<BellmanFordResult> {
             double currentDist = tentativeDistances.distance(node) - tentativeDistances.distance(previous);
             //it can be the case that `previous` is included in multiple cycles, and updated to reach the same length
             //as `node` which is not updated afterwards. In such cases, let us find the explicit min-edge.
-            if (tentativeDistances.length(node) <= tentativeDistances.length(previous)){
-                currentDist = findMinimumCostBetweenNodes(localGraph,previous,node);
+            if (tentativeDistances.length(node) <= tentativeDistances.length(previous)) {
+                currentDist = findMinimumCostBetweenNodes(localGraph, previous, node);
             }
             costs[j] = costs[j - 1] + currentDist;
         }
@@ -400,7 +413,9 @@ public class BellmanFord implements Algorithm<BellmanFordResult> {
     ) {
         var minimumCost = new MutableDouble(Double.MAX_VALUE);
         localGraph.forEachRelationship(
-            startNode, 1.0, (sourceNodeId, targetNodeId, cost) -> {
+            startNode,
+            1.0,
+            (sourceNodeId, targetNodeId, cost) -> {
                 if (targetNodeId == endNodeId && minimumCost.doubleValue() > cost) {
                     minimumCost.setValue(cost);
                 }

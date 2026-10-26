@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.paths.yens;
 
+import org.neo4j.gds.TranslatedInputNode;
 import org.jetbrains.annotations.Nullable;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
@@ -76,7 +77,8 @@ public class YensTask implements Runnable {
         if (trackRelationships) {
             pathAppender = (rootPath, spurPath) -> rootPath.append(MutablePathResult.of(spurPath));
         } else {
-            pathAppender = (rootPath, spurPath) -> rootPath.appendWithoutRelationshipIds(MutablePathResult.of(spurPath));
+            pathAppender = (rootPath, spurPath) -> rootPath
+                .appendWithoutRelationshipIds(MutablePathResult.of(spurPath));
         }
     }
 
@@ -153,13 +155,13 @@ public class YensTask implements Runnable {
 
         this.localDijkstra = new Dijkstra(
             localGraph,
-            targetNode,
+            new TranslatedInputNode(targetNode),
             new SingleTarget(targetNode),
             trackRelationships,
             Optional.empty(),
             ProgressTracker.NULL_TRACKER,
             terminationFlag
-            ).withRelationshipFilter(relationshipFilterer::validRelationship);
+        ).withRelationshipFilter(relationshipFilterer::validRelationship);
     }
 
 }

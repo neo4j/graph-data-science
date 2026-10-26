@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.config;
 
+import org.neo4j.gds.InputNode;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.GraphStore;
@@ -38,7 +39,7 @@ class TargetNodeConfigTest {
     @Test
     void shouldThrowForInvalidNode() {
         var config = mock(TargetNodeConfig.class);
-        when(config.targetNode()).thenReturn(100L);
+        when(config.targetNode()).thenReturn(new InputNode(100L));
 
         var graphStore = mock(GraphStore.class);
         var idMap = mock(IdMap.class);
@@ -46,18 +47,20 @@ class TargetNodeConfigTest {
         when(idMap.containsOriginalId(anyLong())).thenReturn(false);
 
         doCallRealMethod().when(config).validateTargetNode(graphStore, List.of(NodeLabel.of("Node")), List.of());
-        assertThatThrownBy(() -> config.validateTargetNode(
-            graphStore,
-            List.of(NodeLabel.of("Node")),
-            List.of()
-        ))
+        assertThatThrownBy(
+            () -> config.validateTargetNode(
+                graphStore,
+                List.of(NodeLabel.of("Node")),
+                List.of()
+            )
+        )
             .hasMessageContaining("targetNode nodes do not exist in the in-memory graph: [100]");
     }
 
     @Test
     void shouldNotThrowForExistingNode() {
         var config = mock(TargetNodeConfig.class);
-        when(config.targetNode()).thenReturn(100L);
+        when(config.targetNode()).thenReturn(new InputNode(100L));
 
         var graphStore = mock(GraphStore.class);
         var idMap = mock(IdMap.class);
@@ -68,11 +71,13 @@ class TargetNodeConfigTest {
 
 
         doCallRealMethod().when(config).validateTargetNode(graphStore, List.of(NodeLabel.of("Node")), List.of());
-        assertThatNoException().isThrownBy(() -> config.validateTargetNode(
-            graphStore,
-            List.of(NodeLabel.of("Node")),
-            List.of()
-        ));
+        assertThatNoException().isThrownBy(
+            () -> config.validateTargetNode(
+                graphStore,
+                List.of(NodeLabel.of("Node")),
+                List.of()
+            )
+        );
     }
 
 

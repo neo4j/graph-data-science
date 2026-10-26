@@ -24,6 +24,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestProgressTracker;
 import org.neo4j.gds.api.Graph;
@@ -49,11 +50,11 @@ import static org.neo4j.gds.assertj.Extractors.removingThreadId;
 import static org.neo4j.gds.assertj.Extractors.replaceTimings;
 
 /**
- *           1
- *  (x), (a)---(d)    (x)  (a)   (d)
- *       /3 \2 /3   =>     /     /
- *     (b)---(c)         (b)   (c)
- *         1
+ * 1
+ * (x), (a)---(d) (x) (a) (d)
+ * /3 \2 /3 => / /
+ * (b)---(c) (b) (c)
+ * 1
  */
 @GdlExtension
 class KSpanningTreeTest {
@@ -62,19 +63,18 @@ class KSpanningTreeTest {
 
     // setting the idOffset to 0 as there is dedicated testing for id offset
     @GdlGraph(orientation = Orientation.UNDIRECTED, idOffset = 0)
-    private static final String DB_CYPHER =
-            "CREATE " +
-            "  (a:Node)" +
-            ", (b:Node)" +
-            ", (c:Node)" +
-            ", (d:Node)" +
-            ", (x:Node)" +
+    private static final String DB_CYPHER = "CREATE " +
+        "  (a:Node)" +
+        ", (b:Node)" +
+        ", (c:Node)" +
+        ", (d:Node)" +
+        ", (x:Node)" +
 
-            ", (a)-[:TYPE {w: 3.0}]->(b)" +
-            ", (a)-[:TYPE {w: 2.0}]->(c)" +
-            ", (a)-[:TYPE {w: 1.0}]->(d)" +
-            ", (b)-[:TYPE {w: 1.0}]->(c)" +
-            ", (d)-[:TYPE {w: 3.0}]->(c)";
+        ", (a)-[:TYPE {w: 3.0}]->(b)" +
+        ", (a)-[:TYPE {w: 2.0}]->(c)" +
+        ", (a)-[:TYPE {w: 1.0}]->(d)" +
+        ", (b)-[:TYPE {w: 1.0}]->(c)" +
+        ", (d)-[:TYPE {w: 3.0}]->(c)";
 
     @Inject
     private Graph graph;
@@ -98,7 +98,14 @@ class KSpanningTreeTest {
 
     @Test
     void testMaximumKSpanningTree() {
-        var spanningTree = new KSpanningTree(graph, PrimOperators.MAX_OPERATOR, a, 2, ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE)
+        var spanningTree = new KSpanningTree(
+            graph,
+            PrimOperators.MAX_OPERATOR,
+            new TranslatedInputNode(a),
+            2,
+            ProgressTracker.NULL_TRACKER,
+            TerminationFlag.RUNNING_TRUE
+        )
             .compute();
 
         assertThat(spanningTree).matches(tree -> tree.head(a) == tree.head(b) ^ tree.head(c) == tree.head(d));
@@ -110,7 +117,14 @@ class KSpanningTreeTest {
 
     @Test
     void testMinimumKSpanningTree() {
-        var spanningTree = new KSpanningTree(graph, PrimOperators.MIN_OPERATOR, a, 2, ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE)
+        var spanningTree = new KSpanningTree(
+            graph,
+            PrimOperators.MIN_OPERATOR,
+            new TranslatedInputNode(a),
+            2,
+            ProgressTracker.NULL_TRACKER,
+            TerminationFlag.RUNNING_TRUE
+        )
             .compute();
 
         assertThat(spanningTree).matches(tree -> tree.head(a) == tree.head(d) ^ tree.head(b) == tree.head(c));
@@ -121,16 +135,17 @@ class KSpanningTreeTest {
 
     @Test
     void shouldProduceSingleConnectedTree() {
-        var factory = GdlFactory.of("CREATE" +
-                                    "  (a:Node)" +
-                                    ", (b:Node)" +
-                                    ", (c:Node)" +
-                                    ", (d:Node)" +
-                                    ", (e:Node)" +
-                                    ", (b)-[:TYPE {cost: 1.0}]->(a)" +
-                                    ", (c)-[:TYPE {cost: 20.0}]->(b)" +
-                                    ", (d)-[:TYPE {cost: 30.0}]->(c)" +
-                                    ", (d)-[:TYPE {cost: 1.0}]->(e)"
+        var factory = GdlFactory.of(
+            "CREATE" +
+                "  (a:Node)" +
+                ", (b:Node)" +
+                ", (c:Node)" +
+                ", (d:Node)" +
+                ", (e:Node)" +
+                ", (b)-[:TYPE {cost: 1.0}]->(a)" +
+                ", (c)-[:TYPE {cost: 20.0}]->(b)" +
+                ", (d)-[:TYPE {cost: 30.0}]->(c)" +
+                ", (d)-[:TYPE {cost: 1.0}]->(e)"
         );
         var graph = factory.build().getUnion();
         var startNode = factory.nodeId("d");
@@ -139,7 +154,7 @@ class KSpanningTreeTest {
         var spanningTree = new KSpanningTree(
             graph,
             PrimOperators.MIN_OPERATOR,
-            startNode,
+            new TranslatedInputNode(startNode),
             k,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -160,18 +175,19 @@ class KSpanningTreeTest {
     @ParameterizedTest
     @CsvSource({"2,1.0", "3,2.0"})
     void shouldProduceSingleTreeWithKMinusOneEdges(int k, double expected) {
-        var factory = GdlFactory.of("CREATE" +
-                                    "  (a:Node)" +
-                                    ", (b:Node)" +
-                                    ", (c:Node)" +
-                                    ", (d:Node)" +
-                                    ", (e:Node)" +
-                                    ", (f:Node)" +
-                                    ", (b)-[:TYPE {cost: 1.0}]->(a)" +
-                                    ", (c)-[:TYPE {cost: 20.0}]->(b)" +
-                                    ", (d)-[:TYPE {cost: 30.0}]->(c)" +
-                                    ", (d)-[:TYPE {cost: 1.0}]->(e)" +
-                                    ", (e)-[:TYPE {cost: 1.0}]->(f)"
+        var factory = GdlFactory.of(
+            "CREATE" +
+                "  (a:Node)" +
+                ", (b:Node)" +
+                ", (c:Node)" +
+                ", (d:Node)" +
+                ", (e:Node)" +
+                ", (f:Node)" +
+                ", (b)-[:TYPE {cost: 1.0}]->(a)" +
+                ", (c)-[:TYPE {cost: 20.0}]->(b)" +
+                ", (d)-[:TYPE {cost: 30.0}]->(c)" +
+                ", (d)-[:TYPE {cost: 1.0}]->(e)" +
+                ", (e)-[:TYPE {cost: 1.0}]->(f)"
         );
         var graph = factory.build().getUnion();
         var startNode = factory.nodeId("d");
@@ -180,7 +196,7 @@ class KSpanningTreeTest {
         var spanningTree = new KSpanningTree(
             graph,
             PrimOperators.MIN_OPERATOR,
-            startNode,
+            new TranslatedInputNode(startNode),
             k,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -200,20 +216,21 @@ class KSpanningTreeTest {
 
     @Test
     void worstCaseForPruningLeaves() {
-        var factory = GdlFactory.of("CREATE" +
-                                    "  (a:Node)" +
-                                    ", (b:Node)" +
-                                    ", (c:Node)" +
-                                    ", (d:Node)" +
-                                    ", (e:Node)" +
-                                    ", (f:Node)" +
-                                    ", (g:Node)" +
-                                    ", (a)-[:TYPE {cost: 9.0}]->(b)" +
-                                    ", (b)-[:TYPE {cost: 0.0}]->(c)" +
-                                    ", (c)-[:TYPE {cost: 0.0}]->(d)" +
-                                    ", (a)-[:TYPE {cost: 1.0}]->(e)" +
-                                    ", (e)-[:TYPE {cost: 1.0}]->(f)" +
-                                    ", (f)-[:TYPE {cost: 1.0}]->(g)"
+        var factory = GdlFactory.of(
+            "CREATE" +
+                "  (a:Node)" +
+                ", (b:Node)" +
+                ", (c:Node)" +
+                ", (d:Node)" +
+                ", (e:Node)" +
+                ", (f:Node)" +
+                ", (g:Node)" +
+                ", (a)-[:TYPE {cost: 9.0}]->(b)" +
+                ", (b)-[:TYPE {cost: 0.0}]->(c)" +
+                ", (c)-[:TYPE {cost: 0.0}]->(d)" +
+                ", (a)-[:TYPE {cost: 1.0}]->(e)" +
+                ", (e)-[:TYPE {cost: 1.0}]->(f)" +
+                ", (f)-[:TYPE {cost: 1.0}]->(g)"
 
         );
         var graph = factory.build().getUnion();
@@ -223,7 +240,7 @@ class KSpanningTreeTest {
         var spanningTree = new KSpanningTree(
             graph,
             PrimOperators.MIN_OPERATOR,
-            startNode,
+            new TranslatedInputNode(startNode),
             4,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -245,17 +262,19 @@ class KSpanningTreeTest {
 
     @Test
     void shouldWorkForComponentSmallerThanK() {
-        var factory = GdlFactory.of("CREATE" +
-                                    "  (a:Node)" +
-                                    ", (b:Node)" +
-                                    ", (c:Node)" +
-                                    ", (d:Node)" +
-                                    ", (e:Node)" +
-                                    ", (f:Node)" +
-                                    ", (g:Node)" +
-                                    ", (a)-[:TYPE {cost: 1.0}]->(b)" +
-                                    ", (b)-[:TYPE {cost: 1.0}]->(c)" +
-                                    ", (c)-[:TYPE {cost: 1.0}]->(d)");
+        var factory = GdlFactory.of(
+            "CREATE" +
+                "  (a:Node)" +
+                ", (b:Node)" +
+                ", (c:Node)" +
+                ", (d:Node)" +
+                ", (e:Node)" +
+                ", (f:Node)" +
+                ", (g:Node)" +
+                ", (a)-[:TYPE {cost: 1.0}]->(b)" +
+                ", (b)-[:TYPE {cost: 1.0}]->(c)" +
+                ", (c)-[:TYPE {cost: 1.0}]->(d)"
+        );
 
         var graph = factory.build().getUnion();
         var startNode = factory.nodeId("a");
@@ -263,7 +282,7 @@ class KSpanningTreeTest {
         var spanningTree = new KSpanningTree(
             graph,
             PrimOperators.MIN_OPERATOR,
-            startNode,
+            new TranslatedInputNode(startNode),
             5,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -287,7 +306,9 @@ class KSpanningTreeTest {
         new KSpanningTree(
             graph,
             PrimOperators.MIN_OPERATOR,
-            nodeTranslator.toMappedNodeId(idFunction.of("a")),
+            new TranslatedInputNode(
+                nodeTranslator.toMappedNodeId(idFunction.of("a"))
+            ),
             2,
             testTracker,
             TerminationFlag.RUNNING_TRUE

@@ -20,6 +20,7 @@
 package org.neo4j.gds.paths.yens;
 
 import org.junit.jupiter.api.Test;
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.TestProgressTracker;
 import org.neo4j.gds.api.nodes.IdMap;
@@ -56,27 +57,26 @@ import static org.neo4j.gds.assertj.Extractors.replaceTimings;
 @GdlExtension
 public class PeekPruningTest {
     @GdlGraph(indexInverse = true)
-    private static final String DB_CYPHER =
-        "CREATE" +
-            "  (c:C {id: 0})" +
-            ", (d:D {id: 1})" +
-            ", (e:E {id: 2})" +
-            ", (f:F {id: 3})" +
-            ", (g:G {id: 4})" +
-            ", (h:H {id: 5})" +
-            ", (i:I {id: 6})" +
-            ", (z:Z {id: 7})" +
-            ", (c)-[:REL {cost: 3.0}]->(d)" +
-            ", (c)-[:REL {cost: 2.0}]->(e)" +
-            ", (c)-[:REL {cost: 4.0}]->(i)" +
-            ", (d)-[:REL {cost: 4.0}]->(f)" +
-            ", (e)-[:REL {cost: 1.0}]->(d)" +
-            ", (e)-[:REL {cost: 2.0}]->(f)" +
-            ", (e)-[:REL {cost: 3.0}]->(g)" +
-            ", (f)-[:REL {cost: 2.0}]->(g)" +
-            ", (f)-[:REL {cost: 1.0}]->(h)" +
-            ", (g)-[:REL {cost: 2.0}]->(h)" +
-            ", (i)-[:REL {cost: 4.0}]->(h)";
+    private static final String DB_CYPHER = "CREATE" +
+        "  (c:C {id: 0})" +
+        ", (d:D {id: 1})" +
+        ", (e:E {id: 2})" +
+        ", (f:F {id: 3})" +
+        ", (g:G {id: 4})" +
+        ", (h:H {id: 5})" +
+        ", (i:I {id: 6})" +
+        ", (z:Z {id: 7})" +
+        ", (c)-[:REL {cost: 3.0}]->(d)" +
+        ", (c)-[:REL {cost: 2.0}]->(e)" +
+        ", (c)-[:REL {cost: 4.0}]->(i)" +
+        ", (d)-[:REL {cost: 4.0}]->(f)" +
+        ", (e)-[:REL {cost: 1.0}]->(d)" +
+        ", (e)-[:REL {cost: 2.0}]->(f)" +
+        ", (e)-[:REL {cost: 3.0}]->(g)" +
+        ", (f)-[:REL {cost: 2.0}]->(g)" +
+        ", (f)-[:REL {cost: 1.0}]->(h)" +
+        ", (g)-[:REL {cost: 2.0}]->(h)" +
+        ", (i)-[:REL {cost: 4.0}]->(h)";
 
     @Inject
     private TestGraph graph;
@@ -88,7 +88,7 @@ public class PeekPruningTest {
     void testPruning() {
         long nodeCount = graph.nodeCount();
         String[] originalNames = new String[]{"c", "d", "e", "f", "g", "h", "i", "z"};
-        String[] names = new String[(int)nodeCount];
+        String[] names = new String[(int) nodeCount];
         for (var name : originalNames) {
             names[(int) mappedIdFunction.of(name)] = name;
         }
@@ -101,23 +101,29 @@ public class PeekPruningTest {
             graph,
             sourceNode,
             cutoff,
-            n -> forwardDistance[(int)n],
-            n-> backwardDistance[(int)n],
-            n -> nodeIncluded[(int)n],
+            n -> forwardDistance[(int) n],
+            n -> backwardDistance[(int) n],
+            n -> nodeIncluded[(int) n],
             new Concurrency(1),
             ProgressTracker.NULL_TRACKER,
-            TerminationFlag.RUNNING_TRUE);
+            TerminationFlag.RUNNING_TRUE
+        );
         assertThat(filtered.nodeCount()).isEqualTo(5);
         assertThat(filtered.toMappedNodeId(mappedIdFunction.of("i"))).isEqualTo(IdMap.NOT_FOUND);
         assertThat(filtered.toMappedNodeId(mappedIdFunction.of("c"))).isNotEqualTo(IdMap.NOT_FOUND);
         Map<String, Set<String>> expectedGraph = Map.of(
-            "c", Set.of("e"),
-            "e", Set.of("f", "g"),
-            "f", Set.of("h"),
-            "g", Set.of("h"),
-            "h", Set.of()
+            "c",
+            Set.of("e"),
+            "e",
+            Set.of("f", "g"),
+            "f",
+            Set.of("h"),
+            "g",
+            Set.of("h"),
+            "h",
+            Set.of()
         );
-        Function<Long, String> originalName = (node) -> names[(int)filtered.toOriginalNodeId(node)];
+        Function<Long, String> originalName = (node) -> names[(int) filtered.toOriginalNodeId(node)];
         filtered.forEachNode(node -> {
             var set = new HashSet<String>();
             filtered.forEachRelationship(node, (source, target) -> {
@@ -137,14 +143,14 @@ public class PeekPruningTest {
         var executorService = DefaultPool.INSTANCE;
         var terminationFlag = TerminationFlag.RUNNING_TRUE;
 
-        BiFunction<String, String, Long> reachableFrom = (source, target) ->
-            PeekPruning.pathsAndReachability(
-                    graph,
-                    mappedIdFunction.of(source),
-                    mappedIdFunction.of(target),
-                    PeekPruning.deltaStep(concurrency, executorService, ProgressTracker.NULL_TRACKER, terminationFlag)
-                )
-                .reachable().cardinality();
+        BiFunction<String, String, Long> reachableFrom = (source, target) -> PeekPruning.pathsAndReachability(
+            graph,
+            mappedIdFunction.of(source),
+            mappedIdFunction.of(target),
+            PeekPruning.deltaStep(concurrency, executorService, ProgressTracker.NULL_TRACKER, terminationFlag)
+        )
+            .reachable()
+            .cardinality();
 
         assertThat(reachableFrom.apply("c", "z")).isEqualTo(0);
         assertThat(reachableFrom.apply("c", "h")).isEqualTo(7);
@@ -157,7 +163,13 @@ public class PeekPruningTest {
         var nodeIncluded = new boolean[]{false, true, false, true, true, true, true, false};
         var forwardDistance = new double[]{0.0, 0.0, 3.0, 2.5, 4.0, 5.0, 3.0, 4.5};
         var backwardDistance = new double[]{0.0, 4.0, 5.0, 3.0, 1.0, 2.0, 1.5, 4.0};
-        var combinedPaths = PeekPruning.sortedCombinedPathCosts(8, 5, n -> nodeIncluded[(int)n], n -> forwardDistance[(int)n], n -> backwardDistance[(int)n]);
+        var combinedPaths = PeekPruning.sortedCombinedPathCosts(
+            8,
+            5,
+            n -> nodeIncluded[(int) n],
+            n -> forwardDistance[(int) n],
+            n -> backwardDistance[(int) n]
+        );
         DoubleStream.Builder costs = DoubleStream.builder();
         LongStream.Builder indices = LongStream.builder();
         for (int n = 0; n < combinedPaths.paths().size(); n++) {
@@ -179,11 +191,12 @@ public class PeekPruningTest {
             .inverseIndex(true)
             .relationshipDistribution(RelationshipDistribution.POWER_LAW)
             .relationshipPropertyProducer(PropertyProducer.randomDouble("weight", 1.0, 20.0))
-            .build().generate();
+            .build()
+            .generate();
 
         int k = 5;
         long sourceNode = 1;
-        long targetNode = nodeCount-1;
+        long targetNode = nodeCount - 1;
         var concurrency = new Concurrency(1);
         var executorService = DefaultPool.INSTANCE;
         var terminationFlag = TerminationFlag.RUNNING_TRUE;
@@ -191,37 +204,45 @@ public class PeekPruningTest {
         var yen = Yens.sourceTarget(
             randomGraph,
             new YensParameters(
-                sourceNode,
-                targetNode,
+                new TranslatedInputNode(sourceNode),
+                new TranslatedInputNode(targetNode),
                 k,
-                concurrency),
+                concurrency
+            ),
             ProgressTracker.NULL_TRACKER,
-            terminationFlag).compute();
+            terminationFlag
+        ).compute();
 
         var prunedYen = new PeekPruningYens(
             randomGraph,
-            sourceNode,
-            targetNode,
+            new TranslatedInputNode(sourceNode),
+            new TranslatedInputNode(targetNode),
             k,
             concurrency,
             executorService,
             ProgressTracker.NULL_TRACKER,
-            terminationFlag).compute();
+            terminationFlag
+        ).compute();
 
         var yenPaths = yen.paths().toArray(PathResult[]::new);
         var prunedPaths = prunedYen.paths().toArray(PathResult[]::new);
-        assertThat(Arrays.stream(yenPaths).mapToLong(PathResult::sourceNode).toArray()).containsExactly(Arrays.stream(prunedPaths).mapToLong(PathResult::sourceNode).toArray());
-        assertThat(Arrays.stream(yenPaths).mapToLong(PathResult::targetNode).toArray()).containsExactly(Arrays.stream(prunedPaths).mapToLong(PathResult::targetNode).toArray());
-        assertThat(Arrays.stream(yenPaths).mapToDouble(PathResult::totalCost).toArray()).containsExactly(Arrays.stream(prunedPaths).mapToDouble(PathResult::totalCost).toArray());
-        assertThat(Arrays.stream(yenPaths).map(PathResult::nodeIds).toArray(long[][]::new)).isEqualTo(Arrays.stream(prunedPaths).map(PathResult::nodeIds).toArray(long[][]::new));
-        assertThat(Arrays.stream(yenPaths).map(PathResult::costs).toArray(double[][]::new)).isEqualTo(Arrays.stream(prunedPaths).map(PathResult::costs).toArray(double[][]::new));
+        assertThat(Arrays.stream(yenPaths).mapToLong(PathResult::sourceNode).toArray())
+            .containsExactly(Arrays.stream(prunedPaths).mapToLong(PathResult::sourceNode).toArray());
+        assertThat(Arrays.stream(yenPaths).mapToLong(PathResult::targetNode).toArray())
+            .containsExactly(Arrays.stream(prunedPaths).mapToLong(PathResult::targetNode).toArray());
+        assertThat(Arrays.stream(yenPaths).mapToDouble(PathResult::totalCost).toArray())
+            .containsExactly(Arrays.stream(prunedPaths).mapToDouble(PathResult::totalCost).toArray());
+        assertThat(Arrays.stream(yenPaths).map(PathResult::nodeIds).toArray(long[][]::new))
+            .isEqualTo(Arrays.stream(prunedPaths).map(PathResult::nodeIds).toArray(long[][]::new));
+        assertThat(Arrays.stream(yenPaths).map(PathResult::costs).toArray(double[][]::new))
+            .isEqualTo(Arrays.stream(prunedPaths).map(PathResult::costs).toArray(double[][]::new));
     }
 
     @Test
     void progressWithUnreachable() {
         var parameters = new YensParameters(
-            mappedIdFunction.of("c"),
-            mappedIdFunction.of("z"),
+            new TranslatedInputNode(mappedIdFunction.of("c")),
+            new TranslatedInputNode(mappedIdFunction.of("z")),
             3,
             new Concurrency(1)
         );
@@ -286,14 +307,15 @@ public class PeekPruningTest {
                 "Yens :: Peek pruning :: Shortest path to target :: SYNC 1 :: Finished",
                 "Yens :: Peek pruning :: Shortest path to target :: Finished",
                 "Yens :: Peek pruning :: Finished",
-                "Yens :: Finished");
+                "Yens :: Finished"
+            );
     }
 
     @Test
     void shouldLogProgress() {
         var parameters = new YensParameters(
-            mappedIdFunction.of("c"),
-            mappedIdFunction.of("h"),
+            new TranslatedInputNode(mappedIdFunction.of("c")),
+            new TranslatedInputNode(mappedIdFunction.of("h")),
             3,
             new Concurrency(1)
         );

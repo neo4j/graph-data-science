@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.steiner;
 
+import org.neo4j.gds.TranslatedInputNode;
 import com.carrotsearch.hppc.BitSet;
 import org.jetbrains.annotations.TestOnly;
 import org.neo4j.gds.Algorithm;
@@ -57,7 +58,7 @@ public class ShortestPathsSteinerAlgorithm implements Algorithm<SteinerTreeResul
 
     public ShortestPathsSteinerAlgorithm(
         Graph graph,
-        long sourceId,
+        TranslatedInputNode sourceId,
         TranslatedInputNodes terminals,
         double delta,
         Concurrency concurrency,
@@ -69,7 +70,7 @@ public class ShortestPathsSteinerAlgorithm implements Algorithm<SteinerTreeResul
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
         this.graph = graph;
-        this.sourceId = sourceId;
+        this.sourceId = sourceId.node();
         this.terminals = terminals;
         this.concurrency = concurrency;
         this.delta = delta;
@@ -86,7 +87,7 @@ public class ShortestPathsSteinerAlgorithm implements Algorithm<SteinerTreeResul
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag,
         Graph graph,
-        long sourceId,
+        TranslatedInputNode sourceId,
         TranslatedInputNodes terminals,
         double delta,
         Concurrency concurrency,
@@ -97,7 +98,7 @@ public class ShortestPathsSteinerAlgorithm implements Algorithm<SteinerTreeResul
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
         this.graph = graph;
-        this.sourceId = sourceId;
+        this.sourceId = sourceId.node();
         this.terminals = terminals;
         this.concurrency = concurrency;
         this.delta = delta;

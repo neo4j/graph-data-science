@@ -46,7 +46,7 @@ public interface SteinerTreeBaseConfig extends
     default SteinerTreeParameters toParameters(NodeTranslator nodeTranslator) {
         return new SteinerTreeParameters(
             concurrency(),
-            nodeTranslator.toMappedNodeId(sourceNode()),
+            sourceNode().translate(nodeTranslator),
             targetNodes().translate(nodeTranslator),
             delta(),
             applyRerouting()

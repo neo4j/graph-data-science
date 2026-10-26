@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.paths.dijkstra;
 
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.TranslatedInputNodes;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
@@ -30,7 +31,7 @@ public class DijkstraFactory {
 
     public static Dijkstra sourceTarget(
         Graph graph,
-        long sourceNode,
+        TranslatedInputNode sourceNode,
         TranslatedInputNodes targetsList,
         boolean trackRelationships,
         Optional<Dijkstra.HeuristicFunction> heuristicFunction,
@@ -53,7 +54,7 @@ public class DijkstraFactory {
      */
     public static Dijkstra singleSource(
         Graph graph,
-        long sourceNode,
+        TranslatedInputNode sourceNode,
         boolean trackRelationships,
         Optional<Dijkstra.HeuristicFunction> heuristicFunction,
         ProgressTracker progressTracker,

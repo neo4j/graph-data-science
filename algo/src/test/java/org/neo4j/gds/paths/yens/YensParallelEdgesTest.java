@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.paths.yens;
 
+import org.neo4j.gds.TranslatedInputNode;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -35,8 +36,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class YensParallelEdgesTest {
 
     @GdlGraph
-    private static final String DB_CYPHER =
-        "CREATE" +
+    private static final String DB_CYPHER = "CREATE" +
         "  (a:Node)" +
         ", (b:Node)" +
         ", (c: Node)" +
@@ -62,8 +62,8 @@ class YensParallelEdgesTest {
     @Test
     void shouldWorkWithParallelEdges() {
         var parameters = new YensParameters(
-            mappedIdFunction.of("a"),
-            mappedIdFunction.of("d"),
+            new TranslatedInputNode(mappedIdFunction.of("a")),
+            new TranslatedInputNode(mappedIdFunction.of("d")),
             9,
             new Concurrency(1)
         );

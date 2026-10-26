@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.paths.yens;
 
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -60,8 +61,8 @@ public final class PeekPruningYens implements Algorithm<PathFindingResult> {
 
     public PeekPruningYens(
         Graph graph,
-        long sourceNode,
-        long targetNode,
+        TranslatedInputNode sourceNode,
+        TranslatedInputNode targetNode,
         int k,
         Concurrency concurrency,
         ExecutorService executorService,
@@ -71,8 +72,8 @@ public final class PeekPruningYens implements Algorithm<PathFindingResult> {
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
         this.graph = graph;
-        this.sourceNode = sourceNode;
-        this.targetNode = targetNode;
+        this.sourceNode = sourceNode.node();
+        this.targetNode = targetNode.node();
         this.k = k;
         this.concurrency = concurrency;
         this.executorService = executorService;
@@ -83,15 +84,34 @@ public final class PeekPruningYens implements Algorithm<PathFindingResult> {
         progressTracker.beginSubTask(/*Yens*/);
         var nodeCount = graph.nodeCount();
         progressTracker.beginSubTask(/*Peek pruning*/);
-        var paths = PeekPruning.pathsAndReachability(graph, sourceNode, targetNode, PeekPruning.deltaStep(concurrency, executorService, progressTracker, terminationFlag));
+        var paths = PeekPruning.pathsAndReachability(
+            graph,
+            sourceNode,
+            targetNode,
+            PeekPruning.deltaStep(concurrency, executorService, progressTracker, terminationFlag)
+        );
         if (paths.reachable().cardinality() == 0) {
             progressTracker.endSubTask(/*Peek pruning*/);
             progressTracker.endSubTask(/*Yens*/);
             return new PathFindingResult(Stream.empty());
         }
         progressTracker.beginSubTask(/*Filter nodes*/);
-        var combinedPaths = PeekPruning.sortedCombinedPathCosts(nodeCount, paths.reachable().cardinality(), paths.reachable()::get, paths.forward()::distance, paths.backward()::distance);
-        var validCostCutoff = PeekPruning.validPathCostCutoff(k, nodeCount, sourceNode, targetNode, combinedPaths, paths.forward()::predecessor, paths.backward()::predecessor);
+        var combinedPaths = PeekPruning.sortedCombinedPathCosts(
+            nodeCount,
+            paths.reachable().cardinality(),
+            paths.reachable()::get,
+            paths.forward()::distance,
+            paths.backward()::distance
+        );
+        var validCostCutoff = PeekPruning.validPathCostCutoff(
+            k,
+            nodeCount,
+            sourceNode,
+            targetNode,
+            combinedPaths,
+            paths.forward()::predecessor,
+            paths.backward()::predecessor
+        );
         // make the cutoff just slightly larger than computed, to avoid floating point errors
         double cutoff = 1.000001 * validCostCutoff;
         var nodeIncluded = PeekPruning.nodeFilter(progressTracker, nodeCount, combinedPaths, cutoff);
@@ -106,22 +126,26 @@ public final class PeekPruningYens implements Algorithm<PathFindingResult> {
             nodeIncluded::get,
             concurrency,
             progressTracker,
-            terminationFlag);
+            terminationFlag
+        );
         progressTracker.endSubTask(/*Create pruned graph*/);
         progressTracker.endSubTask(/*Peek pruning*/);
         var yensPaths = Yens.sourceTarget(
             pruned,
             new YensParameters(
-                pruned.toMappedNodeId(sourceNode),
-                pruned.toMappedNodeId(targetNode),
+                new TranslatedInputNode(pruned.toMappedNodeId(sourceNode)),
+                new TranslatedInputNode(pruned.toMappedNodeId(targetNode)),
                 k,
-                concurrency),
+                concurrency
+            ),
             progressTracker,
-            terminationFlag).compute();
+            terminationFlag
+        ).compute();
         progressTracker.endSubTask(/*Yens*/);
 
         return PeekPruning.mapToOriginalGraph(
             pruned,
-            yensPaths);
+            yensPaths
+        );
     }
 }

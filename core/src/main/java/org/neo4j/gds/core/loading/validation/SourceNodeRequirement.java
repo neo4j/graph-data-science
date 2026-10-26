@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.core.loading.validation;
 
+import org.neo4j.gds.InputNode;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.GraphStore;
@@ -33,9 +34,9 @@ import static org.neo4j.gds.config.ConfigNodesValidations.nodesNotNegative;
 public class SourceNodeRequirement implements GraphStoreFilteredETL {
     private static final String SOURCE_NODE_KEY = "sourceNode";
 
-    private final long sourceNode;
+    private final InputNode sourceNode;
 
-    public SourceNodeRequirement(long sourceNode) {
+    public SourceNodeRequirement(InputNode sourceNode) {
         this.sourceNode = sourceNode;
     }
 
@@ -46,11 +47,11 @@ public class SourceNodeRequirement implements GraphStoreFilteredETL {
         Collection<RelationshipType> selectedRelationshipTypes,
         Optional<String> relationshipProperty
     ) {
-        nodesNotNegative(Set.of(sourceNode), SOURCE_NODE_KEY);
+        nodesNotNegative(Set.of(sourceNode.node()), SOURCE_NODE_KEY);
         ConfigNodesValidations.nodeExistInGraph(
             graphStore,
             selectedLabels,
-            sourceNode,
+            sourceNode.node(),
             SOURCE_NODE_KEY
         );
     }

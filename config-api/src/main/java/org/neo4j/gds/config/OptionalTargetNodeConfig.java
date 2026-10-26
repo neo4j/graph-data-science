@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.config;
 
+import org.neo4j.gds.InputNode;
 import org.neo4j.gds.ListInputNodes;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
@@ -26,8 +27,8 @@ import org.neo4j.gds.annotation.Configuration;
 import org.neo4j.gds.api.GraphStore;
 
 import java.util.Collection;
-import java.util.Optional;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.neo4j.gds.config.ConfigNodesValidations.nodesExistInGraph;
@@ -38,13 +39,13 @@ public interface OptionalTargetNodeConfig {
 
     String TARGET_NODE_KEY = "targetNode";
 
-    @Configuration.ConvertWith(method = "org.neo4j.gds.config.TargetNodeConfig#parseTargetNode")
-    Optional<Long> targetNode();
+    @Configuration.ConvertWith(method = "org.neo4j.gds.config.OptionalTargetNodeConfig#parseTargetNode")
+    Optional<InputNode> targetNode();
 
-    static Optional<Long> parseTargetNode(Object input) {
+    static InputNode parseTargetNode(Object input) {
         var node = parseToSingleNodeId(input, TARGET_NODE_KEY);
         nodesNotNegative(Set.of(node), TARGET_NODE_KEY);
-        return Optional.of(node);
+        return new InputNode(node);
     }
 
     @Configuration.GraphStoreValidationCheck
@@ -54,7 +55,12 @@ public interface OptionalTargetNodeConfig {
         Collection<RelationshipType> selectedRelationshipTypes
     ) {
         targetNode().ifPresent(
-            (node) -> nodesExistInGraph(graphStore, selectedLabels, new ListInputNodes(List.of(node)), TARGET_NODE_KEY)
+            (node) -> nodesExistInGraph(
+                graphStore,
+                selectedLabels,
+                new ListInputNodes(List.of(node.node())),
+                TARGET_NODE_KEY
+            )
         );
 
 

@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.config;
 
+import org.neo4j.gds.InputNode;
 import org.neo4j.gds.ListInputNodes;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
@@ -27,24 +28,16 @@ import org.neo4j.gds.api.GraphStore;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.Set;
 
 import static org.neo4j.gds.config.ConfigNodesValidations.nodesExistInGraph;
-import static org.neo4j.gds.config.ConfigNodesValidations.nodesNotNegative;
-import static org.neo4j.gds.config.NodeIdParser.parseToSingleNodeId;
 
 public interface TargetNodeConfig {
 
     String TARGET_NODE_KEY = "targetNode";
 
-    @Configuration.ConvertWith(method = "org.neo4j.gds.config.TargetNodeConfig#parseTargetNode")
-    long targetNode();
-
-    static long parseTargetNode(Object input) {
-        var node = parseToSingleNodeId(input, TARGET_NODE_KEY);
-        nodesNotNegative(Set.of(node), TARGET_NODE_KEY);
-        return node;
-    }
+    @Configuration.ConvertWith(method = "org.neo4j.gds.config.SingleInputNodeFactory#parseTargetNode")
+    @Configuration.ToMapValue("org.neo4j.gds.config.SingleInputNodeFactory#toMapOutput")
+    InputNode targetNode();
 
     @Configuration.GraphStoreValidationCheck
     default void validateTargetNode(
@@ -52,6 +45,11 @@ public interface TargetNodeConfig {
         Collection<NodeLabel> selectedLabels,
         Collection<RelationshipType> selectedRelationshipTypes
     ) {
-        nodesExistInGraph(graphStore, selectedLabels, new ListInputNodes(List.of(targetNode())), TARGET_NODE_KEY);
+        nodesExistInGraph(
+            graphStore,
+            selectedLabels,
+            new ListInputNodes(List.of(targetNode().node())),
+            TARGET_NODE_KEY
+        );
     }
 }

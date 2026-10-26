@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.kspanningtree;
 
+import org.neo4j.gds.TranslatedInputNode;
 import com.carrotsearch.hppc.BitSet;
 import org.jetbrains.annotations.NotNull;
 import org.neo4j.gds.Algorithm;
@@ -55,7 +56,7 @@ public class KSpanningTree implements Algorithm<SpanningTree> {
     public KSpanningTree(
         Graph graph,
         DoubleUnaryOperator minMax,
-        long startNodeId,
+        TranslatedInputNode startNodeId,
         long k,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
@@ -64,7 +65,7 @@ public class KSpanningTree implements Algorithm<SpanningTree> {
         this.terminationFlag = terminationFlag;
         this.graph = graph;
         this.minMax = minMax;
-        this.startNodeId = startNodeId;
+        this.startNodeId = startNodeId.node();
 
         this.k = k;
     }
@@ -75,7 +76,7 @@ public class KSpanningTree implements Algorithm<SpanningTree> {
         Prim prim = new Prim(
             graph,
             minMax,
-            startNodeId,
+            new TranslatedInputNode(startNodeId),
             progressTracker,
             terminationFlag
         );
@@ -100,7 +101,7 @@ public class KSpanningTree implements Algorithm<SpanningTree> {
             : HugeLongPriorityQueue.max(parentSize);
         return priorityQueue;
     }
-    
+
     private double init(HugeLongArray parent, HugeDoubleArray costToParent, SpanningTree spanningTree) {
         graph.forEachNode((nodeId) -> {
             parent.set(nodeId, spanningTree.parent(nodeId));

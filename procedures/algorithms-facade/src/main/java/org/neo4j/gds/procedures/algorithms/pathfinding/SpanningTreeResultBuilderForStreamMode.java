@@ -48,14 +48,16 @@ class SpanningTreeResultBuilderForStreamMode implements StreamResultBuilder<Span
 
         var spanningTree = result.get();
 
-        var sourceNode = configuration.sourceNode();
+        var sourceNode = configuration.sourceNode().node();
         return LongStream.range(IdMap.START_NODE_ID, nodeTranslator.nodeCount())
             .filter(nodeId -> spanningTree.parent(nodeId) >= 0 || sourceNode == nodeTranslator.toOriginalNodeId(nodeId))
             .mapToObj(nodeId -> {
                 var originalId = nodeTranslator.toOriginalNodeId(nodeId);
                 return new SpanningTreeStreamResult(
                     originalId,
-                    (sourceNode == originalId) ? sourceNode : nodeTranslator.toOriginalNodeId(spanningTree.parent(nodeId)),
+                    (sourceNode == originalId)
+                        ? sourceNode
+                        : nodeTranslator.toOriginalNodeId(spanningTree.parent(nodeId)),
                     spanningTree.costToParent(nodeId)
                 );
             });

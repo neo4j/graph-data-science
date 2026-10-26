@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.GdlBuilder;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
@@ -52,21 +53,20 @@ import static org.neo4j.gds.assertj.Extractors.replaceTimings;
 /**
  * Tests if MSTPrim returns a valid tree for each node
  *
- *         a                  a                  a
- *     1 /   \ 2            /  \                  \
- *      /     \            /    \                  \
- *     b --3-- c          b      c          b       c
- *     |       |  =min=>  |      |  =max=>  |       |
- *     4       5          |      |          |       |
- *     |       |          |      |          |       |
- *     d --6-- e          d      e          d-------e
+ * a a a
+ * 1 / \ 2 / \ \
+ * / \ / \ \
+ * b --3-- c b c b c
+ * | | =min=> | | =max=> | |
+ * 4 5 | | | |
+ * | | | | | |
+ * d --6-- e d e d-------e
  */
 @GdlExtension
 class PrimTest {
 
     @GdlGraph(orientation = Orientation.UNDIRECTED)
-    private static final String DB_CYPHER =
-        "CREATE" +
+    private static final String DB_CYPHER = "CREATE" +
         "  (a:Node)" +
         ", (b:Node)" +
         ", (c:Node)" +
@@ -90,6 +90,7 @@ class PrimTest {
     private MappedIdFunction mappedIdFunction;
 
     private static final String ROOT = "-1";
+
     @BeforeEach
     void setUp() {
         a = mappedIdFunction.of("a");
@@ -128,7 +129,7 @@ class PrimTest {
         var mst = new Prim(
             graph,
             PrimOperators.MAX_OPERATOR,
-            mappedIdFunction.of(nodeId),
+            new TranslatedInputNode(mappedIdFunction.of(nodeId)),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute();
@@ -142,7 +143,7 @@ class PrimTest {
         var mst = new Prim(
             graph,
             PrimOperators.MIN_OPERATOR,
-            mappedIdFunction.of(nodeId),
+            new TranslatedInputNode(mappedIdFunction.of(nodeId)),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute();
@@ -164,7 +165,7 @@ class PrimTest {
         new Prim(
             graph,
             PrimOperators.MIN_OPERATOR,
-            mappedIdFunction.of("a"),
+            new TranslatedInputNode(mappedIdFunction.of("a")),
             testTracker,
             TerminationFlag.RUNNING_TRUE
         ).compute();
@@ -217,20 +218,20 @@ class PrimTest {
     }
 
     @Test
-    void shouldWorkWithUnweightedGraphs(){
+    void shouldWorkWithUnweightedGraphs() {
         var unweightedGraph = new GdlBuilder()
             .gdl("(a)-[:R]->(b)")
             .orientation(Orientation.UNDIRECTED)
             .build();
 
-        var prim =new Prim(
+        var prim = new Prim(
             unweightedGraph,
             PrimOperators.MIN_OPERATOR,
-            0,
+            new TranslatedInputNode(0),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
-        var tree= prim.compute();
+        var tree = prim.compute();
 
         assertThat(tree.totalWeight()).isEqualTo(1L);
         assertThat(tree.costToParent(1)).isEqualTo(1L);

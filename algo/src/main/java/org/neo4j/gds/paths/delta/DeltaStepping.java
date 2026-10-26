@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.paths.delta;
 
+import org.neo4j.gds.TranslatedInputNode;
 import com.carrotsearch.hppc.LongArrayList;
 import com.carrotsearch.hppc.cursors.LongCursor;
 import com.carrotsearch.hppc.procedures.LongProcedure;
@@ -75,7 +76,7 @@ public final class DeltaStepping implements Algorithm<DeltaSteppingResult> {
 
     public DeltaStepping(
         Graph graph,
-        long startNode,
+        TranslatedInputNode startNode,
         double delta,
         Concurrency concurrency,
         ExecutorService executorService,
@@ -85,7 +86,7 @@ public final class DeltaStepping implements Algorithm<DeltaSteppingResult> {
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
         this.graph = graph;
-        this.startNode = startNode;
+        this.startNode = startNode.node();
         this.delta = delta;
         this.concurrency = concurrency;
         this.executorService = executorService;
@@ -145,12 +146,11 @@ public final class DeltaStepping implements Algorithm<DeltaSteppingResult> {
         }
         progressTracker.endSubTask();
 
-        return DeltaSteppingResult.create(distances,concurrency,startNode);
+        return DeltaSteppingResult.create(distances, concurrency, startNode);
     }
 
     public enum Phase {
-        RELAX,
-        SYNC
+        RELAX, SYNC
     }
 
     private static class DeltaSteppingTask implements Runnable {
@@ -233,10 +233,8 @@ public final class DeltaStepping implements Algorithm<DeltaSteppingResult> {
         }
 
         private void relaxLocalBin() {
-            while (binIndex < localBins.length
-                   && localBins[binIndex] != null
-                   && !localBins[binIndex].isEmpty()
-                   && localBins[binIndex].size() < BIN_SIZE_THRESHOLD) {
+            while (binIndex < localBins.length && localBins[binIndex] != null && !localBins[binIndex]
+                .isEmpty() && localBins[binIndex].size() < BIN_SIZE_THRESHOLD) {
                 var binCopy = localBins[binIndex].clone();
                 localBins[binIndex].elementsCount = 0;
                 binCopy.forEach((LongProcedure) this::relaxNode);
@@ -245,8 +243,10 @@ public final class DeltaStepping implements Algorithm<DeltaSteppingResult> {
 
         private void relaxNode(long nodeId) {
             graph.forEachRelationship(nodeId, 1.0, (sourceNodeId, targetNodeId, weight) -> {
-                if (weight < 0d ){
-                    throw new IllegalArgumentException("Delta-Stepping does not support negative weights on relationships. Please consider Bellman-Ford");
+                if (weight < 0d) {
+                    throw new IllegalArgumentException(
+                        "Delta-Stepping does not support negative weights on relationships. Please consider Bellman-Ford"
+                    );
                 }
                 var oldDist = distances.distance(targetNodeId);
                 var newDist = distances.distance(sourceNodeId) + weight;

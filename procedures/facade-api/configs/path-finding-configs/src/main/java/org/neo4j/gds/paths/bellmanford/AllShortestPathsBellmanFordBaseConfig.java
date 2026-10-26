@@ -25,7 +25,10 @@ import org.neo4j.gds.config.AlgoBaseConfig;
 import org.neo4j.gds.config.RelationshipWeightConfig;
 import org.neo4j.gds.config.SourceNodeConfig;
 
-public interface AllShortestPathsBellmanFordBaseConfig extends AlgoBaseConfig, SourceNodeConfig, RelationshipWeightConfig {
+public interface AllShortestPathsBellmanFordBaseConfig extends
+    AlgoBaseConfig,
+    SourceNodeConfig,
+    RelationshipWeightConfig {
 
     @Configuration.Ignore
     default boolean trackNegativeCycles() {
@@ -40,7 +43,7 @@ public interface AllShortestPathsBellmanFordBaseConfig extends AlgoBaseConfig, S
     @Configuration.Ignore
     default BellmanFordParameters toParameters(NodeTranslator nodeTranslator) {
         return new BellmanFordParameters(
-            nodeTranslator.toMappedNodeId(sourceNode()),
+            sourceNode().translate(nodeTranslator),
             trackNegativeCycles(),
             trackPaths(),
             concurrency()

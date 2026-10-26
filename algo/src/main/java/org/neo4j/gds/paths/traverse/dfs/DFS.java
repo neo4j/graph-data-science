@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.paths.traverse.dfs;
 
+import org.neo4j.gds.TranslatedInputNode;
 import com.carrotsearch.hppc.BitSet;
 import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
@@ -45,7 +46,7 @@ public class DFS implements Algorithm<HugeLongArray> {
 
     public DFS(
         Graph graph,
-        long startNodeId,
+        TranslatedInputNode startNodeId,
         ExitPredicate exitPredicate,
         Aggregator aggregatorFunction,
         long maxDepth,
@@ -57,7 +58,7 @@ public class DFS implements Algorithm<HugeLongArray> {
         this.terminationFlag = terminationFlag;
         this.graph = graph;
         this.nodeCount = graph.nodeCount();
-        this.startNodeId = startNodeId;
+        this.startNodeId = startNodeId.node();
         this.exitPredicate = exitPredicate;
         this.aggregatorFunction = aggregatorFunction;
         this.maxDepth = maxDepth;
@@ -70,7 +71,7 @@ public class DFS implements Algorithm<HugeLongArray> {
         var nodes = HugeLongArrayStack.newStack(nodeCount);
         var sources = HugeLongArrayStack.newStack(nodeCount);
         var weights = HugeDoubleArrayStack.newStack(nodeCount);
-        
+
         var visited = new BitSet(nodeCount);
         nodes.push(startNodeId);
         sources.push(startNodeId);
@@ -101,10 +102,10 @@ public class DFS implements Algorithm<HugeLongArray> {
                     node,
                     (s, t) -> {
                         if (!visited.get(t)) {
-                                visited.set(t);
-                                sources.push(s);
-                                nodes.push(t);
-                                weights.push(aggregatorFunction.apply(s, t, weight));
+                            visited.set(t);
+                            sources.push(s);
+                            nodes.push(t);
+                            weights.push(aggregatorFunction.apply(s, t, weight));
                         }
                         return terminationFlag.running();
                     }

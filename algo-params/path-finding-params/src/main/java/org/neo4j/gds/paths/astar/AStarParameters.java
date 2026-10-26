@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.paths.astar;
 
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.AlgorithmParameters;
 import org.neo4j.gds.annotation.Parameters;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -27,8 +28,8 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 public record AStarParameters(
     String longitudeProperty,
     String latitudeProperty,
-    long sourceNode,
-    long targetNode,
+    TranslatedInputNode sourceNode,
+    TranslatedInputNode targetNode,
     Concurrency concurrency
 ) implements AlgorithmParameters {
 }

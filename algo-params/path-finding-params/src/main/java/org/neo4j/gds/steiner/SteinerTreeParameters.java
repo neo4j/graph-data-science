@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.steiner;
 
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.TranslatedInputNodes;
 import org.neo4j.gds.annotation.Parameters;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -27,7 +28,7 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 @Parameters
 public record SteinerTreeParameters(
     Concurrency concurrency,
-    long sourceNode,
+    TranslatedInputNode sourceNode,
     TranslatedInputNodes targetNodes,
     double delta,
     boolean applyRerouting

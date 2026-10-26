@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.paths.traverse.bfs;
 
+import org.neo4j.gds.TranslatedInputNode;
 
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -45,8 +46,7 @@ import static org.neo4j.gds.TestSupport.crossArguments;
 @GdlExtension
 class BFSTridentGraphTest {
     @GdlGraph
-    private static final String CYPHER =
-        "CREATE " +
+    private static final String CYPHER = "CREATE " +
         "  (a:Node)" +
 
         ", (b:Node)" +
@@ -98,7 +98,7 @@ class BFSTridentGraphTest {
         );
         long[] nodes = BFS.create(
             graph,
-            source,
+            new TranslatedInputNode(source),
             (s, t, w) -> targets.contains(t) ? ExitPredicate.Result.BREAK : ExitPredicate.Result.FOLLOW,
             (s, t, w) -> 1.,
             delta,
@@ -110,11 +110,17 @@ class BFSTridentGraphTest {
         ).compute().toArray();
 
         assertThat(nodes)
-            .isEqualTo(Arrays.stream(new String[]{
-                "a",
-                "b", "c", "d",
-                "e"
-            }).mapToLong(mappedIdFunction::of).toArray());
+            .isEqualTo(
+                Arrays.stream(
+                    new String[]{
+                        "a",
+                        "b",
+                        "c",
+                        "d",
+                        "e"
+                    }
+                ).mapToLong(mappedIdFunction::of).toArray()
+            );
     }
 
     private static Stream<Arguments> bfsParameters() {

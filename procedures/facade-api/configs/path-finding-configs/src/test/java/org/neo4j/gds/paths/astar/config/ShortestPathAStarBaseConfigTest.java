@@ -19,6 +19,8 @@
  */
 package org.neo4j.gds.paths.astar.config;
 
+import org.neo4j.gds.TranslatedInputNode;
+import org.neo4j.gds.InputNode;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -36,8 +38,8 @@ class ShortestPathAStarBaseConfigTest {
         var configMock = spy(ShortestPathAStarBaseConfig.class);
         when(configMock.longitudeProperty()).thenReturn("a");
         when(configMock.latitudeProperty()).thenReturn("b");
-        when(configMock.sourceNode()).thenReturn(1L);
-        when(configMock.targetNode()).thenReturn(2L);
+        when(configMock.sourceNode()).thenReturn(new InputNode(1L));
+        when(configMock.targetNode()).thenReturn(new InputNode(2L));
         when(configMock.concurrency()).thenReturn(new Concurrency(4));
 
         var nodeTranslator = mock(NodeTranslator.class);
@@ -45,6 +47,14 @@ class ShortestPathAStarBaseConfigTest {
         when(nodeTranslator.toMappedNodeId(2L)).thenReturn(43L);
 
         assertThat(configMock.toParameters(nodeTranslator))
-            .isEqualTo(new AStarParameters("a", "b", 42, 43, new Concurrency(4)));
+            .isEqualTo(
+                new AStarParameters(
+                    "a",
+                    "b",
+                    new TranslatedInputNode(42),
+                    new TranslatedInputNode(43),
+                    new Concurrency(4)
+                )
+            );
     }
 }

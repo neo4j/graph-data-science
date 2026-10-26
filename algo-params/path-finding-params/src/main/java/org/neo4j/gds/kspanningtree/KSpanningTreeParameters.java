@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.kspanningtree;
 
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.AlgorithmParameters;
 import org.neo4j.gds.annotation.Parameters;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -28,7 +29,7 @@ import java.util.function.DoubleUnaryOperator;
 @Parameters
 public record KSpanningTreeParameters(
     DoubleUnaryOperator objective,
-    long sourceNode,
+    TranslatedInputNode sourceNode,
     long k,
     Concurrency concurrency
 ) implements AlgorithmParameters {

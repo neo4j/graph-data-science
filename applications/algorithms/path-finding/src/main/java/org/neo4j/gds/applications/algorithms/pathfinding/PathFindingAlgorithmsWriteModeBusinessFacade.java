@@ -106,12 +106,14 @@ public class PathFindingAlgorithmsWriteModeBusinessFacade {
             configuration.jobId()
         );
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.bellmanFord(
-            graphName,
-            configuration,
-            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-            new WriteResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.bellmanFord(
+                graphName,
+                configuration,
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT deltaStepping(
@@ -121,12 +123,14 @@ public class PathFindingAlgorithmsWriteModeBusinessFacade {
     ) {
         var writeStep = createShortestPathWriteStep(configuration);
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.deltaStepping(
-            graphName,
-            configuration,
-            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-            new WriteResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.deltaStepping(
+                graphName,
+                configuration,
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT kSpanningTree(
@@ -144,12 +148,14 @@ public class PathFindingAlgorithmsWriteModeBusinessFacade {
             configuration.writeConcurrency()
         );
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.kSpanningTree(
-            graphName,
-            configuration,
-            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-            new WriteResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.kSpanningTree(
+                graphName,
+                configuration,
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT maxFlow(
@@ -165,12 +171,14 @@ public class PathFindingAlgorithmsWriteModeBusinessFacade {
             configuration.jobId()
         );
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.maxFlow(
-            graphName,
-            configuration,
-            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-            new WriteResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.maxFlow(
+                graphName,
+                configuration,
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT minCostMaxFlow(
@@ -186,12 +194,14 @@ public class PathFindingAlgorithmsWriteModeBusinessFacade {
             configuration.jobId()
         );
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.minCostMaxFlow(
-            graphName,
-            configuration,
-            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-            new WriteResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.minCostMaxFlow(
+                graphName,
+                configuration,
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT prizeCollectingSteinerTree(
@@ -207,12 +217,14 @@ public class PathFindingAlgorithmsWriteModeBusinessFacade {
             configuration.jobId()
         );
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.prizeCollectingSteinerTree(
-            graphName,
-            configuration,
-            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-            new WriteResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.prizeCollectingSteinerTree(
+                graphName,
+                configuration,
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT singlePairShortestPathAStar(
@@ -222,12 +234,14 @@ public class PathFindingAlgorithmsWriteModeBusinessFacade {
     ) {
         var writeStep = createShortestPathWriteStep(configuration);
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.singlePairShortestPathAStar(
-            graphName,
-            configuration,
-            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-            new WriteResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.singlePairShortestPathAStar(
+                graphName,
+                configuration,
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT singlePairShortestPathDijkstra(
@@ -237,12 +251,14 @@ public class PathFindingAlgorithmsWriteModeBusinessFacade {
     ) {
         var writeStep = createShortestPathWriteStep(configuration);
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.singlePairShortestPathDijkstra(
-            graphName,
-            configuration,
-            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-            new WriteResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.singlePairShortestPathDijkstra(
+                graphName,
+                configuration,
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT singlePairShortestPathYens(
@@ -252,12 +268,14 @@ public class PathFindingAlgorithmsWriteModeBusinessFacade {
     ) {
         var writeStep = createShortestPathWriteStep(configuration);
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.singlePairShortestPathYens(
-            graphName,
-            configuration,
-            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-            new WriteResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.singlePairShortestPathYens(
+                graphName,
+                configuration,
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT singleSourceShortestPathDijkstra(
@@ -267,12 +285,14 @@ public class PathFindingAlgorithmsWriteModeBusinessFacade {
     ) {
         var writeStep = createShortestPathWriteStep(configuration);
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.singleSourceShortestPathDijkstra(
-            graphName,
-            configuration,
-            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-            new WriteResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.singleSourceShortestPathDijkstra(
+                graphName,
+                configuration,
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT spanningTree(
@@ -288,12 +308,14 @@ public class PathFindingAlgorithmsWriteModeBusinessFacade {
             configuration.jobId()
         );
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.spanningTree(
-            graphName,
-            configuration,
-            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-            new WriteResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.spanningTree(
+                graphName,
+                configuration,
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT steinerTree(
@@ -303,19 +325,21 @@ public class PathFindingAlgorithmsWriteModeBusinessFacade {
     ) {
         var writeStep = new SteinerTreeWriteStep(
             writeRelationshipService,
-            configuration.sourceNode(),
+            configuration.sourceNode().node(),
             configuration.writeRelationshipType(),
             configuration.writeProperty(),
             configuration::resolveResultStore,
             configuration.jobId()
         );
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.steinerTree(
-            graphName,
-            configuration,
-            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-            new WriteResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.steinerTree(
+                graphName,
+                configuration,
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     private <CONFIGURATION extends JobIdConfig & WriteRelationshipConfig & WritePathOptionsConfig> ShortestPathWriteStep createShortestPathWriteStep(

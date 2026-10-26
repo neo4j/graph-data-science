@@ -36,7 +36,7 @@ public interface AllShortestPathsDeltaBaseConfig extends AlgoBaseConfig, SourceN
     @Configuration.Ignore
     default DeltaSteppingParameters toParameters(NodeTranslator nodeTranslator) {
         return new DeltaSteppingParameters(
-            nodeTranslator.toMappedNodeId(sourceNode()),
+            sourceNode().translate(nodeTranslator),
             delta(),
             concurrency()
         );

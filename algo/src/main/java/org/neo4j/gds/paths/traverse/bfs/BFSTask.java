@@ -20,6 +20,7 @@
 package org.neo4j.gds.paths.traverse.bfs;
 
 import com.carrotsearch.hppc.LongArrayList;
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.collections.ha.HugeLongArray;
@@ -86,7 +87,7 @@ class BFSTask implements Runnable {
         ExitPredicate exitPredicate,
         Aggregator aggregatorFunction,
         int delta,
-        long sourceNodeId,
+        TranslatedInputNode sourceNodeId,
         TerminationFlag terminationFlag,
         ProgressTracker progressTracker
     ) {
@@ -101,7 +102,7 @@ class BFSTask implements Runnable {
         this.exitPredicate = exitPredicate;
         this.aggregatorFunction = aggregatorFunction;
         this.delta = delta;
-        this.sourceNodeId = sourceNodeId;
+        this.sourceNodeId = sourceNodeId.node();
         this.terminationFlag = terminationFlag;
         this.progressTracker = progressTracker;
 

@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.core.loading.validation;
 
+import org.neo4j.gds.InputNode;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.GraphStore;
@@ -30,7 +31,7 @@ public class SourceNodeTargetNodeGraphStoreValidation implements GraphStoreFilte
     private final SourceNodeRequirement sourceNodeValidation;
     private final TargetNodeRequirement targetNodeValidation;
 
-    public SourceNodeTargetNodeGraphStoreValidation(long sourceNode, long targetNode) {
+    public SourceNodeTargetNodeGraphStoreValidation(InputNode sourceNode, InputNode targetNode) {
         this.sourceNodeValidation = new SourceNodeRequirement(sourceNode);
         this.targetNodeValidation = new TargetNodeRequirement(targetNode);
     }

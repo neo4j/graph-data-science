@@ -41,7 +41,7 @@ public interface DijkstraSourceTargetsBaseConfig extends
         var targetNodes = targetNodes();
 
         if (targetNodes.isEmpty() && targetNode.isPresent()) {
-            return new ListInputNodes(List.of(targetNode.get()));
+            return new ListInputNodes(List.of(targetNode.get().node()));
         }
         return targetNodes;
     }
@@ -64,7 +64,7 @@ public interface DijkstraSourceTargetsBaseConfig extends
     @Configuration.Ignore
     default DijkstraSourceTargetParameters toParameters(NodeTranslator nodeTranslator) {
         return new DijkstraSourceTargetParameters(
-            nodeTranslator.toMappedNodeId(sourceNode()),
+            sourceNode().translate(nodeTranslator),
             targetsList().translate(nodeTranslator),
             concurrency()
         );
