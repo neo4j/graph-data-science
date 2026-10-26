@@ -131,7 +131,7 @@ class CommonNeighbourAwareRandomWalkTest {
     private TestGraph lollipopGraph;
 
     @Inject
-    private GraphStore lollipopGraphStore;
+    private NodeTranslator lollipopNodeTranslator;
 
     @Inject
     private IdFunction lollipopIdFunction;
@@ -182,7 +182,7 @@ class CommonNeighbourAwareRandomWalkTest {
     private TestGraph naturalGraph;
 
     @Inject
-    private GraphStore naturalGraphStore;
+    private NodeTranslator naturalNodeTranslator;
 
     @Inject
     private IdFunction naturalIdFunction;
@@ -191,7 +191,7 @@ class CommonNeighbourAwareRandomWalkTest {
     private TestGraph naturalUnionGraph;
 
     @Inject
-    private GraphStore naturalUnionGraphStore;
+    private NodeTranslator naturalUnionNodeTranslator;
 
     @GdlGraph(graphNamePrefix = "tiny")
     private static String TINY_GRAPH = "()-->()";
@@ -201,6 +201,9 @@ class CommonNeighbourAwareRandomWalkTest {
 
     @Inject
     private GraphStore tinyGraphStore;
+
+    @Inject
+    private NodeTranslator tinyNodeTranslator;
 
     record GraphAndTranslator(Graph graph, NodeTranslator nodeTranslator) {
     }
@@ -257,14 +260,13 @@ class CommonNeighbourAwareRandomWalkTest {
             .build();
 
         var cnarw = new CommonNeighbourAwareRandomWalk(config);
-        var nodeTranslator = lollipopGraphStore.nodeTranslator(lollipopGraph.rootNodeMapping());
-        var nodes = cnarw.compute(lollipopGraph, nodeTranslator, ProgressTracker.NULL_TRACKER);
+        var nodes = cnarw.compute(lollipopGraph, lollipopNodeTranslator, ProgressTracker.NULL_TRACKER);
 
         assertThat(nodes.cardinality()).isEqualTo(3);
 
-        assertThat(nodes.get(nodeTranslator.toMappedNodeId(lollipopIdFunction.of("xy")))).isTrue();
-        assertThat(nodes.get(nodeTranslator.toMappedNodeId(lollipopIdFunction.of("y1")))).isTrue();
-        assertThat(nodes.get(nodeTranslator.toMappedNodeId(lollipopIdFunction.of("y2")))).isTrue();
+        assertThat(nodes.get(lollipopNodeTranslator.toMappedNodeId(lollipopIdFunction.of("xy")))).isTrue();
+        assertThat(nodes.get(lollipopNodeTranslator.toMappedNodeId(lollipopIdFunction.of("y1")))).isTrue();
+        assertThat(nodes.get(lollipopNodeTranslator.toMappedNodeId(lollipopIdFunction.of("y2")))).isTrue();
     }
 
     @Test
@@ -283,17 +285,16 @@ class CommonNeighbourAwareRandomWalkTest {
                 .build();
 
             var cnarw = new CommonNeighbourAwareRandomWalk(config);
-            var nodeTranslator = lollipopGraphStore.nodeTranslator(lollipopGraph.rootNodeMapping());
-            var nodes = cnarw.compute(lollipopGraph, nodeTranslator, ProgressTracker.NULL_TRACKER);
+            var nodes = cnarw.compute(lollipopGraph, lollipopNodeTranslator, ProgressTracker.NULL_TRACKER);
 
             assertThat(nodes.cardinality()).isEqualTo(2);
 
             validCases++;
 
-            if (nodes.get(nodeTranslator.toMappedNodeId(lollipopIdFunction.of("y1")))) {
+            if (nodes.get(lollipopNodeTranslator.toMappedNodeId(lollipopIdFunction.of("y1")))) {
                 casesPassedY1++;
             }
-            if (nodes.get(nodeTranslator.toMappedNodeId(lollipopIdFunction.of("x1")))) {
+            if (nodes.get(lollipopNodeTranslator.toMappedNodeId(lollipopIdFunction.of("x1")))) {
                 casesPassedX1++;
             }
         }
@@ -569,13 +570,11 @@ class CommonNeighbourAwareRandomWalkTest {
             .build();
         {
             var cnarw = new CommonNeighbourAwareRandomWalk(config);
-            var nodeTranslator = naturalGraphStore.nodeTranslator(naturalGraph.rootNodeMapping());
-            result1 = cnarw.compute(naturalGraph, nodeTranslator, ProgressTracker.NULL_TRACKER);
+            result1 = cnarw.compute(naturalGraph, naturalNodeTranslator, ProgressTracker.NULL_TRACKER);
         }
         {
             var cnarw = new CommonNeighbourAwareRandomWalk(config);
-            var nodeTranslator = naturalUnionGraphStore.nodeTranslator(naturalUnionGraph.rootNodeMapping());
-            result2 = cnarw.compute(naturalUnionGraph, nodeTranslator, ProgressTracker.NULL_TRACKER);
+            result2 = cnarw.compute(naturalUnionGraph, naturalUnionNodeTranslator, ProgressTracker.NULL_TRACKER);
         }
 
         assertThat(result1.isEmpty()).isFalse();
@@ -743,7 +742,7 @@ class CommonNeighbourAwareRandomWalkTest {
         cnarw.setTerminationFlag(TerminationFlag.STOP_RUNNING);
         assertThatThrownBy(() -> cnarw.compute(
             naturalGraph,
-            naturalGraphStore.nodeTranslator(naturalGraph.rootNodeMapping()),
+            naturalNodeTranslator,
             ProgressTracker.NULL_TRACKER
         ))
             .isInstanceOf(TerminatedException.class)
@@ -771,7 +770,7 @@ class CommonNeighbourAwareRandomWalkTest {
             taskRegistryFactory
         );
 
-        cnar.compute(tinyGraph, tinyGraphStore.nodeTranslator(tinyGraph.rootNodeMapping()), tracker);
+        cnar.compute(tinyGraph, tinyNodeTranslator, tracker);
 
         assertThat(taskStore.query())
             .map(i -> i.task().status())

@@ -30,8 +30,8 @@ import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.TestProgressTracker;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.User;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.beta.generator.PropertyProducer;
 import org.neo4j.gds.beta.generator.RandomGraphGeneratorBuilder;
 import org.neo4j.gds.beta.generator.RelationshipDistribution;
@@ -139,7 +139,7 @@ class RandomWalkTest {
     private TestGraph graph;
 
     @Inject
-    private GraphStore graphStore;
+    private NodeTranslator nodeTranslator;
 
     @Inject
     private MappedIdFunction mappedIdFunction;
@@ -148,7 +148,7 @@ class RandomWalkTest {
     private TestGraph offsetGraph;
 
     @Inject
-    private GraphStore offsetGraphStore;
+    private NodeTranslator offsetNodeTranslator;
 
     @Inject
     private IdFunction offsetIdFunction;
@@ -160,19 +160,19 @@ class RandomWalkTest {
     private Graph returnFactorGraph;
 
     @Inject
-    private GraphStore returnFactorGraphStore;
+    private NodeTranslator returnFactorNodeTranslator;
 
     @Inject
     private Graph largeInOutGraph;
 
     @Inject
-    private GraphStore largeInOutGraphStore;
+    private NodeTranslator largeInOutNodeTranslator;
 
     @Inject
     private Graph weightedWalkGraph;
 
     @Inject
-    private GraphStore weightedWalkGraphStore;
+    private NodeTranslator weightedWalkNodeTranslator;
 
     @Test
     void testWithDefaultConfig() {
@@ -180,7 +180,7 @@ class RandomWalkTest {
         var randomWalk = RandomWalk.create(
             Log.noOpLog(),
             graph,
-            graphStore.nodeTranslator(graph.rootNodeMapping()),
+            nodeTranslator,
             new Concurrency(4),
             walkParameters,
             List.of(),
@@ -213,7 +213,6 @@ class RandomWalkTest {
         var sourceNodes = List.<Long>of();
         var walkBufferSize = 1000;
 
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var firstResult = RandomWalk.create(
             Log.noOpLog(),
             graph,
@@ -259,7 +258,7 @@ class RandomWalkTest {
         RandomWalk randomWalk = RandomWalk.create(
             Log.noOpLog(),
             graph,
-            graphStore.nodeTranslator(graph.rootNodeMapping()),
+            nodeTranslator,
             new Concurrency(4),
             walkParameters,
             List.of(),
@@ -287,11 +286,10 @@ class RandomWalkTest {
     void returnFactorShouldMakeWalksIncludeStartNodeMoreOften() {
         var walkParameters = new WalkParameters(100, 10, 0.01, 1.0);
 
-        var nodeTranslator = returnFactorGraphStore.nodeTranslator(returnFactorGraph.rootNodeMapping());
         RandomWalk randomWalk = RandomWalk.create(
             Log.noOpLog(),
             returnFactorGraph,
-            nodeTranslator,
+            returnFactorNodeTranslator,
             new Concurrency(4),
             walkParameters,
             List.of(),
@@ -305,9 +303,9 @@ class RandomWalkTest {
         var nodeCounter = new HashMap<Long, Long>();
         randomWalk
             .compute()
-            .filter(arr -> nodeTranslator.toOriginalNodeId(arr[0]) == 0)
+            .filter(arr -> returnFactorNodeTranslator.toOriginalNodeId(arr[0]) == 0)
             .forEach(arr -> Arrays.stream(arr).forEach(n -> {
-                long neo4jId = nodeTranslator.toOriginalNodeId(n);
+                long neo4jId = returnFactorNodeTranslator.toOriginalNodeId(n);
                     nodeCounter.merge(neo4jId, 1L, Long::sum);
                 })
             );
@@ -327,11 +325,10 @@ class RandomWalkTest {
     void largeInOutFactorShouldMakeTheWalkKeepTheSameDistance() {
         var walkParameters = new WalkParameters(1000, 10, 0.1, 100_000.0);
 
-        var nodeTranslator = largeInOutGraphStore.nodeTranslator(largeInOutGraph.rootNodeMapping());
         RandomWalk randomWalk = RandomWalk.create(
             Log.noOpLog(),
             largeInOutGraph,
-            nodeTranslator,
+            largeInOutNodeTranslator,
             new Concurrency(4),
             walkParameters,
             List.of(),
@@ -345,9 +342,9 @@ class RandomWalkTest {
         var nodeCounter = new HashMap<Long, Long>();
         randomWalk
             .compute()
-            .filter(arr -> nodeTranslator.toOriginalNodeId(arr[0]) == 0)
+            .filter(arr -> largeInOutNodeTranslator.toOriginalNodeId(arr[0]) == 0)
             .forEach(arr -> Arrays.stream(arr).forEach(n -> {
-                long neo4jId = nodeTranslator.toOriginalNodeId(n);
+                long neo4jId = largeInOutNodeTranslator.toOriginalNodeId(n);
                     nodeCounter.merge(neo4jId, 1L, Long::sum);
                 })
             );
@@ -366,11 +363,10 @@ class RandomWalkTest {
     void shouldRespectRelationshipWeights() {
         var walkParameters = new WalkParameters(1, 1000, 1.0, 1.0);
 
-        var nodeTranslator = weightedWalkGraphStore.nodeTranslator(weightedWalkGraph.rootNodeMapping());
         RandomWalk randomWalk = RandomWalk.create(
             Log.noOpLog(),
             weightedWalkGraph,
-            nodeTranslator,
+            weightedWalkNodeTranslator,
             new Concurrency(1),
             walkParameters,
             List.of(),
@@ -385,7 +381,7 @@ class RandomWalkTest {
         randomWalk
             .compute()
             .forEach(arr -> Arrays.stream(arr).forEach(n -> {
-                long neo4jId = nodeTranslator.toOriginalNodeId(n);
+                long neo4jId = weightedWalkNodeTranslator.toOriginalNodeId(n);
                     nodeCounter.merge(neo4jId, 1L, Long::sum);
                 })
             );
@@ -475,7 +471,7 @@ class RandomWalkTest {
         var randomWalk = RandomWalk.create(
             Log.noOpLog(),
             offsetGraph,
-            offsetGraphStore.nodeTranslator(offsetGraph.rootNodeMapping()),
+            offsetNodeTranslator,
             new Concurrency(4),
             walkParameters,
             sourceNodes,
@@ -511,7 +507,7 @@ class RandomWalkTest {
             var randomWalk = RandomWalk.create(
                 Log.noOpLog(),
                 graph,
-                graphStore.nodeTranslator(graph.rootNodeMapping()),
+                nodeTranslator,
                 new Concurrency(4),
                 new WalkParameters(10, 80, 1.0, 1.0),
                 List.of(),
@@ -560,7 +556,7 @@ class RandomWalkTest {
         private TestGraph graph;
 
         @Inject
-        private GraphStore graphStore;
+        private NodeTranslator nodeTranslator;
 
         @GdlGraph(graphNamePrefix = "weighted")
         public static final String WEIGHTED_GDL =
@@ -588,7 +584,7 @@ class RandomWalkTest {
         private TestGraph weightedGraph;
 
         @Inject
-        private GraphStore weightedGraphStore;
+        private NodeTranslator weightedNodeTranslator;
 
         @Test
         void progressLogging() {
@@ -606,7 +602,7 @@ class RandomWalkTest {
                 var randomWalksStream = RandomWalk.create(
                     Log.noOpLog(),
                     graph,
-                    graphStore.nodeTranslator(graph.rootNodeMapping()),
+                    nodeTranslator,
                     new Concurrency(4),
                     new WalkParameters(1000, 10, 0.1, 100_000),
                     List.of(),
@@ -660,7 +656,7 @@ class RandomWalkTest {
                 var randomWalksStream = RandomWalk.create(
                     Log.noOpLog(),
                     weightedGraph,
-                    weightedGraphStore.nodeTranslator(weightedGraph.rootNodeMapping()),
+                    weightedNodeTranslator,
                     new Concurrency(4),
                     new WalkParameters(1000, 10, 0.1, 100_000),
                     List.of(),
@@ -719,7 +715,7 @@ class RandomWalkTest {
             var result = RandomWalk.create(
                 Log.noOpLog(),
                 graph,
-                graphStore.nodeTranslator(graph.rootNodeMapping()),
+                nodeTranslator,
                 new Concurrency(4),
                 new WalkParameters(10, 80, 1.0, 1.0),
                 List.of(),

@@ -21,7 +21,7 @@ package org.neo4j.gds.similarity.knn.metrics;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
@@ -44,10 +44,10 @@ class NullCheckingNodePropertyValuesTest {
     private Graph graph;
 
     @Inject
-    private GraphStore graphStore;
+    private NodeTranslator nodeTranslator;
 
     private long toOriginalNodeId(long nodeId) {
-        return graphStore.nodeTranslator(graph.rootNodeMapping()).toOriginalNodeId(nodeId);
+        return nodeTranslator.toOriginalNodeId(nodeId);
     }
 
     @Test

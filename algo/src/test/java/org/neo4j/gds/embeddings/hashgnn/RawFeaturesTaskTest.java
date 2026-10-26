@@ -21,7 +21,7 @@ package org.neo4j.gds.embeddings.hashgnn;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.TestGraph;
-import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.utils.paged.HugeAtomicBitSet;
 import org.neo4j.gds.core.utils.partition.Partition;
@@ -57,7 +57,7 @@ class RawFeaturesTaskTest {
     private TestGraph graph;
 
     @Inject
-    private GraphStore graphStore;
+    private NodeTranslator nodeTranslator;
 
     @Inject
     private MappedIdFunction mappedIdFunction;
@@ -69,15 +69,14 @@ class RawFeaturesTaskTest {
     private TestGraph nonBinaryGraph;
 
     @Inject
-    private GraphStore nonBinaryGraphStore;
+    private NodeTranslator nonBinaryNodeTranslator;
 
     @Test
     void shouldFailOnNonBinaryFeatures() {
         var partition = new Partition(0, nonBinaryGraph.nodeCount());
-        var nodeTranslator = nonBinaryGraphStore.nodeTranslator(nonBinaryGraph.rootNodeMapping());
         var featureExtractors = FeatureExtraction.propertyExtractors(
             nonBinaryGraph,
-            nodeTranslator,
+            nonBinaryNodeTranslator,
             List.of("f1", "f2")
         );
         var features = HugeObjectArray.newArray(HugeAtomicBitSet.class, nonBinaryGraph.nodeCount());
@@ -87,7 +86,7 @@ class RawFeaturesTaskTest {
             new RawFeaturesTask(
                 partition,
                 nonBinaryGraph,
-                nodeTranslator,
+                nonBinaryNodeTranslator,
                 featureExtractors,
                 inputDimension,
                 features,
@@ -99,7 +98,7 @@ class RawFeaturesTaskTest {
                     Locale.US,
                     "Feature properties may only contain values 0 and 1 unless `binarizeFeatures` is used. " +
                         "Node %d and possibly other nodes have a feature property containing value 0.00000000010000000",
-                    nodeTranslator.toOriginalNodeId(nonBinaryMappedIdFunction.of("b"))
+                    nonBinaryNodeTranslator.toOriginalNodeId(nonBinaryMappedIdFunction.of("b"))
                 )
             );
     }
@@ -107,7 +106,6 @@ class RawFeaturesTaskTest {
     @Test
     void shouldPickCorrectFeatures() {
         var partition = new Partition(0, graph.nodeCount());
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var featureExtractors = FeatureExtraction.propertyExtractors(
             graph,
             nodeTranslator,

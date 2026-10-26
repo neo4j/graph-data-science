@@ -22,7 +22,7 @@ package org.neo4j.gds.embeddings.node2vec;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
-import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.Intersections;
 import org.neo4j.gds.extension.GdlExtension;
@@ -49,7 +49,7 @@ class Node2VecKarateClubTest {
     private TestGraph graph;
 
     @Inject
-    private GraphStore graphStore;
+    private NodeTranslator nodeTranslator;
 
     @Test
     void node2Vec() {
@@ -79,7 +79,7 @@ class Node2VecKarateClubTest {
         var embeddings = Node2Vec.create(
             Log.noOpLog(),
             graph,
-            graphStore.nodeTranslator(graph.rootNodeMapping()),
+            nodeTranslator,
             new Node2VecParameters(
                 samplingWalkParameters,
                 trainParameters,

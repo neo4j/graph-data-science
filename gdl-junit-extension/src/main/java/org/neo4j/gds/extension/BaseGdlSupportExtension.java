@@ -32,6 +32,7 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.PropertyState;
 import org.neo4j.gds.api.ResultStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.loading.CSRGraphStore;
 import org.neo4j.gds.core.loading.CatalogRequest;
@@ -176,6 +177,13 @@ public abstract class BaseGdlSupportExtension {
                 mappedIdFunction,
                 MappedIdFunction.class,
                 "MappedIdFunction"
+            );
+            ExtensionUtil.injectInstance(
+                testInstance,
+                graphNamePrefix,
+                nodeTranslator,
+                NodeTranslator.class,
+                "NodeTranslator"
             );
             ExtensionUtil.injectInstance(
                 testInstance,

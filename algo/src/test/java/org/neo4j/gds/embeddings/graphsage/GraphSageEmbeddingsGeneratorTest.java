@@ -24,7 +24,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.loading.CSRGraphStore;
@@ -66,7 +66,7 @@ class GraphSageEmbeddingsGeneratorTest {
     private Graph weightedGraph;
 
     @Inject
-    private GraphStore weightedGraphStore;
+    private NodeTranslator weightedNodeTranslator;
 
     @ParameterizedTest
     @EnumSource(AggregatorType.class)
@@ -82,11 +82,10 @@ class GraphSageEmbeddingsGeneratorTest {
 
         var parameters = TrainConfigTransformer.toParameters(config);
 
-        var nodeTranslator = weightedGraphStore.nodeTranslator(weightedGraph.rootNodeMapping());
-        var features = GraphSageHelper.initializeSingleLabelFeatures(weightedGraph, nodeTranslator, parameters.featureProperties());
+        var features = GraphSageHelper.initializeSingleLabelFeatures(weightedGraph, weightedNodeTranslator, parameters.featureProperties());
         var featureDimension = FeatureExtraction.featureCount(
             weightedGraph,
-            nodeTranslator,
+            weightedNodeTranslator,
             parameters.featureProperties()
         );
         var trainModel = new GraphSageModelTrainer(
@@ -134,13 +133,12 @@ class GraphSageEmbeddingsGeneratorTest {
             .relationshipWeightProperty("times")
             .build();
 
-        var nodeTranslator = weightedGraphStore.nodeTranslator(weightedGraph.rootNodeMapping());
         var trainer = new MultiLabelGraphSageTrain(
             Log.noOpLog(),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE,
             weightedGraph,
-            nodeTranslator,
+            weightedNodeTranslator,
             TrainConfigTransformer.toParameters(config),
             5,
             DefaultPool.INSTANCE,
@@ -165,7 +163,7 @@ class GraphSageEmbeddingsGeneratorTest {
             weightedGraph,
             GraphSageHelper.initializeMultiLabelFeatures(
                 weightedGraph,
-                GraphSageHelper.multiLabelFeatureExtractors(weightedGraph, nodeTranslator, config.featureProperties())
+                GraphSageHelper.multiLabelFeatureExtractors(weightedGraph, weightedNodeTranslator, config.featureProperties())
             )
         );
 

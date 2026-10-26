@@ -31,6 +31,7 @@ import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.TestProgressTracker;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.assertj.Extractors;
 import org.neo4j.gds.collections.ha.HugeDoubleArray;
@@ -107,9 +108,12 @@ class ModularityOptimizationWithoutOrientationTest {
     private GraphStore graphStore;
 
     @Inject
+    private NodeTranslator nodeTranslator;
+
+    @Inject
     private IdFunction idFunction;
 
-    IdFunction mappedId = name -> graphStore.nodeTranslator().toMappedNodeId(idFunction.of(name));
+    IdFunction mappedId = name -> nodeTranslator.toMappedNodeId(idFunction.of(name));
 
     @Test
     void testUnweighted() {

@@ -21,7 +21,7 @@ package org.neo4j.gds.ml.core.features;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.TestGraph;
-import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
@@ -41,11 +41,10 @@ class ArrayPropertyExtractorTest {
     private TestGraph graph;
 
     @Inject
-    private GraphStore graphStore;
+    private NodeTranslator nodeTranslator;
 
     @Test
     void extracts() {
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var extractor = new ArrayPropertyExtractor(2, graph, nodeTranslator, "q");
 
         assertThat(extractor.dimension()).isEqualTo(2);

@@ -27,7 +27,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestProgressTracker;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
@@ -80,7 +80,7 @@ class KSpanningTreeTest {
     private Graph graph;
 
     @Inject
-    private GraphStore graphStore;
+    private NodeTranslator nodeTranslator;
 
     @Inject
     private IdFunction idFunction;
@@ -287,7 +287,7 @@ class KSpanningTreeTest {
         new KSpanningTree(
             graph,
             PrimOperators.MIN_OPERATOR,
-            graphStore.nodeTranslator(graph.rootNodeMapping()).toMappedNodeId(idFunction.of("a")),
+            nodeTranslator.toMappedNodeId(idFunction.of("a")),
             2,
             testTracker,
             TerminationFlag.RUNNING_TRUE

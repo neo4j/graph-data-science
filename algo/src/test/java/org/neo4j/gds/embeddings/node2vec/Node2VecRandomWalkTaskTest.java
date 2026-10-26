@@ -22,7 +22,7 @@ package org.neo4j.gds.embeddings.node2vec;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatchers;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -63,12 +63,11 @@ class Node2VecRandomWalkTaskTest {
     private Graph graph;
 
     @Inject
-    private GraphStore graphStore;
+    private NodeTranslator nodeTranslator;
 
 
     @Test
     void shouldTriggerCorrectConsumeCalls(){
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         NextNodeSupplier.ListNodeSupplier nextNodeSupplier = NextNodeSupplier.ListNodeSupplier.of(
             List.of(nodeTranslator.toOriginalNodeId(0L), nodeTranslator.toOriginalNodeId(2L)),
             graph

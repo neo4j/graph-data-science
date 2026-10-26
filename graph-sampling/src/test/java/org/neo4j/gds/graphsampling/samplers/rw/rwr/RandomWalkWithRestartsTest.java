@@ -101,6 +101,9 @@ class RandomWalkWithRestartsTest {
     @Inject
     private GraphStore tinyGraphStore;
 
+    @Inject
+    private NodeTranslator tinyNodeTranslator;
+
     record GraphAndTranslator(Graph graph, NodeTranslator nodeTranslator) {
     }
 
@@ -486,9 +489,7 @@ class RandomWalkWithRestartsTest {
             taskRegistryFactory
         );
 
-        var nodeTranslator = tinyGraphStore.nodeTranslator(tinyGraph.rootNodeMapping());
-
-        rwr.compute(tinyGraph, nodeTranslator, tracker);
+        rwr.compute(tinyGraph, tinyNodeTranslator, tracker);
 
         assertThat(taskStore.query())
             .map(i -> i.task().status())
