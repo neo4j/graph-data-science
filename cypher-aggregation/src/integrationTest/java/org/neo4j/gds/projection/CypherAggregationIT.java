@@ -347,15 +347,12 @@ class CypherAggregationIT extends BaseProcTest {
         assertThat(GraphStoreCatalog.exists("", db.databaseName(), "g")).isTrue();
         var nodeTranslator = GraphStoreCatalog.get("", db.databaseName(), "g").graphStore().nodeTranslator();
 
-        GraphDatabaseApiProxy.runInFullAccessTransaction(db, tx -> {
-            for (char nodeVariable = 'a'; nodeVariable <= 'f'; nodeVariable++) {
-                var neoNodeId = this.idFunction.of(String.valueOf(nodeVariable));
-                var node = tx.getNodeById(neoNodeId);
-                var nodeId = nodeTranslator.toMappedNodeId(neoNodeId);
+        for (char nodeVariable = 'a'; nodeVariable <= 'f'; nodeVariable++) {
+            var neoNodeId = this.idFunction.of(String.valueOf(nodeVariable));
+            var nodeId = nodeTranslator.toMappedNodeId(neoNodeId);
 
-                assertThat(nodeTranslator.toOriginalNodeId(nodeId)).isEqualTo(neoNodeId);
-            }
-        });
+            assertThat(nodeTranslator.toOriginalNodeId(nodeId)).isEqualTo(neoNodeId);
+        }
     }
 
     @ParameterizedTest
@@ -671,37 +668,33 @@ class CypherAggregationIT extends BaseProcTest {
 
         var nodeTranslator = graphStore.nodeTranslator();
 
-        GraphDatabaseApiProxy.runInFullAccessTransaction(db, tx -> {
-            var neoNodeId = this.idFunction.of("a");
-            var node = tx.getNodeById(neoNodeId);
+        var neoNodeId = this.idFunction.of("a");
 
-            Map.of(
-                "average",
-                (1337.0 + 42.0) / 2.0,
-                "sum",
-                1337.0 + 42.0,
-                "max",
-                1337.0,
-                "min",
-                42.0
-            ).forEach((prop, expectedValue) -> {
-                var graph = graphStore.getGraph(
-                    org.neo4j.gds.RelationshipType.ALL_RELATIONSHIPS,
-                    Optional.of(prop)
-                );
+        Map.of(
+            "average",
+            (1337.0 + 42.0) / 2.0,
+            "sum",
+            1337.0 + 42.0,
+            "max",
+            1337.0,
+            "min",
+            42.0
+        ).forEach((prop, expectedValue) -> {
+            var graph = graphStore.getGraph(
+                org.neo4j.gds.RelationshipType.ALL_RELATIONSHIPS,
+                Optional.of(prop)
+            );
 
-                assertThat(graph.hasRelationshipProperty()).isTrue();
+            assertThat(graph.hasRelationshipProperty()).isTrue();
 
-                var nodeId = nodeTranslator.toMappedNodeId(neoNodeId);
-                assertThat(graph.degree(nodeId)).isEqualTo(1);
-                graph.forEachRelationship(nodeId, Double.NaN, (s, t, property) -> {
-                    assertThat(property)
-                        .as("source %d target %d key %s value %f", s, t, prop, property)
-                        .isEqualTo(expectedValue);
-                    return true;
-                });
+            var nodeId = nodeTranslator.toMappedNodeId(neoNodeId);
+            assertThat(graph.degree(nodeId)).isEqualTo(1);
+            graph.forEachRelationship(nodeId, Double.NaN, (s, t, property) -> {
+                assertThat(property)
+                    .as("source %d target %d key %s value %f", s, t, prop, property)
+                    .isEqualTo(expectedValue);
+                return true;
             });
-
         });
     }
 
