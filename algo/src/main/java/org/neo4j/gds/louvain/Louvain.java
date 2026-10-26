@@ -142,9 +142,8 @@ public final class Louvain implements Algorithm<LouvainResult> {
                 modularityOptimizationResult
             );
 
-            var aggregatedGraph = summarizeGraph(workingGraph, modularityOptimizationResult, maxCommunityId);
-            workingGraph = aggregatedGraph.graph();
-            nextSeedingValues = new OriginalIdNodePropertyValues(aggregatedGraph.idMap().nodeTranslator()) {
+            workingGraph = summarizeGraph(workingGraph, modularityOptimizationResult, maxCommunityId);
+            nextSeedingValues = new OriginalIdNodePropertyValues(workingGraph) {
                 @Override
                 public OptionalLong getMaxLongPropertyValue() {
                     // We want to use the maxSeedCommunity with value 0 in all subsequent iterations
@@ -231,9 +230,7 @@ public final class Louvain implements Algorithm<LouvainResult> {
         return modularityOptimization.compute();
     }
 
-    private record AggregatedGraph(Graph graph, IdMap idMap) {}
-
-    private AggregatedGraph summarizeGraph(
+    private Graph summarizeGraph(
         Graph workingGraph,
         ModularityOptimizationResult modularityOptimizationResult,
         long maxCommunityId
@@ -276,7 +273,7 @@ public final class Louvain implements Algorithm<LouvainResult> {
 
         ParallelUtil.run(relationshipCreators, DefaultPool.INSTANCE);
 
-        return new AggregatedGraph(GraphFactory.create(idMap, relationshipsBuilder.build()), idMap);
+        return GraphFactory.create(idMap, relationshipsBuilder.build());
     }
 
     private boolean hasConverged() {
