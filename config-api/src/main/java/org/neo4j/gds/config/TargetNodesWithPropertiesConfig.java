@@ -44,23 +44,24 @@ public interface TargetNodesWithPropertiesConfig {
         Collection<NodeLabel> selectedLabels,
         Collection<RelationshipType> selectedRelationshipTypes
     ) {
-        nodesExistInGraph(graphStore, selectedLabels, targetNodes().inputNodes(), TARGET_NODES_KEY);
+        nodesExistInGraph(graphStore, selectedLabels, targetNodes(), TARGET_NODES_KEY);
     }
 
     final class TargetNodesFactory {
 
-        private TargetNodesFactory() {}
+        private TargetNodesFactory() {
+        }
 
-        public static InputNodes parse(Object object){
-            return InputNodesFactory.parse(object,TARGET_NODES_KEY);
+        public static InputNodes parse(Object object) {
+            return InputNodesFactory.parse(object, TARGET_NODES_KEY);
         }
 
         public static InputNodes parseAsList(Object object) {
-            return InputNodesFactory.parseAsList(object,TARGET_NODES_KEY);
+            return InputNodesFactory.parseAsList(object, TARGET_NODES_KEY);
         }
 
-        public static List toMapOutput(InputNodes sourceNodes) {
-            return InputNodesFactory.toMapOutput(sourceNodes,TARGET_NODES_KEY);
+        public static List<?> toMapOutput(InputNodes sourceNodes) {
+            return InputNodesFactory.toMapOutput(sourceNodes, TARGET_NODES_KEY);
         }
     }
 }

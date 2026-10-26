@@ -31,15 +31,18 @@ import static org.neo4j.gds.config.ConfigNodesValidations.nodesNotNegative;
 
 public final class InputNodesFactory {
 
-    private InputNodesFactory() {}
+    private InputNodesFactory() {
+    }
 
-    public static InputNodes parse(Object object, String parameterName){
-        if ( object instanceof InputNodes) {
+    public static InputNodes parse(Object object, String parameterName) {
+        if (object instanceof InputNodes) {
             return (InputNodes) object;
         }
 
-        else if (object instanceof List<?> list && !list.isEmpty() && list.get(0) instanceof List){
-            var mapsSourceNodes = new MapInputNodes(NodeIdParser.parseToMapOfNodeIdsWithProperties(object, parameterName));
+        else if (object instanceof List<?> list && !list.isEmpty() && list.get(0) instanceof List) {
+            var mapsSourceNodes = new MapInputNodes(
+                NodeIdParser.parseToMapOfNodeIdsWithProperties(object, parameterName)
+            );
             nodesNotNegative(mapsSourceNodes.inputNodes(), parameterName);
             return mapsSourceNodes;
         }
@@ -49,7 +52,7 @@ public final class InputNodesFactory {
     }
 
     public static InputNodes parseAsList(Object object, String parameterName) {
-        if ( object instanceof InputNodes) {
+        if (object instanceof InputNodes) {
             return (InputNodes) object;
         }
         var listSourceNodes = new ListInputNodes(NodeIdParser.parseToListOfNodeIds(object, parameterName));
@@ -57,7 +60,7 @@ public final class InputNodesFactory {
         return listSourceNodes;
     }
 
-    public static List toMapOutput(InputNodes inputNodes, String parameterName) {
+    public static List<?> toMapOutput(InputNodes inputNodes, String parameterName) {
         if (inputNodes instanceof ListInputNodes) {
             return new ArrayList<>(inputNodes.inputNodes());
         } else if (inputNodes instanceof MapInputNodes mapInputNodes) {
@@ -66,8 +69,8 @@ public final class InputNodesFactory {
                 .stream()
                 .map(entry -> List.of(entry.getKey(), entry.getValue()))
                 .toList();
-        }else{
-            throw new RuntimeException(StringFormatting.formatWithLocale("Not valid %s",parameterName));
+        } else {
+            throw new RuntimeException(StringFormatting.formatWithLocale("Not valid %s", parameterName));
         }
     }
 }

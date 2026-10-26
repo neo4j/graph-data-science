@@ -24,6 +24,7 @@ import org.assertj.core.api.junit.jupiter.SoftAssertionsExtension;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.neo4j.gds.ListInputNodes;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -43,19 +44,18 @@ import java.util.Optional;
 class RandomWalkCountingNodeVisitsTest {
 
     @GdlGraph
-    private static final String GDL =
-        "CREATE" +
-            "  (a:Node1)" +
-            ", (b:Node1)" +
-            ", (c:Node2)" +
-            ", (d:Isolated)" +
-            ", (e:Isolated)" +
-            ", (a)-[:REL1]->(b)" +
-            ", (b)-[:REL1]->(a)" +
-            ", (a)-[:REL1]->(c)" +
-            ", (c)-[:REL2]->(a)" +
-            ", (b)-[:REL2]->(c)" +
-            ", (c)-[:REL2]->(b)";
+    private static final String GDL = "CREATE" +
+        "  (a:Node1)" +
+        ", (b:Node1)" +
+        ", (c:Node2)" +
+        ", (d:Isolated)" +
+        ", (e:Isolated)" +
+        ", (a)-[:REL1]->(b)" +
+        ", (b)-[:REL1]->(a)" +
+        ", (a)-[:REL1]->(c)" +
+        ", (c)-[:REL2]->(a)" +
+        ", (b)-[:REL2]->(c)" +
+        ", (c)-[:REL2]->(b)";
 
     @Inject
     private TestGraph graph;
@@ -75,7 +75,7 @@ class RandomWalkCountingNodeVisitsTest {
             nodeTranslator,
             new Concurrency(concurrency),
             new WalkParameters(10, 80, 1.0, 1.0),
-            List.of(),
+            new ListInputNodes(List.of()).translate(graphStore.nodeTranslator(graph.rootNodeMapping())),
             Optional.of(19L),
             ProgressTracker.NULL_TRACKER,
             DefaultPool.INSTANCE,

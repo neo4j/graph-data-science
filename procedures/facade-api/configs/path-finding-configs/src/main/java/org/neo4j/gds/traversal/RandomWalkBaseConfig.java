@@ -23,9 +23,14 @@ import org.neo4j.gds.annotation.Configuration;
 import org.neo4j.gds.config.AlgoBaseConfig;
 import org.neo4j.gds.config.RandomSeedConfig;
 import org.neo4j.gds.config.RelationshipWeightConfig;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.config.SourceNodesConfig;
 
-public interface RandomWalkBaseConfig extends AlgoBaseConfig, RelationshipWeightConfig, RandomSeedConfig, SourceNodesConfig {
+public interface RandomWalkBaseConfig extends
+    AlgoBaseConfig,
+    RelationshipWeightConfig,
+    RandomSeedConfig,
+    SourceNodesConfig {
 
     @Configuration.IntegerRange(min = 2)
     default int walkLength() {
@@ -55,14 +60,17 @@ public interface RandomWalkBaseConfig extends AlgoBaseConfig, RelationshipWeight
     @Configuration.Ignore
     default WalkParameters walkParameters() {
         return new WalkParameters(
-            walksPerNode(), walkLength(), returnFactor(), inOutFactor()
+            walksPerNode(),
+            walkLength(),
+            returnFactor(),
+            inOutFactor()
         );
     }
 
     @Configuration.Ignore
-    default RandomWalkParameters toParameters() {
+    default RandomWalkParameters toParameters(NodeTranslator nodeTranslator) {
         return new RandomWalkParameters(
-            sourceNodes(),
+            sourceNodes().translate(nodeTranslator),
             walkParameters(),
             walkBufferSize(),
             randomSeed(),

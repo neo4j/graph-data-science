@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.config;
 
+import org.neo4j.gds.ListInputNodes;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.annotation.Configuration;
@@ -57,6 +58,6 @@ public interface TargetNodesConfig {
         Collection<NodeLabel> selectedLabels,
         Collection<RelationshipType> selectedRelationshipTypes
     ) {
-        nodesExistInGraph(graphStore, selectedLabels, targetNodes(), TARGET_NODES_KEY);
+        nodesExistInGraph(graphStore, selectedLabels, new ListInputNodes(targetNodes()), TARGET_NODES_KEY);
     }
 }

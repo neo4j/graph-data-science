@@ -20,6 +20,7 @@
 package org.neo4j.gds.traversal;
 
 import org.neo4j.gds.Algorithm;
+import org.neo4j.gds.TranslatedInputNodes;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.haa.HugeAtomicLongArray;
@@ -31,7 +32,6 @@ import org.neo4j.gds.ml.core.EmbeddingUtils;
 import org.neo4j.gds.ml.core.samplers.RandomWalkSampler;
 import org.neo4j.gds.termination.TerminationFlag;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import java.util.concurrent.ExecutorService;
@@ -47,14 +47,14 @@ public final class RandomWalkCountingNodeVisits implements Algorithm<HugeAtomicL
     private final Graph graph;
     private final long randomSeed;
     private final WalkParameters walkParameters;
-    private final List<Long> sourceNodes;
+    private final TranslatedInputNodes sourceNodes;
 
     public static RandomWalkCountingNodeVisits create(
         Graph graph,
         NodeTranslator nodeTranslator,
         Concurrency concurrency,
         WalkParameters walkParameters,
-        List<Long> sourceNodes,
+        TranslatedInputNodes sourceNodes,
         Optional<Long> maybeRandomSeed,
         ProgressTracker progressTracker,
         ExecutorService executorService,
@@ -107,7 +107,7 @@ public final class RandomWalkCountingNodeVisits implements Algorithm<HugeAtomicL
         Concurrency concurrency,
         ExecutorService executorService,
         WalkParameters walkParameters,
-        List<Long> sourceNodes,
+        TranslatedInputNodes sourceNodes,
         long randomSeed,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
@@ -152,7 +152,7 @@ public final class RandomWalkCountingNodeVisits implements Algorithm<HugeAtomicL
 
 
     private RandomWalkTaskSupplier createRandomWalkTaskSupplier(HugeAtomicLongArray result) {
-        var nextNodeSupplier = RandomWalkCompanion.nextNodeSupplier(graph, sourceNodes);
+        var nextNodeSupplier = RandomWalkCompanion.nextNodeSupplier(graph.nodeCount(), sourceNodes);
         RandomWalkSampler.CumulativeWeightSupplier cumulativeWeightSupplier = RandomWalkCompanion.cumulativeWeights(
             graph,
             concurrency,
@@ -187,7 +187,8 @@ public final class RandomWalkCountingNodeVisits implements Algorithm<HugeAtomicL
             NextNodeSupplier nextNodeSupplier,
             RandomWalkSampler.CumulativeWeightSupplier cumulativeWeightSupplier,
             WalkParameters walkParameters,
-            long randomSeed, HugeAtomicLongArray result,
+            long randomSeed,
+            HugeAtomicLongArray result,
             ProgressTracker progressTracker,
             TerminationFlag terminationFlag
         ) {
@@ -236,8 +237,11 @@ public final class RandomWalkCountingNodeVisits implements Algorithm<HugeAtomicL
         private final TerminationFlag terminationFlag;
 
         private RandomWalkTask(
-            Graph graph, NextNodeSupplier nextNodeSupplier,
-            RandomWalkSampler sampler, int walksPerNode, HugeAtomicLongArray result,
+            Graph graph,
+            NextNodeSupplier nextNodeSupplier,
+            RandomWalkSampler sampler,
+            int walksPerNode,
+            HugeAtomicLongArray result,
             ProgressTracker progressTracker,
             TerminationFlag terminationFlag
         ) {

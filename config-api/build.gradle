@@ -25,8 +25,9 @@ dependencies {
     // TODO: Move UserInputAsStringOrListOfString up where it belongs
     compileOnly(neo4j.graphdb.api) { transitive = false }
 
+    api(project(':algo-params-common'))
+
     implementation(
-        project(':algo-params-common'),
         project(':concurrency'),
         project(':concurrency-validation-api'),
         project(':core-api'),

@@ -19,12 +19,15 @@
  */
 package org.neo4j.gds.config;
 
+import org.neo4j.gds.ListInputNodes;
+
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.annotation.Configuration;
 import org.neo4j.gds.api.GraphStore;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Set;
 
 import static org.neo4j.gds.config.ConfigNodesValidations.nodesExistInGraph;
@@ -50,6 +53,6 @@ public interface SourceNodeConfig {
         Collection<NodeLabel> selectedLabels,
         Collection<RelationshipType> selectedRelationshipTypes
     ) {
-        nodesExistInGraph(graphStore, selectedLabels, Set.of(sourceNode()), SOURCE_NODE_KEY);
+        nodesExistInGraph(graphStore, selectedLabels, new ListInputNodes(List.of(sourceNode())), SOURCE_NODE_KEY);
     }
 }

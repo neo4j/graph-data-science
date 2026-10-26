@@ -19,12 +19,11 @@
  */
 package org.neo4j.gds.embeddings.node2vec;
 
+import org.neo4j.gds.InputNodes;
 import org.neo4j.gds.annotation.Configuration;
 import org.neo4j.gds.config.AlgoBaseConfig;
 import org.neo4j.gds.config.EmbeddingDimensionConfig;
 import org.neo4j.gds.traversal.RandomWalkBaseConfig;
-
-import java.util.List;
 
 
 public interface Node2VecBaseConfig extends AlgoBaseConfig, EmbeddingDimensionConfig, RandomWalkBaseConfig {
@@ -39,12 +38,12 @@ public interface Node2VecBaseConfig extends AlgoBaseConfig, EmbeddingDimensionCo
         return 5;
     }
 
-    @Configuration.DoubleRange(min = 0.00001, minInclusive = false, max=1.0)
+    @Configuration.DoubleRange(min = 0.00001, minInclusive = false, max = 1.0)
     default double positiveSamplingFactor() {
         return 0.001;
     }
 
-    @Configuration.DoubleRange(min = 0.00001, minInclusive = false, max=1.0)
+    @Configuration.DoubleRange(min = 0.00001, minInclusive = false, max = 1.0)
     default double negativeSamplingExponent() {
         return 0.75;
     }
@@ -55,7 +54,9 @@ public interface Node2VecBaseConfig extends AlgoBaseConfig, EmbeddingDimensionCo
         return 128;
     }
 
-    @Configuration.ConvertWith(method = "org.neo4j.gds.embeddings.node2vec.EmbeddingInitializer#parse", inverse = Configuration.ConvertWith.INVERSE_IS_TO_MAP)
+    @Configuration.ConvertWith(
+        method = "org.neo4j.gds.embeddings.node2vec.EmbeddingInitializer#parse",
+        inverse = Configuration.ConvertWith.INVERSE_IS_TO_MAP)
     @Configuration.ToMapValue("org.neo4j.gds.embeddings.node2vec.EmbeddingInitializer#toString")
     default EmbeddingInitializer embeddingInitializer() {
         return EmbeddingInitializer.NORMALIZED;
@@ -77,7 +78,7 @@ public interface Node2VecBaseConfig extends AlgoBaseConfig, EmbeddingDimensionCo
 
     @Configuration.Ignore
     @Override
-    default List<Long> sourceNodes() {
-        return List.of();
+    default InputNodes sourceNodes() {
+        return InputNodes.EMPTY_INPUT_NODES;
     }
 }

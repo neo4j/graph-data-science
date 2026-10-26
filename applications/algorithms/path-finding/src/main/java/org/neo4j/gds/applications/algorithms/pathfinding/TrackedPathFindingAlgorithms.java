@@ -30,6 +30,7 @@ import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.haa.HugeAtomicLongArray;
 import org.neo4j.gds.core.concurrency.DefaultPool;
+import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.dag.longestPath.DagLongestPathBaseConfig;
 import org.neo4j.gds.dag.topologicalsort.TopologicalSortBaseConfig;
 import org.neo4j.gds.dag.topologicalsort.TopologicalSortResult;
@@ -134,7 +135,11 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    PathFindingResult deltaStepping(Graph graph, NodeTranslator nodeTranslator, AllShortestPathsDeltaBaseConfig configuration) {
+    PathFindingResult deltaStepping(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        AllShortestPathsDeltaBaseConfig configuration
+    ) {
         var task = PathFindingAlgorithmTasks.deltaStepping(configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
 
@@ -253,15 +258,15 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    Stream<long[]> randomWalk(Graph graph, NodeTranslator nodeTranslator, RandomWalkBaseConfig configuration) {
-        var task = PathFindingAlgorithmTasks.randomWalk(graph, configuration.concurrency());
+    Stream<long[]> randomWalk(GraphResources graphResources, RandomWalkBaseConfig configuration) {
+        var task = PathFindingAlgorithmTasks.randomWalk(graphResources.graph(), configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.randomWalk(
-                graph,
-                nodeTranslator,
-                configuration.toParameters(),
+                graphResources.graph(),
+                graphResources.nodeTranslator(),
+                configuration.toParameters(graphResources.nodeTranslator()),
                 progressTracker,
                 requestScopedDependencies.terminationFlag(),
                 DefaultPool.INSTANCE
@@ -272,28 +277,32 @@ class TrackedPathFindingAlgorithms {
     }
 
     HugeAtomicLongArray randomWalkCountingNodeVisits(
-        Graph graph,
-        NodeTranslator nodeTranslator,
+        GraphResources graphResources,
         RandomWalkBaseConfig configuration
     ) {
-        var task = PathFindingAlgorithmTasks.randomWalkCountingVisits(graph, configuration.concurrency());
+        var task = PathFindingAlgorithmTasks
+            .randomWalkCountingVisits(graphResources.graph(), configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.randomWalkCountingNodeVisits(
-                graph,
-                nodeTranslator,
-                configuration.toParameters(),
+                graphResources.graph(),
+                graphResources.nodeTranslator(),
+                configuration.toParameters(graphResources.nodeTranslator()),
                 progressTracker,
                 requestScopedDependencies.terminationFlag(),
                 DefaultPool.INSTANCE
             ),
             progressTracker,
-            false // I mean it is a tossup; unused, duplicated code gives no indication, but original had false here, so...
+            false
         );
     }
 
-    PathFindingResult singlePairShortestPathAStar(Graph graph, NodeTranslator nodeTranslator, ShortestPathAStarBaseConfig configuration) {
+    PathFindingResult singlePairShortestPathAStar(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        ShortestPathAStarBaseConfig configuration
+    ) {
         var task = PathFindingAlgorithmTasks.aStar(graph, configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
 
@@ -309,7 +318,11 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    PathFindingResult singlePairShortestPathDijkstra(Graph graph, NodeTranslator nodeTranslator, DijkstraSourceTargetsBaseConfig configuration) {
+    PathFindingResult singlePairShortestPathDijkstra(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        DijkstraSourceTargetsBaseConfig configuration
+    ) {
         var task = PathFindingAlgorithmTasks.dijkstra(graph, configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
 
@@ -325,7 +338,11 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    PathFindingResult singlePairShortestPathYens(Graph graph, NodeTranslator nodeTranslator, ShortestPathYensBaseConfig configuration) {
+    PathFindingResult singlePairShortestPathYens(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        ShortestPathYensBaseConfig configuration
+    ) {
         var task = PathFindingAlgorithmTasks.yens(graph, configuration.concurrency(), configuration.k());
         var progressTracker = progressTrackerCreator.create(task, configuration);
 
@@ -341,7 +358,11 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    PathFindingResult singleSourceShortestPathDijkstra(Graph graph, NodeTranslator nodeTranslator, DijkstraBaseConfig configuration) {
+    PathFindingResult singleSourceShortestPathDijkstra(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        DijkstraBaseConfig configuration
+    ) {
         var task = PathFindingAlgorithmTasks.singleSourceDijkstra(graph, configuration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, configuration);
 
@@ -373,7 +394,11 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    public SteinerTreeResult steinerTree(Graph graph, NodeTranslator nodeTranslator, SteinerTreeBaseConfig configuration) {
+    public SteinerTreeResult steinerTree(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        SteinerTreeBaseConfig configuration
+    ) {
         var parameters = configuration.toParameters(nodeTranslator);
 
         var task = PathFindingAlgorithmTasks.steinerTree(parameters, graph);

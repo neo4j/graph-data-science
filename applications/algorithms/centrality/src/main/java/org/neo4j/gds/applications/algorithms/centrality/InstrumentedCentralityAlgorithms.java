@@ -57,7 +57,8 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * This is the place where we capture all the algorithm-specific choices that piece together an algorithm as a _piece of work_.
+ * This is the place where we capture all the algorithm-specific choices that piece together an algorithm as a _piece of
+ * work_.
  * It is the only place where you declare a validation requirements-algorithm method-estimation method-label combo,
  * because anything else would be duplication.
  * Side effects and result rendering behaviours get injected as parameters.
@@ -106,14 +107,14 @@ public final class InstrumentedCentralityAlgorithms {
         ResultRenderer<PageRankResult, RESULT, METADATA> resultRenderer
     ) {
         var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
-            .withGraphStoreFilteredETL(new SourceNodesRequirement(configuration.sourceNodes().inputNodes()));
+            .withGraphStoreFilteredETL(new SourceNodesRequirement(configuration.sourceNodes()));
 
         return launchConvenience.launchAlgorithm(
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graphResources, __) ->
-                algorithms.articleRank(graphResources.graph(), graphResources.nodeTranslator(), configuration),
+            (graphResources, __) -> algorithms
+                .articleRank(graphResources.graph(), graphResources.nodeTranslator(), configuration),
             estimationFacade::pageRank,
             AlgorithmLabel.ArticleRank,
             sideEffect,
@@ -251,14 +252,14 @@ public final class InstrumentedCentralityAlgorithms {
         ResultRenderer<PageRankResult, RESULT, METADATA> resultRenderer
     ) {
         var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
-            .withGraphStoreFilteredETL(new SourceNodesRequirement(configuration.sourceNodes().inputNodes()));
+            .withGraphStoreFilteredETL(new SourceNodesRequirement(configuration.sourceNodes()));
 
         return launchConvenience.launchAlgorithm(
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graphResources, __) ->
-                algorithms.eigenVector(graphResources.graph(), graphResources.nodeTranslator(), configuration),
+            (graphResources, __) -> algorithms
+                .eigenVector(graphResources.graph(), graphResources.nodeTranslator(), configuration),
             estimationFacade::pageRank,
             AlgorithmLabel.EigenVector,
             sideEffect,
@@ -334,14 +335,14 @@ public final class InstrumentedCentralityAlgorithms {
         ResultRenderer<PageRankResult, RESULT, METADATA> resultRenderer
     ) {
         var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
-            .withGraphStoreFilteredETL(new SourceNodesRequirement(configuration.sourceNodes().inputNodes()));
+            .withGraphStoreFilteredETL(new SourceNodesRequirement(configuration.sourceNodes()));
 
         return launchConvenience.launchAlgorithm(
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graphResources, __) ->
-                algorithms.pageRank(graphResources.graph(), graphResources.nodeTranslator(), configuration),
+            (graphResources, __) -> algorithms
+                .pageRank(graphResources.graph(), graphResources.nodeTranslator(), configuration),
             estimationFacade::pageRank,
             AlgorithmLabel.PageRank,
             sideEffect,

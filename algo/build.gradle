@@ -47,6 +47,7 @@ dependencies {
     implementation project(':node-embeddings-configs')
     implementation project(':node-embeddings-params')
     implementation project(':path-finding-params')
+    implementation project(':path-finding-configs')
     implementation project(':pregel')
     implementation project(':progress-tracking')
     implementation project(':scaling-utils')

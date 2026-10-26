@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.config;
 
+import org.neo4j.gds.ListInputNodes;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.annotation.Configuration;
@@ -26,6 +27,7 @@ import org.neo4j.gds.api.GraphStore;
 
 import java.util.Collection;
 import java.util.Optional;
+import java.util.List;
 import java.util.Set;
 
 import static org.neo4j.gds.config.ConfigNodesValidations.nodesExistInGraph;
@@ -52,7 +54,7 @@ public interface OptionalTargetNodeConfig {
         Collection<RelationshipType> selectedRelationshipTypes
     ) {
         targetNode().ifPresent(
-            (node) -> nodesExistInGraph(graphStore, selectedLabels, Set.of(node), TARGET_NODE_KEY)
+            (node) -> nodesExistInGraph(graphStore, selectedLabels, new ListInputNodes(List.of(node)), TARGET_NODE_KEY)
         );
 
 

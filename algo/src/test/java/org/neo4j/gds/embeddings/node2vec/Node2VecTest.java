@@ -32,6 +32,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.neo4j.gds.NodeEmbeddingsAlgorithmTasks;
+import org.neo4j.gds.InputNodes;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.RelationshipType;
@@ -76,7 +77,7 @@ import static org.neo4j.gds.assertj.Extractors.removingThreadId;
 @GdlExtension
 class Node2VecTest {
 
-    private static final List<Long> NO_SOURCE_NODES = List.of();
+    private static final InputNodes NO_SOURCE_NODES = InputNodes.EMPTY_INPUT_NODES;
     private static final Optional<Long> NO_RANDOM_SEED = Optional.empty();
 
     @GdlGraph

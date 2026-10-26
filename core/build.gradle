@@ -23,6 +23,7 @@ dependencies {
     runtimeOnly project(':compression-varlong')
     runtimeOnly project(':compression-packed')
     runtimeOnly project(':compression-mixed')
+    implementation project(':algo-params-common')
     implementation project(':config-api')
     implementation project(':core-utils')
     implementation project(':gds-values')

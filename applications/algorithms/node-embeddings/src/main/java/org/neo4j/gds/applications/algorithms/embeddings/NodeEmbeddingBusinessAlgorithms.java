@@ -51,7 +51,7 @@ public class NodeEmbeddingBusinessAlgorithms {
     }
 
     Node2VecResult node2Vec(GraphResources graphResources, Node2VecBaseConfig configuration) {
-        var params = Node2VecConfigTransformer.toParameters(configuration);
+        var params = Node2VecConfigTransformer.toParameters(configuration, graphResources.nodeTranslator());
 
         var task = NodeEmbeddingsAlgorithmTasks.node2Vec(graphResources.graph(), params);
         var progressTracker = progressTrackerCreator.create(task, configuration);

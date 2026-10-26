@@ -20,13 +20,13 @@
 package org.neo4j.gds.traversal;
 
 import org.neo4j.gds.AlgorithmParameters;
+import org.neo4j.gds.TranslatedInputNodes;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
-import java.util.List;
 import java.util.Optional;
 
 public record RandomWalkParameters(
-    List<Long> sourceNodes,
+    TranslatedInputNodes sourceNodes,
     WalkParameters walkParameters,
     int walkBufferSize,
     Optional<Long> randomSeed,

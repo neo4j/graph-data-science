@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.embeddings.node2vec;
 
+import org.neo4j.gds.ListInputNodes;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
@@ -70,7 +71,7 @@ class Node2VecKarateClubTest {
         );
 
         var samplingWalkParameters = new SamplingWalkParameters(
-            List.of(),
+            new ListInputNodes(List.of()),
             1,
             5,
             1.0,

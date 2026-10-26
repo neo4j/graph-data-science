@@ -44,12 +44,13 @@ public interface SourceNodesWithPropertiesConfig {
         Collection<NodeLabel> selectedLabels,
         Collection<RelationshipType> selectedRelationshipTypes
     ) {
-        nodesExistInGraph(graphStore, selectedLabels, sourceNodes().inputNodes(), SOURCE_NODES_KEY);
+        nodesExistInGraph(graphStore, selectedLabels, sourceNodes(), SOURCE_NODES_KEY);
     }
 
     final class SourceNodesFactory {
 
-        private SourceNodesFactory() {}
+        private SourceNodesFactory() {
+        }
 
         public static InputNodes parse(Object object) {
             return InputNodesFactory.parse(object, SOURCE_NODES_KEY);

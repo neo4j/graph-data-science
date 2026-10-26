@@ -19,14 +19,17 @@
  */
 package org.neo4j.gds.embeddings.node2vec;
 
-public final class Node2VecConfigTransformer {
-    private Node2VecConfigTransformer() {}
+import org.neo4j.gds.api.nodes.NodeTranslator;
 
-    public static Node2VecParameters toParameters(Node2VecBaseConfig config) {
+public final class Node2VecConfigTransformer {
+    private Node2VecConfigTransformer() {
+    }
+
+    public static Node2VecParameters toParameters(Node2VecBaseConfig config, NodeTranslator nodeTranslator) {
         var walkParameters = config.walkParameters();
 
         var samplingWalkParameters = new SamplingWalkParameters(
-            config.sourceNodes(),
+            config.sourceNodes().translate(nodeTranslator),
             walkParameters.walksPerNode(),
             walkParameters.walkLength(),
             walkParameters.returnFactor(),

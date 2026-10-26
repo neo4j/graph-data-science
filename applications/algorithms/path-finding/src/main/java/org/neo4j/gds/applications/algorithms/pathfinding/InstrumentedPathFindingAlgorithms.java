@@ -285,11 +285,13 @@ public final class InstrumentedPathFindingAlgorithms {
         ResultRenderer<FlowResult, RESULT, METADATA> resultRenderer
     ) {
         var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
-            .withGraphStoreFilteredETL(FlowAlgorithmRequirements.create(
-                configuration.sourceNodes(),
-                configuration.targetNodes(),
-                configuration.nodeCapacityProperty()
-            ));
+            .withGraphStoreFilteredETL(
+                FlowAlgorithmRequirements.create(
+                    configuration.sourceNodes(),
+                    configuration.targetNodes(),
+                    configuration.nodeCapacityProperty()
+                )
+            );
 
         return launchConvenience.launchAlgorithm(
             graphName,
@@ -314,14 +316,18 @@ public final class InstrumentedPathFindingAlgorithms {
         ResultRenderer<CostFlowResult, RESULT, METADATA> resultRenderer
     ) {
         var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
-            .withGraphStoreFilteredETL(FlowAlgorithmRequirements.create(
-                configuration.sourceNodes(),
-                configuration.targetNodes(),
-                configuration.nodeCapacityProperty()
-            ));
+            .withGraphStoreFilteredETL(
+                FlowAlgorithmRequirements.create(
+                    configuration.sourceNodes(),
+                    configuration.targetNodes(),
+                    configuration.nodeCapacityProperty()
+                )
+            );
 
         var secondGraphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
-            .withGraphStoreFilteredETL(new RelationshipPropertyGraphStoreValidation(configuration.costProperty(), "costProperty"));
+            .withGraphStoreFilteredETL(
+                new RelationshipPropertyGraphStoreValidation(configuration.costProperty(), "costProperty")
+            );
 
         return launchConvenience.launchAlgorithm(
             graphName,
@@ -352,7 +358,9 @@ public final class InstrumentedPathFindingAlgorithms {
         var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
             .withGraphStoreFilteredETL(new UndirectedOnlyRequirement("Prize-collecting Steiner Tree"))
             .withGraphStoreFilteredETL(new NodePropertyMustExistOnAllLabels(configuration.prizeProperty()))
-            .withGraphStoreFilteredETL(new NodePropertyTypeRequirement(configuration.prizeProperty(), List.of(ValueType.DOUBLE)));
+            .withGraphStoreFilteredETL(
+                new NodePropertyTypeRequirement(configuration.prizeProperty(), List.of(ValueType.DOUBLE))
+            );
 
         return launchConvenience.launchAlgorithm(
             graphName,
@@ -381,8 +389,7 @@ public final class InstrumentedPathFindingAlgorithms {
             configuration,
             graphLoadETLBuilder,
             (graphResources, __) -> algorithms.randomWalk(
-                graphResources.graph(),
-                graphResources.nodeTranslator(),
+                graphResources,
                 configuration
             ),
             () -> estimationFacade.randomWalk(configuration),
@@ -414,8 +421,7 @@ public final class InstrumentedPathFindingAlgorithms {
             configuration,
             graphLoadETLBuilder,
             (graphResources, __) -> algorithms.randomWalkCountingNodeVisits(
-                graphResources.graph(),
-                graphResources.nodeTranslator(),
+                graphResources,
                 configuration
             ),
             () -> estimationFacade.randomWalkCountingVisits(configuration),
@@ -432,7 +438,9 @@ public final class InstrumentedPathFindingAlgorithms {
         ResultRenderer<PathFindingResult, RESULT, METADATA> resultRenderer
     ) {
         var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
-            .withGraphStoreFilteredETL(new SourceNodeTargetNodeGraphStoreValidation(configuration.sourceNode(), configuration.targetNode()))
+            .withGraphStoreFilteredETL(
+                new SourceNodeTargetNodeGraphStoreValidation(configuration.sourceNode(), configuration.targetNode())
+            )
             .withGraphLoadedETL(new NonNegativeWeightsOnlyETL(configuration.concurrency(), DefaultPool.INSTANCE));
 
         return launchConvenience.launchAlgorithm(
@@ -468,9 +476,12 @@ public final class InstrumentedPathFindingAlgorithms {
         boolean validateWeights
     ) {
         var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
-            .withGraphStoreFilteredETL(new SourceNodeTargetNodesGraphStoreValidation(configuration.sourceNode(), configuration.targetsList()));
+            .withGraphStoreFilteredETL(
+                new SourceNodeTargetNodesGraphStoreValidation(configuration.sourceNode(), configuration.targetsList())
+            );
         if (validateWeights) {
-            graphLoadETLBuilder.withGraphLoadedETL(new NonNegativeWeightsOnlyETL(configuration.concurrency(), DefaultPool.INSTANCE));
+            graphLoadETLBuilder
+                .withGraphLoadedETL(new NonNegativeWeightsOnlyETL(configuration.concurrency(), DefaultPool.INSTANCE));
         }
 
         return launchConvenience.launchAlgorithm(
@@ -499,7 +510,9 @@ public final class InstrumentedPathFindingAlgorithms {
         ResultRenderer<PathFindingResult, RESULT, METADATA> resultRenderer
     ) {
         var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
-            .withGraphStoreFilteredETL(new SourceNodeTargetNodeGraphStoreValidation(configuration.sourceNode(), configuration.targetNode()));
+            .withGraphStoreFilteredETL(
+                new SourceNodeTargetNodeGraphStoreValidation(configuration.sourceNode(), configuration.targetNode())
+            );
 
         return launchConvenience.launchAlgorithm(
             graphName,

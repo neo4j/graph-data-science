@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.embeddings;
 
+import org.neo4j.gds.InputNodes;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -45,7 +46,6 @@ import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.progress.tracking.ProgressTrackerFactory;
 import org.neo4j.gds.termination.TerminationFlag;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Executors;
 
@@ -57,7 +57,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class NodeEmbeddingComputeFacadeTest {
     private static final Optional<Long> NO_RANDOM_SEED = Optional.empty();
-    private static final List<Long> NO_SOURCE_NODES = List.of();
+    private static final InputNodes NO_SOURCE_NODES = InputNodes.EMPTY_INPUT_NODES;
 
     @Mock(strictness = Mock.Strictness.LENIENT)
     private ProgressTrackerFactory progressTrackerFactoryMock;
