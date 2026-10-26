@@ -40,7 +40,6 @@ import org.neo4j.gds.TestNativeGraphLoader;
 import org.neo4j.gds.TestSupport;
 import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.DefaultValue;
-import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphLoaderContext;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.ProcedureReturnColumns;
@@ -206,13 +205,13 @@ class WccMutateProcTest extends BaseProcTest {
 
         runQuery(writeQuery);
 
-        var updatedGraph = new StoreLoaderBuilder().databaseService(db)
+        var updatedGraphStore = new StoreLoaderBuilder().databaseService(db)
             .graphStoreFactorySuppliers(graphStoreFactorySuppliers)
             .addNodeProperty(PropertyMapping.of(Key.simple(MUTATE_PROPERTY), DefaultValue.of(42.0), Aggregation.NONE))
             .build()
-            .graph();
+            .graphStore();
 
-        assertExpectedComponents(updatedGraph);
+        assertExpectedComponents(updatedGraphStore);
     }
 
     @Test
@@ -389,7 +388,7 @@ class WccMutateProcTest extends BaseProcTest {
     @Test
     void testGraphMutation() {
         GraphStore graphStore = runMutation(ensureGraphExists(), Map.of());
-        assertExpectedComponents(graphStore.getUnion());
+        assertExpectedComponents(graphStore);
         GraphSchema schema = graphStore.schema();
 
         var containsMutateProperty =  graphStore.schema().nodeSchema()
@@ -461,10 +460,9 @@ class WccMutateProcTest extends BaseProcTest {
             ));
         }
 
-        Graph mutatedGraph = GraphStoreCatalog.get(TEST_USERNAME, DatabaseId.of(db.databaseName()), graphName)
-            .graphStore()
-            .getUnion();
-        assertExpectedComponents(mutatedGraph);
+        var mutatedGraphStore = GraphStoreCatalog.get(TEST_USERNAME, DatabaseId.of(db.databaseName()), graphName)
+            .graphStore();
+        assertExpectedComponents(mutatedGraphStore);
     }
 
     @Test
@@ -494,7 +492,9 @@ class WccMutateProcTest extends BaseProcTest {
         assertEquals(1, result.count());
     }
 
-    private void assertExpectedComponents(Graph graph) {
+    private void assertExpectedComponents(GraphStore graphStore) {
+        var graph = graphStore.getUnion();
+        var nodeTranslator = graphStore.nodeTranslator();
         assertThat(graph.nodeCount()).isEqualTo(10);
         assertThat(graph.relationshipCount()).isEqualTo(7);
 
@@ -504,7 +504,7 @@ class WccMutateProcTest extends BaseProcTest {
         for (var component : EXPECTED_COMPONENTS) {
             var componentIdsInComponent = component.stream()
                 .map(variable -> nodeFunction.of(variable).getId())
-                .map(graph::toMappedNodeId)
+                .map(nodeTranslator::toMappedNodeId)
                 .map(componentIds::doubleValue)
                 .collect(Collectors.toSet());
 

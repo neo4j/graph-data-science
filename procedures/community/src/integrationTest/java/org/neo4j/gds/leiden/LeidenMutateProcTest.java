@@ -95,14 +95,16 @@ class LeidenMutateProcTest  extends BaseProcTest {
         var query = "CALL " + procedureName + ".mutate('leiden', {mutateProperty: 'communityId', concurrency: 1})";
         assertLeidenMutateQuery(query);
 
-        Graph mutatedGraph = GraphStoreCatalog.get(getUsername(), DatabaseId.of(db.databaseName()), "leiden").graphStore().getUnion();
+        var graphStore = GraphStoreCatalog.get(getUsername(), DatabaseId.of(db.databaseName()), "leiden").graphStore();
+        Graph mutatedGraph = graphStore.getUnion();
+        var nodeTranslator = graphStore.nodeTranslator();
 
         var communities = mutatedGraph.nodeProperties("communityId");
         HashMap<Long, Long> communitiesSet = new HashMap<>();
 
         mutatedGraph.forEachNode(nodeId -> {
             var community = communities.longValue(nodeId);
-            var neo4jId = mutatedGraph.toOriginalNodeId(nodeId);
+            var neo4jId = nodeTranslator.toOriginalNodeId(nodeId);
             communitiesSet.put(neo4jId, community);
             return true;
         });

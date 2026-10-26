@@ -107,7 +107,9 @@ class LeidenWriteProcTest extends BaseProcTest {
         runQuery(loadQuery);
 
 
-        var writeGraph = GraphStoreCatalog.get(getUsername(), DatabaseId.of(db.databaseName()), "writeGraph").graphStore().getUnion();
+        var graphStore = GraphStoreCatalog.get(getUsername(), DatabaseId.of(db.databaseName()), "writeGraph").graphStore();
+        var writeGraph = graphStore.getUnion();
+        var nodeTranslator = graphStore.nodeTranslator();
 
         var communities = writeGraph.nodeProperties("communityId");
 
@@ -115,7 +117,7 @@ class LeidenWriteProcTest extends BaseProcTest {
 
         writeGraph.forEachNode(nodeId -> {
             var community = communities.longValue(nodeId);
-            var neo4jId = writeGraph.toOriginalNodeId(nodeId);
+            var neo4jId = nodeTranslator.toOriginalNodeId(nodeId);
             communitiesSet.put(neo4jId, community);
             return true;
         });
