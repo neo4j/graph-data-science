@@ -20,13 +20,13 @@
 package org.neo4j.gds.steiner;
 
 import com.carrotsearch.hppc.BitSet;
+import org.neo4j.gds.TranslatedInputNodes;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.termination.TerminationFlag;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 
-import java.util.List;
 import java.util.concurrent.atomic.LongAdder;
 
 final class ReroutingSupplier {
@@ -34,7 +34,7 @@ final class ReroutingSupplier {
     static ReroutingAlgorithm createRerouter(
         Graph graph,
         long sourceId,
-        List<Long> terminals,
+        TranslatedInputNodes terminals,
         BitSet isTerminal,
         HugeLongArray examinationQueue,
         LongAdder indexQueue,
@@ -58,5 +58,6 @@ final class ReroutingSupplier {
         }
     }
 
-    private ReroutingSupplier() {}
+    private ReroutingSupplier() {
+    }
 }

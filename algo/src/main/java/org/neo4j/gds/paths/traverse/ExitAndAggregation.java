@@ -23,7 +23,8 @@ import org.neo4j.gds.traversal.TraversalParameters;
 
 public final class ExitAndAggregation {
 
-    private ExitAndAggregation() {}
+    private ExitAndAggregation() {
+    }
 
     public static ExitAndAggregationParameters create(TraversalParameters parameters) {
         ExitPredicate exitFunction;

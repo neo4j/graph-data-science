@@ -39,7 +39,7 @@ public interface BfsBaseConfig extends AlgoBaseConfig, SourceNodeConfig, TargetN
     default TraversalParameters toParameters(NodeTranslator nodeTranslator) {
         return new TraversalParameters(
             nodeTranslator.toMappedNodeId(sourceNode()),
-            targetNodes().stream().map(nodeTranslator::toMappedNodeId).toList(),
+            targetNodes().translate(nodeTranslator),
             maxDepth(),
             concurrency()
         );

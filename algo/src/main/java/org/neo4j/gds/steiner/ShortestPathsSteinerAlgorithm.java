@@ -22,6 +22,7 @@ package org.neo4j.gds.steiner;
 import com.carrotsearch.hppc.BitSet;
 import org.jetbrains.annotations.TestOnly;
 import org.neo4j.gds.Algorithm;
+import org.neo4j.gds.TranslatedInputNodes;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.collections.ha.HugeLongArray;
@@ -32,7 +33,6 @@ import org.neo4j.gds.paths.PathResult;
 import org.neo4j.gds.paths.dijkstra.PathFindingResult;
 import org.neo4j.gds.termination.TerminationFlag;
 
-import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.DoubleAdder;
 import java.util.concurrent.atomic.LongAdder;
@@ -45,7 +45,7 @@ public class ShortestPathsSteinerAlgorithm implements Algorithm<SteinerTreeResul
     private final TerminationFlag terminationFlag;
     private final Graph graph;
     private final long sourceId;
-    private final List<Long> terminals;
+    private final TranslatedInputNodes terminals;
     private final Concurrency concurrency;
     private final BitSet isTerminal;
     private final boolean applyRerouting;
@@ -58,7 +58,7 @@ public class ShortestPathsSteinerAlgorithm implements Algorithm<SteinerTreeResul
     public ShortestPathsSteinerAlgorithm(
         Graph graph,
         long sourceId,
-        List<Long> terminals,
+        TranslatedInputNodes terminals,
         double delta,
         Concurrency concurrency,
         boolean applyRerouting,
@@ -87,7 +87,7 @@ public class ShortestPathsSteinerAlgorithm implements Algorithm<SteinerTreeResul
         TerminationFlag terminationFlag,
         Graph graph,
         long sourceId,
-        List<Long> terminals,
+        TranslatedInputNodes terminals,
         double delta,
         Concurrency concurrency,
         boolean applyRerouting,
@@ -113,13 +113,13 @@ public class ShortestPathsSteinerAlgorithm implements Algorithm<SteinerTreeResul
 
     private BitSet createTerminals() {
         long maxTerminalId = -1;
-        for (long terminalId : terminals) {
+        for (long terminalId : terminals.inputNodes()) {
             if (terminalId > maxTerminalId) {
                 maxTerminalId = terminalId;
             }
         }
         BitSet terminalBitSet = new BitSet(maxTerminalId + 1);
-        for (long terminalId : terminals) {
+        for (long terminalId : terminals.inputNodes()) {
             terminalBitSet.set(terminalId);
         }
         return terminalBitSet;

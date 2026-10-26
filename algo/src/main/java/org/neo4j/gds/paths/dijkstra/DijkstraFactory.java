@@ -19,11 +19,11 @@
  */
 package org.neo4j.gds.paths.dijkstra;
 
+import org.neo4j.gds.TranslatedInputNodes;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
-import java.util.List;
 import java.util.Optional;
 
 public class DijkstraFactory {
@@ -31,7 +31,7 @@ public class DijkstraFactory {
     public static Dijkstra sourceTarget(
         Graph graph,
         long sourceNode,
-        List<Long> targetsList,
+        TranslatedInputNodes targetsList,
         boolean trackRelationships,
         Optional<Dijkstra.HeuristicFunction> heuristicFunction,
         ProgressTracker progressTracker,

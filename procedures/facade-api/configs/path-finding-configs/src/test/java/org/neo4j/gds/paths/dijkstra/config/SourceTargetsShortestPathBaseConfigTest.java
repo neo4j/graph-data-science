@@ -29,12 +29,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class SourceTargetsShortestPathBaseConfigTest {
 
     @Test
-    void shouldWorkWithSingleTarget(){
-        var config=ShortestPathDijkstraStreamConfigImpl.builder()
+    void shouldWorkWithSingleTarget() {
+        var config = ShortestPathDijkstraStreamConfigImpl.builder()
             .sourceNode(0L)
             .targetNode(2)
             .build();
-        assertThat(config.targetsList()).containsExactly(2L);
+        assertThat(config.targetsList().inputNodes()).containsExactly(2L);
 
     }
 
@@ -44,28 +44,35 @@ class SourceTargetsShortestPathBaseConfigTest {
             .sourceNode(0L)
             .targetNodes(2)
             .build();
-        assertThat(config.targetsList()).containsExactly(2L);
+        assertThat(config.targetsList().inputNodes()).containsExactly(2L);
 
     }
 
     @Test
-    void shouldWorkWithManyTargets(){
-        var config=ShortestPathDijkstraStreamConfigImpl.builder()
+    void shouldWorkWithManyTargets() {
+        var config = ShortestPathDijkstraStreamConfigImpl.builder()
             .sourceNode(0L)
-            .targetNodes(List.of(2,3))
+            .targetNodes(List.of(2, 3))
             .build();
-        assertThat(config.targetsList()).containsExactly(2L,3L);
+        assertThat(config.targetsList().inputNodes()).containsExactly(2L, 3L);
     }
 
     @Test
-    void shouldThrowIfBothSpecified(){
-        assertThatThrownBy(() -> ShortestPathDijkstraStreamConfigImpl.builder().sourceNode(0).targetNode(2).targetNodes(List.of(3,3)).build()).hasMessageContaining("both");
+    void shouldThrowIfBothSpecified() {
+        assertThatThrownBy(
+            () -> ShortestPathDijkstraStreamConfigImpl.builder()
+                .sourceNode(0)
+                .targetNode(2)
+                .targetNodes(List.of(3, 3))
+                .build()
+        ).hasMessageContaining("both");
 
     }
 
     @Test
-    void shouldThrowIfNoneSpecified(){
-        assertThatThrownBy(() -> ShortestPathDijkstraStreamConfigImpl.builder().sourceNode(0).build()).hasMessageContaining("One of");
+    void shouldThrowIfNoneSpecified() {
+        assertThatThrownBy(() -> ShortestPathDijkstraStreamConfigImpl.builder().sourceNode(0).build())
+            .hasMessageContaining("One of");
 
     }
 

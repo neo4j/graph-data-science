@@ -29,9 +29,13 @@ public interface InputNodes {
 
     Collection<Long> inputNodes();
 
-    default  int size(){
+    default int size() {
         return inputNodes().size();
     }
 
     TranslatedInputNodes translate(NodeTranslator translator);
+
+    default boolean isEmpty() {
+        return inputNodes().isEmpty();
+    }
 }

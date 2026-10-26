@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.steiner;
 
+import org.neo4j.gds.TranslatedListInputNodes;
 import com.carrotsearch.hppc.BitSet;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -46,8 +47,7 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
 class ShortestPathSteinerAlgorithmExtendedTest {
 
     @GdlGraph(orientation = Orientation.NATURAL)
-    private static final String DB_CYPHER =
-        "CREATE " +
+    private static final String DB_CYPHER = "CREATE " +
         "  (a0:Node)," +
         "  (a1:Node)," +
         "  (a2:Node)," +
@@ -75,8 +75,7 @@ class ShortestPathSteinerAlgorithmExtendedTest {
 
 
     @GdlGraph(graphNamePrefix = "line", orientation = Orientation.NATURAL)
-    private static final String lineQuery =
-        "CREATE " +
+    private static final String lineQuery = "CREATE " +
         "  (a0:Node)," +
         "  (a1:Node)," +
         "  (a2:Node)," +
@@ -100,8 +99,7 @@ class ShortestPathSteinerAlgorithmExtendedTest {
 
 
     @GdlGraph(graphNamePrefix = "ext", orientation = Orientation.NATURAL)
-    private static final String extQuery =
-        "CREATE " +
+    private static final String extQuery = "CREATE " +
         "  (a0:Node)," +
         "  (a1:Node)," +
         "  (a2:Node)," +
@@ -127,8 +125,7 @@ class ShortestPathSteinerAlgorithmExtendedTest {
     private MappedIdFunction extMappedIdFunction;
 
     @GdlGraph(graphNamePrefix = "triangle", orientation = Orientation.NATURAL)
-    private static final String triangle =
-        "CREATE " +
+    private static final String triangle = "CREATE " +
         "  (a0:Node)," +
         "  (a1:Node)," +
         "  (a2:Node)," +
@@ -163,7 +160,7 @@ class ShortestPathSteinerAlgorithmExtendedTest {
             TerminationFlag.RUNNING_TRUE,
             graph,
             a[0],
-            List.of(a[2], a[5]),
+            new TranslatedListInputNodes(List.of(a[2], a[5])),
             delta,
             new Concurrency(1),
             false,
@@ -190,7 +187,7 @@ class ShortestPathSteinerAlgorithmExtendedTest {
         var steinerTreeResult = new ShortestPathsSteinerAlgorithm(
             lineGraph,
             a[0],
-            List.of(a[2], a[4]),
+            new TranslatedListInputNodes(List.of(a[2], a[4])),
             2.0,
             new Concurrency(1),
             false,
@@ -250,7 +247,7 @@ class ShortestPathSteinerAlgorithmExtendedTest {
         var steinerTreeResult = new ShortestPathsSteinerAlgorithm(
             extGraph,
             a[0],
-            List.of(a[2], a[3]),
+            new TranslatedListInputNodes(List.of(a[2], a[3])),
             2.0,
             new Concurrency(1),
             false,
@@ -286,7 +283,7 @@ class ShortestPathSteinerAlgorithmExtendedTest {
         var steinerTreeResult = new ShortestPathsSteinerAlgorithm(
             triangleGraph,
             a[0],
-            List.of(a[1], a[3]),
+            new TranslatedListInputNodes(List.of(a[1], a[3])),
             2.0,
             new Concurrency(1),
             false,

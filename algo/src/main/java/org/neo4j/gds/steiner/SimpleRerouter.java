@@ -21,6 +21,7 @@ package org.neo4j.gds.steiner;
 
 import com.carrotsearch.hppc.BitSet;
 import org.apache.commons.lang3.mutable.MutableBoolean;
+import org.neo4j.gds.TranslatedInputNodes;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
@@ -33,7 +34,6 @@ import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.core.utils.paged.HugeLongArrayQueue;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 
-import java.util.List;
 import java.util.concurrent.atomic.DoubleAdder;
 import java.util.concurrent.atomic.LongAdder;
 
@@ -44,7 +44,7 @@ public class SimpleRerouter extends ReroutingAlgorithm {
 
     private final ProgressTracker progressTracker;
     private final TerminationFlag terminationFlag;
-    private final List<Long> terminals;
+    private final TranslatedInputNodes terminals;
 
     static MemoryEstimation estimation() {
 
@@ -59,7 +59,7 @@ public class SimpleRerouter extends ReroutingAlgorithm {
     SimpleRerouter(
         Graph graph,
         long sourceId,
-        List<Long> terminals,
+        TranslatedInputNodes terminals,
         Concurrency concurrency,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
@@ -122,7 +122,7 @@ public class SimpleRerouter extends ReroutingAlgorithm {
         BitSet endsAtTerminal = new BitSet(graph.nodeCount());
         HugeLongArrayQueue queue = HugeLongArrayQueue.newQueue(graph.nodeCount());
 
-        for (var terminal : terminals) {
+        for (var terminal : terminals.inputNodes()) {
             if (parent.get(terminal) != PRUNED) {
                 queue.add(terminal);
                 endsAtTerminal.set(terminal);

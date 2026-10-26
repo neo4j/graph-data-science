@@ -19,21 +19,21 @@
  */
 package org.neo4j.gds.paths.dijkstra;
 
-import java.util.List;
+import org.neo4j.gds.TranslatedInputNodes;
 
 public interface Targets {
 
     TraversalState apply(long nodeId);
 
-    static Targets of(List<Long> targetNodeIds){
+    static Targets of(TranslatedInputNodes targetNodeIds) {
 
-        if (!targetNodeIds.isEmpty()){
-                if (targetNodeIds.size()==1){
-                    return  new SingleTarget(targetNodeIds.getFirst());
-                }
-                return new ManyTargets(targetNodeIds);
+        if (!targetNodeIds.isEmpty()) {
+            if (targetNodeIds.size() == 1) {
+                return new SingleTarget(targetNodeIds.iterator().next());
+            }
+            return new ManyTargets(targetNodeIds);
         }
-        return  new AllTargets();
+        return new AllTargets();
 
     }
 }

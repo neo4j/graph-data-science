@@ -19,15 +19,12 @@
  */
 package org.neo4j.gds.paths.traverse;
 
-import java.util.List;
+import org.neo4j.gds.TranslatedInputNodes;
 
-public class TargetExitPredicate implements ExitPredicate {
-    private final List<Long> targets;
-
-    public TargetExitPredicate(List<Long> targets) {this.targets = targets;}
+public record TargetExitPredicate(TranslatedInputNodes targets) implements ExitPredicate {
 
     @Override
     public Result test(long sourceNode, long currentNode, double weightAtSource) {
-        return targets.contains(currentNode) ? Result.BREAK : Result.FOLLOW;
+        return targets.inputNodes().contains(currentNode) ? Result.BREAK : Result.FOLLOW;
     }
 }
