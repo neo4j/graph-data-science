@@ -167,16 +167,18 @@ class CypherAggregationIT extends BaseProcTest {
         );
 
         assertThat(GraphStoreCatalog.exists("", db.databaseName(), "g")).isTrue();
-        var graph = GraphStoreCatalog.get("", db.databaseName(), "g").graphStore().getUnion();
+        var graphStore = GraphStoreCatalog.get("", db.databaseName(), "g").graphStore();
+        var graph = graphStore.getUnion();
+        var nodeTranslator = graphStore.nodeTranslator();
 
         for (long source = 13L; source < 37; source++) {
-            long sourceNodeId = graph.toMappedNodeId(source);
+            long sourceNodeId = nodeTranslator.toMappedNodeId(source);
             long expectedOriginalId = (source - 13L) * 2L;
             long expectedTargetId = source + 42L;
             assertThat(sourceNodeId).isEqualTo(expectedOriginalId);
             graph.forEachRelationship(sourceNodeId, (s, targetNodeId) -> {
                 assertThat(targetNodeId).isEqualTo(expectedOriginalId + 1L);
-                long target = graph.toOriginalNodeId(targetNodeId);
+                long target = nodeTranslator.toOriginalNodeId(targetNodeId);
                 assertThat(target).isEqualTo(expectedTargetId);
                 return true;
             });
@@ -343,15 +345,15 @@ class CypherAggregationIT extends BaseProcTest {
         );
 
         assertThat(GraphStoreCatalog.exists("", db.databaseName(), "g")).isTrue();
-        var graph = GraphStoreCatalog.get("", db.databaseName(), "g").graphStore().getUnion();
+        var nodeTranslator = GraphStoreCatalog.get("", db.databaseName(), "g").graphStore().nodeTranslator();
 
         GraphDatabaseApiProxy.runInFullAccessTransaction(db, tx -> {
             for (char nodeVariable = 'a'; nodeVariable <= 'f'; nodeVariable++) {
                 var neoNodeId = this.idFunction.of(String.valueOf(nodeVariable));
                 var node = tx.getNodeById(neoNodeId);
-                var nodeId = graph.toMappedNodeId(neoNodeId);
+                var nodeId = nodeTranslator.toMappedNodeId(neoNodeId);
 
-                assertThat(graph.toOriginalNodeId(nodeId)).isEqualTo(neoNodeId);
+                assertThat(nodeTranslator.toOriginalNodeId(nodeId)).isEqualTo(neoNodeId);
             }
         });
     }
@@ -474,7 +476,9 @@ class CypherAggregationIT extends BaseProcTest {
         );
 
         assertThat(GraphStoreCatalog.exists("", db.databaseName(), "g")).isTrue();
-        var graph = GraphStoreCatalog.get("", db.databaseName(), "g").graphStore().getUnion();
+        var graphStore = GraphStoreCatalog.get("", db.databaseName(), "g").graphStore();
+        var graph = graphStore.getUnion();
+        var nodeTranslator = graphStore.nodeTranslator();
 
         assertThat(graph.availableNodeProperties()).containsExactlyInAnyOrder(
             "prop1",
@@ -496,7 +500,7 @@ class CypherAggregationIT extends BaseProcTest {
             for (char nodeVariable = 'a'; nodeVariable <= 'f'; nodeVariable++) {
                 var neoNodeId = this.idFunction.of(String.valueOf(nodeVariable));
                 var node = tx.getNodeById(neoNodeId);
-                var nodeId = graph.toMappedNodeId(neoNodeId);
+                var nodeId = nodeTranslator.toMappedNodeId(neoNodeId);
 
                 var expectedProp1 = node.getProperty("prop1");
                 assertThat(prop1.longValue(nodeId)).isEqualTo(expectedProp1);
@@ -545,7 +549,9 @@ class CypherAggregationIT extends BaseProcTest {
         );
 
         assertThat(GraphStoreCatalog.exists("", db.databaseName(), "g")).isTrue();
-        var graph = GraphStoreCatalog.get("", db.databaseName(), "g").graphStore().getUnion();
+        var graphStore = GraphStoreCatalog.get("", db.databaseName(), "g").graphStore();
+        var graph = graphStore.getUnion();
+        var nodeTranslator = graphStore.nodeTranslator();
 
         assertThat(graph.hasRelationshipProperty()).isTrue();
         assertThat(graph.relationshipCount()).isEqualTo(4);
@@ -561,7 +567,7 @@ class CypherAggregationIT extends BaseProcTest {
                     .map(rel -> ((Number) rel.getProperty("prop", Double.NaN)).doubleValue())
                     .collect(Collectors.toList());
 
-                var nodeId = graph.toMappedNodeId(neoNodeId);
+                var nodeId = nodeTranslator.toMappedNodeId(neoNodeId);
                 graph.forEachRelationship(nodeId, Double.NaN, (s, t, property) -> {
                     assertThat(expectedProperties).contains(property);
                     expectedProperties.remove(property);
@@ -610,6 +616,7 @@ class CypherAggregationIT extends BaseProcTest {
 
         assertThat(GraphStoreCatalog.exists("", db.databaseName(), "g")).isTrue();
         var graphStore = GraphStoreCatalog.get("", db.databaseName(), "g").graphStore();
+        var nodeTranslator = graphStore.nodeTranslator();
 
         GraphDatabaseApiProxy.runInFullAccessTransaction(db, tx -> {
             for (var prop : List.of("prop", "prop_by_another_name")) {
@@ -630,7 +637,7 @@ class CypherAggregationIT extends BaseProcTest {
                         .map(rel -> ((Number) rel.getProperty("prop", Double.NaN)).doubleValue())
                         .collect(Collectors.toList());
 
-                    var nodeId = graph.toMappedNodeId(neoNodeId);
+                    var nodeId = nodeTranslator.toMappedNodeId(neoNodeId);
                     graph.forEachRelationship(nodeId, Double.NaN, (s, t, property) -> {
                         assertThat(expectedProperties).contains(property);
                         expectedProperties.remove(property);
@@ -662,6 +669,8 @@ class CypherAggregationIT extends BaseProcTest {
             .returns(2L, GraphStore::nodeCount)
             .returns(1L, GraphStore::relationshipCount);
 
+        var nodeTranslator = graphStore.nodeTranslator();
+
         GraphDatabaseApiProxy.runInFullAccessTransaction(db, tx -> {
             var neoNodeId = this.idFunction.of("a");
             var node = tx.getNodeById(neoNodeId);
@@ -683,7 +692,7 @@ class CypherAggregationIT extends BaseProcTest {
 
                 assertThat(graph.hasRelationshipProperty()).isTrue();
 
-                var nodeId = graph.toMappedNodeId(neoNodeId);
+                var nodeId = nodeTranslator.toMappedNodeId(neoNodeId);
                 assertThat(graph.degree(nodeId)).isEqualTo(1);
                 graph.forEachRelationship(nodeId, Double.NaN, (s, t, property) -> {
                     assertThat(property)
