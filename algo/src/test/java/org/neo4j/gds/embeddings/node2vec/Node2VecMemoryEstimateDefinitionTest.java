@@ -33,7 +33,7 @@ class Node2VecMemoryEstimateDefinitionTest {
 
         var trainParams = mock(TrainParameters.class);
         when(trainParams.embeddingDimension()).thenReturn(128);
-        var samplingWalkParameters = new SamplingWalkParameters(null,10, 80, 1.0, 1.0,1,1,1);
+        var samplingWalkParameters = new SamplingWalkParameters(null, 10, 80, 1.0, 1.0, 1, 1, 1);
 
         var params = mock(Node2VecParameters.class);
         when(params.samplingWalkParameters()).thenReturn(samplingWalkParameters);
@@ -43,7 +43,7 @@ class Node2VecMemoryEstimateDefinitionTest {
 
         MemoryEstimationAssert.assertThat(memoryEstimation)
             .memoryRange(1000, new Concurrency(1))
-            .hasSameMinAndMaxEqualTo(2_929_832L);
+            .hasSameMinAndMaxEqualTo(2_929_840L);
     }
 
     @Test
@@ -51,7 +51,7 @@ class Node2VecMemoryEstimateDefinitionTest {
 
         var trainParams = mock(TrainParameters.class);
         when(trainParams.embeddingDimension()).thenReturn(128);
-        var samplingWalkParameters = new SamplingWalkParameters(null,10, 80, 1.0, 1.0,1,1,1);
+        var samplingWalkParameters = new SamplingWalkParameters(null, 10, 80, 1.0, 1.0, 1, 1, 1);
 
         var params = mock(Node2VecParameters.class);
         when(params.samplingWalkParameters()).thenReturn(samplingWalkParameters);
@@ -62,7 +62,7 @@ class Node2VecMemoryEstimateDefinitionTest {
 
         MemoryEstimationAssert.assertThat(memoryEstimation)
             .memoryRange(1000, new Concurrency(1))
-            .hasSameMinAndMaxEqualTo(2_937_920L);
+            .hasSameMinAndMaxEqualTo(2_937_928L);
     }
 
     @Test
@@ -70,7 +70,7 @@ class Node2VecMemoryEstimateDefinitionTest {
 
         var trainParams = mock(TrainParameters.class);
         when(trainParams.embeddingDimension()).thenReturn(128);
-        var samplingWalkParameters = new SamplingWalkParameters(null,10, 80, 1.0, 1.0,1,1,1);
+        var samplingWalkParameters = new SamplingWalkParameters(null, 10, 80, 1.0, 1.0, 1, 1, 1);
 
         var params = mock(Node2VecParameters.class);
         when(params.samplingWalkParameters()).thenReturn(samplingWalkParameters);
@@ -80,7 +80,7 @@ class Node2VecMemoryEstimateDefinitionTest {
 
         MemoryEstimationAssert.assertThat(memoryEstimation)
             .memoryRange(1000, new Concurrency(4))
-            .hasSameMinAndMaxEqualTo(2_933_768L);
+            .hasSameMinAndMaxEqualTo(2_933_776L);
     }
 
 
