@@ -20,7 +20,6 @@
 package org.neo4j.gds.ml.splitting;
 
 import com.carrotsearch.hppc.predicates.LongLongPredicate;
-import com.carrotsearch.hppc.predicates.LongPredicate;
 import org.apache.commons.lang3.mutable.MutableLong;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.Graph;
@@ -75,9 +74,12 @@ public abstract class EdgeSplitter {
         double holdoutFraction,
         Optional<String> remainingRelPropertyKey
     ) {
-        LongPredicate isValidSourceNode = node -> sourceNodes.containsOriginalId(graph.toOriginalNodeId(node));
-        LongPredicate isValidTargetNode = node -> targetNodes.containsOriginalId(graph.toOriginalNodeId(node));
-        LongLongPredicate isValidNodePair = (s, t) -> isValidSourceNode.apply(s) && isValidTargetNode.apply(t);
+        var rootNodeMapping = graph.rootNodeMapping();
+        var sourceMapping = sourceNodes.rootNodeMapping();
+        var targetMapping = targetNodes.rootNodeMapping();
+        LongLongPredicate isValidNodePair = (s, t) ->
+            sourceMapping.containsRootNodeId(rootNodeMapping.toRootNodeId(s))
+                && targetMapping.containsRootNodeId(rootNodeMapping.toRootNodeId(t));
 
         RelationshipsBuilder selectedRelsBuilder = newRelationshipsBuilder(
             rootNodes,
@@ -90,8 +92,6 @@ public abstract class EdgeSplitter {
 
         RelationshipsBuilder remainingRelsBuilder;
         RelationshipWithPropertyConsumer remainingRelsConsumer;
-
-        var rootNodeMapping = graph.rootNodeMapping();
 
         remainingRelsBuilder = newRelationshipsBuilder(rootNodes, remainingRelationshipType, remainingRelDirection, remainingRelPropertyKey);
         remainingRelsConsumer = (s, t, w) -> {

@@ -19,7 +19,6 @@
  */
 package org.neo4j.gds.ml.negativeSampling;
 
-import com.carrotsearch.hppc.predicates.LongPredicate;
 import org.apache.commons.lang3.mutable.MutableLong;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.IdMap;
@@ -69,11 +68,12 @@ public class RandomNegativeSampler implements NegativeSampler {
         var remainingTrainSamples = new MutableLong(trainSampleCount);
         var remainingValidSourceNodes = new MutableLong(validSourceNodes.nodeCount());
         var rootNodeMapping = graph.rootNodeMapping();
-        LongPredicate isValidSourceNodes = nodeId -> validSourceNodes.containsOriginalId(graph.toOriginalNodeId(nodeId));
-        LongPredicate isValidTargetNodes = nodeId -> validTargetNodes.containsOriginalId(graph.toOriginalNodeId(nodeId));
+        var validSourceMapping = validSourceNodes.rootNodeMapping();
+        var validTargetMapping = validTargetNodes.rootNodeMapping();
 
         graph.forEachNode(nodeId -> {
-            if (!isValidSourceNodes.apply(nodeId)) {
+            var sourceRootId = rootNodeMapping.toRootNodeId(nodeId);
+            if (!validSourceMapping.containsRootNodeId(sourceRootId)) {
                 return true;
             }
             var masterDegree = graph.degree(nodeId);
@@ -94,20 +94,22 @@ public class RandomNegativeSampler implements NegativeSampler {
             int retries = MAX_RETRIES;
             for (int i = 0; i < negativeEdgeCount; i++) {
                 var negativeTarget = randomNodeId(graph);
+                var negativeTargetRootId = rootNodeMapping.toRootNodeId(negativeTarget);
+                var isValidTarget = validTargetMapping.containsRootNodeId(negativeTargetRootId);
                 // no self-relationships
-                if (isValidTargetNodes.apply(negativeTarget) && !neighbours.contains(negativeTarget) && negativeTarget != nodeId) {
+                if (isValidTarget && !neighbours.contains(negativeTarget) && negativeTarget != nodeId) {
                     if (sample(remainingTestSamples.doubleValue()/(remainingTestSamples.doubleValue() + remainingTrainSamples.doubleValue()))) {
                         remainingTestSamples.decrement();
                         testSetBuilder.addFromInternal(
-                            rootNodeMapping.toRootNodeId(nodeId),
-                            rootNodeMapping.toRootNodeId(negativeTarget),
+                            sourceRootId,
+                            negativeTargetRootId,
                             NEGATIVE
                         );
                     } else {
                         remainingTrainSamples.decrement();
                         trainSetBuilder.addFromInternal(
-                            rootNodeMapping.toRootNodeId(nodeId),
-                            rootNodeMapping.toRootNodeId(negativeTarget),
+                            sourceRootId,
+                            negativeTargetRootId,
                             NEGATIVE
                         );
                     }
