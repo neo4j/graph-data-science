@@ -21,6 +21,7 @@ package org.neo4j.gds.similarity.knn.metrics;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -44,6 +45,9 @@ class NullCheckingNodePropertyValuesTest {
     private Graph graph;
 
     @Inject
+    private GraphStore graphStore;
+
+    @Inject
     private NodeTranslator nodeTranslator;
 
     private long toOriginalNodeId(long nodeId) {
@@ -53,82 +57,95 @@ class NullCheckingNodePropertyValuesTest {
     @Test
     void shouldWrapDoubleArrayPropertyAccess() {
         var props = new DoubleArrayTestPropertyValues(nodeId -> new double[]{nodeId});
-        var wrappedProps = NullCheckingNodePropertyValues.create(props, "propertyName", graphStore.nodeTranslator(graph.rootNodeMapping()));
+        var wrappedProps = NullCheckingNodePropertyValues
+            .create(props, "propertyName", graphStore.nodeTranslator(graph.rootNodeMapping()));
         graph.forEachNode(nodeId -> {
-                assertThat(wrappedProps.doubleArrayValue(nodeId))
-                    .isEqualTo(props.doubleArrayValue(nodeId));
-                return true;
-            }
+            assertThat(wrappedProps.doubleArrayValue(nodeId))
+                .isEqualTo(props.doubleArrayValue(nodeId));
+            return true;
+        }
         );
     }
 
     @Test
     void shouldWrapFloatArrayPropertyAccess() {
         var props = new FloatArrayTestPropertyValues(nodeId -> new float[]{nodeId});
-        var wrappedProps = NullCheckingNodePropertyValues.create(props, "propertyName", graphStore.nodeTranslator(graph.rootNodeMapping()));
+        var wrappedProps = NullCheckingNodePropertyValues
+            .create(props, "propertyName", graphStore.nodeTranslator(graph.rootNodeMapping()));
         graph.forEachNode(nodeId -> {
-                assertThat(wrappedProps.floatArrayValue(nodeId))
-                    .isEqualTo(props.floatArrayValue(nodeId));
-                return true;
-            }
+            assertThat(wrappedProps.floatArrayValue(nodeId))
+                .isEqualTo(props.floatArrayValue(nodeId));
+            return true;
+        }
         );
     }
 
     @Test
     void shouldWrapLongArrayPropertyAccess() {
         var props = new LongArrayTestPropertyValues(nodeId -> new long[]{nodeId});
-        var wrappedProps = NullCheckingNodePropertyValues.create(props, "propertyName", graphStore.nodeTranslator(graph.rootNodeMapping()));
+        var wrappedProps = NullCheckingNodePropertyValues
+            .create(props, "propertyName", graphStore.nodeTranslator(graph.rootNodeMapping()));
         graph.forEachNode(nodeId -> {
-                assertThat(wrappedProps.longArrayValue(nodeId))
-                    .isEqualTo(props.longArrayValue(nodeId));
-                return true;
-            }
+            assertThat(wrappedProps.longArrayValue(nodeId))
+                .isEqualTo(props.longArrayValue(nodeId));
+            return true;
+        }
         );
     }
 
     @Test
     void shouldThrowUsefullyForNullDoubleArrayValues() {
         var nullProps = new DoubleArrayTestPropertyValues(nodeId -> null);
-        var nonNullProps = NullCheckingNodePropertyValues.create(nullProps, "propertyName", graphStore.nodeTranslator(graph.rootNodeMapping()));
+        var nonNullProps = NullCheckingNodePropertyValues
+            .create(nullProps, "propertyName", graphStore.nodeTranslator(graph.rootNodeMapping()));
         assertThatThrownBy(() -> nonNullProps.doubleArrayValue(1))
             .isInstanceOf(IllegalArgumentException.class)
-            .hasMessageContaining(String.format(
-                Locale.US,
-                "Missing `List of Float` node property `propertyName` for node with id `%d`.",
-                toOriginalNodeId(1)
-            ));
+            .hasMessageContaining(
+                String.format(
+                    Locale.US,
+                    "Missing `List of Float` node property `propertyName` for node with id `%d`.",
+                    toOriginalNodeId(1)
+                )
+            );
     }
 
     @Test
     void shouldThrowUsefullyForNullFloatArrayValues() {
         var nullProps = new FloatArrayTestPropertyValues(nodeId -> null);
-        var nonNullProps = NullCheckingNodePropertyValues.create(nullProps, "propertyName", graphStore.nodeTranslator(graph.rootNodeMapping()));
+        var nonNullProps = NullCheckingNodePropertyValues
+            .create(nullProps, "propertyName", graphStore.nodeTranslator(graph.rootNodeMapping()));
         assertThatThrownBy(() -> nonNullProps.floatArrayValue(1))
             .isInstanceOf(IllegalArgumentException.class)
-            .hasMessageContaining(String.format(
-                Locale.US,
-                "Missing `List of Float` node property `propertyName` for node with id `%d`.",
-                toOriginalNodeId(1)
-            ));
+            .hasMessageContaining(
+                String.format(
+                    Locale.US,
+                    "Missing `List of Float` node property `propertyName` for node with id `%d`.",
+                    toOriginalNodeId(1)
+                )
+            );
     }
 
     @Test
     void shouldThrowUsefullyForNullLongArrayValues() {
         var nullProps = new LongArrayTestPropertyValues(nodeId -> null);
-        var nonNullProps = NullCheckingNodePropertyValues.create(nullProps, "propertyName", graphStore.nodeTranslator(graph.rootNodeMapping()));
+        var nonNullProps = NullCheckingNodePropertyValues
+            .create(nullProps, "propertyName", graphStore.nodeTranslator(graph.rootNodeMapping()));
         assertThatThrownBy(() -> nonNullProps.longArrayValue(1))
             .isInstanceOf(IllegalArgumentException.class)
-            .hasMessageContaining(String.format(
-                Locale.US,
-                "Missing `List of Integer` node property `propertyName` for node with id `%d`.",
-                toOriginalNodeId(1)
-            ));
+            .hasMessageContaining(
+                String.format(
+                    Locale.US,
+                    "Missing `List of Integer` node property `propertyName` for node with id `%d`.",
+                    toOriginalNodeId(1)
+                )
+            );
     }
 
     @Test
     void shouldThrowNormallyIfTheWrongPropertyIsAccessed() {
         var longProps = new LongArrayTestPropertyValues(i -> new long[]{i});
-        var wrappedProps = NullCheckingNodePropertyValues.create(longProps, "propertyName", graphStore.nodeTranslator(graph.rootNodeMapping()));
+        var wrappedProps = NullCheckingNodePropertyValues
+            .create(longProps, "propertyName", graphStore.nodeTranslator(graph.rootNodeMapping()));
         assertThatThrownBy(() -> wrappedProps.doubleArrayValue(0))
             .isInstanceOf(UnsupportedOperationException.class)
             .hasMessage("Tried to retrieve a value of type DOUBLE_ARRAY value from properties of type LONG_ARRAY");

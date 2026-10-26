@@ -33,6 +33,7 @@ import org.neo4j.gds.CentralityAlgorithmTasks;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.beta.generator.RandomGraphGenerator;
 import org.neo4j.gds.beta.generator.RelationshipDistribution;

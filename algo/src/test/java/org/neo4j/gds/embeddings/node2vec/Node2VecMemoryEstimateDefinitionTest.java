@@ -23,23 +23,12 @@ import org.junit.jupiter.api.Test;
 import org.neo4j.gds.assertions.MemoryEstimationAssert;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-
 class Node2VecMemoryEstimateDefinitionTest {
 
     @Test
     void shouldEstimateMemory() {
 
-        var trainParams = mock(TrainParameters.class);
-        when(trainParams.embeddingDimension()).thenReturn(128);
-        var samplingWalkParameters = new SamplingWalkParameters(null, 10, 80, 1.0, 1.0, 1, 1, 1);
-
-        var params = mock(Node2VecParameters.class);
-        when(params.samplingWalkParameters()).thenReturn(samplingWalkParameters);
-        when(params.trainParameters()).thenReturn(trainParams);
-
-        var memoryEstimation = new Node2VecMemoryEstimateDefinition(params).memoryEstimation();
+        var memoryEstimation = new Node2VecMemoryEstimateDefinition(10, 80, 128, false).memoryEstimation();
 
         MemoryEstimationAssert.assertThat(memoryEstimation)
             .memoryRange(1000, new Concurrency(1))
@@ -49,16 +38,7 @@ class Node2VecMemoryEstimateDefinitionTest {
     @Test
     void shouldIncludeCostForDegreeCentrality() {
 
-        var trainParams = mock(TrainParameters.class);
-        when(trainParams.embeddingDimension()).thenReturn(128);
-        var samplingWalkParameters = new SamplingWalkParameters(null, 10, 80, 1.0, 1.0, 1, 1, 1);
-
-        var params = mock(Node2VecParameters.class);
-        when(params.samplingWalkParameters()).thenReturn(samplingWalkParameters);
-        when(params.trainParameters()).thenReturn(trainParams);
-        when(params.weighted()).thenReturn(true);
-
-        var memoryEstimation = new Node2VecMemoryEstimateDefinition(params).memoryEstimation();
+        var memoryEstimation = new Node2VecMemoryEstimateDefinition(10, 80, 128, true).memoryEstimation();
 
         MemoryEstimationAssert.assertThat(memoryEstimation)
             .memoryRange(1000, new Concurrency(1))
@@ -68,15 +48,7 @@ class Node2VecMemoryEstimateDefinitionTest {
     @Test
     void shouldAdaptToChangingConcurrency() {
 
-        var trainParams = mock(TrainParameters.class);
-        when(trainParams.embeddingDimension()).thenReturn(128);
-        var samplingWalkParameters = new SamplingWalkParameters(null, 10, 80, 1.0, 1.0, 1, 1, 1);
-
-        var params = mock(Node2VecParameters.class);
-        when(params.samplingWalkParameters()).thenReturn(samplingWalkParameters);
-        when(params.trainParameters()).thenReturn(trainParams);
-
-        var memoryEstimation = new Node2VecMemoryEstimateDefinition(params).memoryEstimation();
+        var memoryEstimation = new Node2VecMemoryEstimateDefinition(10, 80, 128, false).memoryEstimation();
 
         MemoryEstimationAssert.assertThat(memoryEstimation)
             .memoryRange(1000, new Concurrency(4))

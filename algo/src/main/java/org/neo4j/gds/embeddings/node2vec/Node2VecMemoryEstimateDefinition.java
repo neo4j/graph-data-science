@@ -32,56 +32,66 @@ import org.neo4j.gds.mem.MemoryEstimations;
 
 public final class Node2VecMemoryEstimateDefinition implements MemoryEstimateDefinition {
 
-    private final Node2VecParameters parameters;
+    private final int walksPerNode;
+    private final int walkLength;
+    private final int embeddingDimension;
+    private final boolean weighted;
 
-    public Node2VecMemoryEstimateDefinition(Node2VecParameters parameters) {
-        this.parameters = parameters;
+    public Node2VecMemoryEstimateDefinition(
+        int walksPerNode,
+        int walkLength,
+        int embeddingDimension,
+        boolean weighted
+    ) {
+        this.walksPerNode = walksPerNode;
+        this.walkLength = walkLength;
+        this.embeddingDimension = embeddingDimension;
+        this.weighted = weighted;
     }
 
 
     @Override
     public MemoryEstimation memoryEstimation() {
-        int walksPerNode = parameters.samplingWalkParameters().walksPerNode();
-        int walkLength = parameters.samplingWalkParameters().walkLength();
-        int embeddingDimension = parameters.trainParameters().embeddingDimension();
-        var builder =  MemoryEstimations.builder(Node2Vec.class)
-            .add("compressed random walks", bytesCompressedRandomWalks(walksPerNode,walkLength))
+        var builder = MemoryEstimations.builder(Node2Vec.class)
+            .add("compressed random walks", bytesCompressedRandomWalks(walksPerNode, walkLength))
             .add("probability cache", randomWalksMemoryEstimation())
             .add("model", modelMemoryEstimation(embeddingDimension))
             .perThread("walks", Estimate.sizeOfLongArray(walkLength));
 
-        if (parameters.weighted()) {
-            builder = builder.add("degree centrality",degreeCentralityMemoryEstimation());
+        if (weighted) {
+            builder = builder.add("degree centrality", degreeCentralityMemoryEstimation());
         }
         return builder.build();
     }
 
     private MemoryEstimation degreeCentralityMemoryEstimation() {
-            return new DegreeCentralityAlgorithmEstimateDefinition(true).memoryEstimation();
+        return new DegreeCentralityAlgorithmEstimateDefinition(true).memoryEstimation();
     }
 
-    private MemoryEstimation bytesCompressedRandomWalks(int walksPerNode,int walkLength){
-        return
-            MemoryEstimations.builder()
-                .perNode(
-                    "random walks", (nodeCount) -> {
-                        //Let's take an upperbound and assume every entry zig-zags between 0,and nodecount
-                        // the deltas become  nodecount, - nodecount,
-                        //2*nodeCount, because  `zigzag` encoding makes -a ~~  2|a|-1 and a ~~ 2|a|
-                        var bytesPerEntry = VarLongEncoding.encodedVLongSize(2 * nodeCount);
-                        long entries = ((long) walkLength) * bytesPerEntry;
-                        var byteArraySize = Estimate.sizeOfByteArray(entries);
-                        var numberOfRandomWalks = nodeCount * walksPerNode;
-                        return HugeObjectArray.memoryEstimation(numberOfRandomWalks, byteArraySize);
-                    }
-                )
-                .perNode(
-                    "walk lengths", (nodeCount) -> {
-                        var numberOfRandomWalks = nodeCount * walksPerNode;
-                        return HugeIntArray.memoryEstimation(numberOfRandomWalks);
-                    }
-                ).perThread("iterator", Estimate.sizeOfLongArray(walkLength))
-                .build();
+    private MemoryEstimation bytesCompressedRandomWalks(int walksPerNode, int walkLength) {
+        return MemoryEstimations.builder()
+            .perNode(
+                "random walks",
+                (nodeCount) -> {
+                    //Let's take an upperbound and assume every entry zig-zags between 0,and nodecount
+                    // the deltas become  nodecount, - nodecount,
+                    //2*nodeCount, because  `zigzag` encoding makes -a ~~  2|a|-1 and a ~~ 2|a|
+                    var bytesPerEntry = VarLongEncoding.encodedVLongSize(2 * nodeCount);
+                    long entries = ((long) walkLength) * bytesPerEntry;
+                    var byteArraySize = Estimate.sizeOfByteArray(entries);
+                    var numberOfRandomWalks = nodeCount * walksPerNode;
+                    return HugeObjectArray.memoryEstimation(numberOfRandomWalks, byteArraySize);
+                }
+            )
+            .perNode(
+                "walk lengths",
+                (nodeCount) -> {
+                    var numberOfRandomWalks = nodeCount * walksPerNode;
+                    return HugeIntArray.memoryEstimation(numberOfRandomWalks);
+                }
+            )
+            .perThread("iterator", Estimate.sizeOfLongArray(walkLength))
+            .build();
     }
 
 

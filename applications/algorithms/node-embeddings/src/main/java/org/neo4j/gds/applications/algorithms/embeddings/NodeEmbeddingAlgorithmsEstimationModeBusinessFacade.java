@@ -35,7 +35,6 @@ import org.neo4j.gds.embeddings.hashgnn.HashGNNConfigTransformer;
 import org.neo4j.gds.embeddings.hashgnn.HashGNNMemoryEstimateDefinition;
 import org.neo4j.gds.embeddings.hashgnn.HashGNNParameters;
 import org.neo4j.gds.embeddings.node2vec.Node2VecBaseConfig;
-import org.neo4j.gds.embeddings.node2vec.Node2VecConfigTransformer;
 import org.neo4j.gds.embeddings.node2vec.Node2VecMemoryEstimateDefinition;
 import org.neo4j.gds.mem.MemoryEstimation;
 import org.neo4j.gds.model.ModelConfig;
@@ -53,7 +52,8 @@ public class NodeEmbeddingAlgorithmsEstimationModeBusinessFacade {
     }
 
     public MemoryEstimation fastRP(FastRPBaseConfig configuration) {
-        return new FastRPMemoryEstimateDefinition(FastRPConfigTransformer.toParameters(configuration)).memoryEstimation();
+        return new FastRPMemoryEstimateDefinition(FastRPConfigTransformer.toParameters(configuration))
+            .memoryEstimation();
     }
 
     public MemoryEstimateResult fastRP(FastRPBaseConfig configuration, Object graphNameOrConfiguration) {
@@ -129,7 +129,12 @@ public class NodeEmbeddingAlgorithmsEstimationModeBusinessFacade {
     }
 
     public MemoryEstimation node2Vec(Node2VecBaseConfig configuration) {
-        return new Node2VecMemoryEstimateDefinition(Node2VecConfigTransformer.toParameters(configuration)).memoryEstimation();
+        return new Node2VecMemoryEstimateDefinition(
+            configuration.walksPerNode(),
+            configuration.walkLength(),
+            configuration.embeddingDimension(),
+            configuration.hasRelationshipWeightProperty()
+        ).memoryEstimation();
     }
 
     public MemoryEstimateResult node2Vec(Node2VecBaseConfig configuration, Object graphNameOrConfiguration) {
