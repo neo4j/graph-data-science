@@ -49,9 +49,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
+import org.neo4j.gds.gdl.GdlFactory;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.neo4j.gds.GdlSupport.fromGdl;
 import static org.neo4j.gds.TestSupport.assertGraphEquals;
 
 @GdlExtension
@@ -70,6 +70,9 @@ class GraphStoreRelationshipVisitorTest {
     static String MULTI_PROPS_CYPHER = "(a)-[:R {p: 42.0D, r: 13.37D}]->(b)";
 
     @Inject
+    private GraphStore multiplePropsGraphStore;
+
+    @Inject
     private Graph multiplePropsGraph;
 
     @Inject
@@ -82,7 +85,7 @@ class GraphStoreRelationshipVisitorTest {
         Map<String, RelationshipsBuilder> relationshipBuildersByType = new HashMap<>();
         Supplier<RelationshipsBuilderBuilder> relationshipBuilderSupplier = () -> GraphFactory
             .initRelationshipsBuilder()
-            .nodes(graph);
+            .nodes(graphStore.nodes());
         var relationshipVisitor = new GraphStoreRelationshipVisitor(
             relationshipSchema,
             relationshipBuilderSupplier,
@@ -100,7 +103,7 @@ class GraphStoreRelationshipVisitorTest {
             return true;
         });
 
-        var actualGraph = createGraph(graph, relationshipBuildersByType, 4L);
+        var actualGraph = createGraph(graphStore, relationshipBuildersByType, 4L);
         assertGraphEquals(graph, actualGraph);
     }
 
@@ -109,7 +112,7 @@ class GraphStoreRelationshipVisitorTest {
         GraphStoreRelationshipVisitor.Builder relationshipVisitorBuilder = new GraphStoreRelationshipVisitor.Builder();
         Map<String, RelationshipsBuilder> relationshipBuildersByType = new ConcurrentHashMap<>();
         var relationshipVisitor = relationshipVisitorBuilder
-            .withNodes(multiplePropsGraph)
+            .withNodes(multiplePropsGraphStore.nodes())
             .withRelationshipSchema(multiplePropsGraph.schema().relationshipSchema())
             .withRelationshipBuildersToTypeResultMap(relationshipBuildersByType)
             .withInverseIndexedRelationshipTypes(List.of())
@@ -124,19 +127,20 @@ class GraphStoreRelationshipVisitorTest {
         relationshipVisitor.property("r", 13.37D, false);
         relationshipVisitor.endOfEntity();
 
-        var actualGraph = createGraph(multiplePropsGraph, relationshipBuildersByType, 1L);
+        var actualGraph = createGraph(multiplePropsGraphStore, relationshipBuildersByType, 1L);
         assertGraphEquals(multiplePropsGraph, actualGraph);
     }
 
     @Test
     void shouldBuildRelationshipsWithInverseIndex() {
-        var expectedGraph = fromGdl("(a)-[R]->(b)");
+        var gdlFactory = GdlFactory.of("(a)-[R]->(b)");
+        var expectedGraphStore = gdlFactory.build();
 
         GraphStoreRelationshipVisitor.Builder relationshipVisitorBuilder = new GraphStoreRelationshipVisitor.Builder();
         Map<String, RelationshipsBuilder> relationshipBuildersByType = new ConcurrentHashMap<>();
         var relationshipVisitor = relationshipVisitorBuilder
-            .withNodes(expectedGraph)
-            .withRelationshipSchema(expectedGraph.schema().relationshipSchema())
+            .withNodes(expectedGraphStore.nodes())
+            .withRelationshipSchema(expectedGraphStore.schema().relationshipSchema())
             .withRelationshipBuildersToTypeResultMap(relationshipBuildersByType)
             .withInverseIndexedRelationshipTypes(List.of(RelationshipType.of("R")))
             .withAllocationTracker()
@@ -144,15 +148,15 @@ class GraphStoreRelationshipVisitorTest {
             .build();
 
         relationshipVisitor.type("R");
-        relationshipVisitor.startId(expectedGraph.toOriginalNodeId("a"));
-        relationshipVisitor.endId(expectedGraph.toOriginalNodeId("b"));
+        relationshipVisitor.startId(gdlFactory.nodeId("a"));
+        relationshipVisitor.endId(gdlFactory.nodeId("b"));
         relationshipVisitor.endOfEntity();
 
         assertThat(relationshipBuildersByType.get("R").build().inverseTopology()).isPresent();
     }
 
     private Graph createGraph(
-        Graph expectedGraph,
+        GraphStore expectedGraphStore,
         Map<String, RelationshipsBuilder> relationshipBuildersByType,
         long expectedImportedRelationshipsCount
     ) {
@@ -166,12 +170,12 @@ class GraphStoreRelationshipVisitorTest {
 
         assertThat(actualRelationshipCount).isEqualTo(expectedImportedRelationshipsCount);
 
-        var nodes = new Nodes(expectedGraph.schema().nodeSchema(), expectedGraph, NodePropertyStore.empty());
+        var nodes = new Nodes(expectedGraphStore.schema().nodeSchema(), expectedGraphStore.nodes(), NodePropertyStore.empty());
 
         return CSRGraphStore.of(
             DatabaseInfo.create(DatabaseId.random(), DatabaseLocation.LOCAL),
             new Capabilities(Capabilities.WriteMode.LOCAL),
-            MutableGraphSchema.from(expectedGraph.schema()),
+            MutableGraphSchema.from(expectedGraphStore.schema()),
             nodes,
             actualRelationships,
             new Concurrency(1)
@@ -187,8 +191,8 @@ class GraphStoreRelationshipVisitorTest {
         graph
             .relationshipTypeFilteredGraph(Set.of(relationshipType))
             .forEachRelationship(nodeId, 0.0, (source, target, propertyValue) -> {
-                relationshipVisitor.startId(graph.toOriginalNodeId(source));
-                relationshipVisitor.endId(graph.toOriginalNodeId(target));
+                relationshipVisitor.startId(graphStore.nodeTranslator().toOriginalNodeId(source));
+                relationshipVisitor.endId(graphStore.nodeTranslator().toOriginalNodeId(target));
                 relationshipPropertyKey
                     .ifPresent(propertyKey -> relationshipVisitor.property(propertyKey, propertyValue, false));
                 relationshipVisitor.type(relationshipType.name());

@@ -29,7 +29,10 @@ import org.neo4j.gds.MapInputNodes;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraphWithIdFunctions;
 import org.neo4j.gds.TestProgressTracker;
+import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.beta.generator.PropertyProducer;
 import org.neo4j.gds.beta.generator.RandomGraphGenerator;
 import org.neo4j.gds.beta.generator.RelationshipDistribution;
@@ -55,22 +58,28 @@ import static org.neo4j.gds.beta.generator.RelationshipDistribution.UNIFORM;
 class MaxFlowTest {
     private static final double TOLERANCE = 1e-6;
 
-    Graph generate(long nodeCount, int avgDegree, RelationshipDistribution relDistr) {
-        var graph = RandomGraphGenerator.builder()
+    GraphStore generate(long nodeCount, int avgDegree, RelationshipDistribution relDistr) {
+        return RandomGraphGenerator.builder()
             .nodeCount(nodeCount)
             .averageDegree(avgDegree)
             .relationshipDistribution(relDistr)
             .relationshipPropertyProducer(PropertyProducer.randomDouble("capacity", 0, 100))
             .seed(0)
             .build()
-            .generate();
-        return graph;
+            .generateGraphstore(DatabaseId.random(), new Concurrency(1));
     }
 
-    void testGraph(Graph graph, InputNodes sourceNodes, InputNodes targetNodes, double expectedFlow, int concurrency) {
+    void testGraph(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        InputNodes sourceNodes,
+        InputNodes targetNodes,
+        double expectedFlow,
+        int concurrency
+    ) {
         var params = new MaxFlowParameters(
-            sourceNodes.translate(graph),
-            targetNodes.translate(graph),
+            sourceNodes.translate(nodeTranslator),
+            targetNodes.translate(nodeTranslator),
             new Concurrency(concurrency),
             .5,
             true,
@@ -81,11 +90,11 @@ class MaxFlowTest {
         assertThat(result.totalFlow()).isCloseTo(expectedFlow, Offset.offset(TOLERANCE));
     }
 
-    void testGraph(Graph graph, long sourceNode, long targetNode, double expectedFlow) {
+    void testGraph(Graph graph, NodeTranslator nodeTranslator, long sourceNode, long targetNode, double expectedFlow) {
         var sourceNodes = new ListInputNodes(List.of(sourceNode));
         var targetNodes = new ListInputNodes(List.of(targetNode));
 
-        testGraph(graph, sourceNodes, targetNodes, expectedFlow, 1);
+        testGraph(graph, nodeTranslator, sourceNodes, targetNodes, expectedFlow, 1);
     }
 
     void testGraph(
@@ -96,6 +105,7 @@ class MaxFlowTest {
     ) {
         testGraph(
             graphAndMappings.graph().graph(),
+            graphAndMappings.nodeTranslator(),
             graphAndMappings.idFunction().of(sourceNode),
             graphAndMappings.idFunction().of(targetNode),
             expectedFlow
@@ -392,11 +402,14 @@ class MaxFlowTest {
 
     @Test
     void test4() {
-        var graph = generate(200L, 10, UNIFORM);
-        testGraph(graph, 50, 100, 434.3606561583014);
+        var graphStore = generate(200L, 10, UNIFORM);
+        var graph = graphStore.getUnion();
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+        testGraph(graph, nodeTranslator, 50, 100, 434.3606561583014);
 
         testGraph(
             graph,
+            nodeTranslator,
             new MapInputNodes(Map.of(1L, 103.1, 23L, 129.5, 101L, 242.2)),
             new MapInputNodes(Map.of(5L, 117.7, 199L, 199.0, 150L, 204.5)),
             474.8,
@@ -406,12 +419,15 @@ class MaxFlowTest {
 
     @Test
     void test5() {
-        var graph = generate(1000L, 25, UNIFORM);
-        testGraph(graph, 100, 200, 1091.5727039914948);
+        var graphStore = generate(1000L, 25, UNIFORM);
+        var graph = graphStore.getUnion();
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+        testGraph(graph, nodeTranslator, 100, 200, 1091.5727039914948);
 
 
         testGraph(
             graph,
+            nodeTranslator,
             new MapInputNodes(Map.of(1L, 100.1, 23L, 120.5, 501L, 142.2)),
             new MapInputNodes(Map.of(5L, 157.7, 299L, 109.0, 450L, 204.5)),
             362.79999999999995,
@@ -421,7 +437,9 @@ class MaxFlowTest {
 
     @Test
     void shouldLogProgress() {
-        var graph = generate(100L, 10, UNIFORM);
+        var graphStore = generate(100L, 10, UNIFORM);
+        var graph = graphStore.getUnion();
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var log = new GdsTestLog();
         var testTracker = TestProgressTracker.create(
             log,
@@ -434,8 +452,8 @@ class MaxFlowTest {
         MaxFlow.create(
             graph,
             new MaxFlowParameters(
-                new ListInputNodes(List.of(0L)).translate(graph),
-                new ListInputNodes(List.of(2L)).translate(graph),
+                new ListInputNodes(List.of(0L)).translate(nodeTranslator),
+                new ListInputNodes(List.of(2L)).translate(nodeTranslator),
                 new Concurrency(4),
                 .5D,
                 true,

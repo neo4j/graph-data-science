@@ -31,6 +31,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.neo4j.gds.CentralityAlgorithmTasks;
 import org.neo4j.gds.TestGraph;
+import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
@@ -38,6 +39,7 @@ import org.neo4j.gds.beta.generator.RandomGraphGenerator;
 import org.neo4j.gds.beta.generator.RelationshipDistribution;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
+import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
 import org.neo4j.gds.extension.GdlExtension;
@@ -108,6 +110,9 @@ class PageRankTest {
         private TestGraph graph;
 
         @Inject
+        private GraphStore graphStore;
+
+        @Inject
         private IdFunction idFunction;
 
         @Test
@@ -118,7 +123,13 @@ class PageRankTest {
                 .tolerance(0)
                 .build();
 
-            var result = pageRank(graph, config, ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE).compute();
+            var result = pageRank(
+                graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
+                config,
+                ProgressTracker.NULL_TRACKER,
+                TerminationFlag.RUNNING_TRUE
+            ).compute();
             var rankProvider = result.centralityScoreProvider();
 
             var expected = graph.nodeProperties("expectedRank");
@@ -142,6 +153,7 @@ class PageRankTest {
 
             var pageRank = pageRank(
                 graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
                 config,
                 ProgressTracker.NULL_TRACKER,
                 TerminationFlag.RUNNING_TRUE
@@ -171,7 +183,13 @@ class PageRankTest {
                 .sourceNodes(sourceNodeIds)
                 .build();
 
-            var result = pageRank(graph, config, ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE).compute();
+            var result = pageRank(
+                graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
+                config,
+                ProgressTracker.NULL_TRACKER,
+                TerminationFlag.RUNNING_TRUE
+            ).compute();
             var rankProvider = result.centralityScoreProvider();
 
             var expected = graph.nodeProperties(expectedPropertyKey);
@@ -201,7 +219,13 @@ class PageRankTest {
                 .sourceNodes(sourceNodesMap)
                 .build();
 
-            var result = pageRank(graph, config, ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE).compute();
+            var result = pageRank(
+                graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
+                config,
+                ProgressTracker.NULL_TRACKER,
+                TerminationFlag.RUNNING_TRUE
+            ).compute();
             var rankProvider = result.centralityScoreProvider();
 
             var expected = graph.nodeProperties("expectedBiasedPersonalizedRank");
@@ -230,7 +254,13 @@ class PageRankTest {
                 TaskRegistry.noOpTaskRegistry()
             );
 
-            pageRank(graph, config, progressTracker, TerminationFlag.RUNNING_TRUE)
+            pageRank(
+                graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
+                config,
+                progressTracker,
+                TerminationFlag.RUNNING_TRUE
+            )
                 .compute();
 
             assertThat(log.getMessages(TestLog.INFO))
@@ -312,6 +342,7 @@ class PageRankTest {
                 TerminatedException.class,
                 () -> pageRank(
                     graph,
+                    graphStore.nodeTranslator(graph.rootNodeMapping()),
                     config,
                     ProgressTracker.NULL_TRACKER,
                     TerminationFlag.STOP_RUNNING
@@ -381,10 +412,16 @@ class PageRankTest {
         private TestGraph graph;
 
         @Inject
+        private GraphStore graphStore;
+
+        @Inject
         private IdFunction idFunction;
 
         @Inject
         private Graph zeroWeightsGraph;
+
+        @Inject
+        private GraphStore zeroWeightsGraphStore;
 
         @ParameterizedTest
         @ValueSource(strings = {"weight", "unnormalizedWeight"})
@@ -396,7 +433,13 @@ class PageRankTest {
                 .concurrency(1)
                 .build();
 
-            var result = pageRank(graph, config, ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE).compute();
+            var result = pageRank(
+                graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
+                config,
+                ProgressTracker.NULL_TRACKER,
+                TerminationFlag.RUNNING_TRUE
+            ).compute();
             var rankProvider = result.centralityScoreProvider();
 
             var expected = graph.nodeProperties("expectedRank");
@@ -420,6 +463,7 @@ class PageRankTest {
 
             var result = pageRank(
                 zeroWeightsGraph,
+                zeroWeightsGraphStore.nodeTranslator(zeroWeightsGraph.rootNodeMapping()),
                 config,
                 ProgressTracker.NULL_TRACKER,
                 TerminationFlag.RUNNING_TRUE
@@ -453,7 +497,13 @@ class PageRankTest {
                 .sourceNodes(sourceNodesMap)
                 .build();
 
-            var result = pageRank(graph, config, ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE).compute();
+            var result = pageRank(
+                graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
+                config,
+                ProgressTracker.NULL_TRACKER,
+                TerminationFlag.RUNNING_TRUE
+            ).compute();
             var rankProvider = result.centralityScoreProvider();
 
             var expected = graph.nodeProperties("expectedBiasedPersonalizedRank");
@@ -521,10 +571,16 @@ class PageRankTest {
         private TestGraph graph;
 
         @Inject
+        private GraphStore graphStore;
+
+        @Inject
         private IdFunction idFunction;
 
         @Inject
         private Graph paperGraph;
+
+        @Inject
+        private GraphStore paperGraphStore;
 
         @Test
         void articleRankAlgorithm(SoftAssertions softly) {
@@ -537,6 +593,7 @@ class PageRankTest {
 
             var result = articleRank(
                 graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
                 config
             ).compute();
 
@@ -562,6 +619,7 @@ class PageRankTest {
 
             var result = articleRank(
                 paperGraph,
+                paperGraphStore.nodeTranslator(paperGraph.rootNodeMapping()),
                 config
             ).compute();
 
@@ -591,6 +649,7 @@ class PageRankTest {
 
             var result = articleRank(
                 graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
                 config
             ).compute();
 
@@ -742,6 +801,9 @@ class PageRankTest {
         @Inject
         private Graph graph;
 
+        @Inject
+        private GraphStore graphStore;
+
         @ParameterizedTest
         @CsvSource({"L1NORM, expectedL1", "MINMAX, expectedMinMax", "STDSCORE, expectedStdScore"})
         void test(String scalerName, String expectedPropertyKey) {
@@ -753,7 +815,13 @@ class PageRankTest {
                 .scaler(ScalerParser.parse(scalerName))
                 .build();
 
-            var result = pageRank(graph, config, ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE).compute();
+            var result = pageRank(
+                graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
+                config,
+                ProgressTracker.NULL_TRACKER,
+                TerminationFlag.RUNNING_TRUE
+            ).compute();
             var rankProvider = result.centralityScoreProvider();
 
             var expected = graph.nodeProperties(expectedPropertyKey);
@@ -769,21 +837,34 @@ class PageRankTest {
 
     @Test
     void parallelExecution() {
-        var graph = RandomGraphGenerator.builder()
+        var graphStore = RandomGraphGenerator.builder()
             .nodeCount(40_000)
             .averageDegree(5)
             .relationshipDistribution(RelationshipDistribution.RANDOM)
             .build()
-            .generate();
+            .generateGraphstore(DatabaseId.random(), new Concurrency(1));
+        var graph = graphStore.getUnion();
 
         var configBuilder = PageRankConfigImpl.builder();
 
         PageRankConfig config1 = configBuilder.concurrency(1).build();
-        var result = pageRank(graph, config1, ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE).compute();
+        var result = pageRank(
+            graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
+            config1,
+            ProgressTracker.NULL_TRACKER,
+            TerminationFlag.RUNNING_TRUE
+        ).compute();
         var singleThreaded = result.centralityScoreProvider();
 
         PageRankConfig config = configBuilder.concurrency(4).build();
-        var result2 = pageRank(graph, config, ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE).compute();
+        var result2 = pageRank(
+            graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
+            config,
+            ProgressTracker.NULL_TRACKER,
+            TerminationFlag.RUNNING_TRUE
+        ).compute();
         var multiThreaded = result2.centralityScoreProvider();
 
         for (long nodeId = 0; nodeId < graph.nodeCount(); nodeId++) {
@@ -794,6 +875,7 @@ class PageRankTest {
 
     private PageRankAlgorithm pageRank(
         Graph graph,
+        NodeTranslator nodeTranslator,
         PageRankConfig config,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
@@ -808,7 +890,7 @@ class PageRankTest {
         var alpha = 1 - config.dampingFactor();
         InitialProbabilityProvider probabilityProvider = InitialProbabilityFactory.create(
             alpha,
-            config.sourceNodes().translate(graph)
+            config.sourceNodes().translate(nodeTranslator)
         );
         var pageRankComputation = new PageRankComputation(config, probabilityProvider, degreeFunction);
         return new PageRankAlgorithm(
@@ -825,6 +907,7 @@ class PageRankTest {
 
     private PageRankAlgorithm articleRank(
         Graph graph,
+        NodeTranslator nodeTranslator,
         ArticleRankConfig config
     ) {
         var degreeFunction = DegreeFunctions.pageRankDegreeFunction(
@@ -837,7 +920,7 @@ class PageRankTest {
         var alpha = 1 - config.dampingFactor();
         InitialProbabilityProvider probabilityProvider = InitialProbabilityFactory.create(
             alpha,
-            config.sourceNodes().translate(graph)
+            config.sourceNodes().translate(nodeTranslator)
         );
         double avgDegree = DegreeFunctions.averageDegree(graph, config.concurrency());
         var pageRankComputation = new ArticleRankComputation(config, probabilityProvider, degreeFunction, avgDegree);

@@ -79,9 +79,10 @@ class MinCostMaxFlowTest {
            prop=Optional.of("cap");
         }
 
+        var nodeTranslator = graphStore.nodeTranslator(capacityGraph.rootNodeMapping());
         var maxFlowParameters = new MaxFlowParameters(
-            sourceNodes.translate(capacityGraph),
-            targetNodes.translate(capacityGraph),
+            sourceNodes.translate(nodeTranslator),
+            targetNodes.translate(nodeTranslator),
             new Concurrency(1),
             0.5,
             true,
@@ -311,9 +312,10 @@ class MinCostMaxFlowTest {
             List.of(RelationshipType.of("R")),
             Optional.of("c")
         );
+        var nodeTranslator = graphStore.nodeTranslator(capacityGraph.rootNodeMapping());
         var maxFlowParameters = new MaxFlowParameters(
-            sourceNodes.translate(capacityGraph),
-            targetNodes.translate(capacityGraph),
+            sourceNodes.translate(nodeTranslator),
+            targetNodes.translate(nodeTranslator),
             new Concurrency(1),
             0.5,
             true,

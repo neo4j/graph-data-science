@@ -24,6 +24,8 @@ import org.mockito.ArgumentMatchers;
 import org.neo4j.gds.ListInputNodes;
 import org.neo4j.gds.MapInputNodes;
 import org.neo4j.gds.TestGraph;
+import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -62,10 +64,17 @@ class SupplyAndDemandFactoryTest {
     private TestGraph graph;
 
     @Inject
+    private GraphStore graphStore;
+
+    @Inject
     private MappedIdFunction mappedIdFunction;
 
     @Inject
     private IdFunction idFunction;
+
+    private NodeTranslator nodeTranslator() {
+        return graphStore.nodeTranslator(graph.rootNodeMapping());
+    }
 
     @Test
     void testCreateWithListSourceAndListTargetNodes() {
@@ -81,7 +90,7 @@ class SupplyAndDemandFactoryTest {
         var sourceNodes = new ListInputNodes(List.of(aOriginal, bOriginal));
         var targetNodes = new ListInputNodes(List.of(cOriginal, dOriginal));
 
-        var result = SupplyAndDemandFactory.create(graph, sourceNodes.translate(graph), targetNodes.translate(graph));
+        var result = SupplyAndDemandFactory.create(graph, sourceNodes.translate(nodeTranslator()), targetNodes.translate(nodeTranslator()));
 
         assertThat(result.getLeft()).containsExactlyInAnyOrder(new NodeWithValue(a, 4.0), new NodeWithValue(b, 3.0));
         assertThat(result.getRight()).containsExactlyInAnyOrder(new NodeWithValue(c, 7.0), new NodeWithValue(d, 7.0));
@@ -104,7 +113,7 @@ class SupplyAndDemandFactoryTest {
         var targetNodes = new MapInputNodes(Map.of(cOriginal, 5.0, eOriginal, 8.0));
 
         // Act
-        var result = SupplyAndDemandFactory.create(graph, sourceNodes.translate(graph), targetNodes.translate(graph));
+        var result = SupplyAndDemandFactory.create(graph, sourceNodes.translate(nodeTranslator()), targetNodes.translate(nodeTranslator()));
 
         // Assert
         assertThat(result.getLeft()).containsExactlyInAnyOrder(new NodeWithValue(a, 4.0), new NodeWithValue(b, 3.0));
@@ -126,7 +135,7 @@ class SupplyAndDemandFactoryTest {
         var sourceNodes = new MapInputNodes(Map.of(aOriginal, 1.2, dOriginal, 10.0));
         var targetNodes = new ListInputNodes(List.of(cOriginal, eOriginal));
 
-        var result = SupplyAndDemandFactory.create(graph, sourceNodes.translate(graph), targetNodes.translate(graph));
+        var result = SupplyAndDemandFactory.create(graph, sourceNodes.translate(nodeTranslator()), targetNodes.translate(nodeTranslator()));
 
         assertThat(result.getLeft()).containsExactlyInAnyOrder(new NodeWithValue(a, 1.2), new NodeWithValue(d, 10.0));
         assertThat(result.getRight()).containsExactlyInAnyOrder(new NodeWithValue(c, 11.2), new NodeWithValue(e, 11.2));
@@ -147,7 +156,7 @@ class SupplyAndDemandFactoryTest {
         var sourceNodes = new MapInputNodes(Map.of(aOriginal, 1.0, cOriginal, 3.0));
         var targetNodes = new MapInputNodes(Map.of(dOriginal, 5.1, eOriginal, 9.0));
 
-        var result = SupplyAndDemandFactory.create(graph, sourceNodes.translate(graph), targetNodes.translate(graph));
+        var result = SupplyAndDemandFactory.create(graph, sourceNodes.translate(nodeTranslator()), targetNodes.translate(nodeTranslator()));
 
         assertThat(result.getLeft()).containsExactlyInAnyOrder(new NodeWithValue(a, 1.0), new NodeWithValue(c, 3.0));
         assertThat(result.getRight()).containsExactlyInAnyOrder(new NodeWithValue(d, 5.1), new NodeWithValue(e, 9.0));
@@ -168,8 +177,8 @@ class SupplyAndDemandFactoryTest {
             () -> SupplyAndDemandFactory.create(
                 graph,
                 props,
-                sourceNodes.translate(graph),
-                targetNodes.translate(graph)
+                sourceNodes.translate(nodeTranslator()),
+                targetNodes.translate(nodeTranslator())
             )
         )
             .hasMessage("Passing source node constraints via both `nodeCapacityProperty` and map is not accepted");
@@ -180,8 +189,8 @@ class SupplyAndDemandFactoryTest {
             () -> SupplyAndDemandFactory.create(
                 graph,
                 props,
-                sourcesNodes2.translate(graph),
-                targetNodes.translate(graph)
+                sourcesNodes2.translate(nodeTranslator()),
+                targetNodes.translate(nodeTranslator())
             )
         )
             .hasMessage("Passing target node constraints via both `nodeCapacityProperty` and map is not accepted");
@@ -205,8 +214,8 @@ class SupplyAndDemandFactoryTest {
             () -> SupplyAndDemandFactory.create(
                 graph,
                 props,
-                badSourceNodes.translate(graph),
-                targetNodes.translate(graph)
+                badSourceNodes.translate(nodeTranslator()),
+                targetNodes.translate(nodeTranslator())
             )
         )
             .hasMessage("Source node values must be positive, but found a negative value.");
@@ -215,8 +224,8 @@ class SupplyAndDemandFactoryTest {
             () -> SupplyAndDemandFactory.create(
                 graph,
                 props,
-                goodSourceNodes.translate(graph),
-                targetNodes.translate(graph)
+                goodSourceNodes.translate(nodeTranslator()),
+                targetNodes.translate(nodeTranslator())
             )
         )
             .hasMessage("Target node values must be positive, but found a negative value.");
@@ -242,8 +251,8 @@ class SupplyAndDemandFactoryTest {
         var output = SupplyAndDemandFactory.create(
             graph,
             props,
-            sourceNodes.translate(graph),
-            targetNodes.translate(graph)
+            sourceNodes.translate(nodeTranslator()),
+            targetNodes.translate(nodeTranslator())
         );
         assertThat(output.getLeft()[0].value()).isEqualTo(10d);
         assertThat(output.getLeft()[1].value()).isEqualTo(3d);
@@ -270,8 +279,8 @@ class SupplyAndDemandFactoryTest {
         var output = SupplyAndDemandFactory.create(
             graph,
             props,
-            sourceNodes.translate(graph),
-            targetNodes.translate(graph)
+            sourceNodes.translate(nodeTranslator()),
+            targetNodes.translate(nodeTranslator())
         );
 
         assertThat(output.getRight()).containsExactlyInAnyOrder(
