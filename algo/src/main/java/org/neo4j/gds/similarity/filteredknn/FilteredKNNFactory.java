@@ -20,6 +20,7 @@
 package org.neo4j.gds.similarity.filteredknn;
 
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.similarity.knn.KnnContext;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -29,6 +30,7 @@ public final class FilteredKNNFactory {
 
     public static FilteredKnn create(
         Graph graph,
+        NodeTranslator nodeTranslator,
         FilteredKnnParameters knnParameters,
         KnnContext knnContext,
         TerminationFlag terminationFlag
@@ -36,6 +38,7 @@ public final class FilteredKNNFactory {
         if (knnParameters.seedTargetNodes()) {
             return FilteredKnn.createWithDefaultSeeding(
                 graph,
+                nodeTranslator,
                 knnParameters,
                 knnContext,
                 terminationFlag
@@ -44,6 +47,7 @@ public final class FilteredKNNFactory {
 
         return FilteredKnn.createWithoutSeeding(
             graph,
+            nodeTranslator,
             knnParameters,
             knnContext,
             terminationFlag

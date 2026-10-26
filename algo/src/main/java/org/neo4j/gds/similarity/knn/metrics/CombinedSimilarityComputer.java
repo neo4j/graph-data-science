@@ -20,6 +20,7 @@
 package org.neo4j.gds.similarity.knn.metrics;
 
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.similarity.knn.KnnNodePropertySpec;
 
 import java.util.Arrays;
@@ -30,12 +31,12 @@ final class CombinedSimilarityComputer implements SimilarityComputer {
     private final int numOfProperties;
     private final boolean isSymmetric;
 
-    CombinedSimilarityComputer(Graph graph, List<KnnNodePropertySpec> propertyNames) {
+    CombinedSimilarityComputer(Graph graph, NodeTranslator nodeTranslator, List<KnnNodePropertySpec> propertyNames) {
         this.numOfProperties = propertyNames.size();
         this.similarityComputers = new SimilarityComputer[numOfProperties];
 
         for (int i = 0; i < numOfProperties; ++i) {
-            this.similarityComputers[i] = SimilarityComputer.ofProperty(graph, propertyNames.get(i));
+            this.similarityComputers[i] = SimilarityComputer.ofProperty(graph, nodeTranslator, propertyNames.get(i));
         }
 
         this.isSymmetric = Arrays.stream(similarityComputers).allMatch(SimilarityComputer::isSymmetric);

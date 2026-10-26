@@ -417,7 +417,7 @@ class TopologicalSortTest {
 
     @Test
     void shouldLogProgress() {
-        var progressTask = TopologicalSortTask.create(lastGraph, new Concurrency(4));
+        var progressTask = TopologicalSortTask.create(new Concurrency(4), lastGraph.nodeCount());
         var log = new GdsTestLog();
         var testTracker = TestProgressTracker.create(
             log,

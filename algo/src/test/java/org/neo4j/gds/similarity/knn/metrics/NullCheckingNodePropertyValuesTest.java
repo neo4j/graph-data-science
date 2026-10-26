@@ -53,7 +53,7 @@ class NullCheckingNodePropertyValuesTest {
     @Test
     void shouldWrapDoubleArrayPropertyAccess() {
         var props = new DoubleArrayTestPropertyValues(nodeId -> new double[]{nodeId});
-        var wrappedProps = NullCheckingNodePropertyValues.create(props, "propertyName", graph);
+        var wrappedProps = NullCheckingNodePropertyValues.create(props, "propertyName", graphStore.nodeTranslator(graph.rootNodeMapping()));
         graph.forEachNode(nodeId -> {
                 assertThat(wrappedProps.doubleArrayValue(nodeId))
                     .isEqualTo(props.doubleArrayValue(nodeId));
@@ -65,7 +65,7 @@ class NullCheckingNodePropertyValuesTest {
     @Test
     void shouldWrapFloatArrayPropertyAccess() {
         var props = new FloatArrayTestPropertyValues(nodeId -> new float[]{nodeId});
-        var wrappedProps = NullCheckingNodePropertyValues.create(props, "propertyName", graph);
+        var wrappedProps = NullCheckingNodePropertyValues.create(props, "propertyName", graphStore.nodeTranslator(graph.rootNodeMapping()));
         graph.forEachNode(nodeId -> {
                 assertThat(wrappedProps.floatArrayValue(nodeId))
                     .isEqualTo(props.floatArrayValue(nodeId));
@@ -77,7 +77,7 @@ class NullCheckingNodePropertyValuesTest {
     @Test
     void shouldWrapLongArrayPropertyAccess() {
         var props = new LongArrayTestPropertyValues(nodeId -> new long[]{nodeId});
-        var wrappedProps = NullCheckingNodePropertyValues.create(props, "propertyName", graph);
+        var wrappedProps = NullCheckingNodePropertyValues.create(props, "propertyName", graphStore.nodeTranslator(graph.rootNodeMapping()));
         graph.forEachNode(nodeId -> {
                 assertThat(wrappedProps.longArrayValue(nodeId))
                     .isEqualTo(props.longArrayValue(nodeId));
@@ -89,7 +89,7 @@ class NullCheckingNodePropertyValuesTest {
     @Test
     void shouldThrowUsefullyForNullDoubleArrayValues() {
         var nullProps = new DoubleArrayTestPropertyValues(nodeId -> null);
-        var nonNullProps = NullCheckingNodePropertyValues.create(nullProps, "propertyName", graph);
+        var nonNullProps = NullCheckingNodePropertyValues.create(nullProps, "propertyName", graphStore.nodeTranslator(graph.rootNodeMapping()));
         assertThatThrownBy(() -> nonNullProps.doubleArrayValue(1))
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining(String.format(
@@ -102,7 +102,7 @@ class NullCheckingNodePropertyValuesTest {
     @Test
     void shouldThrowUsefullyForNullFloatArrayValues() {
         var nullProps = new FloatArrayTestPropertyValues(nodeId -> null);
-        var nonNullProps = NullCheckingNodePropertyValues.create(nullProps, "propertyName", graph);
+        var nonNullProps = NullCheckingNodePropertyValues.create(nullProps, "propertyName", graphStore.nodeTranslator(graph.rootNodeMapping()));
         assertThatThrownBy(() -> nonNullProps.floatArrayValue(1))
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining(String.format(
@@ -115,7 +115,7 @@ class NullCheckingNodePropertyValuesTest {
     @Test
     void shouldThrowUsefullyForNullLongArrayValues() {
         var nullProps = new LongArrayTestPropertyValues(nodeId -> null);
-        var nonNullProps = NullCheckingNodePropertyValues.create(nullProps, "propertyName", graph);
+        var nonNullProps = NullCheckingNodePropertyValues.create(nullProps, "propertyName", graphStore.nodeTranslator(graph.rootNodeMapping()));
         assertThatThrownBy(() -> nonNullProps.longArrayValue(1))
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining(String.format(
@@ -128,7 +128,7 @@ class NullCheckingNodePropertyValuesTest {
     @Test
     void shouldThrowNormallyIfTheWrongPropertyIsAccessed() {
         var longProps = new LongArrayTestPropertyValues(i -> new long[]{i});
-        var wrappedProps = NullCheckingNodePropertyValues.create(longProps, "propertyName", graph);
+        var wrappedProps = NullCheckingNodePropertyValues.create(longProps, "propertyName", graphStore.nodeTranslator(graph.rootNodeMapping()));
         assertThatThrownBy(() -> wrappedProps.doubleArrayValue(0))
             .isInstanceOf(UnsupportedOperationException.class)
             .hasMessage("Tried to retrieve a value of type DOUBLE_ARRAY value from properties of type LONG_ARRAY");

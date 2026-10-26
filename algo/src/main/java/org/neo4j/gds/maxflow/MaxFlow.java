@@ -48,7 +48,7 @@ public final class MaxFlow implements Algorithm<FlowResult> {
         } else {
             var nodePropertyValues = graph.nodeProperties(parameters.nodeCapacityProperty().get());
             nodeConstraints = NodeConstraintsFromPropertyIdMap.create(
-                graph,
+                graph.nodeCount(),
                 graph.relationshipCount(),
                 nodePropertyValues,
                 parameters.sourceNodes(),

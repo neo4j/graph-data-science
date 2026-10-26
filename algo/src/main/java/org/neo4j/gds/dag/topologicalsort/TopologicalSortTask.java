@@ -19,7 +19,6 @@
  */
 package org.neo4j.gds.dag.topologicalsort;
 
-import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmLabel;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.progress.tasks.Task;
@@ -30,9 +29,9 @@ import java.util.List;
 public final class TopologicalSortTask {
     private TopologicalSortTask() {}
 
-    public static Task create(IdMap idMap, Concurrency concurrency) {
-        var initializationTask = Tasks.leaf("Initialization", concurrency, idMap.nodeCount());
-        var traversalTask = Tasks.leaf("Traversal", concurrency, idMap.nodeCount());
+    public static Task create(Concurrency concurrency, long nodeCount) {
+        var initializationTask = Tasks.leaf("Initialization", concurrency, nodeCount);
+        var traversalTask = Tasks.leaf("Traversal", concurrency, nodeCount);
 
         return Tasks.task(
             AlgorithmLabel.TopologicalSort.asString(),

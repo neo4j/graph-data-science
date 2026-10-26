@@ -31,6 +31,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.SimilarityAlgorithmTasks;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.TestProgressTrackerHelper;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.compat.TestLog;
@@ -75,6 +76,9 @@ class KnnTest {
     private TestGraph graph;
 
     @Inject
+    private GraphStore graphStore;
+
+    @Inject
     private MappedIdFunction mappedIdFunction;
 
     @GdlGraph(graphNamePrefix = "simThreshold")
@@ -88,6 +92,9 @@ class KnnTest {
     private TestGraph simThresholdGraph;
 
     @Inject
+    private GraphStore simThresholdGraphStore;
+
+    @Inject
     private MappedIdFunction simThresholdMappedIdFunction;
 
     @GdlGraph(graphNamePrefix = "multPropMissing")
@@ -99,6 +106,9 @@ class KnnTest {
             " ,(d: P1 {prop3 : 10.0})";
     @Inject
     private TestGraph multPropMissingGraph;
+
+    @Inject
+    private GraphStore multPropMissingGraphStore;
 
     @Inject
     private MappedIdFunction multPropMissingMappedIdFunction;
@@ -125,6 +135,7 @@ class KnnTest {
 
         var knn = Knn.create(
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             knnParameters,
             new KnnNeighborFilterFactory(graph.nodeCount()),
             context,
@@ -166,6 +177,7 @@ class KnnTest {
 
         var knn = Knn.create(
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             knnParameters,
             new KnnNeighborFilterFactory(graph.nodeCount()),
             context,
@@ -223,6 +235,7 @@ class KnnTest {
 
         var knn = Knn.create(
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             knnParameters,
             new KnnNeighborFilterFactory(graph.nodeCount()),
             context,
@@ -274,6 +287,7 @@ class KnnTest {
 
         var knn = Knn.create(
             multPropMissingGraph,
+            multPropMissingGraphStore.nodeTranslator(multPropMissingGraph.rootNodeMapping()),
             knnParameters,
             new KnnNeighborFilterFactory(multPropMissingGraph.nodeCount()),
             context,
@@ -321,6 +335,7 @@ class KnnTest {
 
         var knn = Knn.create(
             simThresholdGraph,
+            simThresholdGraphStore.nodeTranslator(simThresholdGraph.rootNodeMapping()),
             knnParameters,
             new KnnNeighborFilterFactory(simThresholdGraph.nodeCount()),
             context,
@@ -366,7 +381,7 @@ class KnnTest {
         var knn = Knn.create(
             graph,
             knnParameters,
-            new SimilarityFunction(SimilarityComputer.ofProperty(graph, "knn", nodePropertyValues)),
+            new SimilarityFunction(SimilarityComputer.ofProperty(graphStore.nodeTranslator(graph.rootNodeMapping()), "knn", nodePropertyValues)),
             new KnnNeighborFilterFactory(graph.nodeCount()),
             Optional.empty(),
             context,
@@ -411,7 +426,7 @@ class KnnTest {
         var knn = Knn.create(
             graph,
             knnParameters,
-            new SimilarityFunction(SimilarityComputer.ofProperty(graph, "{knn}", nodeProperties)),
+            new SimilarityFunction(SimilarityComputer.ofProperty(graphStore.nodeTranslator(graph.rootNodeMapping()), "{knn}", nodeProperties)),
             new KnnNeighborFilterFactory(graph.nodeCount()),
             Optional.empty(),
             context,
@@ -504,7 +519,8 @@ class KnnTest {
 
     @Test
     void testNegativeFloatArrays() {
-        var graph = GdlFactory.of("({weight: [1.0, 2.0]}), ({weight: [3.0, -10.0]})").build().getUnion();
+        var graphStore = GdlFactory.of("({weight: [1.0, 2.0]}), ({weight: [3.0, -10.0]})").build();
+        var graph = graphStore.getUnion();
 
         var k = K.create(1, graph.nodeCount(), 0.5, 0.001);
 
@@ -523,6 +539,7 @@ class KnnTest {
 
         var knn = Knn.create(
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             knnParameters,
             new KnnNeighborFilterFactory(graph.nodeCount()),
             context,
@@ -564,6 +581,7 @@ class KnnTest {
 
         var knn = Knn.create(
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             knnParameters,
             new KnnNeighborFilterFactory(graph.nodeCount()),
             progressContext,
@@ -599,7 +617,8 @@ class KnnTest {
     @ParameterizedTest(name = "{1}")
     @MethodSource("negativeGraphs")
     void supportNegativeArrays(String graphCreateQuery, String desc) {
-        var graphWithNegativeNodePropertyValues = GdlFactory.of(graphCreateQuery).build().getUnion();
+        var negativeGraphStore = GdlFactory.of(graphCreateQuery).build();
+        var graphWithNegativeNodePropertyValues = negativeGraphStore.getUnion();
 
 
         var k = K.create(10, graphWithNegativeNodePropertyValues.nodeCount(), 0.5, 0.001);
@@ -622,6 +641,7 @@ class KnnTest {
             knnParameters,
             new SimilarityFunction(SimilarityComputer.ofProperty(
                 graphWithNegativeNodePropertyValues,
+                negativeGraphStore.nodeTranslator(graphWithNegativeNodePropertyValues.rootNodeMapping()),
                 new KnnNodePropertySpec("weight")
             )),
             new KnnNeighborFilterFactory(graphWithNegativeNodePropertyValues.nodeCount()),
@@ -678,6 +698,7 @@ class KnnTest {
 
             var knn = Knn.create(
                 graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
                 knnParameters,
                 new KnnNeighborFilterFactory(graph.nodeCount()),
                 context,
@@ -719,6 +740,7 @@ class KnnTest {
 
             var knn = Knn.create(
                 graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
                 knnParameters,
                 new KnnNeighborFilterFactory(graph.nodeCount()),
                 context,
@@ -769,6 +791,7 @@ class KnnTest {
         void testReasonableTopKWithRandomWalk(SoftAssertions softly) {
             var similarityFunction = new SimilarityFunction(SimilarityComputer.ofProperty(
                 graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
                 new KnnNodePropertySpec("knn")
             ));
             var k = K.create(4, graph.nodeCount(), 0.5, 0.001);
@@ -789,6 +812,7 @@ class KnnTest {
 
             var knn = Knn.create(
                 graph,
+                graphStore.nodeTranslator(graph.rootNodeMapping()),
                 knnParameters,
                 new KnnNeighborFilterFactory(graph.nodeCount()),
                 context,

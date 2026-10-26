@@ -20,7 +20,7 @@
 package org.neo4j.gds.similarity.knn.metrics;
 
 import org.jetbrains.annotations.Nullable;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.nodeproperties.ValueType;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 
@@ -30,20 +30,20 @@ import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
 public final class NullCheckingNodePropertyValues implements NodePropertyValues {
 
-    public static NullCheckingNodePropertyValues create(NodePropertyValues properties, String name, IdMap idMap) {
+    public static NullCheckingNodePropertyValues create(NodePropertyValues properties, String name, NodeTranslator nodeTranslator) {
         var valueType = properties.valueType();
         assert valueType != ValueType.DOUBLE && valueType != ValueType.LONG: "Don't use NullCheckingNodeProperties for primitive properties";
-        return new NullCheckingNodePropertyValues(properties, name, idMap);
+        return new NullCheckingNodePropertyValues(properties, name, nodeTranslator);
     }
 
     private final NodePropertyValues properties;
     private final String name;
-    private final IdMap idMap;
+    private final NodeTranslator nodeTranslator;
 
-    private NullCheckingNodePropertyValues(NodePropertyValues properties, String name, IdMap idMap) {
+    private NullCheckingNodePropertyValues(NodePropertyValues properties, String name, NodeTranslator nodeTranslator) {
         this.properties = properties;
         this.name = name;
-        this.idMap = idMap;
+        this.nodeTranslator = nodeTranslator;
     }
 
     @Override
@@ -95,7 +95,7 @@ public final class NullCheckingNodePropertyValues implements NodePropertyValues 
                 "Missing `%s` node property `%s` for node with id `%s`.",
                 properties.valueType().cypherName(),
                 name,
-                idMap.toOriginalNodeId(nodeId)
+                nodeTranslator.toOriginalNodeId(nodeId)
             ));
         }
     }

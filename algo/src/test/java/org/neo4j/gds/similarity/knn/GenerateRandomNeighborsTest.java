@@ -54,7 +54,7 @@ class GenerateRandomNeighborsTest extends RandomNodeCountAndKValues {
         var nodeProperties = new IdentityPropertyValues(nodeCount);
 
         var similarityComputer = SimilarityComputer.ofProperty(
-            idMap,
+            idMap.nodeTranslator(),
             "myProperty",
             nodeProperties,
             SimilarityMetric.LONG_PROPERTY_METRIC

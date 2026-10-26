@@ -21,6 +21,7 @@ package org.neo4j.gds.scaleproperties;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.TestGraph;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.extension.GdlExtension;
@@ -52,6 +53,9 @@ class ScalePropertiesMissingPropsTest {
     private TestGraph graph;
 
     @Inject
+    private GraphStore graphStore;
+
+    @Inject
     private MappedIdFunction mappedIdFunction;
 
     @Test
@@ -65,6 +69,7 @@ class ScalePropertiesMissingPropsTest {
 
         var algo = new ScaleProperties(
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             params,
             ProgressTracker.NULL_TRACKER,
             DefaultPool.INSTANCE,
@@ -91,6 +96,7 @@ class ScalePropertiesMissingPropsTest {
         );
         var algo = new ScaleProperties(
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             params,
             ProgressTracker.NULL_TRACKER,
             DefaultPool.INSTANCE,
