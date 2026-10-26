@@ -47,13 +47,25 @@ public class ResultStoreRelationshipPropertiesExporter implements RelationshipPr
 
     @Override
     public void write(String relationshipType, List<String> propertyKeys) {
+        var nodeTranslator = graphStore.nodeTranslator();
         if (propertyKeys.isEmpty()) {
             var graph = graphStore.getGraph(RelationshipType.of(relationshipType));
-            resultStore.add(jobId, new ResultStoreEntry.RelationshipTopology(relationshipType, graph, graph::toOriginalNodeId));
+            resultStore.add(
+                jobId,
+                new ResultStoreEntry.RelationshipTopology(relationshipType, graph, nodeTranslator::toOriginalNodeId)
+            );
         } else if (propertyKeys.size() == 1) {
-            var propertyKey = propertyKeys.get(0);
+            var propertyKey = propertyKeys.getFirst();
             var graph = graphStore.getGraph(RelationshipType.of(relationshipType), Optional.of(propertyKey));
-            resultStore.add(jobId, new ResultStoreEntry.RelationshipsFromGraph(relationshipType, propertyKey, graph, graph::toOriginalNodeId));
+            resultStore.add(
+                jobId,
+                new ResultStoreEntry.RelationshipsFromGraph(
+                    relationshipType,
+                    propertyKey,
+                    graph,
+                    nodeTranslator::toOriginalNodeId
+                )
+            );
         } else {
             var relationshipIterator = graphStore.getCompositeRelationshipIterator(RelationshipType.of(relationshipType), propertyKeys);
             resultStore.add(

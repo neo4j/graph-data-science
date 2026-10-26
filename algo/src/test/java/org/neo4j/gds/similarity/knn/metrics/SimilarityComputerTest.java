@@ -231,7 +231,7 @@ class SimilarityComputerTest {
     void doubleArraySimilarityComputerHandlesNullProperties() {
         NodePropertyValues props = new DoubleArrayTestPropertyValues(nodeId -> null);
         var sim = SimilarityComputer.ofProperty(
-            new DirectIdMap(2),
+            new DirectIdMap(2).nodeTranslator(),
             "doubleArrayProperty",
             props,
             SimilarityMetric.defaultMetricForType(ValueType.DOUBLE_ARRAY)
@@ -245,7 +245,7 @@ class SimilarityComputerTest {
     void floatArraySimilarityComputerHandlesNullProperties() {
         NodePropertyValues props = new FloatArrayTestPropertyValues(nodeId -> null);
         var sim = SimilarityComputer.ofProperty(
-            new DirectIdMap(2),
+            new DirectIdMap(2).nodeTranslator(),
             "floatArrayProperty",
             props,
             SimilarityMetric.defaultMetricForType(ValueType.FLOAT_ARRAY)
@@ -272,7 +272,7 @@ class SimilarityComputerTest {
         var idMap = new DirectIdMap(nodeCount);
         assertThatThrownBy(() ->
             SimilarityComputer.ofProperty(
-                idMap,
+                idMap.nodeTranslator(),
                 "longArrayProperty",
                 props,
                 SimilarityMetric.defaultMetricForType(ValueType.LONG_ARRAY)

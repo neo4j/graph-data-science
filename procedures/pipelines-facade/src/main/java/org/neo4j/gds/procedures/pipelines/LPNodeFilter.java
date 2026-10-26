@@ -19,8 +19,7 @@
  */
 package org.neo4j.gds.procedures.pipelines;
 
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.RootNodeMapping;
 
 import java.util.function.LongPredicate;
 
@@ -28,13 +27,13 @@ public interface LPNodeFilter extends LongPredicate {
 
     long validNodeCount();
 
-    static LPNodeFilter of(Graph predictGraph, IdMap idMap) {
-        // IdMap will only contain nodes that are in the predictGraph.
-        if (predictGraph.nodeCount() == idMap.nodeCount()) {
+    static LPNodeFilter of(RootNodeMapping predictRootNodeMapping, RootNodeMapping validRootNodeMapping) {
+        // validRootNodeMapping will only contain nodes that are in predictRootNodeMapping.
+        if (predictRootNodeMapping.nodeCount() == validRootNodeMapping.nodeCount()) {
             return new LPNodeFilter() {
                 @Override
                 public long validNodeCount() {
-                    return idMap.nodeCount();
+                    return validRootNodeMapping.nodeCount();
                 }
 
                 @Override
@@ -46,12 +45,12 @@ public interface LPNodeFilter extends LongPredicate {
             return new LPNodeFilter() {
                 @Override
                 public long validNodeCount() {
-                    return idMap.nodeCount();
+                    return validRootNodeMapping.nodeCount();
                 }
 
                 @Override
                 public boolean test(long id) {
-                    return idMap.containsOriginalId(predictGraph.toOriginalNodeId(id));
+                    return validRootNodeMapping.containsRootNodeId(predictRootNodeMapping.toRootNodeId(id));
                 }
             };
         }

@@ -21,6 +21,7 @@ package org.neo4j.gds.similarity.filteredknn;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -55,6 +56,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
     @Inject
     private Graph graph;
+
+    @Inject
+    private GraphStore graphStore;
     @Test
     void shouldIdMapTheSourceNodeFilter() {
 
@@ -82,7 +86,7 @@ import static org.assertj.core.api.Assertions.assertThat;
         );
 
         var params = filteredSans.finalize(graph.nodeCount());
-        var knn = FilteredKnn.createWithoutSeeding(graph, params, KnnContext.empty(), TerminationFlag.RUNNING_TRUE);
+        var knn = FilteredKnn.createWithoutSeeding(graph, graphStore.nodeTranslator(graph.rootNodeMapping()), params, KnnContext.empty(), TerminationFlag.RUNNING_TRUE);
 
         var result = knn.compute();
 

@@ -91,13 +91,15 @@ class NativeNodePropertyExporterTest extends BaseTest {
 
     @Test
     void exportSingleNodeProperty() {
-        Graph graph = createStoreLoaderBuilder()
+        var graphStore = createStoreLoaderBuilder()
             .addNodeProperty(PropertyMapping.of(Key.of("newProp1", "prop1"), DefaultValue.of(42.0), Aggregation.NONE))
             .build()
-            .graph();
+            .graphStore();
 
-        var exporter = NativeNodePropertyExporter
-            .builder(TestSupport.fullAccessTransaction(db), graph, TerminationFlag.RUNNING_TRUE)
+        var exporter = new NativeNodePropertiesExporterBuilder(TestSupport.fullAccessTransaction(db), () -> true)
+            .withNodeTranslator(graphStore.nodeTranslator())
+            .withNodeLabels(graphStore.nodeLabels())
+            .withTerminationFlag(TerminationFlag.RUNNING_TRUE)
             .build();
 
         int[] intData = {23, 42, 84};
@@ -124,14 +126,16 @@ class NativeNodePropertyExporterTest extends BaseTest {
 
     @Test
     void exportMultipleNodeProperties() {
-        Graph graph = createStoreLoaderBuilder()
+        var graphStore = createStoreLoaderBuilder()
             .addNodeProperty(PropertyMapping.of(Key.of("newProp1", "prop1"), DefaultValue.of(42.0), Aggregation.NONE))
             .addNodeProperty(PropertyMapping.of(Key.of("newProp2", "prop2"), DefaultValue.of(42.0), Aggregation.NONE))
             .build()
-            .graph();
+            .graphStore();
 
-        var exporter = NativeNodePropertyExporter
-            .builder(TestSupport.fullAccessTransaction(db), graph, TerminationFlag.RUNNING_TRUE)
+        var exporter = new NativeNodePropertiesExporterBuilder(TestSupport.fullAccessTransaction(db), () -> true)
+            .withNodeTranslator(graphStore.nodeTranslator())
+            .withNodeLabels(graphStore.nodeLabels())
+            .withTerminationFlag(TerminationFlag.RUNNING_TRUE)
             .build();
 
         int[] intData = {23, 42, 84};
@@ -179,7 +183,7 @@ class NativeNodePropertyExporterTest extends BaseTest {
     void progressLogging(boolean parallel) {
         // given a graph of 20 nodes
         runQuery("UNWIND range(1, 20) AS i CREATE (:A)");
-        Graph graph = createStoreLoaderBuilder().addNodeLabel("A").build().graph();
+        var graphStore = createStoreLoaderBuilder().addNodeLabel("A").build().graphStore();
 
         // with a node exporter
         var log = new GdsTestLog();
@@ -188,14 +192,16 @@ class NativeNodePropertyExporterTest extends BaseTest {
         var progressTracker = TaskProgressTracker.create(
             log,
             new LoggerForProgressTrackingAdapter(log),
-            NodePropertyExporter.baseTask("AlgoNameGoesHere", writeConcurrency, graph.nodeCount()),
+            NodePropertyExporter.baseTask("AlgoNameGoesHere", writeConcurrency, graphStore.nodeCount()),
             writeConcurrency,
             PlainSimpleRequestCorrelationId.create(),
             TaskRegistry.noOpTaskRegistry()
         );
 
-        var exporterBuilder = NativeNodePropertyExporter
-            .builder(TestSupport.fullAccessTransaction(db), graph, TerminationFlag.RUNNING_TRUE)
+        var exporterBuilder = new NativeNodePropertiesExporterBuilder(TestSupport.fullAccessTransaction(db), () -> true)
+            .withNodeTranslator(graphStore.nodeTranslator())
+            .withNodeLabels(graphStore.nodeLabels())
+            .withTerminationFlag(TerminationFlag.RUNNING_TRUE)
             .withProgressTracker(progressTracker);
         if (parallel) {
             exporterBuilder = exporterBuilder.parallel(DefaultPool.INSTANCE, writeConcurrency);
@@ -341,8 +347,11 @@ class NativeNodePropertyExporterTest extends BaseTest {
 
     private void transactionTerminationTest(ExecutorService executorService) {
         TerminationFlag terminationFlag = () -> false;
-        var exporter = NativeNodePropertyExporter
-            .builder(TestSupport.fullAccessTransaction(db), new DirectIdMap(3), terminationFlag)
+        var idMap = new DirectIdMap(3);
+        var exporter = new NativeNodePropertiesExporterBuilder(TestSupport.fullAccessTransaction(db), () -> true)
+            .withNodeTranslator(idMap.nodeTranslator())
+            .withNodeLabels(idMap.availableNodeLabels())
+            .withTerminationFlag(terminationFlag)
             .parallel(executorService, new Concurrency(4))
             .build();
 

@@ -22,11 +22,11 @@ package org.neo4j.gds.core.write;
 import org.neo4j.gds.logging.Log;
 import org.neo4j.gds.transaction.TransactionContext;
 
-final class NativeRelationshipStreamExporterBuilder extends RelationshipStreamExporterBuilder {
+public final class NativeRelationshipStreamExporterBuilder extends RelationshipStreamExporterBuilder {
     private final Log log;
     private final TransactionContext transactionContext;
 
-    NativeRelationshipStreamExporterBuilder(Log log, TransactionContext transactionContext) {
+    public NativeRelationshipStreamExporterBuilder(Log log, TransactionContext transactionContext) {
         this.log = log;
         this.transactionContext = transactionContext;
     }

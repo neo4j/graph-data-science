@@ -54,8 +54,8 @@ final class CollapsePathTaskSupplier implements Supplier<Runnable> {
         List<TraversalConsumer> traversalConsumers = pathTemplates.stream()
             .map(
                 pathTemplate -> allowSelfLoops
-                    ? new TraversalConsumer(relationshipsBuilder, pathTemplate.length)
-                    : new NoLoopTraversalConsumer(relationshipsBuilder, pathTemplate.length)
+                    ? new TraversalConsumer(relationshipsBuilder, pathTemplate[0].rootNodeMapping(), pathTemplate.length)
+                    : new NoLoopTraversalConsumer(relationshipsBuilder, pathTemplate[0].rootNodeMapping(), pathTemplate.length)
             )
             .collect(Collectors.toList());
 

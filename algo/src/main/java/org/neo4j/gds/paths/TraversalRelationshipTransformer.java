@@ -38,9 +38,10 @@ public final class TraversalRelationshipTransformer {
             .relationshipType(RelationshipType.of(relType))
             .build();
 
-        var source = result.get(0);
+        var rootNodeMapping = graph.rootNodeMapping();
+        var source = rootNodeMapping.toRootNodeId(result.get(0));
         for (long i = 1; i < result.size(); i++) {
-            var target = result.get(i);
+            var target = rootNodeMapping.toRootNodeId(result.get(i));
             relationshipsBuilder.addFromInternal(source, target);
             source = target;
         }
@@ -56,9 +57,10 @@ public final class TraversalRelationshipTransformer {
             .propertyConfigs(List.of(new GraphFactory.PropertyConfig(indexProperty)))
             .build();
 
-        var source = result.get(0);
+        var rootNodeMapping = graph.rootNodeMapping();
+        var source = rootNodeMapping.toRootNodeId(result.get(0));
         for (long i = 1; i < result.size(); i++) {
-            var target = result.get(i);
+            var target = rootNodeMapping.toRootNodeId(result.get(i));
             relationshipsBuilder.addFromInternal(source, target, i);
             source = target;
         }

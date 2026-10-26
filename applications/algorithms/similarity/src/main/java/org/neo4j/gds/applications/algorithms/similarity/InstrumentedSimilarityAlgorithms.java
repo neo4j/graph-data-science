@@ -141,7 +141,11 @@ public final class InstrumentedSimilarityAlgorithms {
             graphName,
             configuration,
             graphLoadETLBuilder,
-            (graphResources, __) -> algorithms.knn(graphResources.graph(), configuration),
+            (graphResources, __) -> algorithms.knn(
+                graphResources.graph(),
+                graphResources.nodeTranslator(),
+                configuration
+            ),
             () -> estimationFacade.knn(configuration),
             AlgorithmLabel.KNN,
             sideEffect,

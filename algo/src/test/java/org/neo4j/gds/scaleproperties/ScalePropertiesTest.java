@@ -27,6 +27,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.MiscellaneousAlgorithmsTasks;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.TestProgressTrackerHelper;
+import org.neo4j.gds.api.DatabaseId;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.beta.generator.PropertyProducer;
 import org.neo4j.gds.beta.generator.RandomGraphGenerator;
 import org.neo4j.gds.beta.generator.RelationshipDistribution;
@@ -72,6 +74,9 @@ class ScalePropertiesTest {
     private TestGraph graph;
 
     @Inject
+    private GraphStore graphStore;
+
+    @Inject
     private GraphDimensions graphDimensions;
 
     @Inject
@@ -88,6 +93,7 @@ class ScalePropertiesTest {
 
         var algo = new ScaleProperties(
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             params,
             ProgressTracker.NULL_TRACKER,
             DefaultPool.INSTANCE,
@@ -115,6 +121,7 @@ class ScalePropertiesTest {
 
         var algo = new ScaleProperties(
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             params,
             ProgressTracker.NULL_TRACKER,
             DefaultPool.INSTANCE,
@@ -134,14 +141,15 @@ class ScalePropertiesTest {
     @Test
     void parallelScale() {
         int nodeCount = 50_000;
-        var bigGraph = RandomGraphGenerator
+        var bigGraphStore = RandomGraphGenerator
             .builder()
             .nodeCount(nodeCount)
             .averageDegree(1)
             .relationshipDistribution(RelationshipDistribution.UNIFORM)
             .nodePropertyProducer(PropertyProducer.randomDouble("a", -100, 100))
             .build()
-            .generate();
+            .generateGraphstore(DatabaseId.random(), new Concurrency(1));
+        var bigGraph = bigGraphStore.getUnion();
 
 
         var paramsSingle = new ScalePropertiesParameters(
@@ -158,6 +166,7 @@ class ScalePropertiesTest {
 
         var parallelResult = new ScaleProperties(
             bigGraph,
+            bigGraphStore.nodeTranslator(bigGraph.rootNodeMapping()),
             paramsParallel,
             ProgressTracker.NULL_TRACKER,
             DefaultPool.INSTANCE,
@@ -166,6 +175,7 @@ class ScalePropertiesTest {
 
         var expected = new ScaleProperties(
             bigGraph,
+            bigGraphStore.nodeTranslator(bigGraph.rootNodeMapping()),
             paramsSingle,
             ProgressTracker.NULL_TRACKER,
             DefaultPool.INSTANCE,
@@ -186,6 +196,7 @@ class ScalePropertiesTest {
 
         var actual = new ScaleProperties(
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             params,
             ProgressTracker.NULL_TRACKER,
             DefaultPool.INSTANCE,
@@ -201,6 +212,7 @@ class ScalePropertiesTest {
         );
         var expected = new ScaleProperties(
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             paramsSingleProp,
             ProgressTracker.NULL_TRACKER,
             DefaultPool.INSTANCE,
@@ -228,6 +240,7 @@ class ScalePropertiesTest {
 
         var expected = new ScaleProperties(
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             bParams,
             ProgressTracker.NULL_TRACKER,
             DefaultPool.INSTANCE,
@@ -238,6 +251,7 @@ class ScalePropertiesTest {
 
         var actualLong = new ScaleProperties(
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             longArrayBParams,
             ProgressTracker.NULL_TRACKER,
             DefaultPool.INSTANCE,
@@ -248,6 +262,7 @@ class ScalePropertiesTest {
 
         var actualDouble = new ScaleProperties(
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             doubleArrayBParams,
             ProgressTracker.NULL_TRACKER,
             DefaultPool.INSTANCE,
@@ -278,6 +293,7 @@ class ScalePropertiesTest {
         };
         var actual = new ScaleProperties(
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             params,
             ProgressTracker.NULL_TRACKER,
             DefaultPool.INSTANCE,
@@ -300,6 +316,7 @@ class ScalePropertiesTest {
 
         var algo = new ScaleProperties(
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             params,
             ProgressTracker.NULL_TRACKER,
             DefaultPool.INSTANCE,
@@ -325,6 +342,7 @@ class ScalePropertiesTest {
 
         var algo = new ScaleProperties(
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             params,
             ProgressTracker.NULL_TRACKER,
             DefaultPool.INSTANCE,
@@ -337,7 +355,7 @@ class ScalePropertiesTest {
 
     @Test
     void progressLogging() {
-        var graph = RandomGraphGenerator
+        var graphStore = RandomGraphGenerator
             .builder()
             .nodeCount(1_000)
             .averageDegree(1)
@@ -346,7 +364,8 @@ class ScalePropertiesTest {
             .nodePropertyProducer(PropertyProducer.randomEmbedding("data2", 64, -1337, 1337))
             .nodePropertyProducer(PropertyProducer.randomLong("data3", -9, 420))
             .build()
-            .generate();
+            .generateGraphstore(DatabaseId.random(), new Concurrency(1));
+        var graph = graphStore.getUnion();
 
 
         var params = new ScalePropertiesParameters(
@@ -366,6 +385,7 @@ class ScalePropertiesTest {
 
         var scaleProperties = new ScaleProperties(
             graph,
+            graphStore.nodeTranslator(graph.rootNodeMapping()),
             params,
             progressTracker,
             DefaultPool.INSTANCE,

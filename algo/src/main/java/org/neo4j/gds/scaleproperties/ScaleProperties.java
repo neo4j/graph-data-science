@@ -22,7 +22,7 @@ package org.neo4j.gds.scaleproperties;
 import org.jetbrains.annotations.Nullable;
 import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.DoubleNodePropertyValues;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
@@ -57,12 +57,14 @@ public class ScaleProperties implements Algorithm<ScalePropertiesResult> {
     private final ProgressTracker progressTracker;
     private final TerminationFlag terminationFlag;
     private final Graph graph;
+    private final NodeTranslator nodeTranslator;
     private final ScalePropertiesParameters params;
     private final ExecutorService executor;
     private final Concurrency concurrency;
 
     public ScaleProperties(
         Graph graph,
+        NodeTranslator nodeTranslator,
         ScalePropertiesParameters params,
         ProgressTracker progressTracker,
         ExecutorService executor,
@@ -71,6 +73,7 @@ public class ScaleProperties implements Algorithm<ScalePropertiesResult> {
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
         this.graph = graph;
+        this.nodeTranslator = nodeTranslator;
         this.params = params;
         this.executor = executor;
         this.concurrency = params.concurrency();
@@ -246,7 +249,7 @@ public class ScaleProperties implements Algorithm<ScalePropertiesResult> {
                     dimension,
                     propertyName,
                     nodeId,
-                    graph
+                    nodeTranslator
                 ).doubleValue(
                     propertyValue,
                     () -> propertyValue.length,
@@ -277,7 +280,7 @@ public class ScaleProperties implements Algorithm<ScalePropertiesResult> {
                     dimension,
                     propertyName,
                     nodeId,
-                    graph
+                    nodeTranslator
                 ).doubleValue(
                     propertyValue,
                     () -> propertyValue.length,
@@ -308,7 +311,7 @@ public class ScaleProperties implements Algorithm<ScalePropertiesResult> {
                     dimension,
                     propertyName,
                     nodeId,
-                    graph
+                    nodeTranslator
                 ).doubleValue(
                     propertyValue,
                     () -> propertyValue.length,
@@ -329,18 +332,18 @@ public class ScaleProperties implements Algorithm<ScalePropertiesResult> {
         private final int dimension;
         private final String propertyName;
         private final long nodeId;
-        private final IdMap idMap;
+        private final NodeTranslator nodeTranslator;
 
         private MissingArrayHandler(
             int dimension,
             String propertyName,
             long nodeId,
-            IdMap idMap
+            NodeTranslator nodeTranslator
         ) {
             this.dimension = dimension;
             this.propertyName = propertyName;
             this.nodeId = nodeId;
-            this.idMap = idMap;
+            this.nodeTranslator = nodeTranslator;
         }
 
         double doubleValue(@Nullable Object array, IntSupplier arrayLengthSupplier, int idx, DoubleSupplier valueAtIndex) {
@@ -378,7 +381,7 @@ public class ScaleProperties implements Algorithm<ScalePropertiesResult> {
                 propertyName,
                 dimension,
                 actualLength,
-                idMap.toOriginalNodeId(nodeId)
+                nodeTranslator.toOriginalNodeId(nodeId)
             ));
         }
     }

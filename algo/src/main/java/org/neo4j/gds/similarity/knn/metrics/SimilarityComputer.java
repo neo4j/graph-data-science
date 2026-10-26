@@ -21,7 +21,7 @@ package org.neo4j.gds.similarity.knn.metrics;
 
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodeproperties.ValueType;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.similarity.knn.KnnNodePropertySpec;
 import org.neo4j.gds.similarity.knn.metrics.LongArrayPropertySimilarityComputer.SortedLongArrayPropertyValues;
@@ -41,30 +41,34 @@ public interface SimilarityComputer {
 
     boolean isSymmetric();
 
-    static SimilarityComputer ofProperties(Graph graph, List<KnnNodePropertySpec> knnNodeProperties) {
+    static SimilarityComputer ofProperties(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        List<KnnNodePropertySpec> knnNodeProperties
+    ) {
         if (knnNodeProperties.size() == 1) {
-            return ofProperty(graph, knnNodeProperties.get(0));
+            return ofProperty(graph, nodeTranslator, knnNodeProperties.get(0));
         }
-        return new CombinedSimilarityComputer(graph, knnNodeProperties);
+        return new CombinedSimilarityComputer(graph, nodeTranslator, knnNodeProperties);
     }
 
-    static SimilarityComputer ofProperty(Graph graph, KnnNodePropertySpec knnNodePropertySpec) {
+    static SimilarityComputer ofProperty(Graph graph, NodeTranslator nodeTranslator, KnnNodePropertySpec knnNodePropertySpec) {
         var propertyName = knnNodePropertySpec.name();
         var nodeProperties = graph.nodeProperties(propertyName);
 
         if (knnNodePropertySpec.metric() == SimilarityMetric.DEFAULT) {
             knnNodePropertySpec.setMetric(SimilarityMetric.defaultMetricForType(nodeProperties.valueType()));
         }
-        return ofProperty(graph, propertyName, nodeProperties, knnNodePropertySpec.metric());
+        return ofProperty(nodeTranslator, propertyName, nodeProperties, knnNodePropertySpec.metric());
     }
 
-    static SimilarityComputer ofProperty(IdMap idMap, String propertyName, NodePropertyValues nodePropertyValues) {
-        return ofProperty(idMap, propertyName,
+    static SimilarityComputer ofProperty(NodeTranslator nodeTranslator, String propertyName, NodePropertyValues nodePropertyValues) {
+        return ofProperty(nodeTranslator, propertyName,
             nodePropertyValues, SimilarityMetric.defaultMetricForType(nodePropertyValues.valueType()));
     }
 
     static SimilarityComputer ofProperty(
-        IdMap idMap,
+        NodeTranslator nodeTranslator,
         String name,
         NodePropertyValues properties,
         SimilarityMetric defaultSimilarityMetric
@@ -74,17 +78,17 @@ public interface SimilarityComputer {
             case DOUBLE -> ofDoubleProperty(properties);
             case DOUBLE_ARRAY, DOUBLE_VECTOR -> ofDoubleArrayProperty(
                 name,
-                NullCheckingNodePropertyValues.create(properties, name, idMap),
+                NullCheckingNodePropertyValues.create(properties, name, nodeTranslator),
                 defaultSimilarityMetric
             );
             case FLOAT_ARRAY, FLOAT_VECTOR -> ofFloatArrayProperty(
                 name,
-                NullCheckingNodePropertyValues.create(properties, name, idMap),
+                NullCheckingNodePropertyValues.create(properties, name, nodeTranslator),
                 defaultSimilarityMetric
             );
             case LONG_ARRAY -> ofLongArrayProperty(
                 name,
-                new SortedLongArrayPropertyValues(NullCheckingNodePropertyValues.create(properties, name, idMap)),
+                new SortedLongArrayPropertyValues(NullCheckingNodePropertyValues.create(properties, name, nodeTranslator)),
                 defaultSimilarityMetric
             );
             default -> throw new IllegalArgumentException(formatWithLocale(

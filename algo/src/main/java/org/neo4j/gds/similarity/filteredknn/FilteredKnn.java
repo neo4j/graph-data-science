@@ -21,6 +21,7 @@ package org.neo4j.gds.similarity.filteredknn;
 
 import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.similarity.filtering.NodeFilter;
 import org.neo4j.gds.similarity.knn.Knn;
@@ -53,25 +54,27 @@ public class FilteredKnn implements Algorithm<FilteredKnnResult> {
 
     public static FilteredKnn createWithoutSeeding(
         Graph graph,
+        NodeTranslator nodeTranslator,
         FilteredKnnParameters parameters,
         KnnContext context,
         TerminationFlag terminationFlag
     ) {
-        return create(graph, parameters, context, Optional.empty(), terminationFlag);
+        return create(graph, nodeTranslator, parameters, context, Optional.empty(), terminationFlag);
     }
 
     // a bit speculative, but we imagine this being used as entrypoint for seeding
     public static FilteredKnn createWithDefaultSeeding(
         Graph graph,
+        NodeTranslator nodeTranslator,
         FilteredKnnParameters parameters,
         KnnContext context,
         TerminationFlag terminationFlag
     ) {
         var similarityFunction = new SimilarityFunction(
-            SimilarityComputer.ofProperties(graph, parameters.knnParameters().nodePropertySpecs())
+            SimilarityComputer.ofProperties(graph, nodeTranslator, parameters.knnParameters().nodePropertySpecs())
         );
 
-        return create(graph, parameters, context, Optional.of(similarityFunction), terminationFlag);
+        return create(graph, nodeTranslator, parameters, context, Optional.of(similarityFunction), terminationFlag);
     }
 
     /**
@@ -83,6 +86,7 @@ public class FilteredKnn implements Algorithm<FilteredKnnResult> {
      */
     private static FilteredKnn create(
         Graph graph,
+        NodeTranslator nodeTranslator,
         FilteredKnnParameters parameters,
         KnnContext context,
         Optional<SimilarityFunction> optionalSimilarityFunction,
@@ -104,6 +108,7 @@ public class FilteredKnn implements Algorithm<FilteredKnnResult> {
         );
         var similarityFunction = optionalSimilarityFunction.orElse(new SimilarityFunction(SimilarityComputer.ofProperties(
             graph,
+            nodeTranslator,
             knnParameters.nodePropertySpecs()
         )));
 

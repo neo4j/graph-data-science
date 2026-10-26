@@ -33,6 +33,7 @@ import org.neo4j.gds.api.DefaultValue;
 import org.neo4j.gds.api.ExportedRelationship;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodeproperties.ValueType;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
@@ -84,15 +85,17 @@ class NativeRelationshipStreamExporterTest extends BaseTest {
     private IdFunction idFunction;
 
     private Graph graph;
+    private NodeTranslator nodeTranslator;
 
     @BeforeEach
     void setup() {
-        graph = new StoreLoaderBuilder()
+        var graphStore = new StoreLoaderBuilder()
             .databaseService(db)
             .graphStoreFactorySuppliers(GRAPH_STORE_FACTORY_SUPPLIERS)
             .build()
-            .graphStore()
-            .getUnion();
+            .graphStore();
+        graph = graphStore.getUnion();
+        nodeTranslator = graphStore.nodeTranslator();
     }
 
     @Test
@@ -103,8 +106,10 @@ class NativeRelationshipStreamExporterTest extends BaseTest {
         );
 
         var secureTransaction = TestSupport.fullAccessTransaction(db).withRestrictedAccess(StaticAccessMode.READ);
-        var exporter = NativeRelationshipStreamExporter
-            .builder(Log.noOpLog(), secureTransaction, graph, exportRelationships.stream(), RUNNING_TRUE)
+        var exporter = new NativeRelationshipStreamExporterBuilder(Log.noOpLog(), secureTransaction)
+            .withIdMappingOperator(nodeTranslator::toOriginalNodeId)
+            .withRelationships(exportRelationships.stream())
+            .withTerminationFlag(RUNNING_TRUE)
             .build();
 
         assertThatExceptionOfType(AuthorizationViolationException.class)
@@ -122,14 +127,11 @@ class NativeRelationshipStreamExporterTest extends BaseTest {
             relationship("c", "d", Values.longValue(47L), Values.doubleValue(1337))
         );
 
-        var exporter = NativeRelationshipStreamExporter
-            .builder(
-                Log.noOpLog(),
-                TestSupport.fullAccessTransaction(db),
-                graph,
-                exportRelationships.stream(),
-                TerminationFlag.RUNNING_TRUE
-            )
+        var transaction = TestSupport.fullAccessTransaction(db);
+        var exporter = new NativeRelationshipStreamExporterBuilder(Log.noOpLog(), transaction)
+            .withIdMappingOperator(nodeTranslator::toOriginalNodeId)
+            .withRelationships(exportRelationships.stream())
+            .withTerminationFlag(TerminationFlag.RUNNING_TRUE)
             .build();
 
         var relationshipType = "FOOBAR";
@@ -179,14 +181,11 @@ class NativeRelationshipStreamExporterTest extends BaseTest {
             relationship("c", "d", Values.longArray(new long[]{1, 3, 3, 7}), Values.doubleArray(new double[]{4, 7}))
         );
 
-        var exporter = NativeRelationshipStreamExporter
-            .builder(
-                Log.noOpLog(),
-                TestSupport.fullAccessTransaction(db),
-                graph,
-                exportRelationships.stream(),
-                TerminationFlag.RUNNING_TRUE
-            )
+        var transaction = TestSupport.fullAccessTransaction(db);
+        var exporter = new NativeRelationshipStreamExporterBuilder(Log.noOpLog(), transaction)
+            .withIdMappingOperator(nodeTranslator::toOriginalNodeId)
+            .withRelationships(exportRelationships.stream())
+            .withTerminationFlag(TerminationFlag.RUNNING_TRUE)
             .build();
 
         var relationshipType = "FOOBAR";
@@ -231,8 +230,11 @@ class NativeRelationshipStreamExporterTest extends BaseTest {
             .range(0, relationshipCount)
             .mapToObj(ignored -> relationship(randomVariable(rand, nodeCount), randomVariable(rand, nodeCount)));
 
-        var exporter = NativeRelationshipStreamExporter
-            .builder(Log.noOpLog(), TestSupport.fullAccessTransaction(db), graph, relationshipStream, TerminationFlag.RUNNING_TRUE)
+        var transaction = TestSupport.fullAccessTransaction(db);
+        var exporter = new NativeRelationshipStreamExporterBuilder(Log.noOpLog(), transaction)
+            .withIdMappingOperator(nodeTranslator::toOriginalNodeId)
+            .withRelationships(relationshipStream)
+            .withTerminationFlag(TerminationFlag.RUNNING_TRUE)
             .withBatchSize(batchSize)
             .build();
 
@@ -247,8 +249,11 @@ class NativeRelationshipStreamExporterTest extends BaseTest {
 
     @Test
     void exportEmptyStream() {
-        var exporter = NativeRelationshipStreamExporter
-            .builder(Log.noOpLog(), TestSupport.fullAccessTransaction(db), graph, Stream.empty(), TerminationFlag.RUNNING_TRUE)
+        var transaction = TestSupport.fullAccessTransaction(db);
+        var exporter = new NativeRelationshipStreamExporterBuilder(Log.noOpLog(), transaction)
+            .withIdMappingOperator(nodeTranslator::toOriginalNodeId)
+            .withRelationships(Stream.empty())
+            .withTerminationFlag(TerminationFlag.RUNNING_TRUE)
             .build();
 
         var relationshipsWritten = exporter.write("FOOBAR", List.of(), List.of());
@@ -280,8 +285,11 @@ class NativeRelationshipStreamExporterTest extends BaseTest {
             .range(0, relationshipCount)
             .mapToObj(ignored -> relationship(randomVariable(rand, nodeCount), randomVariable(rand, nodeCount)));
 
-        var exporter = NativeRelationshipStreamExporter
-            .builder(Log.noOpLog(), TestSupport.fullAccessTransaction(db), graph, relationshipStream, TerminationFlag.RUNNING_TRUE)
+        var transaction = TestSupport.fullAccessTransaction(db);
+        var exporter = new NativeRelationshipStreamExporterBuilder(Log.noOpLog(), transaction)
+            .withIdMappingOperator(nodeTranslator::toOriginalNodeId)
+            .withRelationships(relationshipStream)
+            .withTerminationFlag(TerminationFlag.RUNNING_TRUE)
             .withBatchSize(batchSize)
             .withProgressTracker(progressTracker)
             .build();
@@ -301,8 +309,8 @@ class NativeRelationshipStreamExporterTest extends BaseTest {
 
     ExportedRelationship relationship(String sourceVariable, String targetVariable, Value... values) {
         return new ExportedRelationship(
-            graph.toMappedNodeId(idFunction.of(sourceVariable)),
-            graph.toMappedNodeId(idFunction.of(targetVariable)),
+            nodeTranslator.toMappedNodeId(idFunction.of(sourceVariable)),
+            nodeTranslator.toMappedNodeId(idFunction.of(targetVariable)),
             values
         );
     }

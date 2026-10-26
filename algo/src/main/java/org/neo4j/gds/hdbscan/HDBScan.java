@@ -20,7 +20,6 @@
 package org.neo4j.gds.hdbscan;
 
 import org.neo4j.gds.Algorithm;
-import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -33,7 +32,7 @@ public class HDBScan implements Algorithm<Labels> {
 
     private final ProgressTracker progressTracker;
     private final TerminationFlag terminationFlag;
-    private final IdMap nodes;
+    private final long nodeCount;
     private final NodePropertyValues nodePropertyValues;
     private final Concurrency concurrency;
     private final int samples;
@@ -41,14 +40,14 @@ public class HDBScan implements Algorithm<Labels> {
     private final long leafSize;
 
     public HDBScan(
-        IdMap nodes,
+        long nodeCount,
         NodePropertyValues nodePropertyValues,
         HDBScanParameters parameters,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
         this(
-            nodes,
+            nodeCount,
             nodePropertyValues,
             parameters.concurrency(),
             parameters.leafSize(),
@@ -60,7 +59,7 @@ public class HDBScan implements Algorithm<Labels> {
     }
 
     HDBScan(
-        IdMap nodes,
+        long nodeCount,
         NodePropertyValues nodePropertyValues,
         Concurrency concurrency,
         long leafSize,
@@ -71,7 +70,7 @@ public class HDBScan implements Algorithm<Labels> {
     ) {
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
-        this.nodes = nodes;
+        this.nodeCount = nodeCount;
         this.nodePropertyValues = nodePropertyValues;
         this.concurrency = concurrency;
         this.leafSize = leafSize;
@@ -86,7 +85,6 @@ public class HDBScan implements Algorithm<Labels> {
         var distances = DistancesFactory.create(nodePropertyValues);
         var kdTree = buildKDTree(distances);
 
-        var nodeCount = nodes.nodeCount();
         var coreResult = computeCores(kdTree, nodeCount);
 
         var mst = boruvka(kdTree,coreResult,distances);
@@ -125,7 +123,7 @@ public class HDBScan implements Algorithm<Labels> {
             distances,
             kdTree,
             coreResult,
-            nodes.nodeCount(),
+            nodeCount,
             concurrency
         );
         return boruvkaMST.compute();
@@ -134,12 +132,12 @@ public class HDBScan implements Algorithm<Labels> {
     ClusterHierarchy createClusterHierarchy(GeometricMSTResult dualTreeMSTResult) {
         var edges = dualTreeMSTResult.edges();
         HugeSerialObjectMergeSort.sort(Edge.class, edges, Edge::distance);
-        return ClusterHierarchy.create(nodes.nodeCount(), edges,progressTracker);
+        return ClusterHierarchy.create(nodeCount, edges,progressTracker);
     }
 
     KdTree buildKDTree(Distances distances) {
         var builder = new KdTreeBuilder(
-            nodes.nodeCount(),
+            nodeCount,
             nodePropertyValues,
             concurrency.value(),
             leafSize,

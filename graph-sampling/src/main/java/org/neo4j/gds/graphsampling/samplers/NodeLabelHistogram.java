@@ -24,7 +24,7 @@ import com.carrotsearch.hppc.procedures.LongLongProcedure;
 import org.neo4j.gds.ElementIdentifier;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeLabels;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
 import org.neo4j.gds.core.utils.partition.PartitionUtils;
@@ -94,11 +94,11 @@ public final class NodeLabelHistogram {
      *
      * @return a long representing the labels of the given node
      */
-    static long encodedLabelCombination(IdMap idMap, NodeLabel[] availableNodeLabels, long nodeId) {
+    static long encodedLabelCombination(NodeLabels nodeLabels, NodeLabel[] availableNodeLabels, long nodeId) {
         long labelCombination = 0L;
 
         for (int i = 0; i < availableNodeLabels.length; i++) {
-            if (idMap.hasLabel(nodeId, availableNodeLabels[i])) {
+            if (nodeLabels.hasLabel(nodeId, availableNodeLabels[i])) {
                 labelCombination |= 1L << i;
             }
         }

@@ -22,7 +22,6 @@ package org.neo4j.gds.core.write;
 
 import org.neo4j.exceptions.KernelException;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.relationships.RelationshipIterator;
 import org.neo4j.gds.api.properties.relationships.RelationshipWithPropertyConsumer;
 import org.neo4j.gds.core.concurrency.DefaultPool;
@@ -49,31 +48,6 @@ public final class NativeRelationshipExporter extends StatementApi implements Re
     private final long batchSize;
     private final TerminationFlag terminationFlag;
     private final ProgressTracker progressTracker;
-
-    public static RelationshipExporterBuilder builder(
-        TransactionContext transactionContext,
-        Graph graph,
-        TerminationFlag terminationFlag
-    ) {
-        return builder(
-            transactionContext,
-            graph.nodeTranslator(),
-            graph,
-            terminationFlag
-        );
-    }
-
-    public static RelationshipExporterBuilder builder(
-        TransactionContext transactionContext,
-        NodeTranslator nodeTranslator,
-        Graph graph,
-        TerminationFlag terminationFlag
-    ) {
-        return new NativeRelationshipExporterBuilder(transactionContext)
-            .withGraph(graph)
-            .withIdMappingOperator(nodeTranslator::toOriginalNodeId)
-            .withTerminationFlag(terminationFlag);
-    }
 
     NativeRelationshipExporter(
         TransactionContext transactionContext,

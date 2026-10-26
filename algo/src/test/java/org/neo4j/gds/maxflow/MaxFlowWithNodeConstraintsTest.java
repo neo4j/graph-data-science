@@ -101,7 +101,7 @@ class MaxFlowWithNodeConstraintsTest {
 
 
             var nodeConstraints = NodeConstraintsFromPropertyIdMap.create(
-                graph,
+                graph.nodeCount(),
                 graph.relationshipCount(),
                 nodeProps,
                 sources,
@@ -180,7 +180,7 @@ class MaxFlowWithNodeConstraintsTest {
             TranslatedMapInputNodes sinks = new TranslatedMapInputNodes(Map.of(mappedIdFunction.of("f"), 100d));
 
             var nodeConstraints = NodeConstraintsFromPropertyIdMap.create(
-                graph,
+                graph.nodeCount(),
                 graph.relationshipCount(),
                 nodeProps,
                 sources,

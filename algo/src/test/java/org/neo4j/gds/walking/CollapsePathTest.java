@@ -170,12 +170,13 @@ class CollapsePathTest {
     @Nested
     class LabelFiltered {
 
+        // the dog comes first, so that filtering by Person shifts the node ids
         @GdlGraph
         private static final String DB_CYPHER = "CREATE " +
+            " (dog:Dog)" +
             " (p1:Person)" +
             " (p2:Person)" +
             " (p3:Person)" +
-            " (dog:Dog)" +
             ",(p1)-[:HAS_FRIEND]->(p2)" +
             ",(p2)-[:HAS_FRIEND]->(p3)" +
             ",(p3)-[:HAS_FRIEND]->(dog)";

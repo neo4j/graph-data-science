@@ -24,7 +24,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.neo4j.gds.BaseTest;
 import org.neo4j.gds.StoreLoaderBuilder;
 import org.neo4j.gds.TestSupport;
-import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
@@ -61,16 +60,16 @@ class NativeNodeLabelExporterTest extends BaseTest {
     @ParameterizedTest
     @ValueSource(ints = {1, 2, 4})
     void exportLabel(int concurrency) {
-        Graph graph = new StoreLoaderBuilder()
+        var graphStore = new StoreLoaderBuilder()
             .databaseService(db)
             .graphStoreFactorySuppliers(GRAPH_STORE_FACTORY_SUPPLIERS)
             .build()
-            .graph();
+            .graphStore();
 
         var exporter = new NativeNodeLabelExporter(
             TestSupport.fullAccessTransaction(db),
-            graph.nodeCount(),
-            graph::toOriginalNodeId,
+            graphStore.nodeCount(),
+            graphStore.nodeTranslator()::toOriginalNodeId,
             TerminationFlag.RUNNING_TRUE,
             ProgressTracker.NULL_TRACKER,
             new Concurrency(concurrency),

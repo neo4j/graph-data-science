@@ -21,6 +21,7 @@ package org.neo4j.gds.applications.algorithms.miscellaneous;
 
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.collapsepath.CollapsePathParameters;
 import org.neo4j.gds.core.concurrency.DefaultPool;
@@ -71,11 +72,13 @@ public class MiscellaneousAlgorithms {
 
     public ScalePropertiesResult scaleProperties(
         Graph graph,
+        NodeTranslator nodeTranslator,
         ScalePropertiesParameters params,
         ProgressTracker progressTracker
     ) {
         var algorithm = new ScaleProperties(
             graph,
+            nodeTranslator,
             params,
             progressTracker,
             DefaultPool.INSTANCE,

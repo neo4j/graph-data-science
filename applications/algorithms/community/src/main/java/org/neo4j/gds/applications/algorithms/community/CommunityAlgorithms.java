@@ -129,7 +129,7 @@ public class CommunityAlgorithms {
 
     Labels hdbscan(Graph graph, HDBScanParameters parameters, ProgressTracker progressTracker) {
         return new HDBScan(
-            graph,
+            graph.nodeCount(),
             graph.nodeProperties(parameters.nodeProperty()),
             parameters,
             progressTracker,

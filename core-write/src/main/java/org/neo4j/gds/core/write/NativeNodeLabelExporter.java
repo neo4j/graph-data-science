@@ -19,7 +19,6 @@
  */
 package org.neo4j.gds.core.write;
 
-import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
@@ -48,12 +47,6 @@ public class NativeNodeLabelExporter extends StatementApi implements NodeLabelEx
 
     public interface WriteConsumer {
         void accept(Write ops, long value) throws Exception;
-    }
-
-    public static NodeLabelExporterBuilder builder(TransactionContext transactionContext, NodeTranslator nodeTranslator, TerminationFlag terminationFlag) {
-        return new NativeNodeLabelExporterBuilder(transactionContext)
-            .withNodeTranslator(nodeTranslator)
-            .withTerminationFlag(terminationFlag);
     }
 
     NativeNodeLabelExporter(

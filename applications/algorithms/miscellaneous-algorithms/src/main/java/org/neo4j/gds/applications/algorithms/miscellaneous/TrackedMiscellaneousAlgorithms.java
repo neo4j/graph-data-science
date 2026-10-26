@@ -74,14 +74,14 @@ class TrackedMiscellaneousAlgorithms {
         );
     }
 
-    ScalePropertiesResult scaleProperties(Graph graph, ScalePropertiesBaseConfig configuration) {
+    ScalePropertiesResult scaleProperties(Graph graph, NodeTranslator nodeTranslator, ScalePropertiesBaseConfig configuration) {
         var params = configuration.toParameters();
 
         var task = MiscellaneousAlgorithmsTasks.scaleProperties(graph, params);
         var progressTracker = progressTrackerCreator.create(task, configuration);
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
-            () -> miscellaneousAlgorithms.scaleProperties(graph, params, progressTracker),
+            () -> miscellaneousAlgorithms.scaleProperties(graph, nodeTranslator, params, progressTracker),
             progressTracker,
             true
         );
