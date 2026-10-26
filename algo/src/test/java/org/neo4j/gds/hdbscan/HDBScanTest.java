@@ -21,7 +21,6 @@ package org.neo4j.gds.hdbscan;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.TestGraph;
-import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.extension.GdlExtension;
@@ -34,8 +33,6 @@ import org.neo4j.gds.termination.TerminationFlag;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 @GdlExtension
 class HDBScanTest {
@@ -65,7 +62,7 @@ class HDBScanTest {
     void shouldComputeCoresCorrectly() {
 
         var hdbscan = new HDBScan(
-            graph, graph.nodeProperties("point"),
+            graph.nodeCount(), graph.nodeProperties("point"),
             new Concurrency(1),
             1,
             2,
@@ -98,7 +95,7 @@ class HDBScanTest {
     void shouldComputeMSTWithCoreValuesCorrectly() {
 
         var hdbscan = new HDBScan(
-            graph, graph.nodeProperties("point"),
+            graph.nodeCount(), graph.nodeProperties("point"),
             new Concurrency(1),
             1,
             2,
@@ -141,11 +138,8 @@ class HDBScanTest {
             new Edge(1, 2, 3.)
         );
 
-        var graphMock = mock(Graph.class);
-        when(graphMock.nodeCount()).thenReturn(3L);
-
         var hdbscan = new HDBScan(
-            graphMock,
+            3L,
             graph.nodeProperties("point"),
             new Concurrency(1),
             1,

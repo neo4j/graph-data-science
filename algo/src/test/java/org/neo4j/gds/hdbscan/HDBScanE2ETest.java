@@ -71,7 +71,7 @@ class HDBScanE2ETest {
         @Test
         void hdbscan() {
             var hdbScan = new HDBScan(
-                graph,
+                graph.nodeCount(),
                 graph.nodeProperties("point"),
                 new Concurrency(1),
                 1,
@@ -113,7 +113,7 @@ class HDBScanE2ETest {
             );
 
             new HDBScan(
-                graph,
+                graph.nodeCount(),
                 graph.nodeProperties("point"),
                 new Concurrency(1),
                 1,
@@ -248,7 +248,7 @@ class HDBScanE2ETest {
         @Test
         void hdbscan() {
             var hdbScan = new HDBScan(
-                graph,
+                graph.nodeCount(),
                 graph.nodeProperties("point"),
                 new Concurrency(1),
                 1,
