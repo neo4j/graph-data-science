@@ -19,11 +19,13 @@
  */
 package org.neo4j.gds;
 
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.MappedIdFunction;
 
 public record TestGraphWithIdFunctions(
     TestGraph graph,
+    NodeTranslator nodeTranslator,
     IdFunction idFunction,
     MappedIdFunction mappedIdFunction
 ) {

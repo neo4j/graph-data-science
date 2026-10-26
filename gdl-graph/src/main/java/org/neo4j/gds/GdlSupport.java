@@ -73,6 +73,7 @@ public final class GdlSupport {
 
         return new TestGraphWithIdFunctions(
             new TestGraph(graph, idFunction, "graph"),
+            nodeTranslator,
             idFunction,
             mappedIdFunction
         );
