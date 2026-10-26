@@ -68,4 +68,36 @@ public interface NodeTranslator {
      * A unique identifier for this type of IdMap.
      */
     String typeId();
+
+    NodeTranslator IDENTITY = new NodeTranslator() {
+        @Override
+        public long nodeCount() {
+            return 0;
+        }
+
+        @Override
+        public long highestOriginalId() {
+            return 0;
+        }
+
+        @Override
+        public long toOriginalNodeId(long mappedNodeId) {
+            return mappedNodeId;
+        }
+
+        @Override
+        public long toMappedNodeId(long originalNodeId) {
+            return originalNodeId;
+        }
+
+        @Override
+        public boolean containsOriginalId(long originalNodeId) {
+            return true;
+        }
+
+        @Override
+        public String typeId() {
+            return "IDENTITY";
+        }
+    };
 }
