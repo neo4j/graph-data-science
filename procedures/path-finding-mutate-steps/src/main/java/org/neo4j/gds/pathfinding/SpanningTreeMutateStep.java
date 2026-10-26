@@ -60,12 +60,17 @@ public class SpanningTreeMutateStep implements MutateStep<SpanningTree, Relation
             .build();
 
 
+        var rootNodeMapping = graph.rootNodeMapping();
         var spanningGraph = new SpanningGraph(graph, result);
         spanningGraph.forEachNode(nodeId -> {
                 spanningGraph.forEachRelationship(
                     nodeId, 1.0, (s, t, w) ->
                     {
-                        relationshipsBuilder.addFromInternal(s, t, w);
+                        relationshipsBuilder.addFromInternal(
+                            rootNodeMapping.toRootNodeId(s),
+                            rootNodeMapping.toRootNodeId(t),
+                            w
+                        );
                         return true;
                     }
                 );

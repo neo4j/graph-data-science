@@ -43,9 +43,10 @@ final class PathFindingSingleTypeRelationshipsFactory {
                 .propertyConfigs(List.of(new GraphFactory.PropertyConfig(TOTAL_COST_KEY)))
                 .build();
 
+            var rootNodeMapping = graph.rootNodeMapping();
             result.forEachPath(pathResult -> relationshipsBuilder.addFromInternal(
-                pathResult.sourceNode(),
-                pathResult.targetNode(),
+                rootNodeMapping.toRootNodeId(pathResult.sourceNode()),
+                rootNodeMapping.toRootNodeId(pathResult.targetNode()),
                 pathResult.totalCost()
             ));
 

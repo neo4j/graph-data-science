@@ -1,5 +1,5 @@
 plugins {
-    id 'buildlogic-gds-java-plain'
+    id 'buildlogic-gds-java'
 }
 
 description = 'Neo4j Graph Data Science :: Path Finding Mutate Steps'
@@ -16,4 +16,13 @@ dependencies {
 
     implementation project(':core')
     implementation project(':core-api')
+
+    testImplementation platform(openGds.junit.bom)
+    testImplementation openGds.bundles.test.basic
+    testImplementation project(':collections')
+    testImplementation project(':gdl-junit-extension')
+    testImplementation project(':logging')
+    testImplementation project(':test-utils')
+
+    testRuntimeOnly openGds.bundles.test.platforms
 }

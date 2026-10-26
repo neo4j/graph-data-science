@@ -59,6 +59,7 @@ public class PrizeCollectingSteinerTreeMutateStep implements MutateStep<PrizeCol
             .propertyConfigs(List.of(new GraphFactory.PropertyConfig(mutateProperty)))
             .build();
 
+        var rootNodeMapping = graph.rootNodeMapping();
         var parentArray = treeResult.parentArray();
         var costArray = treeResult.relationshipToParentCost();
         LongStream.range(0, graph.nodeCount())
@@ -66,7 +67,11 @@ public class PrizeCollectingSteinerTreeMutateStep implements MutateStep<PrizeCol
             .filter(nodeId -> parentArray.get(nodeId) != PrizeCollectingSteinerTreeResult.ROOT)
             .forEach(nodeId -> {
                 var parentId = parentArray.get(nodeId);
-                relationshipsBuilder.addFromInternal(parentId, nodeId, costArray.get(nodeId));
+                relationshipsBuilder.addFromInternal(
+                    rootNodeMapping.toRootNodeId(parentId),
+                    rootNodeMapping.toRootNodeId(nodeId),
+                    costArray.get(nodeId)
+                );
 
             });
 

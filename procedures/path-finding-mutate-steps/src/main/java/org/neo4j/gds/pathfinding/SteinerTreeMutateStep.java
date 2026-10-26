@@ -63,7 +63,8 @@ public class SteinerTreeMutateStep implements MutateStep<SteinerTreeResult, Rela
             .propertyConfigs(List.of(new GraphFactory.PropertyConfig(mutateProperty)))
             .build();
 
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+        var rootNodeMapping = graph.rootNodeMapping();
+        var nodeTranslator = graphStore.nodeTranslator(rootNodeMapping);
         var parentArray = steinerTreeResult.parentArray();
         var costArray = steinerTreeResult.relationshipToParentCost();
         LongStream.range(0, graph.nodeCount())
@@ -74,7 +75,11 @@ public class SteinerTreeMutateStep implements MutateStep<SteinerTreeResult, Rela
                     parentArray.get(nodeId);
 
                 if (nodeId != sourceNodeId) {
-                    relationshipsBuilder.addFromInternal(sourceNodeId, nodeId, costArray.get(nodeId));
+                    relationshipsBuilder.addFromInternal(
+                        rootNodeMapping.toRootNodeId(sourceNodeId),
+                        rootNodeMapping.toRootNodeId(nodeId),
+                        costArray.get(nodeId)
+                    );
                 }
             });
 

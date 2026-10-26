@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.walking;
 
+import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.core.loading.construction.RelationshipsBuilder;
 import org.neo4j.gds.msbfs.BfsConsumer;
 import org.neo4j.gds.msbfs.BfsSources;
@@ -26,9 +27,11 @@ import org.neo4j.gds.msbfs.BfsSources;
 class TraversalConsumer implements BfsConsumer {
     final int targetDepth;
     final RelationshipsBuilder relImporter;
+    final RootNodeMapping rootNodeMapping;
 
-    TraversalConsumer(RelationshipsBuilder relImporter, int targetDepth) {
+    TraversalConsumer(RelationshipsBuilder relImporter, RootNodeMapping rootNodeMapping, int targetDepth) {
         this.relImporter = relImporter;
+        this.rootNodeMapping = rootNodeMapping;
         this.targetDepth = targetDepth;
     }
 
@@ -36,7 +39,10 @@ class TraversalConsumer implements BfsConsumer {
     public void accept(long targetNode, int depth, BfsSources sourceNode) {
         if (depth == targetDepth) {
             while (sourceNode.hasNext()) {
-                relImporter.addFromInternal(sourceNode.nextLong(), targetNode);
+                relImporter.addFromInternal(
+                    rootNodeMapping.toRootNodeId(sourceNode.nextLong()),
+                    rootNodeMapping.toRootNodeId(targetNode)
+                );
             }
         }
     }
