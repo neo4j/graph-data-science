@@ -157,7 +157,6 @@ public class LaunchConvenience {
             }
         );
 
-        var jobId = configuration.jobId();
         var telemetryBundle = new TelemetryBundle(ConfigAnalyzer.nonDefaultParameters(configuration, log));
 
         return algorithmProcessingFacade.loadGraphThenRunAlgorithm(
@@ -174,7 +173,6 @@ public class LaunchConvenience {
             DimensionTransformer.DISABLED, // simple basic convenience here
             label,
             requestConfiguration,
-            jobId,
             constructAndRun,
             sideEffect,
             resultRenderer,

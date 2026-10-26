@@ -31,7 +31,6 @@ import org.neo4j.gds.applications.algorithms.machinery.RequestConfiguration;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedLog;
 import org.neo4j.gds.applications.algorithms.machinery.ResultRenderer;
 import org.neo4j.gds.applications.algorithms.machinery.SideEffect;
-import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.RequestCorrelationId;
 import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.core.loading.GraphStoreCatalogService;
@@ -95,7 +94,6 @@ public final class DefaultAlgorithmProcessingFacade implements AlgorithmProcessi
         DimensionTransformer dimensionTransformer,
         Label label,
         RequestConfiguration requestConfiguration,
-        JobId jobId,
         ConstructAndRun<RESULT> constructAndRun,
         Optional<SideEffect<RESULT, METADATA>> sideEffect,
         ResultRenderer<RESULT, TRANSFORMED_RESULT, METADATA> resultRenderer,
@@ -135,7 +133,6 @@ public final class DefaultAlgorithmProcessingFacade implements AlgorithmProcessi
                 user,
                 label,
                 requestConfiguration,
-                jobId,
                 constructAndRun,
                 sideEffect,
                 resultRenderer,

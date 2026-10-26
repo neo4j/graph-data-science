@@ -26,7 +26,6 @@ import org.neo4j.gds.applications.algorithms.machinery.Label;
 import org.neo4j.gds.applications.algorithms.machinery.MemoryGuard;
 import org.neo4j.gds.applications.algorithms.machinery.MemoryGuardExceptionTransformer;
 import org.neo4j.gds.applications.algorithms.machinery.RequestConfiguration;
-import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.mem.MemoryEstimation;
 import org.neo4j.gds.memory.tracking.MemoryGuardException;
@@ -55,7 +54,6 @@ class MemoryChecker {
         User user,
         Label label,
         RequestConfiguration requestConfiguration,
-        JobId jobId,
         ConstructAndRun<RESULT> constructAndRun,
         TelemetryBundle telemetryBundle
     ) {
@@ -67,7 +65,7 @@ class MemoryChecker {
             timingsBuilder,
             graphId,
             label,
-            jobId,
+            requestConfiguration.jobId(),
             constructAndRun,
             graphResources,
             secondGraphResources,

@@ -28,7 +28,6 @@ import org.neo4j.gds.applications.algorithms.machinery.Label;
 import org.neo4j.gds.applications.algorithms.machinery.RequestConfiguration;
 import org.neo4j.gds.applications.algorithms.machinery.ResultRenderer;
 import org.neo4j.gds.applications.algorithms.machinery.SideEffect;
-import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.RequestCorrelationId;
 import org.neo4j.gds.core.loading.validation.GraphLoadETL;
 import org.neo4j.gds.mem.MemoryEstimation;
@@ -72,7 +71,6 @@ public interface AlgorithmProcessingFacade {
         DimensionTransformer dimensionTransformer,
         Label label,
         RequestConfiguration requestConfiguration,
-        JobId jobId,
         ConstructAndRun<RESULT> constructAndRun,
         Optional<SideEffect<RESULT, METADATA>> sideEffect,
         ResultRenderer<RESULT, TRANSFORMED_RESULT, METADATA> resultRenderer,

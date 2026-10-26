@@ -69,6 +69,8 @@ class MemoryCheckerTest {
             Optional.empty(),
             telemetryBundle
         )).thenReturn("my dummy result");
+        var requestConfiguration = mock(RequestConfiguration.class);
+        when(requestConfiguration.jobId()).thenReturn(jobId);
         var result = memoryChecker.checkMemoryAndRunAlgorithm(
             timingsBuilder,
             graphResources,
@@ -77,8 +79,7 @@ class MemoryCheckerTest {
             DimensionTransformer.DISABLED,
             User.DEFAULT,
             label,
-            mock(RequestConfiguration.class),
-            jobId,
+            requestConfiguration,
             algorithm,
             telemetryBundle
         );
@@ -111,7 +112,6 @@ class MemoryCheckerTest {
                 User.DEFAULT,
                 label,
                 mock(RequestConfiguration.class),
-                mock(JobId.class),
                 null,
                 mock(TelemetryBundle.class)
             );
