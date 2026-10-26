@@ -22,7 +22,7 @@ package org.neo4j.gds.bridges;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
-import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.IdFunction;
@@ -76,7 +76,7 @@ class BridgesLargestTest {
     private TestGraph graph;
 
     @Inject
-    private GraphStore graphStore;
+    private NodeTranslator nodeTranslator;
 
     @Inject
     private IdFunction idFunction;
@@ -88,7 +88,6 @@ class BridgesLargestTest {
 
     @Test
     void shouldFindAllBridges() {
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var bridges = Bridges.create(
             graph,
             ProgressTracker.NULL_TRACKER,

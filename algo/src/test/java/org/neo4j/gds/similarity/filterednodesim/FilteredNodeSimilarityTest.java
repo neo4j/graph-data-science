@@ -26,7 +26,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.neo4j.gds.SimilarityAlgorithmTasks;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.TestProgressTrackerHelper;
-import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -79,11 +79,10 @@ class FilteredNodeSimilarityTest {
     private IdFunction idFunction;
 
     @Inject
-    private GraphStore graphStore;
+    private NodeTranslator nodeTranslator;
 
     @Test
     void should() {
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var sourceNodeFilter = Stream.of("a", "b", "c").map(idFunction::of).collect(Collectors.toSet());
 
         var nodeSimParams = createNodeSimParams(1, 10, false);
@@ -116,7 +115,6 @@ class FilteredNodeSimilarityTest {
 
     @Test
     void shouldSurviveIoannisObjections() {
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var sourceNodeFilter = Set.of(idFunction.of("d"));
 
         var nodeSimParams = createNodeSimParams(1, 10, false);
@@ -149,7 +147,6 @@ class FilteredNodeSimilarityTest {
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void shouldSurviveIoannisFurtherObjections(boolean enableWcc) {
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var sourceNodeFilter = Set.of(idFunction.of("d"));
 
         var nodeSimParams = createNodeSimParams(1, 1, enableWcc);
@@ -253,7 +250,6 @@ class FilteredNodeSimilarityTest {
         Set<Long> sourceNodeFilter,
         NodeSimilarityParameters nodeSimParams
     ) {
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var mappedSourceNodeFilter = sourceNodeFilter.stream()
             .map(nodeTranslator::toMappedNodeId)
             .collect(Collectors.toSet());

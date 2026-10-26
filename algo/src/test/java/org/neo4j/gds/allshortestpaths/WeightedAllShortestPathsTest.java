@@ -23,7 +23,7 @@ import org.apache.logging.log4j.util.TriConsumer;
 import org.assertj.core.data.Offset;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.extension.GdlExtension;
@@ -93,7 +93,7 @@ class WeightedAllShortestPathsTest {
     private Graph graph;
 
     @Inject
-    private GraphStore graphStore;
+    private NodeTranslator nodeTranslator;
 
     @Inject
     private IdFunction idFunction;
@@ -107,7 +107,7 @@ class WeightedAllShortestPathsTest {
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE,
             graph,
-            graphStore.nodeTranslator(graph.rootNodeMapping()),
+            nodeTranslator,
             DefaultPool.INSTANCE,
             new Concurrency(4)
         )

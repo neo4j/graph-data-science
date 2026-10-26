@@ -97,7 +97,7 @@ class SingleLabelGraphSageTrainTest {
     private TestGraph missingArrayGraph;
 
     @Inject
-    private GraphStore missingArrayGraphStore;
+    private NodeTranslator missingArrayNodeTranslator;
 
     @Inject
     private MappedIdFunction missingArrayMappedIdFunction;
@@ -106,7 +106,7 @@ class SingleLabelGraphSageTrainTest {
     private TestGraph missingArray2Graph;
 
     @Inject
-    private GraphStore missingArray2GraphStore;
+    private NodeTranslator missingArray2NodeTranslator;
 
     @Inject
     private MappedIdFunction missingArray2MappedIdFunction;
@@ -115,7 +115,7 @@ class SingleLabelGraphSageTrainTest {
     private TestGraph unequalGraph;
 
     @Inject
-    private GraphStore unequalGraphStore;
+    private NodeTranslator unequalNodeTranslator;
 
     @Test
     void shouldStoreSingleLabelFeatureFunctionInModel() {
@@ -191,23 +191,21 @@ class SingleLabelGraphSageTrainTest {
 
     @Test
     void shouldFailMissingArrayPropertyNode0() {
-        var nodeTranslator = missingArrayGraphStore.nodeTranslator(missingArrayGraph.rootNodeMapping());
         shouldFailMissingArrayProperty(
             missingArrayGraph,
-            nodeTranslator,
+            missingArrayNodeTranslator,
             "p2",
-            nodeTranslator.toOriginalNodeId(missingArrayMappedIdFunction.of("n0"))
+            missingArrayNodeTranslator.toOriginalNodeId(missingArrayMappedIdFunction.of("n0"))
         );
     }
 
     @Test
     void shouldFailMissingArrayPropertyNode1() {
-        var nodeTranslator = missingArray2GraphStore.nodeTranslator(missingArray2Graph.rootNodeMapping());
         shouldFailMissingArrayProperty(
             missingArray2Graph,
-            nodeTranslator,
+            missingArray2NodeTranslator,
             "p2",
-            nodeTranslator.toOriginalNodeId(missingArray2MappedIdFunction.of("n1"))
+            missingArray2NodeTranslator.toOriginalNodeId(missingArray2MappedIdFunction.of("n1"))
         );
     }
 
@@ -227,7 +225,7 @@ class SingleLabelGraphSageTrainTest {
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE,
             unequalGraph,
-            unequalGraphStore.nodeTranslator(unequalGraph.rootNodeMapping()),
+            unequalNodeTranslator,
             TrainConfigTransformer.toParameters(config),
             DefaultPool.INSTANCE,
             testGdsVersion,

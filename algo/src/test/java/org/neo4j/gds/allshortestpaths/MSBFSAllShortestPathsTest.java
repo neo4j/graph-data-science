@@ -22,7 +22,7 @@ package org.neo4j.gds.allshortestpaths;
 import org.apache.logging.log4j.util.TriConsumer;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.config.ConcurrencyConfig;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.extension.GdlExtension;
@@ -90,7 +90,7 @@ class MSBFSAllShortestPathsTest {
     private Graph graph;
 
     @Inject
-    private GraphStore graphStore;
+    private NodeTranslator nodeTranslator;
 
     @Inject
     private IdFunction idFunction;
@@ -101,7 +101,7 @@ class MSBFSAllShortestPathsTest {
 
         var hugeMSBFSAllShortestPaths = new MSBFSAllShortestPaths(
             graph,
-            graphStore.nodeTranslator(graph.rootNodeMapping()),
+            nodeTranslator,
             ConcurrencyConfig.TYPED_DEFAULT_CONCURRENCY,
             DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,

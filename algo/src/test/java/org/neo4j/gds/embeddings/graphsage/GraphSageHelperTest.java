@@ -31,7 +31,6 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.embeddings.graphsage.algo.GraphSageTrainConfig;
@@ -69,7 +68,7 @@ class GraphSageHelperTest {
     private TestGraph graph;
 
     @Inject
-    private GraphStore graphStore;
+    private NodeTranslator nodeTranslator;
 
     @Inject
     private MappedIdFunction mappedIdFunction;
@@ -80,7 +79,6 @@ class GraphSageHelperTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource({"parameters"})
     void shouldInitializeFeaturesCorrectly(String name, GraphSageTrainConfig config, Map<String, double[]> expected) {
-        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var actual = config.isMultiLabel() ? GraphSageHelper.initializeMultiLabelFeatures(
             graph,
             GraphSageHelper.multiLabelFeatureExtractors(
@@ -190,7 +188,7 @@ class GraphSageHelperTest {
         private TestGraph validGraph;
 
         @Inject
-        private GraphStore validGraphStore;
+        private NodeTranslator validNodeTranslator;
 
         @Inject
         private MappedIdFunction validMappedIdFunction;
@@ -205,7 +203,7 @@ class GraphSageHelperTest {
 
             var features = GraphSageHelper.initializeSingleLabelFeatures(
                 validGraph,
-                validGraphStore.nodeTranslator(validGraph.rootNodeMapping()),
+                validNodeTranslator,
                 graphSageTrainConfig.featureProperties()
             );
             //TODO: check where rounding error is coming from
@@ -233,7 +231,7 @@ class GraphSageHelperTest {
         private Graph graph;
 
         @Inject
-        private GraphStore graphStore;
+        private NodeTranslator nodeTranslator;
 
         @Inject
         private IdFunction idFunction;
@@ -249,7 +247,7 @@ class GraphSageHelperTest {
             assertThatExceptionOfType(IllegalArgumentException.class)
                 .isThrownBy(() -> GraphSageHelper.initializeSingleLabelFeatures(
                     graph,
-                    graphStore.nodeTranslator(graph.rootNodeMapping()),
+                    nodeTranslator,
                     graphSageTrainConfig.featureProperties()
                 ))
                 .withMessageContaining(
@@ -278,7 +276,7 @@ class GraphSageHelperTest {
 
             var actual = GraphSageHelper.initializeSingleLabelFeatures(
                 graph,
-                graphStore.nodeTranslator(graph.rootNodeMapping()),
+                nodeTranslator,
                 config.featureProperties()
             );
 

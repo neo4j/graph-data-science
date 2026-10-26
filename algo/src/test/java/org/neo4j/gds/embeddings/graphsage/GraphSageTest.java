@@ -31,6 +31,7 @@ import org.neo4j.gds.TestProgressTrackerHelper;
 import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.schema.Direction;
 import org.neo4j.gds.beta.generator.PropertyProducer;
 import org.neo4j.gds.beta.generator.RandomGraphGenerator;
@@ -89,7 +90,7 @@ class GraphSageTest {
     private Graph orphanGraph;
 
     @Inject
-    private GraphStore orphanGraphStore;
+    private NodeTranslator orphanNodeTranslator;
 
     @InjectModelCatalog
     private ModelCatalog modelCatalog;
@@ -150,13 +151,12 @@ class GraphSageTest {
             .concurrency(4)
             .build();
 
-        var nodeTranslator = orphanGraphStore.nodeTranslator(orphanGraph.rootNodeMapping());
         var trainAlgo = new SingleLabelGraphSageTrain(
             Log.noOpLog(),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE,
             orphanGraph,
-            nodeTranslator,
+            orphanNodeTranslator,
             TrainConfigTransformer.toParameters(trainConfig),
             DefaultPool.INSTANCE,
             testGdsVersion,
@@ -175,7 +175,7 @@ class GraphSageTest {
 
         var algorithm = new GraphSage(
             orphanGraph,
-            nodeTranslator,
+            orphanNodeTranslator,
             model,
             parameters.algorithmParameters().concurrency(),
             parameters.algorithmParameters().batchSize(),

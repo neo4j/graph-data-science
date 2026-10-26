@@ -24,7 +24,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.TestProgressTracker;
-import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
@@ -91,7 +91,7 @@ class BFSTest {
     private static TestGraph naturalGraph;
 
     @Inject
-    private static GraphStore naturalGraphStore;
+    private static NodeTranslator naturalNodeTranslator;
 
     @Inject
     private static IdFunction naturalIdFunction;
@@ -100,7 +100,7 @@ class BFSTest {
     private static TestGraph reverseGraph;
 
     @Inject
-    private static GraphStore reverseGraphStore;
+    private static NodeTranslator reverseNodeTranslator;
 
     @Inject
     private static IdFunction reverseIdFunction;
@@ -117,7 +117,6 @@ class BFSTest {
     @ParameterizedTest
     @ValueSource(ints = {1, 4})
     void testBfsToTargetOut(int concurrency) {
-        var naturalNodeTranslator = naturalGraphStore.nodeTranslator(naturalGraph.rootNodeMapping());
         long source = naturalNodeTranslator.toMappedNodeId(naturalIdFunction.of("a"));
         long target = naturalNodeTranslator.toMappedNodeId(naturalIdFunction.of("d"));
         long[] nodes = BFS.create(
@@ -148,7 +147,6 @@ class BFSTest {
     @ParameterizedTest
     @ValueSource(ints = {1, 4})
     void testBfsToTargetIn(int concurrency) {
-        var reverseNodeTranslator = reverseGraphStore.nodeTranslator(reverseGraph.rootNodeMapping());
         long source = reverseNodeTranslator.toMappedNodeId(reverseIdFunction.of("g"));
         long target = reverseNodeTranslator.toMappedNodeId(reverseIdFunction.of("a"));
         long[] nodes = BFS.create(
@@ -174,7 +172,6 @@ class BFSTest {
     @ParameterizedTest
     @ValueSource(ints = {1, 4})
     void testBfsMaxDepthOut(int concurrency) {
-        var naturalNodeTranslator = naturalGraphStore.nodeTranslator(naturalGraph.rootNodeMapping());
         long source = naturalNodeTranslator.toMappedNodeId(naturalIdFunction.of("a"));
         long maxHops = 4;
         long[] nodes = BFS.create(

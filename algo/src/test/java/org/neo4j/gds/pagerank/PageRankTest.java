@@ -32,7 +32,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.neo4j.gds.CentralityAlgorithmTasks;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.beta.generator.RandomGraphGenerator;
 import org.neo4j.gds.beta.generator.RelationshipDistribution;
@@ -637,7 +636,7 @@ class PageRankTest {
         private Graph graph;
 
         @Inject
-        private GraphStore graphStore;
+        private NodeTranslator nodeTranslator;
 
         @Inject
         private IdFunction idFunction;
@@ -651,7 +650,7 @@ class PageRankTest {
                 .concurrency(1)
                 .build();
 
-            var result = eigenvector(graph, graphStore.nodeTranslator(graph.rootNodeMapping()), config).compute();
+            var result = eigenvector(graph, nodeTranslator, config).compute();
 
             var rankProvider = result.centralityScoreProvider();
 
@@ -675,7 +674,7 @@ class PageRankTest {
                 .concurrency(1)
                 .build();
 
-            var result = eigenvector(graph, graphStore.nodeTranslator(graph.rootNodeMapping()), config).compute();
+            var result = eigenvector(graph, nodeTranslator, config).compute();
 
             var rankProvider = result.centralityScoreProvider();
 
@@ -699,7 +698,7 @@ class PageRankTest {
                 .sourceNodes(List.of(idFunction.of("d")))
                 .build();
 
-            var result = eigenvector(graph, graphStore.nodeTranslator(graph.rootNodeMapping()), config).compute();
+            var result = eigenvector(graph, nodeTranslator, config).compute();
 
             var rankProvider = result.centralityScoreProvider();
 

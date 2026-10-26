@@ -25,7 +25,6 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.embeddings.graphsage.GraphSageTestGraph;
@@ -87,13 +86,13 @@ class MultiLabelGraphSageTrainTest {
     private TestGraph weightedGraph;
 
     @Inject
-    private GraphStore weightedGraphStore;
+    private NodeTranslator weightedNodeTranslator;
 
     @Inject
     private TestGraph missingArrayGraph;
 
     @Inject
-    private GraphStore missingArrayGraphStore;
+    private NodeTranslator missingArrayNodeTranslator;
 
     @Inject
     private MappedIdFunction missingArrayMappedIdFunction;
@@ -102,7 +101,7 @@ class MultiLabelGraphSageTrainTest {
     private TestGraph missingArray2Graph;
 
     @Inject
-    private GraphStore missingArray2GraphStore;
+    private NodeTranslator missingArray2NodeTranslator;
 
     @Inject
     private MappedIdFunction missingArray2MappedIdFunction;
@@ -111,7 +110,7 @@ class MultiLabelGraphSageTrainTest {
     private TestGraph unequalGraph;
 
     @Inject
-    private GraphStore unequalGraphStore;
+    private NodeTranslator unequalNodeTranslator;
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("featureSizes")
@@ -121,7 +120,7 @@ class MultiLabelGraphSageTrainTest {
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE,
             weightedGraph,
-            weightedGraphStore.nodeTranslator(weightedGraph.rootNodeMapping()),
+            weightedNodeTranslator,
             TrainConfigTransformer.toParameters(config),
             config.projectedFeatureDimension().get(),
             DefaultPool.INSTANCE,
@@ -147,7 +146,7 @@ class MultiLabelGraphSageTrainTest {
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE,
             weightedGraph,
-            weightedGraphStore.nodeTranslator(weightedGraph.rootNodeMapping()),
+            weightedNodeTranslator,
             TrainConfigTransformer.toParameters(config),
             PROJECTED_FEATURE_SIZE,
             DefaultPool.INSTANCE,
@@ -182,7 +181,7 @@ class MultiLabelGraphSageTrainTest {
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE,
             weightedGraph,
-            weightedGraphStore.nodeTranslator(weightedGraph.rootNodeMapping()),
+            weightedNodeTranslator,
             TrainConfigTransformer.toParameters(graphSageTrainConfig),
             featureDimension,
             DefaultPool.INSTANCE,
@@ -209,23 +208,21 @@ class MultiLabelGraphSageTrainTest {
 
     @Test
     void shouldFailMissingArrayPropertyNode0() {
-        var nodeTranslator = missingArrayGraphStore.nodeTranslator(missingArrayGraph.rootNodeMapping());
         shouldFailMissingArrayProperty(
             missingArrayGraph,
-            nodeTranslator,
+            missingArrayNodeTranslator,
             "p2",
-            nodeTranslator.toOriginalNodeId(missingArrayMappedIdFunction.of("n0"))
+            missingArrayNodeTranslator.toOriginalNodeId(missingArrayMappedIdFunction.of("n0"))
         );
     }
 
     @Test
     void shouldFailMissingArrayPropertyNode1() {
-        var nodeTranslator = missingArray2GraphStore.nodeTranslator(missingArray2Graph.rootNodeMapping());
         shouldFailMissingArrayProperty(
             missingArray2Graph,
-            nodeTranslator,
+            missingArray2NodeTranslator,
             "p2",
-            nodeTranslator.toOriginalNodeId(missingArray2MappedIdFunction.of("n1"))
+            missingArray2NodeTranslator.toOriginalNodeId(missingArray2MappedIdFunction.of("n1"))
         );
     }
 
@@ -246,7 +243,7 @@ class MultiLabelGraphSageTrainTest {
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE,
             unequalGraph,
-            unequalGraphStore.nodeTranslator(unequalGraph.rootNodeMapping()),
+            unequalNodeTranslator,
             TrainConfigTransformer.toParameters(config),
             featureDimension,
             DefaultPool.INSTANCE,
@@ -345,7 +342,7 @@ class MultiLabelGraphSageTrainTest {
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.STOP_RUNNING,
             weightedGraph,
-            weightedGraphStore.nodeTranslator(weightedGraph.rootNodeMapping()),
+            weightedNodeTranslator,
             TrainConfigTransformer.toParameters(graphSageTrainConfig),
             PROJECTED_FEATURE_SIZE,
             DefaultPool.INSTANCE,

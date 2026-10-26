@@ -23,7 +23,6 @@ import org.junit.jupiter.api.Test;
 import org.neo4j.gds.NodeEmbeddingsAlgorithmTasks;
 import org.neo4j.gds.TestProgressTrackerHelper;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.compat.GdsVersionInfoProvider;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -62,7 +61,7 @@ class GraphSageTrainProgressLoggingTest {
     private Graph graph;
 
     @Inject
-    private GraphStore graphStore;
+    private NodeTranslator nodeTranslator;
 
     @Test
     void testLogProgressForGraphSageTrain() {
@@ -91,7 +90,7 @@ class GraphSageTrainProgressLoggingTest {
         var progressTracker = progressTrackerWithLog.progressTracker();
         var log = progressTrackerWithLog.log();
 
-        graphSageTrain(log, graph, graphStore.nodeTranslator(graph.rootNodeMapping()), config, params, progressTracker).compute();
+        graphSageTrain(log, graph, nodeTranslator, config, params, progressTracker).compute();
 
         assertThat(log.getMessages(INFO))
             // avoid asserting on the thread id

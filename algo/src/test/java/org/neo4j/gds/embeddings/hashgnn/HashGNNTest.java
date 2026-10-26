@@ -33,6 +33,7 @@ import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.ComposedIdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.hsa.HugeSparseLongArray;
 import org.neo4j.gds.compat.TestLog;
@@ -89,6 +90,9 @@ class HashGNNTest {
     private GraphStore binaryGraphStore;
 
     @Inject
+    private NodeTranslator binaryNodeTranslator;
+
+    @Inject
     private MappedIdFunction binaryMappedIdFunction;
 
     @Inject
@@ -98,13 +102,16 @@ class HashGNNTest {
     private GraphStore doubleGraphStore;
 
     @Inject
+    private NodeTranslator doubleNodeTranslator;
+
+    @Inject
     private MappedIdFunction doubleMappedIdFunction;
 
     @Test
     void binaryLowNeighborInfluence() {
         var graph = binaryGraph;
         var nodeSeeder = binaryGraphStore.nodeSeeder(graph.rootNodeMapping());
-        var nodeTranslator = binaryGraphStore.nodeTranslator(graph.rootNodeMapping());
+        var nodeTranslator = binaryNodeTranslator;
         int embeddingDensity = 4;
         var parameters = new HashGNNParameters(
             new Concurrency(4),
@@ -149,7 +156,7 @@ class HashGNNTest {
     void binaryHighEmbeddingDensityHighNeighborInfluence() {
         var graph = binaryGraph;
         var nodeSeeder = binaryGraphStore.nodeSeeder(graph.rootNodeMapping());
-        var nodeTranslator = binaryGraphStore.nodeTranslator(graph.rootNodeMapping());
+        var nodeTranslator = binaryNodeTranslator;
         var parameters = new HashGNNParameters(
             new Concurrency(4),
             10,
@@ -197,7 +204,7 @@ class HashGNNTest {
     ) {
         var graph = binaryGraph;
         var nodeSeeder = binaryGraphStore.nodeSeeder(graph.rootNodeMapping());
-        var nodeTranslator = binaryGraphStore.nodeTranslator(graph.rootNodeMapping());
+        var nodeTranslator = binaryNodeTranslator;
         var parameters = new HashGNNParameters(
             new Concurrency(concurrency),
             1,
@@ -242,7 +249,7 @@ class HashGNNTest {
 
         var graph = doubleGraph;
         var nodeSeeder = doubleGraphStore.nodeSeeder(graph.rootNodeMapping());
-        var nodeTranslator = doubleGraphStore.nodeTranslator(graph.rootNodeMapping());
+        var nodeTranslator = doubleNodeTranslator;
         // not all random seeds will give b a unique feature
         // this intends to test that if b has a unique feature before the first iteration, then it also has it after the first iteration
         // however we simulate what is before the first iteration by running with neighborInfluence 0
@@ -307,7 +314,7 @@ class HashGNNTest {
         int binarizationDimension = 8;
         var graph = doubleGraph;
         var nodeSeeder = doubleGraphStore.nodeSeeder(graph.rootNodeMapping());
-        var nodeTranslator = doubleGraphStore.nodeTranslator(graph.rootNodeMapping());
+        var nodeTranslator = doubleNodeTranslator;
 
         Function<Double, HashGNNParameters> parametersMaker = (neighborInfluence) -> new HashGNNParameters(
             new Concurrency(4),
@@ -362,7 +369,7 @@ class HashGNNTest {
     void outputDimensionIsApplied() {
         var graph = binaryGraph;
         var nodeSeeder = binaryGraphStore.nodeSeeder(graph.rootNodeMapping());
-        var nodeTranslator = binaryGraphStore.nodeTranslator(graph.rootNodeMapping());
+        var nodeTranslator = binaryNodeTranslator;
         int embeddingDensity = 200;
         double avgDegree = binaryGraph.relationshipCount() / (double) binaryGraph.nodeCount();
         var config = HashGNNStreamConfigImpl
@@ -393,7 +400,7 @@ class HashGNNTest {
     void shouldLogProgress() {
         var graph = binaryGraph;
         var nodeSeeder = binaryGraphStore.nodeSeeder(graph.rootNodeMapping());
-        var nodeTranslator = binaryGraphStore.nodeTranslator(graph.rootNodeMapping());
+        var nodeTranslator = binaryNodeTranslator;
 
         int embeddingDensity = 200;
         double avgDegree = graph.relationshipCount() / (double) graph.nodeCount();
@@ -439,7 +446,7 @@ class HashGNNTest {
     void shouldLogProgressForDense() {
         var graph = doubleGraph;
         var nodeSeeder = doubleGraphStore.nodeSeeder(graph.rootNodeMapping());
-        var nodeTranslator = doubleGraphStore.nodeTranslator(graph.rootNodeMapping());
+        var nodeTranslator = doubleNodeTranslator;
 
         int embeddingDensity = 200;
         double avgDegree = graph.relationshipCount() / (double) graph.nodeCount();

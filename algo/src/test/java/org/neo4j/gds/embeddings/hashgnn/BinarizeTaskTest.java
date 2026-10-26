@@ -21,7 +21,7 @@ package org.neo4j.gds.embeddings.hashgnn;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.utils.paged.HugeAtomicBitSet;
 import org.neo4j.gds.core.utils.partition.Partition;
@@ -50,7 +50,7 @@ class BinarizeTaskTest {
     private Graph graph;
 
     @Inject
-    private GraphStore graphStore;
+    private NodeTranslator nodeTranslator;
 
     @Inject
     private MappedIdFunction mappedIdFunction;
@@ -60,7 +60,7 @@ class BinarizeTaskTest {
         var partition = new Partition(0, graph.nodeCount());
         var featureExtractors = FeatureExtraction.propertyExtractors(
             graph,
-            graphStore.nodeTranslator(graph.rootNodeMapping()),
+            nodeTranslator,
             List.of("f1", "f2")
         );
         var features = HugeObjectArray.newArray(HugeAtomicBitSet.class, graph.nodeCount());
@@ -103,7 +103,7 @@ class BinarizeTaskTest {
         var partition = new Partition(0, graph.nodeCount());
         var featureExtractors = FeatureExtraction.propertyExtractors(
             graph,
-            graphStore.nodeTranslator(graph.rootNodeMapping()),
+            nodeTranslator,
             List.of("f1", "f2")
         );
         var features = HugeObjectArray.newArray(HugeAtomicBitSet.class, graph.nodeCount());

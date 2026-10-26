@@ -111,18 +111,22 @@ class FastRPTest {
     @Inject
     private GraphStore scalarGraphStore;
 
+    @Inject
+    private NodeTranslator arrayNodeTranslator;
+
+    @Inject
+    private NodeTranslator scalarNodeTranslator;
+
     @Test
     void shouldYieldSameResultsForScalarAndArrayProperties() {
         assert arrayGraph.nodeCount() == scalarGraph.nodeCount();
         var arrayGraphSeeder = arrayGraphStore.nodeSeeder(arrayGraph.rootNodeMapping());
-        var arrayGraphTranslator = arrayGraphStore.nodeTranslator(arrayGraph.rootNodeMapping());
         var scalarGraphSeeder = scalarGraphStore.nodeSeeder(scalarGraph.rootNodeMapping());
-        var scalarGraphTranslator = scalarGraphStore.nodeTranslator(scalarGraph.rootNodeMapping());
 
         var arrayProperties = List.of("f");
-        var arrayEmbeddings = embeddings(arrayGraph, arrayGraphSeeder, arrayGraphTranslator, arrayProperties);
+        var arrayEmbeddings = embeddings(arrayGraph, arrayGraphSeeder, arrayNodeTranslator, arrayProperties);
         var scalarProperties = List.of("f1", "f2", "f3");
-        var scalarEmbeddings = embeddings(scalarGraph, scalarGraphSeeder, scalarGraphTranslator, scalarProperties);
+        var scalarEmbeddings = embeddings(scalarGraph, scalarGraphSeeder, scalarNodeTranslator, scalarProperties);
         for (int i = 0; i < arrayGraph.nodeCount(); i++) {
             assertThat(arrayEmbeddings.get(i)).contains(scalarEmbeddings.get(i));
         }
@@ -972,7 +976,7 @@ class FastRPTest {
         var concurrency = 4;
         var minBatchSize = 10_000;
         var nodeSeeder = scalarGraphStore.nodeSeeder(graph.rootNodeMapping());
-        var nodeTranslator = scalarGraphStore.nodeTranslator(graph.rootNodeMapping());
+        var nodeTranslator = scalarNodeTranslator;
         var parameters = new FastRPParameters(
             List.of("f1", "f2", "f3"),
             List.of(1.0D),

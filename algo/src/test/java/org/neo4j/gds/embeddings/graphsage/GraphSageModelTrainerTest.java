@@ -32,6 +32,7 @@ import org.neo4j.gds.Orientation;
 import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.beta.generator.PropertyProducer;
 import org.neo4j.gds.beta.generator.RandomGraphGenerator;
 import org.neo4j.gds.beta.generator.RelationshipDistribution;
@@ -88,7 +89,7 @@ class GraphSageModelTrainerTest {
     private Graph arrayGraph;
 
     @Inject
-    private GraphStore arrayGraphStore;
+    private NodeTranslator arrayNodeTranslator;
 
     private HugeObjectArray<double[]> features;
     private GraphSageTrainConfigImpl.Builder configBuilder;
@@ -308,7 +309,7 @@ class GraphSageModelTrainerTest {
         var parameters = TrainConfigTransformer.toParameters(config);
         var featureDimension = FeatureExtraction.featureCount(
             arrayGraph,
-            arrayGraphStore.nodeTranslator(arrayGraph.rootNodeMapping()),
+            arrayNodeTranslator,
             parameters.featureProperties()
         );
 
