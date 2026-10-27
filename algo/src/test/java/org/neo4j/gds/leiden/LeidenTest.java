@@ -214,9 +214,10 @@ class LeidenTest {
         );
         var nodeCount = graph.nodeCount();
         HugeDoubleArray refinedVolumes = HugeDoubleArray.newArray(nodeCount);
-        var workingGraph = aggregationPhase.run();
+        var aggregatedGraph = aggregationPhase.run();
         var nextCommunities = Leiden.maintainPartition(
-            workingGraph,
+            aggregatedGraph.graph(),
+            aggregatedGraph.idMap().nodeTranslator(),
             localCommunities,
             refinedVolumes,
             nodeCount

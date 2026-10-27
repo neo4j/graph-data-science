@@ -23,6 +23,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.schema.Direction;
 import org.neo4j.gds.collections.ha.HugeDoubleArray;
@@ -121,6 +122,7 @@ public class Leiden implements Algorithm<LeidenResult> {
     public LeidenResult compute() {
         progressTracker.beginSubTask(/*Leiden*/);
         var workingGraph = rootGraph;
+        var workingNodeTranslator = NodeTranslator.IDENTITY;
         var nodeCount = workingGraph.nodeCount();
         var localMoveCommunities = LeidenUtils.createStartingCommunities(nodeCount, seedValues.orElse(null));
 
@@ -193,6 +195,7 @@ public class Leiden implements Algorithm<LeidenResult> {
             }
             dendrogramManager.updateOutputDendrogram(
                 workingGraph,
+                workingNodeTranslator,
                 currentActualCommunities,
                 localMoveCommunities,
                 seedCommunityManager,
@@ -229,7 +232,7 @@ public class Leiden implements Algorithm<LeidenResult> {
 
                 progressTracker.beginSubTask(/*Aggregation*/);
                 dendrogramManager.updateAlgorithmDendrogram(
-                    workingGraph,
+                    workingNodeTranslator,
                     currentActualCommunities,
                     refinedCommunities,
                     iteration
@@ -247,11 +250,14 @@ public class Leiden implements Algorithm<LeidenResult> {
                     this.progressTracker
                 );
                 var previousNodeCount = workingGraph.nodeCount();
-                workingGraph = graphAggregationPhase.run();
+                var aggregatedGraph = graphAggregationPhase.run();
+                workingGraph = aggregatedGraph.graph();
+                workingNodeTranslator = aggregatedGraph.idMap().nodeTranslator();
 
                 // Post-aggregate step: MAINTAIN PARTITION
                 var communityData = maintainPartition(
                     workingGraph,
+                    workingNodeTranslator,
                     localMoveCommunities,
                     refinedCommunityVolumes,
                     previousNodeCount
@@ -364,6 +370,7 @@ public class Leiden implements Algorithm<LeidenResult> {
 
     static @NotNull CommunityData maintainPartition(
         Graph workingGraph,
+        NodeTranslator workingNodeTranslator,
         @NotNull HugeLongArray localPhaseCommunities,
         HugeDoubleArray refinedCommunityVolumes,
         long previousNodeCount
@@ -383,7 +390,7 @@ public class Leiden implements Algorithm<LeidenResult> {
         HugeDoubleArray aggregatedCommunitySeedVolume = HugeDoubleArray.newArray(workingGraph.nodeCount());
         HugeDoubleArray aggregatedNodeSeedVolume = HugeDoubleArray.newArray(workingGraph.nodeCount());
         workingGraph.forEachNode(aggregatedCommunityId -> {
-            long refinedCommunityId = workingGraph.toOriginalNodeId(aggregatedCommunityId);
+            long refinedCommunityId = workingNodeTranslator.toOriginalNodeId(aggregatedCommunityId);
             long localPhaseCommunityId = localPhaseCommunities.get(refinedCommunityId);
             long aggregatedSeedCommunityId;
             // cache the `aggregatedSeedCommunityId`

@@ -86,12 +86,14 @@ class GraphAggregationPhaseTest {
             ProgressTracker.NULL_TRACKER
         );
 
-        var aggregatedGraph = aggregationPhase.run();
+        var aggregated = aggregationPhase.run();
+        var aggregatedGraph = aggregated.graph();
+        var aggregatedNodeTranslator = aggregated.idMap().nodeTranslator();
 
         assertThat(aggregatedGraph.nodeCount()).isEqualTo(2);
 
         aggregatedGraph.forEachNode(nodeId -> {
-            assertThat(aggregatedGraph.toOriginalNodeId(nodeId)).isIn(0L, 1L);
+            assertThat(aggregatedNodeTranslator.toOriginalNodeId(nodeId)).isIn(0L, 1L);
             return true;
         });
 

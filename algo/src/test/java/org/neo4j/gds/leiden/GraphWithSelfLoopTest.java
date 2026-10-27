@@ -93,12 +93,14 @@ class GraphWithSelfLoopTest {
             ProgressTracker.NULL_TRACKER
         );
 
-        var aggregatedGraph = aggregationPhase.run();
+        var aggregated = aggregationPhase.run();
+        var aggregatedGraph = aggregated.graph();
+        var aggregatedNodeTranslator = aggregated.idMap().nodeTranslator();
 
         assertThat(aggregatedGraph.nodeCount()).isEqualTo(2);
 
         aggregatedGraph.forEachNode(nodeId -> {
-            assertThat(aggregatedGraph.toOriginalNodeId(nodeId)).isIn(0L, 2L);
+            assertThat(aggregatedNodeTranslator.toOriginalNodeId(nodeId)).isIn(0L, 2L);
             return true;
         });
 
@@ -132,10 +134,11 @@ class GraphWithSelfLoopTest {
 
         HugeDoubleArray refinedVolumes = HugeDoubleArray.of(5, 0, 1);
 
-        var workingGraph = aggregationPhase.run();
+        var aggregatedGraph = aggregationPhase.run();
 
         var maintainResult = Leiden.maintainPartition(
-            workingGraph,
+            aggregatedGraph.graph(),
+            aggregatedGraph.idMap().nodeTranslator(),
             localCommunities,
             refinedVolumes,
             nodeCount
@@ -169,7 +172,7 @@ class GraphWithSelfLoopTest {
             new Concurrency(1),
             TerminationFlag.RUNNING_TRUE,
             ProgressTracker.NULL_TRACKER
-        ).run();
+        ).run().graph();
 
         var localCommunitiesCondensed = HugeLongArray.of(0, 1);
         var communityVolumes2 = HugeDoubleArray.of(communityVolumes.get(0), communityVolumes.get(2));

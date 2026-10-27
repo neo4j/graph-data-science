@@ -26,6 +26,7 @@ import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.algorithms.community.CommunityCompanion;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.properties.relationships.RelationshipIterator;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -119,6 +120,7 @@ public final class Louvain implements Algorithm<LouvainResult> {
         progressTracker.beginSubTask();
 
         Graph workingGraph = rootGraph;
+        NodeTranslator workingNodeTranslator = NodeTranslator.IDENTITY;
         NodePropertyValues nextSeedingValues = seedingValues;
 
         boolean resized = false;
@@ -137,14 +139,15 @@ public final class Louvain implements Algorithm<LouvainResult> {
             dendrogramManager.prepareNextLevel(ranLevels);
 
             long maxCommunityId = buildDendrogram(
-                workingGraph,
+                workingNodeTranslator,
                 ranLevels,
                 modularityOptimizationResult
             );
 
             var aggregatedGraph = summarizeGraph(workingGraph, modularityOptimizationResult, maxCommunityId);
             workingGraph = aggregatedGraph.graph();
-            nextSeedingValues = new OriginalIdNodePropertyValues(aggregatedGraph.idMap().nodeTranslator()) {
+            workingNodeTranslator = aggregatedGraph.idMap().nodeTranslator();
+            nextSeedingValues = new OriginalIdNodePropertyValues(workingNodeTranslator) {
                 @Override
                 public OptionalLong getMaxLongPropertyValue() {
                     // We want to use the maxSeedCommunity with value 0 in all subsequent iterations
@@ -187,7 +190,7 @@ public final class Louvain implements Algorithm<LouvainResult> {
     }
 
     private long buildDendrogram(
-        Graph workingGraph,
+        NodeTranslator workingNodeTranslator,
         int level,
         ModularityOptimizationResult modularityOptimizationResult
     ) {
@@ -195,7 +198,7 @@ public final class Louvain implements Algorithm<LouvainResult> {
         ParallelUtil.parallelForEachNode(rootGraph.nodeCount(), concurrency, terminationFlag, nodeId -> {
             long prevId = level == 0
                 ? nodeId
-                : workingGraph.toMappedNodeId(dendrogramManager.getPrevious(nodeId));
+                : workingNodeTranslator.toMappedNodeId(dendrogramManager.getPrevious(nodeId));
 
             long communityId = modularityOptimizationResult.communityId(prevId);
 

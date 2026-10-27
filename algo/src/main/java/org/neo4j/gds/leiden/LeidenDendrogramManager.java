@@ -20,6 +20,7 @@
 package org.neo4j.gds.leiden;
 
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.termination.TerminationFlag;
@@ -72,18 +73,19 @@ public class LeidenDendrogramManager {
 
     //find which node corresponds to the community this node was merged to before
     private long translateNode(
-        Graph workingGraph,
+        NodeTranslator workingNodeTranslator,
         HugeLongArray previousAlgorithmDendrogram,
         long nodeId,
         int iteration
     ) {
         return (iteration == 0)
             ? nodeId
-            : workingGraph.toMappedNodeId(previousAlgorithmDendrogram.get(nodeId));
+            : workingNodeTranslator.toMappedNodeId(previousAlgorithmDendrogram.get(nodeId));
     }
 
     void updateOutputDendrogram(
         Graph workingGraph,
+        NodeTranslator workingNodeTranslator,
         HugeLongArray previousAlgorithmDendrogram,
         HugeLongArray communitiesToOuput,
         SeedCommunityManager seedCommunityManager,
@@ -96,7 +98,7 @@ public class LeidenDendrogramManager {
         //This is final output, we need to take seeds into account
         //and translate the community to output format; for this we need to take the initial seeding values into acount
         ParallelUtil.parallelForEachNode(rootGraph.nodeCount(), concurrency, terminationFlag, nodeId -> {
-            long prevId = translateNode(workingGraph, previousAlgorithmDendrogram, nodeId, iteration);
+            long prevId = translateNode(workingNodeTranslator, previousAlgorithmDendrogram, nodeId, iteration);
             long communityId = communitiesToOuput.get(prevId);
             var reverseId = seedCommunityManager.mapToSeed(communityId);
             setToOutputDendrogram(
@@ -110,7 +112,7 @@ public class LeidenDendrogramManager {
     }
 
     void updateAlgorithmDendrogram(
-        Graph workingGraph,
+        NodeTranslator workingNodeTranslator,
         HugeLongArray algorithmDendrogram,
         HugeLongArray communitiesToWrite,
         int iteration
@@ -118,7 +120,7 @@ public class LeidenDendrogramManager {
 
         HugeLongArray finalAlgorithmDendrogram = algorithmDendrogram;
         ParallelUtil.parallelForEachNode(rootGraph.nodeCount(), concurrency, terminationFlag, nodeId -> {
-            long prevId = translateNode(workingGraph, finalAlgorithmDendrogram, nodeId, iteration);
+            long prevId = translateNode(workingNodeTranslator, finalAlgorithmDendrogram, nodeId, iteration);
             long communityId = communitiesToWrite.get(prevId);
             finalAlgorithmDendrogram.set(nodeId, communityId);
         });

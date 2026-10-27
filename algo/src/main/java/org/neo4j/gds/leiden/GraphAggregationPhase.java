@@ -137,7 +137,9 @@ class GraphAggregationPhase {
         this.progressTracker = progressTracker;
     }
 
-    Graph run() {
+    record AggregatedGraph(Graph graph, IdMap idMap) {}
+
+    AggregatedGraph run() {
         var nodesBuilder = GraphFactory.initNodesBuilder()
             .maxOriginalId(maxCommunityId)
             .concurrency(this.concurrency)
@@ -189,7 +191,7 @@ class GraphAggregationPhase {
 
         ParallelUtil.run(relationshipCreators, executorService);
 
-        return GraphFactory.create(idMap, relationshipsBuilder.build());
+        return new AggregatedGraph(GraphFactory.create(idMap, relationshipsBuilder.build()), idMap);
     }
 
     static HugeLongArray getNodesSortedByCommunity(HugeLongArray communities, Concurrency concurrency) {

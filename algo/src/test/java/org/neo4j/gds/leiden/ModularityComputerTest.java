@@ -106,7 +106,7 @@ class ModularityComputerTest {
             new Concurrency(1),
             TerminationFlag.RUNNING_TRUE,
             ProgressTracker.NULL_TRACKER
-        ).run();
+        ).run().graph();
         var localCommunitiesCondensed = HugeLongArray.of(0, 1);
         var communityVolumes2 = HugeDoubleArray.of(communityVolumes.get(0), communityVolumes.get(1));
         double modularity = ModularityComputer.compute(
