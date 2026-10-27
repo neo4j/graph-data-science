@@ -40,6 +40,7 @@ import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.ComposedIdMap;
+import org.neo4j.gds.api.nodes.NodeSeeder;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.hsa.HugeSparseLongArray;
@@ -101,6 +102,9 @@ class Node2VecTest {
 
     @Inject
     private NodeTranslator nodeTranslator;
+
+    @Inject
+    private NodeSeeder nodeSeeder;
 
     @InjectSoftAssertions
     private SoftAssertions assertions;
@@ -228,7 +232,6 @@ class Node2VecTest {
             EmbeddingInitializer.NORMALIZED
         );
 
-        var nodeSeeder = graphStore.nodeSeeder(graph.rootNodeMapping());
         var firstRunEmbeddings = Node2Vec.create(
             Log.noOpLog(),
             graph,
@@ -283,7 +286,6 @@ class Node2VecTest {
             EmbeddingInitializer.NORMALIZED
         );
 
-        var nodeSeeder = graphStore.nodeSeeder(graph.rootNodeMapping());
         var firstRunEmbeddings = Node2Vec.create(
             Log.noOpLog(),
             graph,
@@ -362,7 +364,6 @@ class Node2VecTest {
             EmbeddingInitializer.NORMALIZED
         );
 
-        var nodeSeeder = graphStore.nodeSeeder(graph.rootNodeMapping());
         var firstRunEmbeddings = Node2Vec.create(
             Log.noOpLog(),
             graph,
@@ -660,7 +661,6 @@ class Node2VecTest {
         var progressTracker = progressTrackerWithLog.progressTracker();
         var log = progressTrackerWithLog.log();
 
-        var nodeSeeder = graphStore.nodeSeeder(graph.rootNodeMapping());
         var node2Vec = Node2Vec
             .create(log, graph, nodeSeeder, nodeTranslator, params, progressTracker, TerminationFlag.RUNNING_TRUE);
         node2Vec.compute();
@@ -726,7 +726,7 @@ class Node2VecTest {
         var node2Vec = Node2Vec.create(
             Log.noOpLog(),
             graph,
-            graphStore.nodeSeeder(graph.rootNodeMapping()),
+            nodeSeeder,
             nodeTranslator,
             params,
             ProgressTracker.NULL_TRACKER,
@@ -787,7 +787,6 @@ class Node2VecTest {
             samplingWalkParameters.negativeSamplingExponent()
         );
 
-        var nodeSeeder = graphStore.nodeSeeder(graph.rootNodeMapping());
         var node2Vec1 = Node2Vec.create(
             Log.noOpLog(),
             graph,

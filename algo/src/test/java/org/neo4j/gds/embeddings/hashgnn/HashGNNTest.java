@@ -31,8 +31,8 @@ import org.neo4j.gds.ResourceUtil;
 import org.neo4j.gds.TestProgressTrackerHelper;
 import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.ComposedIdMap;
+import org.neo4j.gds.api.nodes.NodeSeeder;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.hsa.HugeSparseLongArray;
@@ -87,7 +87,7 @@ class HashGNNTest {
     private Graph binaryGraph;
 
     @Inject
-    private GraphStore binaryGraphStore;
+    private NodeSeeder binaryNodeSeeder;
 
     @Inject
     private NodeTranslator binaryNodeTranslator;
@@ -99,7 +99,7 @@ class HashGNNTest {
     private Graph doubleGraph;
 
     @Inject
-    private GraphStore doubleGraphStore;
+    private NodeSeeder doubleNodeSeeder;
 
     @Inject
     private NodeTranslator doubleNodeTranslator;
@@ -110,7 +110,7 @@ class HashGNNTest {
     @Test
     void binaryLowNeighborInfluence() {
         var graph = binaryGraph;
-        var nodeSeeder = binaryGraphStore.nodeSeeder(graph.rootNodeMapping());
+        var nodeSeeder = binaryNodeSeeder;
         var nodeTranslator = binaryNodeTranslator;
         int embeddingDensity = 4;
         var parameters = new HashGNNParameters(
@@ -155,7 +155,7 @@ class HashGNNTest {
     @Test
     void binaryHighEmbeddingDensityHighNeighborInfluence() {
         var graph = binaryGraph;
-        var nodeSeeder = binaryGraphStore.nodeSeeder(graph.rootNodeMapping());
+        var nodeSeeder = binaryNodeSeeder;
         var nodeTranslator = binaryNodeTranslator;
         var parameters = new HashGNNParameters(
             new Concurrency(4),
@@ -203,7 +203,7 @@ class HashGNNTest {
         @CartesianTest.Values(booleans = {true, false}) boolean dimReduce
     ) {
         var graph = binaryGraph;
-        var nodeSeeder = binaryGraphStore.nodeSeeder(graph.rootNodeMapping());
+        var nodeSeeder = binaryNodeSeeder;
         var nodeTranslator = binaryNodeTranslator;
         var parameters = new HashGNNParameters(
             new Concurrency(concurrency),
@@ -248,7 +248,7 @@ class HashGNNTest {
         int binarizationDimension = 8;
 
         var graph = doubleGraph;
-        var nodeSeeder = doubleGraphStore.nodeSeeder(graph.rootNodeMapping());
+        var nodeSeeder = doubleNodeSeeder;
         var nodeTranslator = doubleNodeTranslator;
         // not all random seeds will give b a unique feature
         // this intends to test that if b has a unique feature before the first iteration, then it also has it after the first iteration
@@ -313,7 +313,7 @@ class HashGNNTest {
         int embeddingDensity = 100;
         int binarizationDimension = 8;
         var graph = doubleGraph;
-        var nodeSeeder = doubleGraphStore.nodeSeeder(graph.rootNodeMapping());
+        var nodeSeeder = doubleNodeSeeder;
         var nodeTranslator = doubleNodeTranslator;
 
         Function<Double, HashGNNParameters> parametersMaker = (neighborInfluence) -> new HashGNNParameters(
@@ -368,7 +368,7 @@ class HashGNNTest {
     @Test
     void outputDimensionIsApplied() {
         var graph = binaryGraph;
-        var nodeSeeder = binaryGraphStore.nodeSeeder(graph.rootNodeMapping());
+        var nodeSeeder = binaryNodeSeeder;
         var nodeTranslator = binaryNodeTranslator;
         int embeddingDensity = 200;
         double avgDegree = binaryGraph.relationshipCount() / (double) binaryGraph.nodeCount();
@@ -399,7 +399,7 @@ class HashGNNTest {
     @Test
     void shouldLogProgress() {
         var graph = binaryGraph;
-        var nodeSeeder = binaryGraphStore.nodeSeeder(graph.rootNodeMapping());
+        var nodeSeeder = binaryNodeSeeder;
         var nodeTranslator = binaryNodeTranslator;
 
         int embeddingDensity = 200;
@@ -445,7 +445,7 @@ class HashGNNTest {
     @Test
     void shouldLogProgressForDense() {
         var graph = doubleGraph;
-        var nodeSeeder = doubleGraphStore.nodeSeeder(graph.rootNodeMapping());
+        var nodeSeeder = doubleNodeSeeder;
         var nodeTranslator = doubleNodeTranslator;
 
         int embeddingDensity = 200;
