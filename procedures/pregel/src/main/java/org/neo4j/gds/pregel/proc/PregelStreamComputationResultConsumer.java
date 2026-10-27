@@ -51,10 +51,12 @@ public class PregelStreamComputationResultConsumer<
             () -> computationResult.result()
                 .map(result -> {
                     var nodeValues = result.nodeValues();
+                    var graph = computationResult.graph();
+                    var nodeTranslator = computationResult.graphStore().nodeTranslator(graph.rootNodeMapping());
                     // TODO: reduce the inner iteration to what's visible upfront
                     // TODO: map the element to a property lookup function upfront
                     // for every node
-                    return LongStream.range(IdMap.START_NODE_ID, computationResult.graph().nodeCount())
+                    return LongStream.range(IdMap.START_NODE_ID, graph.nodeCount())
                         .mapToObj(nodeId -> {
                             // for every schema element
                             Map<String, Object> values = nodeValues.schema().elements()
@@ -82,7 +84,7 @@ public class PregelStreamComputationResultConsumer<
                                         };
                                     }
                                 ));
-                            return new PregelStreamResult(computationResult.graph().toOriginalNodeId(nodeId), values);
+                            return new PregelStreamResult(nodeTranslator.toOriginalNodeId(nodeId), values);
                         });
 
                 }).orElseGet(Stream::empty)

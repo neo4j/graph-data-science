@@ -68,11 +68,10 @@ class IndirectExposureComputation implements PregelComputation<IndirectExposureC
     public void init(InitContext<IndirectExposureConfig> context) {
         var isSanctioned = this.isSanctioned.valueOf(context.nodeId());
         if (isSanctioned) {
-            long originalId = context.toOriginalId(context.nodeId());
             context.setNodeValue(EXPOSURE, 1.0);
             context.setNodeValue(HOP, 0L);
-            context.setNodeValue(ROOT, originalId);
-            context.setNodeValue(PARENT, originalId);
+            context.setNodeValue(ROOT, context.nodeId());
+            context.setNodeValue(PARENT, context.nodeId());
             this.visited.set(context.nodeId());
         }
     }
@@ -103,7 +102,7 @@ class IndirectExposureComputation implements PregelComputation<IndirectExposureC
             var newExposure = parentExposure / totalTransfers;
             // update node state
             context.setNodeValue(EXPOSURE, newExposure);
-            context.setNodeValue(PARENT, context.toOriginalId(sender));
+            context.setNodeValue(PARENT, sender);
             context.setNodeValue(HOP, context.superstep());
             context.setNodeValue(ROOT, context.longNodeValue(ROOT, sender));
             // propagate the exposure to neighbors

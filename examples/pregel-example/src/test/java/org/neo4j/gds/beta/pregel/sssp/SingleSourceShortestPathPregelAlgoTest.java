@@ -27,7 +27,6 @@ import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
-import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -67,9 +66,6 @@ class SingleSourceShortestPathPregelAlgoTest {
     @Inject
     private TestGraph graph;
 
-    @Inject
-    private IdFunction idFunction;
-
     @Test
     void runSSSP() {
         int maxIterations = 10;
@@ -77,7 +73,7 @@ class SingleSourceShortestPathPregelAlgoTest {
         var config = SingleSourceShortestPathPregelConfigImpl.builder()
             .maxIterations(maxIterations)
             .isAsynchronous(true)
-            .startNode(idFunction.of("a"))
+            .startNode(graph.toMappedNodeId("a"))
             .build();
 
         var pregelJob = Pregel.create(

@@ -43,9 +43,6 @@ public class SingleSourceShortestPathPregel implements PregelComputation<SingleS
 
     static final String DISTANCE = "DISTANCE";
 
-    // Stores the internal node if of the user-defined source node id.
-    private volatile long startNodeId;
-
     @Override
     public PregelSchema schema(SingleSourceShortestPathPregelConfig config) {
         return PregelSchema.from(new Element(DISTANCE, ValueType.LONG));
@@ -62,8 +59,7 @@ public class SingleSourceShortestPathPregel implements PregelComputation<SingleS
 
     @Override
     public void init(InitContext<SingleSourceShortestPathPregelConfig> context) {
-        if (context.nodeId() == context.toInternalId(context.config().startNode())) {
-            this.startNodeId = context.toInternalId(context.config().startNode());
+        if (context.nodeId() == context.config().startNode()) {
             context.setNodeValue(DISTANCE, 0);
         } else {
             context.setNodeValue(DISTANCE, Long.MAX_VALUE);
@@ -72,7 +68,7 @@ public class SingleSourceShortestPathPregel implements PregelComputation<SingleS
 
     @Override
     public void compute(ComputeContext<SingleSourceShortestPathPregelConfig> context, Messages messages) {
-        if (context.isInitialSuperstep() && context.nodeId() == this.startNodeId) {
+        if (context.isInitialSuperstep() && context.nodeId() == context.config().startNode()) {
             context.sendToNeighbors(1);
         } else {
             // This is basically the same message passing as WCC (except the new message)
