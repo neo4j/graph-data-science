@@ -23,6 +23,7 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 
 import java.util.Collection;
 import java.util.List;
@@ -66,7 +67,7 @@ public class GraphLoadETL {
         ));
     }
 
-    public void onGraphLoaded(Graph graph) {
-        graphLoadedHooks.forEach(hook -> hook.onGraphLoaded(graph));
+    public void onGraphLoaded(Graph graph, NodeTranslator nodeTranslator) {
+        graphLoadedHooks.forEach(hook -> hook.onGraphLoaded(graph, nodeTranslator));
     }
 }

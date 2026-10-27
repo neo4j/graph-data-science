@@ -20,6 +20,7 @@
 package org.neo4j.gds.core.loading.validation;
 
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.utils.partition.Partition;
 
 import java.util.function.DoublePredicate;
@@ -28,17 +29,20 @@ import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
 public class RelationshipValidator implements Runnable {
     private final Graph graph;
+    private final NodeTranslator nodeTranslator;
     private final Partition partition;
     private final DoublePredicate validator;
     private final String errorDetails;
 
     public RelationshipValidator(
         Graph graph,
+        NodeTranslator nodeTranslator,
         Partition partition,
         DoublePredicate validator,
         String errorDetails
     ) {
         this.graph = graph;
+        this.nodeTranslator = nodeTranslator;
         this.partition = partition;
         this.validator = validator;
         this.errorDetails = errorDetails;
@@ -54,8 +58,8 @@ public class RelationshipValidator implements Runnable {
                     throw new IllegalStateException(
                         formatWithLocale(
                             "Found an invalid relationship weight between nodes `%d` and `%d` with the property value of `%f`. %s",
-                            graph.toOriginalNodeId(sourceNodeId),
-                            graph.toOriginalNodeId(targetNodeId),
+                            nodeTranslator.toOriginalNodeId(sourceNodeId),
+                            nodeTranslator.toOriginalNodeId(targetNodeId),
                             property,
                             errorDetails
                         )

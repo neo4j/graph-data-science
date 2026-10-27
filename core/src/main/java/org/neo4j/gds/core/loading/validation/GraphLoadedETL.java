@@ -20,7 +20,8 @@
 package org.neo4j.gds.core.loading.validation;
 
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 
 public interface GraphLoadedETL {
-    void onGraphLoaded(Graph graph);
+    void onGraphLoaded(Graph graph, NodeTranslator nodeTranslator);
 }

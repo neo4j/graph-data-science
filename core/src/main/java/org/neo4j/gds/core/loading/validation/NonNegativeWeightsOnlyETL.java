@@ -20,6 +20,7 @@
 package org.neo4j.gds.core.loading.validation;
 
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
 import org.neo4j.gds.core.utils.partition.PartitionUtils;
@@ -37,13 +38,14 @@ public class NonNegativeWeightsOnlyETL implements GraphLoadedETL {
     }
 
     @Override
-    public void onGraphLoaded(Graph graph) {
+    public void onGraphLoaded(Graph graph, NodeTranslator nodeTranslator) {
         if (graph.hasRelationshipProperty()) {
             var tasks = PartitionUtils.degreePartition(
                 graph,
                 concurrency,
                 partition -> new RelationshipValidator(
                     graph.concurrentCopy(),
+                    nodeTranslator,
                     partition,
                     weight -> weight >= 0,
                     "RandomWalk only supports non-negative weights."

@@ -24,6 +24,7 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 
 import java.util.Optional;
 import java.util.Set;
@@ -78,8 +79,9 @@ class GraphLoadETLAndBuilderTest {
         );
 
         var graph = mock(Graph.class);
-        graphLoadETL.onGraphLoaded(graph);
-        verify(graphLoadedETL1).onGraphLoaded(graph);
-        verify(graphLoadedETL2).onGraphLoaded(graph);
+        var nodeTranslator = mock(NodeTranslator.class);
+        graphLoadETL.onGraphLoaded(graph, nodeTranslator);
+        verify(graphLoadedETL1).onGraphLoaded(graph, nodeTranslator);
+        verify(graphLoadedETL2).onGraphLoaded(graph, nodeTranslator);
     }
 }
