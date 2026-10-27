@@ -90,22 +90,23 @@ class MaxFlowMutateProcTest extends BaseProcTest {
         });
         assertThat(rowCount).isEqualTo(1L);
 
-        var mutatedGraph = GraphStoreCatalog
+        var graphStore = GraphStoreCatalog
             .get(Username.EMPTY_USERNAME.username(), db.databaseName(), DEFAULT_GRAPH_NAME)
-            .graphStore()
-            .getGraph(RelationshipType.of("MAX_FLOW"), Optional.of("flow"));
+            .graphStore();
+        var nodeTranslator = graphStore.nodeTranslator();
+        var mutatedGraph = graphStore.getGraph(RelationshipType.of("MAX_FLOW"), Optional.of("flow"));
 
         assertThat(mutatedGraph.relationshipCount()).isEqualTo(2L);
 
         var relationshipCounter = new LongAdder();
-        mutatedGraph.forEachRelationship(mutatedGraph.toMappedNodeId(idFunction.of("a")), 0, (s, t, w) -> {
-            assertThat(t).isEqualTo(mutatedGraph.toMappedNodeId(idFunction.of("d")));
+        mutatedGraph.forEachRelationship(nodeTranslator.toMappedNodeId(idFunction.of("a")), 0, (s, t, w) -> {
+            assertThat(t).isEqualTo(nodeTranslator.toMappedNodeId(idFunction.of("d")));
             assertThat(w).isEqualTo(4D);
             relationshipCounter.increment();
             return true;
         });
-        mutatedGraph.forEachRelationship(mutatedGraph.toMappedNodeId(idFunction.of("d")), 0, (s, t, w) -> {
-            assertThat(t).isEqualTo(mutatedGraph.toMappedNodeId(idFunction.of("e")));
+        mutatedGraph.forEachRelationship(nodeTranslator.toMappedNodeId(idFunction.of("d")), 0, (s, t, w) -> {
+            assertThat(t).isEqualTo(nodeTranslator.toMappedNodeId(idFunction.of("e")));
             assertThat(w).isEqualTo(4D);
             relationshipCounter.increment();
             return true;

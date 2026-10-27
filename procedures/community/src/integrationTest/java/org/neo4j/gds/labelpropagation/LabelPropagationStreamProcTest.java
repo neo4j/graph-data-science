@@ -98,18 +98,18 @@ class LabelPropagationStreamProcTest extends BaseProcTest {
 
     @Test
     void testStream(SoftAssertions assertions) {
-        var graph = GraphStoreCatalog.get(
+        var nodeTranslator = GraphStoreCatalog.get(
             getUsername(),
             DatabaseId.of(db.databaseName()),
             "myGraph"
-        ).graphStore().getUnion();
+        ).graphStore().nodeTranslator();
 
         String query = "CALL gds.labelPropagation.stream('myGraph') YIELD nodeId, communityId " +
             "RETURN nodeId, communityId " +
             "ORDER BY nodeId";
 
         var expectedCommunities = Stream.of("c", "h", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l")
-            .map(node -> graph.toMappedNodeId(idFunction.of(node)))
+            .map(node -> nodeTranslator.toMappedNodeId(idFunction.of(node)))
             .toList();
 
         var rowIdx = new MutableInt();

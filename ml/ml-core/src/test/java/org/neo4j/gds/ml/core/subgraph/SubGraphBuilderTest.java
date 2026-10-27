@@ -214,10 +214,11 @@ class SubGraphBuilderTest {
         IdFunction idFunction = factory::nodeId;
         CSRGraphStore graphStore = factory.build();
         Graph filteredGraph = graphStore.getGraph("N", RelationshipType.ALL_RELATIONSHIPS.name, Optional.empty());
+        var nodeTranslator = graphStore.nodeTranslator(filteredGraph.rootNodeMapping());
 
         long[] batch = {
-            filteredGraph.toMappedNodeId(idFunction.of("b")),
-            filteredGraph.toMappedNodeId(idFunction.of("d"))
+            nodeTranslator.toMappedNodeId(idFunction.of("b")),
+            nodeTranslator.toMappedNodeId(idFunction.of("d"))
         };
         var subgraph = SubGraph.buildSubGraph(
             batch,
