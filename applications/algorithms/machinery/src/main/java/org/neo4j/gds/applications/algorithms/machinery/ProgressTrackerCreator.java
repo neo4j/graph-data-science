@@ -55,4 +55,16 @@ public final class ProgressTrackerCreator {
     public ProgressTracker create(Task task, AlgoBaseConfig configuration) {
         return delegate.create(task, configuration.jobId(), configuration.concurrency(), configuration.logProgress());
     }
+
+    /**
+     * Convenience, using domain concepts, but not config api
+     */
+    public ProgressTracker create(Task task, RequestConfiguration requestConfiguration) {
+        return delegate.create(
+            task,
+            requestConfiguration.jobId(),
+            requestConfiguration.concurrency(),
+            requestConfiguration.sudo()
+        );
+    }
 }

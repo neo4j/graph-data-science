@@ -1,0 +1,78 @@
+/*
+ * Copyright (c) "Neo4j"
+ * Neo4j Sweden AB [http://neo4j.com]
+ *
+ * This file is part of Neo4j.
+ *
+ * Neo4j is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+package org.neo4j.gds.applications.algorithms.execution;
+
+import org.neo4j.gds.GraphParameters;
+import org.neo4j.gds.applications.algorithms.execution.machinery.TelemetryBundle;
+import org.neo4j.gds.applications.algorithms.machinery.RequestConfiguration;
+import org.neo4j.gds.core.loading.validation.GraphLoadETLBuilder;
+
+import java.util.Optional;
+import java.util.function.Supplier;
+
+/**
+ * In order to stack off configurations from config api, we use this nest of products
+ */
+public final class ConfigurationProducts<PARAMETERS> {
+    private final GraphLoadETLBuilder graphLoadETLBuilder;
+    private final GraphParameters graphParameters;
+    private final Supplier<PARAMETERS> parametersSupplier;
+    private final Optional<String> relationshipProperty;
+    private final RequestConfiguration requestConfiguration;
+    private final TelemetryBundle telemetryBundle;
+
+    ConfigurationProducts(
+        GraphLoadETLBuilder graphLoadETLBuilder,
+        GraphParameters graphParameters,
+        Supplier<PARAMETERS> parametersSupplier,
+        Optional<String> relationshipProperty,
+        RequestConfiguration requestConfiguration,
+        TelemetryBundle telemetryBundle
+    ) {
+        this.graphLoadETLBuilder = graphLoadETLBuilder;
+        this.graphParameters = graphParameters;
+        this.parametersSupplier = parametersSupplier;
+        this.relationshipProperty = relationshipProperty;
+        this.requestConfiguration = requestConfiguration;
+        this.telemetryBundle = telemetryBundle;
+    }
+
+    public GraphLoadETLBuilder graphLoadETLBuilder() {return graphLoadETLBuilder;}
+
+    public GraphParameters graphParameters() {return graphParameters;}
+
+    /**
+     * Currently this is a function with no parameter. This will certainly change.
+     * The parameter list will end up as the union of all possible parameters from any type of `toParameter` method,
+     * for any configuration type.
+     * Also, it will be a post-graph-load thing because certain things are unknown until we have the graph,
+     * like node count or ids.
+     * Anyway, starting simple.
+     */
+    public PARAMETERS parameters() {
+        return parametersSupplier.get();
+    }
+
+    public Optional<String> relationshipProperty() {return relationshipProperty;}
+
+    public RequestConfiguration requestConfiguration() {return requestConfiguration;}
+
+    public TelemetryBundle telemetryBundle() {return telemetryBundle;}
+}
