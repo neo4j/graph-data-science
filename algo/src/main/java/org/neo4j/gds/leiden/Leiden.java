@@ -122,6 +122,7 @@ public class Leiden implements Algorithm<LeidenResult> {
     public LeidenResult compute() {
         progressTracker.beginSubTask(/*Leiden*/);
         var workingGraph = rootGraph;
+        // only consulted from iteration 1 on, after the first aggregation; iteration 0 uses root node ids directly
         var workingNodeTranslator = NodeTranslator.IDENTITY;
         var nodeCount = workingGraph.nodeCount();
         var localMoveCommunities = LeidenUtils.createStartingCommunities(nodeCount, seedValues.orElse(null));

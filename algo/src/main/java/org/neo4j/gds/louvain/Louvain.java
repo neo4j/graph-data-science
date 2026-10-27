@@ -121,6 +121,7 @@ public final class Louvain implements Algorithm<LouvainResult> {
         progressTracker.beginSubTask();
 
         Graph workingGraph = rootGraph;
+        // only consulted from level 1 on, after the first aggregation; level 0 uses root node ids directly
         NodeTranslator workingNodeTranslator = NodeTranslator.IDENTITY;
         NodePropertyValues nextSeedingValues = seedingValues;
 

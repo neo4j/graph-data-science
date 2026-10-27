@@ -47,6 +47,8 @@ class GdlSupportPerMethodExtensionTest {
         assertThat(idOffsetIdFunction.of("b")).isEqualTo(43L);
         Assertions.assertThat(idOffsetNodeTranslator.toMappedNodeId(42L)).isEqualTo(0L);
         Assertions.assertThat(idOffsetNodeTranslator.toMappedNodeId(43L)).isEqualTo(1L);
+        Assertions.assertThat(idOffsetGraph.toMappedNodeId("a")).isEqualTo(0L);
+        Assertions.assertThat(idOffsetGraph.toMappedNodeId("b")).isEqualTo(1L);
     }
 
     @GdlGraph(graphNamePrefix = "withoutDatabase")
