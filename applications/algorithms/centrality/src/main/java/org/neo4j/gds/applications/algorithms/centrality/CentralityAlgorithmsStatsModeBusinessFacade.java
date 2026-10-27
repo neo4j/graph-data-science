@@ -20,11 +20,13 @@
 package org.neo4j.gds.applications.algorithms.centrality;
 
 import org.neo4j.gds.api.GraphName;
+import org.neo4j.gds.applications.algorithms.execution.ConfigurationProductsFactory;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.StatsResultBuilder;
 import org.neo4j.gds.applications.algorithms.machinery.StatsResultRenderer;
 import org.neo4j.gds.articulationpoints.ArticulationPointsBaseConfig;
 import org.neo4j.gds.articulationpoints.ArticulationPointsResult;
+import org.neo4j.gds.articulationpoints.ArticulationPointsToParameters;
 import org.neo4j.gds.beta.pregel.PregelResult;
 import org.neo4j.gds.betweenness.BetweennessCentralityBaseConfig;
 import org.neo4j.gds.betweenness.BetwennessCentralityResult;
@@ -45,13 +47,16 @@ import org.neo4j.gds.pagerank.PageRankResult;
 import java.util.Optional;
 
 public final class CentralityAlgorithmsStatsModeBusinessFacade {
+    private final ConfigurationProductsFactory configurationProductsFactory;
     private final InstrumentedCentralityAlgorithms instrumentedCentralityAlgorithms;
     private final Synchroniser synchroniser;
 
     CentralityAlgorithmsStatsModeBusinessFacade(
+        ConfigurationProductsFactory configurationProductsFactory,
         InstrumentedCentralityAlgorithms instrumentedCentralityAlgorithms,
         Synchroniser synchroniser
     ) {
+        this.configurationProductsFactory = configurationProductsFactory;
         this.instrumentedCentralityAlgorithms = instrumentedCentralityAlgorithms;
         this.synchroniser = synchroniser;
     }
@@ -74,9 +79,14 @@ public final class CentralityAlgorithmsStatsModeBusinessFacade {
         ArticulationPointsBaseConfig configuration,
         StatsResultBuilder<ArticulationPointsResult, RESULT> resultBuilder
     ) {
+        var configurationProducts = configurationProductsFactory.create(
+            configuration,
+            () -> ArticulationPointsToParameters.toParameters(configuration, false)
+        );
+
         return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.articulationPoints(
             graphName,
-            configuration,
+            configurationProducts,
             Optional.empty(),
             new StatsResultRenderer<>(resultBuilder),
             false

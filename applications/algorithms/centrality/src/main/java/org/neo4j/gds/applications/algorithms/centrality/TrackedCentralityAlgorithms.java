@@ -22,11 +22,11 @@ package org.neo4j.gds.applications.algorithms.centrality;
 import org.neo4j.gds.CentralityAlgorithmTasks;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
+import org.neo4j.gds.applications.algorithms.execution.ConfigurationProducts;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerManager;
-import org.neo4j.gds.articulationpoints.ArticulationPointsBaseConfig;
+import org.neo4j.gds.articulationPoints.ArticulationPointsParameters;
 import org.neo4j.gds.articulationpoints.ArticulationPointsResult;
-import org.neo4j.gds.articulationpoints.ArticulationPointsToParameters;
 import org.neo4j.gds.beta.pregel.PregelResult;
 import org.neo4j.gds.betweenness.BetweennessCentralityBaseConfig;
 import org.neo4j.gds.betweenness.BetwennessCentralityResult;
@@ -86,13 +86,14 @@ class TrackedCentralityAlgorithms {
 
     ArticulationPointsResult articulationPoints(
         Graph graph,
-        ArticulationPointsBaseConfig configuration,
-        boolean shouldComputeComponents
+        ConfigurationProducts<ArticulationPointsParameters> configurationProducts
     ) {
-        var task = CentralityAlgorithmTasks.articulationPoints(graph, configuration.concurrency());
-        var progressTracker = progressTrackerCreator.create(task, configuration);
+        var requestConfiguration = configurationProducts.requestConfiguration();
 
-        var params = ArticulationPointsToParameters.toParameters(configuration, shouldComputeComponents);
+        var task = CentralityAlgorithmTasks.articulationPoints(graph, requestConfiguration.concurrency());
+        var progressTracker = progressTrackerCreator.create(task, requestConfiguration);
+
+        var params = configurationProducts.parameters();
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.articulationPoints(graph, params, progressTracker),

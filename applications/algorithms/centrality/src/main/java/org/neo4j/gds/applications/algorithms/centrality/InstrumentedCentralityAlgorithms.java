@@ -20,12 +20,13 @@
 package org.neo4j.gds.applications.algorithms.centrality;
 
 import org.neo4j.gds.api.GraphName;
+import org.neo4j.gds.applications.algorithms.execution.ConfigurationProducts;
 import org.neo4j.gds.applications.algorithms.execution.LaunchConvenience;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmLabel;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.applications.algorithms.machinery.ResultRenderer;
 import org.neo4j.gds.applications.algorithms.machinery.SideEffect;
-import org.neo4j.gds.articulationpoints.ArticulationPointsBaseConfig;
+import org.neo4j.gds.articulationPoints.ArticulationPointsParameters;
 import org.neo4j.gds.articulationpoints.ArticulationPointsResult;
 import org.neo4j.gds.beta.pregel.PregelResult;
 import org.neo4j.gds.betweenness.BetweennessCentralityBaseConfig;
@@ -124,22 +125,21 @@ public final class InstrumentedCentralityAlgorithms {
 
     public <RESULT, METADATA> CompletableFuture<RESULT> articulationPoints(
         GraphName graphName,
-        ArticulationPointsBaseConfig configuration,
+        ConfigurationProducts<ArticulationPointsParameters> configurationProducts,
         Optional<SideEffect<ArticulationPointsResult, METADATA>> sideEffect,
         ResultRenderer<ArticulationPointsResult, RESULT, METADATA> resultRenderer,
         boolean shouldComputeComponents
     ) {
-        var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
+        var graphLoadETLBuilder = configurationProducts.graphLoadETLBuilder()
             .withGraphStoreFilteredETL(new UndirectedOnlyRequirement("Articulation Points"));
 
         return launchConvenience.launchAlgorithm(
             graphName,
-            configuration,
+            configurationProducts,
             graphLoadETLBuilder,
             (graphResources, __) -> algorithms.articulationPoints(
                 graphResources.graph(),
-                configuration,
-                shouldComputeComponents
+                configurationProducts
             ),
             () -> estimationFacade.articulationPoints(shouldComputeComponents),
             AlgorithmLabel.ArticulationPoints,

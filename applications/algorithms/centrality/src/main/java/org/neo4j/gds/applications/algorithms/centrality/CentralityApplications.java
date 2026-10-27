@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.applications.algorithms.centrality;
 
+import org.neo4j.gds.applications.algorithms.execution.ConfigurationProductsFactory;
 import org.neo4j.gds.applications.algorithms.execution.LaunchConvenience;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmEstimationTemplate;
@@ -71,16 +72,28 @@ public final class CentralityApplications {
             requestScopedDependencies.terminationFlag()
         );
 
-        var mutation = new CentralityAlgorithmsMutateModeBusinessFacade(mutateNodePropertyService, raw, synchroniser);
+        var configurationProductsFactory = ConfigurationProductsFactory.create(loggers.log());
 
-        var stats = new CentralityAlgorithmsStatsModeBusinessFacade(raw, synchroniser);
+        var mutation = new CentralityAlgorithmsMutateModeBusinessFacade(
+            mutateNodePropertyService,
+            configurationProductsFactory,
+            raw,
+            synchroniser
+        );
 
-        var streaming = new CentralityAlgorithmsStreamModeBusinessFacade(raw, synchroniser);
+        var stats = new CentralityAlgorithmsStatsModeBusinessFacade(configurationProductsFactory, raw, synchroniser);
+
+        var streaming = new CentralityAlgorithmsStreamModeBusinessFacade(
+            configurationProductsFactory,
+            raw,
+            synchroniser
+        );
 
         var writing = CentralityAlgorithmsWriteModeBusinessFacade.create(
             loggers.log(),
             requestScopedDependencies,
             writeContext,
+            configurationProductsFactory,
             raw,
             synchroniser
         );

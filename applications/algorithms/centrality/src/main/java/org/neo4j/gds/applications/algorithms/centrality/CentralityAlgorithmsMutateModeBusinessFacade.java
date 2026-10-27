@@ -20,6 +20,7 @@
 package org.neo4j.gds.applications.algorithms.centrality;
 
 import org.neo4j.gds.api.GraphName;
+import org.neo4j.gds.applications.algorithms.execution.ConfigurationProductsFactory;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.MutateNodePropertyService;
 import org.neo4j.gds.applications.algorithms.machinery.MutateResultRenderer;
@@ -28,6 +29,7 @@ import org.neo4j.gds.applications.algorithms.machinery.ResultBuilder;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.articulationpoints.ArticulationPointsMutateConfig;
 import org.neo4j.gds.articulationpoints.ArticulationPointsResult;
+import org.neo4j.gds.articulationpoints.ArticulationPointsToParameters;
 import org.neo4j.gds.beta.pregel.PregelResult;
 import org.neo4j.gds.betweenness.BetweennessCentralityMutateConfig;
 import org.neo4j.gds.betweenness.BetwennessCentralityResult;
@@ -60,15 +62,18 @@ import java.util.Optional;
 
 public class CentralityAlgorithmsMutateModeBusinessFacade {
     private final MutateNodePropertyService mutateNodePropertyService;
+    private final ConfigurationProductsFactory configurationProductsFactory;
     private final InstrumentedCentralityAlgorithms instrumentedCentralityAlgorithms;
     private final Synchroniser synchroniser;
 
     public CentralityAlgorithmsMutateModeBusinessFacade(
         MutateNodePropertyService mutateNodePropertyService,
+        ConfigurationProductsFactory configurationProductsFactory,
         InstrumentedCentralityAlgorithms instrumentedCentralityAlgorithms,
         Synchroniser synchroniser
     ) {
         this.mutateNodePropertyService = mutateNodePropertyService;
+        this.configurationProductsFactory = configurationProductsFactory;
         this.instrumentedCentralityAlgorithms = instrumentedCentralityAlgorithms;
         this.synchroniser = synchroniser;
     }
@@ -102,7 +107,10 @@ public class CentralityAlgorithmsMutateModeBusinessFacade {
 
         return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.articulationPoints(
             graphName,
-            configuration,
+            configurationProductsFactory.create(
+                configuration,
+                () -> ArticulationPointsToParameters.toParameters(configuration, false)
+            ),
             Optional.of(new MutateSideEffect<>(mutateStep)), // and this
             new MutateResultRenderer<>(configuration, resultBuilder), // and this
             false
