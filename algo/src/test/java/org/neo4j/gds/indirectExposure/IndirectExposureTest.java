@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -37,6 +38,7 @@ import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.function.ToLongFunction;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.neo4j.gds.indirectExposure.IndirectExposureComputation.DEFAULT_EXPOSURE;
@@ -79,6 +81,9 @@ class IndirectExposureTest {
 
     @Inject
     private IdFunction idFunction;
+
+    @Inject
+    private NodeTranslator nodeTranslator;
 
     @Test
     void compute(SoftAssertions softly) {
@@ -129,6 +134,8 @@ class IndirectExposureTest {
         var hops = result.hops();
         var parents = result.parents();
         var roots = result.roots();
+        var originalParents = result.parentValues(nodeTranslator);
+        var originalRoots = result.rootValues(nodeTranslator);
 
         var nodeVars = List.of("e00", "e11", "e12", "e13", "e21", "e22", "e23", "e24", "e31", "e41", "e42");
 
@@ -138,19 +145,18 @@ class IndirectExposureTest {
             var expectedExposure = (Double) expected.get(0);
             var expectedHop = (Long) expected.get(1);
 
-            long expectedParent = getId(expected.get(2));
-            long expectedRoot = getId(expected.get(3));
-
             softly.assertThat(exposures.get(nodeId)).as(nodeVar).isCloseTo(expectedExposure, offset);
             softly.assertThat(hops.get(nodeId)).as(nodeVar).isEqualTo(expectedHop);
-            softly.assertThat(parents.get(nodeId)).as(nodeVar).isEqualTo(expectedParent);
-            softly.assertThat(roots.get(nodeId)).as(nodeVar).isEqualTo(expectedRoot);
+            softly.assertThat(parents.get(nodeId)).as(nodeVar).isEqualTo(getId(expected.get(2), mappedIdFunction::of));
+            softly.assertThat(roots.get(nodeId)).as(nodeVar).isEqualTo(getId(expected.get(3), mappedIdFunction::of));
+            softly.assertThat(originalParents.longValue(nodeId)).as(nodeVar).isEqualTo(getId(expected.get(2), idFunction::of));
+            softly.assertThat(originalRoots.longValue(nodeId)).as(nodeVar).isEqualTo(getId(expected.get(3), idFunction::of));
         });
     }
 
-    private long getId(Object idObject) {
+    private static long getId(Object idObject, ToLongFunction<String> variableToId) {
         if (idObject instanceof String s) {
-            return this.idFunction.of(s);
+            return variableToId.applyAsLong(s);
         }
         if (idObject instanceof Long l) {
             return l;

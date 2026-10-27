@@ -63,8 +63,9 @@ public class IndirectExposureMutateStep implements MutateStep<IndirectExposureRe
 
         var exposure = NodePropertyRecord.of(exposures, result.exposureValues());
         var hops =  NodePropertyRecord.of(this.hops, result.hopValues());
-        var parents = NodePropertyRecord.of(this.parents, result.parentValues());
-        var roots = NodePropertyRecord.of(this.roots, result.rootValues());
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+        var parents = NodePropertyRecord.of(this.parents, result.parentValues(nodeTranslator));
+        var roots = NodePropertyRecord.of(this.roots, result.rootValues(nodeTranslator));
 
         return mutateNodePropertyService.mutateNodeProperties(
             graph,
