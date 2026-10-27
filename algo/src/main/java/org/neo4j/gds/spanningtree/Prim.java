@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.spanningtree;
 
+import org.neo4j.gds.TranslatedInputNode;
 import com.carrotsearch.hppc.BitSet;
 import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
@@ -54,7 +55,7 @@ public class Prim implements Algorithm<SpanningTree> {
     public Prim(
         Graph graph,
         DoubleUnaryOperator minMax,
-        long startNodeId,
+        TranslatedInputNode startNodeId,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
@@ -62,7 +63,7 @@ public class Prim implements Algorithm<SpanningTree> {
         this.terminationFlag = terminationFlag;
         this.graph = graph;
         this.minMax = minMax;
-        this.startNodeId = startNodeId;
+        this.startNodeId = startNodeId.node();
     }
 
     @Override

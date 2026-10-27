@@ -31,7 +31,8 @@ import java.util.Optional;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
-class SteinerTreeResultBuilderForStreamMode implements StreamResultBuilder<SteinerTreeResult, SpanningTreeStreamResult> {
+class SteinerTreeResultBuilderForStreamMode implements
+    StreamResultBuilder<SteinerTreeResult, SpanningTreeStreamResult> {
 
     private final SteinerTreeStreamConfig configuration;
 
@@ -49,21 +50,21 @@ class SteinerTreeResultBuilderForStreamMode implements StreamResultBuilder<Stein
 
         var steinerTreeResult = result.get();
 
-        var sourceNodeId = configuration.sourceNode();
+        var sourceNodeId = configuration.sourceNode().node();
         var parents = steinerTreeResult.parentArray();
         var costs = steinerTreeResult.relationshipToParentCost();
 
         return LongStream.range(IdMap.START_NODE_ID, nodeTranslator.nodeCount())
             .filter(nodeId -> parents.get(nodeId) != ShortestPathsSteinerAlgorithm.PRUNED)
             .mapToObj(nodeId -> {
-                    var originalNodeId = nodeTranslator.toOriginalNodeId(nodeId);
-                    var parentNodeId = (sourceNodeId == originalNodeId)
-                        ? sourceNodeId
-                        : nodeTranslator.toOriginalNodeId(parents.get(nodeId));
-                    var cost = costs.get(nodeId);
+                var originalNodeId = nodeTranslator.toOriginalNodeId(nodeId);
+                var parentNodeId = (sourceNodeId == originalNodeId)
+                    ? sourceNodeId
+                    : nodeTranslator.toOriginalNodeId(parents.get(nodeId));
+                var cost = costs.get(nodeId);
 
-                    return new SpanningTreeStreamResult(originalNodeId, parentNodeId, cost);
-                }
+                return new SpanningTreeStreamResult(originalNodeId, parentNodeId, cost);
+            }
             );
     }
 }

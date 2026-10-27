@@ -27,6 +27,7 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.TestProgressTracker;
 import org.neo4j.gds.TestSupport;
@@ -83,22 +84,21 @@ final class DeltaSteppingTest {
 
         // https://en.wikipedia.org/wiki/Shortest_path_problem#/media/File:Shortest_path_with_direct_weights.svg
         @GdlGraphs({@GdlGraph, @GdlGraph(graphNamePrefix = "offset", idOffset = 42)})
-        private static final String DB_CYPHER =
-            "CREATE" +
-                "  (a:A)" +
-                ", (b:B)" +
-                ", (c:C)" +
-                ", (d:D)" +
-                ", (e:E)" +
-                ", (f:F)" +
+        private static final String DB_CYPHER = "CREATE" +
+            "  (a:A)" +
+            ", (b:B)" +
+            ", (c:C)" +
+            ", (d:D)" +
+            ", (e:E)" +
+            ", (f:F)" +
 
-                ", (a)-[:TYPE {cost: 4}]->(b)" +
-                ", (a)-[:TYPE {cost: 2}]->(c)" +
-                ", (b)-[:TYPE {cost: 5}]->(c)" +
-                ", (b)-[:TYPE {cost: 10}]->(d)" +
-                ", (c)-[:TYPE {cost: 3}]->(e)" +
-                ", (d)-[:TYPE {cost: 11}]->(f)" +
-                ", (e)-[:TYPE {cost: 4}]->(d)";
+            ", (a)-[:TYPE {cost: 4}]->(b)" +
+            ", (a)-[:TYPE {cost: 2}]->(c)" +
+            ", (b)-[:TYPE {cost: 5}]->(c)" +
+            ", (b)-[:TYPE {cost: 10}]->(d)" +
+            ", (c)-[:TYPE {cost: 3}]->(e)" +
+            ", (d)-[:TYPE {cost: 11}]->(f)" +
+            ", (e)-[:TYPE {cost: 4}]->(d)";
 
         @Inject
         private Graph graph;
@@ -129,7 +129,11 @@ final class DeltaSteppingTest {
 
             var sourceNode = idFunction.of("a");
 
-            var config = new DeltaSteppingParameters(sourceNode, delta, new Concurrency(concurrency));
+            var config = new DeltaSteppingParameters(
+                new TranslatedInputNode(sourceNode),
+                delta,
+                new Concurrency(concurrency)
+            );
 
             var paths = DeltaStepping
                 .of(graph, config, DefaultPool.INSTANCE, ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE)
@@ -162,7 +166,11 @@ final class DeltaSteppingTest {
             var paths = DeltaStepping
                 .of(
                     graph,
-                    new DeltaSteppingParameters(sourceNode, delta, new Concurrency(concurrency)),
+                    new DeltaSteppingParameters(
+                        new TranslatedInputNode(sourceNode),
+                        delta,
+                        new Concurrency(concurrency)
+                    ),
                     DefaultPool.INSTANCE,
                     ProgressTracker.NULL_TRACKER,
                     TerminationFlag.RUNNING_TRUE
@@ -191,16 +199,17 @@ final class DeltaSteppingTest {
             );
 
             DeltaStepping.of(
-                    graph,
-                    new DeltaSteppingParameters(
-                        mappedIdFunction.of("c"),
-                        5,
-                        new Concurrency(4)
-                    ),
-                    DefaultPool.INSTANCE,
-                    testTracker,
-                    TerminationFlag.RUNNING_TRUE
-                ).compute()
+                graph,
+                new DeltaSteppingParameters(
+                    new TranslatedInputNode(mappedIdFunction.of("c")),
+                    5,
+                    new Concurrency(4)
+                ),
+                DefaultPool.INSTANCE,
+                testTracker,
+                TerminationFlag.RUNNING_TRUE
+            )
+                .compute()
                 .pathFindingResult()
                 .pathSet();
 
@@ -235,28 +244,27 @@ final class DeltaSteppingTest {
 
         // https://www.cise.ufl.edu/~sahni/cop3530/slides/lec326.pdf without relationship id 14
         @GdlGraphs({@GdlGraph, @GdlGraph(graphNamePrefix = "offset", idOffset = 42)})
-        private static final String DB_CYPHER2 =
-            "CREATE" +
-                "  (n1:Label)" +
-                ", (n2:Label)" +
-                ", (n3:Label)" +
-                ", (n4:Label)" +
-                ", (n5:Label)" +
-                ", (n6:Label)" +
-                ", (n7:Label)" +
+        private static final String DB_CYPHER2 = "CREATE" +
+            "  (n1:Label)" +
+            ", (n2:Label)" +
+            ", (n3:Label)" +
+            ", (n4:Label)" +
+            ", (n5:Label)" +
+            ", (n6:Label)" +
+            ", (n7:Label)" +
 
-                ", (n1)-[:TYPE {cost: 6}]->(n2)" +
-                ", (n1)-[:TYPE {cost: 2}]->(n3)" +
-                ", (n1)-[:TYPE {cost: 16}]->(n4)" +
-                ", (n2)-[:TYPE {cost: 4}]->(n5)" +
-                ", (n2)-[:TYPE {cost: 5}]->(n4)" +
-                ", (n3)-[:TYPE {cost: 7}]->(n2)" +
-                ", (n3)-[:TYPE {cost: 3}]->(n5)" +
-                ", (n3)-[:TYPE {cost: 8}]->(n6)" +
-                ", (n4)-[:TYPE {cost: 7}]->(n3)" +
-                ", (n5)-[:TYPE {cost: 4}]->(n4)" +
-                ", (n5)-[:TYPE {cost: 10}]->(n7)" +
-                ", (n6)-[:TYPE {cost: 1}]->(n7)";
+            ", (n1)-[:TYPE {cost: 6}]->(n2)" +
+            ", (n1)-[:TYPE {cost: 2}]->(n3)" +
+            ", (n1)-[:TYPE {cost: 16}]->(n4)" +
+            ", (n2)-[:TYPE {cost: 4}]->(n5)" +
+            ", (n2)-[:TYPE {cost: 5}]->(n4)" +
+            ", (n3)-[:TYPE {cost: 7}]->(n2)" +
+            ", (n3)-[:TYPE {cost: 3}]->(n5)" +
+            ", (n3)-[:TYPE {cost: 8}]->(n6)" +
+            ", (n4)-[:TYPE {cost: 7}]->(n3)" +
+            ", (n5)-[:TYPE {cost: 4}]->(n4)" +
+            ", (n5)-[:TYPE {cost: 10}]->(n7)" +
+            ", (n6)-[:TYPE {cost: 1}]->(n7)";
 
         @Inject
         private Graph graph;
@@ -291,7 +299,11 @@ final class DeltaSteppingTest {
             var paths = DeltaStepping
                 .of(
                     graph,
-                    new DeltaSteppingParameters(sourceNode, delta, new Concurrency(concurrency)),
+                    new DeltaSteppingParameters(
+                        new TranslatedInputNode(sourceNode),
+                        delta,
+                        new Concurrency(concurrency)
+                    ),
                     DefaultPool.INSTANCE,
                     ProgressTracker.NULL_TRACKER,
                     TerminationFlag.RUNNING_TRUE
@@ -313,22 +325,21 @@ final class DeltaSteppingTest {
     @TestInstance(value = TestInstance.Lifecycle.PER_CLASS)
     class Graph3 {
         @GdlGraph
-        private static final String DB_CYPHER =
-            "CREATE" +
-                "  (a:A)" +
-                ", (b:B)" +
-                ", (c:C)" +
-                ", (d:D)" +
-                ", (e:E)" +
-                ", (f:F)" +
+        private static final String DB_CYPHER = "CREATE" +
+            "  (a:A)" +
+            ", (b:B)" +
+            ", (c:C)" +
+            ", (d:D)" +
+            ", (e:E)" +
+            ", (f:F)" +
 
-                ", (a)-[:TYPE]->(b)" +
-                ", (a)-[:TYPE]->(c)" +
-                ", (b)-[:TYPE]->(c)" +
-                ", (b)-[:TYPE]->(d)" +
-                ", (c)-[:TYPE]->(e)" +
-                ", (d)-[:TYPE]->(f)" +
-                ", (e)-[:TYPE]->(d)";
+            ", (a)-[:TYPE]->(b)" +
+            ", (a)-[:TYPE]->(c)" +
+            ", (b)-[:TYPE]->(c)" +
+            ", (b)-[:TYPE]->(d)" +
+            ", (c)-[:TYPE]->(e)" +
+            ", (d)-[:TYPE]->(f)" +
+            ", (e)-[:TYPE]->(d)";
 
         @Inject
         private TestGraph graph;
@@ -353,7 +364,11 @@ final class DeltaSteppingTest {
             var paths = DeltaStepping
                 .of(
                     graph,
-                    new DeltaSteppingParameters(sourceNode, delta, new Concurrency(concurrency)),
+                    new DeltaSteppingParameters(
+                        new TranslatedInputNode(sourceNode),
+                        delta,
+                        new Concurrency(concurrency)
+                    ),
                     DefaultPool.INSTANCE,
                     ProgressTracker.NULL_TRACKER,
                     TerminationFlag.RUNNING_TRUE
@@ -370,7 +385,8 @@ final class DeltaSteppingTest {
         }
     }
 
-    private DeltaSteppingTest() {}
+    private DeltaSteppingTest() {
+    }
 
     @Test
     void shouldGiveSameResultsAsDijkstra() {
@@ -390,7 +406,7 @@ final class DeltaSteppingTest {
 
         var deltaStepping = DeltaStepping.of(
             newGraph,
-            DeltaSteppingParameters.withDefaultDelta(start, new Concurrency(concurrency)),
+            DeltaSteppingParameters.withDefaultDelta(new TranslatedInputNode(start), new Concurrency(concurrency)),
             DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -399,7 +415,7 @@ final class DeltaSteppingTest {
         var dijkstraAlgo = DijkstraFactory
             .singleSource(
                 newGraph,
-                start,
+                new TranslatedInputNode(start),
                 true,
                 Optional.empty(),
                 ProgressTracker.NULL_TRACKER,
@@ -431,18 +447,19 @@ final class DeltaSteppingTest {
     }
 
     @Test
-    void shouldThrowForNegativeWeights(){
+    void shouldThrowForNegativeWeights() {
         var graph = GdlFactory.of("(a)-[R{w: -100}]->(b)").build().getUnion();
 
         var deltaStepping = DeltaStepping.of(
             graph,
-            DeltaSteppingParameters.withDefaultDelta(0, new Concurrency(1)),
+            DeltaSteppingParameters.withDefaultDelta(new TranslatedInputNode(0), new Concurrency(1)),
             DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
 
-        assertThatThrownBy(() -> deltaStepping.compute().pathFindingResult().pathSet().stream().toList()).hasMessageContaining("negative");
+        assertThatThrownBy(() -> deltaStepping.compute().pathFindingResult().pathSet().stream().toList())
+            .hasMessageContaining("negative");
     }
 
 }

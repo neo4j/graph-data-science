@@ -19,15 +19,16 @@
  */
 package org.neo4j.gds.paths.delta;
 
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.AlgorithmParameters;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
 public record DeltaSteppingParameters(
-    long sourceNode,
+    TranslatedInputNode sourceNode,
     double delta,
     Concurrency concurrency
 ) implements AlgorithmParameters {
-    public static DeltaSteppingParameters withDefaultDelta(long sourceNode, Concurrency concurrency) {
+    public static DeltaSteppingParameters withDefaultDelta(TranslatedInputNode sourceNode, Concurrency concurrency) {
         return new DeltaSteppingParameters(sourceNode, 2.0, concurrency);
     }
 }

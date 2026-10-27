@@ -53,7 +53,7 @@ class BfsStreamResultBuilder implements StreamResultBuilder<HugeLongArray, Trave
         if (result.isEmpty()) return Stream.empty();
 
         return TraverseStreamComputationResultConsumer.consume(
-            configuration.sourceNode(),
+            configuration.sourceNode().node(),
             result.get(),
             nodeTranslator::toOriginalNodeId,
             TraversalStreamResult::new,

@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.steiner;
 
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.TranslatedListInputNodes;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.Orientation;
@@ -76,7 +77,7 @@ class ShortestPathsSteinerAlgorithmTest {
         long[] a = SteinerTestUtils.getNodes(mappedIdFunction::of, 10);
         var steinerTreeResult = new ShortestPathsSteinerAlgorithm(
             graph,
-            a[0],
+            new TranslatedInputNode(a[0]),
             new TranslatedListInputNodes(List.of(a[4], a[7], a[8])),
             2.0,
             new Concurrency(1),

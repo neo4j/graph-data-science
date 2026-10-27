@@ -37,7 +37,7 @@ public interface DijkstraBaseConfig extends AlgoBaseConfig, SourceNodeConfig, Re
     @Configuration.Ignore
     default DijkstraSingleSourceParameters toSingleSourceParameters(NodeTranslator nodeTranslator) {
         return new DijkstraSingleSourceParameters(
-            nodeTranslator.toMappedNodeId(sourceNode())
+            sourceNode().translate(nodeTranslator)
         );
     }
 }

@@ -42,7 +42,8 @@ public interface KSpanningTreeBaseConfig extends SpanningTreeBaseConfig {
     ) {
         if (!graphStore.schema().filterRelationshipTypes(Set.copyOf(selectedRelationshipTypes)).isUndirected()) {
             throw new IllegalArgumentException(
-                "The K-Spanning Tree algorithm works only with undirected graphs. Please orient the edges properly");
+                "The K-Spanning Tree algorithm works only with undirected graphs. Please orient the edges properly"
+            );
         }
     }
 
@@ -50,7 +51,7 @@ public interface KSpanningTreeBaseConfig extends SpanningTreeBaseConfig {
     default KSpanningTreeParameters toKSpanningTreeParameters(NodeTranslator nodeTranslator) {
         return new KSpanningTreeParameters(
             objective(),
-            nodeTranslator.toMappedNodeId(sourceNode()),
+            sourceNode().translate(nodeTranslator),
             k(),
             concurrency()
         );

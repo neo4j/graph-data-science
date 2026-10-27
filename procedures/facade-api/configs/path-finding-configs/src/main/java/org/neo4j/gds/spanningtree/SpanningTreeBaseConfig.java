@@ -51,7 +51,7 @@ public interface SpanningTreeBaseConfig extends
     default SpanningTreeParameters toParameters(NodeTranslator nodeTranslator) {
         return new SpanningTreeParameters(
             objective(),
-            nodeTranslator.toMappedNodeId(sourceNode())
+            sourceNode().translate(nodeTranslator)
         );
     }
 
@@ -62,7 +62,7 @@ public interface SpanningTreeBaseConfig extends
         Collection<RelationshipType> selectedRelationshipTypes
     ) {
         var schema = graphStore.schema();
-        if(schema.isUndirected()) {
+        if (schema.isUndirected()) {
             // nothing to see here, don't go filtering unnecessary
             return;
         }
@@ -72,7 +72,8 @@ public interface SpanningTreeBaseConfig extends
                 formatWithLocale(
                     "The Spanning Tree algorithm works only with undirected graphs. Selected relationships `%s` are not all undirected. Please orient the edges properly",
                     selectedRelationshipTypes.stream().map(RelationshipType::name).collect(Collectors.toSet())
-                ));
+                )
+            );
         }
     }
 

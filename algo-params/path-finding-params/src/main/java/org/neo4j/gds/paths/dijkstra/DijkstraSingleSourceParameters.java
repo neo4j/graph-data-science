@@ -19,11 +19,12 @@
  */
 package org.neo4j.gds.paths.dijkstra;
 
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.AlgorithmParameters;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
 public record DijkstraSingleSourceParameters(
-    long sourceNode
+    TranslatedInputNode sourceNode
 ) implements AlgorithmParameters {
     private static final Concurrency SINGLE_THREADED = new Concurrency(1);
 

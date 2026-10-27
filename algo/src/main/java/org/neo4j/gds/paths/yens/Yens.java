@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.paths.yens;
 
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -78,8 +79,8 @@ public final class Yens implements Algorithm<PathFindingResult> {
     private Yens(
         Graph graph,
         boolean trackRelationships,
-        long sourceNode,
-        long targetNode,
+        TranslatedInputNode sourceNode,
+        TranslatedInputNode targetNode,
         int k,
         Concurrency concurrency,
         ProgressTracker progressTracker,
@@ -89,8 +90,8 @@ public final class Yens implements Algorithm<PathFindingResult> {
         this.terminationFlag = terminationFlag;
         this.graph = graph;
         this.trackRelationships = trackRelationships;
-        this.sourceNode = sourceNode;
-        this.targetNode = targetNode;
+        this.sourceNode = sourceNode.node();
+        this.targetNode = targetNode.node();
         this.k = k;
         this.concurrency = concurrency;
     }
@@ -166,16 +167,18 @@ public final class Yens implements Algorithm<PathFindingResult> {
     ) {
         var tasks = new ArrayList<YensTask>();
         for (int concurrentId = 0; concurrentId < concurrency.value(); ++concurrentId) {
-            tasks.add(new YensTask(
-                graph.concurrentCopy(),
-                targetNode,
-                kShortestPaths,
-                candidatePathsQueue,
-                currentSpurIndexId,
-                trackRelationships,
-                k,
-                terminationFlag
-            ));
+            tasks.add(
+                new YensTask(
+                    graph.concurrentCopy(),
+                    targetNode,
+                    kShortestPaths,
+                    candidatePathsQueue,
+                    currentSpurIndexId,
+                    trackRelationships,
+                    k,
+                    terminationFlag
+                )
+            );
         }
         return tasks;
     }
@@ -183,7 +186,7 @@ public final class Yens implements Algorithm<PathFindingResult> {
     private Optional<PathResult> findFirstPath() {
         var dijkstra = new Dijkstra(
             graph,
-            sourceNode,
+            new TranslatedInputNode(sourceNode),
             new SingleTarget(targetNode),
             trackRelationships,
             Optional.empty(),

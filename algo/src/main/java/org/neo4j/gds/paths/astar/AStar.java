@@ -20,13 +20,14 @@
 package org.neo4j.gds.paths.astar;
 
 import org.neo4j.gds.Algorithm;
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.core.utils.paged.HugeLongDoubleMap;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.paths.dijkstra.Dijkstra;
 import org.neo4j.gds.paths.dijkstra.PathFindingResult;
 import org.neo4j.gds.paths.dijkstra.SingleTarget;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Optional;
@@ -50,16 +51,20 @@ public final class AStar implements Algorithm<PathFindingResult> {
         var longitudeProperty = parameters.longitudeProperty();
 
         if (!graph.availableNodeProperties().contains(latitudeProperty)) {
-            throw new IllegalArgumentException(formatWithLocale(
-                "The property `%s` has not been loaded",
-                latitudeProperty
-            ));
+            throw new IllegalArgumentException(
+                formatWithLocale(
+                    "The property `%s` has not been loaded",
+                    latitudeProperty
+                )
+            );
         }
         if (!graph.availableNodeProperties().contains(longitudeProperty)) {
-            throw new IllegalArgumentException(formatWithLocale(
-                "The property `%s` has not been loaded",
-                longitudeProperty
-            ));
+            throw new IllegalArgumentException(
+                formatWithLocale(
+                    "The property `%s` has not been loaded",
+                    longitudeProperty
+                )
+            );
         }
 
         var latitudeProperties = graph.nodeProperties(latitudeProperty);
@@ -74,7 +79,7 @@ public final class AStar implements Algorithm<PathFindingResult> {
         var dijkstra = new Dijkstra(
             graph,
             sourceNode,
-            new SingleTarget(targetNode),
+            new SingleTarget(targetNode.node()),
             false,
             Optional.of(heuristic),
             progressTracker,
@@ -84,7 +89,7 @@ public final class AStar implements Algorithm<PathFindingResult> {
         return new AStar(dijkstra);
     }
 
-    
+
     @Override
     public PathFindingResult compute() {
         return dijkstra.compute();
@@ -108,12 +113,12 @@ public final class AStar implements Algorithm<PathFindingResult> {
         HaversineHeuristic(
             NodePropertyValues latitudeProperties,
             NodePropertyValues longitudeProperties,
-            long targetNode
+            TranslatedInputNode targetNode
         ) {
             this.latitudeProperties = latitudeProperties;
             this.longitudeProperties = longitudeProperties;
-            this.targetLatitude = latitudeProperties.doubleValue(targetNode);
-            this.targetLongitude = longitudeProperties.doubleValue(targetNode);
+            this.targetLatitude = latitudeProperties.doubleValue(targetNode.node());
+            this.targetLongitude = longitudeProperties.doubleValue(targetNode.node());
             this.distanceCache = new HugeLongDoubleMap();
         }
 
@@ -143,9 +148,8 @@ public final class AStar implements Algorithm<PathFindingResult> {
             var lat1 = Math.toRadians(sourceLatitude);
             var lat2 = Math.toRadians(targetLatitude);
 
-            var a = Math.pow(Math.sin(latitudeDistance / 2), 2)
-                    + Math.pow(Math.sin(longitudeDistance / 2), 2)
-                      * Math.cos(lat1) * Math.cos(lat2);
+            var a = Math.pow(Math.sin(latitudeDistance / 2), 2) + Math.pow(Math.sin(longitudeDistance / 2), 2) * Math
+                .cos(lat1) * Math.cos(lat2);
 
             var c = 2 * Math.asin(Math.sqrt(a));
 

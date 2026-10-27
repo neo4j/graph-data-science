@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.config;
 
+import org.neo4j.gds.InputNode;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.GraphStore;
@@ -38,7 +39,7 @@ class SourceNodeConfigTest {
     @Test
     void shouldThrowForInvalidNode() {
         var config = mock(SourceNodeConfig.class);
-        when(config.sourceNode()).thenReturn(100L);
+        when(config.sourceNode()).thenReturn(new InputNode(100L));
 
         var graphStore = mock(GraphStore.class);
         var idMap = mock(IdMap.class);
@@ -46,18 +47,20 @@ class SourceNodeConfigTest {
         when(idMap.containsOriginalId(anyLong())).thenReturn(false);
 
         doCallRealMethod().when(config).validateSourceNode(graphStore, List.of(NodeLabel.of("Node")), List.of());
-        assertThatThrownBy(() -> config.validateSourceNode(
-            graphStore,
-            List.of(NodeLabel.of("Node")),
-            List.of()
-        ))
+        assertThatThrownBy(
+            () -> config.validateSourceNode(
+                graphStore,
+                List.of(NodeLabel.of("Node")),
+                List.of()
+            )
+        )
             .hasMessageContaining("sourceNode nodes do not exist in the in-memory graph: [100]");
     }
 
     @Test
     void shouldNotThrowForExistingNode() {
         var config = mock(SourceNodeConfig.class);
-        when(config.sourceNode()).thenReturn(100L);
+        when(config.sourceNode()).thenReturn(new InputNode(100L));
 
         var graphStore = mock(GraphStore.class);
         var idMap = mock(IdMap.class);
@@ -67,11 +70,13 @@ class SourceNodeConfigTest {
         when(idMap.nodeLabels(anyLong())).thenReturn(List.of(NodeLabel.of("Node")));
 
         doCallRealMethod().when(config).validateSourceNode(graphStore, List.of(NodeLabel.of("Node")), List.of());
-        assertThatNoException().isThrownBy(() -> config.validateSourceNode(
-            graphStore,
-            List.of(NodeLabel.of("Node")),
-            List.of()
-        ));
+        assertThatNoException().isThrownBy(
+            () -> config.validateSourceNode(
+                graphStore,
+                List.of(NodeLabel.of("Node")),
+                List.of()
+            )
+        );
     }
 
 }

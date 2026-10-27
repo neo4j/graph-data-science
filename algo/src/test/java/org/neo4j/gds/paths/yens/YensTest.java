@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.Aggregation;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.TestProgressTracker;
@@ -60,8 +61,7 @@ class YensTest {
 
     // https://en.wikipedia.org/wiki/Yen%27s_algorithm#/media/File:Yen's_K-Shortest_Path_Algorithm,_K=3,_A_to_F.gif
     @GdlGraph(aggregation = Aggregation.SINGLE)
-    private static final String DB_CYPHER =
-        "CREATE" +
+    private static final String DB_CYPHER = "CREATE" +
         "  (c:C {id: 0})" +
         ", (d:D {id: 1})" +
         ", (e:E {id: 2})" +
@@ -146,8 +146,8 @@ class YensTest {
     @Test
     void shouldLogProgress() {
         var parameters = new YensParameters(
-            mappedIdFunction.of("c"),
-            mappedIdFunction.of("h"),
+            new TranslatedInputNode(mappedIdFunction.of("c")),
+            new TranslatedInputNode(mappedIdFunction.of("h")),
             3,
             new Concurrency(1)
         );
@@ -188,8 +188,8 @@ class YensTest {
     @Test
     void shouldLogProgressIfNothingToDo() {
         var parameters = new YensParameters(
-            mappedIdFunction.of("z"),
-            mappedIdFunction.of("h"),
+            new TranslatedInputNode(mappedIdFunction.of("z")),
+            new TranslatedInputNode(mappedIdFunction.of("h")),
             3,
             new Concurrency(1)
         );
@@ -240,8 +240,8 @@ class YensTest {
 
 
         var parameters = new YensParameters(
-            firstResult.sourceNode(),
-            firstResult.targetNode(),
+            new TranslatedInputNode(firstResult.sourceNode()),
+            new TranslatedInputNode(firstResult.targetNode()),
             expectedPathResults.size(),
             new Concurrency(4)
         );
@@ -262,19 +262,24 @@ class YensTest {
     ) {
         var index = new MutableInt(0);
         return expectedPaths.stream()
-            .map(expectedPath -> new GDLHandler.Builder()
-                .setNextVertexId(variable -> variable
-                    .map(idFunction::of)
-                    .orElseThrow(() -> new IllegalArgumentException("Path must not contain anonymous nodes.")))
-                .buildFromString(expectedPath)
+            .map(
+                expectedPath -> new GDLHandler.Builder()
+                    .setNextVertexId(
+                        variable -> variable
+                            .map(idFunction::of)
+                            .orElseThrow(() -> new IllegalArgumentException("Path must not contain anonymous nodes."))
+                    )
+                    .buildFromString(expectedPath)
             )
             .map(gdl -> {
-                var sourceNode = gdl.getVertices().stream()
+                var sourceNode = gdl.getVertices()
+                    .stream()
                     .filter(v -> gdl.getEdges().stream().allMatch(e -> e.getTargetVertexId() != v.getId()))
                     .findFirst()
                     .orElseThrow();
 
-                var targetNode = gdl.getVertices().stream()
+                var targetNode = gdl.getVertices()
+                    .stream()
                     .filter(v -> gdl.getEdges().stream().allMatch(e -> e.getSourceVertexId() != v.getId()))
                     .findFirst()
                     .orElseThrow();
@@ -324,8 +329,7 @@ class YensTest {
     class MultiGraph {
 
         @GdlGraph
-        private static final String DB_CYPHER =
-            "CREATE" +
+        private static final String DB_CYPHER = "CREATE" +
             "  (a { id: 0 })" +
             ", (b { id: 1 })" +
             ", (c { id: 2 })" +

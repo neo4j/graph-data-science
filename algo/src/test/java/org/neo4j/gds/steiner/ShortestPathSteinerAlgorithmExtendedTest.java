@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.steiner;
 
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.TranslatedListInputNodes;
 import com.carrotsearch.hppc.BitSet;
 import org.junit.jupiter.api.Test;
@@ -159,7 +160,7 @@ class ShortestPathSteinerAlgorithmExtendedTest {
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE,
             graph,
-            a[0],
+            new TranslatedInputNode(a[0]),
             new TranslatedListInputNodes(List.of(a[2], a[5])),
             delta,
             new Concurrency(1),
@@ -186,7 +187,7 @@ class ShortestPathSteinerAlgorithmExtendedTest {
         var a = SteinerTestUtils.getNodes(lineMappedIdFunction::of, 5);
         var steinerTreeResult = new ShortestPathsSteinerAlgorithm(
             lineGraph,
-            a[0],
+            new TranslatedInputNode(a[0]),
             new TranslatedListInputNodes(List.of(a[2], a[4])),
             2.0,
             new Concurrency(1),
@@ -246,7 +247,7 @@ class ShortestPathSteinerAlgorithmExtendedTest {
         var a = SteinerTestUtils.getNodes(extMappedIdFunction::of, 7);
         var steinerTreeResult = new ShortestPathsSteinerAlgorithm(
             extGraph,
-            a[0],
+            new TranslatedInputNode(a[0]),
             new TranslatedListInputNodes(List.of(a[2], a[3])),
             2.0,
             new Concurrency(1),
@@ -282,7 +283,7 @@ class ShortestPathSteinerAlgorithmExtendedTest {
         var a = SteinerTestUtils.getNodes(triangleMappedIdFunction::of, 4);
         var steinerTreeResult = new ShortestPathsSteinerAlgorithm(
             triangleGraph,
-            a[0],
+            new TranslatedInputNode(a[0]),
             new TranslatedListInputNodes(List.of(a[1], a[3])),
             2.0,
             new Concurrency(1),

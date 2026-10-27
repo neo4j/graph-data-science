@@ -27,7 +27,8 @@ import org.neo4j.gds.config.SourceNodeConfig;
 import org.neo4j.gds.config.TargetNodeConfig;
 import org.neo4j.gds.paths.astar.AStarParameters;
 
-public interface ShortestPathAStarBaseConfig extends TargetNodeConfig,
+public interface ShortestPathAStarBaseConfig extends
+    TargetNodeConfig,
     AlgoBaseConfig,
     SourceNodeConfig,
     RelationshipWeightConfig {
@@ -44,8 +45,8 @@ public interface ShortestPathAStarBaseConfig extends TargetNodeConfig,
         return new AStarParameters(
             longitudeProperty(),
             latitudeProperty(),
-            nodeTranslator.toMappedNodeId(sourceNode()),
-            nodeTranslator.toMappedNodeId(targetNode()),
+            sourceNode().translate(nodeTranslator),
+            targetNode().translate(nodeTranslator),
             concurrency()
         );
     }

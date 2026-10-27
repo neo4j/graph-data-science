@@ -19,14 +19,15 @@
  */
 package org.neo4j.gds.paths.dijkstra;
 
+import org.neo4j.gds.TranslatedInputNodes;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.TestGraph;
-import org.neo4j.gds.TranslatedInputNodes;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
@@ -85,7 +86,7 @@ final class DijkstraTest {
 
             var paths = new Dijkstra(
                 graph,
-                mappedIdFunction.of("f"),
+                new TranslatedInputNode(mappedIdFunction.of("f")),
                 new SingleTarget(mappedIdFunction.of("a")),
                 false,
                 Optional.empty(),
@@ -113,7 +114,7 @@ final class DijkstraTest {
 
             var path = new Dijkstra(
                 graph,
-                mappedIdFunction.of("a"),
+                new TranslatedInputNode(mappedIdFunction.of("a")),
                 new SingleTarget(mappedIdFunction.of("f")),
                 false,
                 Optional.empty(),
@@ -137,7 +138,7 @@ final class DijkstraTest {
 
             var dijkstra = new Dijkstra(
                 graph,
-                mappedIdFunction.of(expectedPath.getFirst()),
+                new TranslatedInputNode(mappedIdFunction.of(expectedPath.getFirst())),
                 new SingleTarget(mappedIdFunction.of(expectedPath.getLast())),
                 false,
                 Optional.empty(),
@@ -162,7 +163,7 @@ final class DijkstraTest {
 
             var path = new Dijkstra(
                 graph,
-                mappedIdFunction.of("a"),
+                new TranslatedInputNode(mappedIdFunction.of("a")),
                 new SingleTarget(mappedIdFunction.of("f")),
                 true,
                 Optional.empty(),
@@ -210,7 +211,7 @@ final class DijkstraTest {
 
             var paths = new Dijkstra(
                 graph,
-                mappedIdFunction.of("a"),
+                new TranslatedInputNode(mappedIdFunction.of("a")),
                 new AllTargets(),
                 false,
                 Optional.empty(),
@@ -233,7 +234,7 @@ final class DijkstraTest {
 
             var paths = new Dijkstra(
                 graph,
-                mappedIdFunction.of("c"),
+                new TranslatedInputNode(mappedIdFunction.of("c")),
                 new AllTargets(),
                 false,
                 Optional.empty(),
@@ -294,7 +295,7 @@ final class DijkstraTest {
 
             var path = new Dijkstra(
                 graph,
-                mappedIdFunction.of("n1"),
+                new TranslatedInputNode(mappedIdFunction.of("n1")),
                 new SingleTarget(mappedIdFunction.of("n7")),
                 false,
                 Optional.empty(),
@@ -316,7 +317,7 @@ final class DijkstraTest {
 
             var path = new Dijkstra(
                 graph,
-                mappedIdFunction.of("n1"),
+                new TranslatedInputNode(mappedIdFunction.of("n1")),
                 Targets.of(TranslatedInputNodes.of(n6, n7)),
                 false,
                 Optional.empty(),
@@ -346,7 +347,7 @@ final class DijkstraTest {
 
             var paths = new Dijkstra(
                 graph,
-                mappedIdFunction.of("n1"),
+                new TranslatedInputNode(mappedIdFunction.of("n1")),
                 new AllTargets(),
                 false,
                 Optional.empty(),
@@ -405,7 +406,7 @@ final class DijkstraTest {
 
             var path = new Dijkstra(
                 graph,
-                mappedIdFunction.of("a"),
+                new TranslatedInputNode(mappedIdFunction.of("a")),
                 new SingleTarget(mappedIdFunction.of("f")),
                 false,
                 Optional.of(heuristicFunction),

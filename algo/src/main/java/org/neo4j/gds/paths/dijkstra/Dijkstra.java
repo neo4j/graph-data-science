@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.paths.dijkstra;
 
+import org.neo4j.gds.TranslatedInputNode;
 import com.carrotsearch.hppc.BitSet;
 import com.carrotsearch.hppc.DoubleArrayDeque;
 import com.carrotsearch.hppc.LongArrayDeque;
@@ -70,19 +71,19 @@ public final class Dijkstra implements Algorithm<PathFindingResult> {
     private RelationshipFilter relationshipFilter = (sourceId, targetId, relationshipId) -> true;
 
 
-     public Dijkstra(
-         Graph graph,
-         long sourceNode,
-         Targets targets,
-         boolean trackRelationships,
-         Optional<HeuristicFunction> heuristicFunction,
-         ProgressTracker progressTracker,
-         TerminationFlag terminationFlag
-     ) {
+    public Dijkstra(
+        Graph graph,
+        TranslatedInputNode sourceNode,
+        Targets targets,
+        boolean trackRelationships,
+        Optional<HeuristicFunction> heuristicFunction,
+        ProgressTracker progressTracker,
+        TerminationFlag terminationFlag
+    ) {
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
         this.graph = graph;
-        this.sourceNode = sourceNode;
+        this.sourceNode = sourceNode.node();
         this.targets = targets;
         this.traversalState = CONTINUE;
         this.trackRelationships = trackRelationships;
@@ -245,9 +246,12 @@ public final class Dijkstra implements Algorithm<PathFindingResult> {
         boolean test(long source, long target, long relationshipId);
 
         default RelationshipFilter and(RelationshipFilter after) {
-            return (sourceNodeId, targetNodeId, relationshipId) ->
-                this.test(sourceNodeId, targetNodeId, relationshipId) &&
-                after.test(sourceNodeId, targetNodeId, relationshipId);
+            return (
+                sourceNodeId,
+                targetNodeId,
+                relationshipId
+            ) -> this.test(sourceNodeId, targetNodeId, relationshipId) && after
+                .test(sourceNodeId, targetNodeId, relationshipId);
         }
     }
 
@@ -261,5 +265,6 @@ public final class Dijkstra implements Algorithm<PathFindingResult> {
     }
 
     @FunctionalInterface
-    public interface HeuristicFunction extends LongToDoubleFunction {}
+    public interface HeuristicFunction extends LongToDoubleFunction {
+    }
 }

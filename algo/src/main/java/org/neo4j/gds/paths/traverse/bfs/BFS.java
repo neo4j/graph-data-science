@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.paths.traverse.bfs;
 
+import org.neo4j.gds.TranslatedInputNode;
 
 import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
@@ -67,7 +68,7 @@ public final class BFS implements Algorithm<HugeLongArray> {
     private final ProgressTracker progressTracker;
     private final TerminationFlag terminationFlag;
 
-    private final long sourceNodeId;
+    private final TranslatedInputNode sourceNodeId;
     private final ExitPredicate exitPredicate;
     private final Aggregator aggregatorFunction;
     private final Graph graph;
@@ -93,7 +94,7 @@ public final class BFS implements Algorithm<HugeLongArray> {
 
     public static BFS create(
         Graph graph,
-        long startNodeId,
+        TranslatedInputNode startNodeId,
         ExitPredicate exitPredicate,
         Aggregator aggregatorFunction,
         long maximumDepth,
@@ -118,7 +119,7 @@ public final class BFS implements Algorithm<HugeLongArray> {
 
     static BFS create(
         Graph graph,
-        long startNodeId,
+        TranslatedInputNode startNodeId,
         ExitPredicate exitPredicate,
         Aggregator aggregatorFunction,
         int delta,
@@ -154,7 +155,7 @@ public final class BFS implements Algorithm<HugeLongArray> {
 
     private BFS(
         Graph graph,
-        long sourceNodeId,
+        TranslatedInputNode sourceNodeId,
         HugeLongArray traversedNodes,
         HugeDoubleArray weights,
         HugeAtomicBitSet visited,
@@ -200,8 +201,8 @@ public final class BFS implements Algorithm<HugeLongArray> {
             ParalleLongPageCreator.of(concurrency, l -> Long.MAX_VALUE)
         );
 
-        visited.set(sourceNodeId);
-        traversedNodes.set(0, sourceNodeId);
+        visited.set(sourceNodeId.node());
+        traversedNodes.set(0, sourceNodeId.node());
         weights.set(0, 0);
 
         var bfsTaskList = initializeBfsTasks(
@@ -277,22 +278,24 @@ public final class BFS implements Algorithm<HugeLongArray> {
     ) {
         var bfsTaskList = new ArrayList<BFSTask>(concurrency.value());
         for (int i = 0; i < concurrency.value(); ++i) {
-            bfsTaskList.add(new BFSTask(
-                graph,
-                traversedNodes,
-                traversedNodesIndex,
-                traversedNodesLength,
-                visited,
-                weights,
-                targetFoundIndex,
-                minimumChunk,
-                exitPredicate,
-                aggregatorFunction,
-                delta,
-                sourceNodeId,
-                terminationFlag,
-                progressTracker
-            ));
+            bfsTaskList.add(
+                new BFSTask(
+                    graph,
+                    traversedNodes,
+                    traversedNodesIndex,
+                    traversedNodesLength,
+                    visited,
+                    weights,
+                    targetFoundIndex,
+                    minimumChunk,
+                    exitPredicate,
+                    aggregatorFunction,
+                    delta,
+                    sourceNodeId,
+                    terminationFlag,
+                    progressTracker
+                )
+            );
         }
         return bfsTaskList;
     }

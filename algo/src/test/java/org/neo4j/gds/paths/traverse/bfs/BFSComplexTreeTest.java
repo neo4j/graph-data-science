@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.paths.traverse.bfs;
 
+import org.neo4j.gds.TranslatedInputNode;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -44,8 +45,7 @@ import static org.neo4j.gds.TestSupport.crossArguments;
 class BFSComplexTreeTest {
 
     @GdlGraph(idOffset = 0)
-    private static final String CYPHER =
-        "CREATE " +
+    private static final String CYPHER = "CREATE " +
         "  (a:Node)" +
 
         ", (b:Node)" +
@@ -115,7 +115,7 @@ class BFSComplexTreeTest {
         );
         long[] nodes = BFS.create(
             graph,
-            source,
+            new TranslatedInputNode(source),
             (s, t, w) -> targets.contains(t) ? ExitPredicate.Result.BREAK : ExitPredicate.Result.FOLLOW,
             (s, t, w) -> 1.,
             delta,
@@ -127,11 +127,18 @@ class BFSComplexTreeTest {
         ).compute().toArray();
 
         assertThat(nodes)
-            .isEqualTo(Stream.of(
-                "a",
-                "b", "c", "d", "e", "f",
-                "g", "h"
-            ).mapToLong(mappedIdFunction::of).toArray());
+            .isEqualTo(
+                Stream.of(
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "e",
+                    "f",
+                    "g",
+                    "h"
+                ).mapToLong(mappedIdFunction::of).toArray()
+            );
     }
 
     private static Stream<Arguments> bfsParameters() {

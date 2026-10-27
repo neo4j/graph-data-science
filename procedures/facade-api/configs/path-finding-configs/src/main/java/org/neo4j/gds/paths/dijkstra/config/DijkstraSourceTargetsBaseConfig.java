@@ -36,12 +36,13 @@ public interface DijkstraSourceTargetsBaseConfig extends
     DijkstraBaseConfig {
 
     @Configuration.Ignore
+    @Configuration.ToMapValue("org.neo4j.gds.config.SourceNodesWithPropertiesConfig.SourceNodesFactory#toMapOutput")
     default InputNodes targetsList() {
         var targetNode = targetNode();
         var targetNodes = targetNodes();
 
         if (targetNodes.isEmpty() && targetNode.isPresent()) {
-            return new ListInputNodes(List.of(targetNode.get()));
+            return new ListInputNodes(List.of(targetNode.get().node()));
         }
         return targetNodes;
     }
@@ -64,7 +65,7 @@ public interface DijkstraSourceTargetsBaseConfig extends
     @Configuration.Ignore
     default DijkstraSourceTargetParameters toParameters(NodeTranslator nodeTranslator) {
         return new DijkstraSourceTargetParameters(
-            nodeTranslator.toMappedNodeId(sourceNode()),
+            sourceNode().translate(nodeTranslator),
             targetsList().translate(nodeTranslator),
             concurrency()
         );

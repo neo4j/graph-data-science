@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.paths.traverse.bfs;
 
+import org.neo4j.gds.TranslatedInputNode;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -56,8 +57,7 @@ import static org.neo4j.gds.TestSupport.crossArguments;
 class BFSOnBiggerGraphTest {
 
     @GdlGraph(idOffset = 0)
-    private static final String CYPHER =
-        "CREATE " +
+    private static final String CYPHER = "CREATE " +
         "  (a:Node { num: 1})" +
         ", (b:Node { num: 2})" +
         ", (c:Node { num: 3})" +
@@ -114,7 +114,7 @@ class BFSOnBiggerGraphTest {
         long target = mappedIdFunction.of("r");
         long[] nodes = BFS.create(
             graph,
-            source,
+            new TranslatedInputNode(source),
             (s, t, w) -> t == target ? ExitPredicate.Result.BREAK : ExitPredicate.Result.FOLLOW,
             (s, t, w) -> 1.,
             delta,
@@ -126,15 +126,27 @@ class BFSOnBiggerGraphTest {
         ).compute().toArray();
 
         assertThat(nodes)
-            .isEqualTo(Stream.of(
-                "a",                        // start node
-                "b",                        // layer 1
-                "c", "l",                   // layer 2
-                "d", "f", "m", "p",         // layer 3
-                "e", "g", "i", "n", "q",    // layer 4
-                "j", "h",                   // layer 5
-                "o", "r"                    // layer 6
-            ).mapToLong(mappedIdFunction::of).toArray());
+            .isEqualTo(
+                Stream.of(
+                    "a",                        // start node
+                    "b",                        // layer 1
+                    "c",
+                    "l",                   // layer 2
+                    "d",
+                    "f",
+                    "m",
+                    "p",         // layer 3
+                    "e",
+                    "g",
+                    "i",
+                    "n",
+                    "q",    // layer 4
+                    "j",
+                    "h",                   // layer 5
+                    "o",
+                    "r"                    // layer 6
+                ).mapToLong(mappedIdFunction::of).toArray()
+            );
     }
 
     private static Stream<Arguments> bfsParameters() {

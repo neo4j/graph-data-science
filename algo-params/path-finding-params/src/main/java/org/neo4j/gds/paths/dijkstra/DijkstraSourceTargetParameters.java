@@ -19,13 +19,14 @@
  */
 package org.neo4j.gds.paths.dijkstra;
 
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.AlgorithmParameters;
 import org.neo4j.gds.TranslatedInputNodes;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
 
 public record DijkstraSourceTargetParameters(
-    long sourceNode,
+    TranslatedInputNode sourceNode,
     TranslatedInputNodes targetsList,
     Concurrency concurrency
 ) implements AlgorithmParameters {

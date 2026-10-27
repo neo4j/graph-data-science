@@ -24,6 +24,7 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.junitpioneer.jupiter.cartesian.CartesianTest;
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
@@ -49,8 +50,7 @@ final class BellmanFordCopiedDeltaSteppingTests {
 
         // https://en.wikipedia.org/wiki/Shortest_path_problem#/media/File:Shortest_path_with_direct_weights.svg
         @GdlGraphs({@GdlGraph, @GdlGraph(graphNamePrefix = "offset", idOffset = 42)})
-        private static final String DB_CYPHER =
-            "CREATE" +
+        private static final String DB_CYPHER = "CREATE" +
             "  (a:A)" +
             ", (b:B)" +
             ", (c:C)" +
@@ -99,7 +99,7 @@ final class BellmanFordCopiedDeltaSteppingTests {
             var paths = new BellmanFord(
                 graph,
                 ProgressTracker.NULL_TRACKER,
-                sourceNode,
+                new TranslatedInputNode(sourceNode),
                 true,
                 true,
                 new Concurrency(concurrency),
@@ -131,7 +131,7 @@ final class BellmanFordCopiedDeltaSteppingTests {
             var paths = new BellmanFord(
                 graph,
                 ProgressTracker.NULL_TRACKER,
-                sourceNode,
+                new TranslatedInputNode(sourceNode),
                 true,
                 true,
                 new Concurrency(concurrency),
@@ -151,8 +151,7 @@ final class BellmanFordCopiedDeltaSteppingTests {
 
         // https://www.cise.ufl.edu/~sahni/cop3530/slides/lec326.pdf without relationship id 14
         @GdlGraphs({@GdlGraph, @GdlGraph(graphNamePrefix = "offset", idOffset = 42)})
-        private static final String DB_CYPHER2 =
-            "CREATE" +
+        private static final String DB_CYPHER2 = "CREATE" +
             "  (n1:Label)" +
             ", (n2:Label)" +
             ", (n3:Label)" +
@@ -208,7 +207,7 @@ final class BellmanFordCopiedDeltaSteppingTests {
             var paths = new BellmanFord(
                 graph,
                 ProgressTracker.NULL_TRACKER,
-                sourceNode,
+                new TranslatedInputNode(sourceNode),
                 true,
                 true,
                 new Concurrency(concurrency),
@@ -227,8 +226,7 @@ final class BellmanFordCopiedDeltaSteppingTests {
     @TestInstance(value = TestInstance.Lifecycle.PER_CLASS)
     class Graph3 {
         @GdlGraph
-        private static final String DB_CYPHER =
-            "CREATE" +
+        private static final String DB_CYPHER = "CREATE" +
             "  (a:A)" +
             ", (b:B)" +
             ", (c:C)" +
@@ -266,7 +264,7 @@ final class BellmanFordCopiedDeltaSteppingTests {
             var paths = new BellmanFord(
                 graph,
                 ProgressTracker.NULL_TRACKER,
-                sourceNode,
+                new TranslatedInputNode(sourceNode),
                 true,
                 true,
                 new Concurrency(concurrency),
@@ -280,5 +278,6 @@ final class BellmanFordCopiedDeltaSteppingTests {
         }
     }
 
-    private BellmanFordCopiedDeltaSteppingTests() {}
+    private BellmanFordCopiedDeltaSteppingTests() {
+    }
 }

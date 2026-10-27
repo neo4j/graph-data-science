@@ -99,12 +99,14 @@ public class PathFindingAlgorithmsMutateModeBusinessFacade {
             mutateRelationshipService
         );
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.bellmanFord(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.bellmanFord(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT breadthFirstSearch(
@@ -117,12 +119,14 @@ public class PathFindingAlgorithmsMutateModeBusinessFacade {
             configuration.mutateRelationshipType()
         );
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.breadthFirstSearch(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.breadthFirstSearch(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT deltaStepping(
@@ -132,12 +136,14 @@ public class PathFindingAlgorithmsMutateModeBusinessFacade {
     ) {
         var mutateStep = new ShortestPathMutateStep(configuration.mutateRelationshipType(), mutateRelationshipService);
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.deltaStepping(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.deltaStepping(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT deltaSteppingWithPaths(
@@ -148,12 +154,14 @@ public class PathFindingAlgorithmsMutateModeBusinessFacade {
     ) {
         var sideEffect = new StorePathsSideEffect(pathStore, configuration.mutateRelationshipType());
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.deltaStepping(
-            graphName,
-            configuration,
-            Optional.of(sideEffect),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.deltaStepping(
+                graphName,
+                configuration,
+                Optional.of(sideEffect),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT depthFirstSearch(
@@ -166,12 +174,14 @@ public class PathFindingAlgorithmsMutateModeBusinessFacade {
             configuration.mutateRelationshipType()
         );
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.depthFirstSearch(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.depthFirstSearch(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT maxFlow(
@@ -185,12 +195,14 @@ public class PathFindingAlgorithmsMutateModeBusinessFacade {
             mutateRelationshipService
         );
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.maxFlow(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.maxFlow(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT minCostMaxFlow(
@@ -204,12 +216,14 @@ public class PathFindingAlgorithmsMutateModeBusinessFacade {
             mutateRelationshipService
         );
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.minCostMaxFlow(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.minCostMaxFlow(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT prizeCollectingSteinerTree(
@@ -223,12 +237,14 @@ public class PathFindingAlgorithmsMutateModeBusinessFacade {
             mutateRelationshipService
         );
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.prizeCollectingSteinerTree(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.prizeCollectingSteinerTree(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT randomWalk(
@@ -242,12 +258,14 @@ public class PathFindingAlgorithmsMutateModeBusinessFacade {
             mutateNodeProperty
         );
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.randomWalkCountingNodeVisits(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.randomWalkCountingNodeVisits(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT singlePairShortestPathAStar(
@@ -257,12 +275,14 @@ public class PathFindingAlgorithmsMutateModeBusinessFacade {
     ) {
         var mutateStep = new ShortestPathMutateStep(configuration.mutateRelationshipType(), mutateRelationshipService);
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.singlePairShortestPathAStar(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.singlePairShortestPathAStar(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT singlePairShortestPathDijkstra(
@@ -272,12 +292,14 @@ public class PathFindingAlgorithmsMutateModeBusinessFacade {
     ) {
         var mutateStep = new ShortestPathMutateStep(configuration.mutateRelationshipType(), mutateRelationshipService);
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.singlePairShortestPathDijkstra(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.singlePairShortestPathDijkstra(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT singlePairShortestPathDijkstraWithPaths(
@@ -301,13 +323,15 @@ public class PathFindingAlgorithmsMutateModeBusinessFacade {
     ) {
         var sideEffect = new StorePathsSideEffect(pathStore, configuration.mutateRelationshipType());
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.singlePairShortestPathDijkstra(
-            graphName,
-            configuration,
-            Optional.of(sideEffect),
-            new MutateResultRenderer<>(configuration, resultBuilder),
-            validateWeights
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.singlePairShortestPathDijkstra(
+                graphName,
+                configuration,
+                Optional.of(sideEffect),
+                new MutateResultRenderer<>(configuration, resultBuilder),
+                validateWeights
+            )
+        );
     }
 
     public <RESULT> RESULT singlePairShortestPathYens(
@@ -317,12 +341,14 @@ public class PathFindingAlgorithmsMutateModeBusinessFacade {
     ) {
         var mutateStep = new ShortestPathMutateStep(configuration.mutateRelationshipType(), mutateRelationshipService);
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.singlePairShortestPathYens(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.singlePairShortestPathYens(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT singlePairShortestPathYensWithPaths(
@@ -333,12 +359,14 @@ public class PathFindingAlgorithmsMutateModeBusinessFacade {
     ) {
         var sideEffect = new StorePathsSideEffect(pathStore, configuration.mutateRelationshipType());
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.singlePairShortestPathYens(
-            graphName,
-            configuration,
-            Optional.of(sideEffect),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.singlePairShortestPathYens(
+                graphName,
+                configuration,
+                Optional.of(sideEffect),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT singleSourceShortestPathDijkstra(
@@ -378,12 +406,14 @@ public class PathFindingAlgorithmsMutateModeBusinessFacade {
             mutateRelationshipService
         );
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.spanningTree(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.spanningTree(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT steinerTree(
@@ -394,28 +424,33 @@ public class PathFindingAlgorithmsMutateModeBusinessFacade {
         var mutateStep = new SteinerTreeMutateStep(
             configuration.mutateRelationshipType(),
             configuration.mutateProperty(),
-            configuration.sourceNode(),
+            configuration.sourceNode().node(),
             mutateRelationshipService
         );
 
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.steinerTree(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.steinerTree(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     private <METADATA, RESULT> RESULT singleSourceShortestPathDijkstra(
         GraphName graphName,
         AllShortestPathsDijkstraMutateConfig configuration,
-        SideEffect<PathFindingResult, METADATA> sideEffect, ResultBuilder<AllShortestPathsDijkstraMutateConfig, PathFindingResult, RESULT, METADATA> resultBuilder
+        SideEffect<PathFindingResult, METADATA> sideEffect,
+        ResultBuilder<AllShortestPathsDijkstraMutateConfig, PathFindingResult, RESULT, METADATA> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.singleSourceShortestPathDijkstra(
-            graphName,
-            configuration,
-            Optional.of(sideEffect),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.singleSourceShortestPathDijkstra(
+                graphName,
+                configuration,
+                Optional.of(sideEffect),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 }

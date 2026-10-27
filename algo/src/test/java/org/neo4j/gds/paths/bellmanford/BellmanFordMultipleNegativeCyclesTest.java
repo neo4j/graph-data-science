@@ -21,6 +21,7 @@ package org.neo4j.gds.paths.bellmanford;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
@@ -40,8 +41,7 @@ class BellmanFordMultipleNegativeCyclesTest {
     @Nested
     class TwoDisjointCyclesCase {
         @GdlGraph
-        private static final String DB_CYPHER =
-            "CREATE " +
+        private static final String DB_CYPHER = "CREATE " +
             "  (a0)," +
             "  (a1)," +
             "  (a2)," +
@@ -80,7 +80,7 @@ class BellmanFordMultipleNegativeCyclesTest {
             var result = new BellmanFord(
                 graph,
                 ProgressTracker.NULL_TRACKER,
-                a[0],
+                new TranslatedInputNode(a[0]),
                 true,
                 true,
                 new Concurrency(4),
@@ -113,8 +113,7 @@ class BellmanFordMultipleNegativeCyclesTest {
     @Nested
     class LoopyTest {
         @GdlGraph
-        private static final String DB_CYPHER =
-            "CREATE " +
+        private static final String DB_CYPHER = "CREATE " +
             "  (a1)," +
             "  (a2)," +
             "  (a3)," +
@@ -143,7 +142,7 @@ class BellmanFordMultipleNegativeCyclesTest {
             var result = new BellmanFord(
                 graph,
                 ProgressTracker.NULL_TRACKER,
-                a[0],
+                new TranslatedInputNode(a[0]),
                 true,
                 true,
                 new Concurrency(4),

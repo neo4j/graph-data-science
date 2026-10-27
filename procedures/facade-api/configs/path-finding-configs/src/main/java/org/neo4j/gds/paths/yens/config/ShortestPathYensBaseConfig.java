@@ -27,7 +27,8 @@ import org.neo4j.gds.config.SourceNodeConfig;
 import org.neo4j.gds.config.TargetNodeConfig;
 import org.neo4j.gds.paths.yens.YensParameters;
 
-public interface ShortestPathYensBaseConfig extends TargetNodeConfig,
+public interface ShortestPathYensBaseConfig extends
+    TargetNodeConfig,
     AlgoBaseConfig,
     SourceNodeConfig,
     RelationshipWeightConfig {
@@ -39,8 +40,8 @@ public interface ShortestPathYensBaseConfig extends TargetNodeConfig,
     @Configuration.Ignore
     default YensParameters toParameters(NodeTranslator nodeTranslator) {
         return new YensParameters(
-            nodeTranslator.toMappedNodeId(sourceNode()),
-            nodeTranslator.toMappedNodeId(targetNode()),
+            sourceNode().translate(nodeTranslator),
+            targetNode().translate(nodeTranslator),
             k(),
             concurrency()
         );

@@ -19,13 +19,14 @@
  */
 package org.neo4j.gds.traversal;
 
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.AlgorithmParameters;
 import org.neo4j.gds.TranslatedInputNodes;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
 
 public record TraversalParameters(
-    long sourceNode,
+    TranslatedInputNode sourceNode,
     TranslatedInputNodes targetNodes,
     long maxDepth,
     Concurrency concurrency

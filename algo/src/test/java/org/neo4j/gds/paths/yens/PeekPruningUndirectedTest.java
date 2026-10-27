@@ -20,6 +20,7 @@
 package org.neo4j.gds.paths.yens;
 
 import org.junit.jupiter.api.Test;
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -41,19 +42,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 @GdlExtension
 public class PeekPruningUndirectedTest {
     @GdlGraph(orientation = Orientation.UNDIRECTED)
-    private static final String DB_CYPHER =
-        "CREATE" +
-            "  (a:A {id: 0})" +
-            ", (b:B {id: 1})" +
-            ", (c:C {id: 2})" +
-            ", (d:D {id: 3})" +
-            ", (z:Z {id: 4})" +
-            ", (b)-[:REL {cost: 8.0}]->(a)" +
-            ", (c)-[:REL {cost: 1.0}]->(a)" +
-            ", (c)-[:REL {cost: 6.0}]->(b)" +
-            ", (d)-[:REL {cost: 1.0}]->(c)" +
-            ", (d)-[:REL {cost: 1.0}]->(a)" +
-            ", (b)-[:REL {cost: 1.0}]->(d)";
+    private static final String DB_CYPHER = "CREATE" +
+        "  (a:A {id: 0})" +
+        ", (b:B {id: 1})" +
+        ", (c:C {id: 2})" +
+        ", (d:D {id: 3})" +
+        ", (z:Z {id: 4})" +
+        ", (b)-[:REL {cost: 8.0}]->(a)" +
+        ", (c)-[:REL {cost: 1.0}]->(a)" +
+        ", (c)-[:REL {cost: 6.0}]->(b)" +
+        ", (d)-[:REL {cost: 1.0}]->(c)" +
+        ", (d)-[:REL {cost: 1.0}]->(a)" +
+        ", (b)-[:REL {cost: 1.0}]->(d)";
 
     @Inject
     private TestGraph graph;
@@ -75,7 +75,8 @@ public class PeekPruningUndirectedTest {
             graph,
             sourceNode,
             targetNode,
-            PeekPruning.deltaStep(concurrency, executorService, ProgressTracker.NULL_TRACKER, terminationFlag));
+            PeekPruning.deltaStep(concurrency, executorService, ProgressTracker.NULL_TRACKER, terminationFlag)
+        );
 
         assertThat(paths.reachable().get(mappedIdFunction.of("z"))).isEqualTo(false);
         List.of("a", "b", "c", "d").forEach(name -> {
@@ -83,11 +84,11 @@ public class PeekPruningUndirectedTest {
         });
 
         var yensParameters = new YensParameters(
-            sourceNode,
-            targetNode,
+            new TranslatedInputNode(sourceNode),
+            new TranslatedInputNode(targetNode),
             k,
             concurrency
-            );
+        );
         var prunedYen = YensFactory.create(
             graph,
             yensParameters,

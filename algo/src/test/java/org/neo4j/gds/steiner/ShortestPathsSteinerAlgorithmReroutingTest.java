@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.steiner;
 
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.TranslatedListInputNodes;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -209,7 +210,7 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
     void shouldPruneUnusedIfRerouting() {
         var steinerResult = new ShortestPathsSteinerAlgorithm(
             graph,
-            mappedIdFunction.of("a0"),
+            new TranslatedInputNode(mappedIdFunction.of("a0")),
             new TranslatedListInputNodes(List.of(mappedIdFunction.of("a3"), mappedIdFunction.of("a4"))),
             2.0,
             new Concurrency(1),
@@ -224,7 +225,7 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
 
         var steinerResultWithReroute = new ShortestPathsSteinerAlgorithm(
             graph,
-            mappedIdFunction.of("a0"),
+            new TranslatedInputNode(mappedIdFunction.of("a0")),
             new TranslatedListInputNodes(List.of(mappedIdFunction.of("a3"), mappedIdFunction.of("a4"))),
             2.0,
             new Concurrency(1),
@@ -243,7 +244,7 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
     void shouldPruneUnusedIfReroutingOnInvertedIndex() {
         var steinerResultWithReroute = new ShortestPathsSteinerAlgorithm(
             invGraph,
-            invMappedIdFunction.of("a0"),
+            new TranslatedInputNode(invMappedIdFunction.of("a0")),
             new TranslatedListInputNodes(List.of(invMappedIdFunction.of("a3"), invMappedIdFunction.of("a4"))),
             2.0,
             new Concurrency(1),
@@ -261,7 +262,7 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
     void rerouteShouldNotCreateLoops() {
         var steinerResult = new ShortestPathsSteinerAlgorithm(
             noRerouteGraph,
-            noRerouteMappedIdFunction.of("a0"),
+            new TranslatedInputNode(noRerouteMappedIdFunction.of("a0")),
             new TranslatedListInputNodes(List.of(noRerouteMappedIdFunction.of("a3"))),
             2.0,
             new Concurrency(1),
@@ -285,7 +286,7 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
     void rerouteShouldNotCreateLoopsOnInvertedIndex() {
         var steinerResult = new ShortestPathsSteinerAlgorithm(
             invnoRerouteGraph,
-            invnoRerouteMappedIdFunction.of("a0"),
+            new TranslatedInputNode(invnoRerouteMappedIdFunction.of("a0")),
             new TranslatedListInputNodes(List.of(invnoRerouteMappedIdFunction.of("a3"))),
             2.0,
             new Concurrency(1),
@@ -311,7 +312,7 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
 
             var steinerTreeResult = new ShortestPathsSteinerAlgorithm(
                 graph,
-                mappedIdFunction.of("a0"),
+                new TranslatedInputNode(mappedIdFunction.of("a0")),
                 new TranslatedListInputNodes(List.of(mappedIdFunction.of("a3"), mappedIdFunction.of("a4"), mappedIdFunction.of("a5"))),
                 2.0,
                 new Concurrency(1),
@@ -331,7 +332,7 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
 
             var steinerTreeResult = new ShortestPathsSteinerAlgorithm(
                 graph,
-                mappedIdFunction.of("a0"),
+                new TranslatedInputNode(mappedIdFunction.of("a0")),
                 new TranslatedListInputNodes(List.of(mappedIdFunction.of("a5"))),
                 2.0,
                 new Concurrency(1),
@@ -350,7 +351,7 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
     void shouldLogProgress() {
         var parameters = new SteinerTreeParameters(
             new Concurrency(4),
-            mappedIdFunction.of("a0"),
+            new TranslatedInputNode(mappedIdFunction.of("a0")),
             new TranslatedListInputNodes(List.of(
                 mappedIdFunction.of("a3"),
                 mappedIdFunction.of("a4")
@@ -398,7 +399,7 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
     void shouldLogProgressWithRerouting() {
         var parameters = new SteinerTreeParameters(
             new Concurrency(4),
-            mappedIdFunction.of("a0"),
+            new TranslatedInputNode(mappedIdFunction.of("a0")),
             new TranslatedListInputNodes(List.of(
                 mappedIdFunction.of("a3"),
                 mappedIdFunction.of("a4")
@@ -453,7 +454,7 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
     void shouldLogProgressWithInverseRerouting() {
         var parameters = new SteinerTreeParameters(
             new Concurrency(4),
-            invMappedIdFunction.of("a0"),
+            new TranslatedInputNode(invMappedIdFunction.of("a0")),
             new TranslatedListInputNodes(List.of(
                 invMappedIdFunction.of("a3"),
                 invMappedIdFunction.of("a4")
@@ -507,7 +508,7 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
     void shouldNotGetOptimalWithoutBetterRerouting() {
         var steinerResultWithReroute = new ShortestPathsSteinerAlgorithm(
             twoReroutesGraph,
-            twoReroutesMappedIdFunction.of("a0"),
+            new TranslatedInputNode(twoReroutesMappedIdFunction.of("a0")),
             new TranslatedListInputNodes(List.of(
                 twoReroutesMappedIdFunction.of("a3"),
                 twoReroutesMappedIdFunction.of("a4"),
@@ -530,7 +531,7 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
     void shouldHandleMultiplePruningsOnSameTreeAndGetBetter() {
         var steinerResultWithReroute = new ShortestPathsSteinerAlgorithm(
             invtwoReroutesGraph,
-            invtwoReroutesMappedIdFunction.of("a0"),
+            new TranslatedInputNode(invtwoReroutesMappedIdFunction.of("a0")),
             new TranslatedListInputNodes(List.of(
                 invtwoReroutesMappedIdFunction.of("a3"),
                 invtwoReroutesMappedIdFunction.of("a4"),
@@ -554,7 +555,7 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
     void shouldNotPruneUnprunableNodes() {
         var steinerResultWithReroute = new ShortestPathsSteinerAlgorithm(
             invcrossRoadGraph,
-            invcrossRoadMappedIdFunction.of("a0"),
+            new TranslatedInputNode(invcrossRoadMappedIdFunction.of("a0")),
             new TranslatedListInputNodes(List.of(
                 invcrossRoadMappedIdFunction.of("a3"),
                 invcrossRoadMappedIdFunction.of("a5"),
@@ -577,7 +578,7 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
     void shouldTakeAdvantageOfNewSingleParents() {
         var steinerResultWithReroute = new ShortestPathsSteinerAlgorithm(
             docsGraph,
-            docsMappedIdFunction.of("a0"),
+            new TranslatedInputNode(docsMappedIdFunction.of("a0")),
             new TranslatedListInputNodes(List.of(
                 docsMappedIdFunction.of("a3"),
                 docsMappedIdFunction.of("a4"),

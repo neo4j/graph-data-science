@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.paths.yens;
 
+import org.neo4j.gds.TranslatedInputNode;
 import com.carrotsearch.hppc.BitSet;
 import org.eclipse.collections.api.block.function.primitive.LongToBooleanFunction;
 import org.neo4j.gds.RelationshipType;
@@ -51,16 +52,27 @@ import java.util.function.LongPredicate;
 import java.util.function.LongToDoubleFunction;
 
 public final class PeekPruning {
-    private PeekPruning() {}
+    private PeekPruning() {
+    }
 
-    public record NodePathCost(double value, long nodeId) {}
+    public record NodePathCost(
+        double value,
+        long nodeId
+    ) {
+    }
 
-    public record FoundPathCosts(long count, HugeObjectArray<NodePathCost> paths) {}
+    public record FoundPathCosts(
+        long count,
+        HugeObjectArray<NodePathCost> paths
+    ) {
+    }
 
     public record PathsAndReachability(
         BitSet reachable,
         DistanceAndPredecessors forward,
-        DistanceAndPredecessors backward) {}
+        DistanceAndPredecessors backward
+    ) {
+    }
 
     public static FoundPathCosts sortedCombinedPathCosts(
         long nodeCount,
@@ -116,7 +128,12 @@ public final class PeekPruning {
         }
     }
 
-    public static BitSet nodeFilter(ProgressTracker progressTracker, long nodeCount, FoundPathCosts found, double cutoff) {
+    public static BitSet nodeFilter(
+        ProgressTracker progressTracker,
+        long nodeCount,
+        FoundPathCosts found,
+        double cutoff
+    ) {
         BitSet nodeIncluded = new BitSet(nodeCount);
         for (long n = 0; n < found.count; n++) {
             progressTracker.onProgress();
@@ -223,18 +240,17 @@ public final class PeekPruning {
         var relationshipCreators = PartitionUtils.degreePartition(
             graph,
             concurrency,
-            partition ->
-                new RelationshipPruningTask(
-                    graph.concurrentCopy(),
-                    sourceNode,
-                    sourceCost,
-                    targetCost,
-                    nodeIncluded,
-                    cutoff,
-                    partition,
-                    relationshipsBuilder,
-                    progressTracker
-                ),
+            partition -> new RelationshipPruningTask(
+                graph.concurrentCopy(),
+                sourceNode,
+                sourceCost,
+                targetCost,
+                nodeIncluded,
+                cutoff,
+                partition,
+                relationshipsBuilder,
+                progressTracker
+            ),
             Optional.empty()
         );
 
@@ -244,15 +260,18 @@ public final class PeekPruning {
     }
 
     public static PathFindingResult mapToOriginalGraph(Graph pruned, PathFindingResult paths) {
-        return new PathFindingResult(paths.mapPaths(path ->
-            new PathResult(
-                path.index(),
-                pruned.toOriginalNodeId(path.sourceNode()),
-                pruned.toOriginalNodeId(path.targetNode()),
-                Arrays.stream(path.nodeIds()).map(pruned::toOriginalNodeId).toArray(),
-                new long[0],
-                path.costs()
-            )));
+        return new PathFindingResult(
+            paths.mapPaths(
+                path -> new PathResult(
+                    path.index(),
+                    pruned.toOriginalNodeId(path.sourceNode()),
+                    pruned.toOriginalNodeId(path.targetNode()),
+                    Arrays.stream(path.nodeIds()).map(pruned::toOriginalNodeId).toArray(),
+                    new long[0],
+                    path.costs()
+                )
+            )
+        );
     }
 
     public static BiFunction<Graph, Long, DistanceAndPredecessors> deltaStep(
@@ -262,15 +281,14 @@ public final class PeekPruning {
         TerminationFlag terminationFlag
     ) {
         double delta = 2.0;
-        return (graph, sourceNode) ->
-            new DeltaStepping(
-                graph,
-                sourceNode,
-                delta,
-                concurrency,
-                executorService,
-                progressTracker,
-                terminationFlag
-            ).compute().tentativeDistances();
+        return (graph, sourceNode) -> new DeltaStepping(
+            graph,
+            new TranslatedInputNode(sourceNode),
+            delta,
+            concurrency,
+            executorService,
+            progressTracker,
+            terminationFlag
+        ).compute().tentativeDistances();
     }
 }

@@ -123,8 +123,8 @@ class ShortestPathYensStreamProcTest extends BaseProcTest {
         var query = GdsCypher.call("graph")
             .algo("gds.shortestPath.yens")
             .streamMode()
-            .addParameter("sourceNode", config.sourceNode())
-            .addParameter("targetNode", config.targetNode())
+            .addParameter("sourceNode", config.sourceNode().node())
+            .addParameter("targetNode", config.targetNode().node())
             .addParameter("k", config.k())
             .addParameter("relationshipWeightProperty", "cost")
             .yields();

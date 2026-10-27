@@ -20,6 +20,7 @@
 package org.neo4j.gds.paths.traverse.dfs;
 
 import org.junit.jupiter.api.Test;
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
@@ -42,11 +43,11 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * Graph:
  *
- *     (b)   (e)
- *   2/ 1\ 2/ 1\
- * >(a)  (d)  ((g))
- *   1\ 2/ 1\ 2/
- *    (c)   (f)
+ * (b) (e)
+ * 2/ 1\ 2/ 1\
+ * >(a) (d) ((g))
+ * 1\ 2/ 1\ 2/
+ * (c) (f)
  */
 @GdlExtension
 class DFSTest {
@@ -55,8 +56,7 @@ class DFSTest {
     @GdlGraph(graphNamePrefix = "natural")
     @GdlGraph(graphNamePrefix = "reverse", orientation = Orientation.REVERSE)
     @GdlGraph(graphNamePrefix = "undirected", orientation = Orientation.UNDIRECTED)
-    private static final String CYPHER =
-        "CREATE " +
+    private static final String CYPHER = "CREATE " +
         "  (a:Node)" +
         ", (b:Node)" +
         ", (c:Node)" +
@@ -75,8 +75,7 @@ class DFSTest {
         ", (f)-[:REL {cost:1.0}]->(g)";
 
     @GdlGraph(graphNamePrefix = "loop")
-    private static final String LOOP_CYPHER =
-        "CREATE (a)-[:REL]->(b)-[:REL]->(a)";
+    private static final String LOOP_CYPHER = "CREATE (a)-[:REL]->(b)-[:REL]->(a)";
 
 
     @Inject
@@ -113,7 +112,7 @@ class DFSTest {
         long target = naturalNodeTranslator.toMappedNodeId(naturalIdFunction.of("g"));
         long[] nodes = new DFS(
             naturalGraph,
-            source,
+            new TranslatedInputNode(source),
             (s, t, w) -> t == target ? Result.BREAK : Result.FOLLOW,
             Aggregator.NO_AGGREGATION,
             TraversalParameters.NO_MAX_DEPTH,
@@ -137,7 +136,7 @@ class DFSTest {
         long source = naturalNodeTranslator.toMappedNodeId(naturalIdFunction.of("a"));
         long[] nodes = new DFS(
             naturalGraph,
-            source,
+            new TranslatedInputNode(source),
             (s, t, w) -> Result.FOLLOW,
             Aggregator.NO_AGGREGATION,
             TraversalParameters.NO_MAX_DEPTH,
@@ -162,7 +161,7 @@ class DFSTest {
         long target = reverseNodeTranslator.toMappedNodeId(reverseIdFunction.of("a"));
         long[] nodes = new DFS(
             reverseGraph,
-            source,
+            new TranslatedInputNode(source),
             (s, t, w) -> t == target ? Result.BREAK : Result.FOLLOW,
             Aggregator.NO_AGGREGATION,
             TraversalParameters.NO_MAX_DEPTH,
@@ -182,7 +181,7 @@ class DFSTest {
         long source = naturalNodeTranslator.toMappedNodeId(naturalIdFunction.of("a"));
         long[] nodes = new DFS(
             naturalGraph,
-            source,
+            new TranslatedInputNode(source),
             (s, t, w) -> Result.FOLLOW,
             new OneHopAggregator(),
             3,
@@ -201,7 +200,7 @@ class DFSTest {
     void testDfsOnLoopGraph() {
         new DFS(
             loopGraph,
-            0,
+            new TranslatedInputNode(0),
             (s, t, w) -> Result.FOLLOW,
             Aggregator.NO_AGGREGATION,
             TraversalParameters.NO_MAX_DEPTH,

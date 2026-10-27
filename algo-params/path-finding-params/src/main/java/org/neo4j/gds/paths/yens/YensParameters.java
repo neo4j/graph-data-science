@@ -19,14 +19,15 @@
  */
 package org.neo4j.gds.paths.yens;
 
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.AlgorithmParameters;
 import org.neo4j.gds.annotation.Parameters;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
 @Parameters
 public record YensParameters(
-    long sourceNode,
-    long targetNode,
+    TranslatedInputNode sourceNode,
+    TranslatedInputNode targetNode,
     int k,
     Concurrency concurrency
 ) implements AlgorithmParameters {
