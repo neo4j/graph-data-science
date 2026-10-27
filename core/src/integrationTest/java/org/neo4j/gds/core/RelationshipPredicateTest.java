@@ -24,7 +24,6 @@ import org.junit.jupiter.api.Test;
 import org.neo4j.gds.BaseTest;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.StoreLoaderBuilder;
-import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.logging.Log;
 import org.neo4j.gds.projection.GraphProjectFromStoreConfig;
 import org.neo4j.gds.projection.GraphStoreFactorySuppliers;
@@ -78,44 +77,46 @@ class RelationshipPredicateTest extends BaseTest {
 
     @Test
     void testOutgoing() {
-        final Graph graph = loader()
+        var graphStore = loader()
             .build()
-            .graph();
+            .graphStore();
+        var graph = graphStore.getUnion();
+        var nodeTranslator = graphStore.nodeTranslator();
 
         // A -> B
         assertTrue(graph.exists(
-                graph.toMappedNodeId(nodeA),
-                graph.toMappedNodeId(nodeB)
+                nodeTranslator.toMappedNodeId(nodeA),
+                nodeTranslator.toMappedNodeId(nodeB)
         ));
 
         // B -> A
         assertFalse(graph.exists(
-                graph.toMappedNodeId(nodeB),
-                graph.toMappedNodeId(nodeA)
+                nodeTranslator.toMappedNodeId(nodeB),
+                nodeTranslator.toMappedNodeId(nodeA)
         ));
 
         // B -> C
         assertTrue(graph.exists(
-                graph.toMappedNodeId(nodeB),
-                graph.toMappedNodeId(nodeC)
+                nodeTranslator.toMappedNodeId(nodeB),
+                nodeTranslator.toMappedNodeId(nodeC)
         ));
 
         // C -> B
         assertFalse(graph.exists(
-                graph.toMappedNodeId(nodeC),
-                graph.toMappedNodeId(nodeB)
+                nodeTranslator.toMappedNodeId(nodeC),
+                nodeTranslator.toMappedNodeId(nodeB)
         ));
 
         // C -> A
         assertTrue(graph.exists(
-                graph.toMappedNodeId(nodeC),
-                graph.toMappedNodeId(nodeA)
+                nodeTranslator.toMappedNodeId(nodeC),
+                nodeTranslator.toMappedNodeId(nodeA)
         ));
 
         // A -> C
         assertFalse(graph.exists(
-                graph.toMappedNodeId(nodeA),
-                graph.toMappedNodeId(nodeC)
+                nodeTranslator.toMappedNodeId(nodeA),
+                nodeTranslator.toMappedNodeId(nodeC)
         ));
     }
 
@@ -123,46 +124,48 @@ class RelationshipPredicateTest extends BaseTest {
     @Test
     void testIncoming() {
 
-        final Graph graph = loader()
+        var graphStore = loader()
                 .globalOrientation(Orientation.REVERSE)
                 .build()
-                .graph();
+                .graphStore();
+        var graph = graphStore.getUnion();
+        var nodeTranslator = graphStore.nodeTranslator();
 
         // B <- A
         assertTrue(graph.exists(
-                graph.toMappedNodeId(nodeB),
-                graph.toMappedNodeId(nodeA)
+                nodeTranslator.toMappedNodeId(nodeB),
+                nodeTranslator.toMappedNodeId(nodeA)
         ));
 
         // A <- B
         assertFalse(graph.exists(
-                graph.toMappedNodeId(nodeA),
-                graph.toMappedNodeId(nodeB)
+                nodeTranslator.toMappedNodeId(nodeA),
+                nodeTranslator.toMappedNodeId(nodeB)
         ));
 
         // C <- B
         assertTrue(graph.exists(
-                graph.toMappedNodeId(nodeC),
-                graph.toMappedNodeId(nodeB)
+                nodeTranslator.toMappedNodeId(nodeC),
+                nodeTranslator.toMappedNodeId(nodeB)
         ));
 
         // B <- C
         assertFalse(graph.exists(
-                graph.toMappedNodeId(nodeB),
-                graph.toMappedNodeId(nodeC)
+                nodeTranslator.toMappedNodeId(nodeB),
+                nodeTranslator.toMappedNodeId(nodeC)
         ));
 
 
         // A <- C
         assertTrue(graph.exists(
-                graph.toMappedNodeId(nodeA),
-                graph.toMappedNodeId(nodeC)
+                nodeTranslator.toMappedNodeId(nodeA),
+                nodeTranslator.toMappedNodeId(nodeC)
         ));
 
         // C <- A
         assertFalse(graph.exists(
-                graph.toMappedNodeId(nodeC),
-                graph.toMappedNodeId(nodeA)
+                nodeTranslator.toMappedNodeId(nodeC),
+                nodeTranslator.toMappedNodeId(nodeA)
         ));
     }
 
@@ -170,46 +173,48 @@ class RelationshipPredicateTest extends BaseTest {
     @Test
     void testBoth() {
 
-        final Graph graph = loader()
+        var graphStore = loader()
                 .globalOrientation(Orientation.UNDIRECTED)
                 .build()
-                .graph();
+                .graphStore();
+        var graph = graphStore.getUnion();
+        var nodeTranslator = graphStore.nodeTranslator();
 
         // A -> B
         assertTrue(graph.exists(
-                graph.toMappedNodeId(nodeA),
-                graph.toMappedNodeId(nodeB)
+                nodeTranslator.toMappedNodeId(nodeA),
+                nodeTranslator.toMappedNodeId(nodeB)
         ));
 
         // B -> A
         assertTrue(graph.exists(
-                graph.toMappedNodeId(nodeB),
-                graph.toMappedNodeId(nodeA)
+                nodeTranslator.toMappedNodeId(nodeB),
+                nodeTranslator.toMappedNodeId(nodeA)
         ));
 
 
         // B -> C
         assertTrue(graph.exists(
-                graph.toMappedNodeId(nodeB),
-                graph.toMappedNodeId(nodeC)
+                nodeTranslator.toMappedNodeId(nodeB),
+                nodeTranslator.toMappedNodeId(nodeC)
         ));
 
         // C -> B
         assertTrue(graph.exists(
-                graph.toMappedNodeId(nodeC),
-                graph.toMappedNodeId(nodeB)
+                nodeTranslator.toMappedNodeId(nodeC),
+                nodeTranslator.toMappedNodeId(nodeB)
         ));
 
         // C -> A
         assertTrue(graph.exists(
-                graph.toMappedNodeId(nodeC),
-                graph.toMappedNodeId(nodeA)
+                nodeTranslator.toMappedNodeId(nodeC),
+                nodeTranslator.toMappedNodeId(nodeA)
         ));
 
         // A -> C
         assertTrue(graph.exists(
-                graph.toMappedNodeId(nodeA),
-                graph.toMappedNodeId(nodeC)
+                nodeTranslator.toMappedNodeId(nodeA),
+                nodeTranslator.toMappedNodeId(nodeC)
         ));
     }
 

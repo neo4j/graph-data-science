@@ -26,6 +26,8 @@ import org.neo4j.gds.BaseTest;
 import org.neo4j.gds.PropertyMappingHelper;
 import org.neo4j.gds.StoreLoaderBuilder;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.logging.Log;
 import org.neo4j.gds.projection.GraphProjectFromStoreConfig;
 import org.neo4j.gds.projection.GraphStoreFactorySuppliers;
@@ -61,7 +63,7 @@ final class UndirectedLoopsTest extends BaseTest {
 
     @Test
     void undirectedWithMultipleLoopsShouldSucceed() {
-        Graph graph = new StoreLoaderBuilder()
+        GraphStore graphStore = new StoreLoaderBuilder()
                 .databaseService(db)
             .graphStoreFactorySuppliers(new GraphStoreFactorySuppliers(
                 Log.noOpLog(),
@@ -69,11 +71,13 @@ final class UndirectedLoopsTest extends BaseTest {
             ))
                 .addRelationshipProperty(PropertyMappingHelper.of("cost", Double.MAX_VALUE))
                 .build()
-                .graph();
+                .graphStore();
+        Graph graph = graphStore.getUnion();
+        NodeTranslator nodeTranslator = graphStore.nodeTranslator();
 
         LongArrayList nodes = new LongArrayList();
         graph.forEachNode(nodeId -> {
-            nodes.add(graph.toOriginalNodeId(nodeId));
+            nodes.add(nodeTranslator.toOriginalNodeId(nodeId));
             return true;
         });
 

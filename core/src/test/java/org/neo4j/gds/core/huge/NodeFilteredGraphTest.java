@@ -80,12 +80,14 @@ class NodeFilteredGraphTest {
 
         assertEquals(4L, filteredGraph.nodeCount());
 
+        var unfilteredNodeTranslator = graphStore.nodeTranslator(unfilteredGraph.rootNodeMapping());
+        var filteredNodeTranslator = graphStore.nodeTranslator(filteredGraph.rootNodeMapping());
 
         unfilteredGraph.forEachNode(nodeId -> {
             long filteredNodeId = filteredGraph.toFilteredNodeId(nodeId);
             if (unfilteredGraph.hasLabel(nodeId, filterLabel)) {
-                assertThat(filteredGraph.toOriginalNodeId(filteredNodeId))
-                    .isEqualTo(unfilteredGraph.toOriginalNodeId(nodeId));
+                assertThat(filteredNodeTranslator.toOriginalNodeId(filteredNodeId))
+                    .isEqualTo(unfilteredNodeTranslator.toOriginalNodeId(nodeId));
             } else {
                 assertThat(filteredNodeId).isEqualTo(IdMap.NOT_FOUND);
             }
@@ -160,7 +162,7 @@ class NodeFilteredGraphTest {
             Optional.empty()
         );
 
-        Function<String, Long> filteredIdFunction = (variable) -> graph.toMappedNodeId(idFunction.of(variable));
+        Function<String, Long> filteredIdFunction = filteredIdFunction(graph);
 
         var expected = Map.<Long, List<String>>of(
             filteredIdFunction.apply("a"), List.of("b"),
@@ -179,13 +181,14 @@ class NodeFilteredGraphTest {
     @Test
     void containsOnFilteredGraph() {
         var personGraph = graphStore.getGraph(NodeLabel.of("Person"));
-        assertThat(personGraph.containsOriginalId(idFunction.of("a"))).isTrue();
-        assertThat(personGraph.containsOriginalId(idFunction.of("b"))).isTrue();
-        assertThat(personGraph.containsOriginalId(idFunction.of("c"))).isTrue();
-        assertThat(personGraph.containsOriginalId(idFunction.of("d"))).isTrue();
+        var nodeTranslator = graphStore.nodeTranslator(personGraph.rootNodeMapping());
+        assertThat(nodeTranslator.containsOriginalId(idFunction.of("a"))).isTrue();
+        assertThat(nodeTranslator.containsOriginalId(idFunction.of("b"))).isTrue();
+        assertThat(nodeTranslator.containsOriginalId(idFunction.of("c"))).isTrue();
+        assertThat(nodeTranslator.containsOriginalId(idFunction.of("d"))).isTrue();
 
-        assertThat(personGraph.containsOriginalId(idFunction.of("x"))).isFalse();
-        assertThat(personGraph.containsOriginalId(idFunction.of("e"))).isFalse();
+        assertThat(nodeTranslator.containsOriginalId(idFunction.of("x"))).isFalse();
+        assertThat(nodeTranslator.containsOriginalId(idFunction.of("e"))).isFalse();
     }
 
     @Test
@@ -260,6 +263,7 @@ class NodeFilteredGraphTest {
     }
 
     Function<String, Long> filteredIdFunction(Graph graph) {
-        return (variable) -> graph.toMappedNodeId(idFunction.of(variable));
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+        return (variable) -> nodeTranslator.toMappedNodeId(idFunction.of(variable));
     }
 }

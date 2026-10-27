@@ -26,6 +26,7 @@ import org.neo4j.gds.PrivateLookup;
 import org.neo4j.gds.StoreLoaderBuilder;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.PageUtil;
 import org.neo4j.gds.logging.Log;
 import org.neo4j.gds.projection.GraphProjectFromStoreConfig;
@@ -77,13 +78,15 @@ class ParallelGraphLoadingTest extends RandomGraphTestCase {
 
     @Test
     void shouldLoadAllNodes() {
-        Graph graph = loadEverything();
+        Graph graph = loadEverything().getUnion();
         assertEquals(NODE_COUNT, graph.nodeCount());
     }
 
     @Test
     void shouldLoadNodesInOrder() {
-        Graph graph = loadEverything();
+        GraphStore graphStore = loadEverything();
+        Graph graph = graphStore.getUnion();
+        NodeTranslator nodeTranslator = graphStore.nodeTranslator();
         final Set<Long> nodeIds;
         nodeIds = applyInFullAccessTransaction(db, tx -> tx.getAllNodes().stream()
             .map(Node::getId)
@@ -91,10 +94,10 @@ class ParallelGraphLoadingTest extends RandomGraphTestCase {
         );
 
         graph.forEachNode(nodeId -> {
-            assertTrue(nodeIds.remove(graph.toOriginalNodeId(nodeId)));
+            assertTrue(nodeIds.remove(nodeTranslator.toOriginalNodeId(nodeId)));
             assertEquals(
                 nodeId,
-                graph.toMappedNodeId(graph.toOriginalNodeId(nodeId))
+                nodeTranslator.toMappedNodeId(nodeTranslator.toOriginalNodeId(nodeId))
             );
             return true;
         });
@@ -102,8 +105,10 @@ class ParallelGraphLoadingTest extends RandomGraphTestCase {
 
     @Test
     void shouldLoadAllRelationships() {
-        Graph graph = loadEverything();
-        runInFullAccessTransaction(db, tx -> graph.forEachNode(id -> testRelationships(tx, graph, id)));
+        GraphStore graphStore = loadEverything();
+        Graph graph = graphStore.getUnion();
+        NodeTranslator nodeTranslator = graphStore.nodeTranslator();
+        runInFullAccessTransaction(db, tx -> graph.forEachNode(id -> testRelationships(tx, graph, nodeTranslator, id)));
     }
 
     @Test
@@ -154,8 +159,8 @@ class ParallelGraphLoadingTest extends RandomGraphTestCase {
         }
     }
 
-    private boolean testRelationships(Transaction tx, Graph graph, long nodeId) {
-        final Node node = getNodeById(tx, graph.toOriginalNodeId(nodeId));
+    private boolean testRelationships(Transaction tx, Graph graph, NodeTranslator nodeTranslator, long nodeId) {
+        final Node node = getNodeById(tx, nodeTranslator.toOriginalNodeId(nodeId));
         assertNotNull(node);
         final Map<Long, Relationship> relationships = StreamSupport
                 .stream(node.getRelationships(Direction.OUTGOING).spliterator(), false)
@@ -178,11 +183,11 @@ class ParallelGraphLoadingTest extends RandomGraphTestCase {
 
                     assertEquals(
                         relationship.getStartNode().getId(),
-                        graph.toOriginalNodeId(sourceId)
+                        nodeTranslator.toOriginalNodeId(sourceId)
                     );
                     assertEquals(
                         relationship.getEndNode().getId(),
-                        graph.toOriginalNodeId(targetId));
+                        nodeTranslator.toOriginalNodeId(targetId));
                     return true;
                 });
 
@@ -193,8 +198,8 @@ class ParallelGraphLoadingTest extends RandomGraphTestCase {
         return true;
     }
 
-    private Graph loadEverything() {
-        return load(db, l -> { }).getUnion();
+    private GraphStore loadEverything() {
+        return load(db, l -> { });
     }
 
     private GraphStore load(GraphDatabaseService db, Consumer<StoreLoaderBuilder> block) {

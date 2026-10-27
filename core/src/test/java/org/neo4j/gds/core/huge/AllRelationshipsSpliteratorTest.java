@@ -144,10 +144,11 @@ class AllRelationshipsSpliteratorTest {
         ));
 
         // returned node ids are filtered node ids
-        assertThat(graph.toOriginalNodeId(0)).isEqualTo(0);
-        assertThat(graph.toOriginalNodeId(1)).isEqualTo(1);
-        assertThat(graph.toOriginalNodeId(2)).isEqualTo(3);
-        assertThat(graph.toOriginalNodeId(3)).isEqualTo(4);
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+        assertThat(nodeTranslator.toOriginalNodeId(0)).isEqualTo(0);
+        assertThat(nodeTranslator.toOriginalNodeId(1)).isEqualTo(1);
+        assertThat(nodeTranslator.toOriginalNodeId(2)).isEqualTo(3);
+        assertThat(nodeTranslator.toOriginalNodeId(3)).isEqualTo(4);
     }
 
     private static @NotNull HugeGraph generateGraph(

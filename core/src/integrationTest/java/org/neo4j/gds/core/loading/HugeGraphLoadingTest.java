@@ -37,6 +37,7 @@ import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.StoreLoaderBuilder;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.compression.common.BumpAllocator;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -110,11 +111,13 @@ final class HugeGraphLoadingTest extends BaseTest {
             }
         });
 
-        Graph graph = createStoreLoaderBuilder()
+        GraphStore graphStore = createStoreLoaderBuilder()
             .addNodeLabel(label.name())
             .addNodeProperty(PropertyMappingHelper.of("bar", -1.0))
             .build()
-            .graph();
+            .graphStore();
+        Graph graph = graphStore.getUnion();
+        NodeTranslator nodeTranslator = graphStore.nodeTranslator();
 
         NodePropertyValues nodePropertyValues = graph.nodeProperties("bar");
         long propertyCountDiff = nodeCount - nodePropertyValues.nodeCount();
@@ -126,7 +129,7 @@ final class HugeGraphLoadingTest extends BaseTest {
 
         for (int nodeId = 0; nodeId < nodeCount; nodeId++) {
             double propertyValue = nodePropertyValues.doubleValue(nodeId);
-            long neoId = graph.toOriginalNodeId(nodeId);
+            long neoId = nodeTranslator.toOriginalNodeId(nodeId);
             assertEquals(
                 neoId,
                 (long) propertyValue,
@@ -362,17 +365,19 @@ final class HugeGraphLoadingTest extends BaseTest {
             }
         });
 
-        var graph = createStoreLoaderBuilder()
+        var graphStore = createStoreLoaderBuilder()
             .addRelationshipProperty(PropertyMappingHelper.of("p1", "weight", 1.0))
             .addRelationshipProperty(PropertyMappingHelper.of("p2", "weight", 1.0))
             .concurrency(new Concurrency(4))
             .build()
-            .graph();
+            .graphStore();
+        var graph = graphStore.getUnion();
+        var nodeTranslator = graphStore.nodeTranslator();
 
-        long centerNodeId = graph.toMappedNodeId(centerNeoNodeId.longValue());
+        long centerNodeId = nodeTranslator.toMappedNodeId(centerNeoNodeId.longValue());
 
         for (var expectedCursor : expectedProperties) {
-            long source = graph.toMappedNodeId(expectedCursor.key);
+            long source = nodeTranslator.toMappedNodeId(expectedCursor.key);
             graph.forEachRelationship(source, 2.0, (s, t, property) -> {
                 assertThat(t).isEqualTo(centerNodeId);
                 assertThat(property).isEqualTo(expectedCursor.value, within(1e-5));
@@ -451,7 +456,7 @@ final class HugeGraphLoadingTest extends BaseTest {
             return null;
         });
 
-        var graph = createStoreLoaderBuilder()
+        var graphStore = createStoreLoaderBuilder()
             .addNodeProjection(
                 new NodeProjection(
                     "A",
@@ -463,10 +468,12 @@ final class HugeGraphLoadingTest extends BaseTest {
                     PropertyMappings.of(PropertyMappingHelper.of("prop2"))
                 )
             ).build()
-            .graph();
+            .graphStore();
+        var graph = graphStore.getUnion();
+        var nodeTranslator = graphStore.nodeTranslator();
 
-        long idA = graph.toMappedNodeId(ids[0]);
-        long idB = graph.toMappedNodeId(ids[1]);
+        long idA = nodeTranslator.toMappedNodeId(ids[0]);
+        long idB = nodeTranslator.toMappedNodeId(ids[1]);
 
         assertThat(graph.nodeCount(NodeLabel.of("A"))).isEqualTo(3);
         assertThat(graph.nodeCount(NodeLabel.of("B"))).isEqualTo(1);

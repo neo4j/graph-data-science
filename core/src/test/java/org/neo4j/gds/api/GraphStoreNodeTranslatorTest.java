@@ -88,7 +88,8 @@ class GraphStoreNodeTranslatorTest {
         assertThat(translator.highestOriginalId()).isEqualTo(graphStore.nodes().highestOriginalId());
 
         filteredGraph.forEachNode(filteredNodeId -> {
-            var originalNodeId = filteredGraph.toOriginalNodeId(filteredNodeId);
+            var rootNodeId = filteredGraph.rootNodeMapping().toRootNodeId(filteredNodeId);
+            var originalNodeId = graphStore.nodes().toOriginalNodeId(rootNodeId);
             assertThat(translator.toOriginalNodeId(filteredNodeId)).isEqualTo(originalNodeId);
             assertThat(translator.toMappedNodeId(originalNodeId)).isEqualTo(filteredNodeId);
             assertThat(translator.containsOriginalId(originalNodeId)).isTrue();

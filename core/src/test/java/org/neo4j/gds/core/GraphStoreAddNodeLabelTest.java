@@ -96,9 +96,10 @@ class GraphStoreAddNodeLabelTest {
         assertThat(newLabelGraph.nodeCount()).isEqualTo(2L);
         assertThat(newLabelGraph.nodeCount(newLabel)).isEqualTo(2L);
 
+        var nodeTranslator = graphStore.nodeTranslator(newLabelGraph.rootNodeMapping());
         var softly = new SoftAssertions();
         newLabelGraph.forEachNode(nodeId -> {
-            softly.assertThat(newLabelGraph.toOriginalNodeId(nodeId)).isIn(b, c);
+            softly.assertThat(nodeTranslator.toOriginalNodeId(nodeId)).isIn(b, c);
             return true;
         });
         softly.assertAll();
