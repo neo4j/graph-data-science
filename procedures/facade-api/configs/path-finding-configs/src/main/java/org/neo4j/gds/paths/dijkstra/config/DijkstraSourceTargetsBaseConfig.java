@@ -36,6 +36,7 @@ public interface DijkstraSourceTargetsBaseConfig extends
     DijkstraBaseConfig {
 
     @Configuration.Ignore
+    @Configuration.ToMapValue("org.neo4j.gds.config.SourceNodesWithPropertiesConfig.SourceNodesFactory#toMapOutput")
     default InputNodes targetsList() {
         var targetNode = targetNode();
         var targetNodes = targetNodes();

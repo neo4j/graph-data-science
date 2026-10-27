@@ -40,12 +40,17 @@ public interface OptionalTargetNodeConfig {
     String TARGET_NODE_KEY = "targetNode";
 
     @Configuration.ConvertWith(method = "org.neo4j.gds.config.OptionalTargetNodeConfig#parseTargetNode")
+    @Configuration.ToMapValue("org.neo4j.gds.config.OptionalTargetNodeConfig#toMapValue")
     Optional<InputNode> targetNode();
 
     static InputNode parseTargetNode(Object input) {
         var node = parseToSingleNodeId(input, TARGET_NODE_KEY);
         nodesNotNegative(Set.of(node), TARGET_NODE_KEY);
         return new InputNode(node);
+    }
+
+    static Long toMapValue(InputNode input) {
+        return input.node();
     }
 
     @Configuration.GraphStoreValidationCheck
