@@ -92,16 +92,17 @@ class PrizeCollectingSteinerTreeMutateProcTest extends BaseProcTest {
         });
         assertThat(rowCount).isEqualTo(1L);
 
-        var mutatedGraph = GraphStoreCatalog
+        var graphStore = GraphStoreCatalog
             .get(Username.EMPTY_USERNAME.username(), db.databaseName(), DEFAULT_GRAPH_NAME)
-            .graphStore()
-            .getGraph(RelationshipType.of("PCST"), Optional.of("cost"));
+            .graphStore();
+        var nodeTranslator = graphStore.nodeTranslator();
+        var mutatedGraph = graphStore.getGraph(RelationshipType.of("PCST"), Optional.of("cost"));
 
         assertThat(mutatedGraph.relationshipCount()).isEqualTo(1L);
 
         var relationshipCounter = new LongAdder();
-        mutatedGraph.forEachRelationship(mutatedGraph.toMappedNodeId(idFunction.of("b")), -1, (s, t, w) -> {
-            assertThat(t).isEqualTo(mutatedGraph.toMappedNodeId(idFunction.of("a")));
+        mutatedGraph.forEachRelationship(nodeTranslator.toMappedNodeId(idFunction.of("b")), -1, (s, t, w) -> {
+            assertThat(t).isEqualTo(nodeTranslator.toMappedNodeId(idFunction.of("a")));
             assertThat(w).isEqualTo(60);
             relationshipCounter.increment();
             return true;

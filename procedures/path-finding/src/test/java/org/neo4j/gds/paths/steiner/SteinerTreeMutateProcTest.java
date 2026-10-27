@@ -130,16 +130,17 @@ class SteinerTreeMutateProcTest extends BaseProcTest {
 
         runQuery(query);
 
-        var mutatedGraph = GraphStoreCatalog
+        var graphStore = GraphStoreCatalog
             .get(Username.EMPTY_USERNAME.username(), db.databaseName(), DEFAULT_GRAPH_NAME)
-            .graphStore()
-            .getGraph(RelationshipType.of("STEINER"), Optional.of("cost"));
+            .graphStore();
+        var nodeTranslator = graphStore.nodeTranslator();
+        var mutatedGraph = graphStore.getGraph(RelationshipType.of("STEINER"), Optional.of("cost"));
 
         assertThat(mutatedGraph.relationshipCount()).isEqualTo(1L);
 
         var relationshipCounter = new LongAdder();
-        mutatedGraph.forEachRelationship(mutatedGraph.toMappedNodeId(idFunction.of("a")), -1, (s, t, w) -> {
-            assertThat(t).isEqualTo(mutatedGraph.toMappedNodeId(idFunction.of("b")));
+        mutatedGraph.forEachRelationship(nodeTranslator.toMappedNodeId(idFunction.of("a")), -1, (s, t, w) -> {
+            assertThat(t).isEqualTo(nodeTranslator.toMappedNodeId(idFunction.of("b")));
             assertThat(w).isEqualTo(5.4);
             relationshipCounter.increment();
             return true;
