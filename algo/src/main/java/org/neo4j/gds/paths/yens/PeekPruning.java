@@ -25,6 +25,7 @@ import org.eclipse.collections.api.block.function.primitive.LongToBooleanFunctio
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.collections.haa.ValueTransformers;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -203,7 +204,9 @@ public final class PeekPruning {
         return result;
     }
 
-    public static Graph createPrunedGraph(
+    public record PrunedGraph(Graph graph, IdMap idMap) {}
+
+    public static PrunedGraph createPrunedGraph(
         Graph graph,
         long sourceNode,
         double cutoff,
@@ -256,17 +259,17 @@ public final class PeekPruning {
 
         ParallelUtil.run(relationshipCreators, DefaultPool.INSTANCE);
 
-        return GraphFactory.create(idMap, relationshipsBuilder.build());
+        return new PrunedGraph(GraphFactory.create(idMap, relationshipsBuilder.build()), idMap);
     }
 
-    public static PathFindingResult mapToOriginalGraph(Graph pruned, PathFindingResult paths) {
+    public static PathFindingResult mapToOriginalGraph(NodeTranslator prunedNodeTranslator, PathFindingResult paths) {
         return new PathFindingResult(
             paths.mapPaths(
                 path -> new PathResult(
                     path.index(),
-                    pruned.toOriginalNodeId(path.sourceNode()),
-                    pruned.toOriginalNodeId(path.targetNode()),
-                    Arrays.stream(path.nodeIds()).map(pruned::toOriginalNodeId).toArray(),
+                    prunedNodeTranslator.toOriginalNodeId(path.sourceNode()),
+                    prunedNodeTranslator.toOriginalNodeId(path.targetNode()),
+                    Arrays.stream(path.nodeIds()).map(prunedNodeTranslator::toOriginalNodeId).toArray(),
                     new long[0],
                     path.costs()
                 )

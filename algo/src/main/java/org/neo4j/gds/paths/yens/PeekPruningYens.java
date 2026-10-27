@@ -130,11 +130,12 @@ public final class PeekPruningYens implements Algorithm<PathFindingResult> {
         );
         progressTracker.endSubTask(/*Create pruned graph*/);
         progressTracker.endSubTask(/*Peek pruning*/);
+        var prunedNodeTranslator = pruned.idMap().nodeTranslator();
         var yensPaths = Yens.sourceTarget(
-            pruned,
+            pruned.graph(),
             new YensParameters(
-                new TranslatedInputNode(pruned.toMappedNodeId(sourceNode)),
-                new TranslatedInputNode(pruned.toMappedNodeId(targetNode)),
+                new TranslatedInputNode(prunedNodeTranslator.toMappedNodeId(sourceNode)),
+                new TranslatedInputNode(prunedNodeTranslator.toMappedNodeId(targetNode)),
                 k,
                 concurrency
             ),
@@ -144,7 +145,7 @@ public final class PeekPruningYens implements Algorithm<PathFindingResult> {
         progressTracker.endSubTask(/*Yens*/);
 
         return PeekPruning.mapToOriginalGraph(
-            pruned,
+            prunedNodeTranslator,
             yensPaths
         );
     }

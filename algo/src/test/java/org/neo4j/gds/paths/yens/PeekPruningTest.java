@@ -97,7 +97,7 @@ public class PeekPruningTest {
         var nodeIncluded = new boolean[]{false, true, false, true, true, true, true, false};
         var forwardDistance = new double[]{0.0, 0.0, 3.0, 2.0, 4.0, 5.0, 5.0, 4.0};
         var backwardDistance = new double[]{0.0, 5.0, 5.0, 3.0, 1.0, 2.0, 0.0, 4.0};
-        var filtered = PeekPruning.createPrunedGraph(
+        var pruned = PeekPruning.createPrunedGraph(
             graph,
             sourceNode,
             cutoff,
@@ -108,9 +108,11 @@ public class PeekPruningTest {
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
+        var filtered = pruned.graph();
+        var filteredNodeTranslator = pruned.idMap().nodeTranslator();
         assertThat(filtered.nodeCount()).isEqualTo(5);
-        assertThat(filtered.toMappedNodeId(mappedIdFunction.of("i"))).isEqualTo(IdMap.NOT_FOUND);
-        assertThat(filtered.toMappedNodeId(mappedIdFunction.of("c"))).isNotEqualTo(IdMap.NOT_FOUND);
+        assertThat(filteredNodeTranslator.toMappedNodeId(mappedIdFunction.of("i"))).isEqualTo(IdMap.NOT_FOUND);
+        assertThat(filteredNodeTranslator.toMappedNodeId(mappedIdFunction.of("c"))).isNotEqualTo(IdMap.NOT_FOUND);
         Map<String, Set<String>> expectedGraph = Map.of(
             "c",
             Set.of("e"),
@@ -123,7 +125,7 @@ public class PeekPruningTest {
             "h",
             Set.of()
         );
-        Function<Long, String> originalName = (node) -> names[(int) filtered.toOriginalNodeId(node)];
+        Function<Long, String> originalName = (node) -> names[(int) filteredNodeTranslator.toOriginalNodeId(node)];
         filtered.forEachNode(node -> {
             var set = new HashSet<String>();
             filtered.forEachRelationship(node, (source, target) -> {
