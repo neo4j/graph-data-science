@@ -62,7 +62,7 @@ class MutateNodePropertyTest {
             .isFalse();
 
         var values = HugeLongArray.newArray(graph.nodeCount());
-        values.setAll(graph::toOriginalNodeId);
+        values.setAll(graphStore.nodeTranslator()::toOriginalNodeId);
         var nodePropertyValuesToMutate = NodePropertyValuesAdapter.adapt(values);
 
         var mutateNodeProperty = new MutateNodePropertyService(mock(Log.class));
