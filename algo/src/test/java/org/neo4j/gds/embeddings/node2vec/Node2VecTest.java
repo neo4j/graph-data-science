@@ -140,7 +140,7 @@ class Node2VecTest {
         var node2Vec = Node2Vec.create(
             Log.noOpLog(),
             currentGraph,
-            graphStore.nodeSeeder(graph.rootNodeMapping()),
+            graphStore.nodeSeeder(currentGraph.rootNodeMapping()),
             graphStore.nodeTranslator(currentGraph.rootNodeMapping()),
             new Node2VecParameters(
                 samplingWalkParameters,
@@ -189,7 +189,7 @@ class Node2VecTest {
         var node2Vec = Node2Vec.create(
             Log.noOpLog(),
             negativeGraph,
-            negativeGraphStore.nodeSeeder(graph.rootNodeMapping()),
+            negativeGraphStore.nodeSeeder(negativeGraph.rootNodeMapping()),
             negativeGraphStore.nodeTranslator(negativeGraph.rootNodeMapping()),
             new Node2VecParameters(walkParameters, trainParameters, new Concurrency(4), NO_RANDOM_SEED, false),
             ProgressTracker.NULL_TRACKER,
