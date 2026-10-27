@@ -40,17 +40,17 @@ class NodeFilteredAdjacencyCursorTest {
     void setup() {
         var innerCursor = new TestAdjacencyCursor(LongStream.range(0, 10).boxed().collect(Collectors.toList()));
         var filterIdMap = new FilteredDirectIdMap(10, l -> l % 2 == 0);
-        this.adjacencyCursor = new NodeFilteredAdjacencyCursor(innerCursor, filterIdMap);
+        this.adjacencyCursor = new NodeFilteredAdjacencyCursor(innerCursor, filterIdMap.rootNodeMapping());
     }
 
     @Test
-    void shouldNotStartWithNegativeValues(){
+    void shouldNotStartWithNegativeValues() {
         assertThat(adjacencyCursor.peekVLong()).isNotEqualTo(AdjacencyCursor.NOT_FOUND);
         assertThat(adjacencyCursor.nextVLong()).isNotEqualTo(AdjacencyCursor.NOT_FOUND);
     }
 
     @Test
-    void nextShouldApplyFiltering(){
+    void nextShouldApplyFiltering() {
         adjacencyCursor.nextVLong();
         assertThat(adjacencyCursor.peekVLong()).isEqualTo(2);
     }
@@ -85,25 +85,26 @@ class NodeFilteredAdjacencyCursorTest {
     }
 
     @Test
-    void shouldTestToInfinity(){
-        for (int i=0;i<20;++i){
+    void shouldTestToInfinity() {
+        for (int i = 0; i < 20; ++i) {
             adjacencyCursor.nextVLong();
         }
         assertThat(adjacencyCursor.peekVLong()).isEqualTo(AdjacencyCursor.NOT_FOUND);
     }
 
     @Test
-    void shouldNotMissElementsInBetween(){
-        var inner = new TestAdjacencyCursor(List.of(1L,2L,3L));
-        var filterIdMap = new FilteredDirectIdMap(3, l -> l <=2);
-        var cursor = new NodeFilteredAdjacencyCursor(inner, filterIdMap);
+    void shouldNotMissElementsInBetween() {
+        var inner = new TestAdjacencyCursor(List.of(1L, 2L, 3L));
+        var filterIdMap = new FilteredDirectIdMap(3, l -> l <= 2);
+        var cursor = new NodeFilteredAdjacencyCursor(inner, filterIdMap.rootNodeMapping());
 
-        cursor.init(0,0);
+        cursor.init(0, 0);
         assertThat(cursor.nextVLong()).isEqualTo(1L);
         assertThat(cursor.nextVLong()).isEqualTo(2L);
         assertThat(cursor.nextVLong()).isEqualTo(AdjacencyCursor.NOT_FOUND);
 
     }
+
     @Test
     void shouldAdvanceWithFilter() {
         assertThat(adjacencyCursor.advance(6L)).isEqualTo(6L);

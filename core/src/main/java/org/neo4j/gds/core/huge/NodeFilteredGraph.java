@@ -280,15 +280,16 @@ public class NodeFilteredGraph extends CSRGraphAdapter implements FilteredIdMap 
 
         return super.streamRelationships(filteredIdMap.toRootNodeId(nodeId), fallbackValue)
             .filter(rel -> filteredIdMap.containsRootNodeId(rel.targetId()))
-            .map(rel -> ((ModifiableRelationshipCursor) rel)
-                .setSourceId(nodeId)
-                .setTargetId(filteredIdMap.toFilteredNodeId(rel.targetId()))
+            .map(
+                rel -> ((ModifiableRelationshipCursor) rel)
+                    .setSourceId(nodeId)
+                    .setTargetId(filteredIdMap.toFilteredNodeId(rel.targetId()))
             );
     }
 
     @Override
-    public Optional<FilteredIdMap> asNodeFilteredGraph() {
-        return Optional.of(this);
+    public boolean isFiltered() {
+        return true;
     }
 
     @Override

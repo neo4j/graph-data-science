@@ -48,14 +48,13 @@ public class MutateNodePropertyService {
         String mutateProperty,
         Collection<String> nodeLabels,
         NodePropertyValues nodePropertyValues
-    )
-    {
-       return mutateNodeProperties(
-           graph,
-           graphStore,
-           resolveNodeLabels(graphStore, nodeLabels),
-           List.of(NodePropertyRecord.of(mutateProperty, nodePropertyValues))
-       );
+    ) {
+        return mutateNodeProperties(
+            graph,
+            graphStore,
+            resolveNodeLabels(graphStore, nodeLabels),
+            List.of(NodePropertyRecord.of(mutateProperty, nodePropertyValues))
+        );
     }
 
     public NodePropertiesWritten mutateNodeProperties(
@@ -63,8 +62,7 @@ public class MutateNodePropertyService {
         GraphStore graphStore,
         List<NodePropertyRecord> nodeProperties,
         Collection<String> nodeLabels
-        )
-    {
+    ) {
         return mutateNodeProperties(
             graph,
             graphStore,
@@ -84,8 +82,8 @@ public class MutateNodePropertyService {
         var translatedProperties = translateProperties(graph, nodeProperties);
         MutableLong nodePropertiesWritten = new MutableLong();
         translatedProperties.forEach(
-            property ->{
-                var written = mutateNodeProperty(graph,graphStore,property,labelsToUpdate);
+            property -> {
+                var written = mutateNodeProperty(graph, graphStore, property, labelsToUpdate);
                 nodePropertiesWritten.addAndGet(written);
             }
         );
@@ -98,7 +96,7 @@ public class MutateNodePropertyService {
         GraphStore graphStore,
         NodePropertyRecord property,
         Collection<NodeLabel> labelsToUpdate
-    ){
+    ) {
         graphStore.addNodeProperty(
             new HashSet<>(labelsToUpdate),
             property.key(),
@@ -109,25 +107,27 @@ public class MutateNodePropertyService {
 
 
     private List<NodePropertyRecord> translateProperties(Graph graph, List<NodePropertyRecord> nodeProperties) {
-        return graph
-            .asNodeFilteredGraph()
-            .map(filteredGraph -> nodeProperties
+        if (graph.isFiltered()) {
+            return nodeProperties
                 .stream()
-                .map(nodeProperty -> NodePropertyRecord.of(
-                    nodeProperty.key(),
-                    FilteredNodePropertyValues.OriginalToFilteredNodePropertyValues.create(
-                        nodeProperty.values(),
-                        filteredGraph
+                .map(
+                    nodeProperty -> NodePropertyRecord.of(
+                        nodeProperty.key(),
+                        FilteredNodePropertyValues.OriginalToFilteredNodePropertyValues.create(
+                            nodeProperty.values(),
+                            graph
+                        )
                     )
-                ))
-                .collect(Collectors.toList()))
-            .orElse(nodeProperties);
+                )
+                .collect(Collectors.toList());
+        } else {
+            return nodeProperties;
+        }
     }
 
-    private Collection<NodeLabel> resolveNodeLabels(GraphStore graphStore,Collection<String> nodeLabels){
-        return ElementTypeValidator.resolve(graphStore,nodeLabels);
+    private Collection<NodeLabel> resolveNodeLabels(GraphStore graphStore, Collection<String> nodeLabels) {
+        return ElementTypeValidator.resolve(graphStore, nodeLabels);
     }
-
 
 
 }

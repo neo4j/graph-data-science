@@ -81,19 +81,18 @@ class GraphStoreTest extends BaseTest {
     );
 
     @Neo4jGraph
-    private static final String DB_CYPHER =
-        "CREATE" +
-            "  (i1:Ignore)" +
-            ", (a:A {nodeProperty: 33, a: 33})" +
-            ", (b:B {nodeProperty: 42, b: 42})" +
-            ", (i2:Ignore)" +
-            ", (a)-[:T1 {property1: 42, property2: 1337}]->(b)" +
-            ", (a)-[:T2 {property1: 43}]->(b)" +
-            ", (a)-[:T3 {property2: 1338}]->(b)" +
-            ", (a)-[:T1 {property1: 33}]->(c)" +
-            ", (c)-[:T1 {property1: 33}]->(a)" +
-            ", (b)-[:T1 {property1: 33}]->(c)" +
-            ", (c)-[:T1 {property1: 33}]->(b)";
+    private static final String DB_CYPHER = "CREATE" +
+        "  (i1:Ignore)" +
+        ", (a:A {nodeProperty: 33, a: 33})" +
+        ", (b:B {nodeProperty: 42, b: 42})" +
+        ", (i2:Ignore)" +
+        ", (a)-[:T1 {property1: 42, property2: 1337}]->(b)" +
+        ", (a)-[:T2 {property1: 43}]->(b)" +
+        ", (a)-[:T3 {property2: 1338}]->(b)" +
+        ", (a)-[:T1 {property1: 33}]->(c)" +
+        ", (c)-[:T1 {property1: 33}]->(a)" +
+        ", (b)-[:T1 {property1: 33}]->(c)" +
+        ", (c)-[:T1 {property1: 33}]->(b)";
 
 
     @ParameterizedTest(name = "{0}")
@@ -102,14 +101,14 @@ class GraphStoreTest extends BaseTest {
         String desc,
         List<RelationshipType> relTypes,
         List<NodeLabel> nodeLabels,
-        boolean expectedIsPresent
+        boolean expectedIsFiltered
     ) {
         var graphLoader = createGraphLoader();
 
         GraphStore graphStore = graphLoader.graphStore();
         var graph = graphStore.getGraph(nodeLabels, relTypes, Optional.empty());
 
-        assertThat(graph.asNodeFilteredGraph().isPresent()).isEqualTo(expectedIsPresent);
+        assertThat(graph.isFiltered()).isEqualTo(expectedIsFiltered);
     }
 
     @ParameterizedTest(name = "{0}")
@@ -222,7 +221,8 @@ class GraphStoreTest extends BaseTest {
                     )
                 )
             )
-            .build().graphStore();
+            .build()
+            .graphStore();
 
         assertThat(graphStore.relationshipCount()).isEqualTo(4L);
 
@@ -242,7 +242,8 @@ class GraphStoreTest extends BaseTest {
         var graphStore = initialiseStoreLoaderBuilder()
             .addNodeLabels("A", "B")
             .addRelationshipTypes("T1", "T3")
-            .build().graphStore();
+            .build()
+            .graphStore();
 
         Graph graph = graphStore.getGraph(
             List.of(NodeLabel.of("A")),
@@ -259,7 +260,8 @@ class GraphStoreTest extends BaseTest {
             .addNodeLabels("A", "B")
             .addNodeProperty(PropertyMappingHelper.of("nodeProperty"))
             .addRelationshipTypes("T1", "T3")
-            .build().graphStore();
+            .build()
+            .graphStore();
 
         var labelAGraph = graphStore.getGraph(NodeLabel.of("A"));
         var labelABGraph = graphStore.getGraph(List.of(NodeLabel.of("A"), NodeLabel.of("B")));

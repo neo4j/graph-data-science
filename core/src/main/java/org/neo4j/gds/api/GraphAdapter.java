@@ -67,8 +67,8 @@ public abstract class GraphAdapter implements Graph {
     }
 
     @Override
-    public Optional<FilteredIdMap> asNodeFilteredGraph() {
-        return graph.asNodeFilteredGraph();
+    public boolean isFiltered() {
+        return graph.isFiltered();
     }
 
     @Override

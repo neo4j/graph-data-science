@@ -22,7 +22,7 @@ package org.neo4j.gds.core.huge;
 import org.apache.commons.lang3.mutable.MutableDouble;
 import org.apache.commons.lang3.mutable.MutableLong;
 import org.neo4j.gds.api.DefaultValue;
-import org.neo4j.gds.api.FilteredIdMap;
+import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodeproperties.ValueType;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 
@@ -32,13 +32,17 @@ import java.util.OptionalLong;
 
 public abstract class FilteredNodePropertyValues implements NodePropertyValues {
     protected final NodePropertyValues properties;
-    FilteredIdMap filteredIdMap;
+    Graph filteredGraph;
 
     protected abstract long translateId(long nodeId);
 
-    FilteredNodePropertyValues(NodePropertyValues properties, FilteredIdMap filteredIdMap) {
+    FilteredNodePropertyValues(NodePropertyValues properties, Graph filteredGraph) {
         this.properties = properties;
-        this.filteredIdMap = filteredIdMap;
+        this.filteredGraph = filteredGraph;
+
+        if (!filteredGraph.isFiltered()) {
+            throw new UnsupportedOperationException("Graph is not filtered");
+        }
     }
 
     @Override
@@ -85,7 +89,7 @@ public abstract class FilteredNodePropertyValues implements NodePropertyValues {
     public OptionalLong getMaxLongPropertyValue() {
         if (valueType() == ValueType.LONG) {
             MutableLong currentMax = new MutableLong(Long.MIN_VALUE);
-            filteredIdMap.forEachNode(id -> {
+            filteredGraph.forEachNode(id -> {
                 currentMax.setValue(Math.max(currentMax.doubleValue(), longValue(id)));
                 return true;
             });
@@ -95,7 +99,7 @@ public abstract class FilteredNodePropertyValues implements NodePropertyValues {
 
         } else if (valueType() == ValueType.DOUBLE) {
             MutableDouble currentMax = new MutableDouble(Double.NEGATIVE_INFINITY);
-            filteredIdMap.forEachNode(id -> {
+            filteredGraph.forEachNode(id -> {
                 currentMax.setValue(Math.max(currentMax.doubleValue(), doubleValue(id)));
                 return true;
             });
@@ -112,7 +116,7 @@ public abstract class FilteredNodePropertyValues implements NodePropertyValues {
     public OptionalDouble getMaxDoublePropertyValue() {
         if (valueType() == ValueType.LONG) {
             MutableLong currentMax = new MutableLong(Long.MIN_VALUE);
-            filteredIdMap.forEachNode(id -> {
+            filteredGraph.forEachNode(id -> {
                 currentMax.setValue(Math.max(currentMax.doubleValue(), longValue(id)));
                 return true;
             });
@@ -122,7 +126,7 @@ public abstract class FilteredNodePropertyValues implements NodePropertyValues {
 
         } else if (valueType() == ValueType.DOUBLE) {
             MutableDouble currentMax = new MutableDouble(Double.NEGATIVE_INFINITY);
-            filteredIdMap.forEachNode(id -> {
+            filteredGraph.forEachNode(id -> {
                 currentMax.setValue(Math.max(currentMax.doubleValue(), doubleValue(id)));
                 return true;
             });
@@ -137,7 +141,7 @@ public abstract class FilteredNodePropertyValues implements NodePropertyValues {
 
     @Override
     public long nodeCount() {
-        return filteredIdMap.nodeCount();
+        return filteredGraph.nodeCount();
     }
 
     // This class is used when the ID space of the wrapped properties is wider than the id space used to retrieved node properties.
@@ -149,18 +153,18 @@ public abstract class FilteredNodePropertyValues implements NodePropertyValues {
 
         @Override
         protected long translateId(long nodeId) {
-            return filteredIdMap.toRootNodeId(nodeId);
+            return filteredGraph.toRootNodeId(nodeId);
         }
     }
 
     // This class is used when the ID space of the wrapped properties is smaller than the id space used to retrieved node properties.
     public static final class OriginalToFilteredNodePropertyValues extends FilteredNodePropertyValues {
 
-        private OriginalToFilteredNodePropertyValues(NodePropertyValues properties, FilteredIdMap graph) {
+        private OriginalToFilteredNodePropertyValues(NodePropertyValues properties, Graph graph) {
             super(properties, graph);
         }
 
-        public static NodePropertyValues create(NodePropertyValues properties, FilteredIdMap graph) {
+        public static NodePropertyValues create(NodePropertyValues properties, Graph graph) {
             return new OriginalToFilteredNodePropertyValues(properties, graph);
         }
 
@@ -231,7 +235,7 @@ public abstract class FilteredNodePropertyValues implements NodePropertyValues {
 
         @Override
         protected long translateId(long nodeId) {
-            return filteredIdMap.toFilteredNodeId(nodeId);
+            return filteredGraph.rootNodeMapping().fromRootNodeId(nodeId);
         }
     }
 }

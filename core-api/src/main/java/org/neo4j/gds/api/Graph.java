@@ -145,11 +145,9 @@ public interface Graph extends GraphNodes, IdMap, Degrees, RelationshipIterator,
     Graph concurrentCopy();
 
     /**
-     * If this graph is created using a node label filter, this will return a NodeFilteredGraph that represents the node set used in this graph.
-     * Be aware that it is not guaranteed to contain all relationships of the graph.
-     * Otherwise, it will return an empty Optional.
+     * Returns true iff the graph was filtered.
      */
-    Optional<FilteredIdMap> asNodeFilteredGraph();
+    boolean isFiltered();
 
     /**
      * Get the n-th target node id for a given {@code sourceNodeId}.

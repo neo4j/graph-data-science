@@ -23,7 +23,6 @@ import com.carrotsearch.hppc.BitSet;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.CSRGraph;
-import org.neo4j.gds.api.FilteredIdMap;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphCharacteristics;
 import org.neo4j.gds.api.Topology;
@@ -42,7 +41,6 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -157,7 +155,7 @@ public final class UnionGraph implements CSRGraph {
 
     @Override
     public double relationshipProperty(final long sourceNodeId, final long targetNodeId, double fallbackValue) {
-        for(Graph graph: graphs) {
+        for (Graph graph : graphs) {
             var property = graph.relationshipProperty(sourceNodeId, targetNodeId, fallbackValue);
             if (!(Double.isNaN(property) || property == fallbackValue)) {
                 return property;
@@ -169,7 +167,7 @@ public final class UnionGraph implements CSRGraph {
 
     @Override
     public double relationshipProperty(long sourceNodeId, long targetNodeId) {
-        for(Graph graph: graphs) {
+        for (Graph graph : graphs) {
             var property = graph.relationshipProperty(sourceNodeId, targetNodeId);
             if (!Double.isNaN(property)) {
                 return property;
@@ -227,7 +225,8 @@ public final class UnionGraph implements CSRGraph {
     public Graph relationshipTypeFilteredGraph(Set<RelationshipType> relationshipTypes) {
         List<CSRGraph> filteredGraphs = new ArrayList<>();
         for (CSRGraph graph : graphs) {
-            if (relationshipTypes.isEmpty() || relationshipTypes.containsAll(graph.schema().relationshipSchema().availableTypes())) {
+            if (relationshipTypes.isEmpty() || relationshipTypes
+                .containsAll(graph.schema().relationshipSchema().availableTypes())) {
                 filteredGraphs.add(graph);
             }
         }
@@ -272,8 +271,8 @@ public final class UnionGraph implements CSRGraph {
     }
 
     @Override
-    public Optional<FilteredIdMap> asNodeFilteredGraph() {
-        return first.asNodeFilteredGraph();
+    public boolean isFiltered() {
+        return first.isFiltered();
     }
 
     /**
@@ -319,9 +318,11 @@ public final class UnionGraph implements CSRGraph {
             .map(Topology::adjacencyList)
             .collect(Collectors.toList());
 
-        return first.asNodeFilteredGraph()
-            .map(graph -> CompositeAdjacencyList.withFilteredIdMap(adjacencies, graph))
-            .orElseGet(() -> CompositeAdjacencyList.of(adjacencies));
+        if (first.isFiltered()) {
+            return CompositeAdjacencyList.withFilteredIdMap(adjacencies, first.rootNodeMapping());
+        } else {
+            return CompositeAdjacencyList.of(adjacencies);
+        }
     }
 
     @Override

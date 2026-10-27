@@ -20,20 +20,20 @@
 package org.neo4j.gds.core.huge;
 
 import org.neo4j.gds.api.AdjacencyCursor;
-import org.neo4j.gds.api.FilteredIdMap;
+import org.neo4j.gds.api.nodes.RootNodeMapping;
 
 import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
 public class NodeFilteredAdjacencyCursor implements AdjacencyCursor {
 
     private final AdjacencyCursor innerCursor;
-    private final FilteredIdMap idMap;
+    private final RootNodeMapping rootNodeMapping;
 
     private long currentLongValue;
 
-    public NodeFilteredAdjacencyCursor(AdjacencyCursor innerCursor, FilteredIdMap idMap) {
+    public NodeFilteredAdjacencyCursor(AdjacencyCursor innerCursor, RootNodeMapping rootNodeMapping) {
         this.innerCursor = innerCursor;
-        this.idMap = idMap;
+        this.rootNodeMapping = rootNodeMapping;
         hasNextVLong();
     }
 
@@ -45,10 +45,12 @@ public class NodeFilteredAdjacencyCursor implements AdjacencyCursor {
 
     @Override
     public int size() {
-        throw new UnsupportedOperationException(formatWithLocale(
-            "AdjacencyCursor#size is not implemented for %s",
-            getClass().getSimpleName()
-        ));
+        throw new UnsupportedOperationException(
+            formatWithLocale(
+                "AdjacencyCursor#size is not implemented for %s",
+                getClass().getSimpleName()
+            )
+        );
     }
 
     @Override
@@ -56,11 +58,11 @@ public class NodeFilteredAdjacencyCursor implements AdjacencyCursor {
         this.currentLongValue = AdjacencyCursor.NOT_FOUND;
         if (innerCursor.hasNextVLong()) {
             var innerNextLong = innerCursor.peekVLong();
-            if (!idMap.containsRootNodeId(innerNextLong)) {
+            if (!rootNodeMapping.containsRootNodeId(innerNextLong)) {
                 innerCursor.nextVLong();
                 return hasNextVLong();
             }
-            this.currentLongValue = idMap.toFilteredNodeId(innerNextLong);
+            this.currentLongValue = rootNodeMapping.fromRootNodeId(innerNextLong);
             return true;
         }
         return false;
@@ -83,10 +85,12 @@ public class NodeFilteredAdjacencyCursor implements AdjacencyCursor {
 
     @Override
     public int remaining() {
-        throw new UnsupportedOperationException(formatWithLocale(
-            "AdjacencyCursor#remaining is not implemented for %s",
-            getClass().getSimpleName()
-        ));
+        throw new UnsupportedOperationException(
+            formatWithLocale(
+                "AdjacencyCursor#remaining is not implemented for %s",
+                getClass().getSimpleName()
+            )
+        );
     }
 
     @Override

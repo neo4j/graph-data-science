@@ -22,7 +22,7 @@ package org.neo4j.gds.core.huge;
 import org.jetbrains.annotations.Nullable;
 import org.neo4j.gds.api.AdjacencyCursor;
 import org.neo4j.gds.api.AdjacencyList;
-import org.neo4j.gds.api.FilteredIdMap;
+import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.memory.info.MemoryInfo;
 
 import java.util.ArrayList;
@@ -61,8 +61,14 @@ public final class CompositeAdjacencyList implements AdjacencyList {
         );
     }
 
-    static CompositeAdjacencyList withFilteredIdMap(List<AdjacencyList> adjacencyLists, FilteredIdMap filteredIdMap) {
-        var adjacencyCursorWrapperFactory = (AdjacencyCursorWrapperFactory) cursor -> new NodeFilteredAdjacencyCursor(cursor, filteredIdMap);
+    static CompositeAdjacencyList withFilteredIdMap(
+        List<AdjacencyList> adjacencyLists,
+        RootNodeMapping rootNodeMapping
+    ) {
+        var adjacencyCursorWrapperFactory = (AdjacencyCursorWrapperFactory) cursor -> new NodeFilteredAdjacencyCursor(
+            cursor,
+            rootNodeMapping
+        );
 
         var compositeAdjacencyCursorFactory = (CompositeAdjacencyCursorFactory) cursors -> {
             List<AdjacencyCursor> wrappedCursors = cursors

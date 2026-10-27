@@ -26,7 +26,8 @@ import org.neo4j.gds.core.huge.UnionGraph;
 
 public final class CliqueAdjacencyFactory {
 
-    private CliqueAdjacencyFactory() {}
+    private CliqueAdjacencyFactory() {
+    }
 
     public static CliqueAdjacency createCliqueAdjacency(Graph graph) {
         switch (graph) {

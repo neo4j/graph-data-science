@@ -64,12 +64,14 @@ import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
  * <p>
  * The data is in the format:
  * <blockquote>
- * <code>degree</code> ~ <code>targetId</code><sub><code>1</code></sub> ~ <code>targetId</code><sub><code>2</code></sub> ~ <code>targetId</code><sub><code>n</code></sub>
+ * <code>degree</code> ~ <code>targetId</code><sub><code>1</code></sub> ~ <code>targetId</code><sub><code>2</code></sub>
+ * ~ <code>targetId</code><sub><code>n</code></sub>
  * </blockquote>
  * The {@code degree} is stored as a fill-sized 4 byte long {@code int}
  * (the neo kernel api returns an int for their count methods).
  * Every target ID is first sorted, then delta encoded, and finally written as variable-length vlongs.
- * The delta encoding does not write the actual value but only the difference to the previous value, which plays very nice with the vlong encoding.
+ * The delta encoding does not write the actual value but only the difference to the previous value, which plays very
+ * nice with the vlong encoding.
  * <p>
  * The seconds data structure is a LongArray, which is a long[] addressable by longs
  * and capable of storing about 2^43 (~9k bn) longs – or 64 TiB worth of 64 bit longs.
@@ -124,7 +126,16 @@ public class HugeGraph implements CSRGraph {
         Map<String, NodePropertyValues> nodeProperties,
         Topology topology
     ) {
-        return create(nodes, schema, characteristics, nodeProperties, topology, Optional.empty(), Optional.empty(), Optional.empty());
+        return create(
+            nodes,
+            schema,
+            characteristics,
+            nodeProperties,
+            topology,
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty()
+        );
     }
 
     public static HugeGraph create(
@@ -183,7 +194,9 @@ public class HugeGraph implements CSRGraph {
         this.adjacencyCursorCache = adjacency.rawAdjacencyCursor();
         this.inverseAdjacencyCursorCache = inverseAdjacency != null ? inverseAdjacency.rawAdjacencyCursor() : null;
         this.propertyCursorCache = relationshipProperty != null ? relationshipProperty.rawPropertyCursor() : null;
-        this.inversePropertyCursorCache = inverseRelationshipProperty != null ? inverseRelationshipProperty.rawPropertyCursor() : null;
+        this.inversePropertyCursorCache = inverseRelationshipProperty != null
+            ? inverseRelationshipProperty.rawPropertyCursor()
+            : null;
     }
 
     @Override
@@ -225,7 +238,9 @@ public class HugeGraph implements CSRGraph {
         return characteristics;
     }
 
-    public Map<String, NodePropertyValues> nodeProperties() {return nodeProperties;}
+    public Map<String, NodePropertyValues> nodeProperties() {
+        return nodeProperties;
+    }
 
     @Override
     public long relationshipCount() {
@@ -330,7 +345,7 @@ public class HugeGraph implements CSRGraph {
     @Override
     public Map<RelationshipType, Topology> relationshipTopologies() {
         var availableTypes = schema().relationshipSchema().availableTypes();
-        if (availableTypes.isEmpty()){
+        if (availableTypes.isEmpty()) {
             return Map.of();
         }
         return Map.of(relationshipType(), relationshipTopology());
@@ -338,12 +353,15 @@ public class HugeGraph implements CSRGraph {
 
     private void assertSupportedRelationships(Set<RelationshipType> relationshipTypes) {
         if (!relationshipTypes.isEmpty() && (relationshipTypes.size() > 1 || !relationshipTypes.contains(
-            relationshipType()))) {
-            throw new IllegalArgumentException(formatWithLocale(
-                "One or more relationship types of %s in are not supported. This graph has a relationship of type %s.",
-                relationshipTypes,
-                relationshipType()
-            ));
+            relationshipType()
+        ))) {
+            throw new IllegalArgumentException(
+                formatWithLocale(
+                    "One or more relationship types of %s in are not supported. This graph has a relationship of type %s.",
+                    relationshipTypes,
+                    relationshipType()
+                )
+            );
         }
     }
 
@@ -420,8 +438,8 @@ public class HugeGraph implements CSRGraph {
     }
 
     @Override
-    public Optional<FilteredIdMap> asNodeFilteredGraph() {
-        return Optional.empty();
+    public boolean isFiltered() {
+        return false;
     }
 
     /**
@@ -527,11 +545,14 @@ public class HugeGraph implements CSRGraph {
     }
 
     public Optional<Topology> inverseRelationshipTopology() {
-        return Optional.ofNullable(inverseAdjacency).map(adjacencyList -> new Topology(
-            adjacency,
-            relationshipCount,
-            isMultiGraph()
-        ));
+        return Optional.ofNullable(inverseAdjacency)
+            .map(
+                adjacencyList -> new Topology(
+                    adjacency,
+                    relationshipCount,
+                    isMultiGraph()
+                )
+            );
     }
 
     public Optional<Properties> relationshipProperties() {
