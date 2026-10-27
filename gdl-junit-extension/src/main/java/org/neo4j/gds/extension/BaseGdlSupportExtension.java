@@ -145,7 +145,7 @@ public abstract class BaseGdlSupportExtension {
         var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
         var nodeSeeder = graphStore.nodeSeeder(graph.rootNodeMapping());
         MappedIdFunction mappedIdFunction = variable -> nodeTranslator.toMappedNodeId(idFunction.of(variable));
-        org.neo4j.gds.TestGraph testGraph = new org.neo4j.gds.TestGraph(graph, idFunction, graphName);
+        org.neo4j.gds.TestGraph testGraph = new org.neo4j.gds.TestGraph(graph, idFunction, nodeTranslator, graphName);
 
         ResultStore resultStore;
         if (gdlGraphSetup.addToCatalog()) {

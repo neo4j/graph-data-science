@@ -72,7 +72,7 @@ public final class GdlSupport {
         MappedIdFunction mappedIdFunction = variable -> nodeTranslator.toMappedNodeId(idFunction.of(variable));
 
         return new TestGraphWithIdFunctions(
-            new TestGraph(graph, idFunction, "graph"),
+            new TestGraph(graph, idFunction, nodeTranslator, "graph"),
             nodeTranslator,
             idFunction,
             mappedIdFunction
@@ -162,7 +162,11 @@ public final class GdlSupport {
             idMapBuilderType
         );
 
-        return new TestGraph(gdlFactory.build().getUnion(), gdlFactory::nodeId, graphName);
+        var graphStore = gdlFactory.build();
+        var graph = graphStore.getUnion();
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+
+        return new TestGraph(graph, gdlFactory::nodeId, nodeTranslator, graphName);
     }
 
     @Builder.Factory

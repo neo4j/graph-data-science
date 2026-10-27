@@ -22,17 +22,20 @@ package org.neo4j.gds;
 import com.carrotsearch.hppc.BitSet;
 import org.neo4j.gds.api.CSRGraph;
 import org.neo4j.gds.api.CSRGraphAdapter;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.extension.IdFunction;
 
 public class TestGraph extends CSRGraphAdapter {
 
     private final IdFunction idFunction;
+    private final NodeTranslator nodeTranslator;
     private final String name;
 
-    public TestGraph(CSRGraph graph, IdFunction idFunction, String name) {
+    public TestGraph(CSRGraph graph, IdFunction idFunction, NodeTranslator nodeTranslator, String name) {
         super(graph);
         this.name = name;
         this.idFunction = idFunction;
+        this.nodeTranslator = nodeTranslator;
     }
 
     public CSRGraph innerGraph() {
@@ -44,7 +47,7 @@ public class TestGraph extends CSRGraphAdapter {
     }
 
     public long toMappedNodeId(String variable) {
-        return csrGraph.toMappedNodeId(idFunction.of(variable));
+        return nodeTranslator.toMappedNodeId(idFunction.of(variable));
     }
 
     @Override
@@ -59,7 +62,7 @@ public class TestGraph extends CSRGraphAdapter {
 
     @Override
     public CSRGraph concurrentCopy() {
-        return new TestGraph(csrGraph.concurrentCopy(), idFunction, name);
+        return new TestGraph(csrGraph.concurrentCopy(), idFunction, nodeTranslator, name);
     }
 
     @Override

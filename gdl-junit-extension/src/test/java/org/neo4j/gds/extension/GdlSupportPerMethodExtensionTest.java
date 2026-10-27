@@ -22,6 +22,7 @@ package org.neo4j.gds.extension;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -34,6 +35,8 @@ class GdlSupportPerMethodExtensionTest {
     private org.neo4j.gds.TestGraph idOffsetGraph;
     @Inject
     private IdFunction idOffsetIdFunction;
+    @Inject
+    private NodeTranslator idOffsetNodeTranslator;
 
 
     @Test
@@ -42,8 +45,8 @@ class GdlSupportPerMethodExtensionTest {
         Assertions.assertThat(idOffsetGraph.relationshipCount()).isEqualTo(1L);
         assertThat(idOffsetIdFunction.of("a")).isEqualTo(42L);
         assertThat(idOffsetIdFunction.of("b")).isEqualTo(43L);
-        Assertions.assertThat(idOffsetGraph.toMappedNodeId(42L)).isEqualTo(0L);
-        Assertions.assertThat(idOffsetGraph.toMappedNodeId(43L)).isEqualTo(1L);
+        Assertions.assertThat(idOffsetNodeTranslator.toMappedNodeId(42L)).isEqualTo(0L);
+        Assertions.assertThat(idOffsetNodeTranslator.toMappedNodeId(43L)).isEqualTo(1L);
     }
 
     @GdlGraph(graphNamePrefix = "withoutDatabase")
