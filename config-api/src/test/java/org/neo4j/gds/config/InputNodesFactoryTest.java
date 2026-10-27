@@ -30,30 +30,30 @@ import static org.assertj.core.api.Assertions.assertThat;
 class InputNodesFactoryTest {
 
     @Test
-    void testInputNodesListOutputMapping(){
-        var inputNodes = InputNodesFactory.parse(List.of(1L, 42L),"foo");
-        assertThat(InputNodesFactory.toMapOutput(inputNodes,"foo"))
-            .containsExactly(1L,42L);
+    void testInputNodesListOutputMapping() {
+        var inputNodes = InputNodesFactory.parse(List.of(1L, 42L), "foo");
+        assertThat((List<Object>) InputNodesFactory.toMapOutput(inputNodes, "foo"))
+            .containsExactly(1L, 42L);
     }
 
     @Test()
-    void testNodesListOfPairsToString(){
+    void testNodesListOfPairsToString() {
 
-        var inputNodes = InputNodesFactory.parse(List.of(List.of(3L, 0.1D), List.of(10L, 2D)),"foo");
-        assertThat(InputNodesFactory.toMapOutput(inputNodes,"foo"))
+        var inputNodes = InputNodesFactory.parse(List.of(List.of(3L, 0.1D), List.of(10L, 2D)), "foo");
+        assertThat((List<Object>) InputNodesFactory.toMapOutput(inputNodes, "foo"))
             .containsExactlyInAnyOrder(List.of(3L, 0.1D), List.of(10L, 2D));
     }
 
     @Test
     void testListNodes() {
-        var listNodes = InputNodesFactory.parse(List.of(1,42),"foo");
+        var listNodes = InputNodesFactory.parse(List.of(1, 42), "foo");
         assertThat(listNodes).isInstanceOf(ListInputNodes.class);
-        assertThat(listNodes.inputNodes()).containsExactly(1L,42L);
+        assertThat(listNodes.inputNodes()).containsExactly(1L, 42L);
     }
 
     @Test
     void testMapNodesFromListOfPairs() {
-        var mapNodes = InputNodesFactory.parse(List.of(List.of(2L, 0.5D), List.of(42L, 3.0D)),"foo");
+        var mapNodes = InputNodesFactory.parse(List.of(List.of(2L, 0.5D), List.of(42L, 3.0D)), "foo");
         assertThat(mapNodes).isInstanceOf(MapInputNodes.class);
         assertThat(mapNodes.inputNodes()).containsExactly(2L, 42L);
     }

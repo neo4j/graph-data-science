@@ -19,13 +19,12 @@
  */
 package org.neo4j.gds.embeddings.node2vec;
 
+import org.neo4j.gds.TranslatedInputNodes;
 import org.neo4j.gds.annotation.Parameters;
-
-import java.util.List;
 
 @Parameters
 public record SamplingWalkParameters(
-    List<Long> sourceNodes,
+    TranslatedInputNodes sourceNodes,
     int walksPerNode,
     int walkLength,
     double returnFactor,

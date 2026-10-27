@@ -20,6 +20,7 @@
 package org.neo4j.gds.traversal;
 
 import org.neo4j.gds.Orientation;
+import org.neo4j.gds.TranslatedInputNodes;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
@@ -29,7 +30,6 @@ import org.neo4j.gds.degree.DegreeFunction;
 import org.neo4j.gds.ml.core.samplers.RandomWalkSampler;
 import org.neo4j.gds.termination.TerminationFlag;
 
-import java.util.List;
 import java.util.concurrent.ExecutorService;
 
 public final class RandomWalkCompanion {
@@ -42,7 +42,7 @@ public final class RandomWalkCompanion {
         TerminationFlag terminationFlag
     ) {
         return graph.hasRelationshipProperty()
-            ? cumulativeWeightsFromProperty(graph, concurrency, executorsService, progressTracker,terminationFlag)::get
+            ? cumulativeWeightsFromProperty(graph, concurrency, executorsService, progressTracker, terminationFlag)::get
             : graph::degree;
     }
 
@@ -66,11 +66,12 @@ public final class RandomWalkCompanion {
 
     }
 
-    public static NextNodeSupplier nextNodeSupplier(Graph graph, List<Long> sourceNodes) {
-        return sourceNodes.isEmpty()
-            ? new NextNodeSupplier.GraphNodeSupplier(graph.nodeCount())
-            : NextNodeSupplier.ListNodeSupplier.of(sourceNodes, graph);
+    public static NextNodeSupplier nextNodeSupplier(long nodeCount, TranslatedInputNodes sourceNodes) {
+        return sourceNodes.size() < 1
+            ? new NextNodeSupplier.GraphNodeSupplier(nodeCount)
+            : new NextNodeSupplier.ListNodeSupplier(sourceNodes);
     }
 
-    private RandomWalkCompanion() {}
+    private RandomWalkCompanion() {
+    }
 }

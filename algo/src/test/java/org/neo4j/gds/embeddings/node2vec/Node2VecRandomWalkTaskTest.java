@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.embeddings.node2vec;
 
+import org.neo4j.gds.ListInputNodes;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatchers;
 import org.neo4j.gds.api.Graph;
@@ -45,19 +46,18 @@ import static org.neo4j.gds.compression.common.VarLongEncoding.zigZag;
 class Node2VecRandomWalkTaskTest {
 
     @GdlGraph
-    private static final String DB_CYPHER =
-        "CREATE" +
-            "  (a:Node1)" +
-            ", (b:Node1)" +
-            ", (c:Node2)" +
-            ", (d:Isolated)" +
-            ", (e:Isolated)" +
-            ", (a)-[:REL {prop: 1.0}]->(b)" +
-            ", (b)-[:REL {prop: 1.0}]->(a)" +
-            ", (a)-[:REL {prop: 1.0}]->(c)" +
-            ", (c)-[:REL {prop: 1.0}]->(a)" +
-            ", (b)-[:REL {prop: 1.0}]->(c)" +
-            ", (c)-[:REL {prop: 1.0}]->(b)";
+    private static final String DB_CYPHER = "CREATE" +
+        "  (a:Node1)" +
+        ", (b:Node1)" +
+        ", (c:Node2)" +
+        ", (d:Isolated)" +
+        ", (e:Isolated)" +
+        ", (a)-[:REL {prop: 1.0}]->(b)" +
+        ", (b)-[:REL {prop: 1.0}]->(a)" +
+        ", (a)-[:REL {prop: 1.0}]->(c)" +
+        ", (c)-[:REL {prop: 1.0}]->(a)" +
+        ", (b)-[:REL {prop: 1.0}]->(c)" +
+        ", (c)-[:REL {prop: 1.0}]->(b)";
 
     @Inject
     private Graph graph;
@@ -67,10 +67,11 @@ class Node2VecRandomWalkTaskTest {
 
 
     @Test
-    void shouldTriggerCorrectConsumeCalls(){
-        NextNodeSupplier.ListNodeSupplier nextNodeSupplier = NextNodeSupplier.ListNodeSupplier.of(
-            List.of(nodeTranslator.toOriginalNodeId(0L), nodeTranslator.toOriginalNodeId(2L)),
-            graph
+    void shouldTriggerCorrectConsumeCalls() {
+        NextNodeSupplier.ListNodeSupplier nextNodeSupplier = new NextNodeSupplier.ListNodeSupplier(
+            new ListInputNodes(
+                List.of(nodeTranslator.toOriginalNodeId(0L), nodeTranslator.toOriginalNodeId(2L))
+            ).translate(nodeTranslator)
         );
 
         var walks = new CompressedRandomWalks(20);
@@ -83,22 +84,24 @@ class Node2VecRandomWalkTaskTest {
         );
 
         AtomicLong walkIndex = new AtomicLong();
-        var task = spy(new Node2VecRandomWalkTask(
-            graph,
-            nextNodeSupplier,
-            10,
-            graph::degree,
-            ProgressTracker.NULL_TRACKER,
-            TerminationFlag.RUNNING_TRUE,
-            walkIndex,
-            walks,
-            probabilitiesBuilder,
-            2,
-            42,
-            3,
-            0.5,
-            0.5
-        ));
+        var task = spy(
+            new Node2VecRandomWalkTask(
+                graph,
+                nextNodeSupplier,
+                10,
+                graph::degree,
+                ProgressTracker.NULL_TRACKER,
+                TerminationFlag.RUNNING_TRUE,
+                walkIndex,
+                walks,
+                probabilitiesBuilder,
+                2,
+                42,
+                3,
+                0.5,
+                0.5
+            )
+        );
 
         task.run();
 
@@ -106,21 +109,23 @@ class Node2VecRandomWalkTaskTest {
         assertThat(task.maxIndex()).isEqualTo(19L);
         assertThat(walkIndex.longValue()).isEqualTo(20L);
 
-        verify(task,times(20)).consumePath(any(long[].class));
-        for (long i=0;i<10;++i) {
+        verify(task, times(20)).consumePath(any(long[].class));
+        for (long i = 0; i < 10; ++i) {
             verify(task, times(1)).addPath(
                 ArgumentMatchers.same(i),
-                ArgumentMatchers.assertArg(path-> assertThat(path[0]).isEqualTo(0L)));
+                ArgumentMatchers.assertArg(path -> assertThat(path[0]).isEqualTo(0L))
+            );
         }
-        for (long i=0;i<10;++i) {
+        for (long i = 0; i < 10; ++i) {
             verify(task, times(1)).addPath(
                 ArgumentMatchers.same(i + 10L),
-                ArgumentMatchers.assertArg(path-> assertThat(path[0]).isEqualTo(zigZag(2L))));
+                ArgumentMatchers.assertArg(path -> assertThat(path[0]).isEqualTo(zigZag(2L)))
+            );
         }
     }
 
     @Test
-    void shouldConsumePathCorrectly(){
+    void shouldConsumePathCorrectly() {
         var walks = new CompressedRandomWalks(20);
 
         var probabilitiesBuilder = new RandomWalkProbabilitiesBuilder(
@@ -148,7 +153,7 @@ class Node2VecRandomWalkTaskTest {
             0.5
         );
 
-        task.consumePath(new long[]{0,1,2,1});
+        task.consumePath(new long[]{0, 1, 2, 1});
 
         var probs = probabilitiesBuilder.build();
 
@@ -158,9 +163,9 @@ class Node2VecRandomWalkTaskTest {
         assertThat(probs.sampleCount()).isEqualTo(4L);
         walks.setSize(1L);
         walks.setMaxWalkLength(4);
-        var walk = walks.iterator(0,1).next();
+        var walk = walks.iterator(0, 1).next();
 
-        assertThat(walk).containsExactly(0L,1L,2L,1L);
+        assertThat(walk).containsExactly(0L, 1L, 2L, 1L);
 
     }
 

@@ -20,6 +20,7 @@
 package org.neo4j.gds.embeddings.node2vec;
 
 import org.neo4j.gds.Algorithm;
+import org.neo4j.gds.TranslatedInputNodes;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeSeeder;
 import org.neo4j.gds.api.nodes.NodeTranslator;
@@ -148,7 +149,7 @@ public final class Node2Vec implements Algorithm<Node2VecResult> {
         Graph graph,
         Optional<Long> maybeRandomSeed,
         Concurrency concurrency,
-        List<Long> sourceNodes,
+        TranslatedInputNodes sourceNodes,
         SamplingWalkParameters samplingWalkParameters,
         int walkBufferSize,
         ExecutorService executorService,
@@ -157,7 +158,7 @@ public final class Node2Vec implements Algorithm<Node2VecResult> {
     ) {
         List<Node2VecRandomWalkTask> tasks = new ArrayList<>();
         long randomSeed = maybeRandomSeed.orElseGet(() -> new Random().nextLong());
-        var nextNodeSupplier = RandomWalkCompanion.nextNodeSupplier(graph, sourceNodes);
+        var nextNodeSupplier = RandomWalkCompanion.nextNodeSupplier(graph.nodeCount(), sourceNodes);
         var cumulativeWeightsSupplier = RandomWalkCompanion.cumulativeWeights(
             graph,
             concurrency,

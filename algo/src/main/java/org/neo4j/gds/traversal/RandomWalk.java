@@ -20,6 +20,7 @@
 package org.neo4j.gds.traversal;
 
 import org.neo4j.gds.Algorithm;
+import org.neo4j.gds.TranslatedInputNodes;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -32,7 +33,6 @@ import org.neo4j.gds.ml.core.EmbeddingUtils;
 import org.neo4j.gds.ml.core.samplers.RandomWalkSampler;
 import org.neo4j.gds.termination.TerminationFlag;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import java.util.concurrent.ArrayBlockingQueue;
@@ -56,7 +56,7 @@ public final class RandomWalk implements Algorithm<Stream<long[]>> {
     private final Graph graph;
     private final long randomSeed;
     private final WalkParameters walkParameters;
-    private final List<Long> sourceNodes;
+    private final TranslatedInputNodes sourceNodes;
     private final ExternalTerminationFlag externalTerminationFlag;
     private final BlockingQueue<long[]> walks;
 
@@ -66,7 +66,7 @@ public final class RandomWalk implements Algorithm<Stream<long[]>> {
         NodeTranslator nodeTranslator,
         Concurrency concurrency,
         WalkParameters walkParameters,
-        List<Long> sourceNodes,
+        TranslatedInputNodes sourceNodes,
         int walkBufferSize,
         Optional<Long> randomSeed,
         ProgressTracker progressTracker,
@@ -104,7 +104,7 @@ public final class RandomWalk implements Algorithm<Stream<long[]>> {
         Concurrency concurrency,
         ExecutorService executorService,
         WalkParameters walkParameters,
-        List<Long> sourceNodes,
+        TranslatedInputNodes sourceNodes,
         int walkBufferSize,
         Optional<Long> maybeRandomSeed,
         ProgressTracker progressTracker,
@@ -135,7 +135,7 @@ public final class RandomWalk implements Algorithm<Stream<long[]>> {
         Concurrency concurrency,
         ExecutorService executorService,
         WalkParameters walkParameters,
-        List<Long> sourceNodes,
+        TranslatedInputNodes sourceNodes,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag,
         ArrayBlockingQueue<long[]> walks,
@@ -169,7 +169,7 @@ public final class RandomWalk implements Algorithm<Stream<long[]>> {
     }
 
     private RandomWalkTaskSupplier createRandomWalkTaskSupplier() {
-        var nextNodeSupplier = RandomWalkCompanion.nextNodeSupplier(graph, sourceNodes);
+        var nextNodeSupplier = RandomWalkCompanion.nextNodeSupplier(graph.nodeCount(), sourceNodes);
         RandomWalkSampler.CumulativeWeightSupplier cumulativeWeightSupplier = RandomWalkCompanion.cumulativeWeights(
             graph,
             concurrency,
@@ -196,17 +196,17 @@ public final class RandomWalk implements Algorithm<Stream<long[]>> {
             .collect(Collectors.toList());
 
         CompletableFuture.runAsync(
-                () -> runTasks(tasks),
-                ExecutorServiceUtil.DEFAULT_SINGLE_THREAD_POOL
-            )
+            () -> runTasks(tasks),
+            ExecutorServiceUtil.DEFAULT_SINGLE_THREAD_POOL
+        )
             .whenComplete((__, throwable) -> {
-                    if (throwable != null) {
-                        log.info("Failed to create walks: " + throwable.getMessage());
-                        onException.run();
-                    } else {
-                        onComplete.run();
-                    }
+                if (throwable != null) {
+                    log.info("Failed to create walks: " + throwable.getMessage());
+                    onException.run();
+                } else {
+                    onComplete.run();
                 }
+            }
             );
     }
 

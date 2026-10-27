@@ -19,12 +19,12 @@
  */
 package org.neo4j.gds.traversal;
 
-import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.TranslatedInputNodes;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.stream.Collectors;
 
 @FunctionalInterface
 public interface NextNodeSupplier {
@@ -52,13 +52,8 @@ public interface NextNodeSupplier {
         private final List<Long> nodes;
         private final AtomicInteger nextIndex;
 
-        public static ListNodeSupplier of(List<Long> sourceNodes, Graph graph) {
-            var mappedIds = sourceNodes.stream().map(graph::toMappedNodeId).collect(Collectors.toList());
-            return new ListNodeSupplier(mappedIds);
-        }
-
-        private ListNodeSupplier(List<Long> nodes) {
-            this.nodes = nodes;
+        public ListNodeSupplier(TranslatedInputNodes nodes) {
+            this.nodes = new ArrayList<>(nodes.inputNodes());
             this.nextIndex = new AtomicInteger(0);
         }
 

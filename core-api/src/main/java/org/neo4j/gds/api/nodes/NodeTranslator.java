@@ -55,7 +55,8 @@ public interface NodeTranslator {
      * In case of nested id maps, the mapped node id
      * is always in the space of the innermost mapping.
      *
-     * @param originalNodeId must be smaller or equal to the id returned by {@link org.neo4j.gds.api.nodes.IdMap#highestOriginalId}
+     * @param originalNodeId must be smaller or equal to the id returned by
+     *                       {@link org.neo4j.gds.api.nodes.IdMap#highestOriginalId}
      */
     long toMappedNodeId(long originalNodeId);
 
@@ -68,4 +69,36 @@ public interface NodeTranslator {
      * A unique identifier for this type of IdMap.
      */
     String typeId();
+
+    NodeTranslator IDENTITY = new NodeTranslator() {
+        @Override
+        public long nodeCount() {
+            return 0;
+        }
+
+        @Override
+        public long highestOriginalId() {
+            return 0;
+        }
+
+        @Override
+        public long toOriginalNodeId(long mappedNodeId) {
+            return mappedNodeId;
+        }
+
+        @Override
+        public long toMappedNodeId(long originalNodeId) {
+            return originalNodeId;
+        }
+
+        @Override
+        public boolean containsOriginalId(long originalNodeId) {
+            return true;
+        }
+
+        @Override
+        public String typeId() {
+            return "IDENTITY";
+        }
+    };
 }

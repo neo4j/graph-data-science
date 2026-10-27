@@ -19,32 +19,25 @@
  */
 package org.neo4j.gds.config;
 
+import org.neo4j.gds.InputNodes;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.annotation.Configuration;
 import org.neo4j.gds.api.GraphStore;
 
 import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
 
 import static org.neo4j.gds.config.ConfigNodesValidations.nodesExistInGraph;
-import static org.neo4j.gds.config.ConfigNodesValidations.nodesNotNegative;
-import static org.neo4j.gds.config.NodeIdParser.parseToListOfNodeIds;
 
 public interface SourceNodesConfig {
 
     String SOURCE_NODES_KEY = "sourceNodes";
 
-    @Configuration.ConvertWith(method = "org.neo4j.gds.config.SourceNodesConfig#parseSourceNodes")
-    default List<Long> sourceNodes() {
-        return Collections.emptyList();
-    }
-
-    static List<Long> parseSourceNodes(Object input) {
-        var nodes = parseToListOfNodeIds(input, SOURCE_NODES_KEY);
-        nodesNotNegative(nodes, SOURCE_NODES_KEY);
-        return nodes;
+    @Configuration.ConvertWith(
+        method = "org.neo4j.gds.config.SourceNodesWithPropertiesConfig.SourceNodesFactory#parseAsList")
+    @Configuration.ToMapValue("org.neo4j.gds.config.SourceNodesWithPropertiesConfig.SourceNodesFactory#toMapOutput")
+    default InputNodes sourceNodes() {
+        return InputNodes.EMPTY_INPUT_NODES;
     }
 
     @Configuration.GraphStoreValidationCheck

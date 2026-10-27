@@ -54,8 +54,8 @@ public class FlowAlgorithmRequirements implements GraphStoreFilteredETL {
         Optional<String> nodeCapacityProperty
     ) {
         return new FlowAlgorithmRequirements(
-            new SourceNodesRequirement(sourceNodes.inputNodes()),
-            new TargetNodesRequirement(targetNodes.inputNodes()),
+            new SourceNodesRequirement(sourceNodes),
+            new TargetNodesRequirement(targetNodes),
             OptionalNodePropertyGraphStoreRequirement.create(nodeCapacityProperty)
         );
     }

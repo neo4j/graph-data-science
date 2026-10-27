@@ -19,6 +19,8 @@
  */
 package org.neo4j.gds.embeddings.node2vec;
 
+import org.neo4j.gds.TranslatedInputNodes;
+
 import org.agrona.collections.MutableLong;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.TestProgressTracker;
@@ -33,7 +35,6 @@ import org.neo4j.gds.logging.Log;
 import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
 import org.neo4j.gds.termination.TerminationFlag;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Executors;
 
@@ -43,8 +44,6 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 
 class Node2VecProgressTrackingTest {
-
-    private static final List<Long> NO_SOURCE_NODES = List.of();
 
     private static final GraphStore graphStore = new RandomGraphGeneratorBuilder()
         .nodeCount(300)
@@ -61,7 +60,7 @@ class Node2VecProgressTrackingTest {
     void iterationLoggingShouldNotHang() {
         var concurrency = 8;
         var walkParameters = new SamplingWalkParameters(
-            NO_SOURCE_NODES,
+            TranslatedInputNodes.EMPTY,
             50,
             80,
             2.0,

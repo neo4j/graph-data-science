@@ -24,13 +24,7 @@ import org.neo4j.gds.api.nodes.NodeTranslator;
 import java.util.Collection;
 import java.util.List;
 
-public class ListInputNodes implements InputNodes {
-    private final List<Long> sourceNodes;
-
-    public ListInputNodes(List<Long> sourceNodes) {
-        this.sourceNodes = sourceNodes;
-    }
-
+public record ListInputNodes(List<Long> sourceNodes) implements InputNodes {
     @Override
     public Collection<Long> inputNodes() {
         return sourceNodes;

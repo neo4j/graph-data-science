@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.neo4j.gds.ListInputNodes;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.TestProgressTracker;
@@ -78,8 +79,7 @@ class RandomWalkTest {
 
     @GdlGraph
     @GdlGraph(graphNamePrefix = "offset", idOffset = 42)
-    private static final String GDL =
-        "CREATE" +
+    private static final String GDL = "CREATE" +
         "  (a:Node1)" +
         ", (b:Node1)" +
         ", (c:Node2)" +
@@ -93,47 +93,44 @@ class RandomWalkTest {
         ", (c)-[:REL2]->(b)";
 
     @GdlGraph(graphNamePrefix = "returnFactor", idOffset = 0)
-    private static final String RETURN_FACTOR_GDL =
-        "CREATE (a:Node)" +
-            ", (a)-[:REL]->(b:Node)-[:REL]->(a)" +
-            ", (b)-[:REL]->(c:Node)-[:REL]->(a)" +
-            ", (c)-[:REL]->(d:Node)-[:REL]->(a)" +
-            ", (d)-[:REL]->(e:Node)-[:REL]->(a)" +
-            ", (e)-[:REL]->(f:Node)-[:REL]->(a)" +
-            ", (f)-[:REL]->(g:Node)-[:REL]->(a)" +
-            ", (g)-[:REL]->(h:Node)-[:REL]->(a)";
+    private static final String RETURN_FACTOR_GDL = "CREATE (a:Node)" +
+        ", (a)-[:REL]->(b:Node)-[:REL]->(a)" +
+        ", (b)-[:REL]->(c:Node)-[:REL]->(a)" +
+        ", (c)-[:REL]->(d:Node)-[:REL]->(a)" +
+        ", (d)-[:REL]->(e:Node)-[:REL]->(a)" +
+        ", (e)-[:REL]->(f:Node)-[:REL]->(a)" +
+        ", (f)-[:REL]->(g:Node)-[:REL]->(a)" +
+        ", (g)-[:REL]->(h:Node)-[:REL]->(a)";
 
     @GdlGraph(graphNamePrefix = "largeInOut", idOffset = 0)
-    private static final String LARGE_IN_OUT_GDL =
-        "CREATE " +
-            "  (a:Node)" +
-            ", (b:Node)" +
-            ", (c:Node)" +
-            ", (d:Node)" +
-            ", (e:Node)" +
-            ", (f:Node)" +
-            ", (a)-[:REL]->(b)" +
-            ", (a)-[:REL]->(c)" +
-            ", (a)-[:REL]->(d)" +
-            ", (b)-[:REL]->(a)" +
-            ", (b)-[:REL]->(e)" +
-            ", (c)-[:REL]->(a)" +
-            ", (c)-[:REL]->(d)" +
-            ", (c)-[:REL]->(e)" +
-            ", (d)-[:REL]->(a)" +
-            ", (d)-[:REL]->(c)" +
-            ", (d)-[:REL]->(e)" +
-            ", (e)-[:REL]->(a)";
+    private static final String LARGE_IN_OUT_GDL = "CREATE " +
+        "  (a:Node)" +
+        ", (b:Node)" +
+        ", (c:Node)" +
+        ", (d:Node)" +
+        ", (e:Node)" +
+        ", (f:Node)" +
+        ", (a)-[:REL]->(b)" +
+        ", (a)-[:REL]->(c)" +
+        ", (a)-[:REL]->(d)" +
+        ", (b)-[:REL]->(a)" +
+        ", (b)-[:REL]->(e)" +
+        ", (c)-[:REL]->(a)" +
+        ", (c)-[:REL]->(d)" +
+        ", (c)-[:REL]->(e)" +
+        ", (d)-[:REL]->(a)" +
+        ", (d)-[:REL]->(c)" +
+        ", (d)-[:REL]->(e)" +
+        ", (e)-[:REL]->(a)";
 
     @GdlGraph(graphNamePrefix = "weightedWalk", idOffset = 0)
-    private static final String WEIGHTED_WALK_GDL =
-        "  (a:Node)" +
-            ", (b:Node)" +
-            ", (c:Node)" +
-            ", (a)-[:REL {weight: 100.0}]->(b)" +
-            ", (a)-[:REL {weight: 1.0}]->(c)" +
-            ", (b)-[:REL {weight: 1.0}]->(a)" +
-            ", (c)-[:REL {weight: 1.0}]->(a)";
+    private static final String WEIGHTED_WALK_GDL = "  (a:Node)" +
+        ", (b:Node)" +
+        ", (c:Node)" +
+        ", (a)-[:REL {weight: 100.0}]->(b)" +
+        ", (a)-[:REL {weight: 1.0}]->(c)" +
+        ", (b)-[:REL {weight: 1.0}]->(a)" +
+        ", (c)-[:REL {weight: 1.0}]->(a)";
 
     @Inject
     private TestGraph graph;
@@ -183,7 +180,7 @@ class RandomWalkTest {
             nodeTranslator,
             new Concurrency(4),
             walkParameters,
-            List.of(),
+            new ListInputNodes(List.of()).translate(nodeTranslator),
             1000,
             Optional.empty(),
             ProgressTracker.NULL_TRACKER,
@@ -210,9 +207,9 @@ class RandomWalkTest {
         var concurrency = 4;
         var randomSeed = Optional.of(42L);
         var walkParameters = new WalkParameters(10, 80, 1.0, 1.0);
-        var sourceNodes = List.<Long>of();
         var walkBufferSize = 1000;
 
+        var sourceNodes = new ListInputNodes(List.<Long>of()).translate(nodeTranslator);
         var firstResult = RandomWalk.create(
             Log.noOpLog(),
             graph,
@@ -261,7 +258,7 @@ class RandomWalkTest {
             nodeTranslator,
             new Concurrency(4),
             walkParameters,
-            List.of(),
+            new ListInputNodes(List.of()).translate(nodeTranslator),
             1000,
             Optional.empty(),
             ProgressTracker.NULL_TRACKER,
@@ -292,7 +289,7 @@ class RandomWalkTest {
             returnFactorNodeTranslator,
             new Concurrency(4),
             walkParameters,
-            List.of(),
+            new ListInputNodes(List.of()).translate(nodeTranslator),
             1000,
             Optional.of(42L),
             ProgressTracker.NULL_TRACKER,
@@ -306,8 +303,8 @@ class RandomWalkTest {
             .filter(arr -> returnFactorNodeTranslator.toOriginalNodeId(arr[0]) == 0)
             .forEach(arr -> Arrays.stream(arr).forEach(n -> {
                 long neo4jId = returnFactorNodeTranslator.toOriginalNodeId(n);
-                    nodeCounter.merge(neo4jId, 1L, Long::sum);
-                })
+                nodeCounter.merge(neo4jId, 1L, Long::sum);
+            })
             );
 
         // (a) and (b) have similar occurrences, since from (a) the only reachable node is (b)
@@ -331,7 +328,7 @@ class RandomWalkTest {
             largeInOutNodeTranslator,
             new Concurrency(4),
             walkParameters,
-            List.of(),
+            new ListInputNodes(List.of()).translate(nodeTranslator),
             1000,
             Optional.of(87L),
             ProgressTracker.NULL_TRACKER,
@@ -345,8 +342,8 @@ class RandomWalkTest {
             .filter(arr -> largeInOutNodeTranslator.toOriginalNodeId(arr[0]) == 0)
             .forEach(arr -> Arrays.stream(arr).forEach(n -> {
                 long neo4jId = largeInOutNodeTranslator.toOriginalNodeId(n);
-                    nodeCounter.merge(neo4jId, 1L, Long::sum);
-                })
+                nodeCounter.merge(neo4jId, 1L, Long::sum);
+            })
             );
 
         // (a), (b), (c), (d) should be much more common than (e)
@@ -369,7 +366,7 @@ class RandomWalkTest {
             weightedWalkNodeTranslator,
             new Concurrency(1),
             walkParameters,
-            List.of(),
+            new ListInputNodes(List.of()).translate(nodeTranslator),
             100,
             Optional.of(23L),
             ProgressTracker.NULL_TRACKER,
@@ -382,8 +379,8 @@ class RandomWalkTest {
             .compute()
             .forEach(arr -> Arrays.stream(arr).forEach(n -> {
                 long neo4jId = weightedWalkNodeTranslator.toOriginalNodeId(n);
-                    nodeCounter.merge(neo4jId, 1L, Long::sum);
-                })
+                nodeCounter.merge(neo4jId, 1L, Long::sum);
+            })
             );
 
         assertThat(nodeCounter.get(0L)).isCloseTo(1500, Percentage.withPercentage(10));
@@ -406,7 +403,7 @@ class RandomWalkTest {
                 graphStore.nodeTranslator(graph.rootNodeMapping()),
                 new Concurrency(1),
                 walkParameters,
-                List.of(),
+                new ListInputNodes(List.of()).translate(nodeTranslator),
                 100,
                 Optional.of(23L),
                 ProgressTracker.NULL_TRACKER,
@@ -417,7 +414,10 @@ class RandomWalkTest {
             .hasMessage(
                 formatWithLocale(
                     "Found an invalid relationship weight between nodes `0` and `1` with the property value of `%f`." +
-                    " RandomWalk only supports non-negative weights.", invalidWeight));
+                        " RandomWalk only supports non-negative weights.",
+                    invalidWeight
+                )
+            );
     }
 
     @Test
@@ -443,7 +443,7 @@ class RandomWalkTest {
             graphStore.nodeTranslator(graph.rootNodeMapping()),
             new Concurrency(4),
             walkParameters,
-            List.of(),
+            new ListInputNodes(List.of()).translate(nodeTranslator),
             100,
             Optional.of(23L),
             ProgressTracker.NULL_TRACKER,
@@ -474,7 +474,7 @@ class RandomWalkTest {
             offsetNodeTranslator,
             new Concurrency(4),
             walkParameters,
-            sourceNodes,
+            new ListInputNodes(sourceNodes).translate(offsetNodeTranslator),
             1000,
             Optional.empty(),
             ProgressTracker.NULL_TRACKER,
@@ -510,7 +510,7 @@ class RandomWalkTest {
                 nodeTranslator,
                 new Concurrency(4),
                 new WalkParameters(10, 80, 1.0, 1.0),
-                List.of(),
+                new ListInputNodes(List.of()).translate(nodeTranslator),
                 1,
                 Optional.empty(),
                 ProgressTracker.NULL_TRACKER,
@@ -531,8 +531,7 @@ class RandomWalkTest {
     class ProgressTracking {
 
         @GdlGraph
-        public static final String GDL =
-            "CREATE " +
+        public static final String GDL = "CREATE " +
             "  (a:Node)" +
             ", (b:Node)" +
             ", (c:Node)" +
@@ -559,26 +558,25 @@ class RandomWalkTest {
         private NodeTranslator nodeTranslator;
 
         @GdlGraph(graphNamePrefix = "weighted")
-        public static final String WEIGHTED_GDL =
-            "CREATE " +
-                "  (a:Node)" +
-                ", (b:Node)" +
-                ", (c:Node)" +
-                ", (d:Node)" +
-                ", (e:Node)" +
-                ", (f:Node)" +
-                ", (a)-[:REL{w:10}]->(b)" +
-                ", (a)-[:REL{w:10}]->(c)" +
-                ", (a)-[:REL{w:5}]->(d)" +
-                ", (b)-[:REL{w:5}]->(a)" +
-                ", (b)-[:REL{w:5}]->(e)" +
-                ", (c)-[:REL{w:5}]->(a)" +
-                ", (c)-[:REL{w:5}]->(d)" +
-                ", (c)-[:REL{w:5}]->(e)" +
-                ", (d)-[:REL{w:5}]->(a)" +
-                ", (d)-[:REL{w:5}]->(c)" +
-                ", (d)-[:REL{w:5}]->(e)" +
-                ", (e)-[:REL{w:5}]->(a)";
+        public static final String WEIGHTED_GDL = "CREATE " +
+            "  (a:Node)" +
+            ", (b:Node)" +
+            ", (c:Node)" +
+            ", (d:Node)" +
+            ", (e:Node)" +
+            ", (f:Node)" +
+            ", (a)-[:REL{w:10}]->(b)" +
+            ", (a)-[:REL{w:10}]->(c)" +
+            ", (a)-[:REL{w:5}]->(d)" +
+            ", (b)-[:REL{w:5}]->(a)" +
+            ", (b)-[:REL{w:5}]->(e)" +
+            ", (c)-[:REL{w:5}]->(a)" +
+            ", (c)-[:REL{w:5}]->(d)" +
+            ", (c)-[:REL{w:5}]->(e)" +
+            ", (d)-[:REL{w:5}]->(a)" +
+            ", (d)-[:REL{w:5}]->(c)" +
+            ", (d)-[:REL{w:5}]->(e)" +
+            ", (e)-[:REL{w:5}]->(a)";
 
         @Inject
         private TestGraph weightedGraph;
@@ -599,19 +597,21 @@ class RandomWalkTest {
                     TaskRegistryFactory.local(log, PerDatabaseTaskStore.create(Duration.ZERO), new User("rw", false))
                 );
 
-                var randomWalksStream = RandomWalk.create(
-                    Log.noOpLog(),
-                    graph,
-                    nodeTranslator,
-                    new Concurrency(4),
-                    new WalkParameters(1000, 10, 0.1, 100_000),
-                    List.of(),
-                    1000,
-                    Optional.of(87L),
-                    testTracker,
-                    DefaultPool.INSTANCE,
-                    TerminationFlag.RUNNING_TRUE
-                ).compute();
+                var randomWalksStream = RandomWalk
+                    .create(
+                        Log.noOpLog(),
+                        graph,
+                        nodeTranslator,
+                        new Concurrency(4),
+                        new WalkParameters(1000, 10, 0.1, 100_000),
+                        new ListInputNodes(List.of()).translate(nodeTranslator),
+                        1000,
+                        Optional.of(87L),
+                        testTracker,
+                        DefaultPool.INSTANCE,
+                        TerminationFlag.RUNNING_TRUE
+                    )
+                    .compute();
 
                 // Make sure to consume the stream...
                 assertThat(randomWalksStream).hasSize(5000);
@@ -620,22 +620,21 @@ class RandomWalkTest {
             Awaitility.await()
                 .atMost(25, TimeUnit.SECONDS)
                 .untilAsserted(
-                    () ->
-                        assertThat(log.getMessages(TestLog.INFO))
-                            .extracting(removingThreadId())
-                            .extracting(replaceTimings())
-                            .containsExactly(
-                                "RandomWalk :: Start",
-                                "RandomWalk :: create walks :: Start",
-                                "RandomWalk :: create walks 16%",
-                                "RandomWalk :: create walks 33%",
-                                "RandomWalk :: create walks 50%",
-                                "RandomWalk :: create walks 66%",
-                                "RandomWalk :: create walks 83%",
-                                "RandomWalk :: create walks 100%",
-                                "RandomWalk :: create walks :: Finished",
-                                "RandomWalk :: Finished"
-                            )
+                    () -> assertThat(log.getMessages(TestLog.INFO))
+                        .extracting(removingThreadId())
+                        .extracting(replaceTimings())
+                        .containsExactly(
+                            "RandomWalk :: Start",
+                            "RandomWalk :: create walks :: Start",
+                            "RandomWalk :: create walks 16%",
+                            "RandomWalk :: create walks 33%",
+                            "RandomWalk :: create walks 50%",
+                            "RandomWalk :: create walks 66%",
+                            "RandomWalk :: create walks 83%",
+                            "RandomWalk :: create walks 100%",
+                            "RandomWalk :: create walks :: Finished",
+                            "RandomWalk :: Finished"
+                        )
                 );
         }
 
@@ -653,19 +652,21 @@ class RandomWalkTest {
                     TaskRegistryFactory.local(log, PerDatabaseTaskStore.create(Duration.ZERO), new User("rw", false))
                 );
 
-                var randomWalksStream = RandomWalk.create(
-                    Log.noOpLog(),
-                    weightedGraph,
-                    weightedNodeTranslator,
-                    new Concurrency(4),
-                    new WalkParameters(1000, 10, 0.1, 100_000),
-                    List.of(),
-                    1000,
-                    Optional.of(87L),
-                    testTracker,
-                    DefaultPool.INSTANCE,
-                    TerminationFlag.RUNNING_TRUE
-                ).compute();
+                var randomWalksStream = RandomWalk
+                    .create(
+                        Log.noOpLog(),
+                        weightedGraph,
+                        weightedNodeTranslator,
+                        new Concurrency(4),
+                        new WalkParameters(1000, 10, 0.1, 100_000),
+                        new ListInputNodes(List.of()).translate(weightedNodeTranslator),
+                        1000,
+                        Optional.of(87L),
+                        testTracker,
+                        DefaultPool.INSTANCE,
+                        TerminationFlag.RUNNING_TRUE
+                    )
+                    .compute();
 
                 // Make sure to consume the stream...
                 assertThat(randomWalksStream).hasSize(5000);
@@ -712,19 +713,21 @@ class RandomWalkTest {
             );
 
             // run the algorithm and consume the result stream
-            var result = RandomWalk.create(
-                Log.noOpLog(),
-                graph,
-                nodeTranslator,
-                new Concurrency(4),
-                new WalkParameters(10, 80, 1.0, 1.0),
-                List.of(),
-                1000,
-                Optional.empty(),
-                testTracker,
-                DefaultPool.INSTANCE,
-                TerminationFlag.RUNNING_TRUE
-            ).compute();
+            var result = RandomWalk
+                .create(
+                    Log.noOpLog(),
+                    graph,
+                    nodeTranslator,
+                    new Concurrency(4),
+                    new WalkParameters(10, 80, 1.0, 1.0),
+                    new ListInputNodes(List.of()).translate(nodeTranslator),
+                    1000,
+                    Optional.empty(),
+                    testTracker,
+                    DefaultPool.INSTANCE,
+                    TerminationFlag.RUNNING_TRUE
+                )
+                .compute();
 
             // Make sure to consume the stream...
             assertThat(result.count()).isNotNegative();

@@ -38,11 +38,8 @@ import static org.neo4j.gds.config.ConfigNodesValidations.nodesExistInGraph;
 public interface RandomWalkWithRestartsConfig extends GraphSampleAlgoConfig, SingleThreadedRandomSeedConfig {
 
     @Configuration.ConvertWith(
-        method = "org.neo4j.gds.graphsampling.config.RandomWalkWithRestartsConfig#parseStartNodes"
-    )
-    @Configuration.ToMapValue(
-        "org.neo4j.gds.graphsampling.config.RandomWalkWithRestartsConfig#startNodesToMapValue"
-    )
+        method = "org.neo4j.gds.graphsampling.config.RandomWalkWithRestartsConfig#parseStartNodes")
+    @Configuration.ToMapValue("org.neo4j.gds.graphsampling.config.RandomWalkWithRestartsConfig#startNodesToMapValue")
     default InputNodes startNodes() {
         return InputNodes.EMPTY_INPUT_NODES;
     }
@@ -68,7 +65,7 @@ public interface RandomWalkWithRestartsConfig extends GraphSampleAlgoConfig, Sin
         return InputNodesFactory.parseAsList(input, "startNodes");
     }
 
-    static List startNodesToMapValue(InputNodes inputNodes) {
+    static List<?> startNodesToMapValue(InputNodes inputNodes) {
         return InputNodesFactory.toMapOutput(inputNodes, "startNodes");
     }
 
@@ -82,6 +79,6 @@ public interface RandomWalkWithRestartsConfig extends GraphSampleAlgoConfig, Sin
         Collection<NodeLabel> selectedLabels,
         Collection<RelationshipType> selectedRelationshipTypes
     ) {
-        nodesExistInGraph(graphStore, selectedLabels, startNodes().inputNodes(), "startNodes");
+        nodesExistInGraph(graphStore, selectedLabels, startNodes(), "startNodes");
     }
 }
