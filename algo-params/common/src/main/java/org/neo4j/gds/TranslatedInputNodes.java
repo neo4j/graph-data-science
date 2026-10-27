@@ -22,8 +22,10 @@ package org.neo4j.gds;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Iterator;
+import java.util.function.Consumer;
 
-public interface TranslatedInputNodes {
+public interface TranslatedInputNodes extends Iterable<Long> {
     TranslatedInputNodes EMPTY = List::of;
 
     static TranslatedInputNodes of(long... nodes) {
@@ -34,5 +36,19 @@ public interface TranslatedInputNodes {
 
     default int size() {
         return inputNodes().size();
+    }
+
+    default boolean isEmpty() {
+        return inputNodes().isEmpty();
+    }
+
+    @Override
+    default void forEach(Consumer<? super Long> action) {
+        inputNodes().forEach(action);
+    }
+
+    @Override
+    default Iterator<Long> iterator() {
+        return inputNodes().iterator();
     }
 }

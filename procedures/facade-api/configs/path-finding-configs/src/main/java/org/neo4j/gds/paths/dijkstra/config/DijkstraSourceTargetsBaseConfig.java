@@ -19,6 +19,8 @@
  */
 package org.neo4j.gds.paths.dijkstra.config;
 
+import org.neo4j.gds.InputNodes;
+import org.neo4j.gds.ListInputNodes;
 import org.neo4j.gds.annotation.Configuration;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.config.OptionalTargetNodeConfig;
@@ -28,15 +30,18 @@ import org.neo4j.gds.paths.dijkstra.DijkstraSourceTargetParameters;
 
 import java.util.List;
 
-public interface DijkstraSourceTargetsBaseConfig extends OptionalTargetNodeConfig, TargetNodesConfig, DijkstraBaseConfig {
+public interface DijkstraSourceTargetsBaseConfig extends
+    OptionalTargetNodeConfig,
+    TargetNodesConfig,
+    DijkstraBaseConfig {
 
     @Configuration.Ignore
-    default List<Long> targetsList() {
+    default InputNodes targetsList() {
         var targetNode = targetNode();
         var targetNodes = targetNodes();
 
         if (targetNodes.isEmpty() && targetNode.isPresent()) {
-            return List.of(targetNode.get());
+            return new ListInputNodes(List.of(targetNode.get()));
         }
         return targetNodes;
     }
@@ -45,11 +50,13 @@ public interface DijkstraSourceTargetsBaseConfig extends OptionalTargetNodeConfi
     default void validate() {
         if (!targetNodes().isEmpty() && targetNode().isPresent()) {
             throw new IllegalArgumentException(
-                "The `targetNodes` and `targetNode` parameters cannot be both specified at the same time");
+                "The `targetNodes` and `targetNode` parameters cannot be both specified at the same time"
+            );
         }
         if (targetsList().isEmpty() && targetNode().isEmpty()) {
             throw new IllegalArgumentException(
-                "One of `targetNodes` or `targetNode` parameters must be specified");
+                "One of `targetNodes` or `targetNode` parameters must be specified"
+            );
         }
 
     }
@@ -58,7 +65,7 @@ public interface DijkstraSourceTargetsBaseConfig extends OptionalTargetNodeConfi
     default DijkstraSourceTargetParameters toParameters(NodeTranslator nodeTranslator) {
         return new DijkstraSourceTargetParameters(
             nodeTranslator.toMappedNodeId(sourceNode()),
-            targetsList().stream().map(nodeTranslator::toMappedNodeId).toList(),
+            targetsList().translate(nodeTranslator),
             concurrency()
         );
     }

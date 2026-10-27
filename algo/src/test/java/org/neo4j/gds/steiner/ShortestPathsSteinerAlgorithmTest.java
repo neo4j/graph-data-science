@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.steiner;
 
+import org.neo4j.gds.TranslatedListInputNodes;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
@@ -36,8 +37,7 @@ import java.util.List;
 @GdlExtension
 class ShortestPathsSteinerAlgorithmTest {
     @GdlGraph(orientation = Orientation.NATURAL)
-    private static final String DB_CYPHER =
-        "CREATE " +
+    private static final String DB_CYPHER = "CREATE " +
         "  (a0:Node)," +
         "  (a1:Node)," +
         "  (a2:Node)," +
@@ -77,7 +77,7 @@ class ShortestPathsSteinerAlgorithmTest {
         var steinerTreeResult = new ShortestPathsSteinerAlgorithm(
             graph,
             a[0],
-            List.of(a[4], a[7], a[8]),
+            new TranslatedListInputNodes(List.of(a[4], a[7], a[8])),
             2.0,
             new Concurrency(1),
             false,

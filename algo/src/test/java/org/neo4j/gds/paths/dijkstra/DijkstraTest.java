@@ -26,6 +26,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.TestGraph;
+import org.neo4j.gds.TranslatedInputNodes;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
@@ -57,8 +58,7 @@ final class DijkstraTest {
 
         // https://en.wikipedia.org/wiki/Shortest_path_problem#/media/File:Shortest_path_with_direct_weights.svg
         @GdlGraph
-        private static final String DB_CYPHER =
-            "CREATE" +
+        private static final String DB_CYPHER = "CREATE" +
             "  (a:A)" +
             ", (b:B)" +
             ", (c:C)" +
@@ -84,14 +84,14 @@ final class DijkstraTest {
         void nonExisting() {
 
             var paths = new Dijkstra(
-                    graph,
+                graph,
                 mappedIdFunction.of("f"),
                 new SingleTarget(mappedIdFunction.of("a")),
-                    false,
-                    Optional.empty(),
-                    ProgressTracker.NULL_TRACKER,
-                    TerminationFlag.RUNNING_TRUE
-                )
+                false,
+                Optional.empty(),
+                ProgressTracker.NULL_TRACKER,
+                TerminationFlag.RUNNING_TRUE
+            )
                 .compute()
                 .pathSet();
 
@@ -128,18 +128,22 @@ final class DijkstraTest {
 
         @ParameterizedTest
         @MethodSource("predicatesAndPaths")
-        void sourceTargetWithRelationshipFilter(Dijkstra.RelationshipFilter relationshipFilter, double[] expectedCosts, List<String> expectedPath) {
+        void sourceTargetWithRelationshipFilter(
+            Dijkstra.RelationshipFilter relationshipFilter,
+            double[] expectedCosts,
+            List<String> expectedPath
+        ) {
             var expected = expected(mappedIdFunction::of, 0, expectedCosts, expectedPath.toArray(String[]::new));
 
-            var dijkstra =  new Dijkstra(
-                    graph,
+            var dijkstra = new Dijkstra(
+                graph,
                 mappedIdFunction.of(expectedPath.getFirst()),
                 new SingleTarget(mappedIdFunction.of(expectedPath.getLast())),
-                    false,
-                    Optional.empty(),
-                    ProgressTracker.NULL_TRACKER,
-                    TerminationFlag.RUNNING_TRUE
-                )
+                false,
+                Optional.empty(),
+                ProgressTracker.NULL_TRACKER,
+                TerminationFlag.RUNNING_TRUE
+            )
                 .withRelationshipFilter(relationshipFilter);
             var paths = dijkstra
                 .compute()
@@ -157,14 +161,14 @@ final class DijkstraTest {
             );
 
             var path = new Dijkstra(
-                    graph,
+                graph,
                 mappedIdFunction.of("a"),
                 new SingleTarget(mappedIdFunction.of("f")),
-                    true,
-                    Optional.empty(),
-                    ProgressTracker.NULL_TRACKER,
-                    TerminationFlag.RUNNING_TRUE
-                )
+                true,
+                Optional.empty(),
+                ProgressTracker.NULL_TRACKER,
+                TerminationFlag.RUNNING_TRUE
+            )
                 .compute()
                 .findFirst()
                 .orElseThrow();
@@ -174,13 +178,19 @@ final class DijkstraTest {
 
         Stream<Arguments> predicatesAndPaths() {
             return Stream.of(
-                Arguments.of((Dijkstra.RelationshipFilter) (source, target, relationshipId) ->
-                    source != mappedIdFunction.of("c"), new double[]{0.0, 4.0, 14.0, 25.0}, List.of("a", "b", "d", "f")
+                Arguments.of(
+                    (Dijkstra.RelationshipFilter) (source, target, relationshipId) -> source != mappedIdFunction
+                        .of("c"),
+                    new double[]{0.0, 4.0, 14.0, 25.0},
+                    List.of("a", "b", "d", "f")
                 ),
                 Arguments.of(
-                    (Dijkstra.RelationshipFilter) (source, target, relationshipId) ->
-                        !((source == mappedIdFunction.of("a") && target == mappedIdFunction.of("c")) ||
-                            (source == mappedIdFunction.of("b") && target == mappedIdFunction.of("d"))),
+                    (Dijkstra.RelationshipFilter) (
+                        source,
+                        target,
+                        relationshipId
+                    ) -> !((source == mappedIdFunction.of("a") && target == mappedIdFunction
+                        .of("c")) || (source == mappedIdFunction.of("b") && target == mappedIdFunction.of("d"))),
                     new double[]{0.0, 4.0, 9.0, 12.0, 16.0, 27.0},
                     List.of("a", "b", "c", "e", "d", "f")
                 )
@@ -199,14 +209,14 @@ final class DijkstraTest {
             );
 
             var paths = new Dijkstra(
-                    graph,
+                graph,
                 mappedIdFunction.of("a"),
-                    new AllTargets(),
-                    false,
-                    Optional.empty(),
-                    ProgressTracker.NULL_TRACKER,
-                    TerminationFlag.RUNNING_TRUE
-                ).compute()
+                new AllTargets(),
+                false,
+                Optional.empty(),
+                ProgressTracker.NULL_TRACKER,
+                TerminationFlag.RUNNING_TRUE
+            ).compute()
                 .pathSet();
 
             assertEquals(expected, paths);
@@ -222,14 +232,14 @@ final class DijkstraTest {
             );
 
             var paths = new Dijkstra(
-                    graph,
+                graph,
                 mappedIdFunction.of("c"),
-                    new AllTargets(),
-                    false,
-                    Optional.empty(),
-                    ProgressTracker.NULL_TRACKER,
-                    TerminationFlag.RUNNING_TRUE
-                )
+                new AllTargets(),
+                false,
+                Optional.empty(),
+                ProgressTracker.NULL_TRACKER,
+                TerminationFlag.RUNNING_TRUE
+            )
                 .compute()
                 .pathSet();
 
@@ -242,8 +252,7 @@ final class DijkstraTest {
 
         // https://www.cise.ufl.edu/~sahni/cop3530/slides/lec326.pdf without relationship id 14
         @GdlGraph
-        private static final String DB_CYPHER2 =
-            "CREATE" +
+        private static final String DB_CYPHER2 = "CREATE" +
             "  (n1:Label)" +
             ", (n2:Label)" +
             ", (n3:Label)" +
@@ -284,14 +293,14 @@ final class DijkstraTest {
             );
 
             var path = new Dijkstra(
-                    graph,
+                graph,
                 mappedIdFunction.of("n1"),
                 new SingleTarget(mappedIdFunction.of("n7")),
-                    false,
-                    Optional.empty(),
-                    ProgressTracker.NULL_TRACKER,
-                    TerminationFlag.RUNNING_TRUE
-                )
+                false,
+                Optional.empty(),
+                ProgressTracker.NULL_TRACKER,
+                TerminationFlag.RUNNING_TRUE
+            )
                 .compute()
                 .findFirst()
                 .orElseThrow();
@@ -306,15 +315,19 @@ final class DijkstraTest {
             var n7 = mappedIdFunction.of("n7");
 
             var path = new Dijkstra(
-                    graph,
+                graph,
                 mappedIdFunction.of("n1"),
-                   Targets.of(List.of(n6,n7)),
-                    false,
-                    Optional.empty(),
-                    ProgressTracker.NULL_TRACKER,
-                    TerminationFlag.RUNNING_TRUE
-                )
-                .compute().pathSet().stream().map(PathResult::targetNode).collect(Collectors.toList());
+                Targets.of(TranslatedInputNodes.of(n6, n7)),
+                false,
+                Optional.empty(),
+                ProgressTracker.NULL_TRACKER,
+                TerminationFlag.RUNNING_TRUE
+            )
+                .compute()
+                .pathSet()
+                .stream()
+                .map(PathResult::targetNode)
+                .collect(Collectors.toList());
 
             assertThat(path).containsExactlyInAnyOrder(n6, n7);
         }
@@ -348,8 +361,7 @@ final class DijkstraTest {
     @Nested
     class Graph3 {
         @GdlGraph
-        private static final String DB_CYPHER =
-            "CREATE" +
+        private static final String DB_CYPHER = "CREATE" +
             "  (a:Label { distance: 1.0 })" +
             ", (b:Label { distance: 42.0 })" + // avoid visiting that node
             ", (c:Label { distance: 1.0 })" +
@@ -392,14 +404,14 @@ final class DijkstraTest {
             };
 
             var path = new Dijkstra(
-                    graph,
+                graph,
                 mappedIdFunction.of("a"),
                 new SingleTarget(mappedIdFunction.of("f")),
-                    false,
-                    Optional.of(heuristicFunction),
-                    ProgressTracker.NULL_TRACKER,
-                    TerminationFlag.RUNNING_TRUE
-                )
+                false,
+                Optional.of(heuristicFunction),
+                ProgressTracker.NULL_TRACKER,
+                TerminationFlag.RUNNING_TRUE
+            )
                 .compute()
                 .findFirst()
                 .orElseThrow();

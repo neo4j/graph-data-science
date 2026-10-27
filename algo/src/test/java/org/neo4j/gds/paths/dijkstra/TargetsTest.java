@@ -20,29 +20,30 @@
 package org.neo4j.gds.paths.dijkstra;
 
 import org.junit.jupiter.api.Test;
+import org.neo4j.gds.TranslatedInputNodes;
 
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class TargetsTest {
 
     @Test
-    void shouldWorkUnspecifiedTargets(){
-            var targets = Targets.of(List.of());
-            assertThat(targets.apply(0)).isEqualTo(TraversalState.EMIT_AND_CONTINUE);
-            assertThat(targets.apply(1)).isEqualTo(TraversalState.EMIT_AND_CONTINUE);
+    void shouldWorkUnspecifiedTargets() {
+        var targets = Targets.of(TranslatedInputNodes.of());
+        assertThat(targets.apply(0)).isEqualTo(TraversalState.EMIT_AND_CONTINUE);
+        assertThat(targets.apply(1)).isEqualTo(TraversalState.EMIT_AND_CONTINUE);
     }
+
     @Test
-    void shouldWorkForSingleTarget(){
-        var targets = Targets.of(List.of(3L));
+    void shouldWorkForSingleTarget() {
+        var targets = Targets.of(TranslatedInputNodes.of(3L));
         assertThat(targets.apply(0)).isEqualTo(TraversalState.CONTINUE);
         assertThat(targets.apply(3)).isEqualTo(TraversalState.EMIT_AND_STOP);
     }
 
     @Test
-    void shouldWorkForManyTargets(){
-        var targets = Targets.of(List.of(3L,40L));
+    void shouldWorkForManyTargets() {
+        var targets = Targets.of(TranslatedInputNodes.of(3L, 40L));
         assertThat(targets.apply(100)).isEqualTo(TraversalState.CONTINUE);
         assertThat(targets.apply(3)).isEqualTo(TraversalState.EMIT_AND_CONTINUE);
         assertThat(targets.apply(1)).isEqualTo(TraversalState.CONTINUE);

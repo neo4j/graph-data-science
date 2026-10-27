@@ -19,37 +19,25 @@
  */
 package org.neo4j.gds.config;
 
-import org.neo4j.gds.ListInputNodes;
+import org.neo4j.gds.InputNodes;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.annotation.Configuration;
 import org.neo4j.gds.api.GraphStore;
 
 import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
 
 import static org.neo4j.gds.config.ConfigNodesValidations.nodesExistInGraph;
-import static org.neo4j.gds.config.ConfigNodesValidations.nodesNotNegative;
 
 public interface TargetNodesConfig {
 
     String TARGET_NODES_KEY = "targetNodes";
 
-    @Configuration.ConvertWith(method = "org.neo4j.gds.config.TargetNodesConfig#parseTargetNodes")
-    default List<Long> targetNodes() {
-        return Collections.emptyList();
-    }
-
-    @Configuration.Ignore
-    default boolean hasTargetNodes() {
-        return !targetNodes().isEmpty();
-    }
-
-    static List<Long> parseTargetNodes(Object input) {
-        var nodes = NodeIdParser.parseToListOfNodeIds(input, TARGET_NODES_KEY);
-        nodesNotNegative(nodes, TARGET_NODES_KEY);
-        return nodes;
+    @Configuration.ConvertWith(
+        method = "org.neo4j.gds.config.TargetNodesWithPropertiesConfig.TargetNodesFactory#parseAsList")
+    @Configuration.ToMapValue("org.neo4j.gds.config.TargetNodesWithPropertiesConfig.TargetNodesFactory#toMapOutput")
+    default InputNodes targetNodes() {
+        return InputNodes.EMPTY_INPUT_NODES;
     }
 
     @Configuration.GraphStoreValidationCheck
@@ -58,6 +46,6 @@ public interface TargetNodesConfig {
         Collection<NodeLabel> selectedLabels,
         Collection<RelationshipType> selectedRelationshipTypes
     ) {
-        nodesExistInGraph(graphStore, selectedLabels, new ListInputNodes(targetNodes()), TARGET_NODES_KEY);
+        nodesExistInGraph(graphStore, selectedLabels, targetNodes(), TARGET_NODES_KEY);
     }
 }

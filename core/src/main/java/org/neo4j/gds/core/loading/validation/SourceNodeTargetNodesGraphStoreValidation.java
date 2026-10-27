@@ -19,13 +19,12 @@
  */
 package org.neo4j.gds.core.loading.validation;
 
-import org.neo4j.gds.ListInputNodes;
+import org.neo4j.gds.InputNodes;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.GraphStore;
 
 import java.util.Collection;
-import java.util.List;
 import java.util.Optional;
 
 public class SourceNodeTargetNodesGraphStoreValidation implements GraphStoreFilteredETL {
@@ -34,10 +33,10 @@ public class SourceNodeTargetNodesGraphStoreValidation implements GraphStoreFilt
 
     public SourceNodeTargetNodesGraphStoreValidation(
         long sourceNode,
-        List<Long> targetNodes
+        InputNodes targetNodes
     ) {
         this.sourceNodeValidation = new SourceNodeRequirement(sourceNode);
-        this.targetNodesValidation = new TargetNodesRequirement(new ListInputNodes(targetNodes));
+        this.targetNodesValidation = new TargetNodesRequirement(targetNodes);
     }
 
     @Override

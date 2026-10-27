@@ -20,31 +20,33 @@
 package org.neo4j.gds.paths.dijkstra;
 
 import com.carrotsearch.hppc.BitSet;
+import org.neo4j.gds.TranslatedInputNodes;
 
-import java.util.List;
 
-class ManyTargets implements Targets{
+class ManyTargets implements Targets {
 
-     private final BitSet bitSet;
-     private int targetCount;
-     ManyTargets(List<Long> targetNodesList){
+    private final BitSet bitSet;
+    private int targetCount;
 
-         long maxNodeId = 0;
-         for (var targetNode : targetNodesList) {
-             maxNodeId = Math.max(targetNode, maxNodeId);
-         }
-         bitSet = new BitSet(maxNodeId + 1);
-         targetNodesList.forEach(bitSet::set);
-         targetCount = targetNodesList.size();
-     }
-     @Override
-     public TraversalState apply(long nodeId) {
-         if (bitSet.get(nodeId)){
-             targetCount--;
-            return  (targetCount==0) ?
-                        TraversalState.EMIT_AND_STOP
-                     :  TraversalState.EMIT_AND_CONTINUE;
-         }
-         return  TraversalState.CONTINUE;
-     }
- }
+    ManyTargets(TranslatedInputNodes targetNodesList) {
+
+        long maxNodeId = 0;
+        for (var targetNode : targetNodesList.inputNodes()) {
+            maxNodeId = Math.max(targetNode, maxNodeId);
+        }
+        bitSet = new BitSet(maxNodeId + 1);
+        targetNodesList.inputNodes().forEach(bitSet::set);
+        targetCount = targetNodesList.size();
+    }
+
+    @Override
+    public TraversalState apply(long nodeId) {
+        if (bitSet.get(nodeId)) {
+            targetCount--;
+            return (targetCount == 0)
+                ? TraversalState.EMIT_AND_STOP
+                : TraversalState.EMIT_AND_CONTINUE;
+        }
+        return TraversalState.CONTINUE;
+    }
+}

@@ -77,7 +77,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.stream.Stream;
 
 /**
- * Here is the bottom business facade for path finding (or top layer in another module, or maybe not even a facade, ...).
+ * Here is the bottom business facade for path finding (or top layer in another module, or maybe not even a facade,
+ * ...).
  * As such, it is purely about calling algorithms and functional algorithm things.
  * The layers above will do input validation and result shaping.
  * For example, at this point we have stripped off modes. Modes are a result rendering or marshalling concept,
@@ -87,7 +88,9 @@ import java.util.stream.Stream;
 class PathFindingAlgorithms {
     private final Log log;
 
-    PathFindingAlgorithms(Log log) {this.log = log;}
+    PathFindingAlgorithms(Log log) {
+        this.log = log;
+    }
 
     Stream<AllShortestPathsStreamResult> allShortestPaths(
         Graph graph,

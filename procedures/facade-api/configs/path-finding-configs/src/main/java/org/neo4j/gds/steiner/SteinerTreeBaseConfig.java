@@ -27,7 +27,11 @@ import org.neo4j.gds.config.SourceNodeConfig;
 import org.neo4j.gds.config.TargetNodesConfig;
 
 @Configuration
-public interface SteinerTreeBaseConfig extends AlgoBaseConfig, SourceNodeConfig, TargetNodesConfig, RelationshipWeightConfig {
+public interface SteinerTreeBaseConfig extends
+    AlgoBaseConfig,
+    SourceNodeConfig,
+    TargetNodesConfig,
+    RelationshipWeightConfig {
 
     default boolean applyRerouting() {
         return false;
@@ -43,7 +47,7 @@ public interface SteinerTreeBaseConfig extends AlgoBaseConfig, SourceNodeConfig,
         return new SteinerTreeParameters(
             concurrency(),
             nodeTranslator.toMappedNodeId(sourceNode()),
-            targetNodes().stream().map(nodeTranslator::toMappedNodeId).toList(),
+            targetNodes().translate(nodeTranslator),
             delta(),
             applyRerouting()
         );

@@ -21,17 +21,26 @@ package org.neo4j.gds;
 
 import org.neo4j.gds.api.nodes.NodeTranslator;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
 public interface InputNodes {
     InputNodes EMPTY_INPUT_NODES = new ListInputNodes(List.of());
 
+    static InputNodes of(long... nodes) {
+        return new ListInputNodes(Arrays.stream(nodes).boxed().toList());
+    }
+
     Collection<Long> inputNodes();
 
-    default  int size(){
+    default int size() {
         return inputNodes().size();
     }
 
     TranslatedInputNodes translate(NodeTranslator translator);
+
+    default boolean isEmpty() {
+        return inputNodes().isEmpty();
+    }
 }
