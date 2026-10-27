@@ -32,6 +32,7 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
+import org.neo4j.gds.core.loading.construction.GraphWithIdMap;
 import org.neo4j.gds.core.loading.construction.RelationshipsBuilder;
 import org.neo4j.gds.core.utils.paged.HugeSerialObjectMergeSort;
 import org.neo4j.gds.core.utils.partition.PartitionUtils;
@@ -204,9 +205,7 @@ public final class PeekPruning {
         return result;
     }
 
-    public record PrunedGraph(Graph graph, IdMap idMap) {}
-
-    public static PrunedGraph createPrunedGraph(
+    public static GraphWithIdMap createPrunedGraph(
         Graph graph,
         long sourceNode,
         double cutoff,
@@ -259,7 +258,7 @@ public final class PeekPruning {
 
         ParallelUtil.run(relationshipCreators, DefaultPool.INSTANCE);
 
-        return new PrunedGraph(GraphFactory.create(idMap, relationshipsBuilder.build()), idMap);
+        return GraphWithIdMap.create(idMap, relationshipsBuilder.build());
     }
 
     public static PathFindingResult mapToOriginalGraph(NodeTranslator prunedNodeTranslator, PathFindingResult paths) {

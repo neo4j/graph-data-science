@@ -88,7 +88,7 @@ class GraphAggregationPhaseTest {
 
         var aggregated = aggregationPhase.run();
         var aggregatedGraph = aggregated.graph();
-        var aggregatedNodeTranslator = aggregated.idMap().nodeTranslator();
+        var aggregatedNodeTranslator = aggregated.nodeTranslator();
 
         assertThat(aggregatedGraph.nodeCount()).isEqualTo(2);
 

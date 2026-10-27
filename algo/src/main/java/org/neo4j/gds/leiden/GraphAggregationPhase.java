@@ -39,6 +39,7 @@ import org.neo4j.gds.core.ImmutableGraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
+import org.neo4j.gds.core.loading.construction.GraphWithIdMap;
 import org.neo4j.gds.core.loading.construction.RelationshipsBuilder;
 import org.neo4j.gds.core.utils.paged.ParalleLongPageCreator;
 import org.neo4j.gds.core.utils.partition.PartitionUtils;
@@ -137,9 +138,7 @@ class GraphAggregationPhase {
         this.progressTracker = progressTracker;
     }
 
-    record AggregatedGraph(Graph graph, IdMap idMap) {}
-
-    AggregatedGraph run() {
+    GraphWithIdMap run() {
         var nodesBuilder = GraphFactory.initNodesBuilder()
             .maxOriginalId(maxCommunityId)
             .concurrency(this.concurrency)
@@ -191,7 +190,7 @@ class GraphAggregationPhase {
 
         ParallelUtil.run(relationshipCreators, executorService);
 
-        return new AggregatedGraph(GraphFactory.create(idMap, relationshipsBuilder.build()), idMap);
+        return GraphWithIdMap.create(idMap, relationshipsBuilder.build());
     }
 
     static HugeLongArray getNodesSortedByCommunity(HugeLongArray communities, Concurrency concurrency) {

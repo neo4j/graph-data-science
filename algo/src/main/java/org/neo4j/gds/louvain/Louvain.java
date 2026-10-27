@@ -33,6 +33,7 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
+import org.neo4j.gds.core.loading.construction.GraphWithIdMap;
 import org.neo4j.gds.core.loading.construction.RelationshipsBuilder;
 import org.neo4j.gds.core.utils.OriginalIdNodePropertyValues;
 import org.neo4j.gds.core.utils.partition.Partition;
@@ -146,7 +147,7 @@ public final class Louvain implements Algorithm<LouvainResult> {
 
             var aggregatedGraph = summarizeGraph(workingGraph, modularityOptimizationResult, maxCommunityId);
             workingGraph = aggregatedGraph.graph();
-            workingNodeTranslator = aggregatedGraph.idMap().nodeTranslator();
+            workingNodeTranslator = aggregatedGraph.nodeTranslator();
             nextSeedingValues = new OriginalIdNodePropertyValues(workingNodeTranslator) {
                 @Override
                 public OptionalLong getMaxLongPropertyValue() {
@@ -234,9 +235,7 @@ public final class Louvain implements Algorithm<LouvainResult> {
         return modularityOptimization.compute();
     }
 
-    private record AggregatedGraph(Graph graph, IdMap idMap) {}
-
-    private AggregatedGraph summarizeGraph(
+    private GraphWithIdMap summarizeGraph(
         Graph workingGraph,
         ModularityOptimizationResult modularityOptimizationResult,
         long maxCommunityId
@@ -279,7 +278,7 @@ public final class Louvain implements Algorithm<LouvainResult> {
 
         ParallelUtil.run(relationshipCreators, DefaultPool.INSTANCE);
 
-        return new AggregatedGraph(GraphFactory.create(idMap, relationshipsBuilder.build()), idMap);
+        return GraphWithIdMap.create(idMap, relationshipsBuilder.build());
     }
 
     private boolean hasConverged() {

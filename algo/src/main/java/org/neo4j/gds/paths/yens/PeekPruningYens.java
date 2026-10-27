@@ -130,7 +130,7 @@ public final class PeekPruningYens implements Algorithm<PathFindingResult> {
         );
         progressTracker.endSubTask(/*Create pruned graph*/);
         progressTracker.endSubTask(/*Peek pruning*/);
-        var prunedNodeTranslator = pruned.idMap().nodeTranslator();
+        var prunedNodeTranslator = pruned.nodeTranslator();
         var yensPaths = Yens.sourceTarget(
             pruned.graph(),
             new YensParameters(

@@ -109,7 +109,7 @@ public class PeekPruningTest {
             TerminationFlag.RUNNING_TRUE
         );
         var filtered = pruned.graph();
-        var filteredNodeTranslator = pruned.idMap().nodeTranslator();
+        var filteredNodeTranslator = pruned.nodeTranslator();
         assertThat(filtered.nodeCount()).isEqualTo(5);
         assertThat(filteredNodeTranslator.toMappedNodeId(mappedIdFunction.of("i"))).isEqualTo(IdMap.NOT_FOUND);
         assertThat(filteredNodeTranslator.toMappedNodeId(mappedIdFunction.of("c"))).isNotEqualTo(IdMap.NOT_FOUND);

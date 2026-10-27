@@ -217,7 +217,7 @@ class LeidenTest {
         var aggregatedGraph = aggregationPhase.run();
         var nextCommunities = Leiden.maintainPartition(
             aggregatedGraph.graph(),
-            aggregatedGraph.idMap().nodeTranslator(),
+            aggregatedGraph.nodeTranslator(),
             localCommunities,
             refinedVolumes,
             nodeCount

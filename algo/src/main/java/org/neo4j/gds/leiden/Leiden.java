@@ -252,7 +252,7 @@ public class Leiden implements Algorithm<LeidenResult> {
                 var previousNodeCount = workingGraph.nodeCount();
                 var aggregatedGraph = graphAggregationPhase.run();
                 workingGraph = aggregatedGraph.graph();
-                workingNodeTranslator = aggregatedGraph.idMap().nodeTranslator();
+                workingNodeTranslator = aggregatedGraph.nodeTranslator();
 
                 // Post-aggregate step: MAINTAIN PARTITION
                 var communityData = maintainPartition(

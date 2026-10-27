@@ -95,7 +95,7 @@ class GraphWithSelfLoopTest {
 
         var aggregated = aggregationPhase.run();
         var aggregatedGraph = aggregated.graph();
-        var aggregatedNodeTranslator = aggregated.idMap().nodeTranslator();
+        var aggregatedNodeTranslator = aggregated.nodeTranslator();
 
         assertThat(aggregatedGraph.nodeCount()).isEqualTo(2);
 
@@ -138,7 +138,7 @@ class GraphWithSelfLoopTest {
 
         var maintainResult = Leiden.maintainPartition(
             aggregatedGraph.graph(),
-            aggregatedGraph.idMap().nodeTranslator(),
+            aggregatedGraph.nodeTranslator(),
             localCommunities,
             refinedVolumes,
             nodeCount
