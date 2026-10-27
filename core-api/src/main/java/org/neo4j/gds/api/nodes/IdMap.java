@@ -25,13 +25,12 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 
 import java.util.Collection;
 import java.util.Optional;
-import java.util.function.LongPredicate;
 
 /**
  * Usually the IdMap is used to map between neo4j
  * node ids and consecutive mapped node ids.
  */
-public interface IdMap extends NodeTranslator, NodeLabels {
+public interface IdMap extends NodeTranslator, NodeLabels, NodeIterator {
 
     /**
      * Defines the lower bound of mapped ids
@@ -82,19 +81,6 @@ public interface IdMap extends NodeTranslator, NodeLabels {
      */
     default Optional<FilteredIdMap> withFilteredLabels(Collection<NodeLabel> nodeLabels, Concurrency concurrency) {
         throw new UnsupportedOperationException("This node mapping does not support label filtering");
-    }
-
-    /**
-     * Iterate over each node id until either all nodes have been consumed
-     * or the consumer decides to stop the iteration.
-     */
-    default void forEachNode(LongPredicate consumer) {
-        long nodeCount = nodeCount();
-        for (long i = 0; i < nodeCount; i++) {
-            if (!consumer.test(i)) {
-                return;
-            }
-        }
     }
 
     default NodeTranslator nodeTranslator() {
