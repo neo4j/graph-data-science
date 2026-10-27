@@ -32,6 +32,7 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.PropertyState;
 import org.neo4j.gds.api.ResultStore;
+import org.neo4j.gds.api.nodes.NodeSeeder;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.loading.CSRGraphStore;
@@ -142,6 +143,7 @@ public abstract class BaseGdlSupportExtension {
         CSRGraph graph = graphStore.getUnion();
         IdFunction idFunction = gdlFactory::nodeId;
         var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+        var nodeSeeder = graphStore.nodeSeeder(graph.rootNodeMapping());
         MappedIdFunction mappedIdFunction = variable -> nodeTranslator.toMappedNodeId(idFunction.of(variable));
         org.neo4j.gds.TestGraph testGraph = new org.neo4j.gds.TestGraph(graph, idFunction, graphName);
 
@@ -184,6 +186,13 @@ public abstract class BaseGdlSupportExtension {
                 nodeTranslator,
                 NodeTranslator.class,
                 "NodeTranslator"
+            );
+            ExtensionUtil.injectInstance(
+                testInstance,
+                graphNamePrefix,
+                nodeSeeder,
+                NodeSeeder.class,
+                "NodeSeeder"
             );
             ExtensionUtil.injectInstance(
                 testInstance,
