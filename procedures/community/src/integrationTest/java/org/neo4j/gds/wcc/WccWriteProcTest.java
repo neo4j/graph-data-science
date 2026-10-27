@@ -29,14 +29,18 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.BaseProcTest;
 import org.neo4j.gds.GdsCypher;
 import org.neo4j.gds.Orientation;
+import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.catalog.GraphProjectProc;
 import org.neo4j.gds.catalog.GraphWriteNodePropertiesProc;
 import org.neo4j.gds.core.loading.GraphStoreCatalog;
+import org.neo4j.gds.extension.IdFunction;
+import org.neo4j.gds.extension.Inject;
 import org.neo4j.gds.extension.Neo4jGraph;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -70,6 +74,9 @@ class WccWriteProcTest extends BaseProcTest {
         ",(nH)-[:TYPE]->(nI)";
     private static final String WRITE_PROPERTY = "componentId";
     private static final String SEED_PROPERTY = "seedId";
+
+    @Inject
+    private IdFunction idFunction;
 
     @BeforeEach
     void setupGraph() throws Exception {
@@ -304,18 +311,83 @@ class WccWriteProcTest extends BaseProcTest {
 
     static Stream<Arguments> componentSizeInputs() {
         return Stream.of(
-            Arguments.of(Map.of("minComponentSize", 1), List.of(0L, 7L, 9L)),
-            Arguments.of(Map.of("minComponentSize", 2), List.of(0L, 7L)),
-            Arguments.of(Map.of("minComponentSize", 1, "consecutiveIds", true), List.of(0L, 1L, 2L)),
-            Arguments.of(Map.of("minComponentSize", 2, "consecutiveIds", true), List.of(0L, 1L)),
-            Arguments.of(Map.of("minComponentSize", 1, "seedProperty", SEED_PROPERTY), List.of(42L, 46L, 48L)),
-            Arguments.of(Map.of("minComponentSize", 2, "seedProperty", SEED_PROPERTY), List.of(42L, 46L))
+            Arguments.of(
+                1,
+                List.of(
+                    List.of("nA", "nB", "nC", "nD", "nE", "nF", "nG"),
+                    List.of("nH", "nI"),
+                    List.of("nJ")
+                )
+            ),
+            Arguments.of(
+                2,
+                List.of(
+                    List.of("nA", "nB", "nC", "nD", "nE", "nF", "nG"),
+                    List.of("nH", "nI")
+                )
+            )
         );
     }
 
     @ParameterizedTest
     @MethodSource("componentSizeInputs")
-    void testWriteWithMinComponentSize(Map<String, Object> parameters, List<Long> expectedComponentIds) {
+    void testWriteWithMinComponentSize(int minComponentSize, List<List<String>> expectedComponents) {
+        var writtenComponentIds = writeWithMinComponentSize(Map.of("minComponentSize", minComponentSize));
+
+        var nodeTranslator = GraphStoreCatalog.get(
+            getUsername(),
+            DatabaseId.of(db.databaseName()),
+            DEFAULT_GRAPH_NAME
+        ).graphStore().nodeTranslator();
+
+        // union-by-min: the component id is the smallest mapped id among its members
+        var expectedComponentIds = expectedComponents.stream()
+            .map(members -> members.stream()
+                .mapToLong(name -> nodeTranslator.toMappedNodeId(idFunction.of(name)))
+                .min()
+                .orElseThrow())
+            .collect(Collectors.toList());
+
+        assertThat(writtenComponentIds).containsExactlyInAnyOrderElementsOf(expectedComponentIds);
+    }
+
+    static Stream<Arguments> componentSizeWithConsecutiveIdsInputs() {
+        return Stream.of(
+            Arguments.of(1, List.of(0L, 1L, 2L)),
+            Arguments.of(2, List.of(0L, 1L))
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("componentSizeWithConsecutiveIdsInputs")
+    void testWriteWithMinComponentSizeAndConsecutiveIds(int minComponentSize, List<Long> expectedComponentIds) {
+        var writtenComponentIds = writeWithMinComponentSize(Map.of(
+            "minComponentSize", minComponentSize,
+            "consecutiveIds", true
+        ));
+
+        assertThat(writtenComponentIds).containsExactlyInAnyOrderElementsOf(expectedComponentIds);
+    }
+
+    static Stream<Arguments> componentSizeWithSeedInputs() {
+        return Stream.of(
+            Arguments.of(1, List.of(42L, 46L, 48L)),
+            Arguments.of(2, List.of(42L, 46L))
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("componentSizeWithSeedInputs")
+    void testWriteWithMinComponentSizeAndSeed(int minComponentSize, List<Long> expectedComponentIds) {
+        var writtenComponentIds = writeWithMinComponentSize(Map.of(
+            "minComponentSize", minComponentSize,
+            "seedProperty", SEED_PROPERTY
+        ));
+
+        assertThat(writtenComponentIds).containsExactlyInAnyOrderElementsOf(expectedComponentIds);
+    }
+
+    private List<Long> writeWithMinComponentSize(Map<String, Object> parameters) {
         var createQuery = GdsCypher.call(DEFAULT_GRAPH_NAME)
             .graphProject()
             .withAnyLabel()
@@ -323,6 +395,7 @@ class WccWriteProcTest extends BaseProcTest {
             .withNodeProperty(SEED_PROPERTY)
             .yields();
         runQuery(createQuery);
+
         var query = GdsCypher
             .call(DEFAULT_GRAPH_NAME)
             .algo("wcc")
@@ -337,13 +410,11 @@ class WccWriteProcTest extends BaseProcTest {
                 .isEqualTo(3L);
         });
 
-        runQueryWithRowConsumer(
-            "MATCH (n) RETURN collect(DISTINCT n." + WRITE_PROPERTY + ") AS components ",
-            row -> {
-                assertThat(row.get("components"))
-                    .asList()
-                    .containsExactlyInAnyOrderElementsOf(expectedComponentIds);
-            }
+        return runQuery(
+            "MATCH (n) RETURN collect(DISTINCT n." + WRITE_PROPERTY + ") AS components",
+            result -> ((List<?>) result.next().get("components")).stream()
+                .map(Long.class::cast)
+                .collect(Collectors.toList())
         );
     }
 
