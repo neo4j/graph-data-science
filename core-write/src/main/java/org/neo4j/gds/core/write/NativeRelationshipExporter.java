@@ -21,7 +21,7 @@ package org.neo4j.gds.core.write;
 
 
 import org.neo4j.exceptions.KernelException;
-import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.DegreeFunction;
 import org.neo4j.gds.api.properties.relationships.RelationshipIterator;
 import org.neo4j.gds.api.properties.relationships.RelationshipWithPropertyConsumer;
 import org.neo4j.gds.core.concurrency.DefaultPool;
@@ -35,6 +35,7 @@ import org.neo4j.gds.utility.StatementApi;
 import org.neo4j.gds.utils.ExceptionUtil;
 import org.neo4j.internal.kernel.api.Write;
 
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import java.util.function.LongUnaryOperator;
 
@@ -42,7 +43,9 @@ import static org.neo4j.kernel.api.StatementConstants.NO_SUCH_PROPERTY_KEY;
 
 public final class NativeRelationshipExporter extends StatementApi implements RelationshipExporter {
 
-    private final Graph graph;
+    private final long nodeCount;
+    private final DegreeFunction degreeFunction;
+    private final RelationshipIterator relationshipIterator;
     private final LongUnaryOperator toOriginalId;
     private final RelationshipPropertyTranslator propertyTranslator;
     private final long batchSize;
@@ -51,7 +54,9 @@ public final class NativeRelationshipExporter extends StatementApi implements Re
 
     NativeRelationshipExporter(
         TransactionContext transactionContext,
-        Graph graph,
+        long nodeCount,
+        DegreeFunction degreeFunction,
+        RelationshipIterator relationshipIterator,
         LongUnaryOperator toOriginalId,
         RelationshipPropertyTranslator propertyTranslator,
         long batchSize,
@@ -59,7 +64,9 @@ public final class NativeRelationshipExporter extends StatementApi implements Re
         ProgressTracker progressTracker
     ) {
         super(transactionContext);
-        this.graph = graph;
+        this.nodeCount = nodeCount;
+        this.degreeFunction = Objects.requireNonNull(degreeFunction);
+        this.relationshipIterator = Objects.requireNonNull(relationshipIterator);
         this.toOriginalId = toOriginalId;
         this.propertyTranslator = propertyTranslator;
         this.batchSize = batchSize;
@@ -83,7 +90,8 @@ public final class NativeRelationshipExporter extends StatementApi implements Re
 
     private void write(int relationshipTypeToken, int propertyKeyToken) {
         var tasks = PartitionUtils.degreePartitionWithBatchSize(
-            graph,
+            nodeCount,
+            degreeFunction,
             batchSize,
             partition -> createBatchRunnable(
                 relationshipTypeToken,
@@ -129,10 +137,10 @@ public final class NativeRelationshipExporter extends StatementApi implements Re
                 progressTracker
             );
 
-            RelationshipIterator relationshipIterator = graph.concurrentCopy();
+            var threadLocalRelationshipIterator = this.relationshipIterator.concurrentCopy();
             var startNode = partition.startNode();
             partition.consume(nodeId -> {
-                relationshipIterator.forEachRelationship(nodeId, Double.NaN, writeConsumer);
+                threadLocalRelationshipIterator.forEachRelationship(nodeId, Double.NaN, writeConsumer);
 
                 if ((nodeId - startNode) % TerminationFlag.RUN_CHECK_NODE_COUNT == 0) {
                     terminationFlag.assertRunning();

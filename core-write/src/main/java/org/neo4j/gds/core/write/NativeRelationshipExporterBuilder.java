@@ -35,7 +35,9 @@ public final class NativeRelationshipExporterBuilder extends RelationshipExporte
     public NativeRelationshipExporter build() {
         return new NativeRelationshipExporter(
             transactionContext,
-            graph,
+            nodeCount,
+            degreeFunction,
+            relationshipIterator,
             nodeTranslator::toOriginalNodeId,
             propertyTranslator,
             batchSize,

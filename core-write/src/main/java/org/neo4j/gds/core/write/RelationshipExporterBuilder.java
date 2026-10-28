@@ -70,10 +70,11 @@ public abstract class RelationshipExporterBuilder {
         long nodeCount,
         long relationshipCount,
         DegreeFunction degreeFunction,
-        RelationshipIterator relationshipIterator) {
+        RelationshipIterator relationshipIterator
+    ) {
         this.nodeCount = nodeCount;
         this.relationshipCount = relationshipCount;
-            this.degreeFunction = degreeFunction;
+        this.degreeFunction = degreeFunction;
         this.relationshipIterator = relationshipIterator;
         return this;
     }
