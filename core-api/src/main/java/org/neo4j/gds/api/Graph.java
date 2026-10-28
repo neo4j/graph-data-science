@@ -20,21 +20,104 @@
 package org.neo4j.gds.api;
 
 
+import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
+import org.neo4j.gds.api.nodes.GraphNodes;
 import org.neo4j.gds.api.nodes.IdMap;
-import org.neo4j.gds.api.properties.nodes.NodePropertyContainer;
+import org.neo4j.gds.api.nodes.NodeTranslator;
+import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.api.properties.relationships.RelationshipConsumer;
 import org.neo4j.gds.api.properties.relationships.RelationshipIterator;
 import org.neo4j.gds.api.properties.relationships.RelationshipProperties;
 import org.neo4j.gds.api.schema.GraphSchema;
+import org.neo4j.gds.core.concurrency.Concurrency;
 
+import java.util.Collection;
 import java.util.Optional;
 import java.util.PrimitiveIterator;
 import java.util.Set;
 
-public interface Graph extends IdMap, NodePropertyContainer, Degrees, RelationshipIterator, RelationshipProperties {
+public interface Graph extends GraphNodes, IdMap, Degrees, RelationshipIterator, RelationshipProperties {
 
     GraphSchema schema();
+
+    @Override
+    default RootNodeMapping rootNodeMapping() {
+        return RootNodeMapping.identity(nodeCount());
+    }
+
+    // The methods below are inherited from IdMap and will be removed from Graph.
+    // They are re-declared here only to mark them as deprecated on Graph; calls
+    // through an IdMap or NodeTranslator reference are not affected.
+
+    /**
+     * @deprecated use the graph store's {@link NodeTranslator} instead.
+     */
+    @Override
+    @Deprecated
+    long highestOriginalId();
+
+    /**
+     * @deprecated use the graph store's {@link NodeTranslator}, combined with
+     *     {@link #rootNodeMapping()} for filtered graphs, instead.
+     */
+    @Override
+    @Deprecated
+    long toOriginalNodeId(long mappedNodeId);
+
+    /**
+     * @deprecated use the graph store's {@link NodeTranslator}, combined with
+     *     {@link #rootNodeMapping()} for filtered graphs, instead.
+     */
+    @Override
+    @Deprecated
+    long toMappedNodeId(long originalNodeId);
+
+    /**
+     * @deprecated use the graph store's {@link NodeTranslator} instead.
+     */
+    @Override
+    @Deprecated
+    boolean containsOriginalId(long originalNodeId);
+
+    /**
+     * @deprecated use the graph store's {@link IdMap} instead.
+     */
+    @Override
+    @Deprecated
+    String typeId();
+
+    /**
+     * @deprecated use {@link #rootNodeMapping()} instead.
+     */
+    @Override
+    @Deprecated
+    long toRootNodeId(long mappedNodeId);
+
+    /**
+     * @deprecated use the graph store's {@link IdMap} or {@link #rootNodeMapping()} instead.
+     */
+    @Override
+    @Deprecated
+    IdMap rootIdMap();
+
+    /**
+     * @deprecated filter the graph store's {@link IdMap} instead.
+     */
+    @Override
+    @Deprecated
+    default Optional<FilteredIdMap> withFilteredLabels(Collection<NodeLabel> nodeLabels, Concurrency concurrency) {
+        throw new UnsupportedOperationException("This node mapping does not support label filtering");
+    }
+
+    /**
+     * @deprecated use the graph store's {@link NodeTranslator} instead.
+     */
+    @Override
+    @Deprecated
+    default NodeTranslator nodeTranslator() {
+        return this;
+    }
 
     GraphCharacteristics characteristics();
 
