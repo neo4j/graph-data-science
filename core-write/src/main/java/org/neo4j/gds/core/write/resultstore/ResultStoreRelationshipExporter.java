@@ -26,8 +26,6 @@ import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.write.RelationshipExporter;
 
-import java.util.function.LongUnaryOperator;
-
 public class ResultStoreRelationshipExporter implements RelationshipExporter {
 
     private final JobId jobId;
