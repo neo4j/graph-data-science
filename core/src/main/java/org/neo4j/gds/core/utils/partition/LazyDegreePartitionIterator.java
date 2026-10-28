@@ -20,6 +20,7 @@
 package org.neo4j.gds.core.utils.partition;
 
 import com.carrotsearch.hppc.AbstractIterator;
+import org.neo4j.gds.api.DegreeFunction;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.mem.BitUtil;
 
@@ -39,7 +40,7 @@ public abstract class LazyDegreePartitionIterator extends AbstractIterator<Degre
         long nodeCount,
         long relationshipCount,
         Concurrency concurrency,
-        PartitionUtils.DegreeFunction degrees
+        DegreeFunction degrees
     ) {
         long numRelationshipsInPartition = BitUtil.ceilDiv(relationshipCount, concurrency.value() * DIVISION_FACTOR);
 
@@ -49,7 +50,7 @@ public abstract class LazyDegreePartitionIterator extends AbstractIterator<Degre
     private static final class MultiDegreePartitionIterator extends LazyDegreePartitionIterator {
 
         private final long nodeCount;
-        private final PartitionUtils.DegreeFunction degrees;
+        private final DegreeFunction degrees;
 
         private long nextStartNode;
         private final long partitionSize;
@@ -57,7 +58,7 @@ public abstract class LazyDegreePartitionIterator extends AbstractIterator<Degre
         MultiDegreePartitionIterator(
             long nodeCount,
             long partitionSize,
-            PartitionUtils.DegreeFunction degrees
+            DegreeFunction degrees
         ) {
             this.nodeCount = nodeCount;
             this.degrees = degrees;
