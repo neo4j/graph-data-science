@@ -22,7 +22,7 @@ package org.neo4j.gds.core.huge;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.AdjacencyCursor;
-import org.neo4j.gds.api.FilteredIdMap;
+import org.neo4j.gds.api.nodes.RootNodeMapping;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,8 +39,8 @@ class NodeFilteredAdjacencyCursorTest {
     @BeforeEach
     void setup() {
         var innerCursor = new TestAdjacencyCursor(LongStream.range(0, 10).boxed().collect(Collectors.toList()));
-        var filterIdMap = new FilteredDirectIdMap(10, l -> l % 2 == 0);
-        this.adjacencyCursor = new NodeFilteredAdjacencyCursor(innerCursor, filterIdMap.rootNodeMapping());
+        var rootNodeMapping = new TestRootNodeMapping(10, l -> l % 2 == 0);
+        this.adjacencyCursor = new NodeFilteredAdjacencyCursor(innerCursor, rootNodeMapping);
     }
 
     @Test
@@ -95,8 +95,8 @@ class NodeFilteredAdjacencyCursorTest {
     @Test
     void shouldNotMissElementsInBetween() {
         var inner = new TestAdjacencyCursor(List.of(1L, 2L, 3L));
-        var filterIdMap = new FilteredDirectIdMap(3, l -> l <= 2);
-        var cursor = new NodeFilteredAdjacencyCursor(inner, filterIdMap.rootNodeMapping());
+        var rootNodeMapping = new TestRootNodeMapping(3, l -> l <= 2);
+        var cursor = new NodeFilteredAdjacencyCursor(inner, rootNodeMapping);
 
         cursor.init(0, 0);
         assertThat(cursor.nextVLong()).isEqualTo(1L);
@@ -112,22 +112,33 @@ class NodeFilteredAdjacencyCursorTest {
         assertThat(adjacencyCursor.advance(9L)).isEqualTo(AdjacencyCursor.NOT_FOUND);
     }
 
-    static class FilteredDirectIdMap extends DirectIdMap implements FilteredIdMap {
+    static class TestRootNodeMapping implements RootNodeMapping {
 
         private final LongPredicate nodeFilter;
+        private final long nodeCount;
 
-        FilteredDirectIdMap(long nodeCount, LongPredicate nodeFilter) {
-            super(nodeCount);
+        TestRootNodeMapping(long nodeCount, LongPredicate nodeFilter) {
             this.nodeFilter = nodeFilter;
+            this.nodeCount = nodeCount;
         }
 
         @Override
-        public boolean containsOriginalId(long originalNodeId) {
-            return nodeFilter.test(originalNodeId);
+        public long nodeCount() {
+            return nodeCount;
         }
 
         @Override
-        public long toFilteredNodeId(long rootNodeId) {
+        public long rootNodeCount() {
+            return nodeCount;
+        }
+
+        @Override
+        public long toRootNodeId(long mappedNodeId) {
+            return 0;
+        }
+
+        @Override
+        public long fromRootNodeId(long rootNodeId) {
             return rootNodeId;
         }
 
