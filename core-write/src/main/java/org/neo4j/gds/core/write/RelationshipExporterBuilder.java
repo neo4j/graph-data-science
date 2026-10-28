@@ -21,20 +21,20 @@ package org.neo4j.gds.core.write;
 
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.ResultStore;
-import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 import org.neo4j.values.storable.Values;
 
 import java.util.Optional;
-import java.util.function.LongUnaryOperator;
 
 public abstract class RelationshipExporterBuilder {
 
     public static final Concurrency TYPED_DEFAULT_WRITE_CONCURRENCY = new Concurrency(1);
 
-    protected LongUnaryOperator toOriginalId;
+    protected NodeTranslator nodeTranslator;
     protected TerminationFlag terminationFlag;
     protected Graph graph;
     protected ProgressTracker progressTracker = ProgressTracker.NULL_TRACKER;
@@ -55,8 +55,8 @@ public abstract class RelationshipExporterBuilder {
         return this;
     }
 
-    public RelationshipExporterBuilder withIdMappingOperator(LongUnaryOperator toOriginalId) {
-        this.toOriginalId = toOriginalId;
+    public RelationshipExporterBuilder withNodeTranslator(NodeTranslator nodeTranslator) {
+        this.nodeTranslator = nodeTranslator;
         return this;
     }
 

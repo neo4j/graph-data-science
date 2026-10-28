@@ -21,6 +21,7 @@ package org.neo4j.gds.core.write.resultstore;
 
 import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.api.ResultStoreEntry;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyRecord;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.core.JobId;
@@ -29,21 +30,20 @@ import org.neo4j.gds.core.write.NodePropertyExporter;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.function.LongUnaryOperator;
 
 public class ResultStoreNodePropertyExporter implements NodePropertyExporter {
 
     private final JobId jobId;
     private final ResultStore resultStore;
     private final List<String> nodeLabels;
-    private final LongUnaryOperator toOriginalId;
+    private final NodeTranslator nodeTranslator;
     private long writtenProperties;
 
-    ResultStoreNodePropertyExporter(JobId jobId, ResultStore resultStore, List<String> nodeLabels, LongUnaryOperator toOriginalId) {
+    ResultStoreNodePropertyExporter(JobId jobId, ResultStore resultStore, List<String> nodeLabels, NodeTranslator nodeTranslator) {
         this.jobId = jobId;
         this.resultStore = resultStore;
         this.nodeLabels = nodeLabels;
-        this.toOriginalId = toOriginalId;
+        this.nodeTranslator = nodeTranslator;
     }
 
     @Override
@@ -66,7 +66,7 @@ public class ResultStoreNodePropertyExporter implements NodePropertyExporter {
             writtenProperties += nodeProperty.values().nodeCount();
         });
 
-        resultStore.add(jobId, new ResultStoreEntry.NodeProperties(nodeLabels, propertyKeys, propertyValues, toOriginalId));
+        resultStore.add(jobId, new ResultStoreEntry.NodeProperties(nodeLabels, propertyKeys, propertyValues, nodeTranslator));
     }
 
     @Override

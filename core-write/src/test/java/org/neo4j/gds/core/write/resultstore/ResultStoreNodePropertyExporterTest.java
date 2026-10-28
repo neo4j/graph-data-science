@@ -22,12 +22,12 @@ package org.neo4j.gds.core.write.resultstore;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.EphemeralResultStore;
 import org.neo4j.gds.api.ResultStoreEntry;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyRecord;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.core.JobId;
 
 import java.util.List;
-import java.util.function.LongUnaryOperator;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -41,10 +41,10 @@ class ResultStoreNodePropertyExporterTest {
         var jobId = new JobId("test");
         var resultStore = new EphemeralResultStore();
         var nodePropertyValues = mock(NodePropertyValues.class);
-        var toOriginalId = mock(LongUnaryOperator.class);
+        var nodeTranslator = mock(NodeTranslator.class);
         when(nodePropertyValues.nodeCount()).thenReturn(42L);
 
-        var nodePropertyExporter = new ResultStoreNodePropertyExporter(jobId, resultStore, List.of("A"), toOriginalId);
+        var nodePropertyExporter = new ResultStoreNodePropertyExporter(jobId, resultStore, List.of("A"), nodeTranslator);
         nodePropertyExporter.write("prop", nodePropertyValues);
 
         assertThat(nodePropertyExporter.propertiesWritten()).isEqualTo(42L);
@@ -57,7 +57,7 @@ class ResultStoreNodePropertyExporterTest {
         assertThat(nodePropertiesEntry.nodeLabels()).isEqualTo(List.of("A"));
         assertThat(nodePropertiesEntry.propertyKeys()).isEqualTo(List.of("prop"));
         assertThat(nodePropertiesEntry.propertyValues()).isEqualTo(List.of(nodePropertyValues));
-        assertThat(nodePropertiesEntry.toOriginalId()).isEqualTo(toOriginalId);
+        assertThat(nodePropertiesEntry.nodeTranslator()).isEqualTo(nodeTranslator);
     }
 
     @Test
@@ -69,9 +69,9 @@ class ResultStoreNodePropertyExporterTest {
         var nodePropertyValues2 = mock(NodePropertyValues.class);
         when(nodePropertyValues2.nodeCount()).thenReturn(43L);
 
-        var toOriginalId = mock(LongUnaryOperator.class);
+        var nodeTranslator = mock(NodeTranslator.class);
 
-        var nodePropertyExporter = new ResultStoreNodePropertyExporter(jobId, resultStore, List.of(PROJECT_ALL), toOriginalId);
+        var nodePropertyExporter = new ResultStoreNodePropertyExporter(jobId, resultStore, List.of(PROJECT_ALL), nodeTranslator);
         nodePropertyExporter.write(List.of(
                 NodePropertyRecord.of("prop1", nodePropertyValues1),
                 NodePropertyRecord.of("prop2", nodePropertyValues2)
@@ -88,6 +88,6 @@ class ResultStoreNodePropertyExporterTest {
         assertThat(nodePropertiesEntry.nodeLabels()).isEqualTo(List.of(PROJECT_ALL));
         assertThat(nodePropertiesEntry.propertyKeys()).isEqualTo(List.of("prop1", "prop2"));
         assertThat(nodePropertiesEntry.propertyValues()).isEqualTo(List.of(nodePropertyValues1, nodePropertyValues2));
-        assertThat(nodePropertiesEntry.toOriginalId()).isEqualTo(toOriginalId);
+        assertThat(nodePropertiesEntry.nodeTranslator()).isEqualTo(nodeTranslator);
     }
 }

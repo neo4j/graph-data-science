@@ -22,12 +22,12 @@ package org.neo4j.gds.core.write;
 import org.jetbrains.annotations.TestOnly;
 import org.neo4j.gds.api.ExportedRelationship;
 import org.neo4j.gds.api.ResultStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Optional;
-import java.util.function.LongUnaryOperator;
 import java.util.stream.Stream;
 
 public abstract class RelationshipStreamExporterBuilder {
@@ -35,7 +35,7 @@ public abstract class RelationshipStreamExporterBuilder {
 
     // FIXME: This looks very dodgy; only being overriden in the Cypher implementation and in some tests...
     protected int batchSize = (int) NativeNodePropertyExporter.MIN_BATCH_SIZE;
-    protected LongUnaryOperator toOriginalId;
+    protected NodeTranslator nodeTranslator;
     protected TerminationFlag terminationFlag;
     protected ProgressTracker progressTracker = ProgressTracker.NULL_TRACKER;
     protected long relationshipCount = -1L;
@@ -44,8 +44,8 @@ public abstract class RelationshipStreamExporterBuilder {
 
     public abstract RelationshipStreamExporter build();
 
-    public RelationshipStreamExporterBuilder withIdMappingOperator(LongUnaryOperator toOriginalNodeId) {
-        this.toOriginalId = toOriginalNodeId;
+    public RelationshipStreamExporterBuilder withNodeTranslator(NodeTranslator nodeTranslator) {
+        this.nodeTranslator = nodeTranslator;
         return this;
     }
 

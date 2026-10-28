@@ -36,7 +36,7 @@ public final class NativeRelationshipStreamExporterBuilder extends RelationshipS
         return new NativeRelationshipStreamExporter(
             log,
             transactionContext,
-            toOriginalId,
+            nodeTranslator::toOriginalNodeId,
             relationships,
             batchSize,
             terminationFlag,

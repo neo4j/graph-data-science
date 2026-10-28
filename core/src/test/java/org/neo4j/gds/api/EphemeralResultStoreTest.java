@@ -20,6 +20,7 @@
 package org.neo4j.gds.api;
 
 import org.junit.jupiter.api.Test;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.extension.FakeClockExtension;
@@ -27,7 +28,6 @@ import org.neo4j.gds.extension.Inject;
 import org.neo4j.time.FakeClock;
 
 import java.util.List;
-import java.util.function.LongUnaryOperator;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -45,12 +45,12 @@ class EphemeralResultStoreTest {
         var resultStore = new EphemeralResultStore();
 
         var propertyValues = mock(NodePropertyValues.class);
-        var toOriginalId = mock(LongUnaryOperator.class);
+        var nodeTranslator = mock(NodeTranslator.class);
         var nodePropertiesEntry = new ResultStoreEntry.NodeProperties(
             List.of("A", "B"),
             List.of("foo"),
             List.of(propertyValues),
-            toOriginalId
+            nodeTranslator
         );
         resultStore.add(JOB_ID, nodePropertiesEntry);
 
@@ -63,12 +63,12 @@ class EphemeralResultStoreTest {
         var resultStore = new EphemeralResultStore();
 
         var propertyValues = mock(NodePropertyValues.class);
-        var toOriginalId = mock(LongUnaryOperator.class);
+        var nodeTranslator = mock(NodeTranslator.class);
         var nodePropertiesEntry = new ResultStoreEntry.NodeProperties(
             List.of("A", "B"),
             List.of("foo"),
             List.of(propertyValues),
-            toOriginalId
+            nodeTranslator
         );
         resultStore.add(JOB_ID, nodePropertiesEntry);
 
@@ -81,12 +81,12 @@ class EphemeralResultStoreTest {
         var resultStore = new EphemeralResultStore();
 
         var propertyValues = mock(NodePropertyValues.class);
-        var toOriginalId = mock(LongUnaryOperator.class);
+        var nodeTranslator = mock(NodeTranslator.class);
         var nodePropertiesEntry = new ResultStoreEntry.NodeProperties(
             List.of("A", "B"),
             List.of("foo"),
             List.of(propertyValues),
-            toOriginalId
+            nodeTranslator
         );
         resultStore.add(JOB_ID, nodePropertiesEntry);
 
@@ -103,12 +103,12 @@ class EphemeralResultStoreTest {
         var resultStore = new EphemeralResultStore();
 
         var propertyValues = mock(NodePropertyValues.class);
-        var toOriginalId = mock(LongUnaryOperator.class);
+        var nodeTranslator = mock(NodeTranslator.class);
         var nodePropertiesEntry = new ResultStoreEntry.NodeProperties(
             List.of("A", "B"),
             List.of("foo"),
             List.of(propertyValues),
-            toOriginalId
+            nodeTranslator
         );
         resultStore.add(JOB_ID, nodePropertiesEntry);
 

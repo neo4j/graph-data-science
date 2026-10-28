@@ -23,9 +23,9 @@ import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.EphemeralResultStore;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.ResultStoreEntry;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.JobId;
 
-import java.util.function.LongUnaryOperator;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -37,8 +37,8 @@ class ResultStoreRelationshipExporterTest {
         var jobId = new JobId("test");
         var resultStore = new EphemeralResultStore();
         var graph = mock(Graph.class);
-        var toOriginalId = mock(LongUnaryOperator.class);
-        new ResultStoreRelationshipExporter(jobId, resultStore, graph, toOriginalId).write("REL");
+        var nodeTranslator = mock(NodeTranslator.class);
+        new ResultStoreRelationshipExporter(jobId, resultStore, graph, nodeTranslator).write("REL");
 
         var entry = resultStore.get(jobId);
         assertThat(entry).isInstanceOf(ResultStoreEntry.RelationshipTopology.class);
@@ -46,7 +46,7 @@ class ResultStoreRelationshipExporterTest {
         var jobIdRelationshipEntry = (ResultStoreEntry.RelationshipTopology) entry;
         assertThat(jobIdRelationshipEntry.relationshipType()).isEqualTo("REL");
         assertThat(jobIdRelationshipEntry.graph()).isEqualTo(graph);
-        assertThat(jobIdRelationshipEntry.toOriginalId()).isEqualTo(toOriginalId);
+        assertThat(jobIdRelationshipEntry.nodeTranslator()).isEqualTo(nodeTranslator);
     }
 
     @Test
@@ -54,8 +54,8 @@ class ResultStoreRelationshipExporterTest {
         var jobId = new JobId("test");
         var resultStore = new EphemeralResultStore();
         var graph = mock(Graph.class);
-        var toOriginalId = mock(LongUnaryOperator.class);
-        new ResultStoreRelationshipExporter(jobId, resultStore, graph, toOriginalId).write("REL", "prop");
+        var nodeTranslator = mock(NodeTranslator.class);
+        new ResultStoreRelationshipExporter(jobId, resultStore, graph, nodeTranslator).write("REL", "prop");
 
         var entry = resultStore.get(jobId);
         assertThat(entry).isInstanceOf(ResultStoreEntry.RelationshipsFromGraph.class);
@@ -65,6 +65,6 @@ class ResultStoreRelationshipExporterTest {
         assertThat(jobIdRelationshipEntry.relationshipType()).isEqualTo("REL");
         assertThat(jobIdRelationshipEntry.propertyKey()).isEqualTo("prop");
         assertThat(jobIdRelationshipEntry.graph()).isEqualTo(graph);
-        assertThat(jobIdRelationshipEntry.toOriginalId()).isEqualTo(toOriginalId);
+        assertThat(jobIdRelationshipEntry.nodeTranslator()).isEqualTo(nodeTranslator);
     }
 }

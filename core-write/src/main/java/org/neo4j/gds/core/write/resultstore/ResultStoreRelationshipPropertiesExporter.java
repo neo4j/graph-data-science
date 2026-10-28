@@ -52,7 +52,7 @@ public class ResultStoreRelationshipPropertiesExporter implements RelationshipPr
             var graph = graphStore.getGraph(RelationshipType.of(relationshipType));
             resultStore.add(
                 jobId,
-                new ResultStoreEntry.RelationshipTopology(relationshipType, graph, nodeTranslator::toOriginalNodeId)
+                new ResultStoreEntry.RelationshipTopology(relationshipType, graph, nodeTranslator)
             );
         } else if (propertyKeys.size() == 1) {
             var propertyKey = propertyKeys.getFirst();
@@ -63,7 +63,7 @@ public class ResultStoreRelationshipPropertiesExporter implements RelationshipPr
                     relationshipType,
                     propertyKey,
                     graph,
-                    nodeTranslator::toOriginalNodeId
+                    nodeTranslator
                 )
             );
         } else {
@@ -73,7 +73,7 @@ public class ResultStoreRelationshipPropertiesExporter implements RelationshipPr
                 new ResultStoreEntry.RelationshipIterators(relationshipType,
                     propertyKeys,
                     relationshipIterator,
-                    graphStore.nodes()::toOriginalNodeId,
+                    nodeTranslator,
                     graphStore.nodeCount()
                 )
             );

@@ -33,7 +33,7 @@ public class ResultStoreNodePropertyExporterBuilder extends NodePropertyExporter
             jobId,
             resultStore.orElseThrow(),
             Objects.requireNonNull(nodeLabels, "withNodeLabels(...) must be called").stream().map(NodeLabel::name).toList(),
-            toOriginalId
+            nodeTranslator
         );
     }
 }

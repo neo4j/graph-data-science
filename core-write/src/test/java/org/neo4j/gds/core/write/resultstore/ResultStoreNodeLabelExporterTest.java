@@ -22,11 +22,11 @@ package org.neo4j.gds.core.write.resultstore;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.EphemeralResultStore;
 import org.neo4j.gds.api.ResultStoreEntry;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.JobId;
 
-import java.util.function.LongUnaryOperator;
-
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 class ResultStoreNodeLabelExporterTest {
 
@@ -34,8 +34,8 @@ class ResultStoreNodeLabelExporterTest {
     void shouldWriteToResultStore() {
         var jobId = new JobId("test");
         var resultStore = new EphemeralResultStore();
-        LongUnaryOperator toOriginalId = l -> l + 42;
-        var nodeLabelExporter = new ResultStoreNodeLabelExporter(jobId, resultStore, 5, toOriginalId);
+        var nodeTranslator = mock(NodeTranslator.class);
+        var nodeLabelExporter = new ResultStoreNodeLabelExporter(jobId, resultStore, 5, nodeTranslator);
         nodeLabelExporter.write("label");
 
         assertThat(nodeLabelExporter.nodeLabelsWritten()).isEqualTo(5);
@@ -46,6 +46,7 @@ class ResultStoreNodeLabelExporterTest {
         var jobIdNodeLabelEntry = (ResultStoreEntry.NodeLabel) entry;
         assertThat(jobIdNodeLabelEntry.nodeLabel()).isEqualTo("label");
         assertThat(jobIdNodeLabelEntry.nodeCount()).isEqualTo(5);
+        assertThat(jobIdNodeLabelEntry.nodeTranslator()).isEqualTo(nodeTranslator);
     }
 
 }

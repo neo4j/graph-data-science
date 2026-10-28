@@ -80,7 +80,7 @@ class KgeWriteStep implements WriteStep<KGEPredictResult, RelationshipsWritten> 
         NodeTranslator nodeTranslator = graphResources.nodeTranslator();
         var relationshipExporter = writeContext.relationshipExporterBuilder()
             .withGraph(topKGraph)
-            .withIdMappingOperator(nodeTranslator::toOriginalNodeId)
+            .withNodeTranslator(nodeTranslator)
             .withJobId(jobId)
             .withResultStore(configuration.resolveResultStore(graphResources.resultStore()))
             .withProgressTracker(progressTracker)
