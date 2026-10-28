@@ -49,10 +49,12 @@ class HugeSimilarityGraphTest {
         var histogram = similarityGraph.similarityDistribution();
         assertThat(histogram.get("mean")).asInstanceOf(DOUBLE).isCloseTo(8.0, Offset.offset(1e-3));
 
-        assertThat(similarityGraph.nodeCount()).isEqualTo(4L);
-        assertThat(similarityGraph.relationshipCount()).isEqualTo(3L);
+        var exportRelationships = similarityGraph.exportRelationships();
+        assertThat(exportRelationships.nodeCount()).isEqualTo(4L);
+        assertThat(exportRelationships.relationshipCount()).isEqualTo(3L);
         HashSet<SimilarityResult> similarityResults = new HashSet<>();
-        similarityGraph.forEachRelationship(1, 1.0, (s, t, w) -> similarityResults.add(new SimilarityResult(s, t, w)));
+        exportRelationships.relationshipIterator()
+            .forEachRelationship(1, 1.0, (s, t, w) -> similarityResults.add(new SimilarityResult(s, t, w)));
         assertThat(similarityResults).containsExactlyInAnyOrder(
             new SimilarityResult(1, 2, 5),
             new SimilarityResult(1, 3, 9)

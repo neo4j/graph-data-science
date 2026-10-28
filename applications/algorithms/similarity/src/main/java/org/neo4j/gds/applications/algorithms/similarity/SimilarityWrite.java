@@ -88,11 +88,13 @@ class SimilarityWrite {
         JobId jobId
     ) {
 
-        var relationshipsWritten = writeRelationshipService.writeFromGraph(
+        var relationships = similarityGraph.exportRelationships();
+        var relationshipsWritten = writeRelationshipService.writeFromRelationships(
             writeRelationshipConfiguration.writeRelationshipType(),
             writePropertyConfiguration.writeProperty(),
-            similarityGraph,
-            graphStore.nodeTranslator(similarityGraph.rootNodeMapping()),
+            relationships,
+            similarityGraph.degreeFunction(),
+            graphStore.nodeTranslator(relationships.rootNodeMapping()),
             label.asString(),
             resultStore,
             jobId

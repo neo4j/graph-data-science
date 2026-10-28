@@ -19,8 +19,9 @@
  */
 package org.neo4j.gds.applications.algorithms.machinery;
 
+import org.neo4j.gds.api.DegreeFunction;
+import org.neo4j.gds.api.ExportRelationships;
 import org.neo4j.gds.api.ExportedRelationship;
-import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.api.nodeproperties.ValueType;
@@ -41,12 +42,13 @@ import java.util.stream.Stream;
 
 final class Neo4jDatabaseRelationshipWriter {
 
-    static RelationshipsWritten writeRelationshipsFromGraph(
+    static RelationshipsWritten writeRelationships(
         String writeRelationshipType,
         String writeProperty,
         RequestScopedDependencies requestScopedDependencies,
         RelationshipExporterBuilder relationshipExporterBuilder,
-        Graph graph,
+        ExportRelationships relationships,
+        DegreeFunction degreeFunction,
         NodeTranslator nodeTranslator,
         Log log,
         String taskName,
@@ -58,7 +60,7 @@ final class Neo4jDatabaseRelationshipWriter {
         var progressTracker = TaskProgressTracker.create(
             log,
             new LoggerForProgressTrackingAdapter(log),
-            RelationshipExporter.baseTask(taskName, RelationshipExporterBuilder.TYPED_DEFAULT_WRITE_CONCURRENCY, graph.relationshipCount()),
+            RelationshipExporter.baseTask(taskName, RelationshipExporterBuilder.TYPED_DEFAULT_WRITE_CONCURRENCY, relationships.relationshipCount()),
             RelationshipExporterBuilder.TYPED_DEFAULT_WRITE_CONCURRENCY,
             requestScopedDependencies.correlationId(),
             taskRegistry
@@ -66,7 +68,7 @@ final class Neo4jDatabaseRelationshipWriter {
 
         var exporter = relationshipExporterBuilder
             .withNodeTranslator(nodeTranslator)
-            .withGraph(graph)
+            .withRelationships(relationships, degreeFunction)
             .withTerminationFlag(requestScopedDependencies.terminationFlag())
             .withProgressTracker(progressTracker)
             .withResultStore(resultStore)
@@ -85,7 +87,7 @@ final class Neo4jDatabaseRelationshipWriter {
             progressTracker.release();
         }
 
-        return new RelationshipsWritten(graph.relationshipCount());
+        return new RelationshipsWritten(relationships.relationshipCount());
     }
 
     static RelationshipsWritten writeRelationshipsFromStream(

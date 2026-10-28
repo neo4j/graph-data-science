@@ -22,8 +22,8 @@ package org.neo4j.gds.similarity;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.algorithms.similarity.ActualSimilaritySummaryBuilder;
 import org.neo4j.gds.algorithms.similarity.SimilaritySummaryBuilderFactory;
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.DegreeFunction;
+import org.neo4j.gds.api.ExportRelationships;
 import org.neo4j.gds.api.properties.relationships.RelationshipWithPropertyConsumer;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.loading.SingleTypeRelationships;
@@ -36,31 +36,30 @@ import java.util.Map;
 
 public class TopKSimilarityGraph extends SimilarityGraph{
 
+    private final TopKGraph topKGraph;
     private Map<String,Object> similarityDistribution = Map.of();
     private final boolean shouldComputeStatistics;
 
-    public TopKSimilarityGraph(Graph graph, boolean shouldComputeStatistics) {
-        super(graph);
+    public TopKSimilarityGraph(TopKGraph topKGraph, boolean shouldComputeStatistics) {
+        this.topKGraph = topKGraph;
         this.shouldComputeStatistics = shouldComputeStatistics;
     }
 
     @Override
     SingleTypeRelationships relationships(String relationshipType, String similarityPropertyName) {
-        TopKGraph topKGraph = (TopKGraph) graph;
-
         RelationshipsBuilder relationshipsBuilder = GraphFactory.initRelationshipsBuilder()
             .nodeCount(topKGraph.rootNodeMapping().rootNodeCount())
             .relationshipType(RelationshipType.of(relationshipType))
             .propertyConfigs(List.of(new GraphFactory.PropertyConfig(similarityPropertyName)))
             .build();
 
-        IdMap idMap = graph;
+        var toRootId = topKGraph.rootNodeMapping().toRootIdMapper();
         boolean shouldCompute = shouldComputeDistribution();
         var similarityDistributionBuilder = SimilaritySummaryBuilderFactory.create(new Concurrency(1),shouldCompute);
         RelationshipWithPropertyConsumer consumer = (s,t,w)->{
             relationshipsBuilder.addFromInternal(
-                idMap.toRootNodeId(s),
-                idMap.toRootNodeId(t),
+                toRootId.map(s),
+                toRootId.map(t),
                 w
             );
             similarityDistributionBuilder.accept(s,t,w);
@@ -76,7 +75,6 @@ public class TopKSimilarityGraph extends SimilarityGraph{
     }
 
     void traverseTop(RelationshipWithPropertyConsumer consumer){
-        TopKGraph topKGraph = (TopKGraph) graph;
         topKGraph.forEachNode(nodeId -> {
             topKGraph.forEachRelationship(nodeId, Double.NaN, (sourceNodeId, targetNodeId, property) -> {
                 consumer.accept(sourceNodeId,targetNodeId,property);
@@ -100,7 +98,12 @@ public class TopKSimilarityGraph extends SimilarityGraph{
     }
 
     @Override
-    public Graph concurrentCopy() {
-        return graph.concurrentCopy();
+    public ExportRelationships exportRelationships() {
+        return ExportRelationships.of(topKGraph);
+    }
+
+    @Override
+    public DegreeFunction degreeFunction() {
+        return topKGraph::degree;
     }
 }

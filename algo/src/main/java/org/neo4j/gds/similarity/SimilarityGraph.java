@@ -19,19 +19,23 @@
  */
 package org.neo4j.gds.similarity;
 
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.GraphAdapter;
+import org.neo4j.gds.api.DegreeFunction;
+import org.neo4j.gds.api.ExportRelationships;
 import org.neo4j.gds.core.loading.SingleTypeRelationships;
 
 import java.util.Map;
 
-public abstract class SimilarityGraph extends GraphAdapter {
-
-    public SimilarityGraph(Graph graph) {
-        super(graph);
-    }
+/**
+ * The relationships produced by a similarity algorithm, in a form that
+ * can be mutated into the graph store or exported.
+ */
+public abstract class SimilarityGraph {
 
     abstract SingleTypeRelationships relationships(String relationshipType, String similarityPropertyName);
+
+    public abstract ExportRelationships exportRelationships();
+
+    public abstract DegreeFunction degreeFunction();
 
     public abstract Map<String,Object> similarityDistribution();
 

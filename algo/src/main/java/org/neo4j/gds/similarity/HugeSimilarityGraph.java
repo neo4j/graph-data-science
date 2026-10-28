@@ -20,56 +20,69 @@
 package org.neo4j.gds.similarity;
 
 import org.neo4j.gds.RelationshipType;
-import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.DegreeFunction;
+import org.neo4j.gds.api.ExportRelationships;
 import org.neo4j.gds.api.nodeproperties.ValueType;
+import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.api.properties.relationships.RelationshipProperty;
 import org.neo4j.gds.api.properties.relationships.RelationshipPropertyStore;
 import org.neo4j.gds.api.schema.MutableRelationshipSchemaEntry;
 import org.neo4j.gds.api.schema.RelationshipPropertySchema;
-import org.neo4j.gds.core.huge.HugeGraph;
+import org.neo4j.gds.core.huge.SingleTypeRelationshipIterator;
 import org.neo4j.gds.core.loading.SingleTypeRelationships;
 
 import java.util.Map;
 
 public class HugeSimilarityGraph extends SimilarityGraph{
 
-    private  final Map<String,Object> similarityDistribution;
+    private final SingleTypeRelationships relationships;
+    private final RootNodeMapping rootNodeMapping;
+    private final Map<String,Object> similarityDistribution;
 
-    public HugeSimilarityGraph(Graph graph, Map<String, Object> similarityDistribution) {
-        super(graph);
+    /**
+     * @param relationships   the similarity relationships with a single property
+     * @param rootNodeMapping maps the node ids of the relationships to the root id space
+     */
+    public HugeSimilarityGraph(
+        SingleTypeRelationships relationships,
+        RootNodeMapping rootNodeMapping,
+        Map<String, Object> similarityDistribution
+    ) {
+        this.relationships = relationships;
+        this.rootNodeMapping = rootNodeMapping;
         this.similarityDistribution = similarityDistribution;
     }
 
     @Override
     SingleTypeRelationships relationships(String relationshipType, String similarityPropertyName) {
-        if (graph==null) {
-            return SingleTypeRelationships.EMPTY;
-        }
-        HugeGraph similarityGraph = (HugeGraph) graph;
-
-        var properties = similarityGraph.relationshipProperties().orElseThrow(IllegalStateException::new);
+        var properties = relationships.properties()
+            .orElseThrow(IllegalStateException::new)
+            .values()
+            .iterator()
+            .next()
+            .values();
         var propertySchema = RelationshipPropertySchema.of(similarityPropertyName, ValueType.DOUBLE);
         var relationshipProperty = new RelationshipProperty(properties, propertySchema);
-        var schemaEntry = new MutableRelationshipSchemaEntry(RelationshipType.of(relationshipType), similarityGraph.schema().direction())
-            .addProperty(similarityPropertyName, propertySchema);
+        var schemaEntry = new MutableRelationshipSchemaEntry(
+            RelationshipType.of(relationshipType),
+            relationships.relationshipSchemaEntry().direction()
+        ).addProperty(similarityPropertyName, propertySchema);
         var relationshipPropertyStore = new RelationshipPropertyStore(similarityPropertyName, relationshipProperty);
-        return new SingleTypeRelationships(similarityGraph.relationshipTopology(), schemaEntry, relationshipPropertyStore);
+        return new SingleTypeRelationships(relationships.topology(), schemaEntry, relationshipPropertyStore);
+    }
+
+    @Override
+    public ExportRelationships exportRelationships() {
+        return SingleTypeRelationshipIterator.exportRelationships(relationships, rootNodeMapping);
+    }
+
+    @Override
+    public DegreeFunction degreeFunction() {
+        return relationships.adjacencyList()::degree;
     }
 
     @Override
     public Map<String, Object> similarityDistribution() {
         return similarityDistribution;
-    }
-
-    @Override
-    public long relationshipCount(){
-        return  graph==null ? 0 : graph.relationshipCount();
-    }
-    @Override
-    public Graph concurrentCopy() {
-        if (graph==null) {
-            return null;
-        }
-        return graph.concurrentCopy();
     }
 }

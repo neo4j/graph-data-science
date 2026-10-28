@@ -58,6 +58,7 @@ import static org.neo4j.gds.TestSupport.assertGraphEquals;
 import static org.neo4j.gds.TestSupport.crossArguments;
 import static org.neo4j.gds.assertj.Extractors.removingThreadId;
 import static org.neo4j.gds.compat.TestLog.INFO;
+import static org.neo4j.gds.similarity.SimilarityGraphTestSupport.asGraph;
 import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
 @GdlExtension
@@ -384,7 +385,7 @@ final class NodeSimilarityTest {
             TerminationFlag.RUNNING_TRUE,
             false
         );
-        Graph similarityGraph = graphBuilder.build(nodeSimilarityResult).graph();
+        Graph similarityGraph = asGraph(graphBuilder.build(nodeSimilarityResult).graph(), graph);
 
         assertGraphEquals(
             orientation == REVERSE
@@ -460,7 +461,7 @@ final class NodeSimilarityTest {
             TerminationFlag.RUNNING_TRUE,
             false
         );
-        Graph similarityGraph = graphBuilder.build(nodeSimilarityResult).graph();
+        Graph similarityGraph = asGraph(graphBuilder.build(nodeSimilarityResult).graph(), graph, "SIMILAR");
 
         assertGraphEquals(
             orientation == REVERSE
@@ -638,7 +639,7 @@ final class NodeSimilarityTest {
             TerminationFlag.RUNNING_TRUE,
             false
         );
-        Graph resultGraph = graphBuilder.build(nodeSimilarityResult).graph();
+        Graph resultGraph = asGraph(graphBuilder.build(nodeSimilarityResult).graph(), graph, "SIMILAR");
 
         assertGraphEquals(
             orientation == REVERSE
@@ -698,7 +699,7 @@ final class NodeSimilarityTest {
             TerminationFlag.RUNNING_TRUE,
             false
         );
-        var resultGraph = graphBuilder.build(nodeSimilarityResult).graph();
+        var resultGraph = asGraph(graphBuilder.build(nodeSimilarityResult).graph(), graph);
         assertEquals(
             orientation == REVERSE ? COMPARED_ITEMS : COMPARED_PERSONS,
             nodeSimilarityResult.comparedNodes()
