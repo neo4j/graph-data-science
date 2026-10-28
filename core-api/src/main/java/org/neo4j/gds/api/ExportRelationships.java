@@ -45,7 +45,7 @@ public record ExportRelationships(
             graph,
             graph.relationshipCount(),
             graph.rootNodeMapping(),
-            graph.characteristics().isUndirected() ? Direction.UNDIRECTED : Direction.DIRECTED,
+            graph.schema().direction(),
             graph.hasRelationshipProperty()
         );
     }
