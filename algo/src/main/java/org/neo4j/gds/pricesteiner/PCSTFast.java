@@ -44,14 +44,24 @@ public class PCSTFast implements Algorithm<PrizeCollectingSteinerTreeResult> {
     public PrizeCollectingSteinerTreeResult compute() {
         progressTracker.beginSubTask(/*PrizeCollectingSteinerTree*/);
         var growthResult = growthPhase();
-        var treeStructure = TreeProducer.createTree(growthResult, graph.nodeCount(),graph.rootIdMap(),progressTracker);
 
-        var strongPruning = new StrongPruning(treeStructure,growthResult.activeOriginalNodes(),prizes,progressTracker,terminationFlag);
+        var treeStructure = TreeProducer.createTree(
+            growthResult,
+            graph.nodeCount(),
+            progressTracker
+        );
+
+        var strongPruning = new StrongPruning(
+            treeStructure,
+            growthResult.activeOriginalNodes(),
+            prizes,
+            progressTracker,
+            terminationFlag
+        );
         strongPruning.performPruning();
 
         progressTracker.endSubTask(/*PrizeCollectingSteinerTree*/);
         return strongPruning.resultTree();
-
     }
 
     private GrowthResult growthPhase(){

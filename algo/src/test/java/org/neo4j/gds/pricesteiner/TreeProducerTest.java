@@ -23,11 +23,10 @@ import com.carrotsearch.hppc.BitSet;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.collections.ha.HugeLongArray;
-import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -52,55 +51,29 @@ class TreeProducerTest {
 
         var growthResult = new GrowthResult(treeEdges,numberOfTreeEdges,edgeParts,edgeCosts,bitSet);
 
-        var nodesBuilder = GraphFactory.initNodesBuilder()
-            .maxOriginalId(5)
-            .build();
+        var treeStructure = TreeProducer.createTree(growthResult, 6, ProgressTracker.NULL_TRACKER);
 
-        nodesBuilder.addNode(0);
-        nodesBuilder.addNode(1);
-        nodesBuilder.addNode(2);
-        nodesBuilder.addNode(3);
-        nodesBuilder.addNode(4);
-        nodesBuilder.addNode(5);
+        var degrees = treeStructure.degrees();
+        var tree = treeStructure.treeAdjacency();
 
+        assertThat(treeStructure.nodeCount()).isEqualTo(6);
+        assertThat(degrees.toArray()).containsExactly(2, 2, 3, 1, 0, 0);
 
-        var idMap = nodesBuilder.build().idMap();
+        assertThat(neighbors(tree, 0)).containsExactlyInAnyOrderEntriesOf(Map.of(1L, 1.0, 2L, 2.0));
+        assertThat(neighbors(tree, 1)).containsExactlyInAnyOrderEntriesOf(Map.of(0L, 1.0, 2L, 4.0));
+        assertThat(neighbors(tree, 2)).containsExactlyInAnyOrderEntriesOf(Map.of(0L, 2.0, 1L, 4.0, 3L, 5.0));
+        assertThat(neighbors(tree, 3)).containsExactlyInAnyOrderEntriesOf(Map.of(2L, 5.0));
+        assertThat(neighbors(tree, 4)).isEmpty();
+        assertThat(neighbors(tree, 5)).isEmpty();
+    }
 
-        var treeStructure = TreeProducer.createTree(growthResult,6, idMap, ProgressTracker.NULL_TRACKER);
-
-        var degrees=treeStructure.degrees();
-        var tree = treeStructure.tree();
-
-        assertThat(degrees.toArray()).containsExactly(2,2,3,1,0,0);
-
-        long[][] expectedNeighbors=new long[4][];
-        expectedNeighbors[0]=new long[]{1,2};
-        expectedNeighbors[1]=new long[]{0,2};
-        expectedNeighbors[2]=new long[]{0,1,3};
-        expectedNeighbors[3]=new long[]{2};
-
-        double[][] expectedWeights=new double[4][];
-        expectedWeights[0]=new double[]{1.0,2.0};
-        expectedWeights[1]=new double[]{1.0,4.0};
-        expectedWeights[2]=new double[]{1.0,4.0,5.0};
-        expectedWeights[3]=new double[]{5.0};
-
-        for (int u=0;u<4;++u){
-            Set<Long> neighbors=new HashSet<>();
-            Set<Double> weights =new HashSet<>();
-            tree.forEachRelationship(u, -1.0, (s,t,w)->{
-                neighbors.add(t);
-                weights.add(w);
-                return true;
-            });
-            for (int j=0;j < expectedNeighbors[u].length;++j){
-                assertThat(neighbors.contains(expectedNeighbors[u][j]));
-                assertThat(weights.contains(expectedWeights[u][j]));
-            }
-        }
-        assertThat(tree.degree(4)).isEqualTo(0L);
-        assertThat(tree.degree(5)).isEqualTo(0L);
-
+    private static Map<Long, Double> neighbors(TreeAdjacency tree, long nodeId) {
+        var neighbors = new HashMap<Long, Double>();
+        tree.forEachNeighbor(nodeId, (source, target, weight) -> {
+            neighbors.put(target, weight);
+            return true;
+        });
+        return neighbors;
     }
 
 }

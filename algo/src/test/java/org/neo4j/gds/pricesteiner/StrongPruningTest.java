@@ -27,7 +27,9 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
+import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.collections.ha.HugeDoubleArray;
+import org.neo4j.gds.collections.ha.HugeIntArray;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -47,6 +49,10 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 @GdlExtension
 class StrongPruningTest {
+
+    private static TreeAdjacency treeAdjacency(Graph graph) {
+        return (nodeId, consumer) -> graph.forEachRelationship(nodeId, 1.0, consumer);
+    }
 
     @GdlExtension
     @Nested
@@ -88,7 +94,7 @@ class StrongPruningTest {
 
             var strongPruning = new StrongPruning(
                 new TreeStructure(
-                    graph,
+                    treeAdjacency(graph),
                     null,
                     graph.nodeCount()
                 ),
@@ -130,7 +136,7 @@ class StrongPruningTest {
                 bitSet.set(i);
             }
 
-            HugeLongArray degrees = HugeLongArray.newArray(graph.nodeCount());
+            HugeIntArray degrees = HugeIntArray.newArray(graph.nodeCount());
             degrees.setAll(v -> graph.degree(v));
 
             HugeDoubleArray prizes = HugeDoubleArray.newArray(graph.nodeCount());
@@ -140,7 +146,7 @@ class StrongPruningTest {
             prizes.set(mappedIdFunction.of("a2"), 10);
 
             var strongPruning = new StrongPruning(
-                new TreeStructure(graph, degrees, graph.nodeCount()),
+                new TreeStructure(treeAdjacency(graph), degrees, graph.nodeCount()),
                 bitSet,
                 prizes::get,
                 ProgressTracker.NULL_TRACKER,
@@ -204,14 +210,14 @@ class StrongPruningTest {
                 bitSet.set(i);
             }
 
-            HugeLongArray degrees = HugeLongArray.newArray(graph.nodeCount());
+            HugeIntArray degrees = HugeIntArray.newArray(graph.nodeCount());
             degrees.setAll(v -> graph.degree(v));
 
             HugeDoubleArray prizes = HugeDoubleArray.newArray(graph.nodeCount());
             prizes.set(mappedIdFunction.of("a2"), prizeOf2);
             prizes.set(mappedIdFunction.of("a3"), prizeOf3);
             var strongPruning = new StrongPruning(
-                new TreeStructure(graph, degrees, graph.nodeCount()),
+                new TreeStructure(treeAdjacency(graph), degrees, graph.nodeCount()),
                 bitSet,
                 prizes::get,
                 ProgressTracker.NULL_TRACKER,
@@ -267,12 +273,12 @@ class StrongPruningTest {
                 bitSet.set(i);
             }
 
-            HugeLongArray degrees = HugeLongArray.newArray(graph.nodeCount());
+            HugeIntArray degrees = HugeIntArray.newArray(graph.nodeCount());
             degrees.setAll(v -> graph.degree(v));
 
 
             var strongPruning = new StrongPruning(
-                new TreeStructure(graph, degrees, graph.nodeCount()),
+                new TreeStructure(treeAdjacency(graph), degrees, graph.nodeCount()),
                 bitSet,
                 (v)->20d,
                 ProgressTracker.NULL_TRACKER,
@@ -332,10 +338,10 @@ class StrongPruningTest {
                 bitSet.set(i);
             }
 
-            HugeLongArray degrees = HugeLongArray.newArray(graph.nodeCount());
+            HugeIntArray degrees = HugeIntArray.newArray(graph.nodeCount());
             degrees.setAll(v -> graph.degree(v));
             var strongPruning = new StrongPruning(
-                new TreeStructure(graph, degrees, graph.nodeCount()),
+                new TreeStructure(treeAdjacency(graph), degrees, graph.nodeCount()),
                 bitSet,
                 prizes::get,
                 ProgressTracker.NULL_TRACKER,

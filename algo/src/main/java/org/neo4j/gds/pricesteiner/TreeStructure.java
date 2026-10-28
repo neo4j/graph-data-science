@@ -19,7 +19,10 @@
  */
 package org.neo4j.gds.pricesteiner;
 
-import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.collections.ha.HugeLongArray;
+import org.neo4j.gds.collections.ha.HugeIntArray;
 
-public record TreeStructure(Graph tree, HugeLongArray degrees, long originalNodeCount){}
+public record TreeStructure(
+    TreeAdjacency treeAdjacency,
+    HugeIntArray degrees,
+    long nodeCount
+) {}
