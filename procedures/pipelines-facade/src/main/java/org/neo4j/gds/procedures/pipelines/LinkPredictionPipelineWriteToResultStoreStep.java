@@ -21,12 +21,13 @@ package org.neo4j.gds.procedures.pipelines;
 
 import org.neo4j.gds.Aggregation;
 import org.neo4j.gds.RelationshipType;
-import org.neo4j.gds.api.ExportRelationships;
 import org.neo4j.gds.api.ResultStoreEntry;
+import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.applications.algorithms.machinery.WriteStep;
 import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
+import org.neo4j.gds.core.huge.SingleTypeRelationshipIterator;
 import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.logging.Log;
@@ -73,7 +74,7 @@ class LinkPredictionPipelineWriteToResultStoreStep implements WriteStep<LinkPred
         var filteredGraph = graphResources.graphStore().getGraph(lpGraphStoreFilter.predictNodeLabels());
         var rootNodeMapping = filteredGraph.rootNodeMapping();
         var relationshipsBuilder = GraphFactory.initRelationshipsBuilder()
-            .nodes(filteredGraph)
+            .nodeCount(rootNodeMapping.rootNodeCount())
             .relationshipType(RelationshipType.of(configuration.writeRelationshipType()))
             .propertyConfigs(List.of(new GraphFactory.PropertyConfig(configuration.writeProperty(), Aggregation.NONE)))
             .concurrency(configuration.concurrency())
@@ -96,21 +97,23 @@ class LinkPredictionPipelineWriteToResultStoreStep implements WriteStep<LinkPred
         );
 
         var relationships = relationshipsBuilder.build();
-        var resultGraph = GraphFactory.create(filteredGraph.rootIdMap(), relationships);
 
         graphResources.resultStore().add(
             jobId,
             new ResultStoreEntry.RelationshipsFromGraph(
                 configuration.writeRelationshipType(),
                 configuration.writeProperty(),
-                ExportRelationships.of(resultGraph),
-                // resultGraph uses root node ids
+                // the predicted relationships use root node ids
+                SingleTypeRelationshipIterator.exportRelationships(
+                    relationships,
+                    RootNodeMapping.identity(rootNodeMapping.rootNodeCount())
+                ),
                 graphResources.graphStore().nodeTranslator()
             )
         );
 
         return new LinkPredictionPredictWriteMetadata(
-            new RelationshipsWritten(resultGraph.relationshipCount()),
+            new RelationshipsWritten(relationships.count()),
             histogram.finalise()
         );
     }
