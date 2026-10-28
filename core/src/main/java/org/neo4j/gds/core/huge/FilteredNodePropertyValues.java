@@ -40,7 +40,7 @@ public abstract class FilteredNodePropertyValues implements NodePropertyValues {
         this.properties = properties;
         this.filteredGraph = filteredGraph;
 
-        if (!filteredGraph.isFiltered()) {
+        if (filteredGraph.rootNodeMapping().isIdentity()) {
             throw new UnsupportedOperationException("Graph is not filtered");
         }
     }

@@ -288,11 +288,6 @@ public class NodeFilteredGraph extends CSRGraphAdapter implements FilteredIdMap 
     }
 
     @Override
-    public boolean isFiltered() {
-        return true;
-    }
-
-    @Override
     public boolean exists(long sourceNodeId, long targetNodeId) {
         return super.exists(filteredIdMap.toRootNodeId(sourceNodeId), filteredIdMap.toRootNodeId(targetNodeId));
     }

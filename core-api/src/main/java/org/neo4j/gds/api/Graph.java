@@ -145,11 +145,6 @@ public interface Graph extends GraphNodes, IdMap, Degrees, RelationshipIterator,
     Graph concurrentCopy();
 
     /**
-     * Returns true iff the graph was filtered.
-     */
-    boolean isFiltered();
-
-    /**
      * Get the n-th target node id for a given {@code sourceNodeId}.
      *
      * The order of the targets is not defined and depends on the implementation of the graph,

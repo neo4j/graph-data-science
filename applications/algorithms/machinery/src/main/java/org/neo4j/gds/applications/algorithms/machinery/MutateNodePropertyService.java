@@ -107,7 +107,7 @@ public class MutateNodePropertyService {
 
 
     private List<NodePropertyRecord> translateProperties(Graph graph, List<NodePropertyRecord> nodeProperties) {
-        if (graph.isFiltered()) {
+        if (!graph.rootNodeMapping().isIdentity()) {
             return nodeProperties
                 .stream()
                 .map(

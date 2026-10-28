@@ -270,11 +270,6 @@ public final class UnionGraph implements CSRGraph {
         return of(graphs.stream().map(CSRGraph::concurrentCopy).collect(Collectors.toList()));
     }
 
-    @Override
-    public boolean isFiltered() {
-        return first.isFiltered();
-    }
-
     /**
      * O(n) !
      */
@@ -318,7 +313,7 @@ public final class UnionGraph implements CSRGraph {
             .map(Topology::adjacencyList)
             .collect(Collectors.toList());
 
-        if (first.isFiltered()) {
+        if (!first.rootNodeMapping().isIdentity()) {
             return CompositeAdjacencyList.withFilteredIdMap(adjacencies, first.rootNodeMapping());
         } else {
             return CompositeAdjacencyList.of(adjacencies);

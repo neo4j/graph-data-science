@@ -437,11 +437,6 @@ public class HugeGraph implements CSRGraph {
         );
     }
 
-    @Override
-    public boolean isFiltered() {
-        return false;
-    }
-
     /**
      * O(n) !
      */

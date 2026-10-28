@@ -108,7 +108,7 @@ class GraphStoreTest extends BaseTest {
         GraphStore graphStore = graphLoader.graphStore();
         var graph = graphStore.getGraph(nodeLabels, relTypes, Optional.empty());
 
-        assertThat(graph.isFiltered()).isEqualTo(expectedIsFiltered);
+        assertThat(graph.rootNodeMapping().isIdentity()).isEqualTo(!expectedIsFiltered);
     }
 
     @ParameterizedTest(name = "{0}")

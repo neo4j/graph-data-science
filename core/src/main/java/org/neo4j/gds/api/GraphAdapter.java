@@ -67,11 +67,6 @@ public abstract class GraphAdapter implements Graph {
     }
 
     @Override
-    public boolean isFiltered() {
-        return graph.isFiltered();
-    }
-
-    @Override
     public int degree(long nodeId) {
         return graph.degree(nodeId);
     }
