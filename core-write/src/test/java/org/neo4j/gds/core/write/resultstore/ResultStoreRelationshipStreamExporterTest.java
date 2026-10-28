@@ -24,15 +24,16 @@ import org.neo4j.gds.api.EphemeralResultStore;
 import org.neo4j.gds.api.ExportedRelationship;
 import org.neo4j.gds.api.ResultStoreEntry;
 import org.neo4j.gds.api.nodeproperties.ValueType;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.values.storable.Value;
 import org.neo4j.values.storable.Values;
 
 import java.util.List;
-import java.util.function.LongUnaryOperator;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 class ResultStoreRelationshipStreamExporterTest {
 
@@ -44,8 +45,8 @@ class ResultStoreRelationshipStreamExporterTest {
             new ExportedRelationship(0, 1, new Value[]{ Values.doubleValue(42.0), Values.doubleArray(new double[]{ 43.0, 44.0 })}),
             new ExportedRelationship(1, 2, new Value[]{ Values.doubleValue(45.0), Values.doubleArray(new double[]{ 46.0, 47.0 })})
         );
-        LongUnaryOperator mappingOperator = l -> l + 42;
-        new ResultStoreRelationshipStreamExporter(jobId, resultStore, relationshipStream, mappingOperator)
+        var nodeTranslator = mock(NodeTranslator.class);
+        new ResultStoreRelationshipStreamExporter(jobId, resultStore, relationshipStream, nodeTranslator)
             .write(
                 "REL",
                 List.of("doubleProp", "doubleArrayProp"),
@@ -61,6 +62,7 @@ class ResultStoreRelationshipStreamExporterTest {
         assertThat(jobIdRelationshipStreamEntry.propertyKeys()).containsExactly("doubleProp", "doubleArrayProp");
         assertThat(jobIdRelationshipStreamEntry.propertyTypes()).containsExactly(ValueType.DOUBLE, ValueType.DOUBLE_ARRAY);
         assertThat(jobIdRelationshipStreamEntry.relationshipStream()).isEqualTo(relationshipStream);
+        assertThat(jobIdRelationshipStreamEntry.nodeTranslator()).isEqualTo(nodeTranslator);
     }
 
     @Test
@@ -71,8 +73,8 @@ class ResultStoreRelationshipStreamExporterTest {
             new ExportedRelationship(0, 1, new Value[0]),
             new ExportedRelationship(1, 2, new Value[0])
         );
-        LongUnaryOperator mappingOperator = l -> l + 42;
-        new ResultStoreRelationshipStreamExporter(jobId, resultStore, relationshipStream, mappingOperator).write(
+        var nodeTranslator = mock(NodeTranslator.class);
+        new ResultStoreRelationshipStreamExporter(jobId, resultStore, relationshipStream, nodeTranslator).write(
             "REL",
             List.of(),
             List.of()
@@ -85,5 +87,6 @@ class ResultStoreRelationshipStreamExporterTest {
         assertThat(jobIdRelationshipStreamEntry.propertyKeys()).isEmpty();
         assertThat(jobIdRelationshipStreamEntry.propertyTypes()).isEmpty();
         assertThat(jobIdRelationshipStreamEntry.relationshipStream()).isEqualTo(relationshipStream);
+        assertThat(jobIdRelationshipStreamEntry.nodeTranslator()).isEqualTo(nodeTranslator);
     }
 }

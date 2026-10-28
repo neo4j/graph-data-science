@@ -23,11 +23,11 @@ import org.neo4j.gds.api.ExportedRelationship;
 import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.api.ResultStoreEntry;
 import org.neo4j.gds.api.nodeproperties.ValueType;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.write.RelationshipStreamExporter;
 
 import java.util.List;
-import java.util.function.LongUnaryOperator;
 import java.util.stream.Stream;
 
 public class ResultStoreRelationshipStreamExporter implements RelationshipStreamExporter {
@@ -35,23 +35,23 @@ public class ResultStoreRelationshipStreamExporter implements RelationshipStream
     private final JobId jobId;
     private final ResultStore resultStore;
     private final Stream<ExportedRelationship> relationshipStream;
-    private final LongUnaryOperator toOriginalId;
+    private final NodeTranslator nodeTranslator;
 
     ResultStoreRelationshipStreamExporter(
         JobId jobId,
         ResultStore resultStore,
         Stream<ExportedRelationship> relationshipStream,
-        LongUnaryOperator toOriginalId
+        NodeTranslator nodeTranslator
     ) {
         this.jobId = jobId;
         this.resultStore = resultStore;
         this.relationshipStream = relationshipStream;
-        this.toOriginalId = toOriginalId;
+        this.nodeTranslator = nodeTranslator;
     }
 
     @Override
     public long write(String relationshipType, List<String> propertyKeys, List<ValueType> propertyTypes) {
-        resultStore.add(jobId, new ResultStoreEntry.RelationshipStream(relationshipType, propertyKeys, propertyTypes, relationshipStream, toOriginalId));
+        resultStore.add(jobId, new ResultStoreEntry.RelationshipStream(relationshipType, propertyKeys, propertyTypes, relationshipStream, nodeTranslator));
         // TODO: return the number of relationships written
         return 0;
     }

@@ -102,7 +102,7 @@ class NativeRelationshipExporterTest extends BaseTest {
         var secureTransaction = TestSupport.fullAccessTransaction(db).withRestrictedAccess(StaticAccessMode.READ);
         var exporter = new NativeRelationshipExporterBuilder(secureTransaction)
             .withGraph(graphStore.getUnion())
-            .withIdMappingOperator(graphStore.nodeTranslator()::toOriginalNodeId)
+            .withNodeTranslator(graphStore.nodeTranslator())
             .withTerminationFlag(RUNNING_TRUE)
             .build();
 
@@ -133,7 +133,7 @@ class NativeRelationshipExporterTest extends BaseTest {
 
         new NativeRelationshipExporterBuilder(TestSupport.fullAccessTransaction(db))
             .withGraph(graphStore.getGraph(RelationshipType.of("NEW_REL"), Optional.of("newWeight")))
-            .withIdMappingOperator(graphStore.nodeTranslator()::toOriginalNodeId)
+            .withNodeTranslator(graphStore.nodeTranslator())
             .withTerminationFlag(RUNNING_TRUE)
             .withRelationPropertyTranslator(relProperty -> Values.longValue((long) relProperty))
             .build()
@@ -194,7 +194,7 @@ class NativeRelationshipExporterTest extends BaseTest {
 
         var exporter = new NativeRelationshipExporterBuilder(TestSupport.fullAccessTransaction(db))
             .withGraph(graph)
-            .withIdMappingOperator(graphStore.nodeTranslator()::toOriginalNodeId)
+            .withNodeTranslator(graphStore.nodeTranslator())
             .withTerminationFlag(TerminationFlag.RUNNING_TRUE)
             .withProgressTracker(progressTracker)
             .build();
@@ -250,7 +250,7 @@ class NativeRelationshipExporterTest extends BaseTest {
         // export into new database
         return new NativeRelationshipExporterBuilder(TestSupport.fullAccessTransaction(db))
             .withGraph(fromGraphStore.getUnion())
-            .withIdMappingOperator(fromGraphStore.nodeTranslator()::toOriginalNodeId)
+            .withNodeTranslator(fromGraphStore.nodeTranslator())
             .withTerminationFlag(RUNNING_TRUE)
             .withBatchSize(1)
             .build();

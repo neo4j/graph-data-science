@@ -65,7 +65,7 @@ final class Neo4jDatabaseRelationshipWriter {
         );
 
         var exporter = relationshipExporterBuilder
-            .withIdMappingOperator(nodeTranslator::toOriginalNodeId)
+            .withNodeTranslator(nodeTranslator)
             .withGraph(graph)
             .withTerminationFlag(requestScopedDependencies.terminationFlag())
             .withProgressTracker(progressTracker)
@@ -123,7 +123,7 @@ final class Neo4jDatabaseRelationshipWriter {
         // configure the exporter
         var relationshipStreamExporter = relationshipStreamExporterBuilder
             .withResultStore(maybeResultStore)
-            .withIdMappingOperator(nodeTranslator::toOriginalNodeId)
+            .withNodeTranslator(nodeTranslator)
             .withProgressTracker(progressTracker)
             .withRelationships(maybeCollectedStream)
             .withTerminationFlag(requestScopedDependencies.terminationFlag())

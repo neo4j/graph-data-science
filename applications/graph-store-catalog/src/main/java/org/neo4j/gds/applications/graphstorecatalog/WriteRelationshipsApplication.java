@@ -114,7 +114,7 @@ class WriteRelationshipsApplication {
         var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
         var builder = relationshipExporterBuilder
-            .withIdMappingOperator(nodeTranslator::toOriginalNodeId)
+            .withNodeTranslator(nodeTranslator)
             .withGraph(graph)
             .withTerminationFlag(terminationFlag)
             .withResultStore(resultStore)

@@ -33,6 +33,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.function.LongUnaryOperator;
 
 public abstract class NodeLabelExporterBuilder {
+    protected NodeTranslator nodeTranslator;
     protected LongUnaryOperator toOriginalId;
     protected long nodeCount;
     protected TerminationFlag terminationFlag;
@@ -46,7 +47,7 @@ public abstract class NodeLabelExporterBuilder {
     public abstract NodeLabelExporter build();
 
     public NodeLabelExporterBuilder withNodeTranslator(NodeTranslator nodeTranslator) {
-        Objects.requireNonNull(nodeTranslator);
+        this.nodeTranslator = Objects.requireNonNull(nodeTranslator);
         this.nodeCount = nodeTranslator.nodeCount();
         this.toOriginalId = nodeTranslator::toOriginalNodeId;
         return this;

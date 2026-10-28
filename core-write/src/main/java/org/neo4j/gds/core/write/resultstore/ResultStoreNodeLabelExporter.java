@@ -21,28 +21,27 @@ package org.neo4j.gds.core.write.resultstore;
 
 import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.api.ResultStoreEntry;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.write.NodeLabelExporter;
-
-import java.util.function.LongUnaryOperator;
 
 public class ResultStoreNodeLabelExporter implements NodeLabelExporter {
 
     private final JobId jobId;
     private final ResultStore resultStore;
     private final long nodeCount;
-    private final LongUnaryOperator toOriginalId;
+    private final NodeTranslator nodeTranslator;
 
-    ResultStoreNodeLabelExporter(JobId jobId, ResultStore resultStore, long nodeCount, LongUnaryOperator toOriginalId) {
+    ResultStoreNodeLabelExporter(JobId jobId, ResultStore resultStore, long nodeCount, NodeTranslator nodeTranslator) {
         this.jobId = jobId;
         this.resultStore = resultStore;
         this.nodeCount = nodeCount;
-        this.toOriginalId = toOriginalId;
+        this.nodeTranslator = nodeTranslator;
     }
 
     @Override
     public void write(String nodeLabel) {
-        resultStore.add(jobId, new ResultStoreEntry.NodeLabel(nodeLabel, nodeCount, toOriginalId));
+        resultStore.add(jobId, new ResultStoreEntry.NodeLabel(nodeLabel, nodeCount, nodeTranslator));
     }
 
     @Override

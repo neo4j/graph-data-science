@@ -107,7 +107,7 @@ class NativeRelationshipStreamExporterTest extends BaseTest {
 
         var secureTransaction = TestSupport.fullAccessTransaction(db).withRestrictedAccess(StaticAccessMode.READ);
         var exporter = new NativeRelationshipStreamExporterBuilder(Log.noOpLog(), secureTransaction)
-            .withIdMappingOperator(nodeTranslator::toOriginalNodeId)
+            .withNodeTranslator(nodeTranslator)
             .withRelationships(exportRelationships.stream())
             .withTerminationFlag(RUNNING_TRUE)
             .build();
@@ -129,7 +129,7 @@ class NativeRelationshipStreamExporterTest extends BaseTest {
 
         var transaction = TestSupport.fullAccessTransaction(db);
         var exporter = new NativeRelationshipStreamExporterBuilder(Log.noOpLog(), transaction)
-            .withIdMappingOperator(nodeTranslator::toOriginalNodeId)
+            .withNodeTranslator(nodeTranslator)
             .withRelationships(exportRelationships.stream())
             .withTerminationFlag(TerminationFlag.RUNNING_TRUE)
             .build();
@@ -183,7 +183,7 @@ class NativeRelationshipStreamExporterTest extends BaseTest {
 
         var transaction = TestSupport.fullAccessTransaction(db);
         var exporter = new NativeRelationshipStreamExporterBuilder(Log.noOpLog(), transaction)
-            .withIdMappingOperator(nodeTranslator::toOriginalNodeId)
+            .withNodeTranslator(nodeTranslator)
             .withRelationships(exportRelationships.stream())
             .withTerminationFlag(TerminationFlag.RUNNING_TRUE)
             .build();
@@ -232,7 +232,7 @@ class NativeRelationshipStreamExporterTest extends BaseTest {
 
         var transaction = TestSupport.fullAccessTransaction(db);
         var exporter = new NativeRelationshipStreamExporterBuilder(Log.noOpLog(), transaction)
-            .withIdMappingOperator(nodeTranslator::toOriginalNodeId)
+            .withNodeTranslator(nodeTranslator)
             .withRelationships(relationshipStream)
             .withTerminationFlag(TerminationFlag.RUNNING_TRUE)
             .withBatchSize(batchSize)
@@ -251,7 +251,7 @@ class NativeRelationshipStreamExporterTest extends BaseTest {
     void exportEmptyStream() {
         var transaction = TestSupport.fullAccessTransaction(db);
         var exporter = new NativeRelationshipStreamExporterBuilder(Log.noOpLog(), transaction)
-            .withIdMappingOperator(nodeTranslator::toOriginalNodeId)
+            .withNodeTranslator(nodeTranslator)
             .withRelationships(Stream.empty())
             .withTerminationFlag(TerminationFlag.RUNNING_TRUE)
             .build();
@@ -287,7 +287,7 @@ class NativeRelationshipStreamExporterTest extends BaseTest {
 
         var transaction = TestSupport.fullAccessTransaction(db);
         var exporter = new NativeRelationshipStreamExporterBuilder(Log.noOpLog(), transaction)
-            .withIdMappingOperator(nodeTranslator::toOriginalNodeId)
+            .withNodeTranslator(nodeTranslator)
             .withRelationships(relationshipStream)
             .withTerminationFlag(TerminationFlag.RUNNING_TRUE)
             .withBatchSize(batchSize)

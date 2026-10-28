@@ -37,6 +37,7 @@ import java.util.function.LongUnaryOperator;
 public abstract class NodePropertyExporterBuilder {
     protected long nodeCount;
     protected Set<NodeLabel> nodeLabels;
+    protected NodeTranslator nodeTranslator;
     protected LongUnaryOperator toOriginalId;
     protected TerminationFlag terminationFlag;
 
@@ -49,7 +50,7 @@ public abstract class NodePropertyExporterBuilder {
     public abstract NodePropertyExporter build();
 
     public NodePropertyExporterBuilder withNodeTranslator(NodeTranslator nodeTranslator) {
-        Objects.requireNonNull(nodeTranslator);
+        this.nodeTranslator = Objects.requireNonNull(nodeTranslator);
         this.nodeCount = nodeTranslator.nodeCount();
         this.toOriginalId = nodeTranslator::toOriginalNodeId;
         return this;

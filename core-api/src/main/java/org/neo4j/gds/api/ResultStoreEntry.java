@@ -20,11 +20,11 @@
 package org.neo4j.gds.api;
 
 import org.neo4j.gds.api.nodeproperties.ValueType;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 
 import java.util.List;
 import java.util.function.LongFunction;
-import java.util.function.LongUnaryOperator;
 import java.util.stream.Stream;
 
 public sealed interface ResultStoreEntry {
@@ -32,40 +32,56 @@ public sealed interface ResultStoreEntry {
     <T> T accept(Visitor<T> visitor);
 
     interface Visitor<T> {
-        T nodeLabel(String nodeLabel, long nodeCount, LongUnaryOperator toOriginalId);
+        T nodeLabel(String nodeLabel, long nodeCount, NodeTranslator nodeTranslator);
 
         T nodeProperties(
-            List<String> nodeLabels, List<String> propertyKeys, List<NodePropertyValues> propertyValues,
-            LongUnaryOperator toOriginalId
+            List<String> nodeLabels,
+            List<String> propertyKeys,
+            List<NodePropertyValues> propertyValues,
+            NodeTranslator nodeTranslator
         );
 
-        T relationshipTopology(String relationshipType, Graph graph, LongUnaryOperator toOriginalId);
+        T relationshipTopology(
+            String relationshipType,
+            Graph graph,
+            NodeTranslator nodeTranslator
+        );
 
-        T relationships(String relationshipType, String propertyKey, Graph graph, LongUnaryOperator toOriginalId);
+        T relationships(
+            String relationshipType,
+            String propertyKey,
+            Graph graph,
+            NodeTranslator nodeTranslator
+        );
 
         T relationshipStream(
             String relationshipType,
             List<String> propertyKeys,
             List<ValueType> propertyTypes,
             Stream<ExportedRelationship> relationshipStream,
-            LongUnaryOperator toOriginalId
+            NodeTranslator nodeTranslator
         );
 
         T relationshipIterators(
             String relationshipType,
             List<String> propertyKeys,
             CompositeRelationshipIterator relationshipIterator,
-            LongUnaryOperator toOriginalId,
+            NodeTranslator nodeTranslator,
             long nodeCount
         );
 
-        T tableEntry(long rows, List<String> columns, List<ValueType> valueTypes, List<LongFunction<Object>> valueProducers);
+        T tableEntry(
+            long rows,
+            List<String> columns,
+            List<ValueType> valueTypes,
+            List<LongFunction<Object>> valueProducers
+        );
     }
 
-    record NodeLabel(String nodeLabel, long nodeCount, LongUnaryOperator toOriginalId) implements ResultStoreEntry {
+    record NodeLabel(String nodeLabel, long nodeCount, NodeTranslator nodeTranslator) implements ResultStoreEntry {
         @Override
         public <T> T accept(Visitor<T> visitor) {
-            return visitor.nodeLabel(nodeLabel, nodeCount, toOriginalId);
+            return visitor.nodeLabel(nodeLabel, nodeCount, nodeTranslator);
         }
     }
 
@@ -73,19 +89,22 @@ public sealed interface ResultStoreEntry {
         List<String> nodeLabels,
         List<String> propertyKeys,
         List<NodePropertyValues> propertyValues,
-        LongUnaryOperator toOriginalId
+        NodeTranslator nodeTranslator
     ) implements ResultStoreEntry {
         @Override
         public <T> T accept(Visitor<T> visitor) {
-            return visitor.nodeProperties(nodeLabels, propertyKeys, propertyValues, toOriginalId);
+            return visitor.nodeProperties(nodeLabels, propertyKeys, propertyValues, nodeTranslator);
         }
     }
 
-    record RelationshipTopology(String relationshipType, Graph graph, LongUnaryOperator toOriginalId) implements
-        ResultStoreEntry {
+    record RelationshipTopology(
+        String relationshipType,
+        Graph graph,
+        NodeTranslator nodeTranslator
+    ) implements ResultStoreEntry {
         @Override
         public <T> T accept(Visitor<T> visitor) {
-            return visitor.relationshipTopology(relationshipType, graph, toOriginalId);
+            return visitor.relationshipTopology(relationshipType, graph, nodeTranslator);
         }
     }
 
@@ -93,11 +112,11 @@ public sealed interface ResultStoreEntry {
         String relationshipType,
         String propertyKey,
         Graph graph,
-        LongUnaryOperator toOriginalId
+        NodeTranslator nodeTranslator
     ) implements ResultStoreEntry {
         @Override
         public <T> T accept(Visitor<T> visitor) {
-            return visitor.relationships(relationshipType, propertyKey, graph, toOriginalId);
+            return visitor.relationships(relationshipType, propertyKey, graph, nodeTranslator);
         }
     }
 
@@ -106,7 +125,7 @@ public sealed interface ResultStoreEntry {
         List<String> propertyKeys,
         List<ValueType> propertyTypes,
         Stream<ExportedRelationship> relationshipStream,
-        LongUnaryOperator toOriginalId
+        NodeTranslator nodeTranslator
     ) implements ResultStoreEntry {
         @Override
         public <T> T accept(Visitor<T> visitor) {
@@ -115,7 +134,7 @@ public sealed interface ResultStoreEntry {
                 propertyKeys,
                 propertyTypes,
                 relationshipStream,
-                toOriginalId
+                nodeTranslator
             );
         }
     }
@@ -124,7 +143,7 @@ public sealed interface ResultStoreEntry {
         String relationshipType,
         List<String> propertyKeys,
         CompositeRelationshipIterator relationshipIterator,
-        LongUnaryOperator toOriginalId,
+        NodeTranslator nodeTranslator,
         long nodeCount
     ) implements ResultStoreEntry {
         @Override
@@ -133,7 +152,7 @@ public sealed interface ResultStoreEntry {
                 relationshipType,
                 propertyKeys,
                 relationshipIterator,
-                toOriginalId,
+                nodeTranslator,
                 nodeCount
             );
         }
