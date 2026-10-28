@@ -104,9 +104,8 @@ class LinkPredictionPipelineWriteToResultStoreStep implements WriteStep<LinkPred
                 configuration.writeRelationshipType(),
                 configuration.writeProperty(),
                 ExportRelationships.of(resultGraph),
-                // FIXME: resultGraph uses root node ids, but this translates filtered graph ids.
-                //  Check this for filtered graphs.
-                graphResources.graphStore().nodeTranslator(rootNodeMapping)
+                // resultGraph uses root node ids
+                graphResources.graphStore().nodeTranslator()
             )
         );
 
