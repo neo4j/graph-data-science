@@ -21,6 +21,7 @@ package org.neo4j.gds.procedures.pipelines;
 
 import org.neo4j.gds.Aggregation;
 import org.neo4j.gds.RelationshipType;
+import org.neo4j.gds.api.ExportRelationships;
 import org.neo4j.gds.api.ResultStoreEntry;
 import org.neo4j.gds.applications.algorithms.machinery.WriteStep;
 import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
@@ -102,7 +103,7 @@ class LinkPredictionPipelineWriteToResultStoreStep implements WriteStep<LinkPred
             new ResultStoreEntry.RelationshipsFromGraph(
                 configuration.writeRelationshipType(),
                 configuration.writeProperty(),
-                resultGraph,
+                ExportRelationships.of(resultGraph),
                 // FIXME: resultGraph uses root node ids, but this translates filtered graph ids.
                 //  Check this for filtered graphs.
                 graphResources.graphStore().nodeTranslator(rootNodeMapping)

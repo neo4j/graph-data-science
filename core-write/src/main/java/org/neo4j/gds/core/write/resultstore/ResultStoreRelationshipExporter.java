@@ -19,7 +19,7 @@
  */
 package org.neo4j.gds.core.write.resultstore;
 
-import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.ExportRelationships;
 import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.api.ResultStoreEntry;
 import org.neo4j.gds.api.nodes.NodeTranslator;
@@ -30,24 +30,24 @@ public class ResultStoreRelationshipExporter implements RelationshipExporter {
 
     private final JobId jobId;
     private final ResultStore resultStore;
-    private final Graph graph;
+    private final ExportRelationships relationships;
     private final NodeTranslator nodeTranslator;
 
     ResultStoreRelationshipExporter(
         JobId jobId,
         ResultStore resultStore,
-        Graph graph,
+        ExportRelationships relationships,
         NodeTranslator nodeTranslator
     ) {
         this.jobId = jobId;
         this.resultStore = resultStore;
-        this.graph = graph;
+        this.relationships = relationships;
         this.nodeTranslator = nodeTranslator;
     }
 
     @Override
     public void write(String relationshipType) {
-        resultStore.add(jobId, new ResultStoreEntry.RelationshipTopology(relationshipType, graph, nodeTranslator));
+        resultStore.add(jobId, new ResultStoreEntry.RelationshipTopology(relationshipType, relationships, nodeTranslator));
     }
 
     @Override
@@ -55,6 +55,6 @@ public class ResultStoreRelationshipExporter implements RelationshipExporter {
         String relationshipType,
         String propertyKey
     ) {
-        resultStore.add(jobId, new ResultStoreEntry.RelationshipsFromGraph(relationshipType, propertyKey, graph, nodeTranslator));
+        resultStore.add(jobId, new ResultStoreEntry.RelationshipsFromGraph(relationshipType, propertyKey, relationships, nodeTranslator));
     }
 }

@@ -21,11 +21,13 @@ package org.neo4j.gds.core.write.resultstore;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.EphemeralResultStore;
-import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.ExportRelationships;
 import org.neo4j.gds.api.ResultStoreEntry;
 import org.neo4j.gds.api.nodes.NodeTranslator;
+import org.neo4j.gds.api.nodes.RootNodeMapping;
+import org.neo4j.gds.api.properties.relationships.RelationshipIterator;
+import org.neo4j.gds.api.schema.Direction;
 import org.neo4j.gds.core.JobId;
-
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -36,16 +38,16 @@ class ResultStoreRelationshipExporterTest {
     void shouldWriteRelationshipWithoutPropertyToResultStore() {
         var jobId = new JobId("test");
         var resultStore = new EphemeralResultStore();
-        var graph = mock(Graph.class);
+        var relationships = relationships();
         var nodeTranslator = mock(NodeTranslator.class);
-        new ResultStoreRelationshipExporter(jobId, resultStore, graph, nodeTranslator).write("REL");
+        new ResultStoreRelationshipExporter(jobId, resultStore, relationships, nodeTranslator).write("REL");
 
         var entry = resultStore.get(jobId);
         assertThat(entry).isInstanceOf(ResultStoreEntry.RelationshipTopology.class);
 
         var jobIdRelationshipEntry = (ResultStoreEntry.RelationshipTopology) entry;
         assertThat(jobIdRelationshipEntry.relationshipType()).isEqualTo("REL");
-        assertThat(jobIdRelationshipEntry.graph()).isEqualTo(graph);
+        assertThat(jobIdRelationshipEntry.relationships()).isEqualTo(relationships);
         assertThat(jobIdRelationshipEntry.nodeTranslator()).isEqualTo(nodeTranslator);
     }
 
@@ -53,9 +55,9 @@ class ResultStoreRelationshipExporterTest {
     void shouldWriteRelationshipWithPropertyToResultStore() {
         var jobId = new JobId("test");
         var resultStore = new EphemeralResultStore();
-        var graph = mock(Graph.class);
+        var relationships = relationships();
         var nodeTranslator = mock(NodeTranslator.class);
-        new ResultStoreRelationshipExporter(jobId, resultStore, graph, nodeTranslator).write("REL", "prop");
+        new ResultStoreRelationshipExporter(jobId, resultStore, relationships, nodeTranslator).write("REL", "prop");
 
         var entry = resultStore.get(jobId);
         assertThat(entry).isInstanceOf(ResultStoreEntry.RelationshipsFromGraph.class);
@@ -64,7 +66,17 @@ class ResultStoreRelationshipExporterTest {
 
         assertThat(jobIdRelationshipEntry.relationshipType()).isEqualTo("REL");
         assertThat(jobIdRelationshipEntry.propertyKey()).isEqualTo("prop");
-        assertThat(jobIdRelationshipEntry.graph()).isEqualTo(graph);
+        assertThat(jobIdRelationshipEntry.relationships()).isEqualTo(relationships);
         assertThat(jobIdRelationshipEntry.nodeTranslator()).isEqualTo(nodeTranslator);
+    }
+
+    private static ExportRelationships relationships() {
+        return new ExportRelationships(
+            mock(RelationshipIterator.class),
+            0,
+            RootNodeMapping.identity(0),
+            Direction.DIRECTED,
+            false
+        );
     }
 }

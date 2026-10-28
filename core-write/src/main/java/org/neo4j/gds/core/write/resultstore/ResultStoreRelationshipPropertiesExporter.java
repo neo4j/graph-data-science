@@ -20,6 +20,7 @@
 package org.neo4j.gds.core.write.resultstore;
 
 import org.neo4j.gds.RelationshipType;
+import org.neo4j.gds.api.ExportRelationships;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.api.ResultStoreEntry;
@@ -52,7 +53,7 @@ public class ResultStoreRelationshipPropertiesExporter implements RelationshipPr
             var graph = graphStore.getGraph(RelationshipType.of(relationshipType));
             resultStore.add(
                 jobId,
-                new ResultStoreEntry.RelationshipTopology(relationshipType, graph, nodeTranslator)
+                new ResultStoreEntry.RelationshipTopology(relationshipType, ExportRelationships.of(graph), nodeTranslator)
             );
         } else if (propertyKeys.size() == 1) {
             var propertyKey = propertyKeys.getFirst();
@@ -62,7 +63,7 @@ public class ResultStoreRelationshipPropertiesExporter implements RelationshipPr
                 new ResultStoreEntry.RelationshipsFromGraph(
                     relationshipType,
                     propertyKey,
-                    graph,
+                    ExportRelationships.of(graph),
                     nodeTranslator
                 )
             );

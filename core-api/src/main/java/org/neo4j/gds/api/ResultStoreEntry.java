@@ -43,14 +43,14 @@ public sealed interface ResultStoreEntry {
 
         T relationshipTopology(
             String relationshipType,
-            Graph graph,
+            ExportRelationships relationships,
             NodeTranslator nodeTranslator
         );
 
         T relationships(
             String relationshipType,
             String propertyKey,
-            Graph graph,
+            ExportRelationships relationships,
             NodeTranslator nodeTranslator
         );
 
@@ -99,24 +99,24 @@ public sealed interface ResultStoreEntry {
 
     record RelationshipTopology(
         String relationshipType,
-        Graph graph,
+        ExportRelationships relationships,
         NodeTranslator nodeTranslator
     ) implements ResultStoreEntry {
         @Override
         public <T> T accept(Visitor<T> visitor) {
-            return visitor.relationshipTopology(relationshipType, graph, nodeTranslator);
+            return visitor.relationshipTopology(relationshipType, relationships, nodeTranslator);
         }
     }
 
     record RelationshipsFromGraph(
         String relationshipType,
         String propertyKey,
-        Graph graph,
+        ExportRelationships relationships,
         NodeTranslator nodeTranslator
     ) implements ResultStoreEntry {
         @Override
         public <T> T accept(Visitor<T> visitor) {
-            return visitor.relationships(relationshipType, propertyKey, graph, nodeTranslator);
+            return visitor.relationships(relationshipType, propertyKey, relationships, nodeTranslator);
         }
     }
 

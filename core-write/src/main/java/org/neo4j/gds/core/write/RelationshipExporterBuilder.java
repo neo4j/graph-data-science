@@ -20,10 +20,10 @@
 package org.neo4j.gds.core.write;
 
 import org.neo4j.gds.api.DegreeFunction;
+import org.neo4j.gds.api.ExportRelationships;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
-import org.neo4j.gds.api.properties.relationships.RelationshipIterator;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
@@ -36,12 +36,9 @@ public abstract class RelationshipExporterBuilder {
 
     public static final Concurrency TYPED_DEFAULT_WRITE_CONCURRENCY = new Concurrency(1);
 
-    protected Graph graph;
     protected NodeTranslator nodeTranslator;
     protected TerminationFlag terminationFlag;
-    protected RelationshipIterator relationshipIterator;
-    protected long nodeCount;
-    protected long relationshipCount;
+    protected ExportRelationships relationships;
     protected DegreeFunction degreeFunction;
     protected ProgressTracker progressTracker = ProgressTracker.NULL_TRACKER;
     protected RelationshipPropertyTranslator propertyTranslator = Values::doubleValue;
@@ -57,25 +54,15 @@ public abstract class RelationshipExporterBuilder {
     }
 
     public RelationshipExporterBuilder withGraph(Graph graph) {
-        this.graph = graph;
-        return this.withRelationships(
-            graph.nodeCount(),
-            graph.relationshipCount(),
-            graph::degree,
-            graph
-        );
+        return this.withRelationships(ExportRelationships.of(graph), graph::degree);
     }
 
     public RelationshipExporterBuilder withRelationships(
-        long nodeCount,
-        long relationshipCount,
-        DegreeFunction degreeFunction,
-        RelationshipIterator relationshipIterator
+        ExportRelationships relationships,
+        DegreeFunction degreeFunction
     ) {
-        this.nodeCount = nodeCount;
-        this.relationshipCount = relationshipCount;
+        this.relationships = relationships;
         this.degreeFunction = degreeFunction;
-        this.relationshipIterator = relationshipIterator;
         return this;
     }
 
