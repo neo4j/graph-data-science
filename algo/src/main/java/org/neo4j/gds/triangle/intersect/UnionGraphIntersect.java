@@ -109,7 +109,7 @@ public final class UnionGraphIntersect extends GraphIntersect<CompositeAdjacency
             var topology = ((UnionGraph) graph).relationshipTopology();
             return new UnionGraphIntersect(
                 graph::degree,
-                graph::toRootNodeId,
+                graph.rootNodeMapping()::toRootNodeId,
                 topology,
                 maxDegree,
                 labelFilterChecker

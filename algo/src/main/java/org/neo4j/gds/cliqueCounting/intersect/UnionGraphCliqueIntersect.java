@@ -19,17 +19,17 @@
  */
 package org.neo4j.gds.cliqueCounting.intersect;
 
-import org.eclipse.collections.api.block.function.primitive.LongToLongFunction;
 import org.neo4j.gds.api.AdjacencyCursor;
+import org.neo4j.gds.api.NodeIdMapper;
 import org.neo4j.gds.core.huge.CompositeAdjacencyList;
 
 public final class UnionGraphCliqueIntersect implements CliqueAdjacency {
 
-    private final LongToLongFunction fromFilteredIdFunction;
+    private final NodeIdMapper fromFilteredIdFunction;
     private final CompositeAdjacencyList compositeAdjacencyList;
 
-    public UnionGraphCliqueIntersect(
-        LongToLongFunction fromFilteredIdFunction,
+    UnionGraphCliqueIntersect(
+        NodeIdMapper fromFilteredIdFunction,
         CompositeAdjacencyList compositeAdjacencyList
     ) {
         this.fromFilteredIdFunction = fromFilteredIdFunction;
@@ -38,6 +38,6 @@ public final class UnionGraphCliqueIntersect implements CliqueAdjacency {
 
     @Override
     public AdjacencyCursor createCursor(long node) {
-        return compositeAdjacencyList.adjacencyCursor(fromFilteredIdFunction.applyAsLong(node));
+        return compositeAdjacencyList.adjacencyCursor(fromFilteredIdFunction.map(node));
     }
 }

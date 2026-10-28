@@ -34,15 +34,10 @@ public final class CliqueAdjacencyFactory {
                 return new HugeGraphCliqueIntersect(hugeGraph.relationshipTopology().adjacencyList());
             }
             case UnionGraph unionGraph -> {
-                 var  asNodeFiltered = unionGraph.asNodeFilteredGraph();
-                 if (asNodeFiltered.isEmpty()) {
-                     return new UnionGraphCliqueIntersect(i -> i, unionGraph.relationshipTopology());
-                 }else{
-                     return new UnionGraphCliqueIntersect(
-                         graph::toRootNodeId,
-                         unionGraph.relationshipTopology()
-                     );
-                 }
+                return new UnionGraphCliqueIntersect(
+                    unionGraph.rootNodeMapping().toRootIdMapper(),
+                    unionGraph.relationshipTopology()
+                );
             }
             case NodeFilteredGraph nodeFilteredGraph -> {
                 var innerGraph = nodeFilteredGraph.graph();

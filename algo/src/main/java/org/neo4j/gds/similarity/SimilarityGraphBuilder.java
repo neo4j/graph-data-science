@@ -111,14 +111,15 @@ public class SimilarityGraphBuilder {
 
             var similaritySummaryBuilder = SimilaritySummaryBuilderFactory.create(concurrency, shouldConstructDistribution);
 
+            var rootNodeMapping = graph.rootNodeMapping();
             ParallelUtil.parallelStreamConsume(
                 stream,
                 concurrency,
                 terminationFlag,
                 similarityStream -> similarityStream.forEach(similarityResult -> {
                     relationshipsBuilder.addFromInternal(
-                        graph.toRootNodeId(similarityResult.sourceNodeId()),
-                        graph.toRootNodeId(similarityResult.targetNodeId()),
+                        rootNodeMapping.toRootNodeId(similarityResult.sourceNodeId()),
+                        rootNodeMapping.toRootNodeId(similarityResult.targetNodeId()),
                         similarityResult.similarity
                     );
                     similaritySummaryBuilder.accept(

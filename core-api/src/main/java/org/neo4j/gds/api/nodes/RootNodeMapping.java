@@ -19,6 +19,8 @@
  */
 package org.neo4j.gds.api.nodes;
 
+import org.neo4j.gds.api.NodeIdMapper;
+
 /**
  * Maps between the mapped node ids of an id map and the mapped node ids of its
  * root id map (root node ids). A filtered id map has its own consecutive id space
@@ -64,6 +66,10 @@ public interface RootNodeMapping {
                 return true;
             }
         };
+    }
+
+    default NodeIdMapper toRootIdMapper() {
+        return isIdentity() ? NodeIdMapper.IDENTITY : this::toRootNodeId;
     }
 
     /**

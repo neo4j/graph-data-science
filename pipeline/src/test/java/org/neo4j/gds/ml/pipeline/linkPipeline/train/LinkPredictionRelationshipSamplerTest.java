@@ -429,13 +429,20 @@ class LinkPredictionRelationshipSamplerTest {
         var negativeRelSpace = graphStore.getGraph(RelationshipType.of("NEGATIVE"));
         var positiveRelSpace = graphStore.getGraph(RelationshipType.of("REL"));
 
+        var rootNodeMapping = outGraph.rootNodeMapping();
         outGraph.forEachNode(nodeId -> {
             outGraph.forEachRelationship(nodeId, Double.NaN, (s,t, w) -> {
                 if (w == 1.0) {
-                    assertThat(positiveRelSpace.exists(outGraph.toRootNodeId(s), outGraph.toRootNodeId(t))).isTrue();
+                    assertThat(positiveRelSpace.exists(
+                        rootNodeMapping.toRootNodeId(s),
+                        rootNodeMapping.toRootNodeId(t)
+                    )).isTrue();
                 }
                 if (w == 0.0) {
-                    assertThat(negativeRelSpace.exists(outGraph.toRootNodeId(s), outGraph.toRootNodeId(t))).isTrue();
+                    assertThat(negativeRelSpace.exists(
+                        rootNodeMapping.toRootNodeId(s),
+                        rootNodeMapping.toRootNodeId(t)
+                    )).isTrue();
                 }
                 return true;
             });
