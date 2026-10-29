@@ -79,7 +79,7 @@ class ShardedIdMapTest {
             assertThat(idMap.toRootNodeId(mappedId)).isEqualTo(mappedId);
             return true;
         });
-        assertThat(idMap.rootIdMap()).isSameAs(idMap);
+        assertThat(idMap.rootNodeMapping().rootNodeCount()).isSameAs(idMap.nodeCount());
     }
 
     @Test

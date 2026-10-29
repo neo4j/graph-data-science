@@ -102,11 +102,6 @@ public final class ComposedIdMap implements IdMap {
     // IdMap root / filter
 
     @Override
-    public IdMap rootIdMap() {
-        return this;
-    }
-
-    @Override
     public long toRootNodeId(long mappedNodeId) {
         return mappedNodeId;
     }

@@ -95,13 +95,6 @@ public interface Graph extends GraphNodes, IdMap, Degrees, RelationshipIterator,
     long toRootNodeId(long mappedNodeId);
 
     /**
-     * @deprecated use the graph store's {@link IdMap} or {@link #rootNodeMapping()} instead.
-     */
-    @Override
-    @Deprecated
-    IdMap rootIdMap();
-
-    /**
      * @deprecated filter the graph store's {@link IdMap} instead.
      */
     @Override

@@ -55,14 +55,8 @@ public interface IdMap extends NodeTranslator, NodeLabels, NodeIterator {
     long toRootNodeId(long mappedNodeId);
 
     /**
-     * Returns the original node mapping if the current node mapping is filtered, otherwise
-     * it returns itself.
-     */
-    IdMap rootIdMap();
-
-    /**
-     * Returns the mapping between the mapped node ids of this id map and the
-     * mapped node ids of its {@link #rootIdMap()}.
+     * Returns the mapping between the root node id space and internal,
+     * potentially filtered node id space.
      * Id maps whose mapped node ids differ from their root node ids must override this.
      */
     default RootNodeMapping rootNodeMapping() {

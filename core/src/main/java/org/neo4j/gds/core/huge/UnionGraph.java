@@ -26,7 +26,6 @@ import org.neo4j.gds.api.CSRGraph;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphCharacteristics;
 import org.neo4j.gds.api.Topology;
-import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.NodeLabelConsumer;
 import org.neo4j.gds.api.nodes.RootNodeMapping;
@@ -136,11 +135,6 @@ public final class UnionGraph implements CSRGraph {
     @Override
     public long toRootNodeId(long mappedNodeId) {
         return first.toRootNodeId(mappedNodeId);
-    }
-
-    @Override
-    public IdMap rootIdMap() {
-        return first.rootIdMap();
     }
 
     @Override

@@ -21,7 +21,6 @@ package org.neo4j.gds.api;
 
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
-import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.NodeLabelConsumer;
 import org.neo4j.gds.api.nodes.RootNodeMapping;
@@ -94,11 +93,6 @@ public abstract class GraphAdapter implements Graph {
     @Override
     public long toRootNodeId(long mappedNodeId) {
         return graph.toRootNodeId(mappedNodeId);
-    }
-
-    @Override
-    public IdMap rootIdMap() {
-        return graph.rootIdMap();
     }
 
     @Override

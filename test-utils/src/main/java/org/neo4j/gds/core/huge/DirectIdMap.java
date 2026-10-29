@@ -107,11 +107,6 @@ public class DirectIdMap implements IdMap {
     }
 
     @Override
-    public IdMap rootIdMap() {
-        return this;
-    }
-
-    @Override
     public void addNodeLabel(NodeLabel nodeLabel) {
         throw new UnsupportedOperationException("Adding Node labels is not supported");
     }

@@ -219,11 +219,6 @@ public class HugeGraph implements CSRGraph {
     }
 
     @Override
-    public IdMap rootIdMap() {
-        return idMap.rootIdMap();
-    }
-
-    @Override
     public RootNodeMapping rootNodeMapping() {
         return idMap.rootNodeMapping();
     }
