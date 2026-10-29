@@ -50,11 +50,6 @@ public abstract class GraphAdapter implements Graph {
     }
 
     @Override
-    public String typeId() {
-        return graph.typeId();
-    }
-
-    @Override
     public long relationshipCount() {
         return graph.relationshipCount();
     }
@@ -81,23 +76,8 @@ public abstract class GraphAdapter implements Graph {
     }
 
     @Override
-    public long toMappedNodeId(long originalNodeId) {
-        return graph.toMappedNodeId(originalNodeId);
-    }
-
-    @Override
-    public long toOriginalNodeId(long mappedNodeId) {
-        return graph.toOriginalNodeId(mappedNodeId);
-    }
-
-    @Override
     public RootNodeMapping rootNodeMapping() {
         return graph.rootNodeMapping();
-    }
-
-    @Override
-    public boolean containsOriginalId(long originalNodeId) {
-        return graph.containsOriginalId(originalNodeId);
     }
 
     @Override
@@ -148,11 +128,6 @@ public abstract class GraphAdapter implements Graph {
     @Override
     public boolean hasLabel(long mappedNodeId, NodeLabel label) {
         return graph.hasLabel(mappedNodeId, label);
-    }
-
-    @Override
-    public Optional<FilteredIdMap> withFilteredLabels(Collection<NodeLabel> nodeLabels, Concurrency concurrency) {
-        return graph.withFilteredLabels(nodeLabels, concurrency);
     }
 
     @Override

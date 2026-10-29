@@ -67,8 +67,7 @@ public interface NodeLabels {
     /**
      * Assigns a node to the given node label.
      *
-     * @param mappedNodeId the node id to assign
      * @param nodeLabel the node label to which the node will be assigned to
      */
-    void addNodeIdToLabel(long mappedNodeId, NodeLabel nodeLabel);
+    void addNodeIdToLabel(long internalId, NodeLabel nodeLabel);
 }

@@ -53,6 +53,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
+import static org.neo4j.gds.api.nodes.NodeTranslator.NOT_FOUND;
 import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
 /**
@@ -393,26 +394,6 @@ public class HugeGraph implements CSRGraph {
     }
 
     @Override
-    public long toMappedNodeId(long originalNodeId) {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public String typeId() {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public long toOriginalNodeId(long mappedNodeId) {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public boolean containsOriginalId(long originalNodeId) {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
     public HugeGraph concurrentCopy() {
         return new HugeGraph(
             nodeCount,
@@ -612,11 +593,6 @@ public class HugeGraph implements CSRGraph {
         return nodeLabels.hasLabel(mappedNodeId, label);
     }
 
-    @Override
-    public Optional<FilteredIdMap> withFilteredLabels(Collection<NodeLabel> nodeLabels, Concurrency concurrency) {
-        throw new UnsupportedOperationException();
-    }
-
     private static class ParallelRelationshipsDegreeCounter implements RelationshipConsumer {
         private long previousNodeId;
         private int degree;
@@ -639,7 +615,7 @@ public class HugeGraph implements CSRGraph {
         nodeLabels.addNodeLabel(nodeLabel);
     }
 
-    public void addNodeIdToLabel(long nodeId, NodeLabel nodeLabel) {
-        nodeLabels.addNodeIdToLabel(nodeId, nodeLabel);
+    public void addNodeIdToLabel(long rootNodeId, NodeLabel nodeLabel) {
+        nodeLabels.addNodeIdToLabel(rootNodeId, nodeLabel);
     }
 }

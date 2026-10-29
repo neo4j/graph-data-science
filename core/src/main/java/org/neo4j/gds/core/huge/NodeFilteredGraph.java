@@ -212,6 +212,16 @@ public class NodeFilteredGraph extends CSRGraphAdapter implements FilteredIdMap 
     }
 
     @Override
+    public long toRootNodeId(long mappedNodeId) {
+        return filteredIdMap.toRootNodeId(mappedNodeId);
+    }
+
+    @Override
+    public IdMap rootIdMap() {
+        return filteredIdMap.rootIdMap();
+    }
+
+    @Override
     public long toOriginalNodeId(long mappedNodeId) {
         return filteredIdMap.toOriginalNodeId(mappedNodeId);
     }
@@ -225,6 +235,11 @@ public class NodeFilteredGraph extends CSRGraphAdapter implements FilteredIdMap 
     @Override
     public boolean containsOriginalId(long originalNodeId) {
         return filteredIdMap.containsOriginalId(originalNodeId);
+    }
+
+    @Override
+    public String typeId() {
+        return filteredIdMap.typeId();
     }
 
     @Override
