@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.applications.algorithms.execution;
 
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.execution.machinery.TelemetryBundleFactory;
 import org.neo4j.gds.applications.algorithms.machinery.RequestConfiguration;
 import org.neo4j.gds.config.AlgoBaseConfig;
@@ -29,7 +30,7 @@ import org.neo4j.gds.core.loading.validation.GraphLoadETLBuilder;
 import org.neo4j.gds.logging.Log;
 
 import java.util.Optional;
-import java.util.function.Supplier;
+import java.util.function.Function;
 
 /**
  * This will end up outside the application layer, and is the last bastion.
@@ -56,9 +57,10 @@ public final class ConfigurationProductsFactory {
         return new ConfigurationProductsFactory(telemetryBundleFactory);
     }
 
-    public <CONFIGURATION extends AlgoBaseConfig, PARAMETERS> ConfigurationProducts<PARAMETERS> create(
+    public <CONFIGURATION extends AlgoBaseConfig, PARAMETERS, ESTIMATION_PARAMETERS> ConfigurationProducts<PARAMETERS, ESTIMATION_PARAMETERS> create(
         CONFIGURATION configuration,
-        Supplier<PARAMETERS> parametersSupplier
+        Function<NodeTranslator, PARAMETERS> parametersSupplier,
+        ESTIMATION_PARAMETERS estimationParameters
     ) {
         var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration);
         var graphParameters = configuration.toGraphParameters();
@@ -67,6 +69,7 @@ public final class ConfigurationProductsFactory {
         var telemetryBundle = telemetryBundleFactory.create(configuration);
 
         return new ConfigurationProducts<>(
+            estimationParameters,
             graphLoadETLBuilder,
             graphParameters,
             parametersSupplier,

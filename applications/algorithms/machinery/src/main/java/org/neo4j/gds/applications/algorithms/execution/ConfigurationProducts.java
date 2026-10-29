@@ -20,32 +20,36 @@
 package org.neo4j.gds.applications.algorithms.execution;
 
 import org.neo4j.gds.GraphParameters;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.execution.machinery.TelemetryBundle;
 import org.neo4j.gds.applications.algorithms.machinery.RequestConfiguration;
 import org.neo4j.gds.core.loading.validation.GraphLoadETLBuilder;
 
 import java.util.Optional;
-import java.util.function.Supplier;
+import java.util.function.Function;
 
 /**
  * In order to stack off configurations from config api, we use this nest of products
  */
-public final class ConfigurationProducts<PARAMETERS> {
+public final class ConfigurationProducts<PARAMETERS, ESTIMATION_PARAMETERS> {
+    private final ESTIMATION_PARAMETERS estimationParameters;
     private final GraphLoadETLBuilder graphLoadETLBuilder;
     private final GraphParameters graphParameters;
-    private final Supplier<PARAMETERS> parametersSupplier;
+    private final Function<NodeTranslator, PARAMETERS> parametersSupplier;
     private final Optional<String> relationshipProperty;
     private final RequestConfiguration requestConfiguration;
     private final TelemetryBundle telemetryBundle;
 
     ConfigurationProducts(
+        ESTIMATION_PARAMETERS estimationParameters,
         GraphLoadETLBuilder graphLoadETLBuilder,
         GraphParameters graphParameters,
-        Supplier<PARAMETERS> parametersSupplier,
+        Function<NodeTranslator, PARAMETERS> parametersSupplier,
         Optional<String> relationshipProperty,
         RequestConfiguration requestConfiguration,
         TelemetryBundle telemetryBundle
     ) {
+        this.estimationParameters = estimationParameters;
         this.graphLoadETLBuilder = graphLoadETLBuilder;
         this.graphParameters = graphParameters;
         this.parametersSupplier = parametersSupplier;
@@ -54,20 +58,22 @@ public final class ConfigurationProducts<PARAMETERS> {
         this.telemetryBundle = telemetryBundle;
     }
 
+    public ESTIMATION_PARAMETERS estimationParameters() {
+        return estimationParameters;
+    }
+
     public GraphLoadETLBuilder graphLoadETLBuilder() {return graphLoadETLBuilder;}
 
     public GraphParameters graphParameters() {return graphParameters;}
 
     /**
-     * Currently this is a function with no parameter. This will certainly change.
-     * The parameter list will end up as the union of all possible parameters from any type of `toParameter` method,
+     * This parameter list will end up as the union of all possible parameters from any type of `toParameter` method,
      * for any configuration type.
      * Also, it will be a post-graph-load thing because certain things are unknown until we have the graph,
      * like node count or ids.
-     * Anyway, starting simple.
      */
-    public PARAMETERS parameters() {
-        return parametersSupplier.get();
+    public PARAMETERS parameters(NodeTranslator nodeTranslator) {
+        return parametersSupplier.apply(nodeTranslator);
     }
 
     public Optional<String> relationshipProperty() {return relationshipProperty;}

@@ -20,6 +20,7 @@
 package org.neo4j.gds.applications.algorithms.execution;
 
 import org.neo4j.gds.api.GraphName;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.execution.machinery.AlgorithmProcessingFacade;
 import org.neo4j.gds.applications.algorithms.execution.machinery.ConstructAndRun;
 import org.neo4j.gds.applications.algorithms.machinery.DimensionTransformer;
@@ -34,6 +35,7 @@ import org.neo4j.gds.mem.MemoryEstimation;
 
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
@@ -70,9 +72,25 @@ public class LaunchConvenience {
         Optional<SideEffect<RESULT, METADATA>> sideEffect,
         ResultRenderer<RESULT, RENDERING, METADATA> resultRenderer
     ) {
+        var configurationProducts = ConfigurationProductsFactory.create(log).create(
+            configuration,
+            new Function<NodeTranslator, Object>() {
+                @Override
+                public Object apply(NodeTranslator nodeTranslator) {
+                    throw new UnsupportedOperationException("TODO: obviously a bad temporary state of affairs");
+                }
+            },
+            new Function<Object, Object>() {
+                @Override
+                public Object apply(Object o) {
+                    throw new UnsupportedOperationException("TODO: obviously a bad temporary state of affairs");
+                }
+            }
+        );
+
         return launchAlgorithm(
             graphName,
-            configuration,
+            configurationProducts,
             graphLoadETLBuilder,
             false,
             Optional.empty(),
@@ -88,9 +106,9 @@ public class LaunchConvenience {
     /**
      * A convenient overload for many regular algorithms.
      */
-    public <PARAMETERS, RESULT, METADATA, RENDERING> CompletableFuture<RENDERING> launchAlgorithm(
+    public <PARAMETERS, ESTIMATION_PARAMETERS, RESULT, METADATA, RENDERING> CompletableFuture<RENDERING> launchAlgorithm(
         GraphName graphName,
-        ConfigurationProducts<PARAMETERS> configurationProducts,
+        ConfigurationProducts<PARAMETERS, ESTIMATION_PARAMETERS> configurationProducts,
         GraphLoadETLBuilder graphLoadETLBuilder,
         ConstructAndRun<RESULT> constructAndRun,
         Supplier<MemoryEstimation> memoryEstimationSupplier,
@@ -126,7 +144,21 @@ public class LaunchConvenience {
         Optional<SideEffect<RESULT, METADATA>> sideEffect,
         ResultRenderer<RESULT, RENDERING, METADATA> resultRenderer
     ) {
-        var configurationProducts = ConfigurationProductsFactory.create(log).create(configuration, null);
+        var configurationProducts = ConfigurationProductsFactory.create(log).create(
+            configuration,
+            new Function<NodeTranslator, Object>() {
+                @Override
+                public Object apply(NodeTranslator nodeTranslator) {
+                    throw new UnsupportedOperationException("TODO: obviously a bad temporary state of affairs");
+                }
+            },
+            new Function<Object, Object>() {
+                @Override
+                public Object apply(Object o) {
+                    throw new UnsupportedOperationException("TODO: obviously a bad temporary state of affairs");
+                }
+            }
+        );
 
         return launchAlgorithm(
             graphName,
@@ -153,9 +185,9 @@ public class LaunchConvenience {
      * @param graphLoadETLBuilder       algorithms load up their specific validations, and we add some cross-cutting ones
      * @param secondGraphLoadETLBuilder we can optionally load another graph
      */
-    public <PARAMETERS, RESULT, METADATA, RENDERING> CompletableFuture<RENDERING> launchAlgorithm(
+    public <PARAMETERS, ESTIMATION_PARAMETERS, RESULT, METADATA, RENDERING> CompletableFuture<RENDERING> launchAlgorithm(
         GraphName graphName,
-        ConfigurationProducts<PARAMETERS> configurationProducts,
+        ConfigurationProducts<PARAMETERS, ESTIMATION_PARAMETERS> configurationProducts,
         GraphLoadETLBuilder graphLoadETLBuilder,
         boolean disableRelationshipTypeTest,
         Optional<String> secondRelationshipProperty,
