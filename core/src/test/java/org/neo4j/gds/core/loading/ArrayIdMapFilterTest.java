@@ -58,7 +58,7 @@ class ArrayIdMapFilterTest {
         assertThat(filtered.nodeCount()).isEqualTo(5);
         assertThat(filtered.rootNodeMapping().rootNodeCount()).isSameAs(rootIdMap.nodeCount());
         assertThat(filtered.toFilteredNodeId(4)).isEqualTo(2);
-        assertThat(filtered.toRootNodeId(2)).isEqualTo(4);
+        assertThat(filtered.rootNodeMapping().toRootNodeId(2)).isEqualTo(4);
         assertThat(filtered.toOriginalNodeId(2)).isEqualTo(104);
         assertThat(filtered.toMappedNodeId(104)).isEqualTo(2);
         assertThat(filtered.containsRootNodeId(4)).isTrue();

@@ -116,9 +116,9 @@ class FilteredViewTest {
             idMap(42, 0, 43, 1, 1337, 2),
             idMap(0, 0, 2, 1)
         );
-        assertThat(idMap.toRootNodeId(0)).isEqualTo(0);
-        assertThat(idMap.toRootNodeId(1)).isEqualTo(2);
-        assertThat(idMap.toRootNodeId(3)).isEqualTo(NOT_FOUND);
+        assertThat(idMap.rootNodeMapping().toRootNodeId(0)).isEqualTo(0);
+        assertThat(idMap.rootNodeMapping().toRootNodeId(1)).isEqualTo(2);
+        assertThat(idMap.rootNodeMapping().toRootNodeId(3)).isEqualTo(NOT_FOUND);
     }
 
     @Test

@@ -24,6 +24,7 @@ import org.apache.commons.lang3.mutable.MutableLong;
 import org.neo4j.gds.api.DefaultValue;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodeproperties.ValueType;
+import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 
 import java.util.Optional;
@@ -147,13 +148,16 @@ public abstract class FilteredNodePropertyValues implements NodePropertyValues {
     // This class is used when the ID space of the wrapped properties is wider than the id space used to retrieved node properties.
     public static class FilteredToOriginalNodePropertyValues extends FilteredNodePropertyValues {
 
+        private final RootNodeMapping rootNodeMapping;
+
         public FilteredToOriginalNodePropertyValues(NodePropertyValues properties, NodeFilteredGraph graph) {
             super(properties, graph);
+            this.rootNodeMapping = graph.rootNodeMapping();
         }
 
         @Override
         protected long translateId(long nodeId) {
-            return filteredGraph.toRootNodeId(nodeId);
+            return rootNodeMapping.toRootNodeId(nodeId);
         }
     }
 

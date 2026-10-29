@@ -405,11 +405,6 @@ public class HugeGraph implements CSRGraph {
     }
 
     @Override
-    public long toRootNodeId(long mappedNodeId) {
-        return idMap.toRootNodeId(mappedNodeId);
-    }
-
-    @Override
     public boolean containsOriginalId(long originalNodeId) {
         return idMap.containsOriginalId(originalNodeId);
     }

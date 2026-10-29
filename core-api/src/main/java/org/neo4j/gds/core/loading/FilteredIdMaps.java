@@ -167,9 +167,6 @@ public final class FilteredIdMaps {
         public RootNodeMapping rootNodeMapping() {return rootNodeMapping;}
 
         @Override
-        public long toRootNodeId(long filteredNodeId) {return filteredTranslator.toOriginalNodeId(filteredNodeId);}
-
-        @Override
         public LabelInformation labelInformation() {return filteredLabelInformation;}
 
         @Override

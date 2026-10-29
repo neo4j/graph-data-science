@@ -97,8 +97,8 @@ class TestIdMapTest {
         var idMap = TestIdMap.builder().add(42, 0).build();
         assertThat(idMap.rootNodeMapping().rootNodeCount()).isEqualTo(1);
         // ComposedIdMap is its own root, so root mapping is the identity
-        assertThat(idMap.toRootNodeId(0)).isEqualTo(0);
-        assertThat(idMap.toRootNodeId(1)).isEqualTo(1);
+        assertThat(idMap.rootNodeMapping().toRootNodeId(0)).isEqualTo(0);
+        assertThat(idMap.rootNodeMapping().toRootNodeId(1)).isEqualTo(1);
     }
 
     @Test

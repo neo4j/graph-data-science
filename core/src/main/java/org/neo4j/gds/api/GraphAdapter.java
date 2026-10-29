@@ -91,11 +91,6 @@ public abstract class GraphAdapter implements Graph {
     }
 
     @Override
-    public long toRootNodeId(long mappedNodeId) {
-        return graph.toRootNodeId(mappedNodeId);
-    }
-
-    @Override
     public RootNodeMapping rootNodeMapping() {
         return graph.rootNodeMapping();
     }

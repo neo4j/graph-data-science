@@ -184,7 +184,7 @@ public abstract class IdMapBuilderTest {
         Arrays.fill(rootNodeIds, NOT_FOUND);
 
         for (int mappedId = 0; mappedId < originalIds.length; mappedId++) {
-            var rootNodeId = idMap.toRootNodeId(mappedId);
+            var rootNodeId = idMap.rootNodeMapping().toRootNodeId(mappedId);
             assertThat(rootNodeId).isNotEqualTo(NOT_FOUND);
             rootNodeIds[mappedId] = rootNodeId;
         }

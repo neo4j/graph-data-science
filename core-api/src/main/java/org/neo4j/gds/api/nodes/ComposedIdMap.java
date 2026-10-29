@@ -102,11 +102,6 @@ public final class ComposedIdMap implements IdMap {
     // IdMap root / filter
 
     @Override
-    public long toRootNodeId(long mappedNodeId) {
-        return mappedNodeId;
-    }
-
-    @Override
     public Optional<FilteredIdMap> withFilteredLabels(Collection<NodeLabel> nodeLabels, Concurrency concurrency) {
         return FilteredIdMaps.withFilteredLabels(this, this.nodeTranslator, nodeLabels, concurrency);
 

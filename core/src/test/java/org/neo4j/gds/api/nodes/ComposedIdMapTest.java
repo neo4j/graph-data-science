@@ -97,7 +97,7 @@ class ComposedIdMapTest {
         assertThat(idMap.containsOriginalId(104)).isTrue();
         assertThat(idMap.highestOriginalId()).isEqualTo(109);
         assertThat(idMap.rootNodeMapping().rootNodeCount()).isEqualTo(10);
-        assertThat(idMap.toRootNodeId(7)).isEqualTo(7);
+        assertThat(idMap.rootNodeMapping().toRootNodeId(7)).isEqualTo(7);
         assertThat(idMap.availableNodeLabels()).containsExactlyInAnyOrder(A, B);
         assertThat(idMap.hasLabel(4, A)).isTrue();
         assertThat(idMap.nodeCount(A)).isEqualTo(5);
@@ -121,7 +121,7 @@ class ComposedIdMapTest {
         var filtered = idMap(10, 100).withFilteredLabels(List.of(A), CONCURRENCY).orElseThrow();
         assertThat(filtered.nodeCount()).isEqualTo(5);
         assertThat(filtered.toFilteredNodeId(4)).isEqualTo(2);   // root mapped 4 -> filtered 2
-        assertThat(filtered.toRootNodeId(2)).isEqualTo(4);
+        assertThat(filtered.rootNodeMapping().toRootNodeId(2)).isEqualTo(4);
         assertThat(filtered.toOriginalNodeId(2)).isEqualTo(104);
         assertThat(filtered.toMappedNodeId(104)).isEqualTo(2);
         assertThat(filtered.containsRootNodeId(4)).isTrue();

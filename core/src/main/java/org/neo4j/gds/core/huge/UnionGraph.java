@@ -133,11 +133,6 @@ public final class UnionGraph implements CSRGraph {
     }
 
     @Override
-    public long toRootNodeId(long mappedNodeId) {
-        return first.toRootNodeId(mappedNodeId);
-    }
-
-    @Override
     public RootNodeMapping rootNodeMapping() {
         return first.rootNodeMapping();
     }

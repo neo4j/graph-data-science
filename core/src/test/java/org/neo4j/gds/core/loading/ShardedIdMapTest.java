@@ -76,7 +76,7 @@ class ShardedIdMapTest {
         var idMap = ComposedIdMap.of(translator, labels);
 
         idMap.forEachNode(mappedId -> {
-            assertThat(idMap.toRootNodeId(mappedId)).isEqualTo(mappedId);
+            assertThat(idMap.rootNodeMapping().toRootNodeId(mappedId)).isEqualTo(mappedId);
             return true;
         });
         assertThat(idMap.rootNodeMapping().rootNodeCount()).isSameAs(idMap.nodeCount());
@@ -97,7 +97,7 @@ class ShardedIdMapTest {
         assertThat(filtered).isPresent();
         assertThat(filtered.get().nodeCount()).isEqualTo(1);
         // The filtered map is rooted in the dense sharded space; toRootNodeId(0) == mapped id of 1000.
-        assertThat(filtered.get().toRootNodeId(0)).isEqualTo(idMap.toMappedNodeId(1000));
+        assertThat(filtered.get().rootNodeMapping().toRootNodeId(0)).isEqualTo(idMap.toMappedNodeId(1000));
         assertThat(filtered.get().toOriginalNodeId(0)).isEqualTo(1000);
     }
 }

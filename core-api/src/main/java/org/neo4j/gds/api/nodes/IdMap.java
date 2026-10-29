@@ -44,17 +44,6 @@ public interface IdMap extends NodeTranslator, NodeLabels, NodeIterator {
     String NO_TYPE = "unsupported";
 
     /**
-     * Maps a filtered mapped node id to its root mapped node id.
-     * This is necessary for nested (filtered) id mappings.
-     *
-     * If this mapping is a nested mapping, this method
-     * returns the root mapped node id of the parent mapping.
-     * For the root mapping this method returns the given
-     * node id.
-     */
-    long toRootNodeId(long mappedNodeId);
-
-    /**
      * Returns the mapping between the root node id space and internal,
      * potentially filtered node id space.
      * Id maps whose mapped node ids differ from their root node ids must override this.
