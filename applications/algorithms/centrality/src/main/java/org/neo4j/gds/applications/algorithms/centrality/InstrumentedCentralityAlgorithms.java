@@ -125,7 +125,7 @@ public final class InstrumentedCentralityAlgorithms {
 
     public <RESULT, METADATA> CompletableFuture<RESULT> articulationPoints(
         GraphName graphName,
-        ConfigurationProducts<ArticulationPointsParameters> configurationProducts,
+        ConfigurationProducts<ArticulationPointsParameters, Void> configurationProducts,
         Optional<SideEffect<ArticulationPointsResult, METADATA>> sideEffect,
         ResultRenderer<ArticulationPointsResult, RESULT, METADATA> resultRenderer,
         boolean shouldComputeComponents
@@ -139,6 +139,7 @@ public final class InstrumentedCentralityAlgorithms {
             graphLoadETLBuilder,
             (graphResources, __) -> algorithms.articulationPoints(
                 graphResources.graph(),
+                graphResources.nodeTranslator(),
                 configurationProducts
             ),
             () -> estimationFacade.articulationPoints(shouldComputeComponents),

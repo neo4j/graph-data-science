@@ -86,14 +86,15 @@ class TrackedCentralityAlgorithms {
 
     ArticulationPointsResult articulationPoints(
         Graph graph,
-        ConfigurationProducts<ArticulationPointsParameters> configurationProducts
+        NodeTranslator nodeTranslator,
+        ConfigurationProducts<ArticulationPointsParameters, Void> configurationProducts
     ) {
         var requestConfiguration = configurationProducts.requestConfiguration();
 
         var task = CentralityAlgorithmTasks.articulationPoints(graph, requestConfiguration.concurrency());
         var progressTracker = progressTrackerCreator.create(task, requestConfiguration);
 
-        var params = configurationProducts.parameters();
+        var params = configurationProducts.parameters(nodeTranslator);
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.articulationPoints(graph, params, progressTracker),
