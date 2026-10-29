@@ -22,6 +22,7 @@ package org.neo4j.gds.core.huge;
 import org.jetbrains.annotations.Nullable;
 import org.neo4j.gds.api.AdjacencyCursor;
 import org.neo4j.gds.api.AdjacencyList;
+import org.neo4j.gds.api.AdjacencyProperties;
 import org.neo4j.gds.api.ExportRelationships;
 import org.neo4j.gds.api.Topology;
 import org.neo4j.gds.api.nodes.RootNodeMapping;
@@ -50,8 +51,9 @@ public final class SingleTypeRelationshipIterator implements RelationshipIterato
 
     private final AdjacencyList adjacency;
     private final @Nullable AdjacencyList inverseAdjacency;
-    private final @Nullable Properties properties;
-    private final @Nullable Properties inverseProperties;
+    private final @Nullable AdjacencyProperties properties;
+    private final @Nullable AdjacencyProperties inverseProperties;
+    private final double defaultPropertyValue;
 
     private final AdjacencyCursor adjacencyCursorCache;
     private final @Nullable AdjacencyCursor inverseAdjacencyCursorCache;
@@ -59,11 +61,13 @@ public final class SingleTypeRelationshipIterator implements RelationshipIterato
     private final @Nullable PropertyCursor inversePropertyCursorCache;
 
     public static SingleTypeRelationshipIterator of(SingleTypeRelationships relationships) {
+        var properties = singleProperty(relationships.properties());
         return new SingleTypeRelationshipIterator(
             relationships.adjacencyList(),
             relationships.inverseTopology().map(Topology::adjacencyList).orElse(null),
-            singleProperty(relationships.properties()),
-            singleProperty(relationships.inverseProperties())
+            properties.map(Properties::propertiesList).orElse(null),
+            singleProperty(relationships.inverseProperties()).map(Properties::propertiesList).orElse(null),
+            properties.map(Properties::defaultPropertyValue).orElse(Double.NaN)
         );
     }
 
@@ -85,30 +89,30 @@ public final class SingleTypeRelationshipIterator implements RelationshipIterato
         );
     }
 
-    private static @Nullable Properties singleProperty(Optional<RelationshipPropertyStore> propertyStore) {
+    private static Optional<Properties> singleProperty(Optional<RelationshipPropertyStore> propertyStore) {
         return propertyStore.map(store -> {
             assert store.values().size() == 1 : "Cannot iterate relationships with more than one relationship property.";
             return store.values().iterator().next().values();
-        }).orElse(null);
+        });
     }
 
     private SingleTypeRelationshipIterator(
         AdjacencyList adjacency,
         @Nullable AdjacencyList inverseAdjacency,
-        @Nullable Properties properties,
-        @Nullable Properties inverseProperties
+        @Nullable AdjacencyProperties properties,
+        @Nullable AdjacencyProperties inverseProperties,
+        double defaultPropertyValue
     ) {
         this.adjacency = adjacency;
         this.inverseAdjacency = inverseAdjacency;
         this.properties = properties;
         this.inverseProperties = inverseProperties;
+        this.defaultPropertyValue = defaultPropertyValue;
 
         this.adjacencyCursorCache = adjacency.rawAdjacencyCursor();
         this.inverseAdjacencyCursorCache = inverseAdjacency != null ? inverseAdjacency.rawAdjacencyCursor() : null;
-        this.propertyCursorCache = properties != null ? properties.propertiesList().rawPropertyCursor() : null;
-        this.inversePropertyCursorCache = inverseProperties != null
-            ? inverseProperties.propertiesList().rawPropertyCursor()
-            : null;
+        this.propertyCursorCache = properties != null ? properties.rawPropertyCursor() : null;
+        this.inversePropertyCursorCache = inverseProperties != null ? inverseProperties.rawPropertyCursor() : null;
     }
 
     @Override
@@ -174,11 +178,17 @@ public final class SingleTypeRelationshipIterator implements RelationshipIterato
 
     @Override
     public SingleTypeRelationshipIterator concurrentCopy() {
-        return new SingleTypeRelationshipIterator(adjacency, inverseAdjacency, properties, inverseProperties);
+        return new SingleTypeRelationshipIterator(
+            adjacency,
+            inverseAdjacency,
+            properties,
+            inverseProperties,
+            defaultPropertyValue
+        );
     }
 
     private PropertyCursor propertyCursor(long nodeId) {
-        return properties.propertiesList().propertyCursor(propertyCursorCache, nodeId, properties.defaultPropertyValue());
+        return properties.propertyCursor(propertyCursorCache, nodeId, defaultPropertyValue);
     }
 
     private AdjacencyCursor inverseAdjacencyCursor(long nodeId) {
@@ -196,9 +206,7 @@ public final class SingleTypeRelationshipIterator implements RelationshipIterato
                 "Cannot create property cursor on relationships without inverse property"
             );
         }
-        return inverseProperties
-            .propertiesList()
-            .propertyCursor(inversePropertyCursorCache, nodeId, inverseProperties.defaultPropertyValue());
+        return inverseProperties.propertyCursor(inversePropertyCursorCache, nodeId, defaultPropertyValue);
     }
 
     private static void consumeAdjacentNodes(
