@@ -198,7 +198,7 @@ class UnionGraphTest {
             Optional.empty()
         );
 
-        assertThat(unionGraph.rootIdMap().nodeCount()).isEqualTo(graphStore.nodeCount());
+        assertThat(unionGraph.rootNodeMapping().rootNodeCount()).isEqualTo(graphStore.nodeCount());
     }
 
     @Test

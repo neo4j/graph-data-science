@@ -22,6 +22,7 @@ package org.neo4j.gds.similarity;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.algorithms.similarity.SimilaritySummaryBuilderFactory;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.huge.HugeGraph;
@@ -102,8 +103,9 @@ public class SimilarityGraphBuilder {
         var buildMillis = new AtomicLong();
 
         try (var ignored = ProgressTimer.start(buildMillis::set)) {
+            var rootNodeMapping = graph.rootNodeMapping();
             var relationshipsBuilder = GraphFactory.initRelationshipsBuilder()
-                .nodes(graph.rootIdMap())
+                .nodeCount(rootNodeMapping.rootNodeCount())
                 .relationshipType(RelationshipType.of("REL"))
                 .propertyConfigs(List.of(new GraphFactory.PropertyConfig("property")))
                 .concurrency(concurrency)
@@ -111,7 +113,6 @@ public class SimilarityGraphBuilder {
 
             var similaritySummaryBuilder = SimilaritySummaryBuilderFactory.create(concurrency, shouldConstructDistribution);
 
-            var rootNodeMapping = graph.rootNodeMapping();
             ParallelUtil.parallelStreamConsume(
                 stream,
                 concurrency,
@@ -131,12 +132,10 @@ public class SimilarityGraphBuilder {
                 })
             );
 
-            var similarityGraph = GraphFactory.create(
-                graph.rootIdMap(),
-                relationshipsBuilder.build()
-            );
+            // the similarity relationships use root node ids
             hugeSimilarityGraph = new HugeSimilarityGraph(
-                similarityGraph,
+                relationshipsBuilder.build(),
+                RootNodeMapping.identity(rootNodeMapping.rootNodeCount()),
                 similaritySummaryBuilder.similaritySummary()
             );
         }

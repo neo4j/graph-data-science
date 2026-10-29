@@ -84,7 +84,9 @@ class TopKSimilarityGraphTest {
         var histogram = similarityGraph.similarityDistribution();
         assertThat(histogram.get("mean")).asInstanceOf(DOUBLE).isCloseTo(8.0, Offset.offset(1e-3));
         var similarityResults  = new HashSet<SimilarityResult>();
-        similarityGraph.forEachRelationship(1, 1.0, (s, t, w) -> similarityResults.add(new SimilarityResult(s, t, w)));
+        similarityGraph.exportRelationships()
+            .relationshipIterator()
+            .forEachRelationship(1, 1.0, (s, t, w) -> similarityResults.add(new SimilarityResult(s, t, w)));
         assertThat(similarityResults).containsExactlyInAnyOrder(
             new SimilarityResult(1, 2, 5),
             new SimilarityResult(1, 3, 9)

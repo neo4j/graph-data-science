@@ -19,6 +19,8 @@
  */
 package org.neo4j.gds.applications.algorithms.machinery;
 
+import org.neo4j.gds.api.DegreeFunction;
+import org.neo4j.gds.api.ExportRelationships;
 import org.neo4j.gds.api.ExportedRelationship;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
@@ -52,12 +54,35 @@ public class WriteRelationshipService {
         Optional<ResultStore> resultStore,
         JobId jobId
     ) {
-        return Neo4jDatabaseRelationshipWriter.writeRelationshipsFromGraph(
+        return writeFromRelationships(
+            writeRelationshipType,
+            writeProperty,
+            ExportRelationships.of(writeGraph),
+            writeGraph::degree,
+            nodeTranslator,
+            taskName,
+            resultStore,
+            jobId
+        );
+    }
+
+    public RelationshipsWritten writeFromRelationships(
+        String writeRelationshipType,
+        String writeProperty,
+        ExportRelationships relationships,
+        DegreeFunction degreeFunction,
+        NodeTranslator nodeTranslator,
+        String taskName,
+        Optional<ResultStore> resultStore,
+        JobId jobId
+    ) {
+        return Neo4jDatabaseRelationshipWriter.writeRelationships(
             writeRelationshipType,
             writeProperty,
             requestScopedDependencies,
             writeContext.relationshipExporterBuilder(),
-            writeGraph,
+            relationships,
+            degreeFunction,
             nodeTranslator,
             log,
             taskName,

@@ -40,6 +40,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.neo4j.gds.GdlSupport.fromGdl;
 import static org.neo4j.gds.TestSupport.assertGraphEquals;
+import static org.neo4j.gds.similarity.SimilarityGraphTestSupport.asGraph;
 
 @GdlExtension
 class SimilarityGraphBuilderTest {
@@ -79,11 +80,11 @@ class SimilarityGraphBuilderTest {
             false
         );
 
-        Graph simGraph = similarityGraphBuilder.build(Stream.of(new SimilarityResult(
+        Graph simGraph = asGraph(similarityGraphBuilder.build(Stream.of(new SimilarityResult(
             mappedIdFunction.of("a"),
             mappedIdFunction.of("b"),
             0.42
-        ))).graph();
+        ))).graph(), unlabelledGraph);
 
         assertEquals(graph.nodeCount(), simGraph.nodeCount());
         assertEquals(1, simGraph.relationshipCount());
@@ -101,11 +102,11 @@ class SimilarityGraphBuilderTest {
             false
         );
 
-        Graph simGraph = similarityGraphBuilder.build(Stream.of(new SimilarityResult(
+        Graph simGraph = asGraph(similarityGraphBuilder.build(Stream.of(new SimilarityResult(
             mappedIdFunction.of("a"),
             mappedIdFunction.of("b"),
             0.42
-        ))).graph();
+        ))).graph(), graph);
 
         assertEquals(graph.nodeCount(), simGraph.nodeCount());
         assertEquals(1, simGraph.relationshipCount());
@@ -126,9 +127,9 @@ class SimilarityGraphBuilderTest {
             false
         );
 
-        Graph simGraph = similarityGraphBuilder.build(Stream.of(new SimilarityResult(
+        Graph simGraph = asGraph(similarityGraphBuilder.build(Stream.of(new SimilarityResult(
             0, 1, 0.42
-        ))).graph();
+        ))).graph(), origGraph);
 
         assertGraphEquals(fromGdl("(a:A), (b:A), (c:B), (d:B), (c)-[:REL {similarity: 0.42}]->(d)"), simGraph);
     }
