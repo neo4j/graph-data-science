@@ -78,7 +78,7 @@ class LinkPredictionPipelineMutateStep implements MutateStep<LinkPredictionResul
         var mutateRelationshipType = RelationshipType.of(configuration.mutateRelationshipType());
 
         var relationshipsBuilder = GraphFactory.initRelationshipsBuilder()
-            .nodes(filteredGraph)
+            .nodeCount(rootNodeMapping.rootNodeCount())
             .relationshipType(mutateRelationshipType)
             .orientation(Orientation.UNDIRECTED)
             .propertyConfigs(List.of(new GraphFactory.PropertyConfig(configuration.mutateProperty(), Aggregation.NONE)))
