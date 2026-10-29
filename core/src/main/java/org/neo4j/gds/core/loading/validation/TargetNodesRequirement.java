@@ -46,7 +46,16 @@ public class TargetNodesRequirement implements GraphStoreFilteredETL {
         Collection<RelationshipType> selectedRelationshipTypes,
         Optional<String> relationshipProperty
     ) {
+        verifyTargetNodes(graphStore, selectedLabels, targetNodes);
+    }
+
+    static void verifyTargetNodes(
+        GraphStore graphStore,
+        Collection<NodeLabel> selectedLabels,
+        InputNodes targetNodes
+    ) {
         nodesNotNegative(targetNodes.inputNodes(), TARGET_NODES_KEY);
+
         ConfigNodesValidations.nodesExistInGraph(
             graphStore,
             selectedLabels,
