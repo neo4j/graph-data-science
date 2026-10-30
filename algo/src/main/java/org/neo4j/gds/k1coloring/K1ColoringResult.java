@@ -22,23 +22,12 @@ package org.neo4j.gds.k1coloring;
 import com.carrotsearch.hppc.BitSet;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 
-
-public record K1ColoringResult(HugeLongArray colors,
-                               long ranIterations,
-                               boolean didConverge) {
-
+public record K1ColoringResult(HugeLongArray colors, long ranIterations, boolean didConverge) {
     public BitSet usedColors() {
-        var colors = colors();
-        var nodeCount = colors.size();
-        var usedColors = new BitSet(nodeCount);
-
-        for (long u = 0; u < nodeCount; ++u) {
+        var usedColors = new BitSet(colors.size());
+        for (long u = 0; u < colors.size(); ++u) {
             usedColors.set(colors.get(u));
         }
-
         return usedColors;
     }
-
-    public static  K1ColoringResult EMPTY = new K1ColoringResult(HugeLongArray.newArray(0),0, false);
-
 }
