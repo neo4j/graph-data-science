@@ -40,12 +40,6 @@ import static org.neo4j.gds.paths.delta.DistanceAndPredecessors.NO_PREDECESSOR;
 
 public record DeltaSteppingResult(DistanceAndPredecessors tentativeDistances, PathFindingResult pathFindingResult) {
 
-    public static DeltaSteppingResult empty() {
-        return new DeltaSteppingResult(
-            new DistanceAndPredecessors(0,new Concurrency(1)),
-            PathFindingResult.empty()
-        );
-    }
     static DeltaSteppingResult create(
         DistanceAndPredecessors tentativeDistances,
         Concurrency concurrency,
