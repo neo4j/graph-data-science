@@ -189,10 +189,6 @@ public final class Knn implements Algorithm<KnnResult> {
         );
     }
 
-    public ExecutorService executorService() {
-        return executorService;
-    }
-
     @Override
     public KnnResult compute() {
         if (graph.nodeCount() < 2) {
