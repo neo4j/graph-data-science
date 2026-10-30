@@ -46,8 +46,8 @@ public final class SettingProxy {
 
     public static DatabaseMode databaseMode(GraphDatabaseService databaseService) {
         return switch (((GraphDatabaseAPI) databaseService).mode()) {
-            case RAFT -> DatabaseMode.CORE;
-            case REPLICA -> DatabaseMode.READ_REPLICA;
+            case PRIMARY -> DatabaseMode.CORE;
+            case SECONDARY -> DatabaseMode.READ_REPLICA;
             case SINGLE -> DatabaseMode.SINGLE;
             case VIRTUAL -> DatabaseMode.VIRTUAL;
         };
@@ -64,8 +64,8 @@ public final class SettingProxy {
             var modeField = GraphDatabaseFacade.class.getDeclaredField("mode");
             modeField.setAccessible(true);
             modeField.set(db, switch (databaseMode) {
-                case CORE -> TopologyGraphDbmsModel.HostedOnMode.RAFT;
-                case READ_REPLICA -> TopologyGraphDbmsModel.HostedOnMode.REPLICA;
+                case CORE -> TopologyGraphDbmsModel.HostedOnMode.PRIMARY;
+                case READ_REPLICA -> TopologyGraphDbmsModel.HostedOnMode.SECONDARY;
                 case SINGLE -> TopologyGraphDbmsModel.HostedOnMode.SINGLE;
                 case VIRTUAL -> TopologyGraphDbmsModel.HostedOnMode.VIRTUAL;
             });

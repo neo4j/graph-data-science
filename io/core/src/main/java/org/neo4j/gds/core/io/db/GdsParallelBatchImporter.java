@@ -24,7 +24,6 @@ import org.neo4j.batchimport.api.IndexConfig;
 import org.neo4j.batchimport.api.Monitor;
 import org.neo4j.batchimport.api.input.Collector;
 import org.neo4j.batchimport.api.input.Input;
-import org.neo4j.common.EmptyDependencyResolver;
 import org.neo4j.configuration.GraphDatabaseSettings;
 import org.neo4j.dbms.api.DatabaseManagementService;
 import org.neo4j.gds.RelationshipType;
@@ -45,14 +44,14 @@ import org.neo4j.kernel.api.index.IndexProvidersAccess;
 import org.neo4j.kernel.impl.index.schema.DefaultIndexProvidersAccess;
 import org.neo4j.kernel.impl.index.schema.IndexImporterFactoryImpl;
 import org.neo4j.kernel.impl.scheduler.JobSchedulerFactory;
-import org.neo4j.wal.files.LogTailMetadataFactoryImpl;
-import org.neo4j.wal.files.TransactionLogInitializer;
 import org.neo4j.kernel.lifecycle.LifeSupport;
 import org.neo4j.logging.internal.LogService;
 import org.neo4j.logging.internal.NullLogService;
 import org.neo4j.memory.EmptyMemoryTracker;
 import org.neo4j.scheduler.JobScheduler;
 import org.neo4j.storageengine.api.StorageEngineFactory;
+import org.neo4j.wal.files.LogTailMetadataFactoryImpl;
+import org.neo4j.wal.files.TransactionLogInitializer;
 
 import java.io.IOException;
 import java.io.PrintStream;
@@ -272,8 +271,7 @@ public final class GdsParallelBatchImporter {
             CursorContextFactory.NULL_CONTEXT_FACTORY,
             indexProvidersAccessSupplier,
             1,
-            EmptyDependencyResolver.EMPTY_RESOLVER,
-            // Not sure the empty is actually correct here but it's on par with the rest.
+            // Not sure the empty is actually correct here, but it's on par with the rest.
             DatabaseCreationOptions.EMPTY_CREATION_OPTIONS,
             BatchImporter.HardwareValidation.NONE
         );
