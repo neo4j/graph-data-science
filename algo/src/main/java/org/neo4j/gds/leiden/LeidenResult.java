@@ -79,13 +79,4 @@ public record LeidenResult(
         );
 
     }
-
-    public static LeidenResult EMPTY =  LeidenResult.createWithoutDendrograms(
-        HugeLongArray.newArray(0),
-        0,
-        false,
-        new double[0],
-        0
-    );
-
 }
