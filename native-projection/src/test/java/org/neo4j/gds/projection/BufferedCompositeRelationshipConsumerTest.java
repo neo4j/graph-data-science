@@ -20,7 +20,7 @@
 package org.neo4j.gds.projection;
 
 import org.junit.jupiter.api.Test;
-import org.neo4j.gds.core.huge.DirectIdMap;
+import org.neo4j.gds.core.loading.DirectIdMap;
 
 import java.util.stream.IntStream;
 

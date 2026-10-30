@@ -32,7 +32,7 @@ import org.neo4j.gds.api.schema.GraphSchema;
 import org.neo4j.gds.api.schema.NodeSchema;
 import org.neo4j.gds.core.CypherMapWrapper;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.huge.DirectIdMap;
+import org.neo4j.gds.core.loading.DirectIdMap;
 import org.neo4j.gds.core.loading.CSRGraphStore;
 import org.neo4j.gds.core.loading.Capabilities;
 import org.neo4j.gds.core.loading.Nodes;
@@ -100,8 +100,7 @@ class WriteConfigTest {
     @ParameterizedTest
     @EnumSource(Capabilities.WriteMode.class)
     void doNotBlockWritesWhenWritingToResultStore(Capabilities.WriteMode writeMode) {
-        var testConfig = new TestWriteConfigImpl
-            .Builder()
+        var testConfig = new TestWriteConfigImpl.Builder()
             .writeToResultStore(true)
             .build();
 

@@ -35,7 +35,7 @@ import org.neo4j.gds.compat.GraphDatabaseApiProxy;
 import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
-import org.neo4j.gds.core.huge.DirectIdMap;
+import org.neo4j.gds.core.loading.DirectIdMap;
 import org.neo4j.gds.core.loading.AdjacencyTestUtils;
 import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
@@ -56,11 +56,11 @@ class ScanningRelationshipsImporterTest extends BaseTest {
     // This unit test assumes no offsets
     @Neo4jGraph(offsetIds = false)
     public static final String DB = "CREATE " +
-                                    "(a)-[:R { p: 1.0 }]->(b)," +
-                                    "(a)-[:R { p: 2.0 }]->(c)," +
-                                    "(a)-[:R { p: 3.0 }]->(d)," +
-                                    "(b)-[:R { p: 4.0 }]->(c)," +
-                                    "(c)-[:R { p: 5.0 }]->(a)";
+        "(a)-[:R { p: 1.0 }]->(b)," +
+        "(a)-[:R { p: 2.0 }]->(c)," +
+        "(a)-[:R { p: 3.0 }]->(d)," +
+        "(b)-[:R { p: 4.0 }]->(c)," +
+        "(c)-[:R { p: 5.0 }]->(a)";
 
     @Inject
     private IdFunction idFunction;
@@ -81,7 +81,8 @@ class ScanningRelationshipsImporterTest extends BaseTest {
                         PropertyMappings.of(PropertyMapping.of(Key.simple("p")))
                     )
                 )
-            ).build();
+            )
+            .build();
 
         var dependencyResolver = GraphDatabaseApiProxy.dependencyResolver(db);
         var transactionContext = DatabaseTransactionContext.of(db, db.beginTx());
@@ -105,7 +106,8 @@ class ScanningRelationshipsImporterTest extends BaseTest {
         assertThat(singleTypeRelationshipImportResult.inverseProperties()).isPresent();
 
         var adjacencyList = singleTypeRelationshipImportResult.inverseTopology().get().adjacencyList();
-        var propertyList = singleTypeRelationshipImportResult.inverseProperties().get()
+        var propertyList = singleTypeRelationshipImportResult.inverseProperties()
+            .get()
             .relationshipProperties()
             .get("p")
             .values()

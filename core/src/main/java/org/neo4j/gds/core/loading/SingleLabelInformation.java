@@ -42,7 +42,7 @@ final class SingleLabelInformation implements LabelInformation {
     private final NodeLabel label;
     private final Set<NodeLabel> labelSet;
 
-    private SingleLabelInformation(long nodeCount, NodeLabel label) {
+    SingleLabelInformation(long nodeCount, NodeLabel label) {
         this.nodeCount = nodeCount;
         this.label = label;
         labelSet = Set.of(label);
@@ -64,13 +64,17 @@ final class SingleLabelInformation implements LabelInformation {
     }
 
     @Override
-    public LabelInformation filter(Collection<NodeLabel> nodeLabels, long filteredNodeCount, NodeIdMapper toFilteredNodeId) {
+    public LabelInformation filter(
+        Collection<NodeLabel> nodeLabels,
+        long filteredNodeCount,
+        NodeIdMapper toFilteredNodeId
+    ) {
         return this;
     }
 
     @Override
     public BitSet unionBitSet(Collection<NodeLabel> nodeLabels) {
-       throw new UnsupportedOperationException("Union with empty label information is not supported");
+        throw new UnsupportedOperationException("Union with empty label information is not supported");
     }
 
     @Override
@@ -113,11 +117,13 @@ final class SingleLabelInformation implements LabelInformation {
             .filter(filterLabel -> !filterLabel.equals(label))
             .collect(Collectors.toList());
         if (!invalidLabels.isEmpty()) {
-            throw new IllegalArgumentException(formatWithLocale(
-                "Specified labels %s do not correspond to any of the node projections %s.",
-                invalidLabels,
-                availableNodeLabels()
-            ));
+            throw new IllegalArgumentException(
+                formatWithLocale(
+                    "Specified labels %s do not correspond to any of the node projections %s.",
+                    invalidLabels,
+                    availableNodeLabels()
+                )
+            );
         }
     }
 
@@ -126,10 +132,12 @@ final class SingleLabelInformation implements LabelInformation {
         if (labels.size() == 1 && (labels.contains(label) || labels.contains(NodeLabel.ALL_NODES))) {
             return new BatchNodeIterable.IdIterator(this.nodeCount);
         } else {
-            throw new IllegalArgumentException(formatWithLocale(
-                "Unknown labels: %s",
-                StringJoining.join(labels.stream().map(NodeLabel::name))
-            ));
+            throw new IllegalArgumentException(
+                formatWithLocale(
+                    "Unknown labels: %s",
+                    StringJoining.join(labels.stream().map(NodeLabel::name))
+                )
+            );
         }
     }
 
@@ -158,7 +166,9 @@ final class SingleLabelInformation implements LabelInformation {
     static final class Builder implements LabelInformation.Builder {
         private final NodeLabel label;
 
-        Builder(NodeLabel label) {this.label = label;}
+        Builder(NodeLabel label) {
+            this.label = label;
+        }
 
         @Override
         public void addNodeIdToLabel(NodeLabel nodeLabel, long nodeId) {

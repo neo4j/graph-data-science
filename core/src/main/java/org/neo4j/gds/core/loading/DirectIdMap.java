@@ -25,7 +25,9 @@ import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.NodeLabelConsumer;
 import org.neo4j.gds.api.nodes.NodeLabels;
+import org.neo4j.gds.api.nodes.NodeLabelsImpl;
 import org.neo4j.gds.api.nodes.NodeTranslator;
+import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
 import java.util.Collection;
@@ -42,6 +44,16 @@ public class DirectIdMap implements IdMap {
     public DirectIdMap(long nodeCount, NodeLabels nodeLabels) {
         this.nodeCount = nodeCount;
         this.nodeLabels = nodeLabels;
+    }
+
+    public DirectIdMap(long nodeCount) {
+        this(
+            nodeCount,
+            new NodeLabelsImpl(
+                new SingleLabelInformation(nodeCount, NodeLabel.ALL_NODES),
+                RootNodeMapping.identity(nodeCount)
+            )
+        );
     }
 
     @Override

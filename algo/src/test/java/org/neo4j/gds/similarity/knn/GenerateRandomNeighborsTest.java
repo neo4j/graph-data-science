@@ -23,7 +23,7 @@ import net.jqwik.api.ForAll;
 import net.jqwik.api.From;
 import net.jqwik.api.Property;
 import org.eclipse.collections.api.tuple.primitive.IntIntPair;
-import org.neo4j.gds.core.huge.DirectIdMap;
+import org.neo4j.gds.core.loading.DirectIdMap;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.utils.partition.Partition;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
@@ -46,7 +46,7 @@ class GenerateRandomNeighborsTest extends RandomNodeCountAndKValues {
         int k = nAndK.getTwo();
         var idMap = new DirectIdMap(nodeCount);
 
-            var allNeighbors = HugeObjectArray.newArray(
+        var allNeighbors = HugeObjectArray.newArray(
             NeighborList.class,
             nodeCount
         );

@@ -38,7 +38,7 @@ import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
-import org.neo4j.gds.core.huge.DirectIdMap;
+import org.neo4j.gds.core.loading.DirectIdMap;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
 import org.neo4j.gds.logging.GdsTestLog;
 import org.neo4j.gds.logging.Log;
@@ -71,7 +71,8 @@ class NativeNodePropertyExporterTest extends BaseTest {
     private static final GraphStoreFactorySuppliers GRAPH_STORE_FACTORY_SUPPLIERS = new GraphStoreFactorySuppliers(
         Log.noOpLog(),
         Map.of(
-            GraphProjectFromStoreConfig.class, NativeProjectionGraphStoreFactorySupplier::create
+            GraphProjectFromStoreConfig.class,
+            NativeProjectionGraphStoreFactorySupplier::create
         )
     );
 
@@ -79,13 +80,13 @@ class NativeNodePropertyExporterTest extends BaseTest {
     void setup() {
         runQuery(
             "CREATE " +
-            "  (n1:Node {prop1: 1.0, prop2: 42.0})" +
-            ", (n2:Node {prop1: 2.0, prop2: 42.0})" +
-            ", (n3:Node {prop1: 3.0, prop2: 42.0})" +
-            ", (n1)-[:REL]->(n2)" +
-            ", (n1)-[:REL]->(n3)" +
-            ", (n2)-[:REL]->(n3)" +
-            ", (n2)-[:REL]->(n3)"
+                "  (n1:Node {prop1: 1.0, prop2: 42.0})" +
+                ", (n2:Node {prop1: 2.0, prop2: 42.0})" +
+                ", (n3:Node {prop1: 3.0, prop2: 42.0})" +
+                ", (n1)-[:REL]->(n2)" +
+                ", (n1)-[:REL]->(n3)" +
+                ", (n2)-[:REL]->(n3)" +
+                ", (n2)-[:REL]->(n3)"
         );
     }
 
@@ -103,7 +104,7 @@ class NativeNodePropertyExporterTest extends BaseTest {
             .build();
 
         int[] intData = {23, 42, 84};
-        exporter.write("newProp1",  new LongTestPropertyValues(nodeId -> intData[(int) nodeId]));
+        exporter.write("newProp1", new LongTestPropertyValues(nodeId -> intData[(int) nodeId]));
 
         Graph updatedGraph = createStoreLoaderBuilder()
             .addNodeProperty(PropertyMapping.of(Key.simple("prop1"), DefaultValue.of(42.0), Aggregation.NONE))
@@ -114,12 +115,13 @@ class NativeNodePropertyExporterTest extends BaseTest {
         assertGraphEquals(
             fromGdl(
                 "(a { prop1: 1.0, newProp1: 23 })" +
-                "(b { prop1: 2.0, newProp1: 42 })" +
-                "(c { prop1: 3.0, newProp1: 84 })" +
-                "(a)-->(b)" +
-                "(a)-->(c)" +
-                "(b)-->(c)" +
-                "(b)-->(c)"),
+                    "(b { prop1: 2.0, newProp1: 42 })" +
+                    "(c { prop1: 3.0, newProp1: 84 })" +
+                    "(a)-->(b)" +
+                    "(a)-->(c)" +
+                    "(b)-->(c)" +
+                    "(b)-->(c)"
+            ),
             updatedGraph
         );
     }
@@ -158,12 +160,13 @@ class NativeNodePropertyExporterTest extends BaseTest {
         assertGraphEquals(
             fromGdl(
                 "(a { prop1: 1.0, newProp1: 23, newProp2: 123.0d })" +
-                "(b { prop1: 2.0, newProp1: 42, newProp2: 142.0d })" +
-                "(c { prop1: 3.0, newProp1: 84, newProp2: 184.0d })" +
-                "(a)-->(b)" +
-                "(a)-->(c)" +
-                "(b)-->(c)" +
-                "(b)-->(c)"),
+                    "(b { prop1: 2.0, newProp1: 42, newProp2: 142.0d })" +
+                    "(c { prop1: 3.0, newProp1: 84, newProp2: 184.0d })" +
+                    "(a)-->(b)" +
+                    "(a)-->(c)" +
+                    "(b)-->(c)" +
+                    "(b)-->(c)"
+            ),
             updatedGraph
         );
     }

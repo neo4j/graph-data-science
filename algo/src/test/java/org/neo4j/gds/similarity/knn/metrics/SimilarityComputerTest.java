@@ -35,7 +35,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.api.nodeproperties.ValueType;
 import org.neo4j.gds.api.properties.nodes.LongArrayNodePropertyValues;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
-import org.neo4j.gds.core.huge.DirectIdMap;
+import org.neo4j.gds.core.loading.DirectIdMap;
 import org.neo4j.gds.nodeproperties.DoubleArrayTestPropertyValues;
 import org.neo4j.gds.nodeproperties.DoubleTestPropertyValues;
 import org.neo4j.gds.nodeproperties.FloatArrayTestPropertyValues;
@@ -84,13 +84,14 @@ class SimilarityComputerTest {
         @ForAll @Positive long id,
         @ForAll @From("floatArrayMetrics") SimilarityMetric similarityMetric
     ) {
-        NodePropertyValues props = new FloatArrayTestPropertyValues(nodeId -> new Random(nodeId).doubles(42, 0.0, 1.0)
-            .boxed()
-            .reduce(new FloatArrayList(42), (floats, value) -> {
-                floats.add(value.floatValue());
-                return floats;
-            }, (f1, f2) -> f1)
-            .toArray()
+        NodePropertyValues props = new FloatArrayTestPropertyValues(
+            nodeId -> new Random(nodeId).doubles(42, 0.0, 1.0)
+                .boxed()
+                .reduce(new FloatArrayList(42), (floats, value) -> {
+                    floats.add(value.floatValue());
+                    return floats;
+                }, (f1, f2) -> f1)
+                .toArray()
         );
         var sim = SimilarityComputer.ofFloatArrayProperty("", props, similarityMetric);
 
@@ -102,13 +103,14 @@ class SimilarityComputerTest {
         @ForAll @From("differentValues") LongLongPair ids,
         @ForAll @From("floatArrayMetrics") SimilarityMetric similarityMetric
     ) {
-        NodePropertyValues props = new FloatArrayTestPropertyValues(nodeId -> new Random(nodeId).doubles(42, 0.0, 1.0)
-            .boxed()
-            .reduce(new FloatArrayList(42), (floats, value) -> {
-                floats.add(value.floatValue());
-                return floats;
-            }, (f1, f2) -> f1)
-            .toArray()
+        NodePropertyValues props = new FloatArrayTestPropertyValues(
+            nodeId -> new Random(nodeId).doubles(42, 0.0, 1.0)
+                .boxed()
+                .reduce(new FloatArrayList(42), (floats, value) -> {
+                    floats.add(value.floatValue());
+                    return floats;
+                }, (f1, f2) -> f1)
+                .toArray()
         );
         var sim = SimilarityComputer.ofFloatArrayProperty("", props, similarityMetric);
         assertThat(sim.similarity(ids.getOne(), ids.getTwo())).isBetween(0.0, 1.0);
@@ -119,14 +121,16 @@ class SimilarityComputerTest {
         @ForAll @From("differentValues") LongLongPair ids,
         @ForAll @From("floatArrayMetrics") SimilarityMetric similarityMetric
     ) {
-        NodePropertyValues props = new FloatArrayTestPropertyValues(nodeId -> new Random(nodeId)
-            .doubles(42, -10.0, 10.0)
-            .boxed()
-            .reduce(new FloatArrayList(42), (floats, value) -> {
-                floats.add(value.floatValue());
-                return floats;
-            }, (f1, f2) -> f1)
-            .toArray());
+        NodePropertyValues props = new FloatArrayTestPropertyValues(
+            nodeId -> new Random(nodeId)
+                .doubles(42, -10.0, 10.0)
+                .boxed()
+                .reduce(new FloatArrayList(42), (floats, value) -> {
+                    floats.add(value.floatValue());
+                    return floats;
+                }, (f1, f2) -> f1)
+                .toArray()
+        );
 
         var sim = SimilarityComputer.ofFloatArrayProperty("", props, similarityMetric);
         assertThat(sim.similarity(ids.getOne(), ids.getTwo())).isBetween(0.0, 1.0);
@@ -137,7 +141,9 @@ class SimilarityComputerTest {
         @ForAll @Positive long id,
         @ForAll @From("doubleArrayMetrics") SimilarityMetric similarityMetric
     ) {
-        NodePropertyValues props = new DoubleArrayTestPropertyValues(nodeId -> new Random(nodeId).doubles(42, 0.0, 1.0).toArray());
+        NodePropertyValues props = new DoubleArrayTestPropertyValues(
+            nodeId -> new Random(nodeId).doubles(42, 0.0, 1.0).toArray()
+        );
         var sim = SimilarityComputer.ofDoubleArrayProperty("", props, similarityMetric);
 
         assertThat(sim.similarity(id, id)).isEqualTo(1.0);
@@ -148,7 +154,9 @@ class SimilarityComputerTest {
         @ForAll @From("differentValues") LongLongPair ids,
         @ForAll @From("doubleArrayMetrics") SimilarityMetric similarityMetric
     ) {
-        NodePropertyValues props = new DoubleArrayTestPropertyValues(nodeId -> new Random(nodeId).doubles(42, 0.0, 1.0).toArray());
+        NodePropertyValues props = new DoubleArrayTestPropertyValues(
+            nodeId -> new Random(nodeId).doubles(42, 0.0, 1.0).toArray()
+        );
         var sim = SimilarityComputer.ofDoubleArrayProperty("", props, similarityMetric);
         assertThat(sim.similarity(ids.getOne(), ids.getTwo())).isBetween(0.0, 1.0);
     }
@@ -158,7 +166,9 @@ class SimilarityComputerTest {
         @ForAll @From("differentValues") LongLongPair ids,
         @ForAll @From("doubleArrayMetrics") SimilarityMetric similarityMetric
     ) {
-        NodePropertyValues props = new DoubleArrayTestPropertyValues(nodeId -> new Random(nodeId).doubles(42, -10.0, 10.0).toArray());
+        NodePropertyValues props = new DoubleArrayTestPropertyValues(
+            nodeId -> new Random(nodeId).doubles(42, -10.0, 10.0).toArray()
+        );
 
         var sim = SimilarityComputer.ofDoubleArrayProperty("", props, similarityMetric);
 
@@ -170,7 +180,9 @@ class SimilarityComputerTest {
         @ForAll @Positive long id,
         @ForAll @From("longArrayMetrics") SimilarityMetric similarityMetric
     ) {
-        NodePropertyValues props = new LongArrayTestPropertyValues(nodeId -> new Random(nodeId).longs(42, 0, 1337).toArray());
+        NodePropertyValues props = new LongArrayTestPropertyValues(
+            nodeId -> new Random(nodeId).longs(42, 0, 1337).toArray()
+        );
         var sim = SimilarityComputer.ofLongArrayProperty("", props, similarityMetric);
 
         assertThat(sim.similarity(id, id)).isEqualTo(1.0);
@@ -181,7 +193,9 @@ class SimilarityComputerTest {
         @ForAll @From("differentValues") LongLongPair ids,
         @ForAll @From("longArrayMetrics") SimilarityMetric similarityMetric
     ) {
-        NodePropertyValues props = new LongArrayTestPropertyValues(nodeId -> new Random(nodeId).longs(42, 0, 1337).toArray());
+        NodePropertyValues props = new LongArrayTestPropertyValues(
+            nodeId -> new Random(nodeId).longs(42, 0, 1337).toArray()
+        );
         var sim = SimilarityComputer.ofLongArrayProperty("", props, similarityMetric);
         assertThat(sim.similarity(ids.getOne(), ids.getTwo())).isBetween(0.0, 1.0);
     }
@@ -191,7 +205,9 @@ class SimilarityComputerTest {
         @ForAll @From("differentValues") LongLongPair ids,
         @ForAll @From("longArrayMetrics") SimilarityMetric similarityMetric
     ) {
-        NodePropertyValues props = new LongArrayTestPropertyValues(nodeId -> new Random(nodeId).longs(42, -10, 10).toArray());
+        NodePropertyValues props = new LongArrayTestPropertyValues(
+            nodeId -> new Random(nodeId).longs(42, -10, 10).toArray()
+        );
         var sim = SimilarityComputer.ofLongArrayProperty("", props, similarityMetric);
 
         assertThat(sim.similarity(ids.getOne(), ids.getTwo())).isBetween(0.0, 1.0);
@@ -270,13 +286,14 @@ class SimilarityComputerTest {
             }
         };
         var idMap = new DirectIdMap(nodeCount);
-        assertThatThrownBy(() ->
-            SimilarityComputer.ofProperty(
+        assertThatThrownBy(
+            () -> SimilarityComputer.ofProperty(
                 idMap.nodeTranslator(),
                 "longArrayProperty",
                 props,
                 SimilarityMetric.defaultMetricForType(ValueType.LONG_ARRAY)
-            )).isInstanceOf(IllegalArgumentException.class)
+            )
+        ).isInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining("Missing `List of Integer` node property `longArrayProperty` for node with id");
     }
 
@@ -300,9 +317,14 @@ class SimilarityComputerTest {
 
     @Provide("differentValues")
     final Arbitrary<LongLongPair> differentValues() {
-        return Arbitraries.longs().between(0L, Long.MAX_VALUE).flatMap(n1 -> Arbitraries.longs().between(0L, Long.MAX_VALUE)
-            .filter(n2 -> n1.longValue() != n2.longValue())
-            .map(n2 -> PrimitiveTuples.pair((long) n1, (long) n2)));
+        return Arbitraries.longs()
+            .between(0L, Long.MAX_VALUE)
+            .flatMap(
+                n1 -> Arbitraries.longs()
+                    .between(0L, Long.MAX_VALUE)
+                    .filter(n2 -> n1.longValue() != n2.longValue())
+                    .map(n2 -> PrimitiveTuples.pair((long) n1, (long) n2))
+            );
     }
 
     @Provide("longArrayMetrics")
