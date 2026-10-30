@@ -85,7 +85,6 @@ class RawFeaturesTaskTest {
         assertThatThrownBy(() -> {
             new RawFeaturesTask(
                 partition,
-                nonBinaryGraph,
                 nonBinaryNodeTranslator,
                 featureExtractors,
                 inputDimension,
@@ -116,7 +115,6 @@ class RawFeaturesTaskTest {
 
         new RawFeaturesTask(
             partition,
-            graph,
             nodeTranslator,
             featureExtractors,
             inputDimension,

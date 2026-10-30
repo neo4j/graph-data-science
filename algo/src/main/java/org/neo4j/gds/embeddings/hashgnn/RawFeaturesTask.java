@@ -40,7 +40,6 @@ import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
 class RawFeaturesTask implements Runnable {
     private final Partition partition;
-    private final Graph graph;
     private final NodeTranslator nodeTranslator;
     private final List<FeatureExtractor> featureExtractors;
     private final int inputDimension;
@@ -50,7 +49,6 @@ class RawFeaturesTask implements Runnable {
 
     RawFeaturesTask(
         Partition partition,
-        Graph graph,
         NodeTranslator nodeTranslator,
         List<FeatureExtractor> featureExtractors,
         int inputDimension,
@@ -58,7 +56,6 @@ class RawFeaturesTask implements Runnable {
         ProgressTracker progressTracker
     ) {
         this.partition = partition;
-        this.graph = graph;
         this.nodeTranslator = nodeTranslator;
         this.featureExtractors = featureExtractors;
         this.inputDimension = inputDimension;
@@ -86,7 +83,6 @@ class RawFeaturesTask implements Runnable {
         var tasks = partitions.stream()
             .map(p -> new RawFeaturesTask(
                 p,
-                graph,
                 nodeTranslator,
                 featureExtractors,
                 inputDimension,
