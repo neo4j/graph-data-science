@@ -25,13 +25,4 @@ public record BellmanFordResult(
     PathFindingResult shortestPaths,
     PathFindingResult negativeCycles,
     boolean containsNegativeCycle
-) {
-    public static BellmanFordResult empty() {
-        return new BellmanFordResult(
-            PathFindingResult.empty(),
-            PathFindingResult.empty(),
-            false
-        );
-    }
-
-}
+) {}
