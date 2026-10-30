@@ -28,7 +28,7 @@ public final class CoordinatesSupplier implements Supplier<Coordinate> {
     private final NodePropertyValues values;
     private final  int dimensions;
 
-    public CoordinatesSupplier(NodePropertyValues nodePropertyValues, int dimensions, int k) {
+    public CoordinatesSupplier(NodePropertyValues nodePropertyValues, int dimensions) {
         this.values = nodePropertyValues;
         this.dimensions = dimensions;
     }

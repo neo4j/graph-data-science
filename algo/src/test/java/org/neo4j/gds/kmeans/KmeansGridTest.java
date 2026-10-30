@@ -94,7 +94,7 @@ class KmeansGridTest {
         var kmeansContext = KmeansContext.defaults();
 
         var nodePropertyValues = graph.nodeProperties("kmeans");
-        var coordinateSuppler = new CoordinatesSupplier(nodePropertyValues,2,2);
+        var coordinateSuppler = new CoordinatesSupplier(nodePropertyValues,2);
         ClusterManager clusterManager = ClusterManager.create(
             2,
             2,

@@ -182,7 +182,7 @@ public final class Kmeans implements Algorithm<KmeansResult> {
         //note: currentDistanceFromCentroid is not reset to a [0,...,0] distance array, but it does not have to
         // it's used only in K-Means++ (where it is essentially reset; see func distanceFromLastSampledCentroid in KmeansTask)
         // or during final distance calculation where it is reset as well (see calculateFinalDistance in KmeansTask)
-        var coordinateSupplier = new CoordinatesSupplier(nodePropertyValues, dimensions, parameters.k());
+        var coordinateSupplier = new CoordinatesSupplier(nodePropertyValues, dimensions);
         var distances = DistancesFactory.create(nodePropertyValues);
 
         var clusterManager = ClusterManager.create(
