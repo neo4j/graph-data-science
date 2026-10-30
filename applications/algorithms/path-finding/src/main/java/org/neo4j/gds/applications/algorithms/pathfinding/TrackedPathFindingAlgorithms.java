@@ -26,6 +26,7 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerManager;
+import org.neo4j.gds.applications.algorithms.machinery.RequestConfiguration;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.haa.HugeAtomicLongArray;
@@ -43,9 +44,9 @@ import org.neo4j.gds.paths.astar.config.ShortestPathAStarBaseConfig;
 import org.neo4j.gds.paths.bellmanford.AllShortestPathsBellmanFordBaseConfig;
 import org.neo4j.gds.paths.bellmanford.BellmanFordResult;
 import org.neo4j.gds.paths.delta.config.AllShortestPathsDeltaBaseConfig;
+import org.neo4j.gds.paths.dijkstra.DijkstraSourceTargetParameters;
 import org.neo4j.gds.paths.dijkstra.PathFindingResult;
 import org.neo4j.gds.paths.dijkstra.config.DijkstraBaseConfig;
-import org.neo4j.gds.paths.dijkstra.config.DijkstraSourceTargetsBaseConfig;
 import org.neo4j.gds.paths.traverse.BfsBaseConfig;
 import org.neo4j.gds.paths.traverse.DfsBaseConfig;
 import org.neo4j.gds.paths.yens.config.ShortestPathYensBaseConfig;
@@ -320,16 +321,16 @@ class TrackedPathFindingAlgorithms {
 
     PathFindingResult singlePairShortestPathDijkstra(
         Graph graph,
-        NodeTranslator nodeTranslator,
-        DijkstraSourceTargetsBaseConfig configuration
+        RequestConfiguration requestConfiguration,
+        DijkstraSourceTargetParameters parameters
     ) {
-        var task = PathFindingAlgorithmTasks.dijkstra(graph, configuration.concurrency());
-        var progressTracker = progressTrackerCreator.create(task, configuration);
+        var task = PathFindingAlgorithmTasks.dijkstra(graph, requestConfiguration.concurrency());
+        var progressTracker = progressTrackerCreator.create(task, requestConfiguration);
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.singlePairShortestPathDijkstra(
                 graph,
-                configuration.toParameters(nodeTranslator),
+                parameters,
                 progressTracker,
                 requestScopedDependencies.terminationFlag()
             ),

@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.applications.algorithms.pathfinding;
 
+import org.neo4j.gds.applications.algorithms.execution.ConfigurationProductsFactory;
 import org.neo4j.gds.applications.algorithms.execution.LaunchConvenience;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmEstimationTemplate;
@@ -71,6 +72,8 @@ public final class PathFindingApplications {
         LaunchConvenience launchConvenience,
         Synchroniser synchroniser
     ) {
+        var configurationProductsFactory = ConfigurationProductsFactory.create(loggers.log());
+
         var estimationModeFacade = new PathFindingAlgorithmsEstimationModeBusinessFacade(algorithmEstimationTemplate);
         var writeRelationshipService = new WriteRelationshipService(loggers.log(), requestScopedDependencies, writeContext);
 
@@ -82,28 +85,28 @@ public final class PathFindingApplications {
             launchConvenience
         );
 
-        var mutateModeFacade = new PathFindingAlgorithmsMutateModeBusinessFacade(
+        var mutateModeFacade = PathFindingAlgorithmsMutateModeBusinessFacade.create(
             mutateNodeProperty,
             mutateRelationshipService,
+            configurationProductsFactory,
             raw,
             synchroniser
         );
 
-        var statsModeFacade = new PathFindingAlgorithmsStatsModeBusinessFacade(
+        var statsModeFacade = new PathFindingAlgorithmsStatsModeBusinessFacade(raw, synchroniser);
+
+        var streamModeFacade = PathFindingAlgorithmsStreamModeBusinessFacade.create(
+            configurationProductsFactory,
             raw,
             synchroniser
         );
 
-        var streamModeFacade = new PathFindingAlgorithmsStreamModeBusinessFacade(
-            raw,
-            synchroniser
-        );
-
-        var writeModeFacade = new PathFindingAlgorithmsWriteModeBusinessFacade(
+        var writeModeFacade = PathFindingAlgorithmsWriteModeBusinessFacade.create(
             loggers.log(),
             requestScopedDependencies,
             writeContext,
             writeRelationshipService,
+            configurationProductsFactory,
             raw,
             synchroniser
         );

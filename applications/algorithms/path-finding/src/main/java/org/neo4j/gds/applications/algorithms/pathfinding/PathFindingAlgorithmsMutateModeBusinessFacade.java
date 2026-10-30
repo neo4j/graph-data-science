@@ -20,6 +20,7 @@
 package org.neo4j.gds.applications.algorithms.pathfinding;
 
 import org.neo4j.gds.api.GraphName;
+import org.neo4j.gds.applications.algorithms.execution.ConfigurationProductsFactory;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.MutateNodePropertyService;
 import org.neo4j.gds.applications.algorithms.machinery.MutateRelationshipService;
@@ -70,22 +71,43 @@ import java.util.stream.Stream;
  * Here is the top level business facade for all your path finding mutate needs.
  * It will have all pathfinding algorithms on it, in mutate mode.
  */
-public class PathFindingAlgorithmsMutateModeBusinessFacade {
+public final class PathFindingAlgorithmsMutateModeBusinessFacade {
     private final MutateNodePropertyService mutateNodeProperty;
     private final MutateRelationshipService mutateRelationshipService;
+    private final PathFindingConfigurationConversions configurationConversions;
     private final InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms;
     private final Synchroniser synchroniser;
 
-    public PathFindingAlgorithmsMutateModeBusinessFacade(
+    private PathFindingAlgorithmsMutateModeBusinessFacade(
         MutateNodePropertyService mutateNodeProperty,
         MutateRelationshipService mutateRelationshipService,
+        PathFindingConfigurationConversions configurationConversions,
         InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms,
         Synchroniser synchroniser
     ) {
         this.mutateNodeProperty = mutateNodeProperty;
         this.mutateRelationshipService = mutateRelationshipService;
+        this.configurationConversions = configurationConversions;
         this.instrumentedPathFindingAlgorithms = instrumentedPathFindingAlgorithms;
         this.synchroniser = synchroniser;
+    }
+
+    public static PathFindingAlgorithmsMutateModeBusinessFacade create(
+        MutateNodePropertyService mutateNodeProperty,
+        MutateRelationshipService mutateRelationshipService,
+        ConfigurationProductsFactory configurationProductsFactory,
+        InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms,
+        Synchroniser synchroniser
+    ) {
+        var configurationConversions = new PathFindingConfigurationConversions(configurationProductsFactory);
+
+        return new PathFindingAlgorithmsMutateModeBusinessFacade(
+            mutateNodeProperty,
+            mutateRelationshipService,
+            configurationConversions,
+            instrumentedPathFindingAlgorithms,
+            synchroniser
+        );
     }
 
     public <RESULT> RESULT bellmanFord(
@@ -295,9 +317,10 @@ public class PathFindingAlgorithmsMutateModeBusinessFacade {
         return synchroniser.synchronise(
             () -> instrumentedPathFindingAlgorithms.singlePairShortestPathDijkstra(
                 graphName,
-                configuration,
+                configurationConversions.singlePairShortestPathDijkstra(configuration),
                 Optional.of(new MutateSideEffect<>(mutateStep)),
-                new MutateResultRenderer<>(configuration, resultBuilder)
+                new MutateResultRenderer<>(configuration, resultBuilder),
+                true
             )
         );
     }
@@ -326,7 +349,7 @@ public class PathFindingAlgorithmsMutateModeBusinessFacade {
         return synchroniser.synchronise(
             () -> instrumentedPathFindingAlgorithms.singlePairShortestPathDijkstra(
                 graphName,
-                configuration,
+                configurationConversions.singlePairShortestPathDijkstra(configuration),
                 Optional.of(sideEffect),
                 new MutateResultRenderer<>(configuration, resultBuilder),
                 validateWeights

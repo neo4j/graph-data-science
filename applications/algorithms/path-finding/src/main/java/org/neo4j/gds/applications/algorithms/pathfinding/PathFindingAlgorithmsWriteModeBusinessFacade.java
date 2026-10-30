@@ -20,6 +20,7 @@
 package org.neo4j.gds.applications.algorithms.pathfinding;
 
 import org.neo4j.gds.api.GraphName;
+import org.neo4j.gds.applications.algorithms.execution.ConfigurationProductsFactory;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies;
 import org.neo4j.gds.applications.algorithms.machinery.ResultBuilder;
@@ -66,20 +67,22 @@ import java.util.Optional;
  * Here is the top level business facade for all your path finding write needs.
  * It will have all pathfinding algorithms on it, in write mode.
  */
-public class PathFindingAlgorithmsWriteModeBusinessFacade {
+public final class PathFindingAlgorithmsWriteModeBusinessFacade {
     private final Log log;
 
     private final RequestScopedDependencies requestScopedDependencies;
     private final WriteContext writeContext;
     private final WriteRelationshipService writeRelationshipService;
+    private final PathFindingConfigurationConversions configurationConversions;
     private final InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms;
     private final Synchroniser synchroniser;
 
-    PathFindingAlgorithmsWriteModeBusinessFacade(
+    private PathFindingAlgorithmsWriteModeBusinessFacade(
         Log log,
         RequestScopedDependencies requestScopedDependencies,
         WriteContext writeContext,
         WriteRelationshipService writeRelationshipService,
+        PathFindingConfigurationConversions configurationConversions,
         InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms,
         Synchroniser synchroniser
     ) {
@@ -87,8 +90,31 @@ public class PathFindingAlgorithmsWriteModeBusinessFacade {
         this.requestScopedDependencies = requestScopedDependencies;
         this.writeContext = writeContext;
         this.writeRelationshipService = writeRelationshipService;
+        this.configurationConversions = configurationConversions;
         this.instrumentedPathFindingAlgorithms = instrumentedPathFindingAlgorithms;
         this.synchroniser = synchroniser;
+    }
+
+    static PathFindingAlgorithmsWriteModeBusinessFacade create(
+        Log log,
+        RequestScopedDependencies requestScopedDependencies,
+        WriteContext writeContext,
+        WriteRelationshipService writeRelationshipService,
+        ConfigurationProductsFactory configurationProductsFactory,
+        InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms,
+        Synchroniser synchroniser
+    ) {
+        var configurationConversions = new PathFindingConfigurationConversions(configurationProductsFactory);
+
+        return new PathFindingAlgorithmsWriteModeBusinessFacade(
+            log,
+            requestScopedDependencies,
+            writeContext,
+            writeRelationshipService,
+            configurationConversions,
+            instrumentedPathFindingAlgorithms,
+            synchroniser
+        );
     }
 
     public <RESULT> RESULT bellmanFord(
@@ -254,9 +280,10 @@ public class PathFindingAlgorithmsWriteModeBusinessFacade {
         return synchroniser.synchronise(
             () -> instrumentedPathFindingAlgorithms.singlePairShortestPathDijkstra(
                 graphName,
-                configuration,
+                configurationConversions.singlePairShortestPathDijkstra(configuration),
                 Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-                new WriteResultRenderer<>(configuration, resultBuilder)
+                new WriteResultRenderer<>(configuration, resultBuilder),
+                true
             )
         );
     }
