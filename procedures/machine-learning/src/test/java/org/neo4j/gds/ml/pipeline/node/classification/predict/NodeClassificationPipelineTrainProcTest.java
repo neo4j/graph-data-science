@@ -67,8 +67,7 @@ class NodeClassificationPipelineTrainProcTest extends BaseProcTest {
     private static final String MODEL_NAME = "model";
 
     @Neo4jGraph
-    private static final String DB_QUERY =
-        "CREATE " +
+    private static final String DB_QUERY = "CREATE " +
         "  (a1:N {scalar: 1.2, array: [1.0, -1.0], t: 0})" +
         ", (a2:N {scalar: 0.5, array: [1.0, -1.0], t: 0})" +
         ", (a3:N {scalar: 1.1, array: [1.0, -1.0], t: 0})" +
@@ -95,7 +94,7 @@ class NodeClassificationPipelineTrainProcTest extends BaseProcTest {
             ),
             Arguments.of(
                 Map.of("nodeProjection", "*", "relationshipProjection", "*"),
-                MemoryRange.of(1_182_496, 1_214_456)
+                MemoryRange.of(1_182_504, 1_214_464)
             )
         );
     }
@@ -149,17 +148,19 @@ class NodeClassificationPipelineTrainProcTest extends BaseProcTest {
         params.put("graphName", GRAPH_NAME);
         params.put("modelName", MODEL_NAME);
 
-        assertThatThrownBy(() -> runQuery(
-            "CALL gds.beta.pipeline.nodeClassification.train(" +
-            "   $graphName, {" +
-            "       pipeline: $pipeline," +
-            "       modelName: $modelName," +
-            "       targetProperty: 'INVALID_PROPERTY'," +
-            "       metrics: ['F1(class=1)', 'OUT_OF_BAG_ERROR']," +
-            "       randomSeed: 1" +
-            "})",
-            params
-        ))
+        assertThatThrownBy(
+            () -> runQuery(
+                "CALL gds.beta.pipeline.nodeClassification.train(" +
+                    "   $graphName, {" +
+                    "       pipeline: $pipeline," +
+                    "       modelName: $modelName," +
+                    "       targetProperty: 'INVALID_PROPERTY'," +
+                    "       metrics: ['F1(class=1)', 'OUT_OF_BAG_ERROR']," +
+                    "       randomSeed: 1" +
+                    "})",
+                params
+            )
+        )
             .rootCause()
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining("Target property `INVALID_PROPERTY` not found in graph with node properties:");
@@ -215,12 +216,18 @@ class NodeClassificationPipelineTrainProcTest extends BaseProcTest {
                 .extractingByKey("F1_class_1", soMap)
                 .usingRecursiveComparison()
                 .withComparatorForType(new DoubleComparator(1e-6), Double.class)
-                .isEqualTo(Map.of(
-                    "validation", Map.of("avg", 0.799999992, "max", 0.799999992, "min", 0.799999992),
-                    "train", Map.of("avg", 0.799999992, "max", 0.799999992, "min", 0.799999992),
-                    "outerTrain",0.7999999936,
-                    "test",0.49999999375000004
-                ));
+                .isEqualTo(
+                    Map.of(
+                        "validation",
+                        Map.of("avg", 0.799999992, "max", 0.799999992, "min", 0.799999992),
+                        "train",
+                        Map.of("avg", 0.799999992, "max", 0.799999992, "min", 0.799999992),
+                        "outerTrain",
+                        0.7999999936,
+                        "test",
+                        0.49999999375000004
+                    )
+                );
 
             var featurePipeline = modelInfo.extractingByKey("pipeline", soMap);
 
@@ -229,7 +236,17 @@ class NodeClassificationPipelineTrainProcTest extends BaseProcTest {
                 .hasSize(1)
                 .element(0, soMap)
                 .containsEntry("name", "gds.pageRank.mutate")
-                .containsEntry("config", Map.of("mutateProperty", "pr", "contextNodeLabels", List.of(), "contextRelationshipTypes", List.of()));
+                .containsEntry(
+                    "config",
+                    Map.of(
+                        "mutateProperty",
+                        "pr",
+                        "contextNodeLabels",
+                        List.of(),
+                        "contextRelationshipTypes",
+                        List.of()
+                    )
+                );
             nodePropertyStepCheck.accept(featurePipeline);
             nodePropertyStepCheck.accept(modelInfo);
 
@@ -253,29 +270,34 @@ class NodeClassificationPipelineTrainProcTest extends BaseProcTest {
 
         assertCypherResult(
             "CALL gds.beta.pipeline.nodeClassification.train(" +
-            "   $graphName, {" +
-            "       pipeline: $pipeline," +
-            "       modelName: $modelName," +
-            "       targetProperty: 't'," +
-            "       metrics: ['F1(class=1)', 'OUT_OF_BAG_ERROR']," +
-            "       randomSeed: 1" +
-            "})",
+                "   $graphName, {" +
+                "       pipeline: $pipeline," +
+                "       modelName: $modelName," +
+                "       targetProperty: 't'," +
+                "       metrics: ['F1(class=1)', 'OUT_OF_BAG_ERROR']," +
+                "       randomSeed: 1" +
+                "})",
             params,
             List.of(
                 Map.of(
-                    "modelInfo", modelInfoCheck,
-                    "trainMillis", Matchers.greaterThan(-1L),
-                    "configuration", Matchers.allOf(
+                    "modelInfo",
+                    modelInfoCheck,
+                    "trainMillis",
+                    Matchers.greaterThan(-1L),
+                    "configuration",
+                    Matchers.allOf(
                         Matchers.hasEntry("pipeline", PIPELINE_NAME),
                         Matchers.hasEntry("modelName", MODEL_NAME),
                         aMapWithSize(13)
                     ),
-                    "modelSelectionStats", modelSelectionStatsCheck
+                    "modelSelectionStats",
+                    modelSelectionStatsCheck
                 )
             )
         );
 
-        GraphStore graphStore = GraphStoreCatalog.get(getUsername(), DatabaseId.of(db.databaseName()), GRAPH_NAME).graphStore();
+        GraphStore graphStore = GraphStoreCatalog.get(getUsername(), DatabaseId.of(db.databaseName()), GRAPH_NAME)
+            .graphStore();
 
         Assertions.assertThat(graphStore.nodePropertyKeys(NodeLabel.of("N"))).doesNotContain("pr");
         Assertions.assertThat(graphStore.nodePropertyKeys(NodeLabel.of("Ignore"))).doesNotContain("pr");
@@ -296,14 +318,14 @@ class NodeClassificationPipelineTrainProcTest extends BaseProcTest {
         assertCypherMemoryEstimation(
             db,
             "CALL gds.beta.pipeline.nodeClassification.train.estimate(" +
-            "   $graphDefinition, {" +
-            "       pipeline: $pipeline," +
-            "       modelName: $modelName," +
-            "       targetProperty: 't'," +
-            "       metrics: ['F1(class=1)']," +
-            "       randomSeed: 1" +
-            "})" +
-            "YIELD bytesMin, bytesMax, nodeCount, relationshipCount",
+                "   $graphDefinition, {" +
+                "       pipeline: $pipeline," +
+                "       modelName: $modelName," +
+                "       targetProperty: 't'," +
+                "       metrics: ['F1(class=1)']," +
+                "       randomSeed: 1" +
+                "})" +
+                "YIELD bytesMin, bytesMax, nodeCount, relationshipCount",
             params,
             expected,
             9,
@@ -333,17 +355,17 @@ class NodeClassificationPipelineTrainProcTest extends BaseProcTest {
         );
         assertError(
             "CALL gds.beta.pipeline.nodeClassification.train(" +
-            "   $graphName, {" +
-            "       pipeline: $pipeline," +
-            "       modelName: $modelName," +
-            "       targetProperty: 't'," +
-            "       metrics: ['OUT_OF_BAG_ERROR', 'F1(class=1)']," +
-            "       randomSeed: 1" +
-            "})",
+                "   $graphName, {" +
+                "       pipeline: $pipeline," +
+                "       modelName: $modelName," +
+                "       targetProperty: 't'," +
+                "       metrics: ['OUT_OF_BAG_ERROR', 'F1(class=1)']," +
+                "       randomSeed: 1" +
+                "})",
             Map.of("graphName", GRAPH_NAME, "pipeline", PIPELINE_NAME, "modelName", "anything"),
             "If OUT_OF_BAG_ERROR is used as the main metric (the first one)," +
-            " then only RandomForest model candidates are allowed." +
-            " Incompatible training methods used are: ['LogisticRegression']"
+                " then only RandomForest model candidates are allowed." +
+                " Incompatible training methods used are: ['LogisticRegression']"
         );
     }
 
@@ -365,24 +387,33 @@ class NodeClassificationPipelineTrainProcTest extends BaseProcTest {
         );
         assertCypherResult(
             "CALL gds.beta.pipeline.nodeClassification.train(" +
-            "   $graphName, {" +
-            "       pipeline: $pipeline," +
-            "       modelName: $modelName," +
-            "       targetProperty: 't'," +
-            "       metrics: ['OUT_OF_BAG_ERROR', 'F1(class=1)']," +
-            "       randomSeed: 1" +
-            "}) YIELD modelInfo" +
-            " RETURN modelInfo.metrics.OUT_OF_BAG_ERROR AS OOB",
+                "   $graphName, {" +
+                "       pipeline: $pipeline," +
+                "       modelName: $modelName," +
+                "       targetProperty: 't'," +
+                "       metrics: ['OUT_OF_BAG_ERROR', 'F1(class=1)']," +
+                "       randomSeed: 1" +
+                "}) YIELD modelInfo" +
+                " RETURN modelInfo.metrics.OUT_OF_BAG_ERROR AS OOB",
             Map.of("graphName", GRAPH_NAME, "pipeline", PIPELINE_NAME, "modelName", "anything"),
-            List.of(Map.of("OOB", Map.of(
-                "test", 1.0,
-                "validation", Map.of(
-                        "avg", 0.3333333333333333,
-                        "min", 0.0,
-                        "max", 1.0
+            List.of(
+                Map.of(
+                    "OOB",
+                    Map.of(
+                        "test",
+                        1.0,
+                        "validation",
+                        Map.of(
+                            "avg",
+                            0.3333333333333333,
+                            "min",
+                            0.0,
+                            "max",
+                            1.0
+                        )
                     )
                 )
-            ))
+            )
 
         );
     }

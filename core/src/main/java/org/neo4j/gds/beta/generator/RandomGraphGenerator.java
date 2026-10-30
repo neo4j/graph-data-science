@@ -125,14 +125,15 @@ public final class RandomGraphGenerator {
     }
 
     public HugeGraph generate() {
-
         if (listRelationshipPropertyProducers().size() > 1) {
             throw new IllegalArgumentException(
-                "Cannot generate a graph object if multiple relationship properties have been specified");
+                "Cannot generate a graph object if multiple relationship properties have been specified"
+            );
         }
         var specs = generateSpecs();
         return GraphFactory.create(
             specs.graphSchema(),
+            specs.idMap().nodeCount(),
             specs.idMap(),
             specs.nodePropertyValues(),
             specs.relationships()
@@ -144,6 +145,7 @@ public final class RandomGraphGenerator {
         return CSRGraphStoreUtil.createFromSchema(
             databaseId,
             specs.graphSchema(),
+            specs.idMap().nodeCount(),
             specs.idMap(),
             specs.nodePropertyValues()::get,
             (relationshipType) -> specs.relationships(),
@@ -173,11 +175,16 @@ public final class RandomGraphGenerator {
             .relationshipType(relationshipType)
             .orientation(direction.toOrientation())
             .propertyConfigs(
-                relationshipPropertyProducers.stream().map(propertyProducer -> new GraphFactory.PropertyConfig(
-                    propertyProducer.getPropertyName(),
-                    aggregation
-                )).toList()
-            ).indexInverse(inverseIndex)
+                relationshipPropertyProducers.stream()
+                    .map(
+                        propertyProducer -> new GraphFactory.PropertyConfig(
+                            propertyProducer.getPropertyName(),
+                            aggregation
+                        )
+                    )
+                    .toList()
+            )
+            .indexInverse(inverseIndex)
             .globalAggregation(aggregation)
             .build();
 
@@ -313,7 +320,11 @@ public final class RandomGraphGenerator {
         }
     }
 
-    record NodePropertiesAndSchema(NodeSchema nodeSchema, Map<String, NodePropertyValues> nodeProperties) {}
+    record NodePropertiesAndSchema(
+        NodeSchema nodeSchema,
+        Map<String, NodePropertyValues> nodeProperties
+    ) {
+    }
 
     private NodePropertiesAndSchema generateNodeProperties(IdMap idMap) {
         if (this.nodePropertyProducers.isEmpty()) {
@@ -326,54 +337,69 @@ public final class RandomGraphGenerator {
         var propertyNameToProducers = new HashMap<String, PropertyProducer<?>>();
 
         this.nodePropertyProducers.forEach((nodeLabel, propertyProducers) -> {
-                if (nodeLabel != NodeLabel.ALL_NODES && !idMap.availableNodeLabels().contains(nodeLabel)) {
-                    return;
-                }
+            if (nodeLabel != NodeLabel.ALL_NODES && !idMap.availableNodeLabels().contains(nodeLabel)) {
+                return;
+            }
 
-                propertyProducers.forEach(propertyProducer -> {
-                    // map property names to all labels for that property
-                    propertyNameToLabels
-                        .computeIfAbsent(propertyProducer.getPropertyName(), ignore -> new ArrayList<>())
-                        .add(nodeLabel);
-                    // group producers by property name
-                    propertyNameToProducers.merge(
-                        propertyProducer.getPropertyName(),
-                        propertyProducer,
-                        (first, second) -> {
-                            if (!first.equals(second)) {
-                                throw new IllegalArgumentException(formatWithLocale(
+            propertyProducers.forEach(propertyProducer -> {
+                // map property names to all labels for that property
+                propertyNameToLabels
+                    .computeIfAbsent(propertyProducer.getPropertyName(), ignore -> new ArrayList<>())
+                    .add(nodeLabel);
+                // group producers by property name
+                propertyNameToProducers.merge(
+                    propertyProducer.getPropertyName(),
+                    propertyProducer,
+                    (first, second) -> {
+                        if (!first.equals(second)) {
+                            throw new IllegalArgumentException(
+                                formatWithLocale(
                                     "Duplicate node properties with name [%s]. The first property producer is [%s], the second one is [%s].",
                                     first.getPropertyName(),
                                     first,
                                     second
-                                ));
-                            }
-                            return first;
+                                )
+                            );
                         }
-                    );
-                });
-            }
+                        return first;
+                    }
+                );
+            });
+        }
         );
 
-        Map<String, NodePropertyValues> generatedProperties = propertyNameToProducers.entrySet().stream().collect(toMap(
-            Map.Entry::getKey,
-            entry -> {
-                var nodeLabels = new HashSet<>(propertyNameToLabels.get(entry.getKey()));
-                var nodes = idMap.nodeIterator(nodeLabels);
-                return generateProperties(nodes, entry.getValue());
-            }
-        ));
+        Map<String, NodePropertyValues> generatedProperties = propertyNameToProducers.entrySet()
+            .stream()
+            .collect(
+                toMap(
+                    Map.Entry::getKey,
+                    entry -> {
+                        var nodeLabels = new HashSet<>(propertyNameToLabels.get(entry.getKey()));
+                        var nodes = idMap.nodeIterator(nodeLabels);
+                        return generateProperties(nodes, entry.getValue());
+                    }
+                )
+            );
 
-        record PropertyRow(String label, String propertyKey, ValueType valueType) {}
-        Function<String, Stream<NodeLabel>> getLabelsFunc =
-            propertyKey -> propertyNameToLabels.get(propertyKey).stream()
-                    .flatMap(nodeLabel -> nodeLabel == NodeLabel.ALL_NODES
-                        ? idMap.availableNodeLabels().stream()
-                        : Stream.of(nodeLabel));
+        record PropertyRow(
+            String label,
+            String propertyKey,
+            ValueType valueType
+        ) {
+        }
+        Function<String, Stream<NodeLabel>> getLabelsFunc = propertyKey -> propertyNameToLabels.get(propertyKey)
+            .stream()
+            .flatMap(
+                nodeLabel -> nodeLabel == NodeLabel.ALL_NODES
+                    ? idMap.availableNodeLabels().stream()
+                    : Stream.of(nodeLabel)
+            );
 
-        var nodeSchema = generatedProperties.entrySet().stream()
-            .flatMap(entry -> getLabelsFunc.apply(entry.getKey())
-                .map(nodeLabel -> new PropertyRow(nodeLabel.name(), entry.getKey(), entry.getValue().valueType()))
+        var nodeSchema = generatedProperties.entrySet()
+            .stream()
+            .flatMap(
+                entry -> getLabelsFunc.apply(entry.getKey())
+                    .map(nodeLabel -> new PropertyRow(nodeLabel.name(), entry.getKey(), entry.getValue().valueType()))
             )
             .collect(
                 NodeSchema::builder,
@@ -429,7 +455,9 @@ public final class RandomGraphGenerator {
                 NodePropertyValuesAdapter::adapt
             );
 
-            case STRING, UNTYPED_ARRAY, FLOAT_VECTOR, DOUBLE_VECTOR, UNKNOWN -> throw new UnsupportedOperationException("properties producer must not implemetend for " + propertyProducer.propertyType());
+            case STRING, UNTYPED_ARRAY, FLOAT_VECTOR, DOUBLE_VECTOR, UNKNOWN -> throw new UnsupportedOperationException(
+                "properties producer must not implemetend for " + propertyProducer.propertyType()
+            );
         };
     }
 

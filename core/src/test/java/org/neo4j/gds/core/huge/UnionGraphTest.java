@@ -82,8 +82,7 @@ class UnionGraphTest {
 
 
     @GdlGraph(graphNamePrefix = "multiRelType")
-    private static final String MULTI_REL_TYPE_GDL =
-        "CREATE" +
+    private static final String MULTI_REL_TYPE_GDL = "CREATE" +
         "  (a:Node1)" +
         ", (b:Node1)" +
         ", (c:Node1)" +
@@ -104,8 +103,13 @@ class UnionGraphTest {
 
     @ParameterizedTest
     @MethodSource("nodeRelCombinations")
-    void shouldSelectGivenRelationships(String sourceVariable, Set<RelationshipType> relTypes, Collection<String> targetVariables) {
-        IdFunction mappedIdFunction = name -> multiRelTypeGraphStore.nodes().toMappedNodeId(multiRelTypeIdFunction.of(name));
+    void shouldSelectGivenRelationships(
+        String sourceVariable,
+        Set<RelationshipType> relTypes,
+        Collection<String> targetVariables
+    ) {
+        IdFunction mappedIdFunction = name -> multiRelTypeGraphStore.nodes()
+            .toMappedNodeId(multiRelTypeIdFunction.of(name));
 
         Graph graph = multiRelTypeGraphStore.getUnion();
 
@@ -115,7 +119,8 @@ class UnionGraphTest {
                 mappedIdFunction.of(sourceVariable),
                 Double.NaN
             )
-            .mapToLong(RelationshipCursor::targetId).toArray();
+            .mapToLong(RelationshipCursor::targetId)
+            .toArray();
         long[] expectedTargets = targetVariables.stream().mapToLong(mappedIdFunction::of).toArray();
 
         assertThat(actualTargets).containsExactlyInAnyOrder(expectedTargets);
@@ -135,12 +140,12 @@ class UnionGraphTest {
         return Stream.of(
             Arguments.of(
                 "  (a)-[:FIRST { times: 5 }]->(b)" +
-                ", (a)-[:SECOND]->(b)",
+                    ", (a)-[:SECOND]->(b)",
                 "first defines property"
             ),
             Arguments.of(
                 "  (a)-[:FIRST]->(b)" +
-                ", (a)-[:SECOND { times: 5 }]->(b)",
+                    ", (a)-[:SECOND { times: 5 }]->(b)",
                 "second defines property"
             )
         );
@@ -172,7 +177,8 @@ class UnionGraphTest {
     void overlappingRelationshipProperty() {
         var graphFactory = GdlFactory.of(
             "  (a)-[:FIRST { times: 3 }]->(b)" +
-            ", (a)-[:SECOND { times: 5 }]->(b)");
+                ", (a)-[:SECOND { times: 5 }]->(b)"
+        );
         var graph = graphFactory.build().getUnion();
         var a = graphFactory.nodeId("a");
         var b = graphFactory.nodeId("b");
@@ -186,10 +192,10 @@ class UnionGraphTest {
         // A graph that is both label filtered and has multiple relationship types
         var graphStore = GdlFactory.of(
             "CREATE " +
-            "  (a:A)" +
-            ", (b:B)" +
-            ", (a)-[:R1]->(b)" +
-            ", (b)-[:R2]->(a)"
+                "  (a:A)" +
+                ", (b:B)" +
+                ", (a)-[:R1]->(b)" +
+                ", (b)-[:R2]->(a)"
         ).build();
 
         var unionGraph = graphStore.getGraph(
@@ -205,10 +211,10 @@ class UnionGraphTest {
     void shouldAddNodeIdToNodeLabel() {
         var graphStore = GdlFactory.of(
             "CREATE " +
-            "  (a:A)" +
-            ", (b:B)" +
-            ", (a)-[:R1]->(b)" +
-            ", (b)-[:R2]->(a)"
+                "  (a:A)" +
+                ", (b:B)" +
+                ", (a)-[:R1]->(b)" +
+                ", (b)-[:R2]->(a)"
         ).build();
 
         var unionGraph = graphStore.getGraph(

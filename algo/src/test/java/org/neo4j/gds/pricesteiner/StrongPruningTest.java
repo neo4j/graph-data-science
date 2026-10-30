@@ -58,26 +58,25 @@ class StrongPruningTest {
     @Nested
     class FirstGraph {
         @GdlGraph(orientation = Orientation.UNDIRECTED)
-        private static final String DB_CYPHER =
-            "CREATE " +
-                "  (a1:node)," +
-                "  (a2:node)," +
-                "  (a3:node)," +
-                "  (a4:node)," +
-                "  (a5:node)," +
-                "  (a6:node)," +
-                "  (a7:node)," +
-                "  (a8:node)," +
-                "  (a9:node)," +
+        private static final String DB_CYPHER = "CREATE " +
+            "  (a1:node)," +
+            "  (a2:node)," +
+            "  (a3:node)," +
+            "  (a4:node)," +
+            "  (a5:node)," +
+            "  (a6:node)," +
+            "  (a7:node)," +
+            "  (a8:node)," +
+            "  (a9:node)," +
 
-                "(a2)-[:R{w:0}]->(a1)," +
-                "(a1)-[:R{w:100}]->(a3)," +
-                "(a2)-[:R{w:8}]->(a4)," +
-                "(a2)-[:R{w:100}]->(a5)," +
-                "(a4)-[:R{w:3}]->(a6)," +
-                "(a4)-[:R{w:4}]->(a7)," +
-                "(a5)-[:R{w:100}]->(a8)," +
-                "(a5)-[:R{w:100}]->(a9)";
+            "(a2)-[:R{w:0}]->(a1)," +
+            "(a1)-[:R{w:100}]->(a3)," +
+            "(a2)-[:R{w:8}]->(a4)," +
+            "(a2)-[:R{w:100}]->(a5)," +
+            "(a4)-[:R{w:3}]->(a6)," +
+            "(a4)-[:R{w:4}]->(a7)," +
+            "(a5)-[:R{w:100}]->(a8)," +
+            "(a5)-[:R{w:100}]->(a9)";
 
         @Inject
         private TestGraph graph;
@@ -86,7 +85,7 @@ class StrongPruningTest {
         private MappedIdFunction mappedIdFunction;
 
         @Test
-        void shouldPruneCorrectly(){
+        void shouldPruneCorrectly() {
             var bitSet = new BitSet(graph.nodeCount());
             for (int i = 0; i < graph.nodeCount(); ++i) {
                 bitSet.set(i);
@@ -104,19 +103,19 @@ class StrongPruningTest {
                 TerminationFlag.RUNNING_TRUE
             );
 
-            var parents=HugeLongArray.newArray(graph.nodeCount());
+            var parents = HugeLongArray.newArray(graph.nodeCount());
             Function<Integer, Long> a = (v) -> mappedIdFunction.of("a" + v);
             parents.set(a.apply(2), PrizeCollectingSteinerTreeResult.ROOT);
-            parents.set(a.apply(4),a.apply(2));
-            parents.set(a.apply(6),a.apply(4));
+            parents.set(a.apply(4), a.apply(2));
+            parents.set(a.apply(6), a.apply(4));
             parents.set(a.apply(7), PrizeCollectingSteinerTreeResult.ROOT);
             parents.set(a.apply(1), PrizeCollectingSteinerTreeResult.ROOT);
-            parents.set(a.apply(3),a.apply(1));
+            parents.set(a.apply(3), a.apply(1));
             parents.set(a.apply(5), PrizeCollectingSteinerTreeResult.ROOT);
-            parents.set(a.apply(8),a.apply(5));
+            parents.set(a.apply(8), a.apply(5));
             parents.set(a.apply(9), PrizeCollectingSteinerTreeResult.ROOT);
 
-            strongPruning.pruneUnnecessarySubTrees(a.apply(5),HugeLongArray.newArray(graph.nodeCount()),parents);
+            strongPruning.pruneUnnecessarySubTrees(a.apply(5), HugeLongArray.newArray(graph.nodeCount()), parents);
             assertThat(parents.get(a.apply(1))).isEqualTo(PrizeCollectingSteinerTreeResult.PRUNED);
             assertThat(parents.get(a.apply(2))).isEqualTo(PrizeCollectingSteinerTreeResult.PRUNED);
             assertThat(parents.get(a.apply(3))).isEqualTo(PrizeCollectingSteinerTreeResult.PRUNED);
@@ -167,13 +166,17 @@ class StrongPruningTest {
             assertThat(resultTree.relationshipToParentCost().get(mappedIdFunction.of("a7"))).isEqualTo(4);
 
             assertThat(resultTree.parentArray().get(mappedIdFunction.of("a5"))).isEqualTo(
-                PrizeCollectingSteinerTreeResult.PRUNED);
+                PrizeCollectingSteinerTreeResult.PRUNED
+            );
             assertThat(resultTree.parentArray().get(mappedIdFunction.of("a8"))).isEqualTo(
-                PrizeCollectingSteinerTreeResult.PRUNED);
+                PrizeCollectingSteinerTreeResult.PRUNED
+            );
             assertThat(resultTree.parentArray().get(mappedIdFunction.of("a9"))).isEqualTo(
-                PrizeCollectingSteinerTreeResult.PRUNED);
+                PrizeCollectingSteinerTreeResult.PRUNED
+            );
             assertThat(resultTree.parentArray().get(mappedIdFunction.of("a3"))).isEqualTo(
-                PrizeCollectingSteinerTreeResult.PRUNED);
+                PrizeCollectingSteinerTreeResult.PRUNED
+            );
 
             assertThat(resultTree.effectiveNodeCount()).isEqualTo(5);
             assertThat(resultTree.sumOfPrizes()).isEqualTo(28.0);
@@ -186,13 +189,12 @@ class StrongPruningTest {
     @Nested
     class GraphWithTwoChildren {
         @GdlGraph(orientation = Orientation.UNDIRECTED)
-        private static final String DB_CYPHER =
-            "CREATE " +
-                "  (a1:node)," +
-                "  (a2:node)," +
-                "  (a3:node)," +
-                "(a1)-[:R{w:100}]->(a2)," +
-                "(a1)-[:R{w:100}]->(a3)";
+        private static final String DB_CYPHER = "CREATE " +
+            "  (a1:node)," +
+            "  (a2:node)," +
+            "  (a3:node)," +
+            "(a1)-[:R{w:100}]->(a2)," +
+            "(a1)-[:R{w:100}]->(a3)";
 
 
         @Inject
@@ -226,10 +228,11 @@ class StrongPruningTest {
             );
             strongPruning.performPruning();
 
-            assertThat(Arrays.stream(expected)
-                .map(v -> mappedIdFunction.of("a" + v))
-                .filter(bitSet::get)
-                .count()
+            assertThat(
+                Arrays.stream(expected)
+                    .map(v -> mappedIdFunction.of("a" + v))
+                    .filter(bitSet::get)
+                    .count()
             ).isEqualTo(expected.length);
         }
 
@@ -248,15 +251,14 @@ class StrongPruningTest {
     @Nested
     class GraphWhereRootIsNotTheOptimal {
         @GdlGraph(orientation = Orientation.UNDIRECTED)
-        private static final String DB_CYPHER =
-            "CREATE " +
-                "  (a0:node)," +
-                "  (a1:node)," +
-                "  (a2:node)," +
-                "  (a3:node)," +
-                "(a0)-[:R{w:62}]->(a3)," +
-                "(a3)-[:R{w:15}]->(a2)," +
-                "(a1)-[:R{w:10}]->(a0),";
+        private static final String DB_CYPHER = "CREATE " +
+            "  (a0:node)," +
+            "  (a1:node)," +
+            "  (a2:node)," +
+            "  (a3:node)," +
+            "(a0)-[:R{w:62}]->(a3)," +
+            "(a3)-[:R{w:15}]->(a2)," +
+            "(a1)-[:R{w:10}]->(a0),";
 
 
         @Inject
@@ -280,46 +282,47 @@ class StrongPruningTest {
             var strongPruning = new StrongPruning(
                 new TreeStructure(treeAdjacency(graph), degrees, graph.nodeCount()),
                 bitSet,
-                (v)->20d,
+                (v) -> 20d,
                 ProgressTracker.NULL_TRACKER,
                 TerminationFlag.RUNNING_TRUE
             );
             strongPruning.performPruning();
 
-          var sp=strongPruning.resultTree();
+            var sp = strongPruning.resultTree();
 
-            assertThat(sp.parentArray()
-                .get(mappedIdFunction.of("a0"))).isEqualTo(PrizeCollectingSteinerTreeResult.ROOT);
+            assertThat(
+                sp.parentArray()
+                    .get(mappedIdFunction.of("a0"))
+            ).isEqualTo(PrizeCollectingSteinerTreeResult.ROOT);
         }
 
     }
 
     @Nested
     @GdlExtension
-    class HouseGraph{
+    class HouseGraph {
 
         @GdlGraph(orientation = Orientation.UNDIRECTED)
-        private static final String DB_CYPHER =
-            "CREATE " +
-                "  (a0:node)," +
-                "  (a1:node)," +
-                "  (a2:node)," +
-                "  (a3:node)," +
-                "  (a4:node)," +
-                "(a0)-[:R{w:10}]->(a1)," +
-                "(a2)-[:R{w:62}]->(a4)," +
-                "(a1)-[:R{w:54}]->(a4)," +
-                "(a2)-[:R{w:15}]->(a3),";
+        private static final String DB_CYPHER = "CREATE " +
+            "  (a0:node)," +
+            "  (a1:node)," +
+            "  (a2:node)," +
+            "  (a3:node)," +
+            "  (a4:node)," +
+            "(a0)-[:R{w:10}]->(a1)," +
+            "(a2)-[:R{w:62}]->(a4)," +
+            "(a1)-[:R{w:54}]->(a4)," +
+            "(a2)-[:R{w:15}]->(a3),";
 
         @Inject
-        private  TestGraph graph;
+        private TestGraph graph;
 
         @Inject
         private MappedIdFunction mappedIdFunction;
 
 
         @Test
-        void shouldFindOptimal(){
+        void shouldFindOptimal() {
             HugeLongArray prizes = HugeLongArray.newArray(graph.nodeCount());
             var a0 = mappedIdFunction.of("a0");
             var a1 = mappedIdFunction.of("a1");
@@ -327,11 +330,11 @@ class StrongPruningTest {
             var a3 = mappedIdFunction.of("a3");
             var a4 = mappedIdFunction.of("a4");
 
-            prizes.set(a0,9);
-            prizes.set(a1,60);
-            prizes.set(a2,30);
-            prizes.set(a3,10);
-            prizes.set(a4,110);
+            prizes.set(a0, 9);
+            prizes.set(a1, 60);
+            prizes.set(a2, 30);
+            prizes.set(a3, 10);
+            prizes.set(a4, 110);
 
             var bitSet = new BitSet(graph.nodeCount());
             for (int i = 0; i < graph.nodeCount(); ++i) {
@@ -349,14 +352,14 @@ class StrongPruningTest {
             );
             strongPruning.performPruning();
 
-            var sp=strongPruning.resultTree();
+            var sp = strongPruning.resultTree();
             var parents = sp.parentArray();
             var costs = sp.relationshipToParentCost();
-            LongToDoubleFunction costSupplier =  e -> {
-                if (parents.get(e) == PrizeCollectingSteinerTreeResult.ROOT )
-                    return  0;
+            LongToDoubleFunction costSupplier = e -> {
+                if (parents.get(e) == PrizeCollectingSteinerTreeResult.ROOT)
+                    return 0;
                 if (parents.get(e) == PrizeCollectingSteinerTreeResult.PRUNED)
-                    return  Long.MIN_VALUE;
+                    return Long.MIN_VALUE;
                 return costs.get(e);
             };
 
@@ -364,7 +367,7 @@ class StrongPruningTest {
             assertThat(parents.get(a2)).isEqualTo(PrizeCollectingSteinerTreeResult.PRUNED);
             assertThat(parents.get(a3)).isEqualTo(PrizeCollectingSteinerTreeResult.PRUNED);
 
-            double sum=costSupplier.applyAsDouble(a1) +costSupplier.applyAsDouble(a4);
+            double sum = costSupplier.applyAsDouble(a1) + costSupplier.applyAsDouble(a4);
             assertThat(sum).isEqualTo(54);
 
             assertThat(sp.effectiveNodeCount()).isEqualTo(2);

@@ -32,6 +32,7 @@ import org.neo4j.gds.api.GraphCharacteristics;
 import org.neo4j.gds.api.PartialIdMap;
 import org.neo4j.gds.api.PropertyState;
 import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeLabels;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.schema.Direction;
 import org.neo4j.gds.api.schema.GraphSchema;
@@ -58,13 +59,20 @@ import java.util.stream.IntStream;
 
 public final class GraphFactory {
 
-    private GraphFactory() {}
+    private GraphFactory() {
+    }
 
     public static NodesBuilderBuilder initNodesBuilder() {
         return new NodesBuilderBuilder();
     }
 
-    private static IdMapBuilder initIdMapBuilder(String idMapBuilderType, Concurrency concurrency, Optional<Long> maxOriginalId, Optional<Long> nodeCount, boolean deduplicateIds) {
+    private static IdMapBuilder initIdMapBuilder(
+        String idMapBuilderType,
+        Concurrency concurrency,
+        Optional<Long> maxOriginalId,
+        Optional<Long> nodeCount,
+        boolean deduplicateIds
+    ) {
         if (ShardedIdMapBuilder.isShardedIdMapType(idMapBuilderType) && deduplicateIds) {
             // We internally use HABS for deduplication, which is being initialized
             // with max original id. This is fine for all id maps except high limit,
@@ -75,7 +83,11 @@ public final class GraphFactory {
             .create(idMapBuilderType, concurrency, maxOriginalId, nodeCount);
     }
 
-    private static long computeMaxIntermediateId(long maxOriginalNodeId, Optional<Long> nodeCount, String idMapBuilderType) {
+    private static long computeMaxIntermediateId(
+        long maxOriginalNodeId,
+        Optional<Long> nodeCount,
+        String idMapBuilderType
+    ) {
         long maxIntermediateId = maxOriginalNodeId;
         if (ShardedIdMapBuilder.isShardedIdMapType(idMapBuilderType)) {
             // If the requested id map is high limit, we need to make sure that
@@ -88,18 +100,24 @@ public final class GraphFactory {
         return maxIntermediateId;
     }
 
-    public record PropertyInfo(boolean hasProperties, Function<String, PropertyState> propertyStateFunction) {
+    public record PropertyInfo(
+        boolean hasProperties,
+        Function<String, PropertyState> propertyStateFunction
+    ) {
         public static final PropertyInfo DEFAULT = new PropertyInfo(false, __ -> PropertyState.PERSISTENT);
 
         public static PropertyInfo of(boolean hasProperties, PropertyState state) {
             return new PropertyInfo(hasProperties, __ -> state);
         }
+
         public static PropertyInfo withState(PropertyState state) {
             return new PropertyInfo(true, __ -> state);
         }
+
         public static PropertyInfo withDefaultState() {
             return new PropertyInfo(true, __ -> PropertyState.PERSISTENT);
         }
+
         private static PropertyInfo fromSchema(NodeSchema nodeSchema) {
             return new PropertyInfo(
                 nodeSchema.hasProperties(),
@@ -170,12 +188,15 @@ public final class GraphFactory {
         public PropertyConfig(String propertyKey, Aggregation aggregation, DefaultValue defaultValue) {
             this(propertyKey, aggregation, defaultValue, PropertyState.TRANSIENT);
         }
+
         public PropertyConfig(String propertyKey, Aggregation aggregation) {
             this(propertyKey, aggregation, DefaultValue.forDouble(), PropertyState.TRANSIENT);
         }
+
         public PropertyConfig(String propertyKey) {
             this(propertyKey, Aggregation.NONE);
         }
+
         public PropertyMapping toPropertyMapping() {
             return new PropertyMapping(Key.simple(propertyKey), defaultValue, aggregation);
         }
@@ -200,7 +221,13 @@ public final class GraphFactory {
     ) {
         var loadRelationshipProperties = !propertyConfigs.isEmpty();
         var isMultiGraph = isMultiGraph(propertyConfigs, globalAggregation);
-        var projection = relationshipProjection(propertyConfigs, relationshipType, orientation, indexInverse, globalAggregation);
+        var projection = relationshipProjection(
+            propertyConfigs,
+            relationshipType,
+            orientation,
+            indexInverse,
+            globalAggregation
+        );
         int[] propertyKeyIds = IntStream.range(0, propertyConfigs.size()).toArray();
 
         var importSizing = ImportSizing.fromPartialIdMap(concurrency, nodes);
@@ -216,7 +243,8 @@ public final class GraphFactory {
             bufferSize = (int) nodes.nodeCount();
         }
         LongSupplier nodeCountSupplier = nodes::nodeCount;
-        var singleTypeRelationshipImporter = SingleTypeRelationshipImporter.of(importMetaData, nodeCountSupplier, importSizing);
+        var singleTypeRelationshipImporter = SingleTypeRelationshipImporter
+            .of(importMetaData, nodeCountSupplier, importSizing);
 
         SingleTypeRelationshipsBuilder singleTypeRelationshipsBuilder;
         if (indexInverse) {
@@ -262,7 +290,12 @@ public final class GraphFactory {
             : LocalRelationshipsBuilderProvider
                 .threadLocal(singleTypeRelationshipsBuilder::threadLocalRelationshipsBuilder);
 
-        return new RelationshipsBuilder(singleTypeRelationshipsBuilder, localBuilderProvider, nodes, skipDanglingRelationships);
+        return new RelationshipsBuilder(
+            singleTypeRelationshipsBuilder,
+            localBuilderProvider,
+            nodes,
+            skipDanglingRelationships
+        );
     }
 
     private static RelationshipProjection relationshipProjection(
@@ -275,7 +308,8 @@ public final class GraphFactory {
         if (propertyConfigs.isEmpty()) {
             return new RelationshipProjection(relationshipType.name(), orientation, globalAggregation, indexInverse);
         }
-        var propertyMappings = PropertyMappings.of(propertyConfigs.stream().map(PropertyConfig::toPropertyMapping).toList());
+        var propertyMappings = PropertyMappings
+            .of(propertyConfigs.stream().map(PropertyConfig::toPropertyMapping).toList());
         return new RelationshipProjection(relationshipType.name(), orientation, indexInverse, propertyMappings);
     }
 
@@ -295,14 +329,17 @@ public final class GraphFactory {
      * If a relationship property is present, the default relationship property key {@code "property"}
      * will be used.
      */
+    @Deprecated
     public static HugeGraph create(IdMap idMap, SingleTypeRelationships relationships) {
-        var nodeSchema = idMap.availableNodeLabels().stream()
+        var nodeSchema = idMap.availableNodeLabels()
+            .stream()
             .map(NodeLabel::name)
             .collect(
                 NodeSchema::builder,
                 NodeSchema.NodeSchemaBuilder::addLabel,
                 NodeSchema.NodeSchemaBuilder::addBuilder
-            ).build();
+            )
+            .build();
 
         relationships.properties().ifPresent(relationshipPropertyStore -> {
             assert relationshipPropertyStore.values()
@@ -314,7 +351,36 @@ public final class GraphFactory {
 
         return create(
             MutableGraphSchema.of(nodeSchema, relationshipSchema),
+            idMap.rootNodeMapping().rootNodeCount(),
             idMap,
+            Map.of(),
+            relationships
+        );
+    }
+
+    public static HugeGraph create(long nodeCount, NodeLabels nodeLabels, SingleTypeRelationships relationships) {
+        var nodeSchema = nodeLabels.availableNodeLabels()
+            .stream()
+            .map(NodeLabel::name)
+            .collect(
+                NodeSchema::builder,
+                NodeSchema.NodeSchemaBuilder::addLabel,
+                NodeSchema.NodeSchemaBuilder::addBuilder
+            )
+            .build();
+
+        relationships.properties().ifPresent(relationshipPropertyStore -> {
+            assert relationshipPropertyStore.values()
+                .size() == 1 : "Cannot instantiate graph with more than one relationship property.";
+        });
+
+        var relationshipSchema = MutableRelationshipSchema.empty();
+        relationshipSchema.set(relationships.relationshipSchemaEntry());
+
+        return create(
+            MutableGraphSchema.of(nodeSchema, relationshipSchema),
+            nodeCount,
+            nodeLabels,
             Map.of(),
             relationships
         );
@@ -322,7 +388,8 @@ public final class GraphFactory {
 
     public static HugeGraph create(
         GraphSchema graphSchema,
-        IdMap idMap,
+        long nodeCount,
+        NodeLabels nodeLabels,
         Map<String, NodePropertyValues> nodeProperties,
         SingleTypeRelationships relationships
     ) {
@@ -344,7 +411,8 @@ public final class GraphFactory {
         relationships.inverseTopology().ifPresent(__ -> characteristicsBuilder.inverseIndexed());
 
         return HugeGraph.create(
-            idMap,
+            nodeCount,
+            nodeLabels,
             graphSchema,
             characteristicsBuilder.build(),
             nodeProperties,

@@ -55,7 +55,8 @@ class HugeGraphCursorReuseTest {
             .build();
 
         var mockGraph = HugeGraph.create(
-            baseGraph.idMap,
+            baseGraph.nodeCount(),
+            baseGraph,
             baseGraph.schema(),
             baseGraph.characteristics,
             Map.of(),
@@ -74,7 +75,9 @@ class HugeGraphCursorReuseTest {
     private static final class TestAdjacencyList implements AdjacencyList {
         private final LongAdder cursorInstanceCounter;
 
-        private TestAdjacencyList() {this.cursorInstanceCounter = new LongAdder();}
+        private TestAdjacencyList() {
+            this.cursorInstanceCounter = new LongAdder();
+        }
 
         public long cursorInstanceCount() {
             return cursorInstanceCounter.longValue();

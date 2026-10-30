@@ -41,9 +41,9 @@ import static org.neo4j.gds.TestSupport.assertGraphEquals;
 class GraphStoreNodeVisitorTest {
     @GdlGraph
     static String DB_CYPHER = "CREATE" +
-                              "  (a:A {prop1: 42L, prop2: [1.0, 2.0]})" +
-                              ", (b:A {prop1: 43L, prop2: [3.0, 4.0]})" +
-                              ", (c:B {prop3: 13.37D})";
+        "  (a:A {prop1: 42L, prop2: [1.0, 2.0]})" +
+        ", (b:A {prop1: 43L, prop2: [3.0, 4.0]})" +
+        ", (c:B {prop3: 13.37D})";
 
     @Inject
     private GraphStore graphStore;
@@ -86,6 +86,7 @@ class GraphStoreNodeVisitorTest {
 
         HugeGraph actualGraph = GraphFactory.create(
             graphSchema,
+            idMap.nodeCount(),
             idMap,
             nodeProperties,
             SingleTypeRelationships.EMPTY

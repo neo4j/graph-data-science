@@ -52,8 +52,8 @@ class NativeFactoryTest {
 
     @Test
     void memoryEstimationBitMapDisabled() {
-        var expectedMinUsage = 3400612760L;
-        var expectedMaxUsage = 4600799552L;
+        var expectedMinUsage = 3400612768L;
+        var expectedMaxUsage = 4600799560L;
         GraphDimensions dimensions = ImmutableGraphDimensions.builder()
             .nodeCount(100_000_000L)
             .relCountUpperBound(500_000_000L)
@@ -136,10 +136,14 @@ class NativeFactoryTest {
             .build();
 
         NodeProjections nodeProjections = NodeProjections.all();
-        RelationshipProjections relationshipProjections = new RelationshipProjections(Map.of(
-            RelationshipType.of("TYPE1"), new RelationshipProjection("TYPE1", Orientation.NATURAL),
-            RelationshipType.of("TYPE2"), new RelationshipProjection("TYPE2", Orientation.NATURAL)
-        ));
+        RelationshipProjections relationshipProjections = new RelationshipProjections(
+            Map.of(
+                RelationshipType.of("TYPE1"),
+                new RelationshipProjection("TYPE1", Orientation.NATURAL),
+                RelationshipType.of("TYPE2"),
+                new RelationshipProjection("TYPE2", Orientation.NATURAL)
+            )
+        );
 
         MemoryTree estimate = CSRGraphStoreFactory
             .getMemoryEstimation(nodeProjections, relationshipProjections, true)
@@ -153,14 +157,16 @@ class NativeFactoryTest {
     void shouldCleanTaskOnValidateFailure() {
         var progressTrackerMock = mock(ProgressTracker.class);
 
-        var nativeFactorySpy = spy(new NativeFactory(
-            mock(GraphProjectFromStoreConfig.class),
-            mock(GraphLoaderContext.class),
-            PlainSimpleRequestCorrelationId.create(),
-            mock(GraphDimensions.class),
-            progressTrackerMock,
-            mock(ExecutorService.class)
-        ));
+        var nativeFactorySpy = spy(
+            new NativeFactory(
+                mock(GraphProjectFromStoreConfig.class),
+                mock(GraphLoaderContext.class),
+                PlainSimpleRequestCorrelationId.create(),
+                mock(GraphDimensions.class),
+                progressTrackerMock,
+                mock(ExecutorService.class)
+            )
+        );
 
         doThrow(new IllegalArgumentException("Intentionally failing validation")).when(nativeFactorySpy).validate();
 

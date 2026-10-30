@@ -38,7 +38,7 @@ public class DirectedEdgeSplitter extends EdgeSplitter {
 
     public DirectedEdgeSplitter(
         Optional<Long> maybeSeed,
-        IdMap rootNodes,
+        long rootNodeCount,
         IdMap sourceLabels,
         IdMap targetLabels,
         RelationshipType selectedRelationshipType,
@@ -47,7 +47,7 @@ public class DirectedEdgeSplitter extends EdgeSplitter {
     ) {
         super(
             maybeSeed,
-            rootNodes,
+            rootNodeCount,
             sourceLabels,
             targetLabels,
             selectedRelationshipType,
@@ -68,13 +68,14 @@ public class DirectedEdgeSplitter extends EdgeSplitter {
             partition -> (Runnable) () -> {
                 var concurrentGraph = graph.concurrentCopy();
                 partition.consume(nodeId -> concurrentGraph.forEachRelationship(nodeId, (s, t) -> {
-                        if (isValidNodePair.apply(s, t)) {
-                            validRelationshipCountAdder.add(1);
-                        }
-                        return true;
-                    })
+                    if (isValidNodePair.apply(s, t)) {
+                        validRelationshipCountAdder.add(1);
+                    }
+                    return true;
+                })
                 );
-            }, Optional.empty()
+            },
+            Optional.empty()
         );
 
         RunWithConcurrency.builder().concurrency(concurrency).tasks(countValidRelationshipTasks).run();

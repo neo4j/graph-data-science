@@ -29,7 +29,6 @@ import org.neo4j.gds.Orientation;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.ResourceUtil;
 import org.neo4j.gds.TestProgressTrackerHelper;
-import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.ComposedIdMap;
 import org.neo4j.gds.api.nodes.NodeSeeder;
@@ -39,7 +38,6 @@ import org.neo4j.gds.collections.hsa.HugeSparseLongArray;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.loading.ArrayIdMap;
-import org.neo4j.gds.core.loading.CSRGraphStoreUtil;
 import org.neo4j.gds.core.loading.LabelInformationBuilders;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.core.loading.construction.RelationshipsBuilder;
@@ -66,22 +64,20 @@ import static org.neo4j.gds.assertj.Extractors.removingThreadId;
 class HashGNNTest {
 
     @GdlGraph(graphNamePrefix = "binary")
-    private static final String BINARY_GRAPH =
-        "CREATE" +
-            "  (a:N {f1: 1, f2: [0.0, 0.0]})" +
-            ", (b:N {f1: 0, f2: [1.0, 0.0]})" +
-            ", (c:N {f1: 0, f2: [0.0, 1.0]})" +
-            ", (b)-[:R]->(a)" +
-            ", (b)-[:R]->(c)";
+    private static final String BINARY_GRAPH = "CREATE" +
+        "  (a:N {f1: 1, f2: [0.0, 0.0]})" +
+        ", (b:N {f1: 0, f2: [1.0, 0.0]})" +
+        ", (c:N {f1: 0, f2: [0.0, 1.0]})" +
+        ", (b)-[:R]->(a)" +
+        ", (b)-[:R]->(c)";
 
     @GdlGraph(graphNamePrefix = "double")
-    private static final String DOUBLE_GRAPH =
-        "CREATE" +
-            "  (a:N {f1: 1.1, f2: [1.3, 2.0]})" +
-            ", (b:N {f1: 1.5, f2: [-3.1, 1.6]})" +
-            ", (c:N {f1: -0.6, f2: [0.0, -1.0]})" +
-            ", (b)-[:R]->(a)" +
-            ", (b)-[:R]->(c)";
+    private static final String DOUBLE_GRAPH = "CREATE" +
+        "  (a:N {f1: 1.1, f2: [1.3, 2.0]})" +
+        ", (b:N {f1: 1.5, f2: [-3.1, 1.6]})" +
+        ", (c:N {f1: -0.6, f2: [0.0, -1.0]})" +
+        ", (b)-[:R]->(a)" +
+        ", (b)-[:R]->(c)";
 
     @Inject
     private Graph binaryGraph;
@@ -295,10 +291,12 @@ class HashGNNTest {
 
         var bHasUniqueFeature = false;
         for (int component = 0; component < binarizationDimension; component++) {
-            assertThat(embeddingB[component]).isGreaterThanOrEqualTo(Math.max(
-                embeddingABefore[component],
-                embeddingCBefore[component]
-            ));
+            assertThat(embeddingB[component]).isGreaterThanOrEqualTo(
+                Math.max(
+                    embeddingABefore[component],
+                    embeddingCBefore[component]
+                )
+            );
             if (embeddingB[component] > Math.max(embeddingABefore[component], embeddingCBefore[component])) {
                 bHasUniqueFeature = true;
             }
@@ -356,10 +354,12 @@ class HashGNNTest {
         double[] embeddingABefore = resultBefore.doubleArrayValue(doubleMappedIdFunction.of("a"));
         double[] embeddingCBefore = resultBefore.doubleArrayValue(doubleMappedIdFunction.of("c"));
         for (int component = 0; component < binarizationDimension; component++) {
-            assertThat(embeddingB[component]).isEqualTo(Math.max(
-                embeddingABefore[component],
-                embeddingCBefore[component]
-            ));
+            assertThat(embeddingB[component]).isEqualTo(
+                Math.max(
+                    embeddingABefore[component],
+                    embeddingCBefore[component]
+                )
+            );
         }
 
         assertThat(result.doubleArrayValue(0).length).isEqualTo(binarizationDimension);
@@ -507,7 +507,8 @@ class HashGNNTest {
                 firstOriginalToMappedBuilder.build(),
                 nodeCount,
                 nodeCount - 1
-            ), LabelInformationBuilders.singleLabel(NodeLabel.of("hello")).build(nodeCount, firstMappedToOriginal::get)
+            ),
+            LabelInformationBuilders.singleLabel(NodeLabel.of("hello")).build(nodeCount, firstMappedToOriginal::get)
         );
         RelationshipsBuilder firstRelationshipsBuilder = GraphFactory.initRelationshipsBuilder()
             .nodes(firstIdMap)
@@ -531,7 +532,8 @@ class HashGNNTest {
                 secondOriginalToMappedBuilder.build(),
                 nodeCount,
                 nodeCount - 1
-            ), LabelInformationBuilders.singleLabel(NodeLabel.of("hello")).build(nodeCount, secondMappedToOriginal::get)
+            ),
+            LabelInformationBuilders.singleLabel(NodeLabel.of("hello")).build(nodeCount, secondMappedToOriginal::get)
         );
         RelationshipsBuilder secondRelationshipsBuilder = GraphFactory.initRelationshipsBuilder()
             .nodes(secondIdMap)
@@ -552,23 +554,11 @@ class HashGNNTest {
         var secondRelationships = secondRelationshipsBuilder.build();
 
         var firstGraph = GraphFactory.create(firstIdMap, firstRelationships);
-        var firstGraphStore = CSRGraphStoreUtil.createFromGraph(
-            DatabaseId.random(),
-            firstGraph,
-            Optional.empty(),
-            new Concurrency(1)
-        );
-        var firstNodeSeeder = firstGraphStore.nodeSeeder(firstGraph.rootNodeMapping());
-        var firstNodeTranslator = firstGraphStore.nodeTranslator(firstGraph.rootNodeMapping());
+        NodeSeeder firstNodeSeeder = firstIdMap.nodeTranslator()::toOriginalNodeId;
+        var firstNodeTranslator = firstIdMap.nodeTranslator();
         var secondGraph = GraphFactory.create(secondIdMap, secondRelationships);
-        var secondGraphStore = CSRGraphStoreUtil.createFromGraph(
-            DatabaseId.random(),
-            secondGraph,
-            Optional.empty(),
-            new Concurrency(1)
-        );
-        var secondNodeSeeder = secondGraphStore.nodeSeeder(secondGraph.rootNodeMapping());
-        var secondNodeTranslator = secondGraphStore.nodeTranslator(secondGraph.rootNodeMapping());
+        NodeSeeder secondNodeSeeder = secondIdMap.nodeTranslator()::toOriginalNodeId;
+        var secondNodeTranslator = secondIdMap.nodeTranslator();
 
         var config = HashGNNStreamConfigImpl
             .builder()

@@ -38,7 +38,8 @@ public final class TreeProducer {
 
     private static final String WEIGHT_PROPERTY = "weight";
 
-    private TreeProducer() {}
+    private TreeProducer() {
+    }
 
     static TreeStructure createTree(
         GrowthResult growthResult,

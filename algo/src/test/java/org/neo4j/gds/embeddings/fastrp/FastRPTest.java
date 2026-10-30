@@ -27,7 +27,6 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.TestProgressTrackerHelper;
-import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.ComposedIdMap;
@@ -38,8 +37,8 @@ import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.collections.hsa.HugeSparseLongArray;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.huge.DirectIdMap;
 import org.neo4j.gds.core.loading.ArrayIdMap;
-import org.neo4j.gds.core.loading.CSRGraphStoreUtil;
 import org.neo4j.gds.core.loading.LabelInformationBuilders;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.core.loading.construction.RelationshipsBuilder;
@@ -70,34 +69,32 @@ class FastRPTest {
     private static final int DEFAULT_EMBEDDING_DIMENSION = 128;
 
     @GdlGraph(graphNamePrefix = "array")
-    private static final String X =
-        "CREATE" +
-            "  (a:Node1 {f: [0.4, 1.3, 1.4]})" +
-            ", (b:Node1 {f: [2.1, 0.5, 1.8]})" +
-            ", (c:Node2 {f: [-0.3, 0.8, 2.8]})" +
-            ", (d:Isolated {f: [2.5, 8.1, 1.3]})" +
-            ", (e:Isolated {f: [0.6, 0.5, 5.2]})" +
-            ", (a)-[:REL {weight: 2.0}]->(b)" +
-            ", (b)-[:REL {weight: 1.0}]->(a)" +
-            ", (a)-[:REL {weight: 1.0}]->(c)" +
-            ", (c)-[:REL {weight: 1.0}]->(a)" +
-            ", (b)-[:REL {weight: 1.0}]->(c)" +
-            ", (c)-[:REL {weight: 1.0}]->(b)";
+    private static final String X = "CREATE" +
+        "  (a:Node1 {f: [0.4, 1.3, 1.4]})" +
+        ", (b:Node1 {f: [2.1, 0.5, 1.8]})" +
+        ", (c:Node2 {f: [-0.3, 0.8, 2.8]})" +
+        ", (d:Isolated {f: [2.5, 8.1, 1.3]})" +
+        ", (e:Isolated {f: [0.6, 0.5, 5.2]})" +
+        ", (a)-[:REL {weight: 2.0}]->(b)" +
+        ", (b)-[:REL {weight: 1.0}]->(a)" +
+        ", (a)-[:REL {weight: 1.0}]->(c)" +
+        ", (c)-[:REL {weight: 1.0}]->(a)" +
+        ", (b)-[:REL {weight: 1.0}]->(c)" +
+        ", (c)-[:REL {weight: 1.0}]->(b)";
 
     @GdlGraph(graphNamePrefix = "scalar")
-    private static final String Y =
-        "CREATE" +
-            "  (a:Node1 {f1: 0.4, f2: 1.3, f3: 1.4})" +
-            ", (b:Node1 {f1: 2.1, f2: 0.5, f3: 1.8})" +
-            ", (c:Node2 {f1: -0.3, f2: 0.8, f3: 2.8})" +
-            ", (d:Isolated {f1: 2.5, f2: 8.1, f3: 1.3})" +
-            ", (e:Isolated {f1: -0.6, f2: 0.5, f3: 5.2})" +
-            ", (a)-[:REL {weight: 2.0}]->(b)" +
-            ", (b)-[:REL {weight: 1.0}]->(a)" +
-            ", (a)-[:REL {weight: 1.0}]->(c)" +
-            ", (c)-[:REL {weight: 1.0}]->(a)" +
-            ", (b)-[:REL {weight: 1.0}]->(c)" +
-            ", (c)-[:REL {weight: 1.0}]->(b)";
+    private static final String Y = "CREATE" +
+        "  (a:Node1 {f1: 0.4, f2: 1.3, f3: 1.4})" +
+        ", (b:Node1 {f1: 2.1, f2: 0.5, f3: 1.8})" +
+        ", (c:Node2 {f1: -0.3, f2: 0.8, f3: 2.8})" +
+        ", (d:Isolated {f1: 2.5, f2: 8.1, f3: 1.3})" +
+        ", (e:Isolated {f1: -0.6, f2: 0.5, f3: 5.2})" +
+        ", (a)-[:REL {weight: 2.0}]->(b)" +
+        ", (b)-[:REL {weight: 1.0}]->(a)" +
+        ", (a)-[:REL {weight: 1.0}]->(c)" +
+        ", (c)-[:REL {weight: 1.0}]->(a)" +
+        ", (b)-[:REL {weight: 1.0}]->(c)" +
+        ", (c)-[:REL {weight: 1.0}]->(b)";
 
     @Inject
     private Graph scalarGraph;
@@ -1073,15 +1070,14 @@ class FastRPTest {
     class MissingProperties {
 
         @GdlGraph
-        private static final String DB_CYPHER =
-            "CREATE" +
-                "  (a:N { prop: 1 })" +
-                ", (b:N)" +
-                ", (c:NaNRelWeight)" +
-                ", (d:NaNRelWeight)" +
-                ", (a)-[:REL]->(b)" +
-                ", (c)-[:REL]->(d)" +
-                ", (d)-[:REL {weight: 1.0}]->(d)";
+        private static final String DB_CYPHER = "CREATE" +
+            "  (a:N { prop: 1 })" +
+            ", (b:N)" +
+            ", (c:NaNRelWeight)" +
+            ", (d:NaNRelWeight)" +
+            ", (a)-[:REL]->(b)" +
+            ", (c)-[:REL]->(d)" +
+            ", (d)-[:REL {weight: 1.0}]->(d)";
 
         @Inject
         private GraphStore graphStore;
@@ -1179,20 +1175,7 @@ class FastRPTest {
         int embeddingDimension = 32;
         long degree = 4;
 
-        var firstMappedToOriginal = HugeLongArray.newArray(nodeCount);
-        firstMappedToOriginal.setAll(nodeId -> nodeId);
-        var firstOriginalToMappedBuilder = HugeSparseLongArray.builder(nodeCount);
-        for (long nodeId = 0; nodeId < nodeCount; nodeId++) {
-            firstOriginalToMappedBuilder.set(nodeId, nodeId);
-        }
-        ComposedIdMap firstIdMap = ComposedIdMap.of(
-            new ArrayIdMap(
-                firstMappedToOriginal,
-                firstOriginalToMappedBuilder.build(),
-                nodeCount,
-                nodeCount - 1
-            ), LabelInformationBuilders.singleLabel(NodeLabel.of("hello")).build(nodeCount, firstMappedToOriginal::get)
-        );
+        var firstIdMap = new DirectIdMap(nodeCount);
         RelationshipsBuilder firstRelationshipsBuilder = GraphFactory.initRelationshipsBuilder()
             .nodes(firstIdMap)
             .relationshipType(RelationshipType.of("REL"))
@@ -1216,7 +1199,7 @@ class FastRPTest {
                 nodeCount,
                 nodeCount - 1
             ),
-            LabelInformationBuilders.singleLabel(NodeLabel.of("hello")).build(nodeCount, secondMappedToOriginal::get)
+            LabelInformationBuilders.allNodes().build(nodeCount, secondMappedToOriginal::get)
         );
         RelationshipsBuilder secondRelationshipsBuilder = GraphFactory.initRelationshipsBuilder()
             .nodes(secondIdMap)
@@ -1238,23 +1221,13 @@ class FastRPTest {
 
         var concurrency = new Concurrency(1);
         var firstGraph = GraphFactory.create(firstIdMap, firstRelationships);
-        var firstGraphStore = CSRGraphStoreUtil.createFromGraph(
-            DatabaseId.random(),
-            firstGraph,
-            Optional.empty(),
-            concurrency
-        );
-        var firstNodeSeeder = firstGraphStore.nodeSeeder(firstGraph.rootNodeMapping());
-        var firstNodeTranslator = firstGraphStore.nodeTranslator(firstGraph.rootNodeMapping());
+
+        var firstNodeTranslator = firstIdMap.nodeTranslator();
+        NodeSeeder firstNodeSeeder = firstNodeTranslator::toOriginalNodeId;
+
         var secondGraph = GraphFactory.create(secondIdMap, secondRelationships);
-        var secondGraphStore = CSRGraphStoreUtil.createFromGraph(
-            DatabaseId.random(),
-            secondGraph,
-            Optional.empty(),
-            concurrency
-        );
-        var secondNodeSeeder = secondGraphStore.nodeSeeder(secondGraph.rootNodeMapping());
-        var secondNodeTranslator = secondGraphStore.nodeTranslator(secondGraph.rootNodeMapping());
+        var secondNodeTranslator = secondIdMap.nodeTranslator();
+        NodeSeeder secondNodeSeeder = secondNodeTranslator::toOriginalNodeId;
 
         var minBatchSize = 10_000;
         var parameters = new FastRPParameters(

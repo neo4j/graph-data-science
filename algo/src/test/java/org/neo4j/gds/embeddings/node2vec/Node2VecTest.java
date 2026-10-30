@@ -37,7 +37,6 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.TestProgressTrackerHelper;
-import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.ComposedIdMap;
@@ -48,7 +47,6 @@ import org.neo4j.gds.collections.hsa.HugeSparseLongArray;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.loading.ArrayIdMap;
-import org.neo4j.gds.core.loading.CSRGraphStoreUtil;
 import org.neo4j.gds.core.loading.LabelInformationBuilders;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.core.loading.construction.RelationshipsBuilder;
@@ -479,21 +477,10 @@ class Node2VecTest {
         var secondRelationships = secondRelationshipsBuilder.build();
 
         var firstGraph = GraphFactory.create(firstIdMap, firstRelationships);
-        var firstGraphStore = CSRGraphStoreUtil.createFromGraph(
-            DatabaseId.random(),
-            firstGraph,
-            Optional.empty(),
-            new Concurrency(1)
-        );
-        var firstNodeTranslator = firstGraphStore.nodeTranslator(firstGraph.rootNodeMapping());
+        var firstNodeTranslator = firstIdMap.nodeTranslator();
+
         var secondGraph = GraphFactory.create(secondIdMap, secondRelationships);
-        var secondGraphStore = CSRGraphStoreUtil.createFromGraph(
-            DatabaseId.random(),
-            secondGraph,
-            Optional.empty(),
-            new Concurrency(1)
-        );
-        var secondNodeTranslator = secondGraphStore.nodeTranslator(secondGraph.rootNodeMapping());
+        var secondNodeTranslator = secondIdMap.nodeTranslator();
 
         var walkParameters = new SamplingWalkParameters(
             TranslatedInputNodes.EMPTY,
@@ -519,7 +506,7 @@ class Node2VecTest {
         var firstEmbeddings = Node2Vec.create(
             Log.noOpLog(),
             firstGraph,
-            firstGraphStore.nodeSeeder(firstGraph.rootNodeMapping()),
+            firstNodeTranslator::toOriginalNodeId,
             firstNodeTranslator,
             new Node2VecParameters(walkParameters, trainParameters, new Concurrency(4), Optional.of(1337L), false),
             ProgressTracker.NULL_TRACKER,
@@ -529,7 +516,7 @@ class Node2VecTest {
         var secondEmbeddings = Node2Vec.create(
             Log.noOpLog(),
             secondGraph,
-            secondGraphStore.nodeSeeder(secondGraph.rootNodeMapping()),
+            secondNodeTranslator::toOriginalNodeId,
             secondNodeTranslator,
             new Node2VecParameters(walkParameters, trainParameters, new Concurrency(4), Optional.of(1337L), false),
             ProgressTracker.NULL_TRACKER,

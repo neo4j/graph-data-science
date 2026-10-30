@@ -60,7 +60,7 @@ class SimilarityWrite {
         boolean shouldComputeDistribution,
         TerminationFlag terminationFlag
     ) {
-        var similarityGraphResult =  new SimilarityGraphBuilder(
+        var similarityGraphResult = new SimilarityGraphBuilder(
             graph,
             concurrencyConfiguration.concurrency(),
             terminationFlag,

@@ -28,18 +28,20 @@ class LeidenMemoryEstimateDefinitionTest {
 
     @ParameterizedTest(name = "Concurrency: {0}")
     @CsvSource({
-        "1, 18361368,25830360",
-        "4, 20788992,34314960"
+        "1, 18361376,25830368",
+        "4, 20789000,34314968"
     })
-    void shouldEstimateMemory(int concurrency,long expectedMin, long expectedMax) {
-        var estimate = new LeidenMemoryEstimateDefinition(new LeidenMemoryEstimationParameters(
-            null,
-            false,
-            3
-        )).memoryEstimation();
+    void shouldEstimateMemory(int concurrency, long expectedMin, long expectedMax) {
+        var estimate = new LeidenMemoryEstimateDefinition(
+            new LeidenMemoryEstimationParameters(
+                null,
+                false,
+                3
+            )
+        ).memoryEstimation();
 
         MemoryEstimationAssert.assertThat(estimate)
-            .memoryRange(10_1000,100_000, new Concurrency(concurrency))
-            .hasRange(expectedMin,expectedMax);
+            .memoryRange(10_1000, 100_000, new Concurrency(concurrency))
+            .hasRange(expectedMin, expectedMax);
     }
 }

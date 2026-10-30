@@ -35,7 +35,8 @@ import org.neo4j.gds.ml.linkmodels.LinkPredictionResult;
 
 import java.util.List;
 
-class LinkPredictionPipelineWriteToResultStoreStep implements WriteStep<LinkPredictionResult, LinkPredictionPredictWriteMetadata> {
+class LinkPredictionPipelineWriteToResultStoreStep implements
+    WriteStep<LinkPredictionResult, LinkPredictionPredictWriteMetadata> {
     private final Log log;
     private final LinkPredictionPredictPipelineWriteConfig configuration;
     private final org.neo4j.gds.termination.TerminationFlag terminationFlag;
@@ -98,19 +99,20 @@ class LinkPredictionPipelineWriteToResultStoreStep implements WriteStep<LinkPred
 
         var relationships = relationshipsBuilder.build();
 
-        graphResources.resultStore().add(
-            jobId,
-            new ResultStoreEntry.RelationshipsFromGraph(
-                configuration.writeRelationshipType(),
-                configuration.writeProperty(),
-                // the predicted relationships use root node ids
-                SingleTypeRelationshipIterator.exportRelationships(
-                    relationships,
-                    RootNodeMapping.identity(rootNodeMapping.rootNodeCount())
-                ),
-                graphResources.graphStore().nodeTranslator()
-            )
-        );
+        graphResources.resultStore()
+            .add(
+                jobId,
+                new ResultStoreEntry.RelationshipsFromGraph(
+                    configuration.writeRelationshipType(),
+                    configuration.writeProperty(),
+                    // the predicted relationships use root node ids
+                    SingleTypeRelationshipIterator.exportRelationships(
+                        relationships,
+                        RootNodeMapping.identity(rootNodeMapping.rootNodeCount())
+                    ),
+                    graphResources.graphStore().nodeTranslator()
+                )
+            );
 
         return new LinkPredictionPredictWriteMetadata(
             new RelationshipsWritten(relationships.count()),

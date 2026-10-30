@@ -34,7 +34,6 @@ public final class ComposedIdMap implements IdMap {
 
     public static ComposedIdMap of(NodeTranslator nodeTranslator, LabelInformation labelInformation) {
         return new ComposedIdMap(nodeTranslator, labelInformation);
-
     }
 
     private ComposedIdMap(NodeTranslator nodeTranslator, LabelInformation labelInformation) {
@@ -104,6 +103,5 @@ public final class ComposedIdMap implements IdMap {
     @Override
     public Optional<FilteredIdMap> withFilteredLabels(Collection<NodeLabel> nodeLabels, Concurrency concurrency) {
         return FilteredIdMaps.withFilteredLabels(this, this.nodeTranslator, nodeLabels, concurrency);
-
     }
 }

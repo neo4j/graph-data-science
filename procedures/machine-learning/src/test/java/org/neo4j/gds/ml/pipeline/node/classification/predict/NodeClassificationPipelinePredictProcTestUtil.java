@@ -49,15 +49,15 @@ final class NodeClassificationPipelinePredictProcTestUtil {
 
     static final String GRAPH_NAME = "g";
 
-    static final String TEST_GRAPH_QUERY =
-        "CREATE " +
+    static final String TEST_GRAPH_QUERY = "CREATE " +
         " (n1:N {a: -1.36753705, b:  1.46853155})" +
         ", (n2:N {a: -1.45431768, b: -1.67820474})" +
         ", (n3:N {a: -0.34216825, b: -1.31498086})" +
         ", (n4:N {a: -0.60765016, b:  1.0186564})" +
         ", (n5:N {a: -0.48403364, b: -0.49152604})";
 
-    private NodeClassificationPipelinePredictProcTestUtil() {}
+    private NodeClassificationPipelinePredictProcTestUtil() {
+    }
 
     static void addPipelineModelWithFeatures(
         ModelCatalog modelCatalog,
@@ -75,10 +75,12 @@ final class NodeClassificationPipelinePredictProcTestUtil {
         List<String> nodeFeatures
     ) {
         var pipeline = NodePropertyPredictPipeline.from(
-            Stream.of(NodePropertyStepFactory.createNodePropertyStep(
-                "degree",
-                Map.of("mutateProperty", "degree")
-            )),
+            Stream.of(
+                NodePropertyStepFactory.createNodePropertyStep(
+                    "degree",
+                    Map.of("mutateProperty", "degree")
+                )
+            ),
             Stream.concat(nodeFeatures.stream(), Stream.of("degree"))
                 .map(NodeFeatureStep::of)
         );
@@ -153,7 +155,7 @@ final class NodeClassificationPipelinePredictProcTestUtil {
             Arguments.of("g", pipelineExecutorEstimation),
             Arguments.of(
                 Map.of("nodeProjection", "*", "relationshipProjection", "*"),
-                MemoryRange.of(296_152)
+                MemoryRange.of(296_160)
             )
         );
     }

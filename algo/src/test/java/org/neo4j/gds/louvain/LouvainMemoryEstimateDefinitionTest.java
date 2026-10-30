@@ -39,20 +39,20 @@ class LouvainMemoryEstimateDefinitionTest {
     static Stream<Arguments> memoryEstimationTuples() {
         return Stream.of(
 
-            arguments(1, 1, true, 6414137, 23057696),
-            arguments(1, 1, false, 6414137, 23057696),
-            arguments(1, 10, true, 6414137, 30258056),
-            arguments(1, 10, false, 6414137, 23857736),
+            arguments(1, 1, true, 6414137, 23057704),
+            arguments(1, 1, false, 6414137, 23057704),
+            arguments(1, 10, true, 6414137, 30258064),
+            arguments(1, 10, false, 6414137, 23857744),
 
-            arguments(4, 1, true, 6417425, 29057960),
-            arguments(4, 1, false, 6417425, 29057960),
-            arguments(4, 10, true, 6417425, 36258320),
-            arguments(4, 10, false, 6417425, 29858000),
+            arguments(4, 1, true, 6417425, 29057968),
+            arguments(4, 1, false, 6417425, 29057968),
+            arguments(4, 10, true, 6417425, 36258328),
+            arguments(4, 10, false, 6417425, 29858008),
 
-            arguments(42, 1, true, 6459073, 105061304),
-            arguments(42, 1, false, 6459073, 105061304),
-            arguments(42, 10, true, 6459073, 112261664),
-            arguments(42, 10, false, 6459073, 105861344)
+            arguments(42, 1, true, 6459073, 105061312),
+            arguments(42, 1, false, 6459073, 105061312),
+            arguments(42, 10, true, 6459073, 112261672),
+            arguments(42, 10, false, 6459073, 105861352)
 
         );
     }
@@ -78,9 +78,9 @@ class LouvainMemoryEstimateDefinitionTest {
 
         var memoryEstimation = new LouvainMemoryEstimateDefinition(estimationParameters).memoryEstimation();
 
-        MemoryEstimationAssert.assertThat(memoryEstimation).
-            memoryRange(nodeCount,relCount, concurrency)
-            .hasRange(expectedMinBytes,expectedMaxBytes);
+        MemoryEstimationAssert.assertThat(memoryEstimation)
+            .memoryRange(nodeCount, relCount, concurrency)
+            .hasRange(expectedMinBytes, expectedMaxBytes);
     }
 
     @Test
@@ -109,7 +109,7 @@ class LouvainMemoryEstimateDefinitionTest {
         var concurrency = new Concurrency(1);
         MemoryTree memoryTree = memoryEstimation.estimate(dimensionsWithoutProperties, concurrency);
         MemoryTree memoryTreeOneProperty = memoryEstimation.estimate(dimensionsWithOneProperty, concurrency);
-        MemoryTree memoryTreeTwoProperties =  memoryEstimation.estimate(dimensionsWithTwoProperties, concurrency);
+        MemoryTree memoryTreeTwoProperties = memoryEstimation.estimate(dimensionsWithTwoProperties, concurrency);
 
         assertEquals(memoryTree.memoryUsage(), memoryTreeOneProperty.memoryUsage());
         assertEquals(memoryTreeOneProperty.memoryUsage(), memoryTreeTwoProperties.memoryUsage());

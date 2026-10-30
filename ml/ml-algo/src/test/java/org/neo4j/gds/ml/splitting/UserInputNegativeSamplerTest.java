@@ -45,8 +45,7 @@ import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 class UserInputNegativeSamplerTest {
 
     @GdlGraph(orientation = Orientation.UNDIRECTED, idOffset = 5000)
-    static String gdl =
-        "(a1:A), " +
+    static String gdl = "(a1:A), " +
         "(a2:A), " +
         "(a3:A), " +
         "(a4:A), " +
@@ -73,19 +72,19 @@ class UserInputNegativeSamplerTest {
         var sampler = new UserInputNegativeSampler(
             graph,
             nodeTranslator,
-            (double) 1/3,
+            (double) 1 / 3,
             Optional.of(42L),
             List.of(NodeLabel.of("A")),
             List.of(NodeLabel.of("A"))
         );
 
         var testBuilder = GraphFactory.initRelationshipsBuilder()
-            .nodes(graph)
+            .nodeCount(graph.nodeCount())
             .propertyConfigs(List.of(new GraphFactory.PropertyConfig("property", Aggregation.SINGLE)))
             .relationshipType(RelationshipType.of("TEST"))
             .build();
         var trainBuilder = GraphFactory.initRelationshipsBuilder()
-            .nodes(graph)
+            .nodeCount(graph.nodeCount())
             .propertyConfigs(List.of(new GraphFactory.PropertyConfig("property", Aggregation.SINGLE)))
             .relationshipType(RelationshipType.of("TRAIN"))
             .build();
@@ -123,19 +122,24 @@ class UserInputNegativeSamplerTest {
 
     @Test
     void shouldValidateNegativeExamplesRespectNodeLabels() {
-        assertThatThrownBy(() -> new UserInputNegativeSampler(
-            graph,
-            nodeTranslator,
-            (double) 1 / 3,
-            Optional.of(42L),
-            List.of(NodeLabel.of("B")),
-            List.of(NodeLabel.of("A"))
-        ))
+        assertThatThrownBy(
+            () -> new UserInputNegativeSampler(
+                graph,
+                nodeTranslator,
+                (double) 1 / 3,
+                Optional.of(42L),
+                List.of(NodeLabel.of("B")),
+                List.of(NodeLabel.of("A"))
+            )
+        )
             .isInstanceOf(IllegalArgumentException.class)
-            .hasMessageContaining(formatWithLocale("There is a relationship of negativeRelationshipType between nodes %d and %d. " +
-                                  "The nodes have types [NodeLabel{name='A'}] and [NodeLabel{name='A'}]. " +
-                                  "However, they need to be between [NodeLabel{name='B'}] and [NodeLabel{name='A'}].",
-                idFunction.of("a1"), idFunction.of("a2")
+            .hasMessageContaining(
+                formatWithLocale(
+                    "There is a relationship of negativeRelationshipType between nodes %d and %d. " +
+                        "The nodes have types [NodeLabel{name='A'}] and [NodeLabel{name='A'}]. " +
+                        "However, they need to be between [NodeLabel{name='B'}] and [NodeLabel{name='A'}].",
+                    idFunction.of("a1"),
+                    idFunction.of("a2")
                 )
             );
     }

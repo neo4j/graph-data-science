@@ -33,8 +33,8 @@ class PrizeSteinerTreeMemoryEstimateDefinitionTest {
 
     static Stream<Arguments> memoryEstimationTuples() {
         return Stream.of(
-            arguments(100_000,500_000, 58_039_297L, 64_018_904L),
-            arguments(100_000,2_000_000, 148_039_297L, 154_018_904L)
+            arguments(100_000, 500_000, 58039297, 64018912),
+            arguments(100_000, 2_000_000, 148039297, 154018912)
         );
     }
 
@@ -44,9 +44,9 @@ class PrizeSteinerTreeMemoryEstimateDefinitionTest {
 
         var memoryEstimation = new PrizeSteinerTreeMemoryEstimateDefinition().memoryEstimation();
 
-        MemoryEstimationAssert.assertThat(memoryEstimation).
-            memoryRange(nodeCount,relCount, new Concurrency(1))
-            .hasRange(expectedMin,expectedMax);
+        MemoryEstimationAssert.assertThat(memoryEstimation)
+            .memoryRange(nodeCount, relCount, new Concurrency(1))
+            .hasRange(expectedMin, expectedMax);
 
     }
 

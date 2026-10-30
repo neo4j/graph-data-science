@@ -59,7 +59,7 @@ public interface Graph extends GraphNodes, IdMap, Degrees, RelationshipIterator,
 
     /**
      * @deprecated use the graph store's {@link NodeTranslator}, combined with
-     *     {@link #rootNodeMapping()} for filtered graphs, instead.
+     *             {@link #rootNodeMapping()} for filtered graphs, instead.
      */
     @Override
     @Deprecated
@@ -67,7 +67,7 @@ public interface Graph extends GraphNodes, IdMap, Degrees, RelationshipIterator,
 
     /**
      * @deprecated use the graph store's {@link NodeTranslator}, combined with
-     *     {@link #rootNodeMapping()} for filtered graphs, instead.
+     *             {@link #rootNodeMapping()} for filtered graphs, instead.
      */
     @Override
     @Deprecated
@@ -119,6 +119,7 @@ public interface Graph extends GraphNodes, IdMap, Degrees, RelationshipIterator,
     /**
      * Whether the graph is guaranteed to have no parallel relationships.
      * If this returns {@code false} it still may be parallel-free, but we do not know.
+     * 
      * @return {@code true} iff the graph has maximum one relationship between each pair of nodes.
      */
     boolean isMultiGraph();
@@ -138,9 +139,11 @@ public interface Graph extends GraphNodes, IdMap, Degrees, RelationshipIterator,
      *
      * The {@code sourceNodeId} must be a node id existing in the graph.
      * The {@code offset} parameter is 0-indexed and must be positive.
-     * If {@code offset} is greater than the number of targets for {@code sourceNodeId}, {@link IdMap#NOT_FOUND -1} is returned.
+     * If {@code offset} is greater than the number of targets for {@code sourceNodeId}, {@link IdMap#NOT_FOUND -1} is
+     * returned.
      *
-     * It is undefined behavior if the {@code sourceNodeId} does not exist in the graph or the {@code offset} is negative.
+     * It is undefined behavior if the {@code sourceNodeId} does not exist in the graph or the {@code offset} is
+     * negative.
      *
      * @param offset the {@code n}-th target to return. Must be positive.
      * @return the target at the {@code offset} or {@link IdMap#NOT_FOUND -1} if there is no such target.

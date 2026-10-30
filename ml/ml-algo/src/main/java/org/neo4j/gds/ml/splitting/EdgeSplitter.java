@@ -45,20 +45,20 @@ public abstract class EdgeSplitter {
 
     private final IdMap sourceNodes;
     private final IdMap targetNodes;
-    private final IdMap rootNodes;
+    private final long rootNodeCount;
 
     final Concurrency concurrency;
 
     EdgeSplitter(
         Optional<Long> maybeSeed,
-        IdMap rootNodes,
+        long rootNodeCount,
         IdMap sourceNodes,
         IdMap targetNodes,
         RelationshipType selectedRelationshipType,
         RelationshipType remainingRelationshipType,
         Concurrency concurrency
     ) {
-        this.rootNodes = rootNodes;
+        this.rootNodeCount = rootNodeCount;
         this.selectedRelationshipType = selectedRelationshipType;
         this.remainingRelationshipType = remainingRelationshipType;
         this.rng = new Random();
@@ -77,12 +77,14 @@ public abstract class EdgeSplitter {
         var rootNodeMapping = graph.rootNodeMapping();
         var sourceMapping = sourceNodes.rootNodeMapping();
         var targetMapping = targetNodes.rootNodeMapping();
-        LongLongPredicate isValidNodePair = (s, t) ->
-            sourceMapping.containsRootNodeId(rootNodeMapping.toRootNodeId(s))
-                && targetMapping.containsRootNodeId(rootNodeMapping.toRootNodeId(t));
+        LongLongPredicate isValidNodePair = (
+            s,
+            t
+        ) -> sourceMapping.containsRootNodeId(rootNodeMapping.toRootNodeId(s)) && targetMapping
+            .containsRootNodeId(rootNodeMapping.toRootNodeId(t));
 
         RelationshipsBuilder selectedRelsBuilder = newRelationshipsBuilder(
-            rootNodes,
+            rootNodeCount,
             selectedRelationshipType,
             Direction.DIRECTED,
             Optional.of(EdgeSplitter.RELATIONSHIP_PROPERTY)
@@ -93,7 +95,12 @@ public abstract class EdgeSplitter {
         RelationshipsBuilder remainingRelsBuilder;
         RelationshipWithPropertyConsumer remainingRelsConsumer;
 
-        remainingRelsBuilder = newRelationshipsBuilder(rootNodes, remainingRelationshipType, remainingRelDirection, remainingRelPropertyKey);
+        remainingRelsBuilder = newRelationshipsBuilder(
+            rootNodeCount,
+            remainingRelationshipType,
+            remainingRelDirection,
+            remainingRelPropertyKey
+        );
         remainingRelsConsumer = (s, t, w) -> {
             remainingRelsBuilder.addFromInternal(rootNodeMapping.toRootNodeId(s), rootNodeMapping.toRootNodeId(t), w);
             return true;
@@ -159,7 +166,7 @@ public abstract class EdgeSplitter {
     }
 
     private static RelationshipsBuilder newRelationshipsBuilder(
-        IdMap rootNodes,
+        long rootNodeCount,
         RelationshipType relationshipType,
         Direction direction,
         Optional<String> propertyKey
@@ -167,11 +174,13 @@ public abstract class EdgeSplitter {
         return GraphFactory.initRelationshipsBuilder()
             .relationshipType(relationshipType)
             .globalAggregation(Aggregation.SINGLE)
-            .nodes(rootNodes)
+            .nodeCount(rootNodeCount)
             .orientation(direction.toOrientation())
-            .propertyConfigs(propertyKey
-                .map(key -> List.of(new GraphFactory.PropertyConfig(key, Aggregation.SINGLE)))
-                .orElse(List.of()))
+            .propertyConfigs(
+                propertyKey
+                    .map(key -> List.of(new GraphFactory.PropertyConfig(key, Aggregation.SINGLE)))
+                    .orElse(List.of())
+            )
             .build();
     }
 
@@ -180,5 +189,6 @@ public abstract class EdgeSplitter {
         long remainingRelCount,
         RelationshipsBuilder selectedRels,
         long selectedRelCount
-    ) {}
+    ) {
+    }
 }

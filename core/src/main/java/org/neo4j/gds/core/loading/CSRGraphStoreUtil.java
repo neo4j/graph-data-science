@@ -25,7 +25,7 @@ import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.DatabaseInfo;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodeproperties.ValueType;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeLabels;
 import org.neo4j.gds.api.properties.nodes.NodeProperty;
 import org.neo4j.gds.api.properties.nodes.NodePropertyStore;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
@@ -80,19 +80,21 @@ public final class CSRGraphStoreUtil {
         return createFromSchema(
             databaseId,
             schema,
-            graph.idMap(),
+            graph.nodeCount(),
+            graph,
             graph::nodeProperties,
-            (relType)-> singleTypeRelationshipsFromGraph(graph,relationshipSchema,relType,relationshipPropertyKey),
+            (relType) -> singleTypeRelationshipsFromGraph(graph, relationshipSchema, relType, relationshipPropertyKey),
             concurrency
         );
     }
 
-    public static  CSRGraphStore createFromSchema(
+    public static CSRGraphStore createFromSchema(
         DatabaseId databaseId,
         MutableGraphSchema mutableGraphSchema,
-        IdMap idMap,
+        long nodeCount,
+        NodeLabels nodeLabels,
         Function<String, NodePropertyValues> valuesFunction,
-        Function<RelationshipType,SingleTypeRelationships> singleTypeRelationshipsSupplier,
+        Function<RelationshipType, SingleTypeRelationships> singleTypeRelationshipsSupplier,
         Concurrency concurrency
     ) {
         var nodeSchema = mutableGraphSchema.nodeSchema();
@@ -106,11 +108,12 @@ public final class CSRGraphStoreUtil {
         }
 
         var databaseInfo = DatabaseInfo.create(databaseId, DatabaseInfo.DatabaseLocation.LOCAL);
+
         return CSRGraphStore.of(
             databaseInfo,
             new Capabilities(Capabilities.WriteMode.NONE),
             mutableGraphSchema,
-            new Nodes(nodeSchema, idMap, nodeProperties),
+            new Nodes(nodeSchema, new DirectIdMap(nodeCount, nodeLabels), nodeProperties),
             builder.build(),
             concurrency
         );
@@ -121,7 +124,7 @@ public final class CSRGraphStoreUtil {
         RelationshipSchema relationshipSchema,
         RelationshipType relationshipType,
         Optional<String> relationshipPropertyKey
-    ){
+    ) {
         var relationshipProperties = constructRelationshipPropertiesFromGraph(
             graph,
             relationshipType,
@@ -139,8 +142,9 @@ public final class CSRGraphStoreUtil {
     private static NodePropertyStore constructNodePropertiesFromSchemaAndProperties(
         NodeSchema nodeSchema,
         Function<String, NodePropertyValues> valuesFunction
-    ){
-        return nodeSchema.allProperties().stream()
+    ) {
+        return nodeSchema.allProperties()
+            .stream()
             .collect(
                 NodePropertyStore::builder,
                 (builder, propertySchema) -> builder.putIfAbsent(
@@ -153,7 +157,8 @@ public final class CSRGraphStoreUtil {
                     )
                 ),
                 NodePropertyStore.Builder::addAll
-            ).build();
+            )
+            .build();
     }
 
     @NotNull

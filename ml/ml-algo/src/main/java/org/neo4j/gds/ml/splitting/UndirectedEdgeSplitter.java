@@ -47,16 +47,22 @@ public class UndirectedEdgeSplitter extends EdgeSplitter {
 
     public UndirectedEdgeSplitter(
         Optional<Long> maybeSeed,
-        IdMap rootNodes,
+        long rootNodeCount,
         IdMap sourceNodes,
         IdMap targetNodes,
         RelationshipType selectedRelationshipType,
         RelationshipType remainingRelationshipType,
         Concurrency concurrency
     ) {
-        super(maybeSeed,
-            rootNodes,
-            sourceNodes, targetNodes, selectedRelationshipType, remainingRelationshipType, concurrency);
+        super(
+            maybeSeed,
+            rootNodeCount,
+            sourceNodes,
+            targetNodes,
+            selectedRelationshipType,
+            remainingRelationshipType,
+            concurrency
+        );
     }
 
     @Override
@@ -79,7 +85,8 @@ public class UndirectedEdgeSplitter extends EdgeSplitter {
                     }
                     return true;
                 }));
-            }, Optional.empty()
+            },
+            Optional.empty()
         );
 
         RunWithConcurrency.builder().concurrency(concurrency).tasks(countValidRelationshipTasks).run();

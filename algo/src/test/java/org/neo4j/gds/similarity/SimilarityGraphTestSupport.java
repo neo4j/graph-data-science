@@ -25,7 +25,8 @@ import org.neo4j.gds.core.loading.construction.GraphFactory;
 
 public final class SimilarityGraphTestSupport {
 
-    private SimilarityGraphTestSupport() {}
+    private SimilarityGraphTestSupport() {
+    }
 
     /**
      * Materializes the similarity relationships as a graph for assertions.

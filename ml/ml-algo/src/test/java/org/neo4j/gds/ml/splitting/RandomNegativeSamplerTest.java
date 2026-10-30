@@ -39,8 +39,7 @@ import static org.neo4j.gds.ml.negativeSampling.NegativeSampler.NEGATIVE;
 class RandomNegativeSamplerTest {
 
     @GdlGraph
-    static String gdl =
-        "(a1:A), " +
+    static String gdl = "(a1:A), " +
         "(a2:A), " +
         "(a3:A), " +
         "(a4:A), " +
@@ -70,12 +69,12 @@ class RandomNegativeSamplerTest {
         );
 
         var testBuilder = GraphFactory.initRelationshipsBuilder()
-            .nodes(graph)
+            .nodeCount(graph.nodeCount())
             .propertyConfigs(List.of(new GraphFactory.PropertyConfig("property", Aggregation.SINGLE)))
             .relationshipType(RelationshipType.of("TEST"))
             .build();
         var trainBuilder = GraphFactory.initRelationshipsBuilder()
-            .nodes(graph)
+            .nodeCount(graph.nodeCount())
             .propertyConfigs(List.of(new GraphFactory.PropertyConfig("property", Aggregation.SINGLE)))
             .relationshipType(RelationshipType.of("TRAIN"))
             .build();

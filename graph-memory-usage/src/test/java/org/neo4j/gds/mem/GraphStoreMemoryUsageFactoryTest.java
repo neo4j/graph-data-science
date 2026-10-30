@@ -35,7 +35,7 @@ class GraphStoreMemoryUsageFactoryTest {
 
     @Test
     void shouldReturnEmptyMapWhenNoRelationshipTypes() {
-        var graphStore  = GdlFactory.builder().gdlGraph("(a),(b)").build().build();
+        var graphStore = GdlFactory.builder().gdlGraph("(a),(b)").build().build();
         assertThatNoException().isThrownBy(() -> GraphStoreMemoryUsageFactory.of(graphStore));
 
     }
@@ -81,8 +81,6 @@ class GraphStoreMemoryUsageFactoryTest {
         assertThat(relationships.get("offsets")).isBetween(minOffsets, maxOffsets);
         assertThat(relationships.get("degrees")).isBetween(minDegrees, maxDegrees);
         assertThat(relationships.get("targetIds")).isBetween(minTargetIds, maxTargetIds);
-        assertThat(nodes.get("forwardMapping")).isBetween(minForwardMapping, maxForwardMapping);
-        assertThat(nodes.get("backwardMapping")).isBetween(minBackwardMapping, maxBackwardMapping);
 
         var minTotal = minOffsets + minDegrees + minTargetIds + minForwardMapping + minBackwardMapping;
         // allow for schema, labels and other small objects

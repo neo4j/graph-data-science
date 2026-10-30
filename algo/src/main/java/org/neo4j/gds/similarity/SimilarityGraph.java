@@ -37,6 +37,6 @@ public abstract class SimilarityGraph {
 
     public abstract DegreeFunction degreeFunction();
 
-    public abstract Map<String,Object> similarityDistribution();
+    public abstract Map<String, Object> similarityDistribution();
 
 }

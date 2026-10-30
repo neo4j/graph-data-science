@@ -45,7 +45,6 @@ import org.neo4j.gds.core.loading.construction.NodeLabelTokens;
 
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.LongAdder;
@@ -228,11 +227,13 @@ class RandomGraphGeneratorTest {
             var nodeLabels = graph.nodeLabels(nodeId);
             assertEquals(1, nodeLabels.size());
             if (nodeId % 2 == 0) {
-                assertTrue(nodeLabels.contains(NodeLabel.of("A")),
+                assertTrue(
+                    nodeLabels.contains(NodeLabel.of("A")),
                     formatWithLocale("node %d should have label A", nodeId)
                 );
             } else {
-                assertTrue(nodeLabels.contains(NodeLabel.of("B")),
+                assertTrue(
+                    nodeLabels.contains(NodeLabel.of("B")),
                     formatWithLocale("node %d should have label B", nodeId)
                 );
             }
@@ -313,14 +314,16 @@ class RandomGraphGeneratorTest {
             assertEquals(2, nodeLabels.size());
             assertEquals(1337.0, allProperties.doubleValue(nodeId));
             if (nodeId % 2 == 0) {
-                assertTrue(nodeLabels.contains(NodeLabel.of("A")),
+                assertTrue(
+                    nodeLabels.contains(NodeLabel.of("A")),
                     formatWithLocale("node %d should have label A", nodeId)
                 );
                 assertEquals(42.0, fooProperties.doubleValue(nodeId));
                 assertTrue(Double.isNaN(barProperties.doubleValue(nodeId)));
                 assertTrue(Double.isNaN(bazProperties.doubleValue(nodeId)));
             } else {
-                assertTrue(nodeLabels.contains(NodeLabel.of("B")),
+                assertTrue(
+                    nodeLabels.contains(NodeLabel.of("B")),
                     formatWithLocale("node %d should have label B", nodeId)
                 );
                 assertEquals(84.0, barProperties.doubleValue(nodeId));
@@ -350,49 +353,63 @@ class RandomGraphGeneratorTest {
 
     @Test
     void shouldFailForMultiplePropertyNames() {
-        assertThatThrownBy(() -> RandomGraphGenerator
-            .builder()
-            .nodeCount(10)
-            .averageDegree(2)
-            .relationshipDistribution(RelationshipDistribution.UNIFORM)
-            .nodePropertyProducer(PropertyProducer.fixedDouble("name", 1337.0))
-            .nodePropertyProducer(PropertyProducer.fixedDouble("name", 42.0))
-            .build()
-            .generate())
+        assertThatThrownBy(
+            () -> RandomGraphGenerator
+                .builder()
+                .nodeCount(10)
+                .averageDegree(2)
+                .relationshipDistribution(RelationshipDistribution.UNIFORM)
+                .nodePropertyProducer(PropertyProducer.fixedDouble("name", 1337.0))
+                .nodePropertyProducer(PropertyProducer.fixedDouble("name", 42.0))
+                .build()
+                .generate()
+        )
             .isInstanceOf(IllegalArgumentException.class)
-            .hasMessage("Duplicate node properties with name [name]. " + "The first property producer is [FixedDoubleProducer{propertyName='name', value=1337.0}], " + "the second one is [FixedDoubleProducer{propertyName='name', value=42.0}].");
+            .hasMessage(
+                "Duplicate node properties with name [name]. " +
+                    "The first property producer is [FixedDoubleProducer{propertyName='name', value=1337.0}], " +
+                    "the second one is [FixedDoubleProducer{propertyName='name', value=42.0}]."
+            );
     }
 
     @Test
     void shouldFailForMultiplePropertyNamesForLabeledProducers() {
         var aLabel = NodeLabel.of("A");
         var bLabel = NodeLabel.of("B");
-        assertThatThrownBy(() -> RandomGraphGenerator
-            .builder()
-            .nodeCount(10)
-            .averageDegree(2)
-            .relationshipDistribution(RelationshipDistribution.UNIFORM)
-            .nodeLabelProducer((i) -> i % 2 == 0 ? NodeLabelTokens.of(aLabel) : NodeLabelTokens.of(bLabel))
-            .addNodePropertyProducer(aLabel, PropertyProducer.fixedDouble("name", 1337.0))
-            .addNodePropertyProducer(bLabel, PropertyProducer.fixedDouble("name", 42.0))
-            .build()
-            .generate())
+        assertThatThrownBy(
+            () -> RandomGraphGenerator
+                .builder()
+                .nodeCount(10)
+                .averageDegree(2)
+                .relationshipDistribution(RelationshipDistribution.UNIFORM)
+                .nodeLabelProducer((i) -> i % 2 == 0 ? NodeLabelTokens.of(aLabel) : NodeLabelTokens.of(bLabel))
+                .addNodePropertyProducer(aLabel, PropertyProducer.fixedDouble("name", 1337.0))
+                .addNodePropertyProducer(bLabel, PropertyProducer.fixedDouble("name", 42.0))
+                .build()
+                .generate()
+        )
             .isInstanceOf(IllegalArgumentException.class)
-            .hasMessage("Duplicate node properties with name [name]. " + "The first property producer is [FixedDoubleProducer{propertyName='name', value=1337.0}], " + "the second one is [FixedDoubleProducer{propertyName='name', value=42.0}].");
+            .hasMessage(
+                "Duplicate node properties with name [name]. " +
+                    "The first property producer is [FixedDoubleProducer{propertyName='name', value=1337.0}], " +
+                    "the second one is [FixedDoubleProducer{propertyName='name', value=42.0}]."
+            );
     }
 
     @ParameterizedTest
     @MethodSource("producers")
     void shouldNotFailForMultiplePropertyNamesIfTheProducerIsTheSame(PropertyProducer<?> producer) {
-        assertThatCode(() -> RandomGraphGenerator
-            .builder()
-            .nodeCount(10)
-            .averageDegree(2)
-            .relationshipDistribution(RelationshipDistribution.UNIFORM)
-            .nodePropertyProducer(producer)
-            .nodePropertyProducer(producer)
-            .build()
-            .generate()).doesNotThrowAnyException();
+        assertThatCode(
+            () -> RandomGraphGenerator
+                .builder()
+                .nodeCount(10)
+                .averageDegree(2)
+                .relationshipDistribution(RelationshipDistribution.UNIFORM)
+                .nodePropertyProducer(producer)
+                .nodePropertyProducer(producer)
+                .build()
+                .generate()
+        ).doesNotThrowAnyException();
     }
 
     @ParameterizedTest
@@ -400,20 +417,23 @@ class RandomGraphGeneratorTest {
     void shouldNotFailForMultiplePropertyNamesIfTheProducerIsTheSameForLabeledProducers(PropertyProducer<?> producer) {
         var aLabel = NodeLabel.of("A");
         var bLabel = NodeLabel.of("B");
-        assertThatCode(() -> RandomGraphGenerator
-            .builder()
-            .nodeCount(10)
-            .averageDegree(2)
-            .nodeLabelProducer((i) -> i % 2 == 0 ? NodeLabelTokens.of(aLabel) : NodeLabelTokens.of(bLabel))
-            .relationshipDistribution(RelationshipDistribution.UNIFORM)
-            .addNodePropertyProducer(aLabel, producer)
-            .addNodePropertyProducer(bLabel, producer)
-            .build()
-            .generate()).doesNotThrowAnyException();
+        assertThatCode(
+            () -> RandomGraphGenerator
+                .builder()
+                .nodeCount(10)
+                .averageDegree(2)
+                .nodeLabelProducer((i) -> i % 2 == 0 ? NodeLabelTokens.of(aLabel) : NodeLabelTokens.of(bLabel))
+                .relationshipDistribution(RelationshipDistribution.UNIFORM)
+                .addNodePropertyProducer(aLabel, producer)
+                .addNodePropertyProducer(bLabel, producer)
+                .build()
+                .generate()
+        ).doesNotThrowAnyException();
     }
 
     static Stream<PropertyProducer<?>> producers() {
-        return Stream.of(PropertyProducer.fixedDouble("name", 42.0),
+        return Stream.of(
+            PropertyProducer.fixedDouble("name", 42.0),
             PropertyProducer.randomDouble("name", 42.0, 1337.0),
             PropertyProducer.randomEmbedding("name", 21, 42.0f, 1337.0f)
         );
@@ -470,6 +490,7 @@ class RandomGraphGeneratorTest {
 
         assertEquals(actualRelCount.get(), graph.relationshipCount());
     }
+
     @Test
     void shouldProduceGraphWithManyParallelRelationships() {
         var graph = RandomGraphGenerator
@@ -548,132 +569,155 @@ class RandomGraphGeneratorTest {
 
     @Test
     void shouldGenerateWithCorrectIdMapWithLabelProducer() {
-        var graph = RandomGraphGenerator
+        var graphStore = RandomGraphGenerator
             .builder()
             .nodeCount(100)
-            .nodeLabelProducer((nodeId) -> nodeId % 2 == 0 ? NodeLabelTokens.of("LABEL1") : NodeLabelTokens.of("LABEL2"))
+            .nodeLabelProducer(
+                (nodeId) -> nodeId % 2 == 0 ? NodeLabelTokens.of("LABEL1") : NodeLabelTokens.of("LABEL2")
+            )
             .averageDegree(1)
             .relationshipDistribution(RelationshipDistribution.UNIFORM)
             .seed(123L)
             .allowSelfLoops(RandomGraphGeneratorConfig.AllowSelfLoops.NO)
             .build()
-            .generate();
+            .generateGraphstore(DatabaseId.EMPTY, new Concurrency(1));
 
-        assertThat(graph.availableNodeLabels()).containsExactlyInAnyOrder(NodeLabel.of("LABEL1"),
+        assertThat(graphStore.nodeLabels()).containsExactlyInAnyOrder(
+            NodeLabel.of("LABEL1"),
             NodeLabel.of("LABEL2")
         );
-        var filteredIdMap = graph.withFilteredLabels(List.of(NodeLabel.of("LABEL1")), new Concurrency(4)).get();
-        assertThat(filteredIdMap.nodeCount()).isEqualTo(50);
+        assertThat(graphStore.nodes().nodeCount(NodeLabel.of("LABEL1"))).isEqualTo(50);
     }
 
     static Stream<Arguments> expectedSchemas() {
-        return Stream.of(Arguments.of("default",
-            RandomGraphGenerator
-                .builder()
-                .nodeCount(10)
-                .averageDegree(1)
-                .relationshipDistribution(RelationshipDistribution.RANDOM)
-                .build(),
-            NodeSchema.builder().addLabel(NodeLabel.ALL_LABEL).build(),
-            MutableRelationshipSchema.empty().addRelationshipType(RelationshipType.of("REL"), Direction.DIRECTED)
-        ), Arguments.of("node label",
-            RandomGraphGenerator
-                .builder()
-                .nodeCount(10)
-                .averageDegree(1)
-                .nodeLabelProducer(nodeId -> NodeLabelTokens.ofNodeLabels(NodeLabel.of("A")))
-                .relationshipDistribution(RelationshipDistribution.RANDOM)
-                .build(),
-            NodeSchema.builder().addLabel("A").build(),
-            MutableRelationshipSchema.empty().addRelationshipType(RelationshipType.of("REL"), Direction.DIRECTED)
-        ), Arguments.of("relationship type",
-            RandomGraphGenerator
-                .builder()
-                .nodeCount(10)
-                .averageDegree(1)
-                .relationshipType(RelationshipType.of("FOOBAR"))
-                .relationshipDistribution(RelationshipDistribution.RANDOM)
-                .build(),
-            NodeSchema.builder().addLabel(NodeLabel.ALL_LABEL).build(),
-            MutableRelationshipSchema.empty().addRelationshipType(RelationshipType.of("FOOBAR"), Direction.DIRECTED)
-        ), Arguments.of("node label and relationship type",
-            RandomGraphGenerator
-                .builder()
-                .nodeCount(10)
-                .averageDegree(1)
-                .nodeLabelProducer(nodeId -> NodeLabelTokens.ofNodeLabels(NodeLabel.of("A")))
-                .relationshipType(RelationshipType.of("FOOBAR"))
-                .relationshipDistribution(RelationshipDistribution.RANDOM)
-                .build(),
-            NodeSchema.builder().addLabel("A").build(),
-            MutableRelationshipSchema.empty().addRelationshipType(RelationshipType.of("FOOBAR"), Direction.DIRECTED)
-        ), Arguments.of("node label and node property",
-            RandomGraphGenerator
-                .builder()
-                .nodeCount(10)
-                .averageDegree(1)
-                .nodeLabelProducer(nodeId -> NodeLabelTokens.ofNodeLabels(NodeLabel.of("A")))
-                .nodePropertyProducer(PropertyProducer.randomLong("nodeProp", 0, 42))
-                .relationshipDistribution(RelationshipDistribution.RANDOM)
-                .build(),
-            NodeSchema.builder().addProperty("A", "nodeProp", ValueType.LONG).build(),
-            MutableRelationshipSchema.empty().addRelationshipType(RelationshipType.of("REL"), Direction.DIRECTED)
-        ), Arguments.of("relationship type and node property",
-            RandomGraphGenerator
-                .builder()
-                .nodeCount(10)
-                .averageDegree(1)
-                .relationshipType(RelationshipType.of("FOOBAR"))
-                .relationshipPropertyProducer(PropertyProducer.randomDouble("relProperty", 0, 42))
-                .relationshipDistribution(RelationshipDistribution.RANDOM)
-                .build(),
-            NodeSchema.builder().addLabel(NodeLabel.ALL_LABEL).build(),
-            MutableRelationshipSchema.empty().addProperty(RelationshipType.of("FOOBAR"),
-                Direction.DIRECTED,
-                "relProperty",
-                ValueType.DOUBLE,
-                PropertyState.TRANSIENT
+        return Stream.of(
+            Arguments.of(
+                "default",
+                RandomGraphGenerator
+                    .builder()
+                    .nodeCount(10)
+                    .averageDegree(1)
+                    .relationshipDistribution(RelationshipDistribution.RANDOM)
+                    .build(),
+                NodeSchema.builder().addLabel(NodeLabel.ALL_LABEL).build(),
+                MutableRelationshipSchema.empty().addRelationshipType(RelationshipType.of("REL"), Direction.DIRECTED)
+            ),
+            Arguments.of(
+                "node label",
+                RandomGraphGenerator
+                    .builder()
+                    .nodeCount(10)
+                    .averageDegree(1)
+                    .nodeLabelProducer(nodeId -> NodeLabelTokens.ofNodeLabels(NodeLabel.of("A")))
+                    .relationshipDistribution(RelationshipDistribution.RANDOM)
+                    .build(),
+                NodeSchema.builder().addLabel("A").build(),
+                MutableRelationshipSchema.empty().addRelationshipType(RelationshipType.of("REL"), Direction.DIRECTED)
+            ),
+            Arguments.of(
+                "relationship type",
+                RandomGraphGenerator
+                    .builder()
+                    .nodeCount(10)
+                    .averageDegree(1)
+                    .relationshipType(RelationshipType.of("FOOBAR"))
+                    .relationshipDistribution(RelationshipDistribution.RANDOM)
+                    .build(),
+                NodeSchema.builder().addLabel(NodeLabel.ALL_LABEL).build(),
+                MutableRelationshipSchema.empty().addRelationshipType(RelationshipType.of("FOOBAR"), Direction.DIRECTED)
+            ),
+            Arguments.of(
+                "node label and relationship type",
+                RandomGraphGenerator
+                    .builder()
+                    .nodeCount(10)
+                    .averageDegree(1)
+                    .nodeLabelProducer(nodeId -> NodeLabelTokens.ofNodeLabels(NodeLabel.of("A")))
+                    .relationshipType(RelationshipType.of("FOOBAR"))
+                    .relationshipDistribution(RelationshipDistribution.RANDOM)
+                    .build(),
+                NodeSchema.builder().addLabel("A").build(),
+                MutableRelationshipSchema.empty().addRelationshipType(RelationshipType.of("FOOBAR"), Direction.DIRECTED)
+            ),
+            Arguments.of(
+                "node label and node property",
+                RandomGraphGenerator
+                    .builder()
+                    .nodeCount(10)
+                    .averageDegree(1)
+                    .nodeLabelProducer(nodeId -> NodeLabelTokens.ofNodeLabels(NodeLabel.of("A")))
+                    .nodePropertyProducer(PropertyProducer.randomLong("nodeProp", 0, 42))
+                    .relationshipDistribution(RelationshipDistribution.RANDOM)
+                    .build(),
+                NodeSchema.builder().addProperty("A", "nodeProp", ValueType.LONG).build(),
+                MutableRelationshipSchema.empty().addRelationshipType(RelationshipType.of("REL"), Direction.DIRECTED)
+            ),
+            Arguments.of(
+                "relationship type and node property",
+                RandomGraphGenerator
+                    .builder()
+                    .nodeCount(10)
+                    .averageDegree(1)
+                    .relationshipType(RelationshipType.of("FOOBAR"))
+                    .relationshipPropertyProducer(PropertyProducer.randomDouble("relProperty", 0, 42))
+                    .relationshipDistribution(RelationshipDistribution.RANDOM)
+                    .build(),
+                NodeSchema.builder().addLabel(NodeLabel.ALL_LABEL).build(),
+                MutableRelationshipSchema.empty()
+                    .addProperty(
+                        RelationshipType.of("FOOBAR"),
+                        Direction.DIRECTED,
+                        "relProperty",
+                        ValueType.DOUBLE,
+                        PropertyState.TRANSIENT
+                    )
+            ),
+            Arguments.of(
+                "node label, node property, relationship type and relationship property",
+                RandomGraphGenerator
+                    .builder()
+                    .nodeCount(10)
+                    .averageDegree(1)
+                    .nodeLabelProducer(nodeId -> NodeLabelTokens.ofNodeLabels(NodeLabel.of("A")))
+                    .nodePropertyProducer(PropertyProducer.randomLong("nodeProp", 0, 42))
+                    .relationshipType(RelationshipType.of("FOOBAR"))
+                    .relationshipPropertyProducer(PropertyProducer.randomDouble("relProp", 0, 42))
+                    .relationshipDistribution(RelationshipDistribution.RANDOM)
+                    .build(),
+                NodeSchema.builder().addProperty("A", "nodeProp", ValueType.LONG).build(),
+                MutableRelationshipSchema.empty()
+                    .addProperty(
+                        RelationshipType.of("FOOBAR"),
+                        Direction.DIRECTED,
+                        "relProp",
+                        ValueType.DOUBLE,
+                        PropertyState.TRANSIENT
+                    )
+            ),
+            Arguments.of(
+                "relationship type, relationship property, and undirected orientation",
+                RandomGraphGenerator
+                    .builder()
+                    .nodeCount(10)
+                    .averageDegree(1)
+                    .nodeLabelProducer(nodeId -> NodeLabelTokens.ofNodeLabels(NodeLabel.of("A")))
+                    .relationshipType(RelationshipType.of("FOOBAR"))
+                    .relationshipPropertyProducer(PropertyProducer.randomDouble("relProp", 0, 42))
+                    .relationshipDistribution(RelationshipDistribution.RANDOM)
+                    .direction(UNDIRECTED)
+                    .build(),
+                NodeSchema.builder().addLabel("A").build(),
+                MutableRelationshipSchema
+                    .empty()
+                    .addProperty(
+                        RelationshipType.of("FOOBAR"),
+                        UNDIRECTED,
+                        "relProp",
+                        ValueType.DOUBLE,
+                        PropertyState.TRANSIENT
+                    )
             )
-        ), Arguments.of("node label, node property, relationship type and relationship property",
-            RandomGraphGenerator
-                .builder()
-                .nodeCount(10)
-                .averageDegree(1)
-                .nodeLabelProducer(nodeId -> NodeLabelTokens.ofNodeLabels(NodeLabel.of("A")))
-                .nodePropertyProducer(PropertyProducer.randomLong("nodeProp", 0, 42))
-                .relationshipType(RelationshipType.of("FOOBAR"))
-                .relationshipPropertyProducer(PropertyProducer.randomDouble("relProp", 0, 42))
-                .relationshipDistribution(RelationshipDistribution.RANDOM)
-                .build(),
-            NodeSchema.builder().addProperty("A", "nodeProp", ValueType.LONG).build(),
-            MutableRelationshipSchema.empty().addProperty(RelationshipType.of("FOOBAR"),
-                Direction.DIRECTED,
-                "relProp",
-                ValueType.DOUBLE,
-                PropertyState.TRANSIENT
-            )
-        ), Arguments.of("relationship type, relationship property, and undirected orientation",
-            RandomGraphGenerator
-                .builder()
-                .nodeCount(10)
-                .averageDegree(1)
-                .nodeLabelProducer(nodeId -> NodeLabelTokens.ofNodeLabels(NodeLabel.of("A")))
-                .relationshipType(RelationshipType.of("FOOBAR"))
-                .relationshipPropertyProducer(PropertyProducer.randomDouble("relProp", 0, 42))
-                .relationshipDistribution(RelationshipDistribution.RANDOM)
-                .direction(UNDIRECTED)
-                .build(),
-            NodeSchema.builder().addLabel("A").build(),
-            MutableRelationshipSchema
-                .empty()
-                .addProperty(
-                    RelationshipType.of("FOOBAR"),
-                    UNDIRECTED,
-                    "relProp",
-                    ValueType.DOUBLE,
-                    PropertyState.TRANSIENT
-                )
-        ));
+        );
     }
 
     @Test
@@ -712,15 +756,17 @@ class RandomGraphGeneratorTest {
 
     @Test
     void shouldComplainWithInverseIndexAndUndirected() {
-        assertThatThrownBy(() -> RandomGraphGenerator
-            .builder()
-            .inverseIndex(true)
-            .direction(UNDIRECTED)
-            .relationshipDistribution(RelationshipDistribution.POWER_LAW)
-            .nodeCount(4)
-            .averageDegree(2)
-            .build()
-            .generate()).hasMessageContaining("inverse");
+        assertThatThrownBy(
+            () -> RandomGraphGenerator
+                .builder()
+                .inverseIndex(true)
+                .direction(UNDIRECTED)
+                .relationshipDistribution(RelationshipDistribution.POWER_LAW)
+                .nodeCount(4)
+                .averageDegree(2)
+                .build()
+                .generate()
+        ).hasMessageContaining("inverse");
     }
 
     @Test
@@ -777,46 +823,51 @@ class RandomGraphGeneratorTest {
     }
 
     @Test
-    void shouldThrowWhenGeneratingGraphWithMultipleProps(){
-        assertThatThrownBy(() -> RandomGraphGenerator.builder()
-            .nodeCount(10)
-            .averageDegree(2)
-            .relationshipDistribution(RelationshipDistribution.UNIFORM)
-            .seed(0)
-            .relationshipPropertyProducer(PropertyProducer.randomDouble("foo", 1.0, 10.0))
-            .relationshipPropertyProducer(PropertyProducer.randomDouble("bar", 11.0, 20.0))
-            .build()
-            .generate()).hasMessageContaining("Cannot generate a graph object if multiple relationship properties have been specified");
+    void shouldThrowWhenGeneratingGraphWithMultipleProps() {
+        assertThatThrownBy(
+            () -> RandomGraphGenerator.builder()
+                .nodeCount(10)
+                .averageDegree(2)
+                .relationshipDistribution(RelationshipDistribution.UNIFORM)
+                .seed(0)
+                .relationshipPropertyProducer(PropertyProducer.randomDouble("foo", 1.0, 10.0))
+                .relationshipPropertyProducer(PropertyProducer.randomDouble("bar", 11.0, 20.0))
+                .build()
+                .generate()
+        ).hasMessageContaining(
+            "Cannot generate a graph object if multiple relationship properties have been specified"
+        );
     }
-    @Test
-    void shouldGenerateGraphStoreWithMultipleProps(){
 
-      var graphStore=  RandomGraphGenerator.builder()
+    @Test
+    void shouldGenerateGraphStoreWithMultipleProps() {
+
+        var graphStore = RandomGraphGenerator.builder()
             .nodeCount(10)
             .averageDegree(2)
             .aggregation(Aggregation.SINGLE)
             .relationshipDistribution(RelationshipDistribution.UNIFORM)
             .seed(0)
             .relationshipPropertyProducer(PropertyProducer.randomDouble("foo", 1.0, 10.0))
-          .relationshipPropertyProducer(PropertyProducer.randomDouble("bar", 100.0, 200.0))
-          .build()
-            .generateGraphstore(DatabaseId.EMPTY,new Concurrency(1));
+            .relationshipPropertyProducer(PropertyProducer.randomDouble("bar", 100.0, 200.0))
+            .build()
+            .generateGraphstore(DatabaseId.EMPTY, new Concurrency(1));
 
-      var fooGraph= graphStore.getGraph("foo");
-      var barGraph= graphStore.getGraph("bar");
-      HashSet<Edge> fooEdges =new HashSet<>();
-      for ( int i=0;i<fooGraph.nodeCount();++i){
-          fooGraph.forEachRelationship(i,-1.0,(s,t,w)->{
-                fooEdges.add(new Edge(s,t));
-                assertThat(w).isBetween(1.0,10.0);
+        var fooGraph = graphStore.getGraph("foo");
+        var barGraph = graphStore.getGraph("bar");
+        HashSet<Edge> fooEdges = new HashSet<>();
+        for (int i = 0; i < fooGraph.nodeCount(); ++i) {
+            fooGraph.forEachRelationship(i, -1.0, (s, t, w) -> {
+                fooEdges.add(new Edge(s, t));
+                assertThat(w).isBetween(1.0, 10.0);
                 return true;
-          });
-      }
-        MutableInt mutableInt=new MutableInt();
-        for ( int i=0;i<barGraph.nodeCount();++i){
-            barGraph.forEachRelationship(i,-1.0,(s,t,w)->{
-                assertThat(new Edge(s,t)).isIn(fooEdges);
-                assertThat(w).isBetween(100.0,200.0);
+            });
+        }
+        MutableInt mutableInt = new MutableInt();
+        for (int i = 0; i < barGraph.nodeCount(); ++i) {
+            barGraph.forEachRelationship(i, -1.0, (s, t, w) -> {
+                assertThat(new Edge(s, t)).isIn(fooEdges);
+                assertThat(w).isBetween(100.0, 200.0);
                 mutableInt.increment();
                 return true;
             });
@@ -824,5 +875,9 @@ class RandomGraphGeneratorTest {
         assertThat(mutableInt.intValue()).isEqualTo(fooEdges.size());
     }
 
-    record Edge(long a,long b){}
+    record Edge(
+        long a,
+        long b
+    ) {
+    }
 }

@@ -39,7 +39,11 @@ public class WriteRelationshipService {
     private final RequestScopedDependencies requestScopedDependencies;
     private final WriteContext writeContext;
 
-    public WriteRelationshipService(Log log, RequestScopedDependencies requestScopedDependencies, WriteContext writeContext) {
+    public WriteRelationshipService(
+        Log log,
+        RequestScopedDependencies requestScopedDependencies,
+        WriteContext writeContext
+    ) {
         this.log = log;
         this.requestScopedDependencies = requestScopedDependencies;
         this.writeContext = writeContext;
@@ -100,7 +104,7 @@ public class WriteRelationshipService {
         String taskName,
         Optional<ResultStore> resultStore,
         JobId jobId
-    ){
+    ) {
 
         return Neo4jDatabaseRelationshipWriter.writeRelationshipsFromStream(
             writeRelationshipType,

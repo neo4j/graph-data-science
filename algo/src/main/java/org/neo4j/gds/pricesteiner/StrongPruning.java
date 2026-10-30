@@ -60,16 +60,15 @@ public class StrongPruning {
         effectiveNodeCount = activeOriginalNodes.cardinality();
     }
 
-    void performPruning(){
+    void performPruning() {
 
         progressTracker.beginSubTask(/*Pruning Phase*/);
-        if (activeOriginalNodes.cardinality() == 1){
+        if (activeOriginalNodes.cardinality() == 1) {
             var singleActiveNode = activeOriginalNodes.nextSetBit(0);
             parentArray.set(singleActiveNode, PrizeCollectingSteinerTreeResult.ROOT);
-            effectiveNodeCount=1;
+            effectiveNodeCount = 1;
             sumOfPrizes = prizes.applyAsDouble(singleActiveNode);
-        }
-        else {
+        } else {
             HugeLongArray queue = HugeLongArray.newArray(activeOriginalNodes.cardinality());
             HugeDoubleArray dp = HugeDoubleArray.newArray(treeStructure.nodeCount());
             long totalPos = 0;
@@ -95,7 +94,7 @@ public class StrongPruning {
                 degrees.set(nextLeaf, 0);
                 progressTracker.onProgress();
 
-                sumOfPrizes +=  prizeOfNextLeaf;
+                sumOfPrizes += prizeOfNextLeaf;
                 tree.forEachNeighbor(nextLeaf, (s, t, w) -> {
                     if (degrees.get(t) > 0) {
                         parent.set(t);
@@ -109,7 +108,7 @@ public class StrongPruning {
 
                 parentArray.set(nextLeaf, PrizeCollectingSteinerTreeResult.ROOT);
 
-                if (bestSolutionIndex == -1 || Double.compare(dp.get(bestSolutionIndex), dp.get(nextLeaf)) < 0 ){
+                if (bestSolutionIndex == -1 || Double.compare(dp.get(bestSolutionIndex), dp.get(nextLeaf)) < 0) {
                     bestSolutionIndex = nextLeaf;
                 }
 
@@ -122,7 +121,7 @@ public class StrongPruning {
                     dp.addTo(actualParent, dp.get(nextLeaf) - actualParentCost);
                     parentArray.set(nextLeaf, actualParent);
                     parentCostArray.set(nextLeaf, actualParentCost);
-                    totalWeight+= actualParentCost;
+                    totalWeight += actualParentCost;
                 }
 
                 degrees.addTo(actualParent, -1);
@@ -131,7 +130,7 @@ public class StrongPruning {
                 }
             }
 
-            pruneUnnecessarySubTrees(bestSolutionIndex,queue,parentArray);
+            pruneUnnecessarySubTrees(bestSolutionIndex, queue, parentArray);
 
         }
 
@@ -140,30 +139,32 @@ public class StrongPruning {
 
     }
 
-    void pruneUnnecessarySubTrees(long bestSolutionIndex, HugeLongArray helpingArray, HugeLongArray parentArray){
-        for (long u = 0; u<treeStructure.nodeCount(); ++u){
-            if (parentArray.get(u) == PrizeCollectingSteinerTreeResult.ROOT  && u!= bestSolutionIndex){
-                pruneSubtree(u,helpingArray,parentArray);
+    void pruneUnnecessarySubTrees(long bestSolutionIndex, HugeLongArray helpingArray, HugeLongArray parentArray) {
+        for (long u = 0; u < treeStructure.nodeCount(); ++u) {
+            if (parentArray.get(u) == PrizeCollectingSteinerTreeResult.ROOT && u != bestSolutionIndex) {
+                pruneSubtree(u, helpingArray, parentArray);
             }
         }
     }
-    PrizeCollectingSteinerTreeResult resultTree(){
-        return new PrizeCollectingSteinerTreeResult(parentArray,
-                parentCostArray,
-                effectiveNodeCount,
-                totalWeight,
-                sumOfPrizes
+
+    PrizeCollectingSteinerTreeResult resultTree() {
+        return new PrizeCollectingSteinerTreeResult(
+            parentArray,
+            parentCostArray,
+            effectiveNodeCount,
+            totalWeight,
+            sumOfPrizes
         );
     }
 
-    private void pruneSubtree(long node, HugeLongArray helpingArray,HugeLongArray parents){
+    private void pruneSubtree(long node, HugeLongArray helpingArray, HugeLongArray parents) {
         terminationFlag.assertRunning();
         var tree = treeStructure.treeAdjacency();
         long currentPosition = 0;
         MutableLong position = new MutableLong();
-        helpingArray.set(position.getAndIncrement(),node);
+        helpingArray.set(position.getAndIncrement(), node);
 
-        while (currentPosition < position.get()){
+        while (currentPosition < position.get()) {
             var currentNode = helpingArray.get(currentPosition++);
             progressTracker.onProgress();
 
@@ -171,9 +172,9 @@ public class StrongPruning {
             effectiveNodeCount--;
             sumOfPrizes -= prizes.applyAsDouble(currentNode);
 
-            tree.forEachNeighbor(currentNode, (s,t,w)->{
-                if (parents.get(t)==s){
-                    helpingArray.set(position.getAndIncrement(),t);
+            tree.forEachNeighbor(currentNode, (s, t, w) -> {
+                if (parents.get(t) == s) {
+                    helpingArray.set(position.getAndIncrement(), t);
                     totalWeight -= w;
                 }
                 return true;

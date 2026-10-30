@@ -20,12 +20,11 @@
 package org.neo4j.gds.similarity.nodesim;
 
 import org.junit.jupiter.api.Test;
+import org.neo4j.gds.GdlSupport;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.huge.HugeGraph;
-import org.neo4j.gds.core.huge.NodeFilteredGraph;
 import org.neo4j.gds.core.huge.UnionGraph;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -35,6 +34,7 @@ import org.neo4j.gds.similarity.SimilarityGraphBuilder;
 import org.neo4j.gds.similarity.SimilarityResult;
 import org.neo4j.gds.termination.TerminationFlag;
 
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -46,16 +46,14 @@ import static org.neo4j.gds.similarity.SimilarityGraphTestSupport.asGraph;
 class SimilarityGraphBuilderTest {
 
     @GdlGraph
-    private static final String DB =
-        "CREATE" +
+    private static final String DB = "CREATE" +
         "  (a:Person)-[:LIKES]->(i1:Item)" +
         ", (a)-[:LIKES]->(i2:Item)" +
         ", (b:Person)-[:LIKES]->(i1)" +
         ", (b)-[:LOVES]->(i2)";
 
     @GdlGraph(graphNamePrefix = "unlabelled")
-    private static final String DB_UNLABELLED =
-        "CREATE" +
+    private static final String DB_UNLABELLED = "CREATE" +
         "  (a)-[:REL]->(i1)" +
         ", (a)-[:REL]->(i2)" +
         ", (b)-[:REL]->(i1)" +
@@ -80,11 +78,18 @@ class SimilarityGraphBuilderTest {
             false
         );
 
-        Graph simGraph = asGraph(similarityGraphBuilder.build(Stream.of(new SimilarityResult(
-            mappedIdFunction.of("a"),
-            mappedIdFunction.of("b"),
-            0.42
-        ))).graph(), unlabelledGraph);
+        Graph simGraph = asGraph(
+            similarityGraphBuilder.build(
+                Stream.of(
+                    new SimilarityResult(
+                        mappedIdFunction.of("a"),
+                        mappedIdFunction.of("b"),
+                        0.42
+                    )
+                )
+            ).graph(),
+            unlabelledGraph
+        );
 
         assertEquals(graph.nodeCount(), simGraph.nodeCount());
         assertEquals(1, simGraph.relationshipCount());
@@ -102,11 +107,18 @@ class SimilarityGraphBuilderTest {
             false
         );
 
-        Graph simGraph = asGraph(similarityGraphBuilder.build(Stream.of(new SimilarityResult(
-            mappedIdFunction.of("a"),
-            mappedIdFunction.of("b"),
-            0.42
-        ))).graph(), graph);
+        Graph simGraph = asGraph(
+            similarityGraphBuilder.build(
+                Stream.of(
+                    new SimilarityResult(
+                        mappedIdFunction.of("a"),
+                        mappedIdFunction.of("b"),
+                        0.42
+                    )
+                )
+            ).graph(),
+            graph
+        );
 
         assertEquals(graph.nodeCount(), simGraph.nodeCount());
         assertEquals(1, simGraph.relationshipCount());
@@ -116,20 +128,37 @@ class SimilarityGraphBuilderTest {
 
     @Test
     void testConstructFromFilteredGraph() {
+        var graphStore = GdlSupport.gdlGraphStore(
+            "CREATE (a:A),(b:A),(c:B),(d:B)",
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty()
+        );
 
-        var origGraph =  fromGdl("CREATE (a:A),(b:A),(c:B),(d:B)"); //we need that
-        var filteredIdMap = origGraph.withFilteredLabels(NodeLabel.listOf("B"), new Concurrency(4)).get();
+        var graph = graphStore.getGraph(NodeLabel.listOf("B"));
 
-        NodeFilteredGraph filteredGraph = new NodeFilteredGraph(origGraph,filteredIdMap);
         SimilarityGraphBuilder similarityGraphBuilder = new SimilarityGraphBuilder(
-            filteredGraph,
+            graph,
             TerminationFlag.RUNNING_TRUE,
             false
         );
 
-        Graph simGraph = asGraph(similarityGraphBuilder.build(Stream.of(new SimilarityResult(
-            0, 1, 0.42
-        ))).graph(), origGraph);
+        Graph simGraph = asGraph(
+            similarityGraphBuilder.build(
+                Stream.of(
+                    new SimilarityResult(
+                        0,
+                        1,
+                        0.42
+                    )
+                )
+            ).graph(),
+            graphStore.nodes()
+        );
 
         assertGraphEquals(fromGdl("(a:A), (b:A), (c:B), (d:B), (c)-[:REL {similarity: 0.42}]->(d)"), simGraph);
     }

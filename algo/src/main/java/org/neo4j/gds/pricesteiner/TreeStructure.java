@@ -25,4 +25,5 @@ public record TreeStructure(
     TreeAdjacency treeAdjacency,
     HugeIntArray degrees,
     long nodeCount
-) {}
+) {
+}

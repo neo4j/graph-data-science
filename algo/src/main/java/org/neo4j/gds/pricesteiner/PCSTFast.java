@@ -33,7 +33,12 @@ public class PCSTFast implements Algorithm<PrizeCollectingSteinerTreeResult> {
     private final Graph graph;
     private final LongToDoubleFunction prizes; //figure out how to expose to user
 
-    public PCSTFast(Graph graph, LongToDoubleFunction prizes, ProgressTracker progressTracker, TerminationFlag terminationFlag) {
+    public PCSTFast(
+        Graph graph,
+        LongToDoubleFunction prizes,
+        ProgressTracker progressTracker,
+        TerminationFlag terminationFlag
+    ) {
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
         this.graph = graph;
@@ -64,8 +69,8 @@ public class PCSTFast implements Algorithm<PrizeCollectingSteinerTreeResult> {
         return strongPruning.resultTree();
     }
 
-    private GrowthResult growthPhase(){
-        var growthPhase =  new GrowthPhase(graph,prizes, progressTracker,terminationFlag);
+    private GrowthResult growthPhase() {
+        var growthPhase = new GrowthPhase(graph, prizes, progressTracker, terminationFlag);
         return growthPhase.grow();
     }
 

@@ -172,7 +172,9 @@ public final class CSRGraphStore implements GraphStoreWithTopology {
     public void addNodeLabel(NodeLabel nodeLabel) {
         updateGraphStore(graphStore -> {
             nodes.addNodeLabel(nodeLabel);
-            var newNodeSchema = schema.nodeSchema().allProperties().stream()
+            var newNodeSchema = schema.nodeSchema()
+                .allProperties()
+                .stream()
                 .collect(
                     NodeSchema::builder,
                     (builder, propertySchema) -> builder.addProperty(nodeLabel.name(), propertySchema),
@@ -194,14 +196,20 @@ public final class CSRGraphStore implements GraphStoreWithTopology {
     @Override
     public Set<String> nodePropertyKeys() {
         // nodeProperties might have more entries as schema is label aware but NodePropertyStore is not
-        assert nodeProperties.keySet().containsAll(schema().nodeSchema().allProperties().stream().map(NodePropertySchema::key).collect(Collectors.toSet()));
+        assert nodeProperties.keySet()
+            .containsAll(
+                schema().nodeSchema().allProperties().stream().map(NodePropertySchema::key).collect(Collectors.toSet())
+            );
         return nodeProperties.keySet();
     }
 
     @Override
     public boolean hasNodeProperty(String propertyKey) {
         var hasProperty = nodeProperties.containsKey(propertyKey);
-        assert schema().nodeSchema().allProperties().stream().anyMatch(propertySchema -> propertySchema.key().equals(propertyKey)) == hasProperty;
+        assert schema().nodeSchema()
+            .allProperties()
+            .stream()
+            .anyMatch(propertySchema -> propertySchema.key().equals(propertyKey)) == hasProperty;
         return hasProperty;
     }
 
@@ -389,7 +397,9 @@ public final class CSRGraphStore implements GraphStoreWithTopology {
                 var removed = graphStore.relationships.remove(relationshipType);
                 schema.relationshipSchema().remove(relationshipType);
                 var deletedRelationships = removed.count();
-                var deletedProperties = removed.properties().stream().map(RelationshipPropertyStore::relationshipProperties)
+                var deletedProperties = removed.properties()
+                    .stream()
+                    .map(RelationshipPropertyStore::relationshipProperties)
                     .flatMap((m) -> m.values().stream())
                     .collect(Collectors.toMap(RelationshipProperty::key, p -> p.values().elementCount()));
                 builder.deletedRelationships(deletedRelationships);
@@ -575,6 +585,7 @@ public final class CSRGraphStore implements GraphStoreWithTopology {
         var graphSchema = MutableGraphSchema.of(nodeSchema, MutableRelationshipSchema.empty());
 
         var initialGraph = HugeGraph.create(
+            nodes.nodeCount(),
             nodes,
             graphSchema,
             GraphCharacteristics.NONE,
@@ -627,6 +638,7 @@ public final class CSRGraphStore implements GraphStoreWithTopology {
         relationship.inverseTopology().ifPresent(__ -> characteristicsBuilder.inverseIndexed());
 
         var initialGraph = HugeGraph.create(
+            nodes.nodeCount(),
             nodes,
             graphSchema,
             characteristicsBuilder.build(),
@@ -651,7 +663,8 @@ public final class CSRGraphStore implements GraphStoreWithTopology {
         return schema()
             .nodeSchema()
             .filter(new HashSet<>(labels))
-            .allProperties().stream()
+            .allProperties()
+            .stream()
             .collect(
                 Collectors.toMap(
                     NodePropertySchema::key,

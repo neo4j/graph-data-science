@@ -35,7 +35,7 @@ public final class SplitRelationships implements Algorithm<EdgeSplitter.SplitRes
     private final Graph masterGraph;
 
 
-    private final IdMap rootNodes;
+    private final long rootNodeCount;
 
     private final IdMap sourceNodes;
 
@@ -45,14 +45,14 @@ public final class SplitRelationships implements Algorithm<EdgeSplitter.SplitRes
     private SplitRelationships(
         Graph graph,
         Graph masterGraph,
-        IdMap rootNodes,
+        long rootNodeCount,
         IdMap sourceNodes,
         IdMap targetNodes,
         SplitRelationshipsParameters parameters
     ) {
         this.graph = graph;
         this.masterGraph = masterGraph;
-        this.rootNodes = rootNodes;
+        this.rootNodeCount = rootNodeCount;
         this.sourceNodes = sourceNodes;
         this.targetNodes = targetNodes;
         this.parameters = parameters;
@@ -77,7 +77,7 @@ public final class SplitRelationships implements Algorithm<EdgeSplitter.SplitRes
         return new SplitRelationships(
             graph,
             masterGraph,
-            graphStore.nodes(),
+            graphStore.nodeCount(),
             sourceNodes,
             targetNodes,
             SplitRelationshipConfigTransformer.toParameters(config)
@@ -87,28 +87,34 @@ public final class SplitRelationships implements Algorithm<EdgeSplitter.SplitRes
     @Override
     public EdgeSplitter.SplitResult compute() {
         boolean isUndirected = graph.schema().isUndirected();
-        var splitter = isUndirected ? new UndirectedEdgeSplitter(parameters.randomSeed(),
-            rootNodes,
-            sourceNodes,
-            targetNodes,
-            parameters.holdoutRelationshipType(),
-            parameters.remainingRelationshipType(),
-            parameters.concurrency()
-        ) : new DirectedEdgeSplitter(parameters.randomSeed(),
-            rootNodes,
-            sourceNodes,
-            targetNodes,
-            parameters.holdoutRelationshipType(),
-            parameters.remainingRelationshipType(),
-            parameters.concurrency()
-        );
+        var splitter = isUndirected
+            ? new UndirectedEdgeSplitter(
+                parameters.randomSeed(),
+                rootNodeCount,
+                sourceNodes,
+                targetNodes,
+                parameters.holdoutRelationshipType(),
+                parameters.remainingRelationshipType(),
+                parameters.concurrency()
+            )
+            : new DirectedEdgeSplitter(
+                parameters.randomSeed(),
+                rootNodeCount,
+                sourceNodes,
+                targetNodes,
+                parameters.holdoutRelationshipType(),
+                parameters.remainingRelationshipType(),
+                parameters.concurrency()
+            );
 
-        var splitResult = splitter.splitPositiveExamples(graph,
+        var splitResult = splitter.splitPositiveExamples(
+            graph,
             parameters.holdoutFraction(),
             parameters.relationshipWeightProperty()
         );
 
-        NegativeSampler negativeSampler = new RandomNegativeSampler(masterGraph,
+        NegativeSampler negativeSampler = new RandomNegativeSampler(
+            masterGraph,
             (long) (splitResult.selectedRelCount() * parameters.negativeSamplingRatio()),
             //SplitRelationshipsProc does not add negative samples to holdout set
             0,

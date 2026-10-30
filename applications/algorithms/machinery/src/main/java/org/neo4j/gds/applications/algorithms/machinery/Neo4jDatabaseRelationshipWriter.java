@@ -60,7 +60,11 @@ final class Neo4jDatabaseRelationshipWriter {
         var progressTracker = TaskProgressTracker.create(
             log,
             new LoggerForProgressTrackingAdapter(log),
-            RelationshipExporter.baseTask(taskName, RelationshipExporterBuilder.TYPED_DEFAULT_WRITE_CONCURRENCY, relationships.relationshipCount()),
+            RelationshipExporter.baseTask(
+                taskName,
+                RelationshipExporterBuilder.TYPED_DEFAULT_WRITE_CONCURRENCY,
+                relationships.relationshipCount()
+            ),
             RelationshipExporterBuilder.TYPED_DEFAULT_WRITE_CONCURRENCY,
             requestScopedDependencies.correlationId(),
             taskRegistry
@@ -142,5 +146,6 @@ final class Neo4jDatabaseRelationshipWriter {
     }
 
 
-    private Neo4jDatabaseRelationshipWriter() {}
+    private Neo4jDatabaseRelationshipWriter() {
+    }
 }

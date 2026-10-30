@@ -33,11 +33,11 @@ import org.neo4j.gds.core.loading.SingleTypeRelationships;
 
 import java.util.Map;
 
-public class HugeSimilarityGraph extends SimilarityGraph{
+public class HugeSimilarityGraph extends SimilarityGraph {
 
     private final SingleTypeRelationships relationships;
     private final RootNodeMapping rootNodeMapping;
-    private final Map<String,Object> similarityDistribution;
+    private final Map<String, Object> similarityDistribution;
 
     /**
      * @param relationships   the similarity relationships with a single property

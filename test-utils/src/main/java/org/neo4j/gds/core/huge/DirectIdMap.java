@@ -34,9 +34,17 @@ import java.util.Set;
 
 public class DirectIdMap implements IdMap {
     private final long nodeCount;
+    private final LabelInformation labelInformation;
+
 
     public DirectIdMap(long nodeCount) {
         this.nodeCount = nodeCount;
+        this.labelInformation = EmptyLabelInformation.INSTANCE;
+    }
+
+    public DirectIdMap(long nodeCount, LabelInformation labelInformation) {
+        this.nodeCount = nodeCount;
+        this.labelInformation = labelInformation;
     }
 
     @Override
@@ -86,9 +94,7 @@ public class DirectIdMap implements IdMap {
 
     @Override
     public LabelInformation labelInformation() {
-        // DirectIdMap carries no label information; report an empty view that
-        // agrees with availableNodeLabels()/nodeLabels()/hasLabel() below.
-        return EmptyLabelInformation.INSTANCE;
+        return labelInformation;
     }
 
     @Override
@@ -133,7 +139,11 @@ public class DirectIdMap implements IdMap {
         }
 
         @Override
-        public LabelInformation filter(Collection<NodeLabel> nodeLabels, long filteredNodeCount, NodeIdMapper toFilteredNodeId) {
+        public LabelInformation filter(
+            Collection<NodeLabel> nodeLabels,
+            long filteredNodeCount,
+            NodeIdMapper toFilteredNodeId
+        ) {
             return this;
         }
 

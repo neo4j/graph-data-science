@@ -44,7 +44,8 @@ public class SimilarityGraphBuilder {
 
     public static MemoryEstimation memoryEstimation(int topK, int topN) {
         return MemoryEstimations.setup(
-            "", (dimensions, concurrency) -> {
+            "",
+            (dimensions, concurrency) -> {
                 long maxNodesToCompare = Math.min(dimensions.relCountUpperBound(), dimensions.nodeCount());
                 long maxNumberOfSimilarityResults = maxNodesToCompare * (maxNodesToCompare - 1) / 2;
 
@@ -111,7 +112,8 @@ public class SimilarityGraphBuilder {
                 .concurrency(concurrency)
                 .build();
 
-            var similaritySummaryBuilder = SimilaritySummaryBuilderFactory.create(concurrency, shouldConstructDistribution);
+            var similaritySummaryBuilder = SimilaritySummaryBuilderFactory
+                .create(concurrency, shouldConstructDistribution);
 
             ParallelUtil.parallelStreamConsume(
                 stream,
@@ -141,7 +143,7 @@ public class SimilarityGraphBuilder {
         }
 
 
-        return new SimilarityGraphBuildResult(hugeSimilarityGraph,buildMillis.get());
+        return new SimilarityGraphBuildResult(hugeSimilarityGraph, buildMillis.get());
 
     }
 
@@ -150,10 +152,10 @@ public class SimilarityGraphBuilder {
             new TopKGraph(graph, topKMap),
             shouldConstructDistribution
         );
-        return new SimilarityGraphBuildResult(similarityGraph,0);
+        return new SimilarityGraphBuildResult(similarityGraph, 0);
     }
 
-    public SimilarityGraphBuildResult build(NodeSimilarityResult nodeSimilarityResult){
+    public SimilarityGraphBuildResult build(NodeSimilarityResult nodeSimilarityResult) {
         if (nodeSimilarityResult.maybeStreamResult().isPresent()) {
             return build(nodeSimilarityResult.streamResult());
         }

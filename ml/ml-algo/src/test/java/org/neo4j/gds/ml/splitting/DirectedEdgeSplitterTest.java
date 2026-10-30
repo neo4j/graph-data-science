@@ -53,8 +53,7 @@ import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 class DirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
 
     @GdlGraph
-    static String gdl =
-        "(a1:A), " +
+    static String gdl = "(a1:A), " +
         "(a2:A), " +
         "(a3:A), " +
         "(a4:A), " +
@@ -73,8 +72,7 @@ class DirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
     private TestGraph graph;
 
     @GdlGraph(orientation = Orientation.NATURAL, graphNamePrefix = "multiLabel")
-    static String gdlMultiLabel =
-        "(n1 :A), " +
+    static String gdlMultiLabel = "(n1 :A), " +
         "(n2 :C), " +
         "(n3 :A), " +
         "(n4 :A), " +
@@ -93,8 +91,7 @@ class DirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
     private GraphStore multiLabelGraphStore;
 
     @GdlGraph(orientation = Orientation.NATURAL, graphNamePrefix = "multi")
-    static String gdlMultiGraph =
-        "(n1:A), " +
+    static String gdlMultiGraph = "(n1:A), " +
         "(n2:A), " +
         "(n1)-->(n2), " +
         "(n1)-->(n2), " +
@@ -108,8 +105,7 @@ class DirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
     private GraphStore multiGraphStore;
 
     @GdlGraph(orientation = Orientation.NATURAL, graphNamePrefix = "skewed")
-    static String gdlSkewed =
-        "(a1:A), " +
+    static String gdlSkewed = "(a1:A), " +
         "(a2:A), " +
         "(a3:A), " +
         "(a4:A), " +
@@ -131,7 +127,7 @@ class DirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
     void splitSkewedGraph() {
         var splitter = new DirectedEdgeSplitter(
             Optional.of(-1L),
-            skewedGraphStore.nodes(),
+            skewedGraphStore.nodeCount(),
             skewedGraphStore.nodes(),
             skewedGraphStore.nodes(),
             RelationshipType.of("SELECTED"),
@@ -151,7 +147,7 @@ class DirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
     void splitMultiGraph() {
         var splitter = new DirectedEdgeSplitter(
             Optional.of(-1L),
-            multiGraphStore.nodes(),
+            multiGraphStore.nodeCount(),
             multiGraphStore.nodes(),
             multiGraphStore.nodes(),
             RelationshipType.of("SELECTED"),
@@ -172,7 +168,7 @@ class DirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
     void split() {
         var splitter = new DirectedEdgeSplitter(
             Optional.of(-1L),
-            graphStore.nodes(),
+            graphStore.nodeCount(),
             graphStore.nodes(),
             graphStore.nodes(),
             RelationshipType.of("SELECTED"),
@@ -213,8 +209,9 @@ class DirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
             .build()
             .generate();
 
-        var splitter = new DirectedEdgeSplitter(Optional.of(42L),
-            huuuuugeDenseGraph,
+        var splitter = new DirectedEdgeSplitter(
+            Optional.of(42L),
+            huuuuugeDenseGraph.nodeCount(),
             huuuuugeDenseGraph,
             huuuuugeDenseGraph,
             RelationshipType.of("SELECTED"),
@@ -223,7 +220,7 @@ class DirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         );
         var splitResult = splitter.splitPositiveExamples(huuuuugeDenseGraph, 0.9, Optional.empty());
         var graph = GraphFactory.create(
-            huuuuugeDenseGraph.idMap(),
+            huuuuugeDenseGraph,
             splitResult.remainingRels().build()
         );
         var nestedSplit = splitter.splitPositiveExamples(graph, 0.9, Optional.empty());
@@ -238,7 +235,7 @@ class DirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
                     );
                 }
                 return true;
-            } );
+            });
             return true;
         });
     }
@@ -247,7 +244,7 @@ class DirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
     void negativeEdgeSampling() {
         var splitter = new DirectedEdgeSplitter(
             Optional.of(42L),
-            graphStore.nodes(),
+            graphStore.nodeCount(),
             graphStore.nodes(),
             graphStore.nodes(),
             RelationshipType.of("SELECTED"),
@@ -270,7 +267,7 @@ class DirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         Collection<NodeLabel> targetNodeLabels = List.of(NodeLabel.of("C"), NodeLabel.of("D"));
         var splitter = new DirectedEdgeSplitter(
             Optional.of(1337L),
-            multiLabelGraphStore.nodes(),
+            multiLabelGraphStore.nodeCount(),
             multiLabelGraphStore.getGraph(sourceNodeLabels),
             multiLabelGraphStore.getGraph(targetNodeLabels),
             RelationshipType.of("SELECTED"),
@@ -303,7 +300,7 @@ class DirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
     void samplesWithinBounds() {
         var splitter = new DirectedEdgeSplitter(
             Optional.of(42L),
-            graphStore.nodes(),
+            graphStore.nodeCount(),
             graphStore.nodes(),
             graphStore.nodes(),
             RelationshipType.of("SELECTED"),
@@ -319,7 +316,7 @@ class DirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
     void shouldPreserveRelationshipWeights() {
         var splitter = new DirectedEdgeSplitter(
             Optional.of(42L),
-            graphStore.nodes(),
+            graphStore.nodeCount(),
             graphStore.nodes(),
             graphStore.nodes(),
             RelationshipType.of("SELECTED"),

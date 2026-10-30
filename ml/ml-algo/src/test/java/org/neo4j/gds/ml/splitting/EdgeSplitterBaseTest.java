@@ -43,33 +43,42 @@ abstract class EdgeSplitterBaseTest {
     Graph createGraph(SingleTypeRelationships relationships, GraphStore graphStore) {
         var schema = MutableGraphSchema.of(
             graphStore.schema().nodeSchema(),
-            new MutableRelationshipSchema(Map.of(
-                relationships.relationshipSchemaEntry().identifier(),
-                relationships.relationshipSchemaEntry()
-            ))
+            new MutableRelationshipSchema(
+                Map.of(
+                    relationships.relationshipSchemaEntry().identifier(),
+                    relationships.relationshipSchemaEntry()
+                )
+            )
         );
 
         var graphCharacteristicsBuilder = GraphCharacteristics
             .builder()
-            .withDirection(relationships.relationshipSchemaEntry()
-                .direction());
+            .withDirection(
+                relationships.relationshipSchemaEntry()
+                    .direction()
+            );
         relationships.inverseTopology().ifPresent(__ -> graphCharacteristicsBuilder.inverseIndexed());
 
         Set<String> relProps = schema.relationshipSchema().allProperties();
         assert relProps.size() <= 1 : "Cannot derive relationship property";
 
         Optional<String> maybePropName = relProps.stream().findFirst();
-        Optional<Properties> property = maybePropName.flatMap(propName -> relationships
-            .properties()
-            .map(i -> i.get(propName))
-            .map(RelationshipProperty::values));
+        Optional<Properties> property = maybePropName.flatMap(
+            propName -> relationships
+                .properties()
+                .map(i -> i.get(propName))
+                .map(RelationshipProperty::values)
+        );
 
-        var inverseProperty = maybePropName.flatMap(propName -> relationships
-            .inverseProperties()
-            .map(i -> i.get(propName))
-            .map(RelationshipProperty::values));
+        var inverseProperty = maybePropName.flatMap(
+            propName -> relationships
+                .inverseProperties()
+                .map(i -> i.get(propName))
+                .map(RelationshipProperty::values)
+        );
 
         return HugeGraph.create(
+            graphStore.nodes().nodeCount(),
             graphStore.nodes(),
             schema,
             graphCharacteristicsBuilder.build(),
@@ -84,14 +93,14 @@ abstract class EdgeSplitterBaseTest {
     void assertRelSamplingProperties(Graph resultGraph, Graph inputGraph) {
         MutableInt positiveCount = new MutableInt();
         inputGraph.forEachNode(source -> {
-                resultGraph.forEachRelationship(source, Double.NaN, (src, trg, weight) -> {
-                    boolean edgeIsPositive = weight == EdgeSplitter.POSITIVE;
-                    if (edgeIsPositive) positiveCount.increment();
-                    assertThat(edgeIsPositive)
-                        .isEqualTo(inputGraph.exists(source, trg));
-                    return true;
-                });
-        return true;
+            resultGraph.forEachRelationship(source, Double.NaN, (src, trg, weight) -> {
+                boolean edgeIsPositive = weight == EdgeSplitter.POSITIVE;
+                if (edgeIsPositive) positiveCount.increment();
+                assertThat(edgeIsPositive)
+                    .isEqualTo(inputGraph.exists(source, trg));
+                return true;
+            });
+            return true;
         });
 
         assertThat(resultGraph.relationshipCount()).isEqualTo(positiveCount.longValue());

@@ -33,23 +33,23 @@ import static org.assertj.core.api.Assertions.assertThat;
 class TreeProducerTest {
 
     @Test
-    void shouldCreateACorrectTree(){
+    void shouldCreateACorrectTree() {
 
 
-        var treeEdges = HugeLongArray.of(0,1,2,3,4);
-        var numberOfTreeEdges= 5;
+        var treeEdges = HugeLongArray.of(0, 1, 2, 3, 4);
+        var numberOfTreeEdges = 5;
 
-        BitSet bitSet=new BitSet(6);
+        BitSet bitSet = new BitSet(6);
         bitSet.set(0);
         bitSet.set(1);
         bitSet.set(2);
         bitSet.set(3);
 
-        var edgeParts= HugeLongArray.of(0,1,0,2,5,5,1,2,2,3);
-        var edgeCosts = HugeDoubleArray.of(1.0,2.0,3.0,4.0,5.0);
+        var edgeParts = HugeLongArray.of(0, 1, 0, 2, 5, 5, 1, 2, 2, 3);
+        var edgeCosts = HugeDoubleArray.of(1.0, 2.0, 3.0, 4.0, 5.0);
 
 
-        var growthResult = new GrowthResult(treeEdges,numberOfTreeEdges,edgeParts,edgeCosts,bitSet);
+        var growthResult = new GrowthResult(treeEdges, numberOfTreeEdges, edgeParts, edgeCosts, bitSet);
 
         var treeStructure = TreeProducer.createTree(growthResult, 6, ProgressTracker.NULL_TRACKER);
 

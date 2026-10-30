@@ -68,46 +68,44 @@ final class NodeSimilarityTest {
     @GdlGraph(graphNamePrefix = "natural", orientation = NATURAL, idOffset = 0)
     @GdlGraph(graphNamePrefix = "reverse", orientation = REVERSE, idOffset = 0)
     @GdlGraph(graphNamePrefix = "undirected", orientation = UNDIRECTED, idOffset = 0)
-    private static final String DB_CYPHER =
-        "CREATE" +
-            "  (a:Person)" +
-            ", (b:Person)" +
-            ", (c:Person)" +
-            ", (d:Person)" +
-            ", (i1:Item)" +
-            ", (i2:Item)" +
-            ", (i3:Item)" +
-            ", (i4:Item)" +
-            ", (a)-[:LIKES {prop: 1.0}]->(i1)" +
-            ", (a)-[:LIKES {prop: 1.0}]->(i2)" +
-            ", (a)-[:LIKES {prop: 2.0}]->(i3)" +
-            ", (b)-[:LIKES {prop: 1.0}]->(i1)" +
-            ", (b)-[:LIKES {prop: 1.0}]->(i2)" +
-            ", (c)-[:LIKES {prop: 1.0}]->(i3)" +
-            ", (d)-[:LIKES {prop: 0.5}]->(i1)" +
-            ", (d)-[:LIKES {prop: 1.0}]->(i2)" +
-            ", (d)-[:LIKES {prop: 1.0}]->(i3)";
+    private static final String DB_CYPHER = "CREATE" +
+        "  (a:Person)" +
+        ", (b:Person)" +
+        ", (c:Person)" +
+        ", (d:Person)" +
+        ", (i1:Item)" +
+        ", (i2:Item)" +
+        ", (i3:Item)" +
+        ", (i4:Item)" +
+        ", (a)-[:LIKES {prop: 1.0}]->(i1)" +
+        ", (a)-[:LIKES {prop: 1.0}]->(i2)" +
+        ", (a)-[:LIKES {prop: 2.0}]->(i3)" +
+        ", (b)-[:LIKES {prop: 1.0}]->(i1)" +
+        ", (b)-[:LIKES {prop: 1.0}]->(i2)" +
+        ", (c)-[:LIKES {prop: 1.0}]->(i3)" +
+        ", (d)-[:LIKES {prop: 0.5}]->(i1)" +
+        ", (d)-[:LIKES {prop: 1.0}]->(i2)" +
+        ", (d)-[:LIKES {prop: 1.0}]->(i3)";
 
     @GdlGraph(graphNamePrefix = "naturalUnion", orientation = NATURAL, idOffset = 0)
-    private static final String DB_CYPHER_UNION =
-        "CREATE" +
-            "  (a:Person)" +
-            ", (b:Person)" +
-            ", (c:Person)" +
-            ", (d:Person)" +
-            ", (i1:Item)" +
-            ", (i2:Item)" +
-            ", (i3:Item)" +
-            ", (i4:Item)" +
-            ", (a)-[:LIKES3 {prop: 1.0}]->(i1)" +
-            ", (a)-[:LIKES2 {prop: 1.0}]->(i2)" +
-            ", (a)-[:LIKES1 {prop: 2.0}]->(i3)" +
-            ", (b)-[:LIKES2 {prop: 1.0}]->(i1)" +
-            ", (b)-[:LIKES1 {prop: 1.0}]->(i2)" +
-            ", (c)-[:LIKES3 {prop: 1.0}]->(i3)" +
-            ", (d)-[:LIKES2 {prop: 0.5}]->(i1)" +
-            ", (d)-[:LIKES3 {prop: 1.0}]->(i2)" +
-            ", (d)-[:LIKES1 {prop: 1.0}]->(i3)";
+    private static final String DB_CYPHER_UNION = "CREATE" +
+        "  (a:Person)" +
+        ", (b:Person)" +
+        ", (c:Person)" +
+        ", (d:Person)" +
+        ", (i1:Item)" +
+        ", (i2:Item)" +
+        ", (i3:Item)" +
+        ", (i4:Item)" +
+        ", (a)-[:LIKES3 {prop: 1.0}]->(i1)" +
+        ", (a)-[:LIKES2 {prop: 1.0}]->(i2)" +
+        ", (a)-[:LIKES1 {prop: 2.0}]->(i3)" +
+        ", (b)-[:LIKES2 {prop: 1.0}]->(i1)" +
+        ", (b)-[:LIKES1 {prop: 1.0}]->(i2)" +
+        ", (c)-[:LIKES3 {prop: 1.0}]->(i3)" +
+        ", (d)-[:LIKES2 {prop: 0.5}]->(i1)" +
+        ", (d)-[:LIKES3 {prop: 1.0}]->(i2)" +
+        ", (d)-[:LIKES1 {prop: 1.0}]->(i3)";
 
     @Inject
     private TestGraph naturalGraph;
@@ -390,9 +388,11 @@ final class NodeSimilarityTest {
         assertGraphEquals(
             orientation == REVERSE
                 ? fromGdl(
-                "(i1:Item)-[:REL {w: 0.50000D}]->(i3:Item), (i2:Item), (i4:Item), (a:Person), (b:Person), (c:Person), (d:Person)")
+                    "(i1:Item)-[:REL {w: 0.50000D}]->(i3:Item), (i2:Item), (i4:Item), (a:Person), (b:Person), (c:Person), (d:Person)"
+                )
                 : fromGdl(
-                    "(a:Person), (b:Person)-[:REL {w: 0.00000D}]->(c:Person), (d:Person), (i1:Item), (i2:Item), (i3:Item), (i4:Item)"),
+                    "(a:Person), (b:Person)-[:REL {w: 0.00000D}]->(c:Person), (d:Person), (i1:Item), (i2:Item), (i3:Item), (i4:Item)"
+                ),
             similarityGraph
         );
     }
@@ -465,16 +465,20 @@ final class NodeSimilarityTest {
 
         assertGraphEquals(
             orientation == REVERSE
-                ? fromGdl("  (i1:Item)-[:SIMILAR {w: 0.50000D}]->(i3:Item)" +
-                ", (i2:Item)-[:SIMILAR {w: 0.50000D}]->(i3)" +
-                ", (i3)-[:SIMILAR {w: 0.500000D}]->(i1)" +
-                ", (i4:Item)" +
-                ", (:Person), (:Person), (:Person), (:Person)")
-                : fromGdl("  (a:Person)-[:SIMILAR {w: 0.333333D}]->(c:Person)" +
-                    ", (b:Person)-[:SIMILAR {w: 0.00000D}]->(c)" +
-                    ", (c)-[:SIMILAR {w: 0.000000D}]->(b)" +
-                    ", (d:Person)-[:SIMILAR {w: 0.333333D}]->(c)" +
-                    ", (:Item), (:Item), (:Item), (:Item)"),
+                ? fromGdl(
+                    "  (i1:Item)-[:SIMILAR {w: 0.50000D}]->(i3:Item)" +
+                        ", (i2:Item)-[:SIMILAR {w: 0.50000D}]->(i3)" +
+                        ", (i3)-[:SIMILAR {w: 0.500000D}]->(i1)" +
+                        ", (i4:Item)" +
+                        ", (:Person), (:Person), (:Person), (:Person)"
+                )
+                : fromGdl(
+                    "  (a:Person)-[:SIMILAR {w: 0.333333D}]->(c:Person)" +
+                        ", (b:Person)-[:SIMILAR {w: 0.00000D}]->(c)" +
+                        ", (c)-[:SIMILAR {w: 0.000000D}]->(b)" +
+                        ", (d:Person)-[:SIMILAR {w: 0.333333D}]->(c)" +
+                        ", (:Item), (:Item), (:Item), (:Item)"
+                ),
             similarityGraph
         );
     }
@@ -573,7 +577,8 @@ final class NodeSimilarityTest {
             parameters
         );
         Set<SimilarityResult> result = nodeSimilarity.compute()
-            .streamResult().collect(Collectors.toSet());
+            .streamResult()
+            .collect(Collectors.toSet());
         assertNotEquals(Collections.emptySet(), result);
     }
 
@@ -597,14 +602,16 @@ final class NodeSimilarityTest {
             parameters
         );
         var result1 = nodeSimilarity.compute()
-            .streamResult().collect(Collectors.toSet());
+            .streamResult()
+            .collect(Collectors.toSet());
 
         nodeSimilarity = constructNodeSimilarity(
             naturalUnionGraph,
             parameters
         );
         var result2 = nodeSimilarity.compute()
-            .streamResult().collect(Collectors.toSet());
+            .streamResult()
+            .collect(Collectors.toSet());
 
         assertEquals(result1, result2);
     }
@@ -643,29 +650,33 @@ final class NodeSimilarityTest {
 
         assertGraphEquals(
             orientation == REVERSE
-                ? fromGdl("  (:Person), (:Person), (:Person), (:Person)" +
-                ", (:Item)" +
-                ", (i1:Item)-[:SIMILAR {property: 1.000000D}]->(i2:Item)" +
-                ", (i1)-[:SIMILAR {property: 0.500000D}]->(i3:Item)" +
-                ", (i2)-[:SIMILAR {property: 0.500000D}]->(i3)" +
-                // Add results in reverse direction because topK
-                ", (i2)-[:SIMILAR {property: 1.000000D}]->(i1)" +
-                ", (i3)-[:SIMILAR {property: 0.500000D}]->(i1)" +
-                ", (i3)-[:SIMILAR {property: 0.500000D}]->(i2)")
-                : fromGdl("  (p1:Person)-[:SIMILAR {property: 0.666667D}]->(p2:Person)" +
-                    ", (p1)-[:SIMILAR {property: 0.333333D}]->(p3:Person)" +
-                    ", (p1)-[:SIMILAR {property: 1.000000D}]->(p4:Person)" +
-                    ", (p2)-[:SIMILAR {property: 0.000000D}]->(p3)" +
-                    ", (p2)-[:SIMILAR {property: 0.666667D}]->(p4)" +
-                    ", (p3)-[:SIMILAR {property: 0.333333D}]->(p4)" +
-                    // Add results in reverse direction because topK
-                    "  (p2)-[:SIMILAR {property: 0.666667D}]->(p1)" +
-                    ", (p3)-[:SIMILAR {property: 0.333333D}]->(p1)" +
-                    ", (p4)-[:SIMILAR {property: 1.000000D}]->(p1)" +
-                    ", (p3)-[:SIMILAR {property: 0.000000D}]->(p2)" +
-                    ", (p4)-[:SIMILAR {property: 0.666667D}]->(p2)" +
-                    ", (p4)-[:SIMILAR {property: 0.333333D}]->(p3)" +
-                    ", (:Item), (:Item), (:Item), (:Item)"),
+                ? fromGdl(
+                    "  (:Person), (:Person), (:Person), (:Person)" +
+                        ", (:Item)" +
+                        ", (i1:Item)-[:SIMILAR {property: 1.000000D}]->(i2:Item)" +
+                        ", (i1)-[:SIMILAR {property: 0.500000D}]->(i3:Item)" +
+                        ", (i2)-[:SIMILAR {property: 0.500000D}]->(i3)" +
+                        // Add results in reverse direction because topK
+                        ", (i2)-[:SIMILAR {property: 1.000000D}]->(i1)" +
+                        ", (i3)-[:SIMILAR {property: 0.500000D}]->(i1)" +
+                        ", (i3)-[:SIMILAR {property: 0.500000D}]->(i2)"
+                )
+                : fromGdl(
+                    "  (p1:Person)-[:SIMILAR {property: 0.666667D}]->(p2:Person)" +
+                        ", (p1)-[:SIMILAR {property: 0.333333D}]->(p3:Person)" +
+                        ", (p1)-[:SIMILAR {property: 1.000000D}]->(p4:Person)" +
+                        ", (p2)-[:SIMILAR {property: 0.000000D}]->(p3)" +
+                        ", (p2)-[:SIMILAR {property: 0.666667D}]->(p4)" +
+                        ", (p3)-[:SIMILAR {property: 0.333333D}]->(p4)" +
+                        // Add results in reverse direction because topK
+                        "  (p2)-[:SIMILAR {property: 0.666667D}]->(p1)" +
+                        ", (p3)-[:SIMILAR {property: 0.333333D}]->(p1)" +
+                        ", (p4)-[:SIMILAR {property: 1.000000D}]->(p1)" +
+                        ", (p3)-[:SIMILAR {property: 0.000000D}]->(p2)" +
+                        ", (p4)-[:SIMILAR {property: 0.666667D}]->(p2)" +
+                        ", (p4)-[:SIMILAR {property: 0.333333D}]->(p3)" +
+                        ", (:Item), (:Item), (:Item), (:Item)"
+                ),
             resultGraph
         );
     }
@@ -705,11 +716,13 @@ final class NodeSimilarityTest {
             nodeSimilarityResult.comparedNodes()
         );
 
-        String expected = orientation == REVERSE ? resultString(4, 5, 1.00000) : resultString(
-            0,
-            3,
-            1.00000
-        );
+        String expected = orientation == REVERSE
+            ? resultString(4, 5, 1.00000)
+            : resultString(
+                0,
+                3,
+                1.00000
+            );
 
         resultGraph.forEachNode(n -> {
             resultGraph.forEachRelationship(n, -1.0, (s, t, w) -> {
@@ -800,7 +813,7 @@ final class NodeSimilarityTest {
     @Test
     void shouldLogMessages() {
 
-        var params =  new NodeSimilarityParameters(
+        var params = new NodeSimilarityParameters(
             new Concurrency(4),
             NodeSimilarityMetric.JACCARD,
             1,
@@ -848,7 +861,7 @@ final class NodeSimilarityTest {
     @ValueSource(ints = {1, 2})
     void shouldLogProgress(int concurrencyValue) {
 
-        var params =  new NodeSimilarityParameters(
+        var params = new NodeSimilarityParameters(
             new Concurrency(4),
             NodeSimilarityMetric.JACCARD,
             1,
@@ -900,7 +913,7 @@ final class NodeSimilarityTest {
     @Test
     void shouldLogProgressForWccOptimization() {
 
-        var params =  new NodeSimilarityParameters(
+        var params = new NodeSimilarityParameters(
             new Concurrency(4),
             NodeSimilarityMetric.JACCARD,
             1,
@@ -949,29 +962,30 @@ final class NodeSimilarityTest {
                 "Node Similarity :: compare node pairs :: Finished"
             );
 
-       assertThat(log.getMessages(INFO)
+        assertThat(
+            log.getMessages(INFO)
                 .stream()
-                .filter( v -> v.contains("WCC"))
-                .count())
-           .isGreaterThan(3);
+                .filter(v -> v.contains("WCC"))
+                .count()
+        )
+            .isGreaterThan(3);
 
 
     }
 
     @Test
     void shouldGiveCorrectResultsWithOverlap() {
-        var gdl =
-            "CREATE" +
-                "  (a:Person)" +
-                ", (c:Person)" +
-                ", (i1:Item)" +
-                ", (i2:Item)" +
-                ", (i3:Item)" +
-                ", (i4:Item)" +
-                ", (a)-[:LIKES {prop: 1.0}]->(i1)" +
-                ", (a)-[:LIKES {prop: 2.0}]->(i4)" +
-                ", (c)-[:LIKES {prop: 3.0}]->(i3)" +
-                ", (c)-[:LIKES {prop: 4.0}]->(i1)";
+        var gdl = "CREATE" +
+            "  (a:Person)" +
+            ", (c:Person)" +
+            ", (i1:Item)" +
+            ", (i2:Item)" +
+            ", (i3:Item)" +
+            ", (i4:Item)" +
+            ", (a)-[:LIKES {prop: 1.0}]->(i1)" +
+            ", (a)-[:LIKES {prop: 2.0}]->(i4)" +
+            ", (c)-[:LIKES {prop: 3.0}]->(i3)" +
+            ", (c)-[:LIKES {prop: 4.0}]->(i1)";
 
         Graph graph = fromGdl(gdl);
 
@@ -1018,7 +1032,9 @@ final class NodeSimilarityTest {
         nodeSimilarity = constructNodeSimilarity(graph, parameters2);
 
         result = nodeSimilarity.compute()
-            .streamResult().map(NodeSimilarityTest::resultString).collect(Collectors.toSet());
+            .streamResult()
+            .map(NodeSimilarityTest::resultString)
+            .collect(Collectors.toSet());
 
         assertThat(result).contains("0,1 0.333333");
 
@@ -1026,21 +1042,29 @@ final class NodeSimilarityTest {
 
     static Stream<Arguments> degreeCutoffInput() {
         return Stream.of(
-            arguments(2, Integer.MAX_VALUE,
+            arguments(
+                2,
+                Integer.MAX_VALUE,
                 new String[]{
                     resultString(0, 1, 0.666667),
-                    resultString(3, 0, 1.0), resultString(3, 1, 0.666667),
-                    resultString(1, 3, 0.666667), resultString(1, 0, 0.666667),
+                    resultString(3, 0, 1.0),
+                    resultString(3, 1, 0.666667),
+                    resultString(1, 3, 0.666667),
+                    resultString(1, 0, 0.666667),
                     resultString(0, 3, 1.0)
                 }
             ),
-            arguments(1, 2,
+            arguments(
+                1,
+                2,
                 new String[]{
                     resultString(1, 2, 0.0),
                     resultString(2, 1, 0.0)
                 }  //their similarity is zero, but we still return them
             ),
-            arguments(3, 3,
+            arguments(
+                3,
+                3,
                 new String[]{
                     resultString(0, 3, 1.0),
                     resultString(3, 0, 1.0)

@@ -37,15 +37,17 @@ class HugeSimilarityGraphTest {
     void shouldReturnAll() {
         var graph = fromGdl("CREATE (a),(b),(c),(d)"); //we need that
 
-        var similarityGraph =  new SimilarityGraphBuilder(
+        var similarityGraph = new SimilarityGraphBuilder(
             graph,
             TerminationFlag.RUNNING_TRUE,
             true
-        ).build(Stream.of(
-            new SimilarityResult(0, 1, 10),
-            new SimilarityResult(1, 2, 5),
-            new SimilarityResult(1, 3, 9)
-        )).graph();
+        ).build(
+            Stream.of(
+                new SimilarityResult(0, 1, 10),
+                new SimilarityResult(1, 2, 5),
+                new SimilarityResult(1, 3, 9)
+            )
+        ).graph();
         var histogram = similarityGraph.similarityDistribution();
         assertThat(histogram.get("mean")).asInstanceOf(DOUBLE).isCloseTo(8.0, Offset.offset(1e-3));
 
@@ -66,19 +68,21 @@ class HugeSimilarityGraphTest {
 
     }
 
-        @Test
+    @Test
     void shouldReturnEmptyDistributionIfUnset() {
-            var graph = fromGdl("CREATE (a),(b),(c),(d)"); //we need that
+        var graph = fromGdl("CREATE (a),(b),(c),(d)"); //we need that
 
-            var histogram =  new SimilarityGraphBuilder(
-                graph,
-                TerminationFlag.RUNNING_TRUE,
-                false
-            ).build(Stream.of(
+        var histogram = new SimilarityGraphBuilder(
+            graph,
+            TerminationFlag.RUNNING_TRUE,
+            false
+        ).build(
+            Stream.of(
                 new SimilarityResult(0, 1, 10),
                 new SimilarityResult(1, 2, 5),
                 new SimilarityResult(1, 3, 9)
-            )).graph().similarityDistribution();
+            )
+        ).graph().similarityDistribution();
 
         assertThat(histogram).isEmpty();
     }

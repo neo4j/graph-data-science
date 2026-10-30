@@ -66,8 +66,7 @@ import static org.neo4j.gds.ml.pipeline.linkPipeline.train.LinkPredictionRelatio
 class LinkPredictionRelationshipSamplerTest {
 
     @GdlGraph(orientation = Orientation.UNDIRECTED, idOffset = 1337)
-    private static final String GRAPH =
-        "CREATE " +
+    private static final String GRAPH = "CREATE " +
         "(a:N {scalar: 0, array: [-1.0, -2.0, 1.0, 1.0, 3.0]}), " +
         "(b:N {scalar: 4, array: [2.0, 1.0, -2.0, 2.0, 1.0]}), " +
         "(c:N {scalar: 0, array: [-3.0, 4.0, 3.0, 3.0, 2.0]}), " +
@@ -113,8 +112,7 @@ class LinkPredictionRelationshipSamplerTest {
     private IdFunction idFunction;
 
     @GdlGraph(graphNamePrefix = "multi", orientation = Orientation.UNDIRECTED)
-    private static final String MULTI_GRAPH =
-        "CREATE " +
+    private static final String MULTI_GRAPH = "CREATE " +
         "(n1:N), " +
         "(n2:N), " +
         "(n3:N), " +
@@ -170,12 +168,12 @@ class LinkPredictionRelationshipSamplerTest {
         );
 
         var expectedRelTypes = Stream.of(
-                splitConfig.trainRelationshipType(),
-                splitConfig.testRelationshipType(),
-                splitConfig.featureInputRelationshipType(),
-                RelationshipType.of("REL"),
-                RelationshipType.of("NEGATIVE")
-            )
+            splitConfig.trainRelationshipType(),
+            splitConfig.testRelationshipType(),
+            splitConfig.featureInputRelationshipType(),
+            RelationshipType.of("REL"),
+            RelationshipType.of("NEGATIVE")
+        )
             .collect(Collectors.toList());
 
         assertThat(graphStore.relationshipTypes()).containsExactlyInAnyOrderElementsOf(expectedRelTypes);
@@ -189,11 +187,16 @@ class LinkPredictionRelationshipSamplerTest {
         assertThat(featureInputGraphSize).isEqualTo(16);
 
         var expectedRelProperties = Map.of(
-            splitConfig.featureInputRelationshipType(), Set.of("weight"),
-            splitConfig.trainRelationshipType(), Set.of("label"),
-            splitConfig.testRelationshipType(), Set.of("label"),
-            RelationshipType.of("REL"), Set.of("weight"),
-            RelationshipType.of("NEGATIVE"), Set.of()
+            splitConfig.featureInputRelationshipType(),
+            Set.of("weight"),
+            splitConfig.trainRelationshipType(),
+            Set.of("label"),
+            splitConfig.testRelationshipType(),
+            Set.of("label"),
+            RelationshipType.of("REL"),
+            Set.of("weight"),
+            RelationshipType.of("NEGATIVE"),
+            Set.of()
         );
 
         Map<RelationshipType, Set<String>> actualRelProperties = graphStore
@@ -241,7 +244,9 @@ class LinkPredictionRelationshipSamplerTest {
 
         assertThat(log.getMessages(TestLog.WARN))
             .extracting(Extractors.removingThreadId())
-            .contains("Using * for the `sourceNodeLabel` or `targetNodeLabel` results in not ideal negative link sampling.");
+            .contains(
+                "Using * for the `sourceNodeLabel` or `targetNodeLabel` results in not ideal negative link sampling."
+            );
     }
 
     @Test
@@ -325,12 +330,24 @@ class LinkPredictionRelationshipSamplerTest {
 
         var concurrency = new Concurrency(4);
         var actualEstimation = splitEstimation(splitConfig, "REL", Optional.empty())
-            .estimate(splitConfig.expectedGraphDimensions(graphDimensionBuilder.relationshipCounts(Map.of(RelationshipType.of("NEG"), 1000L)).build(), "REL"), concurrency);
+            .estimate(
+                splitConfig.expectedGraphDimensions(
+                    graphDimensionBuilder.relationshipCounts(Map.of(RelationshipType.of("NEG"), 1000L)).build(),
+                    "REL"
+                ),
+                concurrency
+            );
 
         assertThat(actualEstimation.memoryUsage()).isEqualTo(MemoryRange.of(47_760));
 
         actualEstimation = splitEstimation(splitConfig, "REL", Optional.empty())
-            .estimate(splitConfig.expectedGraphDimensions(graphDimensionBuilder.relationshipCounts(Map.of(RelationshipType.of("NEG"), 2000L)).build(), "REL"), concurrency);
+            .estimate(
+                splitConfig.expectedGraphDimensions(
+                    graphDimensionBuilder.relationshipCounts(Map.of(RelationshipType.of("NEG"), 2000L)).build(),
+                    "REL"
+                ),
+                concurrency
+            );
 
         assertThat(actualEstimation.memoryUsage()).isEqualTo(MemoryRange.of(59_760));
     }
@@ -340,7 +357,9 @@ class LinkPredictionRelationshipSamplerTest {
         var splitConfig = LinkPredictionSplitConfigImpl.builder()
             .testFraction(0.3)
             .trainFraction(0.3)
-            .validationFolds(3).negativeSamplingRatio(1).build();
+            .validationFolds(3)
+            .negativeSamplingRatio(1)
+            .build();
         var concurrency = new Concurrency(4);
         var unweightedEstimation = splitEstimation(splitConfig, "REL", Optional.empty())
             .estimate(splitConfig.expectedGraphDimensions(GraphDimensions.of(100, 1_000), "REL"), concurrency);
@@ -373,11 +392,18 @@ class LinkPredictionRelationshipSamplerTest {
 
         // due to the label filter most of the relationships are not valid
         assertThatThrownBy(() -> linkPredictionRelationshipSampler.splitAndSampleRelationships(Optional.empty()))
-            .hasMessageContaining("The specified `testFraction` is too low for the current graph. The test set would have 0 relationship(s) but it must have at least 1.");
+            .hasMessageContaining(
+                "The specified `testFraction` is too low for the current graph. The test set would have 0 relationship(s) but it must have at least 1."
+            );
     }
 
     @NotNull
-    private LinkPredictionTrainConfig createTrainConfig(String targetRelationshipType, String sourceNodeLabel, String targetNodeLabel, long randomSeed) {
+    private LinkPredictionTrainConfig createTrainConfig(
+        String targetRelationshipType,
+        String sourceNodeLabel,
+        String targetNodeLabel,
+        long randomSeed
+    ) {
         return LinkPredictionTrainConfigImpl
             .builder()
             .pipeline("p")
@@ -424,30 +450,38 @@ class LinkPredictionRelationshipSamplerTest {
         //8 * 0.5 = 4 positive, 1 negative
         assertThat(trainGraphSize).isEqualTo(5);
         assertThat(featureInputGraphSize).isEqualTo(8);
-        var outGraph = graphStore.getGraph(trainConfig.nodeLabelIdentifiers(graphStore), List.of(splitConfig.testRelationshipType(), splitConfig.trainRelationshipType()), Optional.of("label"));
+        var outGraph = graphStore.getGraph(
+            trainConfig.nodeLabelIdentifiers(graphStore),
+            List.of(splitConfig.testRelationshipType(), splitConfig.trainRelationshipType()),
+            Optional.of("label")
+        );
 
         var negativeRelSpace = graphStore.getGraph(RelationshipType.of("NEGATIVE"));
         var positiveRelSpace = graphStore.getGraph(RelationshipType.of("REL"));
 
         var rootNodeMapping = outGraph.rootNodeMapping();
         outGraph.forEachNode(nodeId -> {
-            outGraph.forEachRelationship(nodeId, Double.NaN, (s,t, w) -> {
+            outGraph.forEachRelationship(nodeId, Double.NaN, (s, t, w) -> {
                 if (w == 1.0) {
-                    assertThat(positiveRelSpace.exists(
-                        rootNodeMapping.toRootNodeId(s),
-                        rootNodeMapping.toRootNodeId(t)
-                    )).isTrue();
+                    assertThat(
+                        positiveRelSpace.exists(
+                            rootNodeMapping.toRootNodeId(s),
+                            rootNodeMapping.toRootNodeId(t)
+                        )
+                    ).isTrue();
                 }
                 if (w == 0.0) {
-                    assertThat(negativeRelSpace.exists(
-                        rootNodeMapping.toRootNodeId(s),
-                        rootNodeMapping.toRootNodeId(t)
-                    )).isTrue();
+                    assertThat(
+                        negativeRelSpace.exists(
+                            rootNodeMapping.toRootNodeId(s),
+                            rootNodeMapping.toRootNodeId(t)
+                        )
+                    ).isTrue();
                 }
                 return true;
             });
             return true;
-            }
+        }
         );
     }
 }

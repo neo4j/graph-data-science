@@ -31,9 +31,9 @@ import org.neo4j.gds.api.FilteredIdMap;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphCharacteristics;
 import org.neo4j.gds.api.Topology;
-import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.NodeLabelConsumer;
+import org.neo4j.gds.api.nodes.NodeLabels;
 import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.properties.relationships.Properties;
@@ -95,7 +95,8 @@ public class HugeGraph implements CSRGraph {
 
     static final double NO_PROPERTY_VALUE = Double.NaN;
 
-    protected final IdMap idMap;
+    private final long nodeCount;
+    protected final NodeLabels nodeLabels;
 
     protected final GraphSchema schema;
     protected final GraphCharacteristics characteristics;
@@ -120,14 +121,16 @@ public class HugeGraph implements CSRGraph {
     protected final boolean isMultiGraph;
 
     public static HugeGraph create(
-        IdMap nodes,
+        long nodeCount,
+        NodeLabels nodeLabels,
         GraphSchema schema,
         GraphCharacteristics characteristics,
         Map<String, NodePropertyValues> nodeProperties,
         Topology topology
     ) {
         return create(
-            nodes,
+            nodeCount,
+            nodeLabels,
             schema,
             characteristics,
             nodeProperties,
@@ -139,7 +142,8 @@ public class HugeGraph implements CSRGraph {
     }
 
     public static HugeGraph create(
-        IdMap nodes,
+        long nodeCount,
+        NodeLabels nodeLabels,
         GraphSchema schema,
         GraphCharacteristics characteristics,
         Map<String, NodePropertyValues> nodeProperties,
@@ -149,7 +153,8 @@ public class HugeGraph implements CSRGraph {
         Optional<Properties> inverseRelationshipProperties
     ) {
         return new HugeGraph(
-            nodes,
+            nodeCount,
+            nodeLabels,
             schema,
             characteristics,
             nodeProperties,
@@ -165,7 +170,8 @@ public class HugeGraph implements CSRGraph {
     }
 
     protected HugeGraph(
-        IdMap idMap,
+        long nodeCount,
+        NodeLabels nodeLabels,
         GraphSchema schema,
         GraphCharacteristics characteristics,
         Map<String, NodePropertyValues> nodeProperties,
@@ -178,7 +184,8 @@ public class HugeGraph implements CSRGraph {
         @Nullable AdjacencyProperties inverseRelationshipProperty,
         boolean isMultiGraph
     ) {
-        this.idMap = idMap;
+        this.nodeCount = nodeCount;
+        this.nodeLabels = nodeLabels;
         this.schema = schema;
         this.characteristics = characteristics;
         this.isMultiGraph = isMultiGraph;
@@ -201,26 +208,22 @@ public class HugeGraph implements CSRGraph {
 
     @Override
     public long nodeCount() {
-        return idMap.nodeCount();
+        return nodeCount;
     }
 
     @Override
     public long nodeCount(NodeLabel nodeLabel) {
-        return idMap.nodeCount(nodeLabel);
+        return nodeLabels.nodeCount(nodeLabel);
     }
 
     @Override
     public long highestOriginalId() {
-        return idMap.highestOriginalId();
-    }
-
-    public IdMap idMap() {
-        return idMap;
+        throw new UnsupportedOperationException();
     }
 
     @Override
     public RootNodeMapping rootNodeMapping() {
-        return idMap.rootNodeMapping();
+        return RootNodeMapping.identity(nodeCount());
     }
 
     @Override
@@ -391,28 +394,29 @@ public class HugeGraph implements CSRGraph {
 
     @Override
     public long toMappedNodeId(long originalNodeId) {
-        return idMap.toMappedNodeId(originalNodeId);
+        throw new UnsupportedOperationException();
     }
 
     @Override
     public String typeId() {
-        return idMap.typeId();
+        throw new UnsupportedOperationException();
     }
 
     @Override
     public long toOriginalNodeId(long mappedNodeId) {
-        return idMap.toOriginalNodeId(mappedNodeId);
+        throw new UnsupportedOperationException();
     }
 
     @Override
     public boolean containsOriginalId(long originalNodeId) {
-        return idMap.containsOriginalId(originalNodeId);
+        throw new UnsupportedOperationException();
     }
 
     @Override
     public HugeGraph concurrentCopy() {
         return new HugeGraph(
-            idMap,
+            nodeCount,
+            nodeLabels,
             schema,
             characteristics,
             nodeProperties,
@@ -585,32 +589,32 @@ public class HugeGraph implements CSRGraph {
 
     @Override
     public List<NodeLabel> nodeLabels(long mappedNodeId) {
-        return idMap.nodeLabels(mappedNodeId);
+        return nodeLabels.nodeLabels(mappedNodeId);
     }
 
     @Override
     public void forEachNodeLabel(long mappedNodeId, NodeLabelConsumer consumer) {
-        idMap.forEachNodeLabel(mappedNodeId, consumer);
+        nodeLabels.forEachNodeLabel(mappedNodeId, consumer);
     }
 
     @Override
     public LabelInformation labelInformation() {
-        return idMap.labelInformation();
+        return nodeLabels.labelInformation();
     }
 
     @Override
     public Set<NodeLabel> availableNodeLabels() {
-        return idMap.availableNodeLabels();
+        return nodeLabels.availableNodeLabels();
     }
 
     @Override
     public boolean hasLabel(long mappedNodeId, NodeLabel label) {
-        return idMap.hasLabel(mappedNodeId, label);
+        return nodeLabels.hasLabel(mappedNodeId, label);
     }
 
     @Override
     public Optional<FilteredIdMap> withFilteredLabels(Collection<NodeLabel> nodeLabels, Concurrency concurrency) {
-        return idMap.withFilteredLabels(nodeLabels, concurrency);
+        throw new UnsupportedOperationException();
     }
 
     private static class ParallelRelationshipsDegreeCounter implements RelationshipConsumer {
@@ -632,10 +636,10 @@ public class HugeGraph implements CSRGraph {
     }
 
     public void addNodeLabel(NodeLabel nodeLabel) {
-        idMap.addNodeLabel(nodeLabel);
+        nodeLabels.addNodeLabel(nodeLabel);
     }
 
     public void addNodeIdToLabel(long nodeId, NodeLabel nodeLabel) {
-        idMap.addNodeIdToLabel(nodeId, nodeLabel);
+        nodeLabels.addNodeIdToLabel(nodeId, nodeLabel);
     }
 }

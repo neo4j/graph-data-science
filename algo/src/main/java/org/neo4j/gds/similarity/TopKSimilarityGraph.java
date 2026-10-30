@@ -34,10 +34,10 @@ import org.neo4j.gds.similarity.nodesim.TopKGraph;
 import java.util.List;
 import java.util.Map;
 
-public class TopKSimilarityGraph extends SimilarityGraph{
+public class TopKSimilarityGraph extends SimilarityGraph {
 
     private final TopKGraph topKGraph;
-    private Map<String,Object> similarityDistribution = Map.of();
+    private Map<String, Object> similarityDistribution = Map.of();
     private final boolean shouldComputeStatistics;
 
     public TopKSimilarityGraph(TopKGraph topKGraph, boolean shouldComputeStatistics) {
@@ -55,41 +55,43 @@ public class TopKSimilarityGraph extends SimilarityGraph{
 
         var toRootId = topKGraph.rootNodeMapping().toRootIdMapper();
         boolean shouldCompute = shouldComputeDistribution();
-        var similarityDistributionBuilder = SimilaritySummaryBuilderFactory.create(new Concurrency(1),shouldCompute);
-        RelationshipWithPropertyConsumer consumer = (s,t,w)->{
+        var similarityDistributionBuilder = SimilaritySummaryBuilderFactory.create(new Concurrency(1), shouldCompute);
+        RelationshipWithPropertyConsumer consumer = (s, t, w) -> {
             relationshipsBuilder.addFromInternal(
                 toRootId.map(s),
                 toRootId.map(t),
                 w
             );
-            similarityDistributionBuilder.accept(s,t,w);
+            similarityDistributionBuilder.accept(s, t, w);
             return true;
         };
         traverseTop(consumer);
         var relationships = relationshipsBuilder.build();
         if (similarityDistribution.isEmpty()) {
-           this.similarityDistribution = similarityDistributionBuilder.similaritySummary();
+            this.similarityDistribution = similarityDistributionBuilder.similaritySummary();
         }
 
-       return relationships;
+        return relationships;
     }
 
-    void traverseTop(RelationshipWithPropertyConsumer consumer){
+    void traverseTop(RelationshipWithPropertyConsumer consumer) {
         topKGraph.forEachNode(nodeId -> {
             topKGraph.forEachRelationship(nodeId, Double.NaN, (sourceNodeId, targetNodeId, property) -> {
-                consumer.accept(sourceNodeId,targetNodeId,property);
+                consumer.accept(sourceNodeId, targetNodeId, property);
                 return true;
             });
             return true;
         });
     }
-    boolean shouldComputeDistribution(){
-        return  shouldComputeStatistics && similarityDistribution.isEmpty();
-    }
-    @Override
-   public Map<String, Object> similarityDistribution() {
 
-        if (shouldComputeDistribution()){
+    boolean shouldComputeDistribution() {
+        return shouldComputeStatistics && similarityDistribution.isEmpty();
+    }
+
+    @Override
+    public Map<String, Object> similarityDistribution() {
+
+        if (shouldComputeDistribution()) {
             var similaritySummaryBuilder = ActualSimilaritySummaryBuilder.create(new Concurrency(1));
             traverseTop(similaritySummaryBuilder);
             this.similarityDistribution = similaritySummaryBuilder.similaritySummary();

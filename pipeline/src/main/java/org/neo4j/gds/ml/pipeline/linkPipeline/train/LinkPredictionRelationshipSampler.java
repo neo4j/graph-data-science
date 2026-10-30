@@ -77,8 +77,8 @@ public class LinkPredictionRelationshipSampler {
         this.splitConfig = splitConfig;
         this.trainConfig = trainConfig;
         this.progressTracker = progressTracker;
-         this.terminationFlag = terminationFlag;
-     }
+        this.terminationFlag = terminationFlag;
+    }
 
     @NotNull
     static LeafTask progressTask(Concurrency concurrency, ExpectedSetSizes sizes) {
@@ -96,11 +96,14 @@ public class LinkPredictionRelationshipSampler {
 
         splitConfig.validateAgainstGraphStore(graphStore, trainConfig.internalTargetRelationshipType());
 
-        if (trainConfig.sourceNodeLabel().equals(ElementProjection.PROJECT_ALL) || trainConfig.targetNodeLabel().equals(ElementProjection.PROJECT_ALL)) {
-            log.warn(formatWithLocale(
-                "Using %s for the `sourceNodeLabel` or `targetNodeLabel` results in not ideal negative link sampling.",
-                ElementProjection.PROJECT_ALL
-            ));
+        if (trainConfig.sourceNodeLabel().equals(ElementProjection.PROJECT_ALL) || trainConfig.targetNodeLabel()
+            .equals(ElementProjection.PROJECT_ALL)) {
+            log.warn(
+                formatWithLocale(
+                    "Using %s for the `sourceNodeLabel` or `targetNodeLabel` results in not ideal negative link sampling.",
+                    ElementProjection.PROJECT_ALL
+                )
+            );
         }
 
         var testComplementRelationshipType = splitConfig.testComplementRelationshipType();
@@ -113,7 +116,8 @@ public class LinkPredictionRelationshipSampler {
         var graph = graphStore.getGraph(
             sourceAndTargetNodeLabels,
             trainConfig.internalRelationshipTypes(graphStore),
-            relationshipWeightProperty);
+            relationshipWeightProperty
+        );
 
         // Relationship sets: test, train, feature-input, test-complement. The nodes are always the same.
         // 1. Split base graph into test, test-complement
@@ -189,7 +193,7 @@ public class LinkPredictionRelationshipSampler {
         }
         var splitter = new UndirectedEdgeSplitter(
             trainConfig.randomSeed(),
-            graphStore.nodes(),
+            graphStore.nodeCount(),
             sourceNodes,
             targetNodes,
             selectedRelType,
@@ -211,14 +215,34 @@ public class LinkPredictionRelationshipSampler {
 
 
     private void validateTestSplit(GraphStore graphStore) {
-        validateRelSetSize(graphStore.relationshipCount(splitConfig.testRelationshipType()), MIN_SET_SIZE, "test", "`testFraction` is too low");
-        validateRelSetSize(graphStore.relationshipCount(splitConfig.testComplementRelationshipType()), MIN_TEST_COMPLEMENT_SET_SIZE, "test-complement", "`testFraction` is too high");
+        validateRelSetSize(
+            graphStore.relationshipCount(splitConfig.testRelationshipType()),
+            MIN_SET_SIZE,
+            "test",
+            "`testFraction` is too low"
+        );
+        validateRelSetSize(
+            graphStore.relationshipCount(splitConfig.testComplementRelationshipType()),
+            MIN_TEST_COMPLEMENT_SET_SIZE,
+            "test-complement",
+            "`testFraction` is too high"
+        );
     }
 
     private void validateTrainSplit(GraphStore graphStore) {
-         // needs to validate these here as the filter can reduce the actual set size from the expected set size
-        validateRelSetSize(graphStore.relationshipCount(splitConfig.trainRelationshipType()), MIN_TRAIN_SET_SIZE, "train", "`trainFraction` is too low");
-        validateRelSetSize(graphStore.relationshipCount(splitConfig.featureInputRelationshipType()), MIN_SET_SIZE, "feature-input", "`trainFraction` is too high");
+        // needs to validate these here as the filter can reduce the actual set size from the expected set size
+        validateRelSetSize(
+            graphStore.relationshipCount(splitConfig.trainRelationshipType()),
+            MIN_TRAIN_SET_SIZE,
+            "train",
+            "`trainFraction` is too low"
+        );
+        validateRelSetSize(
+            graphStore.relationshipCount(splitConfig.featureInputRelationshipType()),
+            MIN_SET_SIZE,
+            "feature-input",
+            "`trainFraction` is too high"
+        );
         validateRelSetSize(
             graphStore.relationshipCount(splitConfig.trainRelationshipType()) / splitConfig.validationFolds(),
             MIN_SET_SIZE,
@@ -227,24 +251,33 @@ public class LinkPredictionRelationshipSampler {
         );
     }
 
-    static MemoryEstimation splitEstimation(LinkPredictionSplitConfig splitConfig, String targetRelationshipType, Optional<String> relationshipWeight) {
+    static MemoryEstimation splitEstimation(
+        LinkPredictionSplitConfig splitConfig,
+        String targetRelationshipType,
+        Optional<String> relationshipWeight
+    ) {
         var checkTargetRelType = targetRelationshipType.equals(ElementProjection.PROJECT_ALL)
             ? RelationshipType.ALL_RELATIONSHIPS
             : RelationshipType.of(targetRelationshipType);
 
         return MemoryEstimations.builder("Split relationships")
-            .add(estimatePositiveRelations(
-                checkTargetRelType,
-                splitConfig.testFraction(),
-                splitConfig.trainFraction(),
-                relationshipWeight))
-            .add(estimateNegativeSampling(
-                checkTargetRelType,
-                splitConfig.testFraction(),
-                splitConfig.trainFraction(),
-                splitConfig.negativeSamplingRatio(),
-                splitConfig.negativeRelationshipType().map(RelationshipType::of)
-            ))
+            .add(
+                estimatePositiveRelations(
+                    checkTargetRelType,
+                    splitConfig.testFraction(),
+                    splitConfig.trainFraction(),
+                    relationshipWeight
+                )
+            )
+            .add(
+                estimateNegativeSampling(
+                    checkTargetRelType,
+                    splitConfig.testFraction(),
+                    splitConfig.trainFraction(),
+                    splitConfig.negativeSamplingRatio(),
+                    splitConfig.negativeRelationshipType().map(RelationshipType::of)
+                )
+            )
             .build();
     }
 
@@ -260,12 +293,15 @@ public class LinkPredictionRelationshipSampler {
 
         return MemoryEstimations.builder("Relationship splitter")
             .perGraphDimension("Test and train positive relationships", (graphDimensions, threads) -> {
-                var testAndTrainRelCount = (long) (graphDimensions.estimatedRelCount(List.of(relationshipType)) * (testFraction + trainFraction - testFraction * trainFraction));
+                var testAndTrainRelCount = (long) (graphDimensions.estimatedRelCount(
+                    List.of(relationshipType)
+                ) * (testFraction + trainFraction - testFraction * trainFraction));
                 //selectedRelBuilders are directed
                 return MemoryRange.of(testAndTrainRelCount / 2).times(pessimisticSizePerRel);
             })
             .perGraphDimension("Feature input relationships", (graphDimensions, threads) -> {
-                var featureInputRelCount = (long) (graphDimensions.estimatedRelCount(List.of(relationshipType)) * (1 - testFraction) * (1 - trainFraction));
+                var featureInputRelCount = (long) (graphDimensions
+                    .estimatedRelCount(List.of(relationshipType)) * (1 - testFraction) * (1 - trainFraction));
                 //remainingRelBuilder is undirected
                 return MemoryRange.of(featureInputRelCount).times(pessimisticSizePerRel);
             })
@@ -284,8 +320,15 @@ public class LinkPredictionRelationshipSampler {
 
         return MemoryEstimations.builder("Relationship splitter")
             .perGraphDimension("Negative relationships", (graphDimensions, threads) -> {
-                var negativeRelCount = estimateNegativeRelCount(graphDimensions, relationshipType, testFraction, trainFraction, negativeSamplingRatio, negativeRelationshipType);
-                    //selectedRelBuilders are directed
+                var negativeRelCount = estimateNegativeRelCount(
+                    graphDimensions,
+                    relationshipType,
+                    testFraction,
+                    trainFraction,
+                    negativeSamplingRatio,
+                    negativeRelationshipType
+                );
+                //selectedRelBuilders are directed
                 return MemoryRange.of(negativeRelCount / 2).times(sizePerRel);
             })
             .build();
@@ -299,11 +342,13 @@ public class LinkPredictionRelationshipSampler {
         double negativeSamplingRatio,
         Optional<RelationshipType> negativeRelationshipType
     ) {
-         if (negativeRelationshipType.isPresent()) {
-             return graphDimensions.estimatedRelCount(List.of(negativeRelationshipType.get()));
-         } else {
-             var testAndTrainPositiveRelCount = graphDimensions.estimatedRelCount(List.of(relationshipType)) * (testFraction + trainFraction - testFraction * trainFraction);
-             return (long) (testAndTrainPositiveRelCount * negativeSamplingRatio);
-         }
+        if (negativeRelationshipType.isPresent()) {
+            return graphDimensions.estimatedRelCount(List.of(negativeRelationshipType.get()));
+        } else {
+            var testAndTrainPositiveRelCount = graphDimensions.estimatedRelCount(
+                List.of(relationshipType)
+            ) * (testFraction + trainFraction - testFraction * trainFraction);
+            return (long) (testAndTrainPositiveRelCount * negativeSamplingRatio);
+        }
     }
 }
