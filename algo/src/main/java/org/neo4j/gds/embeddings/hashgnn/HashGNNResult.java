@@ -19,15 +19,6 @@
  */
 package org.neo4j.gds.embeddings.hashgnn;
 
-import org.neo4j.gds.api.properties.nodes.EmptyDoubleArrayNodePropertyValues;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 
-public record HashGNNResult(
-    NodePropertyValues embeddings,
-    int embeddingDimension
-) {
-
-    public static HashGNNResult empty() {
-        return new HashGNNResult(EmptyDoubleArrayNodePropertyValues.INSTANCE, 0);
-    }
-}
+public record HashGNNResult(NodePropertyValues embeddings, int embeddingDimension) {}
