@@ -34,10 +34,8 @@ import org.neo4j.gds.termination.TerminationFlag;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 
-
 public class PageRankAlgorithm implements Algorithm<PageRankResult> {
 
-    private final ProgressTracker progressTracker;
     private final Pregel<PregelConfig> pregelJob;
     private final Graph graph;
     private final PageRankVariant mode;
@@ -53,7 +51,6 @@ public class PageRankAlgorithm implements Algorithm<PageRankResult> {
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
-        this.progressTracker = progressTracker;
         this.pregelJob = Pregel.create(graph, config, pregelComputation, executorService, progressTracker, terminationFlag);
         this.mode = mode;
         this.executorService = executorService;
