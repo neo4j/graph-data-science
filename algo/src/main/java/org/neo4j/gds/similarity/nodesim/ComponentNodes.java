@@ -50,10 +50,6 @@ public final class ComponentNodes {
         this.nodesSorted = nodesSorted;
     }
 
-    public static ComponentNodes create(LongUnaryOperator components, long nodeCount, Concurrency concurrency) {
-        return create(components, (v) -> true, nodeCount, concurrency);
-    }
-
     public static ComponentNodes create(
         LongUnaryOperator components,
         LongPredicate targetNodesFilter,
