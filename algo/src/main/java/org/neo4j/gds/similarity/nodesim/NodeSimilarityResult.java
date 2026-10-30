@@ -48,9 +48,4 @@ public record NodeSimilarityResult(
     public boolean isStream() {
         return maybeStreamResult.isPresent();
     }
-   public static final NodeSimilarityResult EMPTY = new NodeSimilarityResult(
-       Optional.empty(),
-       Optional.empty(),
-       0
-   );
 }
