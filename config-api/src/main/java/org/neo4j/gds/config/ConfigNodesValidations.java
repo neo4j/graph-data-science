@@ -22,12 +22,17 @@ package org.neo4j.gds.config;
 import org.jetbrains.annotations.Nullable;
 import org.neo4j.gds.InputNodes;
 import org.neo4j.gds.NodeLabel;
+import org.neo4j.gds.TranslatedInputNode;
+import org.neo4j.gds.TranslatedInputNodes;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeLabels;
 import org.neo4j.gds.utils.StringFormatting;
 import org.neo4j.gds.utils.StringJoining;
 
 import java.util.Collection;
+import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
@@ -69,16 +74,48 @@ public final class ConfigNodesValidations {
         InputNodes nodes,
         String parameterKey
     ) {
-        var missingNodes = nodes
-            .inputNodes()
+        assertNodesExistInGraph(
+            graphStore,
+            filteredNodeLabels,
+            nodes.inputNodes(),
+            parameterKey,
+            targetNode -> isMissingNode(filteredNodeLabels, graphStore.nodes(), targetNode)
+        );
+    }
+
+    /**
+     * Once we have a graph store and the filter labels we can validate that the nodes exist in the graph.
+     *
+     * @param graphStore
+     * @param nodes              collection of nodes to validate
+     * @param filteredNodeLabels
+     * @param parameterKey       the parameter key under which the user submitted these nodes
+     */
+    public static void nodesExistInGraph(
+        GraphStore graphStore,
+        Collection<NodeLabel> filteredNodeLabels,
+        TranslatedInputNodes nodes,
+        String parameterKey
+    ) {
+        assertNodesExistInGraph(
+            graphStore,
+            filteredNodeLabels,
+            nodes.inputNodes(),
+            parameterKey,
+            targetNode -> isNodeMissing(filteredNodeLabels, graphStore.nodes(), targetNode)
+        );
+    }
+
+    private static void assertNodesExistInGraph(
+        GraphStore graphStore,
+        Collection<NodeLabel> filteredNodeLabels,
+        Collection<Long> inputNodes,
+        String parameterKey,
+        Predicate<Long> predicate
+    ) {
+        var missingNodes = inputNodes
             .stream()
-            .filter(
-                targetNode -> isMissingNode(
-                    filteredNodeLabels,
-                    graphStore.nodes(),
-                    targetNode
-                )
-            )
+            .filter(predicate)
             .map(Object::toString)
             .collect(Collectors.toList());
 
@@ -100,11 +137,38 @@ public final class ConfigNodesValidations {
         long node,
         String parameterKey
     ) {
-        var nodeIsMissing = isMissingNode(
+        assertNodeExistsInGraph(
+            graphStore,
             filteredNodeLabels,
-            graphStore.nodes(),
+            parameterKey,
+            () -> isMissingNode(filteredNodeLabels, graphStore.nodes(), node),
             node
         );
+    }
+
+    public static void nodeExistInGraph(
+        GraphStore graphStore,
+        Collection<NodeLabel> filteredNodeLabels,
+        TranslatedInputNode node,
+        String parameterKey
+    ) {
+        assertNodeExistsInGraph(
+            graphStore,
+            filteredNodeLabels,
+            parameterKey,
+            () -> isNodeMissing(filteredNodeLabels, graphStore.nodes(), node.node()),
+            node.node()
+        );
+    }
+
+    private static void assertNodeExistsInGraph(
+        GraphStore graphStore,
+        Collection<NodeLabel> filteredNodeLabels,
+        String parameterKey,
+        BooleanSupplier isMissing,
+        long nodeId
+    ) {
+        var nodeIsMissing = isMissing.getAsBoolean();
 
         if (nodeIsMissing) {
             throw new IllegalArgumentException(
@@ -112,7 +176,7 @@ public final class ConfigNodesValidations {
                     "%s node do not exist in the in-memory graph%s: %s",
                     parameterKey,
                     nodeLabelFilterDescription(filteredNodeLabels, graphStore),
-                    node
+                    nodeId
                 )
             );
         }
@@ -140,8 +204,18 @@ public final class ConfigNodesValidations {
         IdMap idMap,
         long neoNodeId
     ) {
-        return !idMap.containsOriginalId(neoNodeId) || idMap
-            .nodeLabels(idMap.toMappedNodeId(neoNodeId))
+        if (!idMap.containsOriginalId(neoNodeId)) return true;
+
+        return isNodeMissing(filteredNodeLabels, idMap, idMap.toMappedNodeId(neoNodeId));
+    }
+
+    private static boolean isNodeMissing(
+        Collection<NodeLabel> filteredNodeLabels,
+        NodeLabels nodeLabels,
+        long nodeId
+    ) {
+        return nodeLabels
+            .nodeLabels(nodeId)
             .stream()
             .noneMatch(filteredNodeLabels::contains);
     }

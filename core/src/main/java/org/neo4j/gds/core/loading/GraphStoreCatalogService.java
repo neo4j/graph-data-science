@@ -91,7 +91,7 @@ public class GraphStoreCatalogService {
             postLoadValidationHooks -> postLoadValidationHooks.forEach(
                 postLoadValidationHook -> {
                     graphLoadETLBuilder.withGraphStoreLoadedETL(postLoadValidationHook::onGraphStoreLoaded);
-                    graphLoadETLBuilder.withGraphLoadedETL((graph, nodeTranslator) -> postLoadValidationHook.onGraphLoaded(graph));
+                    graphLoadETLBuilder.withGraphLoadedETL((__, ___, graph, ____) -> postLoadValidationHook.onGraphLoaded(graph));
                 })
         );
         var graphLoadETL = graphLoadETLBuilder.build();
@@ -134,7 +134,7 @@ public class GraphStoreCatalogService {
         // this will fall away once we have de-duplicated
         var graphLoadETLBuilder = GraphLoadETLBuilder.fromNothing();
         graphLoadETLBuilder.withGraphStoreFilteredETL(graphStoreValidation::validate);
-        graphValidation.ifPresent(hook -> graphLoadETLBuilder.withGraphLoadedETL((graph, nodeTranslator) -> hook.validate(graph)));
+        graphValidation.ifPresent(hook -> graphLoadETLBuilder.withGraphLoadedETL((__, ___, graph, ____) -> hook.validate(graph)));
         var graphLoadETL = graphLoadETLBuilder.build();
 
         return loadGraphResources(
@@ -189,7 +189,7 @@ public class GraphStoreCatalogService {
 
         var graph = graphStore.getGraph(nodeLabels, relationshipTypes, relationshipProperty);
 
-        graphLoadETL.onGraphLoaded(graph, graphStore.nodeTranslator(graph.rootNodeMapping()));
+        graphLoadETL.onGraphLoaded(graphStore, nodeLabels, graph, graphStore.nodeTranslator(graph.rootNodeMapping()));
 
         return new GraphResources(graphStore, graph, graphStoreCatalogEntry.resultStore());
     }

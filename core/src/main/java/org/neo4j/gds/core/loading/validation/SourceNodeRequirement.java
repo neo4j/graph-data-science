@@ -22,6 +22,7 @@ package org.neo4j.gds.core.loading.validation;
 import org.neo4j.gds.InputNode;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.config.ConfigNodesValidations;
 
@@ -48,10 +49,31 @@ public class SourceNodeRequirement implements GraphStoreFilteredETL {
         Optional<String> relationshipProperty
     ) {
         nodesNotNegative(Set.of(sourceNode.node()), SOURCE_NODE_KEY);
+
         ConfigNodesValidations.nodeExistInGraph(
             graphStore,
             selectedLabels,
             sourceNode.node(),
+            SOURCE_NODE_KEY
+        );
+    }
+
+    /**
+     * This is already translated!
+     * But is it mapped?
+     * Can we design software?
+     */
+    static void verifySourceNode(
+        GraphStore graphStore,
+        Collection<NodeLabel> selectedLabels,
+        TranslatedInputNode sourceNode
+    ) {
+        nodesNotNegative(Set.of(sourceNode.node()), SOURCE_NODE_KEY);
+
+        ConfigNodesValidations.nodeExistInGraph(
+            graphStore,
+            selectedLabels,
+            sourceNode,
             SOURCE_NODE_KEY
         );
     }

@@ -20,8 +20,9 @@
 package org.neo4j.gds.core.loading.validation;
 
 import org.apache.commons.lang3.tuple.Pair;
-import org.neo4j.gds.InputNodes;
 import org.neo4j.gds.NodeLabel;
+import org.neo4j.gds.TranslatedInputNode;
+import org.neo4j.gds.TranslatedInputNodes;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
@@ -30,18 +31,18 @@ import java.util.Collection;
 import java.util.function.Function;
 
 public class SourceNodeTargetNodesValidation implements GraphLoadedETL {
-    private final Function<NodeTranslator, Pair<Long, InputNodes>> parameterTranslationAndSelection;
+    private final Function<NodeTranslator, Pair<TranslatedInputNode, TranslatedInputNodes>> parameterTranslationAndSelection;
 
-    public SourceNodeTargetNodesValidation(Function<NodeTranslator, Pair<Long, InputNodes>> parameterTranslationAndSelection) {
+    public SourceNodeTargetNodesValidation(Function<NodeTranslator, Pair<TranslatedInputNode, TranslatedInputNodes>> parameterTranslationAndSelection) {
         this.parameterTranslationAndSelection = parameterTranslationAndSelection;
     }
 
     @Override
-    public void onGraphLoaded(GraphStore graphStore, Collection<NodeLabel> labels, Graph graph) {
-        var parameters = parameterTranslationAndSelection.apply(graph);
+    public void onGraphLoaded(GraphStore graphStore, Collection<NodeLabel> selectedLabels, Graph graph, NodeTranslator nodeTranslator) {
+        var parameters = parameterTranslationAndSelection.apply(nodeTranslator);
 
-        SourceNodeRequirement.verifySourceNode(graphStore, labels, parameters.getLeft());
+        SourceNodeRequirement.verifySourceNode(graphStore, selectedLabels, parameters.getLeft());
 
-        TargetNodesRequirement.verifyTargetNodes(graphStore, labels, parameters.getRight());
+        TargetNodesRequirement.verifyTargetNodes(graphStore, selectedLabels, parameters.getRight());
     }
 }

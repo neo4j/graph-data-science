@@ -19,9 +19,13 @@
  */
 package org.neo4j.gds.core.loading.validation;
 
+import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 
+import java.util.Collection;
+
 public interface GraphLoadedETL {
-    void onGraphLoaded(Graph graph, NodeTranslator nodeTranslator);
+    void onGraphLoaded(GraphStore graphStore, Collection<NodeLabel> selectedLabels, Graph graph, NodeTranslator nodeTranslator);
 }
