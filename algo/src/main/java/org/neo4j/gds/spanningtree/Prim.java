@@ -117,10 +117,4 @@ public class Prim implements Algorithm<SpanningTree> {
         progressTracker.endSubTask(/*SpanningTree*/);
         return this.spanningTree;
     }
-
-    public SpanningTree getSpanningTree() {
-        return spanningTree;
-    }
-
-
 }
