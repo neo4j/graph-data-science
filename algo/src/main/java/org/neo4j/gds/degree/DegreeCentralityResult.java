@@ -26,8 +26,6 @@ import java.util.function.LongToDoubleFunction;
 
 public record DegreeCentralityResult(long nodeCount, DegreeFunction degreeFunction)  implements CentralityAlgorithmResult {
 
-    public static DegreeCentralityResult EMPTY = new DegreeCentralityResult(0, v -> 0);
-
     @Override
     public NodePropertyValues nodePropertyValues() {
         return new DegreeCentralityNodePropertyValues(nodeCount,degreeFunction);

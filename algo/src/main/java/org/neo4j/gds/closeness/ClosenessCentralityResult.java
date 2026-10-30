@@ -26,7 +26,6 @@ import org.neo4j.gds.collections.ha.HugeDoubleArray;
 
 import java.util.function.LongToDoubleFunction;
 
-
 public record ClosenessCentralityResult(HugeDoubleArray centralities) implements CentralityAlgorithmResult {
 
     @Override
@@ -38,6 +37,4 @@ public record ClosenessCentralityResult(HugeDoubleArray centralities) implements
     public LongToDoubleFunction centralityScoreProvider() {
         return centralities::get;
     }
-
-    public static ClosenessCentralityResult EMPTY = new ClosenessCentralityResult(HugeDoubleArray.newArray(0));
 }

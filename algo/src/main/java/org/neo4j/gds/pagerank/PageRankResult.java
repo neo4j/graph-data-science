@@ -26,7 +26,6 @@ import org.neo4j.gds.collections.ha.HugeDoubleArray;
 
 import java.util.function.LongToDoubleFunction;
 
-
 public record PageRankResult(
     HugeDoubleArray scores,
     int iterations,
@@ -46,6 +45,4 @@ public record PageRankResult(
     public long nodeCount() {
         return scores.size();
     }
-
-    public static  PageRankResult EMPTY  =new PageRankResult(HugeDoubleArray.newArray(0),0,false);
 }
