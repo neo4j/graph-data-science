@@ -28,7 +28,4 @@ public record ScalePropertiesResult(
         HugeObjectArray<double[]> scaledProperties,
         Map<String, Map<String, List<Double>>> scalerStatistics
     ) {
-
-    public static ScalePropertiesResult EMPTY = new ScalePropertiesResult(HugeObjectArray.newArray(double[].class,0), Map.of());
-
 }
