@@ -21,8 +21,11 @@ package org.neo4j.gds.embeddings.fastrp;
 
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 
-public record FastRPResult(HugeObjectArray<float[]> embeddings) {
+public record FastRPResult(
+    HugeObjectArray<float[]> embeddings,
+    int embeddingDimension
+) {
     public static FastRPResult empty() {
-        return new FastRPResult(HugeObjectArray.newArray(float[].class, 0L));
+        return new FastRPResult(HugeObjectArray.newArray(float[].class, 0L), 0);
     }
 }

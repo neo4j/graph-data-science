@@ -22,6 +22,7 @@ package org.neo4j.gds.procedures.algorithms.embeddings;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.api.nodes.NodeTranslator;
+import org.neo4j.gds.api.properties.nodes.NodePropertyValuesAdapter;
 import org.neo4j.gds.applications.algorithms.machinery.StreamResultBuilder;
 import org.neo4j.gds.embeddings.graphsage.algo.GraphSageResult;
 
@@ -29,7 +30,14 @@ import java.util.Optional;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
-class GraphSageResultBuilderForStreamMode implements StreamResultBuilder<GraphSageResult, DefaultNodeEmbeddingsStreamResult> {
+class GraphSageResultBuilderForStreamMode implements
+    StreamResultBuilder<GraphSageResult, DefaultNodeEmbeddingsStreamResult> {
+
+    private final boolean resultAsVector;
+
+    GraphSageResultBuilderForStreamMode(boolean resultAsVector) {
+        this.resultAsVector = resultAsVector;
+    }
 
     @Override
     public Stream<DefaultNodeEmbeddingsStreamResult> build(
@@ -41,12 +49,20 @@ class GraphSageResultBuilderForStreamMode implements StreamResultBuilder<GraphSa
 
         var graphSageResult = result.get();
 
-        var embeddings = graphSageResult.embeddings();
+        var nodePropertyValues = NodePropertyValuesAdapter.adapt(graphSageResult.embeddings());
+        var embedding = EmbeddingStreamValues.provider(
+            nodePropertyValues,
+            resultAsVector,
+            graphSageResult.embeddingDimension()
+        );
 
-        return LongStream.range(IdMap.START_NODE_ID, nodeTranslator.nodeCount())
-            .mapToObj(internalNodeId -> DefaultNodeEmbeddingsStreamResult.create(
-                nodeTranslator.toOriginalNodeId(internalNodeId),
-                embeddings.get(internalNodeId)
-            ));
+        return LongStream
+            .range(IdMap.START_NODE_ID, nodeTranslator.nodeCount())
+            .mapToObj(
+                nodeId -> new DefaultNodeEmbeddingsStreamResult(
+                    nodeTranslator.toOriginalNodeId(nodeId),
+                    embedding.apply(nodeId)
+                )
+            );
     }
 }

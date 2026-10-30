@@ -21,9 +21,17 @@ package org.neo4j.gds.procedures.algorithms.embeddings;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 
-public record DefaultNodeEmbeddingsStreamResult(long nodeId, List<Double> embedding) {
+public record DefaultNodeEmbeddingsStreamResult(
+    long nodeId,
+    Object embedding
+) {
+
+    /**
+     * @param embedding a list of doubles, or a vector value when the algorithm was asked for a vector result
+     */
+    public DefaultNodeEmbeddingsStreamResult {
+    }
 
     public static DefaultNodeEmbeddingsStreamResult create(long nodeId, double[] embeddings) {
         return new DefaultNodeEmbeddingsStreamResult(nodeId, Arrays.stream(embeddings).boxed().toList());

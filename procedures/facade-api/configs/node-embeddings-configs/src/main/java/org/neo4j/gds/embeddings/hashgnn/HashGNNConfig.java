@@ -23,12 +23,13 @@ import org.neo4j.gds.annotation.Configuration;
 import org.neo4j.gds.config.AlgoBaseConfig;
 import org.neo4j.gds.config.FeaturePropertiesConfig;
 import org.neo4j.gds.config.RandomSeedConfig;
+import org.neo4j.gds.config.ResultAsVectorConfig;
 import org.neo4j.gds.core.CypherMapWrapper;
 
 import java.util.Map;
 import java.util.Optional;
 
-public interface HashGNNConfig extends AlgoBaseConfig, FeaturePropertiesConfig, RandomSeedConfig {
+public interface HashGNNConfig extends AlgoBaseConfig, FeaturePropertiesConfig, RandomSeedConfig, ResultAsVectorConfig {
 
     @Configuration.IntegerRange(min = 1)
     int iterations();
@@ -49,21 +50,29 @@ public interface HashGNNConfig extends AlgoBaseConfig, FeaturePropertiesConfig, 
     }
 
     @Configuration.ToMapValue("org.neo4j.gds.embeddings.hashgnn.HashGNNConfig#toMapGenerateFeaturesConfig")
-    @Configuration.ConvertWith(method = "parseGenerateFeaturesConfig", inverse = Configuration.ConvertWith.INVERSE_IS_TO_MAP)
+    @Configuration.ConvertWith(
+        method = "parseGenerateFeaturesConfig",
+        inverse = Configuration.ConvertWith.INVERSE_IS_TO_MAP)
     Optional<GenerateFeaturesConfig> generateFeatures();
 
     @Configuration.ToMapValue("org.neo4j.gds.embeddings.hashgnn.HashGNNConfig#toMapBinarizationConfig")
-    @Configuration.ConvertWith(method = "parseBinarizationConfig", inverse = Configuration.ConvertWith.INVERSE_IS_TO_MAP)
+    @Configuration.ConvertWith(
+        method = "parseBinarizationConfig",
+        inverse = Configuration.ConvertWith.INVERSE_IS_TO_MAP)
     Optional<BinarizeFeaturesConfig> binarizeFeatures();
 
     @Configuration.Check
     default void validate() {
         if (!featureProperties().isEmpty() && generateFeatures().isPresent()) {
-            throw new IllegalArgumentException("It is not allowed to use `generateFeatures` and have non-empty `featureProperties`.");
+            throw new IllegalArgumentException(
+                "It is not allowed to use `generateFeatures` and have non-empty `featureProperties`."
+            );
         }
         if (generateFeatures().isPresent()) return;
         if (featureProperties().isEmpty()) {
-            throw new IllegalArgumentException("When `generateFeatures` is not given, `featureProperties` must be non-empty.");
+            throw new IllegalArgumentException(
+                "When `generateFeatures` is not given, `featureProperties` must be non-empty."
+            );
         }
     }
 

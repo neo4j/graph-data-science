@@ -21,15 +21,16 @@ package org.neo4j.gds.embeddings.graphsage.algo;
 
 import org.neo4j.gds.annotation.Configuration;
 import org.neo4j.gds.config.AlgoBaseConfig;
+import org.neo4j.gds.config.ResultAsVectorConfig;
 import org.neo4j.gds.model.ModelConfig;
 
-public interface GraphSageBaseConfig extends AlgoBaseConfig, BatchSizeConfig, ModelConfig {
+public interface GraphSageBaseConfig extends AlgoBaseConfig, BatchSizeConfig, ModelConfig, ResultAsVectorConfig {
     long serialVersionUID = 0x42L;
 
     @Configuration.Ignore
     default GraphSageParameters toParameters() {
         var modelParams = new ModelParameters(username(), modelName());
-        var runningParams = new GraphSageAlgorithmParameters(concurrency(),batchSize());
+        var runningParams = new GraphSageAlgorithmParameters(concurrency(), batchSize());
 
         return new GraphSageParameters(
             modelParams,

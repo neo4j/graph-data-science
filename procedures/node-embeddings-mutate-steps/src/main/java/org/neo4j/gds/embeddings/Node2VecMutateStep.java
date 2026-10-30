@@ -22,6 +22,8 @@ package org.neo4j.gds.embeddings;
 import org.neo4j.gds.algorithms.embeddings.FloatEmbeddingNodePropertyValues;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
+import org.neo4j.gds.api.properties.nodes.VectorNodePropertyValues;
 import org.neo4j.gds.applications.algorithms.machinery.MutateNodePropertyService;
 import org.neo4j.gds.applications.algorithms.machinery.MutateStep;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
@@ -33,15 +35,18 @@ public class Node2VecMutateStep implements MutateStep<Node2VecResult, NodeProper
     private final MutateNodePropertyService mutateNodePropertyService;
     private final String mutateProperty;
     private final Collection<String> nodeLabels;
+    private final boolean resultAsVector;
 
     public Node2VecMutateStep(
         MutateNodePropertyService mutateNodePropertyService,
         String mutateProperty,
-        Collection<String> nodeLabels
+        Collection<String> nodeLabels,
+        boolean resultAsVector
     ) {
         this.mutateNodePropertyService = mutateNodePropertyService;
         this.mutateProperty = mutateProperty;
         this.nodeLabels = nodeLabels;
+        this.resultAsVector = resultAsVector;
     }
 
     @Override
@@ -50,7 +55,14 @@ public class Node2VecMutateStep implements MutateStep<Node2VecResult, NodeProper
         GraphStore graphStore,
         Node2VecResult result
     ) {
-        var nodePropertyValues = new FloatEmbeddingNodePropertyValues(result.embeddings());
+        NodePropertyValues nodePropertyValues = new FloatEmbeddingNodePropertyValues(result.embeddings());
+
+        if (resultAsVector) {
+            nodePropertyValues = VectorNodePropertyValues.FloatVector.create(
+                nodePropertyValues,
+                result.embeddingDimension()
+            );
+        }
 
         return mutateNodePropertyService.mutateNodeProperties(
             graph,

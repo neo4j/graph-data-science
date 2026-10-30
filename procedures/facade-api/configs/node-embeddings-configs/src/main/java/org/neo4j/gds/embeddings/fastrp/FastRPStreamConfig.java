@@ -23,7 +23,7 @@ import org.neo4j.gds.annotation.Configuration;
 import org.neo4j.gds.core.CypherMapWrapper;
 
 @Configuration
-public interface FastRPStreamConfig extends FastRPBaseConfig {
+public interface FastRPStreamConfig extends FastRPResultConfig {
 
     static FastRPStreamConfig of(CypherMapWrapper userInput) {
         return new FastRPStreamConfigImpl(userInput);

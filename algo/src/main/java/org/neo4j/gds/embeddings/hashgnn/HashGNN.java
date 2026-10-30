@@ -90,10 +90,12 @@ public class HashGNN implements Algorithm<HashGNNResult> {
         progressTracker.beginSubTask(/*HashGNN*/);
 
         // Since degree only very approximately reflect the min hash task workload per node we decrease the partition sizes.
-        int decreasedConcurrency = Math.toIntExact(Math.min(
-            concurrency.value() * DEGREE_PARTITIONS_PER_THREAD,
-            graph.nodeCount()
-        ));
+        int decreasedConcurrency = Math.toIntExact(
+            Math.min(
+                concurrency.value() * DEGREE_PARTITIONS_PER_THREAD,
+                graph.nodeCount()
+            )
+        );
 
         var degreePartition = PartitionUtils.degreePartition(
             graph,
@@ -111,20 +113,23 @@ public class HashGNN implements Algorithm<HashGNNResult> {
         Graph graphCopy = graph.concurrentCopy();
         GraphSchema schema = graph.schema();
         List<Graph> graphs = parameters.heterogeneous()
-            ? schema.relationshipSchema().availableTypes()
-            .stream()
-            .map(rt -> graph.relationshipTypeFilteredGraph(Set.of(rt)))
-            .collect(Collectors.toList())
+            ? schema.relationshipSchema()
+                .availableTypes()
+                .stream()
+                .map(rt -> graph.relationshipTypeFilteredGraph(Set.of(rt)))
+                .collect(Collectors.toList())
             : List.of(graphCopy);
 
         var embeddingsB = constructInputEmbeddings(rangePartition);
         int embeddingDimension = (int) embeddingsB.get(0).size();
 
         double avgInputActiveFeatures = currentTotalFeatureCount.doubleValue() / graph.nodeCount();
-        log.info(formatWithLocale(
-            "Density (number of active features) of binary input features is %.4f.",
-            avgInputActiveFeatures
-        ));
+        log.info(
+            formatWithLocale(
+                "Density (number of active features) of binary input features is %.4f.",
+                avgInputActiveFeatures
+            )
+        );
 
         var embeddingsA = HugeObjectArray.newArray(HugeAtomicBitSet.class, graph.nodeCount());
         embeddingsA.setAll(unused -> HugeAtomicBitSet.create(embeddingDimension));
@@ -150,7 +155,8 @@ public class HashGNN implements Algorithm<HashGNNResult> {
 
             double scaledNeighborInfluence = graph.relationshipCount() == 0
                 ? 1.0
-                : (currentTotalFeatureCount.doubleValue() / graph.nodeCount()) * parameters.neighborInfluence() / upperBoundNeighborExpectedBits;
+                : (currentTotalFeatureCount.doubleValue() / graph.nodeCount()) * parameters
+                    .neighborInfluence() / upperBoundNeighborExpectedBits;
             currentTotalFeatureCount.setValue(0);
 
             var hashes = HashTask.compute(
@@ -179,18 +185,22 @@ public class HashGNN implements Algorithm<HashGNNResult> {
             );
 
             double avgActiveFeatures = currentTotalFeatureCount.doubleValue() / graph.nodeCount();
-            log.info(formatWithLocale(
-                "After iteration %d average node embedding density (number of active features) is %.4f.",
-                iteration,
-                avgActiveFeatures
-            ));
+            log.info(
+                formatWithLocale(
+                    "After iteration %d average node embedding density (number of active features) is %.4f.",
+                    iteration,
+                    avgActiveFeatures
+                )
+            );
         }
 
         progressTracker.endSubTask(/*Propagate embeddings*/);
 
         var binaryOutputVectors = (parameters.iterations() - 1) % 2 == 0 ? embeddingsA : embeddingsB;
 
-        NodePropertyValues outputVectors = parameters.outputDimension().map(it -> {
+        var outputDimension = parameters.outputDimension();
+
+        NodePropertyValues outputVectors = outputDimension.map(it -> {
             var denseVectors = DensifyTask.compute(
                 graph,
                 rangePartition,
@@ -206,7 +216,7 @@ public class HashGNN implements Algorithm<HashGNNResult> {
 
         progressTracker.endSubTask(/*HashGNN*/);
 
-        return new HashGNNResult(outputVectors);
+        return new HashGNNResult(outputVectors, outputDimension.orElse(embeddingDimension));
     }
 
     private HugeObjectArray<HugeAtomicBitSet> constructInputEmbeddings(List<Partition> partition) {
@@ -225,32 +235,34 @@ public class HashGNN implements Algorithm<HashGNNResult> {
                 currentTotalFeatureCount
             );
         }
-        return parameters.binarizeFeatures().map(it ->
-            BinarizeTask.compute(
-                log,
-                graph,
-                nodeTranslator,
-                partition,
-                concurrency,
-                parameters.featureProperties(),
-                it,
-                rng,
-                progressTracker,
-                terminationFlag,
-                currentTotalFeatureCount
+        return parameters.binarizeFeatures()
+            .map(
+                it -> BinarizeTask.compute(
+                    log,
+                    graph,
+                    nodeTranslator,
+                    partition,
+                    concurrency,
+                    parameters.featureProperties(),
+                    it,
+                    rng,
+                    progressTracker,
+                    terminationFlag,
+                    currentTotalFeatureCount
+                )
             )
-        ).orElseGet(() ->
-            RawFeaturesTask.compute(
-                concurrency,
-                parameters.featureProperties(),
-                progressTracker,
-                graph,
-                nodeTranslator,
-                partition,
-                terminationFlag,
-                currentTotalFeatureCount
-            )
-        );
+            .orElseGet(
+                () -> RawFeaturesTask.compute(
+                    concurrency,
+                    parameters.featureProperties(),
+                    progressTracker,
+                    graph,
+                    nodeTranslator,
+                    partition,
+                    terminationFlag,
+                    currentTotalFeatureCount
+                )
+            );
     }
 
     static final class MinAndArgmin {

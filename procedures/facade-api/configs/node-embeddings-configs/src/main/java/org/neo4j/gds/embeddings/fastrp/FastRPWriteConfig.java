@@ -24,7 +24,7 @@ import org.neo4j.gds.config.WritePropertyConfig;
 import org.neo4j.gds.core.CypherMapWrapper;
 
 @Configuration
-public interface FastRPWriteConfig extends FastRPBaseConfig, WritePropertyConfig {
+public interface FastRPWriteConfig extends FastRPResultConfig, WritePropertyConfig {
 
     static FastRPWriteConfig of(CypherMapWrapper userInput) {
         return new FastRPWriteConfigImpl(userInput);

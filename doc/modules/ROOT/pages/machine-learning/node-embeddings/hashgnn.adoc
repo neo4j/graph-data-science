@@ -281,7 +281,7 @@ CALL gds.hashgnn.stream(
   configuration: Map
 ) YIELD
   nodeId: Integer,
-  embedding: List of Float
+  embedding: List of Float / Vector of FLOAT32
 ----
 
 include::partial$/algorithms/common-configuration/common-parameters.adoc[]
@@ -299,7 +299,7 @@ include::partial$/machine-learning/node-embeddings/hashgnn/specific-configuratio
 |===
 | Name      | Type         | Description
 | nodeId    | Integer      | Node ID.
-| embedding | List of Float  | HashGNN node embedding.
+| embedding | List of Float / Vector of FLOAT32 | HashGNN node embedding. It is a vector of the embedding dimension when `resultAsVector` is true.
 |===
 ======
 

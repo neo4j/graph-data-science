@@ -27,12 +27,14 @@ import java.util.List;
 
 public record Node2VecResult(
     HugeObjectArray<FloatVector> embeddings,
-    List<Double> lossPerIteration
+    List<Double> lossPerIteration,
+    int embeddingDimension
 ) {
-    public static Node2VecResult empty() {
+    public static Node2VecResult empty(int embeddingDimension) {
         return new Node2VecResult(
             HugeObjectArray.newArray(FloatVector.class, 0L),
-            Collections.emptyList()
+            Collections.emptyList(),
+            embeddingDimension
         );
     }
 }

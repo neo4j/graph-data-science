@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.applications.algorithms.embeddings;
 
+import org.neo4j.gds.api.properties.nodes.VectorNodePropertyValues;
 import org.neo4j.gds.applications.algorithms.machinery.WriteNodePropertyService;
 import org.neo4j.gds.applications.algorithms.machinery.WriteStep;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
@@ -45,6 +46,13 @@ class HashGnnWriteStep implements WriteStep<HashGNNResult, NodePropertiesWritten
         JobId jobId
     ) {
         var nodePropertyValues = result.embeddings();
+
+        if (configuration.resultAsVector()) {
+            nodePropertyValues = VectorNodePropertyValues.FloatVector.create(
+                nodePropertyValues,
+                result.embeddingDimension()
+            );
+        }
 
         return writeNodePropertyService.perform(
             graphResources,

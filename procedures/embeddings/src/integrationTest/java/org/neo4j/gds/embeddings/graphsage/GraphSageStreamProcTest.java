@@ -41,6 +41,7 @@ import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
 import org.neo4j.gds.extension.Neo4jGraph;
 import org.neo4j.gds.extension.Neo4jModelCatalogExtension;
+import org.neo4j.values.storable.Float32Vector;
 import org.neo4j.gds.projection.GraphProjectFromStoreConfig;
 import org.neo4j.gds.projection.GraphProjectFromStoreConfigImpl;
 import org.neo4j.gds.utils.StringJoining;
@@ -59,8 +60,7 @@ import static org.neo4j.gds.ElementProjection.PROJECT_ALL;
 class GraphSageStreamProcTest extends BaseProcTest {
 
     @Neo4jGraph
-    private static final String DB_CYPHER =
-        "CREATE" +
+    private static final String DB_CYPHER = "CREATE" +
         "  (a:King{ name: 'A', age: 20, birth_year: 200, death_year: 300 })" +
         ", (b:King{ name: 'B', age: 12, birth_year: 232, death_year: 300 })" +
         ", (c:King{ name: 'C', age: 67, birth_year: 212, death_year: 300 })" +
@@ -157,6 +157,34 @@ class GraphSageStreamProcTest extends BaseProcTest {
     }
 
     @Test
+    void testStreamingAsVectors() {
+        String trainQuery = GdsCypher.call(graphName)
+            .algo("gds.beta.graphSage")
+            .trainMode()
+            .addParameter("sampleSizes", List.of(2, 4))
+            .addParameter("featureProperties", List.of("age", "birth_year", "death_year"))
+            .addParameter("embeddingDimension", 16)
+            .addParameter("activationFunction", "sigmoid")
+            .addParameter("aggregator", "mean")
+            .addParameter("modelName", modelName)
+            .yields();
+
+        runQuery(trainQuery);
+        String query = GdsCypher.call("embeddingsGraph")
+            .algo("gds.beta.graphSage")
+            .streamMode()
+            .addParameter("concurrency", 1)
+            .addParameter("modelName", modelName)
+            .addParameter("resultAsVector", true)
+            .yields();
+
+        runQueryWithRowConsumer(query, row -> {
+            assertThat(row.get("embedding")).isInstanceOf(Float32Vector.class);
+            assertThat(((Float32Vector) row.get("embedding")).dimensions()).isEqualTo(16);
+        });
+    }
+
+    @Test
     void weightedGraphSage() {
         var trainQuery = GdsCypher.call(graphName)
             .algo("gds.beta.graphSage")
@@ -210,10 +238,11 @@ class GraphSageStreamProcTest extends BaseProcTest {
             .yields();
         runQuery(trainQuery);
 
-        runQuery(GdsCypher.call(DEFAULT_GRAPH_NAME)
-            .graphProject()
-            .withGraphProjectConfig(config)
-            .yields()
+        runQuery(
+            GdsCypher.call(DEFAULT_GRAPH_NAME)
+                .graphProject()
+                .withGraphProjectConfig(config)
+                .yields()
         );
 
         String query = GdsCypher.call(DEFAULT_GRAPH_NAME)
@@ -226,9 +255,15 @@ class GraphSageStreamProcTest extends BaseProcTest {
         assertThatThrownBy(() -> runQuery(query))
             .isInstanceOf(QueryExecutionException.class)
             .hasRootCauseInstanceOf(IllegalArgumentException.class)
-            .hasMessageContaining("The feature properties %s are not present for all requested labels.", StringJoining.join(nodeProperties))
+            .hasMessageContaining(
+                "The feature properties %s are not present for all requested labels.",
+                StringJoining.join(nodeProperties)
+            )
             .hasMessageContaining("Requested labels: %s", StringJoining.join(label))
-            .hasMessageContaining("Properties available on all requested labels: %s", StringJoining.join(graphProperties));
+            .hasMessageContaining(
+                "Properties available on all requested labels: %s",
+                StringJoining.join(graphProperties)
+            );
     }
 
     static Stream<Arguments> missingNodeProperties() {
@@ -237,17 +272,21 @@ class GraphSageStreamProcTest extends BaseProcTest {
                 GraphProjectFromStoreConfigImpl.builder()
                     .username("")
                     .graphName("implicitWeightedGraph")
-                    .nodeProjections(NodeProjections.single(
-                        NodeLabel.of("King"),
-                        new NodeProjection(
-                            "King",
-                            PropertyMappings.of(
-                                PropertyMapping.of(Key.simple("age"))
+                    .nodeProjections(
+                        NodeProjections.single(
+                            NodeLabel.of("King"),
+                            new NodeProjection(
+                                "King",
+                                PropertyMappings.of(
+                                    PropertyMapping.of(Key.simple("age"))
+                                )
                             )
                         )
-                    ))
-                    .relationshipProjections(RelationshipProjections.fromString("REL")
-                    ).build(),
+                    )
+                    .relationshipProjections(
+                        RelationshipProjections.fromString("REL")
+                    )
+                    .build(),
                 List.of("birth_year", "death_year"),
                 List.of("age"),
                 List.of("King")
@@ -256,18 +295,22 @@ class GraphSageStreamProcTest extends BaseProcTest {
                 GraphProjectFromStoreConfigImpl.builder()
                     .username("")
                     .graphName("implicitWeightedGraph")
-                    .nodeProjections(NodeProjections.single(
-                        NodeLabel.of("King"),
-                        new NodeProjection(
-                            "King",
-                            PropertyMappings.of(
-                                PropertyMapping.of(Key.simple("age")),
-                                PropertyMapping.of(Key.simple("birth_year"))
+                    .nodeProjections(
+                        NodeProjections.single(
+                            NodeLabel.of("King"),
+                            new NodeProjection(
+                                "King",
+                                PropertyMappings.of(
+                                    PropertyMapping.of(Key.simple("age")),
+                                    PropertyMapping.of(Key.simple("birth_year"))
+                                )
                             )
                         )
-                    ))
-                    .relationshipProjections(RelationshipProjections.fromString("REL")
-                    ).build(),
+                    )
+                    .relationshipProjections(
+                        RelationshipProjections.fromString("REL")
+                    )
+                    .build(),
                 List.of("death_year"),
                 List.of("age", "birth_year"),
                 List.of("King")

@@ -15,3 +15,4 @@
 | minLearningRate | Float | 0.0001 | yes | Lower bound for learning rate as it is decreased during training.
 | randomSeed | Integer | random | yes | Seed value used to generate the random walks, which are used as the training set of the neural network. Note, that the generated embeddings are still nondeterministic.
 | walkBufferSize | Integer | 1000 | yes | The number of random walks to complete before starting training.
+| resultAsVector | Boolean | false | yes | Whether the computed embeddings are produced as a vector of the embedding dimension instead of a list of floats. A vector property can back a vector index.

@@ -30,7 +30,14 @@ import java.util.Optional;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
-class Node2VecResultBuilderForStreamMode implements StreamResultBuilder<Node2VecResult, DefaultNodeEmbeddingsStreamResult> {
+class Node2VecResultBuilderForStreamMode implements
+    StreamResultBuilder<Node2VecResult, DefaultNodeEmbeddingsStreamResult> {
+
+    private final boolean resultAsVector;
+
+    Node2VecResultBuilderForStreamMode(boolean resultAsVector) {
+        this.resultAsVector = resultAsVector;
+    }
 
     @Override
     public Stream<DefaultNodeEmbeddingsStreamResult> build(
@@ -43,13 +50,20 @@ class Node2VecResultBuilderForStreamMode implements StreamResultBuilder<Node2Vec
         var node2VecResult = result.get();
 
         var nodePropertyValues = new FloatEmbeddingNodePropertyValues(node2VecResult.embeddings());
+        var embedding = EmbeddingStreamValues.provider(
+            nodePropertyValues,
+            resultAsVector,
+            node2VecResult.embeddingDimension()
+        );
 
         return LongStream
             .range(IdMap.START_NODE_ID, nodeTranslator.nodeCount())
             .filter(nodePropertyValues::hasValue)
-            .mapToObj(nodeId -> DefaultNodeEmbeddingsStreamResult.create(
-                nodeTranslator.toOriginalNodeId(nodeId),
-                nodePropertyValues.floatArrayValue(nodeId)
-            ));
+            .mapToObj(
+                nodeId -> new DefaultNodeEmbeddingsStreamResult(
+                    nodeTranslator.toOriginalNodeId(nodeId),
+                    embedding.apply(nodeId)
+                )
+            );
     }
 }

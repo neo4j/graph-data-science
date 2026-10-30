@@ -34,6 +34,7 @@ import org.neo4j.gds.progress.tracking.ProgressTrackerFactory;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Answers.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -68,9 +69,12 @@ class NodeEmbeddingComputeFacadeEmptyGraphTest {
     void node2Vec() {
         var graphResources = new GraphResources(null, graph, null);
 
+        var parameters = mock(Node2VecParameters.class, RETURNS_DEEP_STUBS);
+        when(parameters.trainParameters().embeddingDimension()).thenReturn(128);
+
         var future = facade.node2Vec(
             graphResources,
-            mock(Node2VecParameters.class),
+            parameters,
             jobIdMock,
             true,
             TerminationFlag.RUNNING_TRUE
@@ -79,6 +83,8 @@ class NodeEmbeddingComputeFacadeEmptyGraphTest {
         var algorithmResult = result.result();
         assertThat(algorithmResult.embeddings().size()).isZero();
         assertThat(algorithmResult.lossPerIteration()).isEmpty();
+        // the dimension comes from the configuration, so an empty graph still yields a vector-typed result
+        assertThat(algorithmResult.embeddingDimension()).isEqualTo(128);
 
         verifyNoInteractions(progressTrackerFactoryMock);
         verifyNoInteractions(algorithmCallerMock);

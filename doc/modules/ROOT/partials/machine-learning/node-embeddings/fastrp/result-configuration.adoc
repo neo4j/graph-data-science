@@ -1,0 +1,2 @@
+// DO NOT EDIT: File generated automatically by the process_conf.py script
+| resultAsVector | Boolean | false | yes | Whether the computed embeddings are produced as a vector of the embedding dimension instead of a list of floats. A vector property can back a vector index.

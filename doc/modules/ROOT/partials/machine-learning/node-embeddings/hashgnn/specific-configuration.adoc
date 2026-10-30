@@ -8,3 +8,4 @@
 | generateFeatures | Map | n/a | yes | A map with keys `dimension` and `densityLevel`. Should be given if and only if `featureProperties` is empty. If given, `dimension` binary features are generated with approximately `densityLevel` active features per node. Both must be at least 1 and `densityLevel` at most `dimension`.
 | outputDimension | Integer | n/a | yes | If given, the embeddings are projected randomly into `outputDimension` dense features. Must be at least 1.
 | randomSeed | Integer | n/a | yes | A random seed which is used for all randomness in computing the embeddings.
+| resultAsVector | Boolean | false | yes | Whether the computed embeddings are produced as a vector of the embedding dimension instead of a list of floats. A vector property can back a vector index.

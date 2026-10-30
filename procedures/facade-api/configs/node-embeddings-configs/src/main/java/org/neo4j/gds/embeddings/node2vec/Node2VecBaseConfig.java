@@ -23,10 +23,15 @@ import org.neo4j.gds.InputNodes;
 import org.neo4j.gds.annotation.Configuration;
 import org.neo4j.gds.config.AlgoBaseConfig;
 import org.neo4j.gds.config.EmbeddingDimensionConfig;
+import org.neo4j.gds.config.ResultAsVectorConfig;
 import org.neo4j.gds.traversal.RandomWalkBaseConfig;
 
 
-public interface Node2VecBaseConfig extends AlgoBaseConfig, EmbeddingDimensionConfig, RandomWalkBaseConfig {
+public interface Node2VecBaseConfig extends
+    AlgoBaseConfig,
+    EmbeddingDimensionConfig,
+    RandomWalkBaseConfig,
+    ResultAsVectorConfig {
 
     @Configuration.IntegerRange(min = 2)
     default int windowSize() {

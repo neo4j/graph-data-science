@@ -35,8 +35,17 @@ public interface VectorNodePropertyValues extends NodePropertyValues {
         private final int dimension;
 
         private FloatVector(NodePropertyValues internal, int dimension) {
+            if (dimension < 1) {
+                throw new IllegalArgumentException(
+                    "A vector property needs a positive dimension, but got " + dimension + "."
+                );
+            }
             this.internal = internal;
             this.dimension = dimension;
+        }
+
+        public static FloatVector create(NodePropertyValues internal, int dimension) {
+            return new FloatVector(internal, dimension);
         }
 
         @Override

@@ -12,6 +12,8 @@ dependencies {
 
     // Neo4j dependencies
     compileOnly(neo4j.graphdb.api) { transitive = false }
+    // the stream results hold a vector value, produced by the neo4j-values bridge
+    compileOnly(neo4j.values) { transitive = false }
 
     implementation project(':algo')
     implementation project(':algo-common')
@@ -30,6 +32,7 @@ dependencies {
     implementation project(':model-catalog-api')
     implementation project(':node-embedding-algorithms')
     implementation project(':neo4j-api')
+    implementation project(':neo4j-values')
     implementation project(':path-finding-algorithms')
     implementation project(':pregel')
     implementation project(':similarity-algorithms')
@@ -49,6 +52,7 @@ dependencies {
 
     testImplementation neo4j.graphdb.api
     testImplementation neo4j.kernel.api
+    testImplementation neo4j.values
 
     testRuntimeOnly openGds.junit.jupiter.engine
 

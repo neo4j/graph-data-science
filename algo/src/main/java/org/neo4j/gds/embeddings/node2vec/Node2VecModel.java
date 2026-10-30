@@ -158,7 +158,7 @@ public class Node2VecModel {
         }
         progressTracker.endSubTask();
 
-        return new Node2VecResult(centerEmbeddings, lossPerIteration);
+        return new Node2VecResult(centerEmbeddings, lossPerIteration, embeddingDimension);
     }
 
     private HugeObjectArray<FloatVector> initializeEmbeddings(

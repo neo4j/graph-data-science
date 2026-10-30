@@ -24,7 +24,7 @@ import org.neo4j.gds.config.MutateNodePropertyConfig;
 import org.neo4j.gds.core.CypherMapWrapper;
 
 @Configuration
-public interface FastRPMutateConfig extends FastRPBaseConfig, MutateNodePropertyConfig {
+public interface FastRPMutateConfig extends FastRPResultConfig, MutateNodePropertyConfig {
 
     static FastRPMutateConfig of(CypherMapWrapper userInput) {
         return new FastRPMutateConfigImpl(userInput);

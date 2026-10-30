@@ -222,7 +222,7 @@ CALL gds.fastRP.stream(
   configuration: Map
 ) YIELD
   nodeId: Integer,
-  embedding: List of Float
+  embedding: List of Float / Vector of FLOAT32
 ----
 
 include::partial$/algorithms/common-configuration/common-parameters.adoc[]
@@ -233,6 +233,7 @@ include::partial$/algorithms/common-configuration/common-parameters.adoc[]
 | Name          | Type   | Default | Optional | Description
 include::partial$/algorithms/common-configuration/common-stream-stats-configuration-entries.adoc[]
 include::partial$/machine-learning/node-embeddings/fastrp/specific-configuration.adoc[]
+include::partial$/machine-learning/node-embeddings/fastrp/result-configuration.adoc[]
 |===
 
 .Results
@@ -240,7 +241,7 @@ include::partial$/machine-learning/node-embeddings/fastrp/specific-configuration
 |===
 | Name      | Type         | Description
 | nodeId    | Integer      | Node ID.
-| embedding | List of Float  | FastRP node embedding.
+| embedding | List of Float / Vector of FLOAT32 | FastRP node embedding. It is a vector of dimension `embeddingDimension` when `resultAsVector` is true.
 |===
 ======
 
@@ -308,6 +309,7 @@ include::partial$/algorithms/common-configuration/common-parameters.adoc[]
 | Name          | Type   | Default | Optional | Description
 include::partial$/algorithms/common-configuration/common-mutate-configuration-entries.adoc[]
 include::partial$/machine-learning/node-embeddings/fastrp/specific-configuration.adoc[]
+include::partial$/machine-learning/node-embeddings/fastrp/result-configuration.adoc[]
 |===
 
 .Results
@@ -349,6 +351,7 @@ include::partial$/algorithms/common-configuration/common-write-parameters.adoc[]
 | Name          | Type   | Default | Optional | Description
 include::partial$/algorithms/common-configuration/common-write-configuration-entries.adoc[]
 include::partial$/machine-learning/node-embeddings/fastrp/specific-configuration.adoc[]
+include::partial$/machine-learning/node-embeddings/fastrp/result-configuration.adoc[]
 |===
 
 .Results

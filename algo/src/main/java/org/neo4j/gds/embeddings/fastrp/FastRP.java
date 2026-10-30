@@ -134,7 +134,7 @@ public class FastRP implements Algorithm<FastRPResult> {
         addInitialVectorsToEmbedding();
         propagateEmbeddings();
         progressTracker.endSubTask();
-        return new FastRPResult(embeddings);
+        return new FastRPResult(embeddings, embeddingDimension);
     }
 
     public void initDegreePartition() {
@@ -225,8 +225,10 @@ public class FastRP implements Algorithm<FastRPResult> {
     }
 
     /**
-     * This method is useful, when |partitions| is greatly larger than concurrency as we only create a single consumer per thread.
-     * Compared to parallelForEachNode, thread local state does not need to be resolved for each node but only per partition.
+     * This method is useful, when |partitions| is greatly larger than concurrency as we only create a single consumer
+     * per thread.
+     * Compared to parallelForEachNode, thread local state does not need to be resolved for each node but only per
+     * partition.
      */
     public static <P extends Partition> void parallelPartitionsConsume(
         RunWithConcurrency.Builder runnerBuilder,
@@ -311,7 +313,7 @@ public class FastRP implements Algorithm<FastRPResult> {
 
         @Override
         protected int next(int bits) {
-            return (int) (nextLong() >>> (64-bits));
+            return (int) (nextLong() >>> (64 - bits));
         }
     }
 
@@ -344,7 +346,7 @@ public class FastRP implements Algorithm<FastRPResult> {
         public void run() {
             // this value currently doesnt matter because of reseeding below
             var random = new HighQualityRandom(randomSeed);
-            partition.consume( nodeId -> {
+            partition.consume(nodeId -> {
                 int degree = graph.degree(nodeId);
                 float scaling = degree == 0
                     ? 1.0f
@@ -379,6 +381,7 @@ public class FastRP implements Algorithm<FastRPResult> {
             void setRandomVector(float[] randomVector) {
                 this.randomVector = randomVector;
             }
+
             void setScaling(float scaling) {
                 this.scaling = scaling;
             }
@@ -443,12 +446,14 @@ public class FastRP implements Algorithm<FastRPResult> {
                 // Collect and combine the neighbour embeddings
                 localGraph.forEachRelationship(nodeId, relationshipWeightFallback, (source, target, weight) -> {
                     if (firstIteration && Double.isNaN(weight)) {
-                        throw new IllegalArgumentException(formatWithLocale(
-                            "Missing relationship property `%s` on relationship between nodes with ids `%d` and `%d`.",
-                            relationshipWeightProperty.orElse(""),
-                            nodeTranslator.toOriginalNodeId(source),
-                            nodeTranslator.toOriginalNodeId(target)
-                        ));
+                        throw new IllegalArgumentException(
+                            formatWithLocale(
+                                "Missing relationship property `%s` on relationship between nodes with ids `%d` and `%d`.",
+                                relationshipWeightProperty.orElse(""),
+                                nodeTranslator.toOriginalNodeId(source),
+                                nodeTranslator.toOriginalNodeId(target)
+                            )
+                        );
                     }
                     embeddingCombiner.combine(currentEmbedding, previousEmbeddings.get(target), weight);
                     return true;

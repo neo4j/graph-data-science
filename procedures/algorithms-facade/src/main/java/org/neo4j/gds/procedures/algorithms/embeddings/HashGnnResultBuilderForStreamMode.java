@@ -29,7 +29,14 @@ import java.util.Optional;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
-class HashGnnResultBuilderForStreamMode implements StreamResultBuilder<HashGNNResult, DefaultNodeEmbeddingsStreamResult> {
+class HashGnnResultBuilderForStreamMode implements
+    StreamResultBuilder<HashGNNResult, DefaultNodeEmbeddingsStreamResult> {
+
+    private final boolean resultAsVector;
+
+    HashGnnResultBuilderForStreamMode(boolean resultAsVector) {
+        this.resultAsVector = resultAsVector;
+    }
 
     @Override
     public Stream<DefaultNodeEmbeddingsStreamResult> build(
@@ -41,11 +48,19 @@ class HashGnnResultBuilderForStreamMode implements StreamResultBuilder<HashGNNRe
 
         var hashGNNResult = result.get();
 
+        var embedding = EmbeddingStreamValues.provider(
+            hashGNNResult.embeddings(),
+            resultAsVector,
+            hashGNNResult.embeddingDimension()
+        );
+
         return LongStream
             .range(IdMap.START_NODE_ID, nodeTranslator.nodeCount())
-            .mapToObj(i ->  DefaultNodeEmbeddingsStreamResult.create(
-                nodeTranslator.toOriginalNodeId(i),
-                hashGNNResult.embeddings().doubleArrayValue(i)
-            ));
+            .mapToObj(
+                nodeId -> new DefaultNodeEmbeddingsStreamResult(
+                    nodeTranslator.toOriginalNodeId(nodeId),
+                    embedding.apply(nodeId)
+                )
+            );
     }
 }

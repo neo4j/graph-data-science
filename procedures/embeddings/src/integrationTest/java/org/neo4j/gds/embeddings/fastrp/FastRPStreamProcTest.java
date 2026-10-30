@@ -30,6 +30,7 @@ import org.neo4j.gds.Orientation;
 import org.neo4j.gds.api.DefaultValue;
 import org.neo4j.gds.catalog.GraphProjectProc;
 import org.neo4j.gds.extension.Neo4jGraph;
+import org.neo4j.values.storable.Float32Vector;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -46,8 +47,7 @@ import static org.neo4j.gds.TestSupport.crossArguments;
 class FastRPStreamProcTest extends BaseProcTest {
 
     @Neo4jGraph
-    private static final String DB_CYPHER =
-        "CREATE" +
+    private static final String DB_CYPHER = "CREATE" +
         "  (a:Node {name: 'a', f1: 0.4, f2: 1.3})" +
         ", (b:Node {name: 'b', f1: 2.1, f2: 0.5})" +
         ", (e:Node2 {name: 'e'})" +
@@ -72,7 +72,7 @@ class FastRPStreamProcTest extends BaseProcTest {
                 .graphProject()
                 .withNodeLabel("Node")
                 .withRelationshipType("REL", Orientation.UNDIRECTED)
-                .withNodeProperties(List.of("f1","f2"), DefaultValue.of(0.0f))
+                .withNodeProperties(List.of("f1", "f2"), DefaultValue.of(0.0f))
                 .yields()
         );
     }
@@ -97,6 +97,25 @@ class FastRPStreamProcTest extends BaseProcTest {
                 .asList()
                 .hasSize(128)
                 .anySatisfy(value -> assertThat(value).asInstanceOf(DOUBLE).isNotEqualTo(0.0));
+        });
+
+        assertThat(rowCount).isEqualTo(2);
+    }
+
+    @Test
+    void shouldStreamEmbeddingsAsVectors() {
+        int embeddingDimension = 128;
+        var query = GdsCypher.call(FAST_RP_GRAPH)
+            .algo("fastRP")
+            .streamMode()
+            .addParameter("embeddingDimension", embeddingDimension)
+            .addParameter("featureProperties", List.of("f1", "f2"))
+            .addParameter("resultAsVector", true)
+            .yields();
+
+        var rowCount = runQueryWithRowConsumer(query, row -> {
+            assertThat(row.get("embedding")).isInstanceOf(Float32Vector.class);
+            assertThat(((Float32Vector) row.get("embedding")).dimensions()).isEqualTo(embeddingDimension);
         });
 
         assertThat(rowCount).isEqualTo(2);

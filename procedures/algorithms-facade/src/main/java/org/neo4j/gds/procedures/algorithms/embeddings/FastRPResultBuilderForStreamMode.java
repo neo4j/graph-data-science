@@ -32,6 +32,12 @@ import java.util.stream.Stream;
 
 class FastRPResultBuilderForStreamMode implements StreamResultBuilder<FastRPResult, DefaultNodeEmbeddingsStreamResult> {
 
+    private final boolean resultAsVector;
+
+    FastRPResultBuilderForStreamMode(boolean resultAsVector) {
+        this.resultAsVector = resultAsVector;
+    }
+
     @Override
     public Stream<DefaultNodeEmbeddingsStreamResult> build(
         NodeTranslator nodeTranslator,
@@ -43,12 +49,20 @@ class FastRPResultBuilderForStreamMode implements StreamResultBuilder<FastRPResu
         var fastRPResult = result.get();
 
         var nodePropertyValues = NodePropertyValuesAdapter.adapt(fastRPResult.embeddings());
+        var embedding = EmbeddingStreamValues.provider(
+            nodePropertyValues,
+            resultAsVector,
+            fastRPResult.embeddingDimension()
+        );
+
         return LongStream
             .range(IdMap.START_NODE_ID, nodePropertyValues.nodeCount())
             .filter(nodePropertyValues::hasValue)
-            .mapToObj(nodeId -> DefaultNodeEmbeddingsStreamResult.create(
-                nodeTranslator.toOriginalNodeId(nodeId),
-                nodePropertyValues.floatArrayValue(nodeId)
-            ));
+            .mapToObj(
+                nodeId -> new DefaultNodeEmbeddingsStreamResult(
+                    nodeTranslator.toOriginalNodeId(nodeId),
+                    embedding.apply(nodeId)
+                )
+            );
     }
 }

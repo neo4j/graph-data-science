@@ -75,7 +75,7 @@ CALL gds.node2vec.stream(
   configuration: Map
 ) YIELD
   nodeId: Integer,
-  embedding: List of Float
+  embedding: List of Float / Vector of FLOAT32
 ----
 
 include::partial$/algorithms/common-configuration/common-parameters.adoc[]
@@ -93,7 +93,7 @@ include::partial$/machine-learning/node-embeddings/node2vec/specific-configurati
 |===
 | Name      | Type    | Description
 | nodeId    | Integer | The Neo4j node ID.
-| embedding | List of Float | The computed node embedding.
+| embedding | List of Float / Vector of FLOAT32 | The computed node embedding. It is a vector of dimension `embeddingDimension` when `resultAsVector` is true.
 |===
 ======
 

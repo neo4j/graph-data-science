@@ -20,6 +20,7 @@
 package org.neo4j.gds.embeddings.hashgnn;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.neo4j.gds.BaseProcTest;
@@ -27,6 +28,8 @@ import org.neo4j.gds.GdsCypher;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodeproperties.ValueType;
+import org.neo4j.gds.api.properties.nodes.VectorNodePropertyValues;
 import org.neo4j.gds.catalog.GraphProjectProc;
 import org.neo4j.gds.core.loading.GraphStoreCatalog;
 import org.neo4j.gds.extension.Neo4jGraph;
@@ -42,8 +45,7 @@ import static org.neo4j.gds.TestSupport.assertGraphEquals;
 class HashGNNMutateProcTest extends BaseProcTest {
 
     @Neo4jGraph
-    private static final String DB_CYPHER =
-        "CREATE" +
+    private static final String DB_CYPHER = "CREATE" +
         "  (a:N {f1: 1, f2: [0.0, 0.0]})" +
         ", (b:N {f1: 0, f2: [1.0, 0.0]})" +
         ", (c:N {f1: 0, f2: [0.0, 1.0]})" +
@@ -51,11 +53,11 @@ class HashGNNMutateProcTest extends BaseProcTest {
         ", (b)-[:R2]->(c)";
 
     static String expectedMutatedGraph = "CREATE" +
-                                         "  (a:N {f1: 1, f2: [0.0, 0.0], embedding: [1.0, 0.0, 0.0]})" +
-                                         ", (b:N {f1: 0, f2: [1.0, 0.0], embedding: [1.0, 0.0, 1.0]})" +
-                                         ", (c:N {f1: 0, f2: [0.0, 1.0], embedding: [0.0, 0.0, 1.0]})" +
-                                         ", (b)-[:R1]->(a)" +
-                                         ", (b)-[:R2]->(c)";
+        "  (a:N {f1: 1, f2: [0.0, 0.0], embedding: [1.0, 0.0, 0.0]})" +
+        ", (b:N {f1: 0, f2: [1.0, 0.0], embedding: [1.0, 0.0, 1.0]})" +
+        ", (c:N {f1: 0, f2: [0.0, 1.0], embedding: [0.0, 0.0, 1.0]})" +
+        ", (b)-[:R1]->(a)" +
+        ", (b)-[:R2]->(c)";
 
     @BeforeEach
     void setupGraph() throws Exception {
@@ -78,8 +80,10 @@ class HashGNNMutateProcTest extends BaseProcTest {
     @ParameterizedTest
     @ValueSource(strings = {"gds.beta.hashgnn", "gds.hashgnn"})
     void shouldMutate(String procedureName) {
-        var query = GdsCypher.call("graph").algo(procedureName)
-            .mutateMode().addParameter("heterogeneous", true)
+        var query = GdsCypher.call("graph")
+            .algo(procedureName)
+            .mutateMode()
+            .addParameter("heterogeneous", true)
             .addParameter("iterations", 2)
             .addParameter("embeddingDensity", 2)
             .addParameter("randomSeed", 42L)
@@ -114,9 +118,34 @@ class HashGNNMutateProcTest extends BaseProcTest {
 
         assertThat(rowCount).isEqualTo(1L);
 
-        Graph mutatedGraph = GraphStoreCatalog.get(getUsername(), DatabaseId.of(db.databaseName()), "graph").graphStore().getUnion();
+        Graph mutatedGraph = GraphStoreCatalog.get(getUsername(), DatabaseId.of(db.databaseName()), "graph")
+            .graphStore()
+            .getUnion();
         TestGraph expected = fromGdl(expectedMutatedGraph);
         assertGraphEquals(expected, mutatedGraph);
+    }
+
+    @Test
+    void shouldMutateBinaryEmbeddingAsVectorProperty() {
+        var query = GdsCypher.call("graph")
+            .algo("gds.hashgnn")
+            .mutateMode()
+            .addParameter("heterogeneous", true)
+            .addParameter("iterations", 2)
+            .addParameter("embeddingDensity", 2)
+            .addParameter("randomSeed", 42L)
+            .addParameter("featureProperties", List.of("f1", "f2"))
+            .addParameter("mutateProperty", "embedding")
+            .addParameter("resultAsVector", true)
+            .yields();
+
+        runQuery(query);
+
+        var graphStore = GraphStoreCatalog.get(getUsername(), DatabaseId.of(db.databaseName()), "graph").graphStore();
+        var nodePropertyValues = graphStore.nodeProperty("embedding").values();
+
+        assertThat(nodePropertyValues.valueType()).isEqualTo(ValueType.FLOAT_VECTOR);
+        assertThat(((VectorNodePropertyValues) nodePropertyValues).vectorDimension()).isEqualTo(3);
     }
 
 }

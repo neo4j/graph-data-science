@@ -82,7 +82,8 @@ public class NodeEmbeddingAlgorithmsMutateModeBusinessFacade {
         var mutateStep = new FastRPMutateStep(
             mutateNodePropertyService,
             configuration.mutateProperty(),
-            configuration.nodeLabels()
+            configuration.nodeLabels(),
+            configuration.resultAsVector()
         );
 
         return synchroniser.synchronise(
@@ -103,7 +104,8 @@ public class NodeEmbeddingAlgorithmsMutateModeBusinessFacade {
         var mutateStep = new GraphSageMutateStep(
             mutateNodePropertyService,
             configuration.mutateProperty(),
-            configuration.nodeLabels()
+            configuration.nodeLabels(),
+            configuration.resultAsVector()
         );
         var graphSageProcessParameters = graphSageAlgorithmProcessing.graphSageValidationHook(configuration);
 
@@ -132,7 +134,8 @@ public class NodeEmbeddingAlgorithmsMutateModeBusinessFacade {
         var mutateStep = new HashGnnMutateStep(
             mutateNodePropertyService,
             configuration.mutateProperty(),
-            configuration.nodeLabels()
+            configuration.nodeLabels(),
+            configuration.resultAsVector()
         );
 
         return synchroniser.synchronise(
@@ -153,7 +156,8 @@ public class NodeEmbeddingAlgorithmsMutateModeBusinessFacade {
         var mutateStep = new Node2VecMutateStep(
             mutateNodePropertyService,
             configuration.mutateProperty(),
-            configuration.nodeLabels()
+            configuration.nodeLabels(),
+            configuration.resultAsVector()
         );
         var validationHook = new Node2VecValidationHook(configuration);
 

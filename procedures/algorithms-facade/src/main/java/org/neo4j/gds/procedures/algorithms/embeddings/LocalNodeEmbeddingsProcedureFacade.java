@@ -168,11 +168,12 @@ public final class LocalNodeEmbeddingsProcedureFacade implements NodeEmbeddingsP
         String graphName,
         Map<String, Object> configuration
     ) {
-        var resultBuilder = new FastRPResultBuilderForStreamMode();
+        var config = configurationParser.parseConfiguration(configuration, FastRPStreamConfig::of);
+        var resultBuilder = new FastRPResultBuilderForStreamMode(config.resultAsVector());
 
         return streamModeBusinessFacade.fastRP(
             GraphName.parse(graphName),
-            configurationParser.parseConfiguration(configuration, FastRPStreamConfig::of),
+            config,
             resultBuilder
         );
     }
@@ -191,7 +192,7 @@ public final class LocalNodeEmbeddingsProcedureFacade implements NodeEmbeddingsP
 
     @Override
     public Stream<DefaultNodeEmbeddingMutateResult> fastRPMutate(String graphName, Map<String, Object> configuration) {
-        return stubs.fastRP().execute(graphName,configuration);
+        return stubs.fastRP().execute(graphName, configuration);
     }
 
     @Override
@@ -235,15 +236,17 @@ public final class LocalNodeEmbeddingsProcedureFacade implements NodeEmbeddingsP
         String graphName,
         Map<String, Object> configuration
     ) {
-        var resultBuilder = new GraphSageResultBuilderForStreamMode();
+        Function<CypherMapWrapper, GraphSageStreamConfig> configFunction = (cypherMapWrapper) -> GraphSageStreamConfig
+            .of(
+                user.getUsername(),
+                cypherMapWrapper
+            );
+        var config = configurationParser.parseConfiguration(configuration, configFunction);
+        var resultBuilder = new GraphSageResultBuilderForStreamMode(config.resultAsVector());
 
-        Function<CypherMapWrapper, GraphSageStreamConfig> configFunction = (cypherMapWrapper) -> GraphSageStreamConfig.of(
-            user.getUsername(),
-            cypherMapWrapper
-        );
         return streamModeBusinessFacade.graphSage(
             GraphName.parse(graphName),
-            configurationParser.parseConfiguration(configuration, configFunction),
+            config,
             resultBuilder
         );
 
@@ -255,10 +258,11 @@ public final class LocalNodeEmbeddingsProcedureFacade implements NodeEmbeddingsP
         Map<String, Object> algorithmConfiguration
     ) {
 
-        Function<CypherMapWrapper, GraphSageStreamConfig> configFunction = (cypherMapWrapper) -> GraphSageStreamConfig.of(
-            user.getUsername(),
-            cypherMapWrapper
-        );
+        Function<CypherMapWrapper, GraphSageStreamConfig> configFunction = (cypherMapWrapper) -> GraphSageStreamConfig
+            .of(
+                user.getUsername(),
+                cypherMapWrapper
+            );
         var result = estimationModeBusinessFacade.graphSage(
             configurationParser.parseConfiguration(algorithmConfiguration, configFunction),
             graphNameOrConfiguration
@@ -271,7 +275,7 @@ public final class LocalNodeEmbeddingsProcedureFacade implements NodeEmbeddingsP
         String graphName,
         Map<String, Object> configuration
     ) {
-        return stubs.graphSage().execute(graphName,configuration);
+        return stubs.graphSage().execute(graphName, configuration);
     }
 
     @Override
@@ -357,11 +361,12 @@ public final class LocalNodeEmbeddingsProcedureFacade implements NodeEmbeddingsP
         String graphName,
         Map<String, Object> configuration
     ) {
-        var resultBuilder = new HashGnnResultBuilderForStreamMode();
+        var config = configurationParser.parseConfiguration(configuration, HashGNNStreamConfig::of);
+        var resultBuilder = new HashGnnResultBuilderForStreamMode(config.resultAsVector());
 
         return streamModeBusinessFacade.hashGnn(
             GraphName.parse(graphName),
-            configurationParser.parseConfiguration(configuration, HashGNNStreamConfig::of),
+            config,
             resultBuilder
         );
 
@@ -381,7 +386,7 @@ public final class LocalNodeEmbeddingsProcedureFacade implements NodeEmbeddingsP
 
     @Override
     public Stream<DefaultNodeEmbeddingMutateResult> hashGnnMutate(String graphName, Map<String, Object> configuration) {
-        return stubs.hashGnn().execute(graphName,configuration);
+        return stubs.hashGnn().execute(graphName, configuration);
     }
 
     @Override
@@ -389,7 +394,7 @@ public final class LocalNodeEmbeddingsProcedureFacade implements NodeEmbeddingsP
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
-        return  stubs.hashGnn().estimate(graphNameOrConfiguration,algorithmConfiguration);
+        return stubs.hashGnn().estimate(graphNameOrConfiguration, algorithmConfiguration);
     }
 
     @Override
@@ -419,11 +424,12 @@ public final class LocalNodeEmbeddingsProcedureFacade implements NodeEmbeddingsP
         String graphName,
         Map<String, Object> configuration
     ) {
-        var resultBuilder = new Node2VecResultBuilderForStreamMode();
+        var config = configurationParser.parseConfiguration(configuration, Node2VecStreamConfig::of);
+        var resultBuilder = new Node2VecResultBuilderForStreamMode(config.resultAsVector());
 
         return streamModeBusinessFacade.node2Vec(
             GraphName.parse(graphName),
-            configurationParser.parseConfiguration(configuration, Node2VecStreamConfig::of),
+            config,
             resultBuilder
         );
     }

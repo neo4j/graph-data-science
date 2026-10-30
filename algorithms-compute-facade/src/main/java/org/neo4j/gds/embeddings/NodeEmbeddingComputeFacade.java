@@ -64,7 +64,10 @@ public class NodeEmbeddingComputeFacade {
         var graph = graphResources.graph();
 
         if (graph.isEmpty()) {
-            return CompletableFuture.completedFuture(TimedAlgorithmResult.empty(Node2VecResult.empty()));
+            // the dimension is known from the configuration, so an empty graph still yields a vector-typed result
+            return CompletableFuture.completedFuture(
+                TimedAlgorithmResult.empty(Node2VecResult.empty(parameters.trainParameters().embeddingDimension()))
+            );
         }
 
         var progressTracker = progressTrackerFactory.create(

@@ -37,6 +37,8 @@ import org.neo4j.gds.RelationshipProjection;
 import org.neo4j.gds.RelationshipProjections;
 import org.neo4j.gds.StoreLoaderWithConfigBuilder;
 import org.neo4j.gds.api.DefaultValue;
+import org.neo4j.gds.api.nodeproperties.ValueType;
+import org.neo4j.gds.api.properties.nodes.VectorNodePropertyValues;
 import org.neo4j.gds.catalog.GraphProjectProc;
 import org.neo4j.gds.core.loading.GraphStoreCatalog;
 import org.neo4j.gds.extension.Neo4jGraph;
@@ -62,8 +64,7 @@ import static org.neo4j.gds.ElementProjection.PROJECT_ALL;
 @Neo4jModelCatalogExtension
 class GraphSageMutateProcTest extends BaseProcTest {
     @Neo4jGraph
-    private static final String DB_CYPHER =
-        "CREATE" +
+    private static final String DB_CYPHER = "CREATE" +
         "  (a:King{ name: 'A', age: 20, birth_year: 200, death_year: 300 })" +
         ", (b:King{ name: 'B', age: 12, birth_year: 232, death_year: 300 })" +
         ", (c:King{ name: 'C', age: 67, birth_year: 212, death_year: 300 })" +
@@ -170,6 +171,39 @@ class GraphSageMutateProcTest extends BaseProcTest {
         });
     }
 
+    @Test
+    void testMutationAsVector() {
+        var trainQuery = GdsCypher.call(graphName)
+            .algo("gds.beta.graphSage")
+            .trainMode()
+            .addParameter("sampleSizes", List.of(2, 4))
+            .addParameter("featureProperties", List.of("age", "birth_year", "death_year"))
+            .addParameter("embeddingDimension", 16)
+            .addParameter("activationFunction", "SIGMOID")
+            .addParameter("aggregator", "mean")
+            .addParameter("modelName", modelName)
+            .yields();
+
+        runQuery(trainQuery);
+
+        var mutatePropertyKey = "embedding";
+        var query = GdsCypher.call("embeddingsGraph")
+            .algo("gds.beta.graphSage")
+            .mutateMode()
+            .addParameter("mutateProperty", mutatePropertyKey)
+            .addParameter("modelName", modelName)
+            .addParameter("resultAsVector", true)
+            .yields();
+
+        runQuery(query);
+
+        var graphStore = GraphStoreCatalog.get(getUsername(), db.databaseName(), graphName).graphStore();
+        var embeddingNodePropertyValues = graphStore.nodeProperty(mutatePropertyKey).values();
+
+        assertThat(embeddingNodePropertyValues.valueType()).isEqualTo(ValueType.FLOAT_VECTOR);
+        assertThat(((VectorNodePropertyValues) embeddingNodePropertyValues).vectorDimension()).isEqualTo(16);
+    }
+
 
     @ParameterizedTest(name = "Graph Properties: {2} - Algo Properties: {1}")
     @MethodSource("missingNodeProperties")
@@ -194,10 +228,12 @@ class GraphSageMutateProcTest extends BaseProcTest {
 
         var graphStore = new StoreLoaderWithConfigBuilder()
             .databaseService(db)
-            .graphStoreFactorySuppliers(new GraphStoreFactorySuppliers(
-                Log.noOpLog(),
-                Map.of(GraphProjectFromStoreConfig.class, NativeProjectionGraphStoreFactorySupplier::create)
-            ))
+            .graphStoreFactorySuppliers(
+                new GraphStoreFactorySuppliers(
+                    Log.noOpLog(),
+                    Map.of(GraphProjectFromStoreConfig.class, NativeProjectionGraphStoreFactorySupplier::create)
+                )
+            )
             .graphProjectConfig(config)
             .build()
             .graphStore();
@@ -214,9 +250,15 @@ class GraphSageMutateProcTest extends BaseProcTest {
         assertThatThrownBy(() -> runQuery(query))
             .isInstanceOf(QueryExecutionException.class)
             .hasRootCauseInstanceOf(IllegalArgumentException.class)
-            .hasMessageContaining("The feature properties %s are not present for all requested labels.", StringJoining.join(nodeProperties))
+            .hasMessageContaining(
+                "The feature properties %s are not present for all requested labels.",
+                StringJoining.join(nodeProperties)
+            )
             .hasMessageContaining("Requested labels: %s", StringJoining.join(label))
-            .hasMessageContaining("Properties available on all requested labels: %s", StringJoining.join(graphProperties));
+            .hasMessageContaining(
+                "Properties available on all requested labels: %s",
+                StringJoining.join(graphProperties)
+            );
     }
 
     private static Stream<Arguments> missingNodeProperties() {
@@ -225,17 +267,21 @@ class GraphSageMutateProcTest extends BaseProcTest {
                 GraphProjectFromStoreConfigImpl.builder()
                     .username("")
                     .graphName("implicitWeightedGraph")
-                    .nodeProjections(NodeProjections.single(
-                        NodeLabel.of("King"),
-                        new NodeProjection(
-                            "King",
-                            PropertyMappings.of(
-                                PropertyMapping.of(Key.simple("age"))
+                    .nodeProjections(
+                        NodeProjections.single(
+                            NodeLabel.of("King"),
+                            new NodeProjection(
+                                "King",
+                                PropertyMappings.of(
+                                    PropertyMapping.of(Key.simple("age"))
+                                )
                             )
                         )
-                    ))
-                    .relationshipProjections(RelationshipProjections.fromString("REL")
-                    ).build(),
+                    )
+                    .relationshipProjections(
+                        RelationshipProjections.fromString("REL")
+                    )
+                    .build(),
                 List.of("birth_year", "death_year"),
                 List.of("age"),
                 List.of("King")
@@ -244,18 +290,22 @@ class GraphSageMutateProcTest extends BaseProcTest {
                 GraphProjectFromStoreConfigImpl.builder()
                     .username("")
                     .graphName("implicitWeightedGraph")
-                    .nodeProjections(NodeProjections.single(
-                        NodeLabel.of("King"),
-                        new NodeProjection(
-                            "King",
-                            PropertyMappings.of(
-                                PropertyMapping.of(Key.simple("age")),
-                                PropertyMapping.of(Key.simple("birth_year"))
+                    .nodeProjections(
+                        NodeProjections.single(
+                            NodeLabel.of("King"),
+                            new NodeProjection(
+                                "King",
+                                PropertyMappings.of(
+                                    PropertyMapping.of(Key.simple("age")),
+                                    PropertyMapping.of(Key.simple("birth_year"))
+                                )
                             )
                         )
-                    ))
-                    .relationshipProjections(RelationshipProjections.fromString("REL")
-                    ).build(),
+                    )
+                    .relationshipProjections(
+                        RelationshipProjections.fromString("REL")
+                    )
+                    .build(),
                 List.of("death_year"),
                 List.of("age", "birth_year"),
                 List.of("King")
@@ -297,12 +347,14 @@ class GraphSageMutateProcTest extends BaseProcTest {
             .addParameter("modelName", modelName)
             .yields("requiredMemory");
 
-        assertThat(runQuery(query, Result::resultAsString)).isEqualTo("+-------------------------+\n" +
-            "| requiredMemory          |\n" +
+        assertThat(runQuery(query, Result::resultAsString)).isEqualTo(
             "+-------------------------+\n" +
-            "| \"[233 KiB ... 237 KiB]\" |\n" +
-            "+-------------------------+\n" +
-            "1 row\n");
+                "| requiredMemory          |\n" +
+                "+-------------------------+\n" +
+                "| \"[233 KiB ... 237 KiB]\" |\n" +
+                "+-------------------------+\n" +
+                "1 row\n"
+        );
 
 
     }

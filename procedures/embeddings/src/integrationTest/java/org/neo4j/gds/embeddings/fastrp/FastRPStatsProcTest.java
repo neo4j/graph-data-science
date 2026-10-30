@@ -31,14 +31,14 @@ import org.neo4j.gds.extension.Neo4jGraph;
 import java.util.List;
 import java.util.Map;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.isA;
 
 class FastRPStatsProcTest extends BaseProcTest {
 
     @Neo4jGraph
-    private static final String DB_CYPHER =
-        "CREATE" +
+    private static final String DB_CYPHER = "CREATE" +
         "  (a:Node {name: 'a', f1: 0.4, f2: 1.3})" +
         ", (b:Node {name: 'b', f1: 2.1, f2: 0.5})" +
         ", (e:Node2 {name: 'e'})" +
@@ -58,12 +58,14 @@ class FastRPStatsProcTest extends BaseProcTest {
             GraphProjectProc.class
         );
 
-        runQuery(GdsCypher.call(FAST_RP_GRAPH)
-            .graphProject()
-            .withNodeLabel("Node")
-            .withRelationshipType("REL", Orientation.UNDIRECTED)
-            .withNodeProperties(List.of("f1","f2"), DefaultValue.of(0.0f))
-            .yields());
+        runQuery(
+            GdsCypher.call(FAST_RP_GRAPH)
+                .graphProject()
+                .withNodeLabel("Node")
+                .withRelationshipType("REL", Orientation.UNDIRECTED)
+                .withNodeProperties(List.of("f1", "f2"), DefaultValue.of(0.0f))
+                .yields()
+        );
     }
 
     @Test
@@ -80,11 +82,33 @@ class FastRPStatsProcTest extends BaseProcTest {
             .addParameter("embeddingDimension", 2)
             .yields();
 
-        assertCypherResult(query, List.of(Map.of(
-            "nodeCount", 5L,
-            "preProcessingMillis", greaterThan(-1L),
-            "computeMillis", greaterThan(-1L),
-            "configuration", isA(Map.class)
-        )));
+        assertCypherResult(
+            query,
+            List.of(
+                Map.of(
+                    "nodeCount",
+                    5L,
+                    "preProcessingMillis",
+                    greaterThan(-1L),
+                    "computeMillis",
+                    greaterThan(-1L),
+                    "configuration",
+                    isA(Map.class)
+                )
+            )
+        );
+    }
+
+    @Test
+    void shouldRejectResultAsVector() {
+        var query = GdsCypher.call(FAST_RP_GRAPH)
+            .algo("fastRP")
+            .statsMode()
+            .addParameter("embeddingDimension", 2)
+            .addParameter("resultAsVector", true)
+            .yields();
+
+        assertThatThrownBy(() -> runQuery(query))
+            .hasMessageContaining("Unexpected configuration key: resultAsVector");
     }
 }

@@ -22,6 +22,7 @@ package org.neo4j.gds.embeddings.graphsage.algo;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 
 public record GraphSageResult(
-    HugeObjectArray<double[]> embeddings)
-    {
+    HugeObjectArray<double[]> embeddings,
+    int embeddingDimension
+) {
 }

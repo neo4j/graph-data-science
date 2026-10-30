@@ -24,6 +24,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.BaseProcTest;
 import org.neo4j.gds.GdsCypher;
+import org.neo4j.gds.api.DatabaseId;
+import org.neo4j.gds.api.nodeproperties.ValueType;
+import org.neo4j.gds.api.properties.nodes.VectorNodePropertyValues;
 import org.neo4j.gds.api.schema.NodePropertySchema;
 import org.neo4j.gds.catalog.GraphProjectProc;
 import org.neo4j.gds.catalog.GraphWriteNodePropertiesProc;
@@ -37,8 +40,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 class Node2VecMutateProcTest extends BaseProcTest {
 
     @Neo4jGraph
-    public static final String DB_CYPHER =
-        "CREATE" +
+    public static final String DB_CYPHER = "CREATE" +
         "  (a:Node1 {dummy:1})" +
         ", (b:Node1 {dummy:1})" +
         ", (c:Node2 {dummy:1})" +
@@ -92,7 +94,8 @@ class Node2VecMutateProcTest extends BaseProcTest {
         var graphBeforeMutation = findLoadedGraph("graph");
         var propertiesBeforeMutation = graphBeforeMutation.schema()
             .nodeSchema()
-            .allProperties().stream()
+            .allProperties()
+            .stream()
             .map(NodePropertySchema::key)
             .toList();
         assertThat(propertiesBeforeMutation).doesNotContain("testProp");
@@ -119,7 +122,8 @@ class Node2VecMutateProcTest extends BaseProcTest {
         var graphAfterMutation = findLoadedGraph("graph");
         var propertiesAfterMutation = graphAfterMutation.schema()
             .nodeSchema()
-            .allProperties().stream()
+            .allProperties()
+            .stream()
             .map(NodePropertySchema::key)
             .toList();
         assertThat(propertiesAfterMutation).contains("testProp");
@@ -129,5 +133,25 @@ class Node2VecMutateProcTest extends BaseProcTest {
             assertThat(mutatedProperty.floatArrayValue(nodeId)).hasSize(42);
             return true;
         });
+    }
+
+    @Test
+    void mutateAsVector() {
+        var query = GdsCypher.call("graph")
+            .algo("gds.node2vec")
+            .mutateMode()
+            .addParameter("embeddingDimension", 42)
+            .addParameter("mutateProperty", "embedding")
+            .addParameter("iterations", 1)
+            .addParameter("resultAsVector", true)
+            .yields();
+
+        runQuery(query);
+
+        var graphStore = GraphStoreCatalog.get(getUsername(), DatabaseId.of(db.databaseName()), "graph").graphStore();
+        var nodePropertyValues = graphStore.nodeProperty("embedding").values();
+
+        assertThat(nodePropertyValues.valueType()).isEqualTo(ValueType.FLOAT_VECTOR);
+        assertThat(((VectorNodePropertyValues) nodePropertyValues).vectorDimension()).isEqualTo(42);
     }
 }

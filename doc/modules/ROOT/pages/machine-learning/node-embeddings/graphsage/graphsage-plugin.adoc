@@ -252,7 +252,7 @@ CALL gds.beta.graphSage.stream(
   configuration: Map
 ) YIELD
   nodeId: Integer,
-  embedding: List
+  embedding: List / Vector of FLOAT32
 ----
 
 include::partial$/algorithms/common-configuration/common-parameters.adoc[]
@@ -270,7 +270,7 @@ include::partial$/machine-learning/node-embeddings/graph-sage/specific-configura
 |===
 | Name      | Type         | Description
 | nodeId    | Integer      | The Neo4j node ID.
-| embedding | List of Float  | The computed node embedding.
+| embedding | List of Float / Vector of FLOAT32 | The computed node embedding. It is a vector of the model's embedding dimension when `resultAsVector` is true.
 |===
 ======
 

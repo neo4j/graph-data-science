@@ -26,6 +26,7 @@ import org.neo4j.gds.BaseProcTest;
 import org.neo4j.gds.GdsCypher;
 import org.neo4j.gds.catalog.GraphProjectProc;
 import org.neo4j.gds.extension.Neo4jGraph;
+import org.neo4j.values.storable.Float32Vector;
 
 import java.util.List;
 
@@ -34,8 +35,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class HashGNNStreamProcTest extends BaseProcTest {
 
     @Neo4jGraph
-    private static final String DB_CYPHER =
-        "CREATE" +
+    private static final String DB_CYPHER = "CREATE" +
         "  (a:N {f1: 1, f2: [0.0, 0.0]})" +
         ", (b:N {f1: 0, f2: [1.0, 0.0]})" +
         ", (c:N {f1: 0, f2: [0.0, 1.0]})" +
@@ -79,6 +79,36 @@ class HashGNNStreamProcTest extends BaseProcTest {
                 .asList()
                 .hasSize(3)
                 .anySatisfy(value -> assertThat(value).isNotEqualTo(0.0));
+        });
+        assertThat(rowCount).isEqualTo(3);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"gds.beta.hashgnn", "gds.hashgnn"})
+    void shouldStreamBinaryEmbeddingsAsVectors(String procedureName) {
+        String GRAPH_NAME = "vectorGraph";
+
+        String graphCreateQuery = GdsCypher.call(GRAPH_NAME)
+            .graphProject()
+            .withNodeLabel("N")
+            .withAnyRelationshipType()
+            .withNodeProperty("f1")
+            .withNodeProperty("f2")
+            .yields();
+        runQuery(graphCreateQuery);
+
+        var query = GdsCypher.call(GRAPH_NAME)
+            .algo(procedureName)
+            .streamMode()
+            .addParameter("featureProperties", List.of("f1", "f2"))
+            .addParameter("embeddingDensity", 2)
+            .addParameter("iterations", 10)
+            .addParameter("resultAsVector", true)
+            .yields();
+
+        var rowCount = runQueryWithRowConsumer(query, row -> {
+            assertThat(row.get("embedding")).isInstanceOf(Float32Vector.class);
+            assertThat(((Float32Vector) row.get("embedding")).dimensions()).isEqualTo(3);
         });
         assertThat(rowCount).isEqualTo(3);
     }

@@ -100,6 +100,6 @@ public class GraphSage implements Algorithm<GraphSageResult> {
             graph,
             features
         );
-        return new GraphSageResult(embeddings);
+        return new GraphSageResult(embeddings, trainConfig.embeddingDimension());
     }
 }

@@ -39,9 +39,11 @@ class Node2VecPropertiesTest {
             HugeObjectArray.of(
                 new FloatVector(vector1),
                 new FloatVector(vector2)
-            ), List.of()
+            ),
+            List.of(),
+            3
         );
-        var asProps= org.neo4j.gds.algorithms.embeddings.Node2VecProperties.create(node2VecResult);
+        var asProps = org.neo4j.gds.algorithms.embeddings.Node2VecProperties.create(node2VecResult);
         assertThat(asProps.nodeCount()).isEqualTo(2L);
         assertThat(asProps.floatArrayValue(0)).isEqualTo(vector1);
         assertThat(asProps.floatArrayValue(1)).isEqualTo(vector2);
