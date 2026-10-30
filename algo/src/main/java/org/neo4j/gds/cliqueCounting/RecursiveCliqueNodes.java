@@ -31,23 +31,15 @@ public class RecursiveCliqueNodes {
         this.required = new boolean[maxSize];
     }
 
-    public static RecursiveCliqueNodes create(long node, int degree) {
-        var cliqueNodes = new RecursiveCliqueNodes(degree + 1);
-        cliqueNodes.add(node, true);
-        return cliqueNodes;
-    }
-
     void add(long nodeId, boolean nodeRequired) {
         nodes[index] = nodeId;
         required[index++] = nodeRequired;
         if (nodeRequired) requiredNodes++;
     }
 
-
     void finishRecursionLevel() {
         index--;
         if (required[index]) requiredNodes--;
-
     }
 
     long[] activeNodes() {
@@ -68,5 +60,4 @@ public class RecursiveCliqueNodes {
     int requiredNodes() {
         return requiredNodes;
     }
-
 }
