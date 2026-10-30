@@ -60,28 +60,6 @@ class SizeFrequencies {
         }
     }
 
-    public void updateFrequencies(CliqueCountingMode mode, long[] requiredNodes, long[] optionalNodes) {
-        switch (mode) {
-            case GloballyOnly -> globalCount.add(requiredNodes.length, optionalNodes.length);
-            case ForEveryNode -> {
-                //required nodes + global
-                var sizeFrequencyRefs = Stream.concat(
-                    Arrays.stream(requiredNodes).mapToObj(node -> perNodeCount.get(node)),
-                    Stream.of(globalCount)
-                ).toList();
-                SizeFrequency.add(requiredNodes.length, optionalNodes.length, sizeFrequencyRefs);
-
-                //optional nodes
-                sizeFrequencyRefs = Arrays.stream(optionalNodes).mapToObj(node -> perNodeCount.get(node)).toList();
-                SizeFrequency.add(requiredNodes.length + 1, optionalNodes.length - 1, sizeFrequencyRefs);
-            }
-            case ForGivenSubcliques -> globalCount.add(
-                requiredNodes.length,
-                optionalNodes.length
-            ); //but should be handled differently afterwards!
-        }
-    }
-
     public void merge(SizeFrequencies other) {
         globalCount.merge(other.globalCount);
         assert (perNodeCount.size() == other.perNodeCount.size());
