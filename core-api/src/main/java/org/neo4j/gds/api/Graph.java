@@ -23,7 +23,6 @@ package org.neo4j.gds.api;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.nodes.GraphNodes;
 import org.neo4j.gds.api.nodes.IdMap;
-import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.api.properties.relationships.RelationshipConsumer;
 import org.neo4j.gds.api.properties.relationships.RelationshipIterator;
@@ -47,7 +46,7 @@ public interface Graph extends GraphNodes, Degrees, RelationshipIterator, Relati
     // through an IdMap or NodeTranslator reference are not affected.
 
     /**
-     * @deprecated use the graph store's {@link NodeTranslator} instead.
+     * @deprecated use the graph store's NodeTranslator instead.
      */
     @Deprecated
     long highestOriginalId();
