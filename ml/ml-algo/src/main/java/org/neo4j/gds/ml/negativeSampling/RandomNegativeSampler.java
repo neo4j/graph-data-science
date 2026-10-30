@@ -21,7 +21,6 @@ package org.neo4j.gds.ml.negativeSampling;
 
 import org.apache.commons.lang3.mutable.MutableLong;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.core.loading.construction.RelationshipsBuilder;
 
@@ -99,7 +98,10 @@ public class RandomNegativeSampler implements NegativeSampler {
                 var isValidTarget = validTargetMapping.containsRootNodeId(negativeTargetRootId);
                 // no self-relationships
                 if (isValidTarget && !neighbours.contains(negativeTarget) && negativeTarget != nodeId) {
-                    if (sample(remainingTestSamples.doubleValue()/(remainingTestSamples.doubleValue() + remainingTrainSamples.doubleValue()))) {
+                    if (sample(
+                        remainingTestSamples
+                            .doubleValue() / (remainingTestSamples.doubleValue() + remainingTrainSamples.doubleValue())
+                    )) {
                         remainingTestSamples.decrement();
                         testSetBuilder.addFromInternal(
                             sourceRootId,
