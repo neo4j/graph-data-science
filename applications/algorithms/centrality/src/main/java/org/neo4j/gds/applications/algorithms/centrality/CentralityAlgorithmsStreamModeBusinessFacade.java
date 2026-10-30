@@ -101,7 +101,7 @@ public final class CentralityAlgorithmsStreamModeBusinessFacade {
     ) {
         return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.articulationPoints(
             graphName,
-            configurationConversions.articulationPoints(configuration, false),
+            configurationConversions.articulationPoints(configuration, shouldComputeComponents),
             Optional.empty(), // this is the value add for this layer
             new StreamResultRenderer<>(resultBuilder), // and this
             shouldComputeComponents
