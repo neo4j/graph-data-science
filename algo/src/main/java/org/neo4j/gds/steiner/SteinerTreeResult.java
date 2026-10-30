@@ -23,18 +23,9 @@ import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 
 public record SteinerTreeResult(
-        HugeLongArray parentArray,
-        HugeDoubleArray relationshipToParentCost,
-        double totalCost,
-        long effectiveNodeCount,
-        long effectiveTargetNodesCount
-    ) {
-
-    public static final SteinerTreeResult EMPTY = new SteinerTreeResult(
-        HugeLongArray.newArray(0),
-        HugeDoubleArray.newArray(0),
-        0.0,
-        0,
-        0
-    );
-}
+    HugeLongArray parentArray,
+    HugeDoubleArray relationshipToParentCost,
+    double totalCost,
+    long effectiveNodeCount,
+    long effectiveTargetNodesCount
+) {}
