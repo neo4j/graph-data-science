@@ -32,7 +32,7 @@ public class LouvainDendrogramManager {
 
     private int previousIndex;
 
-    public LouvainDendrogramManager(long nodeCount, int maxLevels, boolean trackIntermediateCommunities) {
+    LouvainDendrogramManager(long nodeCount, int maxLevels, boolean trackIntermediateCommunities) {
         if (trackIntermediateCommunities) {
             this.dendrograms = new HugeLongArray[maxLevels];
         } else {
@@ -47,7 +47,7 @@ public class LouvainDendrogramManager {
         return dendrograms;
     }
 
-    public void prepareNextLevel(int ranLevels) {
+    void prepareNextLevel(int ranLevels) {
         currentIndex = trackIntermediateCommunities ? ranLevels : (ranLevels % 2);
         if (currentIndex > 1 || ranLevels <= 1) {
             dendrograms[currentIndex] = HugeLongArray.newArray(nodeCount);
@@ -63,25 +63,11 @@ public class LouvainDendrogramManager {
         return dendrograms[currentIndex];
     }
 
-    public long getCommunity(long nodeId) {
-        return dendrograms[currentIndex].get(nodeId);
-    }
-
-    public long getPrevious(long nodeId) {
+    long getPrevious(long nodeId) {
         return dendrograms[previousIndex].get(nodeId);
     }
 
-    public long[] getIntermediateCommunitiesForNode(long nodeId) {
-        long[] communities = new long[dendrograms.length];
-
-        for (int i = 0; i < dendrograms.length; i++) {
-            communities[i] = dendrograms[i].get(nodeId);
-        }
-
-        return communities;
-    }
-
-    public void resizeDendrogram(int numLevels) {
+    void resizeDendrogram(int numLevels) {
         if (trackIntermediateCommunities) {
             HugeLongArray[] resizedDendrogram = new HugeLongArray[numLevels];
             if (numLevels < maxLevels) {

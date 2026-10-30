@@ -31,7 +31,6 @@ public record LouvainResult(
     ){
 
     public  long[] intermediateCommunities(long nodeId) {
-
         if (dendrogramManager!= null) {
             var dendrograms = dendrogramManager.getAllDendrograms();
             int levels = ranLevels();
@@ -40,11 +39,9 @@ public record LouvainResult(
                 communities[i] = dendrograms[i].get(nodeId);
             }
             return communities;
-
         } else {
             return new long[]{communities.get(nodeId)};
         }
-
     }
 
     public long community(long node){
@@ -54,13 +51,4 @@ public record LouvainResult(
     public long size() {
         return communities.size();
     }
-
-    public static LouvainResult EMPTY = new LouvainResult(
-        HugeLongArray.newArray(0),
-        0,
-        null,
-        new double[0],
-        0
-    );
-
 }
