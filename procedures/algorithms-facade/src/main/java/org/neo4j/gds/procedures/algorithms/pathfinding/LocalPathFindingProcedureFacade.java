@@ -1082,10 +1082,17 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
+        var configuration = configurationParser.parseConfiguration(
+            algorithmConfiguration,
+            ShortestPathDijkstraStreamConfig::of
+        );
+
         return Stream.of(
             estimationModeBusinessFacade.singlePairShortestPathDijkstra(
-                configurationParser.parseConfiguration(algorithmConfiguration, ShortestPathDijkstraStreamConfig::of),
-                graphNameOrConfiguration
+                configuration.toMemoryEstimateParameters(),
+                configuration.toGraphParameters(),
+                graphNameOrConfiguration,
+                configuration.concurrency()
             )
         );
     }
@@ -1125,11 +1132,17 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
+        var configuration = configurationParser.parseConfiguration(
+            algorithmConfiguration,
+            ShortestPathDijkstraWriteConfig::of
+        );
 
         return Stream.of(
             estimationModeBusinessFacade.singlePairShortestPathDijkstra(
-                configurationParser.parseConfiguration(algorithmConfiguration, ShortestPathDijkstraWriteConfig::of),
-                graphNameOrConfiguration
+                configuration.toMemoryEstimateParameters(),
+                configuration.toGraphParameters(),
+                graphNameOrConfiguration,
+                configuration.concurrency()
             )
         );
     }
