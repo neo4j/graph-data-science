@@ -220,7 +220,6 @@ class ShortestPathSteinerAlgorithmExtendedTest {
         isTerminal.set(a[5]);
         var deltaSteiner = new SteinerBasedDeltaStepping(
             ProgressTracker.NULL_TRACKER,
-            TerminationFlag.RUNNING_TRUE,
             graph,
             0,
             2.0,

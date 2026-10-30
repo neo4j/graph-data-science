@@ -39,7 +39,6 @@ import org.neo4j.gds.paths.PathResult;
 import org.neo4j.gds.paths.PathResultBuilder;
 import org.neo4j.gds.paths.delta.DistanceAndPredecessors;
 import org.neo4j.gds.paths.dijkstra.PathFindingResult;
-import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -83,7 +82,6 @@ public final class SteinerBasedDeltaStepping implements Algorithm<PathFindingRes
 
     SteinerBasedDeltaStepping(
         ProgressTracker progressTracker,
-        TerminationFlag terminationFlag,
         Graph graph,
         long startNode,
         double delta,

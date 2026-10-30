@@ -216,7 +216,6 @@ public class ShortestPathsSteinerAlgorithm implements Algorithm<SteinerTreeResul
     private PathFindingResult runShortestPaths() {
         var steinerBasedDelta = new SteinerBasedDeltaStepping(
             progressTracker,
-            terminationFlag,
             graph,
             sourceId,
             delta,
