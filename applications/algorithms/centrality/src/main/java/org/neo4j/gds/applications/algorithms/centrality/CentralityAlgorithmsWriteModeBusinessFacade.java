@@ -30,7 +30,6 @@ import org.neo4j.gds.applications.algorithms.machinery.WriteResultRenderer;
 import org.neo4j.gds.applications.algorithms.machinery.WriteSideEffect;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.articulationpoints.ArticulationPointsResult;
-import org.neo4j.gds.articulationpoints.ArticulationPointsToParameters;
 import org.neo4j.gds.articulationpoints.ArticulationPointsWriteConfig;
 import org.neo4j.gds.beta.pregel.PregelResult;
 import org.neo4j.gds.betweenness.BetweennessCentralityWriteConfig;
@@ -66,18 +65,18 @@ import static org.neo4j.gds.applications.algorithms.machinery.AlgorithmLabel.Pag
 
 public final class CentralityAlgorithmsWriteModeBusinessFacade {
     private final WriteNodePropertyService writeNodePropertyService;
-    private final ConfigurationProductsFactory configurationProductsFactory;
+    private final CentralityConfigurationConversions configurationConversions;
     private final InstrumentedCentralityAlgorithms instrumentedCentralityAlgorithms;
     private final Synchroniser synchroniser;
 
     private CentralityAlgorithmsWriteModeBusinessFacade(
         WriteNodePropertyService writeNodePropertyService,
-        ConfigurationProductsFactory configurationProductsFactory,
+        CentralityConfigurationConversions configurationConversions,
         InstrumentedCentralityAlgorithms instrumentedCentralityAlgorithms,
         Synchroniser synchroniser
     ) {
         this.writeNodePropertyService = writeNodePropertyService;
-        this.configurationProductsFactory = configurationProductsFactory;
+        this.configurationConversions = configurationConversions;
         this.instrumentedCentralityAlgorithms = instrumentedCentralityAlgorithms;
         this.synchroniser = synchroniser;
     }
@@ -91,10 +90,11 @@ public final class CentralityAlgorithmsWriteModeBusinessFacade {
         Synchroniser synchroniser
     ) {
         var writeToDatabase = new WriteNodePropertyService(log, requestScopedDependencies, writeContext);
+        var centralityConfigurationConversions = new CentralityConfigurationConversions(configurationProductsFactory);
 
         return new CentralityAlgorithmsWriteModeBusinessFacade(
             writeToDatabase,
-            configurationProductsFactory,
+            centralityConfigurationConversions,
             instrumentedCentralityAlgorithms,
             synchroniser
         );
@@ -126,11 +126,6 @@ public final class CentralityAlgorithmsWriteModeBusinessFacade {
         CONFIGURATION configuration,
         ResultBuilder<CONFIGURATION, ArticulationPointsResult, RESULT, NodePropertiesWritten> resultBuilder
     ) {
-        var configurationProducts = configurationProductsFactory.create(
-            configuration,
-            () -> ArticulationPointsToParameters.toParameters(configuration, true)
-        );
-
         // this is the value add for this layer
         var writeStep = new ArticulationPointsWriteStep(
             writeNodePropertyService,
@@ -141,7 +136,7 @@ public final class CentralityAlgorithmsWriteModeBusinessFacade {
 
         return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.articulationPoints(
             graphName,
-            configurationProducts,
+            configurationConversions.articulationPoints(configuration, false),
             Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
             new WriteResultRenderer<>(configuration, resultBuilder), // and this
             false

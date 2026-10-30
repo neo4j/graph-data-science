@@ -67,7 +67,7 @@ public class GraphLoadETL {
         ));
     }
 
-    public void onGraphLoaded(Graph graph, NodeTranslator nodeTranslator) {
-        graphLoadedHooks.forEach(hook -> hook.onGraphLoaded(graph, nodeTranslator));
+    public void onGraphLoaded(GraphStore graphStore, Collection<NodeLabel> selectedLabels, Graph graph, NodeTranslator nodeTranslator) {
+        graphLoadedHooks.forEach(hook -> hook.onGraphLoaded(graphStore, selectedLabels, graph, nodeTranslator));
     }
 }

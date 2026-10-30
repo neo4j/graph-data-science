@@ -22,6 +22,7 @@ package org.neo4j.gds.applications.algorithms.pathfinding;
 import org.neo4j.gds.allshortestpaths.AllShortestPathsConfig;
 import org.neo4j.gds.allshortestpaths.AllShortestPathsStreamResult;
 import org.neo4j.gds.api.GraphName;
+import org.neo4j.gds.applications.algorithms.execution.ConfigurationProductsFactory;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.StreamResultBuilder;
 import org.neo4j.gds.applications.algorithms.machinery.StreamResultRenderer;
@@ -58,16 +59,31 @@ import java.util.stream.Stream;
  * Here is the top level business facade for all your path finding stream needs.
  * It will have all pathfinding algorithms on it, in stream mode.
  */
-public class PathFindingAlgorithmsStreamModeBusinessFacade {
+public final class PathFindingAlgorithmsStreamModeBusinessFacade {
+    private final PathFindingConfigurationConversions configurationConversions;
     private final InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms;
     private final Synchroniser synchroniser;
 
-    PathFindingAlgorithmsStreamModeBusinessFacade(
+    private PathFindingAlgorithmsStreamModeBusinessFacade(
+        PathFindingConfigurationConversions configurationConversions,
         InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms,
         Synchroniser synchroniser
     ) {
+        this.configurationConversions = configurationConversions;
         this.instrumentedPathFindingAlgorithms = instrumentedPathFindingAlgorithms;
         this.synchroniser = synchroniser;
+    }
+
+    static PathFindingAlgorithmsStreamModeBusinessFacade create(
+        ConfigurationProductsFactory configurationProductsFactory,
+        InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms,
+        Synchroniser synchroniser
+    ) {
+        return new PathFindingAlgorithmsStreamModeBusinessFacade(
+            new PathFindingConfigurationConversions(configurationProductsFactory),
+            instrumentedPathFindingAlgorithms,
+            synchroniser
+        );
     }
 
     public <RESULT> Stream<RESULT> allShortestPaths(
@@ -220,9 +236,10 @@ public class PathFindingAlgorithmsStreamModeBusinessFacade {
     ) {
         return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.singlePairShortestPathDijkstra(
             graphName,
-            configuration,
+            configurationConversions.singlePairShortestPathDijkstra(configuration),
             Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
+            new StreamResultRenderer<>(resultBuilder),
+            true
         ));
     }
 

@@ -52,21 +52,21 @@ public class LocalSinglePairShortestPathDijkstraMutateStub implements
     }
 
     @Override
-    public MemoryEstimation getMemoryEstimation(String username, Map<String, Object> configuration) {
+    public MemoryEstimation getMemoryEstimation(String username, Map<String, Object> rawConfiguration) {
         return genericStub.getMemoryEstimation(
-            configuration,
+            rawConfiguration,
             ShortestPathDijkstraMutateConfig::of,
-            estimationModeBusinessFacade::singlePairShortestPathDijkstra
+            configuration -> estimationModeBusinessFacade.singlePairShortestPathDijkstra(configuration.toMemoryEstimateParameters())
         );
     }
 
     @Override
-    public Stream<MemoryEstimateResult> estimate(Object graphName, Map<String, Object> configuration) {
+    public Stream<MemoryEstimateResult> estimate(Object graphName, Map<String, Object> rawConfiguration) {
         return genericStub.estimate(
             graphName,
-            configuration,
+            rawConfiguration,
             ShortestPathDijkstraMutateConfig::of,
-            estimationModeBusinessFacade::singlePairShortestPathDijkstra
+            configuration -> estimationModeBusinessFacade.singlePairShortestPathDijkstra(configuration.toMemoryEstimateParameters())
         );
     }
 

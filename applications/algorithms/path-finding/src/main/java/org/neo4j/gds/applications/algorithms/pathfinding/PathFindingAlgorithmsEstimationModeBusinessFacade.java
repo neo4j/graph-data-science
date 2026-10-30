@@ -19,11 +19,13 @@
  */
 package org.neo4j.gds.applications.algorithms.pathfinding;
 
+import org.neo4j.gds.GraphParameters;
 import org.neo4j.gds.allshortestpaths.AllShortestPathsConfig;
 import org.neo4j.gds.allshortestpaths.AllShortestPathsMemoryEstimateDefinition;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmEstimationTemplate;
 import org.neo4j.gds.applications.algorithms.machinery.MemoryEstimateResult;
 import org.neo4j.gds.config.AlgoBaseConfig;
+import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.exceptions.MemoryEstimationNotImplementedException;
 import org.neo4j.gds.maxflow.MaxFlowBaseConfig;
 import org.neo4j.gds.maxflow.MaxFlowMemoryEstimateDefinition;
@@ -37,8 +39,8 @@ import org.neo4j.gds.paths.bellmanford.BellmanFordMemoryEstimateDefinition;
 import org.neo4j.gds.paths.delta.DeltaSteppingMemoryEstimateDefinition;
 import org.neo4j.gds.paths.delta.config.AllShortestPathsDeltaBaseConfig;
 import org.neo4j.gds.paths.dijkstra.DijkstraMemoryEstimateDefinition;
+import org.neo4j.gds.paths.dijkstra.DijkstraMemoryEstimateParameters;
 import org.neo4j.gds.paths.dijkstra.config.DijkstraBaseConfig;
-import org.neo4j.gds.paths.dijkstra.config.DijkstraSourceTargetsBaseConfig;
 import org.neo4j.gds.paths.traverse.BfsBaseConfig;
 import org.neo4j.gds.paths.traverse.DfsBaseConfig;
 import org.neo4j.gds.paths.traverse.bfs.BfsMemoryEstimateDefinition;
@@ -214,18 +216,23 @@ public class PathFindingAlgorithmsEstimationModeBusinessFacade {
     }
 
     public MemoryEstimateResult singlePairShortestPathDijkstra(
-        DijkstraSourceTargetsBaseConfig configuration,
-        Object graphNameOrConfiguration
+        DijkstraMemoryEstimateParameters memoryEstimateParameters,
+        GraphParameters graphParameters,
+        Object graphNameOrConfiguration,
+        Concurrency concurrency
     ) {
-        var memoryEstimation = singlePairShortestPathDijkstra(configuration);
+        var memoryEstimation = singlePairShortestPathDijkstra(memoryEstimateParameters);
 
-        return runEstimation(configuration, graphNameOrConfiguration, memoryEstimation);
+        return runEstimation(
+            graphParameters,
+            graphNameOrConfiguration,
+            memoryEstimation,
+            concurrency
+        );
     }
 
-    public MemoryEstimation singlePairShortestPathDijkstra(DijkstraBaseConfig dijkstraBaseConfig) {
-        var memoryEstimateParameters = dijkstraBaseConfig.toMemoryEstimateParameters();
-
-        var memoryEstimateDefinition = new DijkstraMemoryEstimateDefinition(memoryEstimateParameters);
+    public MemoryEstimation singlePairShortestPathDijkstra(DijkstraMemoryEstimateParameters parameters) {
+        var memoryEstimateDefinition = new DijkstraMemoryEstimateDefinition(parameters);
 
         return memoryEstimateDefinition.memoryEstimation();
     }
@@ -295,11 +302,25 @@ public class PathFindingAlgorithmsEstimationModeBusinessFacade {
         Object graphNameOrConfiguration,
         MemoryEstimation memoryEstimation
     ) {
-        return algorithmEstimationTemplate.estimate(
+        return runEstimation(
             configuration.toGraphParameters(),
             graphNameOrConfiguration,
             memoryEstimation,
             configuration.concurrency()
+        );
+    }
+
+    private MemoryEstimateResult runEstimation(
+        GraphParameters graphParameters,
+        Object graphNameOrConfiguration,
+        MemoryEstimation memoryEstimation,
+        Concurrency concurrency
+    ) {
+        return algorithmEstimationTemplate.estimate(
+            graphParameters,
+            graphNameOrConfiguration,
+            memoryEstimation,
+            concurrency
         );
     }
 }

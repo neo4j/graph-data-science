@@ -19,10 +19,12 @@
  */
 package org.neo4j.gds.applications.algorithms.pathfinding;
 
+import org.apache.commons.lang3.tuple.Pair;
 import org.neo4j.gds.allshortestpaths.AllShortestPathsConfig;
 import org.neo4j.gds.allshortestpaths.AllShortestPathsStreamResult;
 import org.neo4j.gds.api.GraphName;
 import org.neo4j.gds.api.nodeproperties.ValueType;
+import org.neo4j.gds.applications.algorithms.execution.ConfigurationProducts;
 import org.neo4j.gds.applications.algorithms.execution.LaunchConvenience;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmLabel;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
@@ -40,6 +42,7 @@ import org.neo4j.gds.core.loading.validation.RelationshipPropertyGraphStoreValid
 import org.neo4j.gds.core.loading.validation.SourceNodeRequirement;
 import org.neo4j.gds.core.loading.validation.SourceNodeTargetNodeGraphStoreValidation;
 import org.neo4j.gds.core.loading.validation.SourceNodeTargetNodesGraphStoreValidation;
+import org.neo4j.gds.core.loading.validation.SourceNodeTargetNodesValidation;
 import org.neo4j.gds.core.loading.validation.SourceNodesRequirement;
 import org.neo4j.gds.core.loading.validation.UndirectedOnlyRequirement;
 import org.neo4j.gds.core.utils.logging.GdsLoggers;
@@ -55,9 +58,10 @@ import org.neo4j.gds.paths.astar.config.ShortestPathAStarBaseConfig;
 import org.neo4j.gds.paths.bellmanford.AllShortestPathsBellmanFordBaseConfig;
 import org.neo4j.gds.paths.bellmanford.BellmanFordResult;
 import org.neo4j.gds.paths.delta.config.AllShortestPathsDeltaBaseConfig;
+import org.neo4j.gds.paths.dijkstra.DijkstraMemoryEstimateParameters;
+import org.neo4j.gds.paths.dijkstra.DijkstraSourceTargetParameters;
 import org.neo4j.gds.paths.dijkstra.PathFindingResult;
 import org.neo4j.gds.paths.dijkstra.config.DijkstraBaseConfig;
-import org.neo4j.gds.paths.dijkstra.config.DijkstraSourceTargetsBaseConfig;
 import org.neo4j.gds.paths.traverse.BfsBaseConfig;
 import org.neo4j.gds.paths.traverse.DfsBaseConfig;
 import org.neo4j.gds.paths.yens.config.ShortestPathYensBaseConfig;
@@ -461,42 +465,42 @@ public final class InstrumentedPathFindingAlgorithms {
 
     <RESULT, METADATA> CompletableFuture<RESULT> singlePairShortestPathDijkstra(
         GraphName graphName,
-        DijkstraSourceTargetsBaseConfig configuration,
-        Optional<SideEffect<PathFindingResult, METADATA>> sideEffect,
-        ResultRenderer<PathFindingResult, RESULT, METADATA> resultRenderer
-    ) {
-        return singlePairShortestPathDijkstra(graphName, configuration, sideEffect, resultRenderer, true);
-    }
-
-    <RESULT, METADATA> CompletableFuture<RESULT> singlePairShortestPathDijkstra(
-        GraphName graphName,
-        DijkstraSourceTargetsBaseConfig configuration,
+        ConfigurationProducts<DijkstraSourceTargetParameters, DijkstraMemoryEstimateParameters> configurationProducts,
         Optional<SideEffect<PathFindingResult, METADATA>> sideEffect,
         ResultRenderer<PathFindingResult, RESULT, METADATA> resultRenderer,
         boolean validateWeights
     ) {
-        var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
-            .withGraphStoreFilteredETL(
-                new SourceNodeTargetNodesGraphStoreValidation(configuration.sourceNode(), configuration.targetsList())
+        var graphLoadETLBuilder = configurationProducts.graphLoadETLBuilder()
+            .withGraphLoadedETL(
+                new SourceNodeTargetNodesValidation(nodeTranslator -> {
+                    var parameters = configurationProducts.parameters(nodeTranslator);
+
+                    return Pair.of(parameters.sourceNode(), parameters.targetsList());
+                })
             );
+
         if (validateWeights) {
-            graphLoadETLBuilder
-                .withGraphLoadedETL(new NonNegativeWeightsOnlyETL(configuration.concurrency(), DefaultPool.INSTANCE));
+            graphLoadETLBuilder.withGraphLoadedETL(
+                new NonNegativeWeightsOnlyETL(
+                    configurationProducts.requestConfiguration().concurrency(),
+                    DefaultPool.INSTANCE
+                )
+            );
         }
 
         return launchConvenience.launchAlgorithm(
             graphName,
-            configuration,
+            configurationProducts,
             graphLoadETLBuilder,
             false,
             Optional.empty(),
             Optional.empty(),
             (graphResources, __) -> algorithms.singlePairShortestPathDijkstra(
                 graphResources.graph(),
-                graphResources.nodeTranslator(),
-                configuration
+                configurationProducts.requestConfiguration(),
+                configurationProducts.parameters(graphResources.nodeTranslator())
             ),
-            () -> estimationFacade.singlePairShortestPathDijkstra(configuration),
+            () -> estimationFacade.singlePairShortestPathDijkstra(configurationProducts.estimationParameters()),
             AlgorithmLabel.Dijkstra,
             sideEffect,
             resultRenderer

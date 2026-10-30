@@ -362,11 +362,13 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             ArticulationPointsStreamConfig::of
         );
 
+        var shouldComputeComponents = procedureReturnColumns.contains("resultingComponents");
+
         return centralityApplications.stream().articulationPoints(
             GraphName.parse(graphName),
             parsedConfiguration,
             resultBuilder,
-            procedureReturnColumns.contains("resultingComponents")
+            shouldComputeComponents
         );
     }
 

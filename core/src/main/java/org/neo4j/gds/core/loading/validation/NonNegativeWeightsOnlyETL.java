@@ -19,12 +19,15 @@
  */
 package org.neo4j.gds.core.loading.validation;
 
+import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
 import org.neo4j.gds.core.utils.partition.PartitionUtils;
 
+import java.util.Collection;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 
@@ -38,7 +41,7 @@ public class NonNegativeWeightsOnlyETL implements GraphLoadedETL {
     }
 
     @Override
-    public void onGraphLoaded(Graph graph, NodeTranslator nodeTranslator) {
+    public void onGraphLoaded(GraphStore graphStore, Collection<NodeLabel> selectedLabels, Graph graph, NodeTranslator nodeTranslator) {
         if (graph.hasRelationshipProperty()) {
             var tasks = PartitionUtils.degreePartition(
                 graph,

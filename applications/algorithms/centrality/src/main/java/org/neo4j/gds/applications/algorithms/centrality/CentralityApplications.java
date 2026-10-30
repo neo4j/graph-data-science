@@ -74,16 +74,16 @@ public final class CentralityApplications {
 
         var configurationProductsFactory = ConfigurationProductsFactory.create(loggers.log());
 
-        var mutation = new CentralityAlgorithmsMutateModeBusinessFacade(
+        var mutation = CentralityAlgorithmsMutateModeBusinessFacade.create(
             mutateNodePropertyService,
             configurationProductsFactory,
             raw,
             synchroniser
         );
 
-        var stats = new CentralityAlgorithmsStatsModeBusinessFacade(configurationProductsFactory, raw, synchroniser);
+        var stats = CentralityAlgorithmsStatsModeBusinessFacade.create(configurationProductsFactory, raw, synchroniser);
 
-        var streaming = new CentralityAlgorithmsStreamModeBusinessFacade(
+        var streaming = CentralityAlgorithmsStreamModeBusinessFacade.create(
             configurationProductsFactory,
             raw,
             synchroniser

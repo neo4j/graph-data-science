@@ -80,8 +80,8 @@ class GraphLoadETLAndBuilderTest {
 
         var graph = mock(Graph.class);
         var nodeTranslator = mock(NodeTranslator.class);
-        graphLoadETL.onGraphLoaded(graph, nodeTranslator);
-        verify(graphLoadedETL1).onGraphLoaded(graph, nodeTranslator);
-        verify(graphLoadedETL2).onGraphLoaded(graph, nodeTranslator);
+        graphLoadETL.onGraphLoaded(graphStore, selectedLabels, graph, nodeTranslator);
+        verify(graphLoadedETL1).onGraphLoaded(graphStore, selectedLabels, graph, nodeTranslator);
+        verify(graphLoadedETL2).onGraphLoaded(graphStore, selectedLabels, graph, nodeTranslator);
     }
 }

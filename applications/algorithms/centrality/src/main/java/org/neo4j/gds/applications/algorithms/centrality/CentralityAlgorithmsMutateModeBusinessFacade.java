@@ -29,7 +29,6 @@ import org.neo4j.gds.applications.algorithms.machinery.ResultBuilder;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.articulationpoints.ArticulationPointsMutateConfig;
 import org.neo4j.gds.articulationpoints.ArticulationPointsResult;
-import org.neo4j.gds.articulationpoints.ArticulationPointsToParameters;
 import org.neo4j.gds.beta.pregel.PregelResult;
 import org.neo4j.gds.betweenness.BetweennessCentralityMutateConfig;
 import org.neo4j.gds.betweenness.BetwennessCentralityResult;
@@ -60,22 +59,38 @@ import org.neo4j.gds.pagerank.PageRankResult;
 
 import java.util.Optional;
 
-public class CentralityAlgorithmsMutateModeBusinessFacade {
+public final class CentralityAlgorithmsMutateModeBusinessFacade {
     private final MutateNodePropertyService mutateNodePropertyService;
-    private final ConfigurationProductsFactory configurationProductsFactory;
+    private final CentralityConfigurationConversions configurationConversions;
     private final InstrumentedCentralityAlgorithms instrumentedCentralityAlgorithms;
     private final Synchroniser synchroniser;
 
-    public CentralityAlgorithmsMutateModeBusinessFacade(
+    private CentralityAlgorithmsMutateModeBusinessFacade(
+        MutateNodePropertyService mutateNodePropertyService,
+        CentralityConfigurationConversions configurationConversions,
+        InstrumentedCentralityAlgorithms instrumentedCentralityAlgorithms,
+        Synchroniser synchroniser
+    ) {
+        this.mutateNodePropertyService = mutateNodePropertyService;
+        this.configurationConversions = configurationConversions;
+        this.instrumentedCentralityAlgorithms = instrumentedCentralityAlgorithms;
+        this.synchroniser = synchroniser;
+    }
+
+    public static CentralityAlgorithmsMutateModeBusinessFacade create(
         MutateNodePropertyService mutateNodePropertyService,
         ConfigurationProductsFactory configurationProductsFactory,
         InstrumentedCentralityAlgorithms instrumentedCentralityAlgorithms,
         Synchroniser synchroniser
     ) {
-        this.mutateNodePropertyService = mutateNodePropertyService;
-        this.configurationProductsFactory = configurationProductsFactory;
-        this.instrumentedCentralityAlgorithms = instrumentedCentralityAlgorithms;
-        this.synchroniser = synchroniser;
+        var configurationConversions = new CentralityConfigurationConversions(configurationProductsFactory);
+
+        return new CentralityAlgorithmsMutateModeBusinessFacade(
+            mutateNodePropertyService,
+            configurationConversions,
+            instrumentedCentralityAlgorithms,
+            synchroniser
+        );
     }
 
     public <RESULT> RESULT articleRank(
@@ -83,7 +98,11 @@ public class CentralityAlgorithmsMutateModeBusinessFacade {
         ArticleRankMutateConfig configuration,
         ResultBuilder<ArticleRankMutateConfig, PageRankResult, RESULT, NodePropertiesWritten> resultBuilder
     ) {
-        var mutateStep = new GenericRankMutateStep(mutateNodePropertyService, configuration.mutateProperty(), configuration.nodeLabels());
+        var mutateStep = new GenericRankMutateStep(
+            mutateNodePropertyService,
+            configuration.mutateProperty(),
+            configuration.nodeLabels()
+        );
 
         return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.articleRank(
             graphName,
@@ -107,10 +126,7 @@ public class CentralityAlgorithmsMutateModeBusinessFacade {
 
         return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.articulationPoints(
             graphName,
-            configurationProductsFactory.create(
-                configuration,
-                () -> ArticulationPointsToParameters.toParameters(configuration, false)
-            ),
+            configurationConversions.articulationPoints(configuration, false),
             Optional.of(new MutateSideEffect<>(mutateStep)), // and this
             new MutateResultRenderer<>(configuration, resultBuilder), // and this
             false
@@ -122,7 +138,11 @@ public class CentralityAlgorithmsMutateModeBusinessFacade {
         BetweennessCentralityMutateConfig configuration,
         ResultBuilder<BetweennessCentralityMutateConfig, BetwennessCentralityResult, RESULT, NodePropertiesWritten> resultBuilder
     ) {
-        var mutateStep = new BetweennessCentralityMutateStep(mutateNodePropertyService, configuration.mutateProperty(), configuration.nodeLabels());
+        var mutateStep = new BetweennessCentralityMutateStep(
+            mutateNodePropertyService,
+            configuration.mutateProperty(),
+            configuration.nodeLabels()
+        );
 
         return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.betweennessCentrality(
             graphName,
@@ -137,7 +157,11 @@ public class CentralityAlgorithmsMutateModeBusinessFacade {
         InfluenceMaximizationMutateConfig configuration,
         ResultBuilder<InfluenceMaximizationMutateConfig, CELFResult, RESULT, NodePropertiesWritten> resultBuilder
     ) {
-        var mutateStep = new CelfMutateStep(mutateNodePropertyService, configuration.mutateProperty(), configuration.nodeLabels());
+        var mutateStep = new CelfMutateStep(
+            mutateNodePropertyService,
+            configuration.mutateProperty(),
+            configuration.nodeLabels()
+        );
 
         return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.celf(
             graphName,
@@ -152,7 +176,11 @@ public class CentralityAlgorithmsMutateModeBusinessFacade {
         ClosenessCentralityMutateConfig configuration,
         ResultBuilder<ClosenessCentralityMutateConfig, ClosenessCentralityResult, RESULT, NodePropertiesWritten> resultBuilder
     ) {
-        var mutateStep = new ClosenessCentralityMutateStep(mutateNodePropertyService, configuration.mutateProperty(), configuration.nodeLabels());
+        var mutateStep = new ClosenessCentralityMutateStep(
+            mutateNodePropertyService,
+            configuration.mutateProperty(),
+            configuration.nodeLabels()
+        );
 
         return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.closenessCentrality(
             graphName,
@@ -167,7 +195,11 @@ public class CentralityAlgorithmsMutateModeBusinessFacade {
         DegreeCentralityMutateConfig configuration,
         ResultBuilder<DegreeCentralityMutateConfig, DegreeCentralityResult, RESULT, NodePropertiesWritten> resultBuilder
     ) {
-        var mutateStep = new DegreeCentralityMutateStep(mutateNodePropertyService, configuration.mutateProperty(), configuration.nodeLabels());
+        var mutateStep = new DegreeCentralityMutateStep(
+            mutateNodePropertyService,
+            configuration.mutateProperty(),
+            configuration.nodeLabels()
+        );
 
         return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.degreeCentrality(
             graphName,
@@ -182,7 +214,11 @@ public class CentralityAlgorithmsMutateModeBusinessFacade {
         EigenvectorMutateConfig configuration,
         ResultBuilder<EigenvectorMutateConfig, PageRankResult, RESULT, NodePropertiesWritten> resultBuilder
     ) {
-        var mutateStep = new GenericRankMutateStep(mutateNodePropertyService, configuration.mutateProperty(), configuration.nodeLabels());
+        var mutateStep = new GenericRankMutateStep(
+            mutateNodePropertyService,
+            configuration.mutateProperty(),
+            configuration.nodeLabels()
+        );
 
         return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.eigenVector(
             graphName,
@@ -237,12 +273,14 @@ public class CentralityAlgorithmsMutateModeBusinessFacade {
         IndirectExposureMutateConfig configuration,
         ResultBuilder<IndirectExposureMutateConfig, IndirectExposureResult, RESULT, NodePropertiesWritten> resultBuilder
     ) {
-        var mutateStep = new IndirectExposureMutateStep(mutateNodePropertyService,
+        var mutateStep = new IndirectExposureMutateStep(
+            mutateNodePropertyService,
             configuration.nodeLabels(),
             configuration.mutateProperties().exposures(),
             configuration.mutateProperties().hops(),
             configuration.mutateProperties().parents(),
-            configuration.mutateProperties().roots());
+            configuration.mutateProperties().roots()
+        );
 
         return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.indirectExposure(
             graphName,
@@ -257,7 +295,11 @@ public class CentralityAlgorithmsMutateModeBusinessFacade {
         PageRankMutateConfig configuration,
         ResultBuilder<PageRankMutateConfig, PageRankResult, RESULT, NodePropertiesWritten> resultBuilder
     ) {
-        var mutateStep = new GenericRankMutateStep(mutateNodePropertyService, configuration.mutateProperty(), configuration.nodeLabels());
+        var mutateStep = new GenericRankMutateStep(
+            mutateNodePropertyService,
+            configuration.mutateProperty(),
+            configuration.nodeLabels()
+        );
 
         return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.pageRank(
             graphName,
