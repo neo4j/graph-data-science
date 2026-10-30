@@ -74,7 +74,7 @@ class KmeansPlusPlusTest {
 
         var coordinateSuppler = new CoordinatesSupplier(nodePropertyValues,1,3);
 
-        ClusterManager clusterManager = ClusterManager.create(nodePropertyValues, 1, 3,coordinateSuppler, DistancesFactory.create(nodePropertyValues));
+        ClusterManager clusterManager = ClusterManager.create(1, 3,coordinateSuppler, DistancesFactory.create(nodePropertyValues));
         HugeIntArray communities = HugeIntArray.newArray(10);
         HugeDoubleArray distanceFromCentroid = HugeDoubleArray.newArray(10);
 

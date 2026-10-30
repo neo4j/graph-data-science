@@ -19,7 +19,6 @@
  */
 package org.neo4j.gds.kmeans;
 
-import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.mem.Estimate;
 import org.neo4j.gds.mem.MemoryEstimation;
 import org.neo4j.gds.mem.MemoryEstimations;
@@ -52,7 +51,6 @@ public final class ClusterManager {
     }
 
     static ClusterManager create(
-        NodePropertyValues values,
         int dimensions,
         int k,
         CoordinatesSupplier coordinatesSupplier,

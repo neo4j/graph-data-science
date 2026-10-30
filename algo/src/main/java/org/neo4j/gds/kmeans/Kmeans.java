@@ -186,7 +186,6 @@ public final class Kmeans implements Algorithm<KmeansResult> {
         var distances = DistancesFactory.create(nodePropertyValues);
 
         var clusterManager = ClusterManager.create(
-            nodePropertyValues,
             dimensions,
             parameters.k(),
             coordinateSupplier,
