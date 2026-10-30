@@ -31,21 +31,12 @@ import java.util.function.LongToDoubleFunction;
  */
 public class SpanningTree {
 
-    public static final SpanningTree EMPTY = new SpanningTree(
-        -1L,
-        0,
-        0,
-        HugeLongArray.newArray(0),
-        n -> 0.0,
-        0.0
-    );
-
-    final long head;
-    final long nodeCount;
-    final long effectiveNodeCount;
-    final LongToDoubleFunction costToParent;
-    final HugeLongArray parent;
-    final double totalWeight;
+    private final long head;
+    private final long nodeCount;
+    private final long effectiveNodeCount;
+    private final LongToDoubleFunction costToParent;
+    private final HugeLongArray parent;
+    private final double totalWeight;
 
     public SpanningTree(
         long head,
@@ -71,10 +62,9 @@ public class SpanningTree {
         return totalWeight;
     }
 
-    public HugeLongArray parentArray() {
-        return parent;
+    public long[] parentArray() {
+        return parent.toArray();
     }
-
     public long parent(long nodeId) {return parent.get(nodeId);}
 
     public double costToParent(long nodeId) {

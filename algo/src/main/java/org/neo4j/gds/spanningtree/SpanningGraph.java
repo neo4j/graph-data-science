@@ -49,8 +49,8 @@ public class SpanningGraph extends GraphAdapter {
 
     @Override
     public int degree(long nodeId) {
-        if (spanningTree.parent.get(nodeId) < 0) {
-            return Math.toIntExact(Arrays.stream(spanningTree.parent.toArray()).filter(i -> i < 0).count());
+        if (spanningTree.parent(nodeId) < 0) {
+            return Math.toIntExact(Arrays.stream(spanningTree.parentArray()).filter(i -> i < 0).count());
         } else {
             return 1;
         }
@@ -110,7 +110,7 @@ public class SpanningGraph extends GraphAdapter {
 
     @Override
     public void forEachRelationship(long nodeId, double fallbackValue, RelationshipWithPropertyConsumer consumer) {
-        long parent = spanningTree.parent.get(nodeId);
+        long parent = spanningTree.parent(nodeId);
         if (parent >=0) {
             consumer.accept(parent, nodeId, spanningTree.costToParent(nodeId));
         }
@@ -118,7 +118,7 @@ public class SpanningGraph extends GraphAdapter {
 
     @Override
     public boolean exists(long sourceNodeId, long targetNodeId) {
-        return spanningTree.parent.get(sourceNodeId) != -1 || spanningTree.parent.get(targetNodeId) != -1;
+        return spanningTree.parent(sourceNodeId) != -1 || spanningTree.parent(targetNodeId) != -1;
     }
 
     @Override

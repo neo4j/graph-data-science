@@ -194,16 +194,16 @@ class PrimTest {
     ) {
         SoftAssertions softAssertions = new SoftAssertions();
 
-        softAssertions.assertThat(mst.effectiveNodeCount).isEqualTo(5);
+        softAssertions.assertThat(mst.effectiveNodeCount()).isEqualTo(5);
 
-        softAssertions.assertThat(getExpectedParent(parentA)).as("a").isEqualTo(mst.parent.get(a));
-        softAssertions.assertThat(getExpectedParent(parentB)).as("b").isEqualTo(mst.parent.get(b));
-        softAssertions.assertThat(getExpectedParent(parentC)).as("c").isEqualTo(mst.parent.get(c));
-        softAssertions.assertThat(getExpectedParent(parentD)).as("d").isEqualTo(mst.parent.get(d));
-        softAssertions.assertThat(getExpectedParent(parentE)).as("e").isEqualTo(mst.parent.get(e));
+        softAssertions.assertThat(getExpectedParent(parentA)).as("a").isEqualTo(mst.parent(a));
+        softAssertions.assertThat(getExpectedParent(parentB)).as("b").isEqualTo(mst.parent(b));
+        softAssertions.assertThat(getExpectedParent(parentC)).as("c").isEqualTo(mst.parent(c));
+        softAssertions.assertThat(getExpectedParent(parentD)).as("d").isEqualTo(mst.parent(d));
+        softAssertions.assertThat(getExpectedParent(parentE)).as("e").isEqualTo(mst.parent(e));
 
-        softAssertions.assertThat(mst.parent.get(y)).as("y").isEqualTo(-1);
-        softAssertions.assertThat(mst.parent.get(z)).as("z").isEqualTo(-1);
+        softAssertions.assertThat(mst.parent(y)).as("y").isEqualTo(-1);
+        softAssertions.assertThat(mst.parent(z)).as("z").isEqualTo(-1);
 
         softAssertions.assertAll();
 
