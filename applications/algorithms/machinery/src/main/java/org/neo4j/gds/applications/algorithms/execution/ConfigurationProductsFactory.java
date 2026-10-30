@@ -79,14 +79,18 @@ public final class ConfigurationProductsFactory {
         );
     }
 
-    private static <CONFIGURATION extends AlgoBaseConfig> Optional<String> extractRelationshipProperty(CONFIGURATION configuration) {
+    private static <CONFIGURATION extends AlgoBaseConfig> Optional<String> extractRelationshipProperty(
+        CONFIGURATION configuration
+    ) {
         if (configuration instanceof RelationshipWeightConfig relationshipWeightConfig)
             return relationshipWeightConfig.relationshipWeightProperty();
 
         return Optional.empty();
     }
 
-    private static <CONFIGURATION extends AlgoBaseConfig> RequestConfiguration extractRequestConfiguration(CONFIGURATION configuration) {
+    private static <CONFIGURATION extends AlgoBaseConfig> RequestConfiguration extractRequestConfiguration(
+        CONFIGURATION configuration
+    ) {
         var mutateNodeProperty = configuration instanceof MutateNodePropertyConfig mutateNodePropertyConfig
             ? Optional.of(mutateNodePropertyConfig.mutateProperty())
             : Optional.<String>empty();

@@ -25,11 +25,8 @@ import org.neo4j.gds.ml.pipeline.PipelineTrainer;
 import org.neo4j.gds.ml.pipeline.nodePipeline.NodeFeatureStep;
 import org.neo4j.gds.ml.pipeline.nodePipeline.classification.NodeClassificationTrainingPipeline;
 
-public class NodeClassificationTrainAlgorithm extends PipelineTrainAlgorithm<
-    NodeClassificationTrainResult,
-    NodeClassificationModelResult,
-    NodeClassificationPipelineTrainConfig,
-    NodeFeatureStep> {
+public class NodeClassificationTrainAlgorithm extends
+    PipelineTrainAlgorithm<NodeClassificationTrainResult, NodeClassificationModelResult, NodeClassificationPipelineTrainConfig, NodeFeatureStep> {
 
     public NodeClassificationTrainAlgorithm(
         PipelineTrainer<NodeClassificationTrainResult> pipelineTrainer,

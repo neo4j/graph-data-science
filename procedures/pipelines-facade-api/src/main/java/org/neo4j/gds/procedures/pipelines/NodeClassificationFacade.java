@@ -45,7 +45,11 @@ public interface NodeClassificationFacade {
         @Nullable String sessionName
     );
 
-    Stream<NodePipelineInfoResult> addRandomForest(String pipelineName, Map<String, Object> configuration, @Nullable String sessionName);
+    Stream<NodePipelineInfoResult> addRandomForest(
+        String pipelineName,
+        Map<String, Object> configuration,
+        @Nullable String sessionName
+    );
 
     Stream<NodePipelineInfoResult> configureAutoTuning(
         String pipelineName,
@@ -53,7 +57,11 @@ public interface NodeClassificationFacade {
         @Nullable String sessionName
     );
 
-    Stream<NodePipelineInfoResult> configureSplit(String pipelineName, Map<String, Object> configuration, @Nullable String sessionName);
+    Stream<NodePipelineInfoResult> configureSplit(
+        String pipelineName,
+        Map<String, Object> configuration,
+        @Nullable String sessionName
+    );
 
     Stream<NodePipelineInfoResult> createPipeline(String pipelineNameAsString, @Nullable String sessionName);
 

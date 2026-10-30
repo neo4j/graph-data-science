@@ -31,7 +31,10 @@ public record TypedModel<D, C extends ModelConfig, I extends CustomInfo>(
     I customInfo
 ) {
     public static <D, C extends ModelConfig, I extends CustomInfo> TypedModel<D, C, I> of(
-        Model model, Class<D> dataClass, Class<C> configClass, Class<I> infoClass
+        Model model,
+        Class<D> dataClass,
+        Class<C> configClass,
+        Class<I> infoClass
     ) {
         if (!model.isLoaded()) {
             throw new IllegalStateException("Model is not loaded."); // Reuse ModelNotLoadedException?
@@ -39,21 +42,39 @@ public record TypedModel<D, C extends ModelConfig, I extends CustomInfo>(
         var message = "The model `%1$s` has %2$s with different type than expected. " +
             "Expected %2$s type: `%3$s`, invoked with %2$s type: `%4$s`.";
         if (!dataClass.isInstance(model.data())) {
-            throw new IllegalArgumentException(formatWithLocale(
-                message, model.name(), "data", dataClass.getName(), model.data().getClass().getName()
-            ));
+            throw new IllegalArgumentException(
+                formatWithLocale(
+                    message,
+                    model.name(),
+                    "data",
+                    dataClass.getName(),
+                    model.data().getClass().getName()
+                )
+            );
         }
         var data = dataClass.cast(model.data());
         if (!configClass.isInstance(model.trainConfig())) {
-            throw new IllegalArgumentException(formatWithLocale(
-                message, model.name(), "trainConfig", configClass.getName(), model.trainConfig().getClass().getName()
-            ));
+            throw new IllegalArgumentException(
+                formatWithLocale(
+                    message,
+                    model.name(),
+                    "trainConfig",
+                    configClass.getName(),
+                    model.trainConfig().getClass().getName()
+                )
+            );
         }
         var config = configClass.cast(model.trainConfig());
         if (!infoClass.isInstance(model.customInfo())) {
-            throw new IllegalArgumentException(formatWithLocale(
-                message, model.name(), "customInfo", infoClass.getName(), model.customInfo().getClass().getName()
-            ));
+            throw new IllegalArgumentException(
+                formatWithLocale(
+                    message,
+                    model.name(),
+                    "customInfo",
+                    infoClass.getName(),
+                    model.customInfo().getClass().getName()
+                )
+            );
         }
         var info = infoClass.cast(model.customInfo());
 
@@ -61,16 +82,30 @@ public record TypedModel<D, C extends ModelConfig, I extends CustomInfo>(
     }
 
     public static <D, C extends ModelConfig, I extends CustomInfo> TypedModel<D, C, I> trained(
-        String gdsVersion, ModelType modelType, GraphSchema schema, D data, C config, I info
+        String gdsVersion,
+        ModelType modelType,
+        GraphSchema schema,
+        D data,
+        C config,
+        I info
     ) {
         var metadata = ModelMetadata.of(gdsVersion, modelType, schema, config, info);
         return new TypedModel<>(Model.trained(metadata, data), data, config, info);
     }
 
-    public ModelMetadata metadata()     { return model.metadata(); }
+    public ModelMetadata metadata() {
+        return model.metadata();
+    }
 
-    public String name()                 { return model.name(); }
-    public ModelType algoType()          { return model.algoType(); }
+    public String name() {
+        return model.name();
+    }
 
-    public boolean isStored()             { return model.isStored(); }
+    public ModelType algoType() {
+        return model.algoType();
+    }
+
+    public boolean isStored() {
+        return model.isStored();
+    }
 }

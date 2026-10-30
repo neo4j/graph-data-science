@@ -45,8 +45,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 class NodeRegressionTrainAlgorithmTest {
 
     @GdlGraph
-    private static final String DB_QUERY =
-        "CREATE " +
+    private static final String DB_QUERY = "CREATE " +
         "  (a1:N {scalar: 1.2, array: [1.0, -1.0], t: 0.5})" +
         ", (a2:N {scalar: 0.5, array: [1.0, -1.0], t: 4.5})" +
         ", (a3:N {scalar: 1.1, array: [1.0, -1.0], t: 0.5})" +
@@ -107,10 +106,13 @@ class NodeRegressionTrainAlgorithmTest {
     private NodeRegressionTrainingPipeline constructPipeline() {
         var pipeline = new NodeRegressionTrainingPipeline();
 
-        pipeline.nodePropertySteps().add(new ExecutableNodePropertyStepTestUtil.NodeIdPropertyStep(
-            graphStore,
-            "nodeId"
-        ));
+        pipeline.nodePropertySteps()
+            .add(
+                new ExecutableNodePropertyStepTestUtil.NodeIdPropertyStep(
+                    graphStore,
+                    "nodeId"
+                )
+            );
         pipeline.addFeatureStep(NodeFeatureStep.of("scalar"));
         pipeline.addFeatureStep(NodeFeatureStep.of("nodeId"));
 

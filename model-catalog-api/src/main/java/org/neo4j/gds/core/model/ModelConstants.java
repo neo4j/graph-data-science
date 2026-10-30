@@ -22,5 +22,6 @@ package org.neo4j.gds.core.model;
 public final class ModelConstants {
     public static final String PUBLIC_MODEL_SUFFIX = "_public";
 
-    private ModelConstants() {}
+    private ModelConstants() {
+    }
 }

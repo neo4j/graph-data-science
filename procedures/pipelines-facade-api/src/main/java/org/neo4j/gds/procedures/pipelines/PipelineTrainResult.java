@@ -37,7 +37,9 @@ public record PipelineTrainResult(
 ) {
     public static PipelineTrainResult create(
         long trainMillis,
-        String modelName, ModelType modelType, CustomInfo customInfo,
+        String modelName,
+        ModelType modelType,
+        CustomInfo customInfo,
         TrainBaseConfig trainConfig,
         TrainingStatistics trainingStatistics
     ) {
@@ -48,14 +50,18 @@ public record PipelineTrainResult(
     private static Map<String, Object> createModelInfo(String modelName, ModelType modelType, CustomInfo customInfo) {
         return Stream.concat(
             Map.of(
-                ModelConfig.MODEL_NAME_KEY, modelName,
-                ModelConfig.MODEL_TYPE_KEY, modelType.value()
+                ModelConfig.MODEL_NAME_KEY,
+                modelName,
+                ModelConfig.MODEL_TYPE_KEY,
+                modelType.value()
             ).entrySet().stream(),
             customInfo.toMap().entrySet().stream()
-        ).collect(Collectors.toMap(
-                Map.Entry::getKey,
-                Map.Entry::getValue
-            )
-        );
+        )
+            .collect(
+                Collectors.toMap(
+                    Map.Entry::getKey,
+                    Map.Entry::getValue
+                )
+            );
     }
 }

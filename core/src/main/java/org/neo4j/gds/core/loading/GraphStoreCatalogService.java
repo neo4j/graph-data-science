@@ -91,8 +91,10 @@ public class GraphStoreCatalogService {
             postLoadValidationHooks -> postLoadValidationHooks.forEach(
                 postLoadValidationHook -> {
                     graphLoadETLBuilder.withGraphStoreLoadedETL(postLoadValidationHook::onGraphStoreLoaded);
-                    graphLoadETLBuilder.withGraphLoadedETL((__, ___, graph, ____) -> postLoadValidationHook.onGraphLoaded(graph));
-                })
+                    graphLoadETLBuilder
+                        .withGraphLoadedETL((__, ___, graph, ____) -> postLoadValidationHook.onGraphLoaded(graph));
+                }
+            )
         );
         var graphLoadETL = graphLoadETLBuilder.build();
 
@@ -111,14 +113,16 @@ public class GraphStoreCatalogService {
         User user,
         Optional<String> usernameOverride,
         DatabaseId databaseId
-    ){
+    ) {
         return getGraphStoreCatalogEntry(
             new CatalogRequest(
                 databaseId.databaseName(),
                 user.getUsername(),
                 usernameOverride,
                 user.isAdmin()
-            ), graphName);
+            ),
+            graphName
+        );
     }
 
     public GraphResources fetchGraphResources(
@@ -134,7 +138,8 @@ public class GraphStoreCatalogService {
         // this will fall away once we have de-duplicated
         var graphLoadETLBuilder = GraphLoadETLBuilder.fromNothing();
         graphLoadETLBuilder.withGraphStoreFilteredETL(graphStoreValidation::validate);
-        graphValidation.ifPresent(hook -> graphLoadETLBuilder.withGraphLoadedETL((__, ___, graph, ____) -> hook.validate(graph)));
+        graphValidation
+            .ifPresent(hook -> graphLoadETLBuilder.withGraphLoadedETL((__, ___, graph, ____) -> hook.validate(graph)));
         var graphLoadETL = graphLoadETLBuilder.build();
 
         return loadGraphResources(
@@ -152,9 +157,9 @@ public class GraphStoreCatalogService {
      * There are three hooks for your validation and ETL needs:
      *
      * <ol>
-     *     <li>When the graph store has been loaded</li>
-     *     <li>When mode labels and relationship types have been filtered</li>
-     *     <li>When the graph has been loaded</li>
+     * <li>When the graph store has been loaded</li>
+     * <li>When mode labels and relationship types have been filtered</li>
+     * <li>When the graph has been loaded</li>
      * </ol>
      *
      * If you want to read books, this method is GoF Template Method and the ETL you pass in is GoF Strategy.
@@ -254,11 +259,15 @@ public class GraphStoreCatalogService {
         GraphStoreCatalog.setLog(log);
     }
 
-    public static Collection<NodeLabel> resolveNodeLabels(GraphStore graphStore, Collection<NodeLabel> nodeLabelsFilter) {
-        return  nodeLabelsFilter.isEmpty()
+    public static Collection<NodeLabel> resolveNodeLabels(
+        GraphStore graphStore,
+        Collection<NodeLabel> nodeLabelsFilter
+    ) {
+        return nodeLabelsFilter.isEmpty()
             ? graphStore.nodeLabels()
             : nodeLabelsFilter;
     }
+
     public static Collection<RelationshipType> resolveRelationshipTypes(
         GraphStore graphStore,
         boolean loadAllRelationshipTypes,
@@ -277,7 +286,9 @@ public class GraphStoreCatalogService {
      */
     public void ensureGraphDoesNotExist(User user, DatabaseId databaseId, GraphName graphName) {
         if (graphExists(user, databaseId, graphName)) {
-            throw new GraphAlreadyExistsException(new GraphStoreCatalog.UserCatalogKey(databaseId.databaseName(), graphName.value()));
+            throw new GraphAlreadyExistsException(
+                new GraphStoreCatalog.UserCatalogKey(databaseId.databaseName(), graphName.value())
+            );
         }
     }
 

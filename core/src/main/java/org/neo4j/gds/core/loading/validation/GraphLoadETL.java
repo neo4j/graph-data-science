@@ -31,7 +31,8 @@ import java.util.Optional;
 
 /**
  * When loading a graph from the catalogue, we need some contextual validation/ ETL.
- * There are three steps, as described in {@link org.neo4j.gds.core.loading.GraphStoreCatalogService#loadGraphResources}.
+ * There are three steps, as described in
+ * {@link org.neo4j.gds.core.loading.GraphStoreCatalogService#loadGraphResources}.
  * These are the corresponding GoF Strategy hooks for that.
  */
 public class GraphLoadETL {
@@ -59,15 +60,22 @@ public class GraphLoadETL {
         Collection<RelationshipType> selectedRelationshipTypes,
         Optional<String> relationshipProperty
     ) {
-        graphStoreFilteredHooks.forEach(hook -> hook.onGraphStoreFiltered(
-            graphStore,
-            selectedLabels,
-            selectedRelationshipTypes,
-            relationshipProperty
-        ));
+        graphStoreFilteredHooks.forEach(
+            hook -> hook.onGraphStoreFiltered(
+                graphStore,
+                selectedLabels,
+                selectedRelationshipTypes,
+                relationshipProperty
+            )
+        );
     }
 
-    public void onGraphLoaded(GraphStore graphStore, Collection<NodeLabel> selectedLabels, Graph graph, NodeTranslator nodeTranslator) {
+    public void onGraphLoaded(
+        GraphStore graphStore,
+        Collection<NodeLabel> selectedLabels,
+        Graph graph,
+        NodeTranslator nodeTranslator
+    ) {
         graphLoadedHooks.forEach(hook -> hook.onGraphLoaded(graphStore, selectedLabels, graph, nodeTranslator));
     }
 }

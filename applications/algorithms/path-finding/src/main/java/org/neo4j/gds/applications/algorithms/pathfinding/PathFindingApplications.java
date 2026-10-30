@@ -75,7 +75,11 @@ public final class PathFindingApplications {
         var configurationProductsFactory = ConfigurationProductsFactory.create(loggers.log());
 
         var estimationModeFacade = new PathFindingAlgorithmsEstimationModeBusinessFacade(algorithmEstimationTemplate);
-        var writeRelationshipService = new WriteRelationshipService(loggers.log(), requestScopedDependencies, writeContext);
+        var writeRelationshipService = new WriteRelationshipService(
+            loggers.log(),
+            requestScopedDependencies,
+            writeContext
+        );
 
         var raw = InstrumentedPathFindingAlgorithms.create(
             loggers,

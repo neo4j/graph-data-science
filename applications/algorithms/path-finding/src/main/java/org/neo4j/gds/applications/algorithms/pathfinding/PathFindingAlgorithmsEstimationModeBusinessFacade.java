@@ -69,16 +69,23 @@ public class PathFindingAlgorithmsEstimationModeBusinessFacade {
     }
 
     public MemoryEstimation allShortestPaths(AllShortestPathsConfig configuration) {
-        return new AllShortestPathsMemoryEstimateDefinition(configuration.hasRelationshipWeightProperty()).memoryEstimation();
+        return new AllShortestPathsMemoryEstimateDefinition(configuration.hasRelationshipWeightProperty())
+            .memoryEstimation();
     }
 
-    public MemoryEstimateResult allShortestPaths(AllShortestPathsConfig configuration, Object graphNameOrConfiguration) {
+    public MemoryEstimateResult allShortestPaths(
+        AllShortestPathsConfig configuration,
+        Object graphNameOrConfiguration
+    ) {
         var memoryEstimation = allShortestPaths(configuration);
 
         return runEstimation(configuration, graphNameOrConfiguration, memoryEstimation);
     }
 
-    public MemoryEstimateResult bellmanFord(AllShortestPathsBellmanFordBaseConfig configuration, Object graphNameOrConfiguration) {
+    public MemoryEstimateResult bellmanFord(
+        AllShortestPathsBellmanFordBaseConfig configuration,
+        Object graphNameOrConfiguration
+    ) {
         var memoryEstimation = bellmanFord(configuration);
 
         return runEstimation(configuration, graphNameOrConfiguration, memoryEstimation);
@@ -143,14 +150,14 @@ public class PathFindingAlgorithmsEstimationModeBusinessFacade {
             configuration.nodeCapacityProperty().isPresent()
         );
 
-        return  estimateDefinition.memoryEstimation();
+        return estimateDefinition.memoryEstimation();
     }
 
     public MemoryEstimateResult maxFlow(
         MaxFlowBaseConfig configuration,
         Object graphNameOrConfiguration
     ) {
-        var memoryEstimation= maxFlow(configuration);
+        var memoryEstimation = maxFlow(configuration);
         return runEstimation(configuration, graphNameOrConfiguration, memoryEstimation);
     }
 
@@ -161,14 +168,14 @@ public class PathFindingAlgorithmsEstimationModeBusinessFacade {
             configuration.nodeCapacityProperty().isPresent()
         );
 
-        return  estimateDefinition.memoryEstimation();
+        return estimateDefinition.memoryEstimation();
     }
 
     public MemoryEstimateResult mcmf(
         MCMFBaseConfig configuration,
         Object graphNameOrConfiguration
     ) {
-        var memoryEstimation= mcmf(configuration);
+        var memoryEstimation = mcmf(configuration);
         return runEstimation(configuration, graphNameOrConfiguration, memoryEstimation);
     }
 
@@ -199,7 +206,8 @@ public class PathFindingAlgorithmsEstimationModeBusinessFacade {
     }
 
     public MemoryEstimation randomWalkCountingVisits(RandomWalkBaseConfig configuration) {
-        return new RandomWalkCountingVisitsMemoryEstimateDefinition(configuration.toMemoryEstimateParameters()).memoryEstimation();
+        return new RandomWalkCountingVisitsMemoryEstimateDefinition(configuration.toMemoryEstimateParameters())
+            .memoryEstimation();
     }
 
     public MemoryEstimateResult singlePairShortestPathAStar(

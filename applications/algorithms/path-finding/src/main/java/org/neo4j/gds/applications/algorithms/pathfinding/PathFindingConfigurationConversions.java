@@ -28,7 +28,9 @@ import org.neo4j.gds.paths.dijkstra.config.DijkstraSourceTargetsBaseConfig;
 class PathFindingConfigurationConversions {
     private final ConfigurationProductsFactory configurationProductsFactory;
 
-    PathFindingConfigurationConversions(ConfigurationProductsFactory configurationProductsFactory) {this.configurationProductsFactory = configurationProductsFactory;}
+    PathFindingConfigurationConversions(ConfigurationProductsFactory configurationProductsFactory) {
+        this.configurationProductsFactory = configurationProductsFactory;
+    }
 
     ConfigurationProducts<DijkstraSourceTargetParameters, DijkstraMemoryEstimateParameters> singlePairShortestPathDijkstra(
         DijkstraSourceTargetsBaseConfig configuration

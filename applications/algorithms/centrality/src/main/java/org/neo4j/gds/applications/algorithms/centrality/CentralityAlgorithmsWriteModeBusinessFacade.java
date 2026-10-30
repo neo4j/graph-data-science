@@ -113,12 +113,14 @@ public final class CentralityAlgorithmsWriteModeBusinessFacade {
             ArticleRank
         );
 
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.articleRank(
-            graphName,
-            configuration,
-            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-            new WriteResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.articleRank(
+                graphName,
+                configuration,
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <CONFIGURATION extends ArticulationPointsWriteConfig, RESULT> RESULT articulationPoints(
@@ -134,13 +136,15 @@ public final class CentralityAlgorithmsWriteModeBusinessFacade {
             configuration.writeProperty()
         );
 
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.articulationPoints(
-            graphName,
-            configurationConversions.articulationPoints(configuration, false),
-            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-            new WriteResultRenderer<>(configuration, resultBuilder), // and this
-            false
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.articulationPoints(
+                graphName,
+                configurationConversions.articulationPoints(configuration, false),
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder), // and this
+                false
+            )
+        );
     }
 
     public <RESULT> RESULT betweennessCentrality(
@@ -150,12 +154,14 @@ public final class CentralityAlgorithmsWriteModeBusinessFacade {
     ) {
         var writeStep = new BetweennessCentralityWriteStep(writeNodePropertyService, configuration);
 
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.betweennessCentrality(
-            graphName,
-            configuration,
-            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-            new WriteResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.betweennessCentrality(
+                graphName,
+                configuration,
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <CONFIGURATION extends InfluenceMaximizationWriteConfig, RESULT> RESULT celf(
@@ -170,12 +176,14 @@ public final class CentralityAlgorithmsWriteModeBusinessFacade {
             configuration.writeProperty()
         );
 
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.celf(
-            graphName,
-            configuration,
-            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-            new WriteResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.celf(
+                graphName,
+                configuration,
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT closenessCentrality(
@@ -190,12 +198,14 @@ public final class CentralityAlgorithmsWriteModeBusinessFacade {
             configuration::resolveResultStore
         );
 
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.closenessCentrality(
-            graphName,
-            configuration,
-            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-            new WriteResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.closenessCentrality(
+                graphName,
+                configuration,
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT degreeCentrality(
@@ -205,12 +215,14 @@ public final class CentralityAlgorithmsWriteModeBusinessFacade {
     ) {
         var writeStep = new DegreeCentralityWriteStep(writeNodePropertyService, configuration);
 
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.degreeCentrality(
-            graphName,
-            configuration,
-            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-            new WriteResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.degreeCentrality(
+                graphName,
+                configuration,
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT eigenvector(
@@ -226,12 +238,14 @@ public final class CentralityAlgorithmsWriteModeBusinessFacade {
             EigenVector
         );
 
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.eigenVector(
-            graphName,
-            configuration,
-            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-            new WriteResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.eigenVector(
+                graphName,
+                configuration,
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <CONFIGURATION extends HarmonicCentralityWriteConfig, RESULT> RESULT harmonicCentrality(
@@ -241,12 +255,14 @@ public final class CentralityAlgorithmsWriteModeBusinessFacade {
     ) {
         var writeStep = new HarmonicCentralityWriteStep(writeNodePropertyService, configuration);
 
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.harmonicCentrality(
-            graphName,
-            configuration,
-            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-            new WriteResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.harmonicCentrality(
+                graphName,
+                configuration,
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT hits(
@@ -263,12 +279,14 @@ public final class CentralityAlgorithmsWriteModeBusinessFacade {
             configuration.writeProperty()
         );
 
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.hits(
-            graphName,
-            configuration,
-            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-            new WriteResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.hits(
+                graphName,
+                configuration,
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT pageRank(
@@ -284,11 +302,13 @@ public final class CentralityAlgorithmsWriteModeBusinessFacade {
             PageRank
         );
 
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.pageRank(
-            graphName,
-            configuration,
-            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-            new WriteResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.pageRank(
+                graphName,
+                configuration,
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 }

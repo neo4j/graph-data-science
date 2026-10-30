@@ -58,15 +58,18 @@ public class LinkPredictionTrainingPipeline extends TrainingPipeline<LinkFeature
     @Override
     protected Map<String, List<Map<String, Object>>> featurePipelineDescription() {
         return Map.of(
-            "nodePropertySteps", ToMapConvertible.toMap(nodePropertySteps),
-            "featureSteps", ToMapConvertible.toMap(featureSteps)
+            "nodePropertySteps",
+            ToMapConvertible.toMap(nodePropertySteps),
+            "featureSteps",
+            ToMapConvertible.toMap(featureSteps)
         );
     }
 
     @Override
     protected Map<String, Object> additionalEntries() {
         return Map.of(
-            "splitConfig", splitConfig.toMap()
+            "splitConfig",
+            splitConfig.toMap()
         );
     }
 
@@ -82,7 +85,8 @@ public class LinkPredictionTrainingPipeline extends TrainingPipeline<LinkFeature
     public void specificValidateBeforeExecution(GraphStore graphStore) {
         if (featureSteps().isEmpty()) {
             throw new IllegalArgumentException(
-                "Training a Link prediction pipeline requires at least one feature. You can add features with the procedure `gds.beta.pipeline.linkPrediction.addFeature`.");
+                "Training a Link prediction pipeline requires at least one feature. You can add features with the procedure `gds.beta.pipeline.linkPrediction.addFeature`."
+            );
         }
     }
 
@@ -130,11 +134,12 @@ public class LinkPredictionTrainingPipeline extends TrainingPipeline<LinkFeature
         return modelCatalog.getAllMetadata(username)
             .filter(modelMetadata -> modelMetadata.name().equals(modelName))
             .findFirst()
-            .or(() ->
-                modelCatalog.getAllMetadata()
+            .or(
+                () -> modelCatalog.getAllMetadata()
                     .filter(
-                        modelMetadata -> modelMetadata.name().equals(modelName)
-                                || modelMetadata.name().equals(modelName + ModelConstants.PUBLIC_MODEL_SUFFIX))
+                        modelMetadata -> modelMetadata.name().equals(modelName) || modelMetadata.name()
+                            .equals(modelName + ModelConstants.PUBLIC_MODEL_SUFFIX)
+                    )
                     .filter(ModelMetadata::published)
                     .findFirst()
             );
@@ -142,7 +147,8 @@ public class LinkPredictionTrainingPipeline extends TrainingPipeline<LinkFeature
 
     public Optional<String> relationshipWeightProperty(ModelCatalog modelCatalog, String username) {
         var relationshipWeightPropertySet = tasksByRelationshipProperty(
-            modelCatalog, username
+            modelCatalog,
+            username
         ).entrySet();
         return relationshipWeightPropertySet.isEmpty()
             ? Optional.empty()

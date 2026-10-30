@@ -27,7 +27,8 @@ import org.neo4j.gds.ml.pipeline.nodePipeline.classification.train.NodeClassific
 import java.util.Optional;
 import java.util.stream.Stream;
 
-class NodeClassificationTrainResultRenderer implements ResultRenderer<NodeClassificationModelResult, Stream<PipelineTrainResult>, Void> {
+class NodeClassificationTrainResultRenderer implements
+    ResultRenderer<NodeClassificationModelResult, Stream<PipelineTrainResult>, Void> {
     @Override
     public Stream<PipelineTrainResult> render(
         GraphResources unused1,

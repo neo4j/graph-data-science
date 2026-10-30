@@ -91,12 +91,14 @@ public final class PathFindingAlgorithmsStreamModeBusinessFacade {
         AllShortestPathsConfig configuration,
         StreamResultBuilder<Stream<AllShortestPathsStreamResult>, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.allShortestPaths(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.allShortestPaths(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> bellmanFord(
@@ -104,12 +106,14 @@ public final class PathFindingAlgorithmsStreamModeBusinessFacade {
         AllShortestPathsBellmanFordBaseConfig configuration,
         StreamResultBuilder<BellmanFordResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.bellmanFord(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.bellmanFord(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> breadthFirstSearch(
@@ -117,12 +121,14 @@ public final class PathFindingAlgorithmsStreamModeBusinessFacade {
         BfsBaseConfig configuration,
         StreamResultBuilder<HugeLongArray, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.breadthFirstSearch(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.breadthFirstSearch(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> deltaStepping(
@@ -130,12 +136,14 @@ public final class PathFindingAlgorithmsStreamModeBusinessFacade {
         AllShortestPathsDeltaBaseConfig configuration,
         StreamResultBuilder<PathFindingResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.deltaStepping(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.deltaStepping(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> depthFirstSearch(
@@ -143,12 +151,14 @@ public final class PathFindingAlgorithmsStreamModeBusinessFacade {
         DfsBaseConfig configuration,
         StreamResultBuilder<HugeLongArray, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.depthFirstSearch(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.depthFirstSearch(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> longestPath(
@@ -156,12 +166,14 @@ public final class PathFindingAlgorithmsStreamModeBusinessFacade {
         DagLongestPathBaseConfig configuration,
         StreamResultBuilder<PathFindingResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.longestPath(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.longestPath(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> maxFlow(
@@ -169,12 +181,14 @@ public final class PathFindingAlgorithmsStreamModeBusinessFacade {
         MaxFlowBaseConfig configuration,
         StreamResultBuilder<FlowResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.maxFlow(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.maxFlow(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> minCostMaxFlow(
@@ -182,12 +196,14 @@ public final class PathFindingAlgorithmsStreamModeBusinessFacade {
         MCMFBaseConfig configuration,
         StreamResultBuilder<CostFlowResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.minCostMaxFlow(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.minCostMaxFlow(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> prizeCollectingSteinerTree(
@@ -195,12 +211,14 @@ public final class PathFindingAlgorithmsStreamModeBusinessFacade {
         PCSTBaseConfig configuration,
         StreamResultBuilder<PrizeCollectingSteinerTreeResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.prizeCollectingSteinerTree(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.prizeCollectingSteinerTree(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> randomWalk(
@@ -208,12 +226,14 @@ public final class PathFindingAlgorithmsStreamModeBusinessFacade {
         RandomWalkBaseConfig configuration,
         StreamResultBuilder<Stream<long[]>, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.randomWalk(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.randomWalk(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> singlePairShortestPathAStar(
@@ -221,12 +241,14 @@ public final class PathFindingAlgorithmsStreamModeBusinessFacade {
         ShortestPathAStarBaseConfig configuration,
         StreamResultBuilder<PathFindingResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.singlePairShortestPathAStar(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.singlePairShortestPathAStar(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> singlePairShortestPathDijkstra(
@@ -234,13 +256,15 @@ public final class PathFindingAlgorithmsStreamModeBusinessFacade {
         DijkstraSourceTargetsBaseConfig configuration,
         StreamResultBuilder<PathFindingResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.singlePairShortestPathDijkstra(
-            graphName,
-            configurationConversions.singlePairShortestPathDijkstra(configuration),
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder),
-            true
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.singlePairShortestPathDijkstra(
+                graphName,
+                configurationConversions.singlePairShortestPathDijkstra(configuration),
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder),
+                true
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> singlePairShortestPathYens(
@@ -248,12 +272,14 @@ public final class PathFindingAlgorithmsStreamModeBusinessFacade {
         ShortestPathYensBaseConfig configuration,
         StreamResultBuilder<PathFindingResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.singlePairShortestPathYens(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.singlePairShortestPathYens(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> singleSourceShortestPathDijkstra(
@@ -261,12 +287,14 @@ public final class PathFindingAlgorithmsStreamModeBusinessFacade {
         DijkstraBaseConfig configuration,
         StreamResultBuilder<PathFindingResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.singleSourceShortestPathDijkstra(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.singleSourceShortestPathDijkstra(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> spanningTree(
@@ -274,12 +302,14 @@ public final class PathFindingAlgorithmsStreamModeBusinessFacade {
         SpanningTreeBaseConfig configuration,
         StreamResultBuilder<SpanningTree, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.spanningTree(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.spanningTree(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> steinerTree(
@@ -287,12 +317,14 @@ public final class PathFindingAlgorithmsStreamModeBusinessFacade {
         SteinerTreeBaseConfig configuration,
         StreamResultBuilder<SteinerTreeResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.steinerTree(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.steinerTree(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> topologicalSort(
@@ -300,11 +332,13 @@ public final class PathFindingAlgorithmsStreamModeBusinessFacade {
         TopologicalSortBaseConfig configuration,
         StreamResultBuilder<TopologicalSortResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.topologicalSort(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.topologicalSort(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 }

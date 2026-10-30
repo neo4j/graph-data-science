@@ -81,7 +81,8 @@ public final class LocalNodeClassificationFacade implements NodeClassificationFa
     ) {
         return configurer.configureNodeClassificationTrainingPipeline(
             pipelineName,
-            () -> pipelineConfigurationParser.parseLogisticRegressionTrainerConfigForLinkPredictionOrNodeClassification(configuration),
+            () -> pipelineConfigurationParser
+                .parseLogisticRegressionTrainerConfigForLinkPredictionOrNodeClassification(configuration),
             TrainingPipeline::addTrainerConfig
         );
     }
@@ -120,10 +121,15 @@ public final class LocalNodeClassificationFacade implements NodeClassificationFa
     }
 
     @Override
-    public Stream<NodePipelineInfoResult> addRandomForest(String pipelineName, Map<String, Object> configuration, @Nullable String sessionName) {
+    public Stream<NodePipelineInfoResult> addRandomForest(
+        String pipelineName,
+        Map<String, Object> configuration,
+        @Nullable String sessionName
+    ) {
         return configurer.configureNodeClassificationTrainingPipeline(
             pipelineName,
-            () -> pipelineConfigurationParser.parseRandomForestClassifierTrainerConfigForLinkPredictionOrNodeClassification(configuration),
+            () -> pipelineConfigurationParser
+                .parseRandomForestClassifierTrainerConfigForLinkPredictionOrNodeClassification(configuration),
             TrainingPipeline::addTrainerConfig
         );
     }
@@ -142,7 +148,11 @@ public final class LocalNodeClassificationFacade implements NodeClassificationFa
     }
 
     @Override
-    public Stream<NodePipelineInfoResult> configureSplit(String pipelineName, Map<String, Object> configuration, @Nullable String sessionName) {
+    public Stream<NodePipelineInfoResult> configureSplit(
+        String pipelineName,
+        Map<String, Object> configuration,
+        @Nullable String sessionName
+    ) {
         return configurer.configureNodeClassificationTrainingPipeline(
             pipelineName,
             () -> pipelineConfigurationParser.parseNodePropertyPredictionSplitConfig(configuration),
@@ -188,7 +198,8 @@ public final class LocalNodeClassificationFacade implements NodeClassificationFa
         nodeClassificationPredictConfigPreProcessor.enhanceInputWithPipelineParameters(rawConfiguration);
 
         var configuration = pipelineConfigurationParser.parseNodeClassificationPredictMutateConfig(
-            rawConfiguration);
+            rawConfiguration
+        );
 
         var result = pipelineApplications.nodeClassificationPredictEstimate(
             graphNameOrConfiguration,
@@ -199,7 +210,11 @@ public final class LocalNodeClassificationFacade implements NodeClassificationFa
     }
 
     @Override
-    public Stream<NodePipelineInfoResult> selectFeatures(String pipelineNameAsString, Object nodeFeatureStepsAsObject, @Nullable String sessionName) {
+    public Stream<NodePipelineInfoResult> selectFeatures(
+        String pipelineNameAsString,
+        Object nodeFeatureStepsAsObject,
+        @Nullable String sessionName
+    ) {
         var pipelineName = PipelineName.parse(pipelineNameAsString);
 
         var nodeFeatureSteps = nodeFeatureStepsParser.parse(nodeFeatureStepsAsObject, "nodeProperties");
@@ -233,7 +248,8 @@ public final class LocalNodeClassificationFacade implements NodeClassificationFa
         nodeClassificationPredictConfigPreProcessor.enhanceInputWithPipelineParameters(rawConfiguration);
 
         var configuration = pipelineConfigurationParser.parseNodeClassificationPredictStreamConfig(
-            rawConfiguration);
+            rawConfiguration
+        );
 
         var result = pipelineApplications.nodeClassificationPredictEstimate(
             graphNameOrConfiguration,

@@ -32,9 +32,9 @@ import java.util.Optional;
  * A Model can be created in three ways.
  * 1. It can be the product of training. In this case it has Metadata and Data but no FileLocation.
  * 2. It can be retrieved from the ModelCatalog. In this case it may be retrieved with or without Data.
- *    It may also be stored and have a FileLocation.
+ * It may also be stored and have a FileLocation.
  * 3. It may be read from storage. In this case it will have MetaData and FileLocation.
- *    It may be retrieved with or without Data.
+ * It may be retrieved with or without Data.
  */
 public record Model(
     ModelMetadata metadata,
@@ -57,7 +57,11 @@ public record Model(
         return new Model(metadata, null, Optional.empty());
     }
 
-    public <D, C extends ModelConfig, I extends CustomInfo> TypedModel<D, C, I> as(Class<D> dataClass, Class<C> configClass, Class<I> infoClass) {
+    public <D, C extends ModelConfig, I extends CustomInfo> TypedModel<D, C, I> as(
+        Class<D> dataClass,
+        Class<C> configClass,
+        Class<I> infoClass
+    ) {
         return TypedModel.of(this, dataClass, configClass, infoClass);
     }
 
@@ -69,20 +73,45 @@ public record Model(
         return new Model(metadata, data, fileLocation);
     }
 
-    public boolean isLoaded() { return data != null; }
-    public boolean isStored() { return fileLocation.isPresent(); }
+    public boolean isLoaded() {
+        return data != null;
+    }
+
+    public boolean isStored() {
+        return fileLocation.isPresent();
+    }
 
     public Model publish() {
         return new Model(metadata.publish(), data, fileLocation);
     }
 
-    public String creator()              { return metadata.creator(); }
-    public String name()                 { return metadata.name(); }
-    public ModelType algoType()          { return metadata.algoType(); }
-    public ModelConfig trainConfig()     { return metadata.trainConfig(); }
-    public CustomInfo customInfo()       { return metadata.customInfo(); }
-    public List<String> sharedWith()     { return metadata.sharedWith(); }
-    public boolean isPublished()         { return metadata.isPublished(); }
+    public String creator() {
+        return metadata.creator();
+    }
+
+    public String name() {
+        return metadata.name();
+    }
+
+    public ModelType algoType() {
+        return metadata.algoType();
+    }
+
+    public ModelConfig trainConfig() {
+        return metadata.trainConfig();
+    }
+
+    public CustomInfo customInfo() {
+        return metadata.customInfo();
+    }
+
+    public List<String> sharedWith() {
+        return metadata.sharedWith();
+    }
+
+    public boolean isPublished() {
+        return metadata.isPublished();
+    }
 
     @TestOnly
     public static Model of(

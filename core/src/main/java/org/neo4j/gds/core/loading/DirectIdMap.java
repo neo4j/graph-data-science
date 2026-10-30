@@ -34,7 +34,7 @@ import java.util.Optional;
 import java.util.Set;
 
 public class DirectIdMap implements IdMap {
-    public static final String ID = "DIRECT";
+    public static final String ID = "direct";
 
     private final long nodeCount;
     private final NodeLabels nodeLabels;

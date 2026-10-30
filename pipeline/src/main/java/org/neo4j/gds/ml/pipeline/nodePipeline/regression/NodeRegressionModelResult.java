@@ -26,4 +26,5 @@ import org.neo4j.gds.ml.training.TrainingStatistics;
 public record NodeRegressionModelResult(
     TypedModel<Regressor.RegressorData, NodeRegressionPipelineTrainConfig, NodeRegressionPipelineModelInfo> model,
     TrainingStatistics trainingStatistics
-) {}
+) {
+}

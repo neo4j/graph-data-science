@@ -202,13 +202,17 @@ class LinkPredictionTrainingPipelineTest {
 
         var pipeline = new LinkPredictionTrainingPipeline();
 
-        assertThat(pipeline.relationshipWeightProperty(executionContext.modelCatalog(), executionContext.user().getUsername())).isEmpty();
+        assertThat(
+            pipeline.relationshipWeightProperty(executionContext.modelCatalog(), executionContext.user().getUsername())
+        ).isEmpty();
 
         var step = new TestNodePropertyStep(Map.of("relationshipWeightProperty", "myWeight"));
 
         pipeline.addNodePropertyStep(step);
 
-        assertThat(pipeline.relationshipWeightProperty(executionContext.modelCatalog(), executionContext.user().getUsername())).isPresent().get().isEqualTo("myWeight");
+        assertThat(
+            pipeline.relationshipWeightProperty(executionContext.modelCatalog(), executionContext.user().getUsername())
+        ).isPresent().get().isEqualTo("myWeight");
     }
 
     @Test
@@ -216,16 +220,19 @@ class LinkPredictionTrainingPipelineTest {
         var modelCatalog = new OpenModelCatalog();
 
         String modelName = "myModel";
-        modelCatalog.set(Model.of(
-            new ModelType("myAlgo"),
-            GraphSchema.empty(),
-            1L,
-            TestWeightedTrainConfigImpl.builder()
-                .modelUser("")
-                .modelName(modelName)
-                .relationshipWeightProperty("derivedWeight").build(),
-            new TestCustomInfo()
-        ));
+        modelCatalog.set(
+            Model.of(
+                new ModelType("myAlgo"),
+                GraphSchema.empty(),
+                1L,
+                TestWeightedTrainConfigImpl.builder()
+                    .modelUser("")
+                    .modelName(modelName)
+                    .relationshipWeightProperty("derivedWeight")
+                    .build(),
+                new TestCustomInfo()
+            )
+        );
 
         var executionContext = new ExecutionContext(
             CloseableResourceRegistry.EMPTY,
@@ -245,13 +252,17 @@ class LinkPredictionTrainingPipelineTest {
 
         var pipeline = new LinkPredictionTrainingPipeline();
 
-        assertThat(pipeline.relationshipWeightProperty(executionContext.modelCatalog(), executionContext.user().getUsername())).isEmpty();
+        assertThat(
+            pipeline.relationshipWeightProperty(executionContext.modelCatalog(), executionContext.user().getUsername())
+        ).isEmpty();
 
         var step = new TestNodePropertyStep(Map.of("modelName", modelName));
 
         pipeline.addNodePropertyStep(step);
 
-        assertThat(pipeline.relationshipWeightProperty(executionContext.modelCatalog(), executionContext.user().getUsername())).isPresent().get().isEqualTo("derivedWeight");
+        assertThat(
+            pipeline.relationshipWeightProperty(executionContext.modelCatalog(), executionContext.user().getUsername())
+        ).isPresent().get().isEqualTo("derivedWeight");
     }
 
     @Test
@@ -263,7 +274,8 @@ class LinkPredictionTrainingPipelineTest {
         var config = TestWeightedTrainConfigImpl.builder()
             .modelUser(modelUser)
             .modelName(modelName)
-            .relationshipWeightProperty("derivedWeight").build();
+            .relationshipWeightProperty("derivedWeight")
+            .build();
         var metadata = ModelMetadata.of(
             "default",
             new ModelType("myAlgo"),
@@ -279,7 +291,9 @@ class LinkPredictionTrainingPipelineTest {
         pipeline.addNodePropertyStep(step);
 
         assertThat(pipeline.relationshipWeightProperty(modelCatalog, ""))
-            .isPresent().get().isEqualTo("derivedWeight");
+            .isPresent()
+            .get()
+            .isEqualTo("derivedWeight");
     }
 
     @Test
@@ -287,16 +301,19 @@ class LinkPredictionTrainingPipelineTest {
         var modelCatalog = new OpenModelCatalog();
 
         String modelName = "myModel";
-        modelCatalog.set(Model.of(
-            new ModelType("myAlgo"),
-            GraphSchema.empty(),
-            1L,
-            TestWeightedTrainConfigImpl.builder()
-                .modelUser("otherUser")
-                .modelName(modelName)
-                .relationshipWeightProperty("derivedWeight").build(),
-            new TestCustomInfo()
-        ));
+        modelCatalog.set(
+            Model.of(
+                new ModelType("myAlgo"),
+                GraphSchema.empty(),
+                1L,
+                TestWeightedTrainConfigImpl.builder()
+                    .modelUser("otherUser")
+                    .modelName(modelName)
+                    .relationshipWeightProperty("derivedWeight")
+                    .build(),
+                new TestCustomInfo()
+            )
+        );
 
         var executionContext = new ExecutionContext(
             CloseableResourceRegistry.EMPTY,
@@ -318,7 +335,9 @@ class LinkPredictionTrainingPipelineTest {
         var step = new TestNodePropertyStep(Map.of("modelName", modelName));
         pipeline.addNodePropertyStep(step);
 
-        assertThat(pipeline.relationshipWeightProperty(executionContext.modelCatalog(), executionContext.user().getUsername())).isEmpty();
+        assertThat(
+            pipeline.relationshipWeightProperty(executionContext.modelCatalog(), executionContext.user().getUsername())
+        ).isEmpty();
     }
 
     @Test
@@ -326,16 +345,18 @@ class LinkPredictionTrainingPipelineTest {
         var modelCatalog = new OpenModelCatalog();
 
         String modelName = "myModel";
-        modelCatalog.set(Model.of(
-            new ModelType("myAlgo"),
-            GraphSchema.empty(),
-            1L,
-            TestTrainConfigImpl.builder()
-                .modelUser("")
-                .modelName(modelName)
-                .build(),
-            new TestCustomInfo()
-        ));
+        modelCatalog.set(
+            Model.of(
+                new ModelType("myAlgo"),
+                GraphSchema.empty(),
+                1L,
+                TestTrainConfigImpl.builder()
+                    .modelUser("")
+                    .modelName(modelName)
+                    .build(),
+                new TestCustomInfo()
+            )
+        );
 
         var executionContext = new ExecutionContext(
             CloseableResourceRegistry.EMPTY,
@@ -355,13 +376,17 @@ class LinkPredictionTrainingPipelineTest {
 
         var pipeline = new LinkPredictionTrainingPipeline();
 
-        assertThat(pipeline.relationshipWeightProperty(executionContext.modelCatalog(), executionContext.user().getUsername())).isEmpty();
+        assertThat(
+            pipeline.relationshipWeightProperty(executionContext.modelCatalog(), executionContext.user().getUsername())
+        ).isEmpty();
 
         var step = new TestNodePropertyStep(Map.of("modelName", modelName));
 
         pipeline.addNodePropertyStep(step);
 
-        assertThat(pipeline.relationshipWeightProperty(executionContext.modelCatalog(), executionContext.user().getUsername())).isEmpty();
+        assertThat(
+            pipeline.relationshipWeightProperty(executionContext.modelCatalog(), executionContext.user().getUsername())
+        ).isEmpty();
     }
 
     private static class TestNodePropertyStep implements ExecutableNodePropertyStep {
@@ -437,12 +462,16 @@ class LinkPredictionTrainingPipelineTest {
                 )
                 .returns(
                     Map.of(
-                        TrainingMethod.LogisticRegression.toString(), List.of(),
-                        TrainingMethod.RandomForestClassification.toString(), List.of(),
-                        TrainingMethod.MLPClassification.toString(), List.of()
+                        TrainingMethod.LogisticRegression.toString(),
+                        List.of(),
+                        TrainingMethod.RandomForestClassification.toString(),
+                        List.of(),
+                        TrainingMethod.MLPClassification.toString(),
+                        List.of()
                     ),
                     pipelineMap -> pipelineMap.get("trainingParameterSpace")
-                ).returns(
+                )
+                .returns(
                     AutoTuningConfig.DEFAULT_CONFIG.toMap(),
                     pipelineMap -> pipelineMap.get("autoTuningConfig")
                 );
@@ -473,7 +502,14 @@ class LinkPredictionTrainingPipelineTest {
             );
 
             pipeline.addTrainerConfig(
-                MLPClassifierTrainConfigImpl.builder().batchSize(100).maxEpochs(10).minEpochs(2).learningRate(0.1).patience(3).tolerance(0.001).build()
+                MLPClassifierTrainConfigImpl.builder()
+                    .batchSize(100)
+                    .maxEpochs(10)
+                    .minEpochs(2)
+                    .learningRate(0.1)
+                    .patience(3)
+                    .tolerance(0.001)
+                    .build()
             );
 
             var splitConfig = LinkPredictionSplitConfigImpl.builder().trainFraction(0.01).testFraction(0.5).build();
@@ -508,16 +544,22 @@ class LinkPredictionTrainingPipelineTest {
                             .stream()
                             .map(TunableTrainerConfig::toMap)
                             .collect(Collectors.toList()),
-                        TrainingMethod.RandomForestClassification.toString(), pipeline.trainingParameterSpace().get(TrainingMethod.RandomForestClassification)
+                        TrainingMethod.RandomForestClassification.toString(),
+                        pipeline.trainingParameterSpace()
+                            .get(TrainingMethod.RandomForestClassification)
                             .stream()
                             .map(TunableTrainerConfig::toMap)
                             .collect(Collectors.toList()),
-                        TrainingMethod.MLPClassification.toString(), pipeline.trainingParameterSpace().get(TrainingMethod.MLPClassification)
-                            .stream().map(TunableTrainerConfig::toMap)
+                        TrainingMethod.MLPClassification.toString(),
+                        pipeline.trainingParameterSpace()
+                            .get(TrainingMethod.MLPClassification)
+                            .stream()
+                            .map(TunableTrainerConfig::toMap)
                             .collect(Collectors.toList())
                     ),
-                      pipelineMap -> pipelineMap.get("trainingParameterSpace")
-                ).returns(
+                    pipelineMap -> pipelineMap.get("trainingParameterSpace")
+                )
+                .returns(
                     AutoTuningConfig.DEFAULT_CONFIG.toMap(),
                     pipelineMap -> pipelineMap.get("autoTuningConfig")
                 );

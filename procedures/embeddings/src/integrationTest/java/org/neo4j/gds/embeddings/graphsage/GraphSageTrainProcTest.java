@@ -64,8 +64,7 @@ import static org.neo4j.gds.model.ModelConfig.MODEL_TYPE_KEY;
 class GraphSageTrainProcTest extends BaseProcTest {
 
     @Neo4jGraph
-    private static final String DB_CYPHER =
-        "CREATE" +
+    private static final String DB_CYPHER = "CREATE" +
         "  (a:King{ name: 'A', age: 20, birth_year: 200, death_year: 300 })" +
         ", (b:King{ name: 'B', age: 12, birth_year: 232, death_year: 300 })" +
         ", (c:King{ name: 'C', age: 67, birth_year: 212, death_year: 300 })" +
@@ -111,21 +110,21 @@ class GraphSageTrainProcTest extends BaseProcTest {
         );
 
         String query = "CALL gds.graph.project($graphName, " +
-                       " {" +
-                       "    King: {" +
-                       "        label: 'King', " +
-                       "        properties: {" +
-                       "            age: {property: 'age', defaultValue: 1.0}, " +
-                       "            birth_year: {property: 'birth_year', defaultValue: 1.0}, " +
-                       "            death_year: {property: 'death_year', defaultValue: 1.0}" +
-                       "        }" +
-                       "    }" +
-                       " }, " +
-                       " { " +
-                       "    R: {" +
-                       "        type: '*', orientation: 'UNDIRECTED', properties: 'weight'" +
-                       "    }" +
-                       "})";
+            " {" +
+            "    King: {" +
+            "        label: 'King', " +
+            "        properties: {" +
+            "            age: {property: 'age', defaultValue: 1.0}, " +
+            "            birth_year: {property: 'birth_year', defaultValue: 1.0}, " +
+            "            death_year: {property: 'death_year', defaultValue: 1.0}" +
+            "        }" +
+            "    }" +
+            " }, " +
+            " { " +
+            "    R: {" +
+            "        type: '*', orientation: 'UNDIRECTED', properties: 'weight'" +
+            "    }" +
+            "})";
 
         runQuery(query, Map.of("graphName", GRAPH_NAME));
     }
@@ -197,15 +196,18 @@ class GraphSageTrainProcTest extends BaseProcTest {
                 new NodeProjection(
                     "A",
                     PropertyMappings.of(
-                        PropertyMapping.of(Key.simple("a1")), PropertyMapping.of(Key.simple("a2"))
+                        PropertyMapping.of(Key.simple("a1")),
+                        PropertyMapping.of(Key.simple("a2"))
                     )
                 )
-            ).withNodeLabel(
+            )
+            .withNodeLabel(
                 "B",
                 new NodeProjection(
                     "B",
                     PropertyMappings.of(
-                        PropertyMapping.of(Key.simple("b1")), PropertyMapping.of(Key.simple("b2"))
+                        PropertyMapping.of(Key.simple("b1")),
+                        PropertyMapping.of(Key.simple("b2"))
                     )
                 )
             )
@@ -272,7 +274,8 @@ class GraphSageTrainProcTest extends BaseProcTest {
             .isInstanceOf(QueryExecutionException.class)
             .hasRootCauseInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining(
-                "The feature properties ['missing_1', 'missing_2'] are not present for all requested labels")
+                "The feature properties ['missing_1', 'missing_2'] are not present for all requested labels"
+            )
             .hasMessageContaining("Requested labels: ['King']")
             .hasMessageContaining("Properties available on all requested labels: ['age', 'birth_year', 'death_year']");
     }
@@ -283,22 +286,27 @@ class GraphSageTrainProcTest extends BaseProcTest {
             getUsername(),
             CypherMapWrapper.create(
                 Map.of(
-                    "modelName", MODEL_NAME,
-                    "featureProperties", List.of("foo"),
-                    "projectedFeatureDimension", 5
+                    "modelName",
+                    MODEL_NAME,
+                    "featureProperties",
+                    List.of("foo"),
+                    "projectedFeatureDimension",
+                    5
                 )
             )
         );
 
         var graphStore = GdlFactory.builder().databaseId(DatabaseId.of(db.databaseName())).build().build();
 
-        assertThatThrownBy(() -> config.graphStoreValidation(
-            graphStore,
-            config.nodeLabelIdentifiers(graphStore),
-            config.internalRelationshipTypes(graphStore)
-        )).hasMessageContaining(
+        assertThatThrownBy(
+            () -> config.graphStoreValidation(
+                graphStore,
+                config.nodeLabelIdentifiers(graphStore),
+                config.internalRelationshipTypes(graphStore)
+            )
+        ).hasMessageContaining(
             "The feature properties ['foo'] are not present for any of the requested labels. " +
-            "Requested labels: ['__ALL__']. Properties available on the requested labels: []"
+                "Requested labels: ['__ALL__']. Properties available on the requested labels: []"
         );
     }
 
@@ -308,29 +316,38 @@ class GraphSageTrainProcTest extends BaseProcTest {
             getUsername(),
             CypherMapWrapper.create(
                 Map.of(
-                    "modelName", MODEL_NAME,
-                    "featureProperties", List.of("foo")
+                    "modelName",
+                    MODEL_NAME,
+                    "featureProperties",
+                    List.of("foo")
                 )
             )
         );
         CSRGraphStore graphStore = GdlFactory.builder().databaseId(DatabaseId.of(db.databaseName())).build().build();
 
-        assertThatThrownBy(() -> config.graphStoreValidation(
-            graphStore,
-            config.nodeLabelIdentifiers(graphStore),
-            config.internalRelationshipTypes(graphStore)
-        ))
+        assertThatThrownBy(
+            () -> config.graphStoreValidation(
+                graphStore,
+                config.nodeLabelIdentifiers(graphStore),
+                config.internalRelationshipTypes(graphStore)
+            )
+        )
             .isInstanceOf(IllegalArgumentException.class)
-            .hasMessageContaining("The feature properties ['foo'] are not present for all requested labels. " +
-                                  "Requested labels: ['__ALL__']. Properties available on all requested labels: []");
+            .hasMessageContaining(
+                "The feature properties ['foo'] are not present for all requested labels. " +
+                    "Requested labels: ['__ALL__']. Properties available on all requested labels: []"
+            );
     }
 
     @Test
     void shouldValidateModelBeforeTraining() {
         var trainConfigParams = Map.of(
-            "modelName", MODEL_NAME,
-            "featureProperties", List.of("age"),
-            "sudo", true
+            "modelName",
+            MODEL_NAME,
+            "featureProperties",
+            List.of("age"),
+            "sudo",
+            true
         );
         var config = GraphSageTrainConfig.of(
             getUsername(),
@@ -388,9 +405,15 @@ class GraphSageTrainProcTest extends BaseProcTest {
             .addParameter("featureProperties", List.of("age"))
             .yields("requiredMemory");
 
-        assertCypherResult(query, List.of(Map.of(
-            "requiredMemory", "[5133 KiB ... 5257 KiB]"
-        )));
+        assertCypherResult(
+            query,
+            List.of(
+                Map.of(
+                    "requiredMemory",
+                    "[5133 KiB ... 5257 KiB]"
+                )
+            )
+        );
     }
 
     @ParameterizedTest

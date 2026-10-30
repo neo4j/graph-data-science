@@ -62,9 +62,13 @@ public final class ConfigurationProducts<PARAMETERS, ESTIMATION_PARAMETERS> {
         return estimationParameters;
     }
 
-    public GraphLoadETLBuilder graphLoadETLBuilder() {return graphLoadETLBuilder;}
+    public GraphLoadETLBuilder graphLoadETLBuilder() {
+        return graphLoadETLBuilder;
+    }
 
-    public GraphParameters graphParameters() {return graphParameters;}
+    public GraphParameters graphParameters() {
+        return graphParameters;
+    }
 
     /**
      * This parameter list will end up as the union of all possible parameters from any type of `toParameter` method,
@@ -76,9 +80,15 @@ public final class ConfigurationProducts<PARAMETERS, ESTIMATION_PARAMETERS> {
         return parametersSupplier.apply(nodeTranslator);
     }
 
-    public Optional<String> relationshipProperty() {return relationshipProperty;}
+    public Optional<String> relationshipProperty() {
+        return relationshipProperty;
+    }
 
-    public RequestConfiguration requestConfiguration() {return requestConfiguration;}
+    public RequestConfiguration requestConfiguration() {
+        return requestConfiguration;
+    }
 
-    public TelemetryBundle telemetryBundle() {return telemetryBundle;}
+    public TelemetryBundle telemetryBundle() {
+        return telemetryBundle;
+    }
 }

@@ -41,7 +41,12 @@ public class NonNegativeWeightsOnlyETL implements GraphLoadedETL {
     }
 
     @Override
-    public void onGraphLoaded(GraphStore graphStore, Collection<NodeLabel> selectedLabels, Graph graph, NodeTranslator nodeTranslator) {
+    public void onGraphLoaded(
+        GraphStore graphStore,
+        Collection<NodeLabel> selectedLabels,
+        Graph graph,
+        NodeTranslator nodeTranslator
+    ) {
         if (graph.hasRelationshipProperty()) {
             var tasks = PartitionUtils.degreePartition(
                 graph,

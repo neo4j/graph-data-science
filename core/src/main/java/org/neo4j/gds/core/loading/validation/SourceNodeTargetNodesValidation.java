@@ -33,12 +33,19 @@ import java.util.function.Function;
 public class SourceNodeTargetNodesValidation implements GraphLoadedETL {
     private final Function<NodeTranslator, Pair<TranslatedInputNode, TranslatedInputNodes>> parameterTranslationAndSelection;
 
-    public SourceNodeTargetNodesValidation(Function<NodeTranslator, Pair<TranslatedInputNode, TranslatedInputNodes>> parameterTranslationAndSelection) {
+    public SourceNodeTargetNodesValidation(
+        Function<NodeTranslator, Pair<TranslatedInputNode, TranslatedInputNodes>> parameterTranslationAndSelection
+    ) {
         this.parameterTranslationAndSelection = parameterTranslationAndSelection;
     }
 
     @Override
-    public void onGraphLoaded(GraphStore graphStore, Collection<NodeLabel> selectedLabels, Graph graph, NodeTranslator nodeTranslator) {
+    public void onGraphLoaded(
+        GraphStore graphStore,
+        Collection<NodeLabel> selectedLabels,
+        Graph graph,
+        NodeTranslator nodeTranslator
+    ) {
         var parameters = parameterTranslationAndSelection.apply(nodeTranslator);
 
         SourceNodeRequirement.verifySourceNode(graphStore, selectedLabels, parameters.getLeft());

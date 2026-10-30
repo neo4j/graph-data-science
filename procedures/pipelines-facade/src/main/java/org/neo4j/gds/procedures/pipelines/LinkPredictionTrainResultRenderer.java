@@ -27,7 +27,8 @@ import org.neo4j.gds.ml.pipeline.linkPipeline.train.LinkPredictionModelResult;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-class LinkPredictionTrainResultRenderer implements ResultRenderer<LinkPredictionModelResult, Stream<PipelineTrainResult>, Void> {
+class LinkPredictionTrainResultRenderer implements
+    ResultRenderer<LinkPredictionModelResult, Stream<PipelineTrainResult>, Void> {
     @Override
     public Stream<PipelineTrainResult> render(
         GraphResources graphResources,

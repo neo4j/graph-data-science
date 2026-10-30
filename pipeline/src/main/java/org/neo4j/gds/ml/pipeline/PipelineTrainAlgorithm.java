@@ -26,11 +26,9 @@ import org.neo4j.gds.model.ModelConfig;
 
 import java.util.Set;
 
-public abstract class PipelineTrainAlgorithm<
-    RESULT,
-    MODEL_RESULT,
-    CONFIG extends AlgoBaseConfig & ModelConfig,
-    FEATURE_STEP extends FeatureStep> implements Algorithm<MODEL_RESULT> {
+public abstract class PipelineTrainAlgorithm<RESULT, MODEL_RESULT, CONFIG extends AlgoBaseConfig & ModelConfig, FEATURE_STEP extends FeatureStep>
+    implements
+    Algorithm<MODEL_RESULT> {
     protected final TrainingPipeline<FEATURE_STEP> pipeline;
     protected final GraphStore graphStore;
     protected final CONFIG config;

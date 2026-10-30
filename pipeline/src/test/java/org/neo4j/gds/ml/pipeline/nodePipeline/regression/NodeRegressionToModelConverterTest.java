@@ -45,10 +45,13 @@ class NodeRegressionToModelConverterTest {
 
         var pipeline = new NodeRegressionTrainingPipeline();
 
-        pipeline.nodePropertySteps().add(NodePropertyStepFactory.createNodePropertyStep(
-            "testProc",
-            Map.of("mutateProperty", "pr")
-        ));
+        pipeline.nodePropertySteps()
+            .add(
+                NodePropertyStepFactory.createNodePropertyStep(
+                    "testProc",
+                    Map.of("mutateProperty", "pr")
+                )
+            );
 
         pipeline.addFeatureStep(NodeFeatureStep.of("age"));
         pipeline.addFeatureStep(NodeFeatureStep.of("height"));
@@ -57,10 +60,11 @@ class NodeRegressionToModelConverterTest {
         LinearRegressionTrainConfig modelCandidate = LinearRegressionTrainConfig.DEFAULT;
         pipeline.addTrainerConfig(modelCandidate);
 
-        pipeline.setSplitConfig(NodePropertyPredictionSplitConfigImpl.builder()
-            .testFraction(0.3)
-            .validationFolds(2)
-            .build()
+        pipeline.setSplitConfig(
+            NodePropertyPredictionSplitConfigImpl.builder()
+                .testFraction(0.3)
+                .validationFolds(2)
+                .build()
         );
 
         RegressionMetrics evaluationMetric = RegressionMetrics.MEAN_ABSOLUTE_ERROR;
@@ -103,10 +107,13 @@ class NodeRegressionToModelConverterTest {
 
         trainStats.addTestScore(metric, 0.799999);
         trainStats.addOuterTrainScore(metric, 0.666666);
-        trainStats.addCandidateStats(new ModelCandidateStats(modelCandidate,
-            Map.of(metric, new EvaluationScores(0.89999, 0.79999, 0.99999)),
-            Map.of(metric, new EvaluationScores(0.649999, 0.499999, 0.7999999))
-        ));
+        trainStats.addCandidateStats(
+            new ModelCandidateStats(
+                modelCandidate,
+                Map.of(metric, new EvaluationScores(0.89999, 0.79999, 0.99999)),
+                Map.of(metric, new EvaluationScores(0.649999, 0.499999, 0.7999999))
+            )
+        );
 
         var trainResult = new NodeRegressionTrainResult(regressor, trainStats);
 
