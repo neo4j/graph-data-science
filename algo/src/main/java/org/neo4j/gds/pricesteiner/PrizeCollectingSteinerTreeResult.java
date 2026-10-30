@@ -31,13 +31,4 @@ public record PrizeCollectingSteinerTreeResult(
 ) {
     public static final long  PRUNED=-2;
     public static final long  ROOT=-1;
-
-    public static final PrizeCollectingSteinerTreeResult EMPTY = new PrizeCollectingSteinerTreeResult(
-        HugeLongArray.newArray(0),
-        HugeDoubleArray.newArray(0),
-        0,
-        0.0,
-        0.0
-    );
-
 }
