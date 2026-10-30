@@ -48,8 +48,8 @@ public class UndirectedEdgeSplitter extends EdgeSplitter {
     public UndirectedEdgeSplitter(
         Optional<Long> maybeSeed,
         long rootNodeCount,
-        IdMap sourceNodes,
-        IdMap targetNodes,
+        RootNodeMapping sourceNodes,
+        RootNodeMapping targetNodes,
         RelationshipType selectedRelationshipType,
         RelationshipType remainingRelationshipType,
         Concurrency concurrency

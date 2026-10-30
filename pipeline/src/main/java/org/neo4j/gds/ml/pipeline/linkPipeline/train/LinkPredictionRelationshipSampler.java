@@ -26,6 +26,7 @@ import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.config.ElementTypeValidator;
 import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -110,8 +111,8 @@ public class LinkPredictionRelationshipSampler {
 
         var sourceLabels = ElementTypeValidator.resolve(graphStore, List.of(trainConfig.sourceNodeLabel()));
         var targetLabels = ElementTypeValidator.resolve(graphStore, List.of(trainConfig.targetNodeLabel()));
-        IdMap sourceNodes = graphStore.getGraph(sourceLabels);
-        IdMap targetNodes = graphStore.getGraph(targetLabels);
+        var sourceNodes = graphStore.getGraph(sourceLabels).rootNodeMapping();
+        var targetNodes = graphStore.getGraph(targetLabels).rootNodeMapping();
         Collection<NodeLabel> sourceAndTargetNodeLabels = trainConfig.nodeLabelIdentifiers(graphStore);
         var graph = graphStore.getGraph(
             sourceAndTargetNodeLabels,
@@ -180,8 +181,8 @@ public class LinkPredictionRelationshipSampler {
     }
 
     private EdgeSplitter.SplitResult split(
-        IdMap sourceNodes,
-        IdMap targetNodes,
+        RootNodeMapping sourceNodes,
+        RootNodeMapping targetNodes,
         Graph graph,
         Optional<String> relationshipWeightProperty,
         RelationshipType selectedRelType,

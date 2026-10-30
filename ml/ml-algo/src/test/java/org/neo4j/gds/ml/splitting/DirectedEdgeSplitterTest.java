@@ -128,8 +128,8 @@ class DirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         var splitter = new DirectedEdgeSplitter(
             Optional.of(-1L),
             skewedGraphStore.nodeCount(),
-            skewedGraphStore.nodes(),
-            skewedGraphStore.nodes(),
+            skewedGraphStore.nodes().rootNodeMapping(),
+            skewedGraphStore.nodes().rootNodeMapping(),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)
@@ -148,8 +148,8 @@ class DirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         var splitter = new DirectedEdgeSplitter(
             Optional.of(-1L),
             multiGraphStore.nodeCount(),
-            multiGraphStore.nodes(),
-            multiGraphStore.nodes(),
+            multiGraphStore.nodes().rootNodeMapping(),
+            multiGraphStore.nodes().rootNodeMapping(),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)
@@ -169,8 +169,8 @@ class DirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         var splitter = new DirectedEdgeSplitter(
             Optional.of(-1L),
             graphStore.nodeCount(),
-            graphStore.nodes(),
-            graphStore.nodes(),
+            graphStore.nodes().rootNodeMapping(),
+            graphStore.nodes().rootNodeMapping(),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)
@@ -212,20 +212,21 @@ class DirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         var splitter = new DirectedEdgeSplitter(
             Optional.of(42L),
             huuuuugeDenseGraph.nodeCount(),
-            huuuuugeDenseGraph,
-            huuuuugeDenseGraph,
+            huuuuugeDenseGraph.rootNodeMapping(),
+            huuuuugeDenseGraph.rootNodeMapping(),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)
         );
         var splitResult = splitter.splitPositiveExamples(huuuuugeDenseGraph, 0.9, Optional.empty());
         var graph = GraphFactory.create(
+            huuuuugeDenseGraph.nodeCount(),
             huuuuugeDenseGraph,
             splitResult.remainingRels().build()
         );
         var nestedSplit = splitter.splitPositiveExamples(graph, 0.9, Optional.empty());
         var nestedHoldout = nestedSplit.selectedRels().build();
-        HugeGraph nestedHoldoutGraph = GraphFactory.create(graph, nestedHoldout);
+        HugeGraph nestedHoldoutGraph = GraphFactory.create(graph.nodeCount(), graph, nestedHoldout);
         nestedHoldoutGraph.forEachNode(nodeId -> {
             nestedHoldoutGraph.forEachRelationship(nodeId, Double.NaN, (src, trg, val) -> {
                 if (Double.compare(val, NEGATIVE) == 0) {
@@ -245,8 +246,8 @@ class DirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         var splitter = new DirectedEdgeSplitter(
             Optional.of(42L),
             graphStore.nodeCount(),
-            graphStore.nodes(),
-            graphStore.nodes(),
+            graphStore.nodes().rootNodeMapping(),
+            graphStore.nodes().rootNodeMapping(),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)
@@ -268,8 +269,8 @@ class DirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         var splitter = new DirectedEdgeSplitter(
             Optional.of(1337L),
             multiLabelGraphStore.nodeCount(),
-            multiLabelGraphStore.getGraph(sourceNodeLabels),
-            multiLabelGraphStore.getGraph(targetNodeLabels),
+            multiLabelGraphStore.getGraph(sourceNodeLabels).rootNodeMapping(),
+            multiLabelGraphStore.getGraph(targetNodeLabels).rootNodeMapping(),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)
@@ -301,8 +302,8 @@ class DirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         var splitter = new DirectedEdgeSplitter(
             Optional.of(42L),
             graphStore.nodeCount(),
-            graphStore.nodes(),
-            graphStore.nodes(),
+            graphStore.nodes().rootNodeMapping(),
+            graphStore.nodes().rootNodeMapping(),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)
@@ -317,8 +318,8 @@ class DirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         var splitter = new DirectedEdgeSplitter(
             Optional.of(42L),
             graphStore.nodeCount(),
-            graphStore.nodes(),
-            graphStore.nodes(),
+            graphStore.nodes().rootNodeMapping(),
+            graphStore.nodes().rootNodeMapping(),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)

@@ -25,8 +25,8 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.TestGraph;
+import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.api.properties.relationships.PropertyCursor;
 import org.neo4j.gds.api.schema.Direction;
 import org.neo4j.gds.beta.generator.RandomGraphGenerator;
@@ -97,8 +97,8 @@ class UndirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         var splitter = new UndirectedEdgeSplitter(
             Optional.of(1337L),
             graphStore.nodeCount(),
-            graphStore.nodes(),
-            graphStore.nodes(),
+            graphStore.nodes().rootNodeMapping(),
+            graphStore.nodes().rootNodeMapping(),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)
@@ -128,8 +128,8 @@ class UndirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         var splitter = new DirectedEdgeSplitter(
             Optional.of(-1L),
             multiGraphStore.nodeCount(),
-            multiGraphStore.nodes(),
-            multiGraphStore.nodes(),
+            multiGraphStore.nodes().rootNodeMapping(),
+            multiGraphStore.nodes().rootNodeMapping(),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)
@@ -159,8 +159,8 @@ class UndirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         var splitter = new UndirectedEdgeSplitter(
             Optional.of(42L),
             huuuuugeDenseGraph.nodeCount(),
-            huuuuugeDenseGraph,
-            huuuuugeDenseGraph,
+            huuuuugeDenseGraph.rootNodeMapping(),
+            huuuuugeDenseGraph.rootNodeMapping(),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)
@@ -173,7 +173,7 @@ class UndirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         );
         var nestedSplit = splitter.splitPositiveExamples(graph, 0.9, Optional.empty());
         var nestedHoldout = nestedSplit.selectedRels().build();
-        HugeGraph nestedHoldoutGraph = GraphFactory.create(graph, nestedHoldout);
+        HugeGraph nestedHoldoutGraph = GraphFactory.create(graph.nodeCount(), graph, nestedHoldout);
         nestedHoldoutGraph.forEachNode(nodeId -> {
             nestedHoldoutGraph.forEachRelationship(nodeId, Double.NaN, (src, trg, val) -> {
                 if (Double.compare(val, NEGATIVE) == 0) {
@@ -204,8 +204,8 @@ class UndirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         var splitResult1 = new UndirectedEdgeSplitter(
             Optional.of(12L),
             graph.nodeCount(),
-            graph,
-            graph,
+            graph.rootNodeMapping(),
+            graph.rootNodeMapping(),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)
@@ -213,8 +213,8 @@ class UndirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         var splitResult2 = new UndirectedEdgeSplitter(
             Optional.of(12L),
             graph.nodeCount(),
-            graph,
-            graph,
+            graph.rootNodeMapping(),
+            graph.rootNodeMapping(),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)
@@ -250,8 +250,8 @@ class UndirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         var splitResult1 = new UndirectedEdgeSplitter(
             Optional.of(42L),
             graph.nodeCount(),
-            graph,
-            graph,
+            graph.rootNodeMapping(),
+            graph.rootNodeMapping(),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)
@@ -259,8 +259,8 @@ class UndirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         var splitResult2 = new UndirectedEdgeSplitter(
             Optional.of(117L),
             graph.nodeCount(),
-            graph,
-            graph,
+            graph.rootNodeMapping(),
+            graph.rootNodeMapping(),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)
@@ -285,8 +285,8 @@ class UndirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         var splitter = new UndirectedEdgeSplitter(
             Optional.of(42L),
             graphStore.nodeCount(),
-            graphStore.nodes(),
-            graphStore.nodes(),
+            graphStore.nodes().rootNodeMapping(),
+            graphStore.nodes().rootNodeMapping(),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)
@@ -308,8 +308,8 @@ class UndirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         var splitter = new UndirectedEdgeSplitter(
             Optional.of(1337L),
             graphStore.nodeCount(),
-            graphStore.getGraph(NodeLabel.of("A")),
-            graphStore.getGraph(NodeLabel.of("A")),
+            graphStore.getGraph(NodeLabel.of("A")).rootNodeMapping(),
+            graphStore.getGraph(NodeLabel.of("A")).rootNodeMapping(),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)
@@ -344,8 +344,8 @@ class UndirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         var splitter = new UndirectedEdgeSplitter(
             Optional.of(1337L),
             multiLabelGraphStore.nodeCount(),
-            multiLabelGraphStore.getGraph(sourceNodeLabels),
-            multiLabelGraphStore.getGraph(targetNodeLabels),
+            multiLabelGraphStore.getGraph(sourceNodeLabels).rootNodeMapping(),
+            multiLabelGraphStore.getGraph(targetNodeLabels).rootNodeMapping(),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)
@@ -379,8 +379,8 @@ class UndirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         var splitter = new UndirectedEdgeSplitter(
             Optional.of(42L),
             graphStore.nodeCount(),
-            graphStore.nodes(),
-            graphStore.nodes(),
+            graphStore.nodes().rootNodeMapping(),
+            graphStore.nodes().rootNodeMapping(),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)
@@ -395,8 +395,8 @@ class UndirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         var splitter = new UndirectedEdgeSplitter(
             Optional.of(42L),
             graphStore.nodeCount(),
-            graphStore.nodes(),
-            graphStore.nodes(),
+            graphStore.nodes().rootNodeMapping(),
+            graphStore.nodes().rootNodeMapping(),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)
@@ -425,8 +425,8 @@ class UndirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         var splitter = new UndirectedEdgeSplitter(
             Optional.of(1337L),
             graphStore.nodeCount(),
-            graphStore.nodes(),
-            graphStore.nodes(),
+            graphStore.nodes().rootNodeMapping(),
+            graphStore.nodes().rootNodeMapping(),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)
@@ -442,7 +442,7 @@ class UndirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         assertRelSamplingProperties(selectedGraph, multiLabelGraph);
     }
 
-    private boolean relationshipsAreEqual(IdMap mapping, SingleTypeRelationships r1, SingleTypeRelationships r2) {
+    private boolean relationshipsAreEqual(Graph graph, SingleTypeRelationships r1, SingleTypeRelationships r2) {
         var fallbackValue = -0.66;
         if (r1.count() != r2.count()) {
             return false;
@@ -452,8 +452,8 @@ class UndirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
             return false;
         }
 
-        var g1 = GraphFactory.create(mapping, r1);
-        var g2 = GraphFactory.create(mapping, r2);
+        var g1 = GraphFactory.create(graph.nodeCount(), graph, r1);
+        var g2 = GraphFactory.create(graph.nodeCount(), graph, r2);
         var equalSoFar = new AtomicBoolean(true);
         g1.forEachNode(nodeId -> {
             g1.forEachRelationship(nodeId, fallbackValue, (source, target, val) -> {

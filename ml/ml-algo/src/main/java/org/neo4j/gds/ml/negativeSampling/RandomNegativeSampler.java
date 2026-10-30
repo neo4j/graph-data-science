@@ -22,6 +22,7 @@ package org.neo4j.gds.ml.negativeSampling;
 import org.apache.commons.lang3.mutable.MutableLong;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.core.loading.construction.RelationshipsBuilder;
 
 import java.util.HashSet;
@@ -40,15 +41,15 @@ public class RandomNegativeSampler implements NegativeSampler {
     private final Graph graph;
     private final long testSampleCount;
     private final long trainSampleCount;
-    private final IdMap validSourceNodes;
-    private final IdMap validTargetNodes;
+    private final RootNodeMapping validSourceNodes;
+    private final RootNodeMapping validTargetNodes;
 
     public RandomNegativeSampler(
         Graph graph,
         long testSampleCount,
         long trainSampleCount,
-        IdMap validSourceNodes,
-        IdMap validTargetNodes,
+        RootNodeMapping validSourceNodes,
+        RootNodeMapping validTargetNodes,
         Optional<Long> randomSeed
     ) {
         this.graph = graph;
@@ -68,8 +69,8 @@ public class RandomNegativeSampler implements NegativeSampler {
         var remainingTrainSamples = new MutableLong(trainSampleCount);
         var remainingValidSourceNodes = new MutableLong(validSourceNodes.nodeCount());
         var rootNodeMapping = graph.rootNodeMapping();
-        var validSourceMapping = validSourceNodes.rootNodeMapping();
-        var validTargetMapping = validTargetNodes.rootNodeMapping();
+        var validSourceMapping = validSourceNodes;
+        var validTargetMapping = validTargetNodes;
 
         graph.forEachNode(nodeId -> {
             var sourceRootId = rootNodeMapping.toRootNodeId(nodeId);

@@ -23,6 +23,7 @@ import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.config.ElementTypeValidator;
 import org.neo4j.gds.ml.negativeSampling.NegativeSampler;
 import org.neo4j.gds.ml.negativeSampling.RandomNegativeSampler;
@@ -37,17 +38,17 @@ public final class SplitRelationships implements Algorithm<EdgeSplitter.SplitRes
 
     private final long rootNodeCount;
 
-    private final IdMap sourceNodes;
+    private final RootNodeMapping sourceNodes;
 
-    private final IdMap targetNodes;
+    private final RootNodeMapping targetNodes;
     private final SplitRelationshipsParameters parameters;
 
     private SplitRelationships(
         Graph graph,
         Graph masterGraph,
         long rootNodeCount,
-        IdMap sourceNodes,
-        IdMap targetNodes,
+        RootNodeMapping sourceNodes,
+        RootNodeMapping targetNodes,
         SplitRelationshipsParameters parameters
     ) {
         this.graph = graph;
@@ -71,15 +72,15 @@ public final class SplitRelationships implements Algorithm<EdgeSplitter.SplitRes
         var graph = graphStore.getGraph(nodeLabels, relationshipTypes, config.relationshipWeightProperty());
         var masterGraph = graphStore.getGraph(nodeLabels, superRelationshipTypes, Optional.empty());
 
-        IdMap sourceNodes = graphStore.getGraph(sourceLabels);
-        IdMap targetNodes = graphStore.getGraph(targetLabels);
+        var sourceNodes = graphStore.getGraph(sourceLabels);
+        var targetNodes = graphStore.getGraph(targetLabels);
 
         return new SplitRelationships(
             graph,
             masterGraph,
             graphStore.nodeCount(),
-            sourceNodes,
-            targetNodes,
+            sourceNodes.rootNodeMapping(),
+            targetNodes.rootNodeMapping(),
             SplitRelationshipConfigTransformer.toParameters(config)
         );
     }

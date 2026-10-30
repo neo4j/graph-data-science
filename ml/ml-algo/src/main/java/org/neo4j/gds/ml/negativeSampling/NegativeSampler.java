@@ -23,7 +23,7 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.core.loading.construction.RelationshipsBuilder;
 
 import java.util.Collection;
@@ -42,8 +42,8 @@ public interface NegativeSampler {
         double negativeSamplingRatio,
         long testPositiveCount,
         long trainPositiveCount,
-        IdMap validSourceNodes,
-        IdMap validTargetNodes,
+        RootNodeMapping validSourceNodes,
+        RootNodeMapping validTargetNodes,
         Collection<NodeLabel> sourceLabels,
         Collection<NodeLabel> targetLabels,
         Optional<Long> randomSeed

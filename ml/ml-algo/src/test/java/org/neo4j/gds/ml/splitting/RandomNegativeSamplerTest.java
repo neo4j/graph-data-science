@@ -62,8 +62,8 @@ class RandomNegativeSamplerTest {
             graph,
             testSampleCount,
             trainSampleCount,
-            graph,
-            graph,
+            graph.rootNodeMapping(),
+            graph.rootNodeMapping(),
             //Seed 42L is special - it gives a duplicate negative sample for train, and trainSet count becomes 4 != 5.
             Optional.of(41L)
         );

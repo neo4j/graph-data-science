@@ -39,8 +39,8 @@ public class DirectedEdgeSplitter extends EdgeSplitter {
     public DirectedEdgeSplitter(
         Optional<Long> maybeSeed,
         long rootNodeCount,
-        IdMap sourceLabels,
-        IdMap targetLabels,
+        RootNodeMapping sourceLabels,
+        RootNodeMapping targetLabels,
         RelationshipType selectedRelationshipType,
         RelationshipType remainingRelationshipType,
         Concurrency concurrency
