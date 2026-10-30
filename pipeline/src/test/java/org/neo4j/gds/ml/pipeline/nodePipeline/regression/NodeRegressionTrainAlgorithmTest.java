@@ -84,7 +84,7 @@ class NodeRegressionTrainAlgorithmTest {
 
         var result = algorithm.compute();
 
-        var schema = result.model().graphSchema();
+        var schema = result.model().metadata().graphSchema();
         var nodeProperties = schema.nodeSchema().allProperties().stream().map(NodePropertySchema::key).toList();
         var pipeNodeProperties = pipeline.nodePropertySteps()
             .stream()
@@ -147,8 +147,6 @@ class NodeRegressionTrainAlgorithmTest {
         );
 
         return new NodeRegressionTrainAlgorithm(
-            ProgressTracker.NULL_TRACKER,
-            TerminationFlag.RUNNING_TRUE,
             pipelineTrainer,
             pipeline,
             graphStore,

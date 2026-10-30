@@ -192,7 +192,7 @@ final class LocalNodeRegressionFacade implements NodeRegressionFacade {
     }
 
     @Override
-    public Stream<NodeRegressionPipelineTrainResult> train(
+    public Stream<PipelineTrainResult> train(
         String graphNameAsString,
         Map<String, Object> configuration
     ) {

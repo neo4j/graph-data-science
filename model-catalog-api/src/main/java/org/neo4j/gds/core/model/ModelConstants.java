@@ -19,8 +19,8 @@
  */
 package org.neo4j.gds.core.model;
 
-import org.neo4j.gds.model.ModelConfig;
+public final class ModelConstants {
+    public static final String PUBLIC_MODEL_SUFFIX = "_public";
 
-public interface CatalogModelContainer<DATA, CONFIG extends ModelConfig, INFO extends CustomInfo> {
-    TypedModel<DATA, CONFIG, INFO> model();
+    private ModelConstants() {}
 }

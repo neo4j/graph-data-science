@@ -244,7 +244,7 @@ public final class LocalNodeClassificationFacade implements NodeClassificationFa
     }
 
     @Override
-    public Stream<NodeClassificationPipelineTrainResult> train(
+    public Stream<PipelineTrainResult> train(
         String graphNameAsString,
         Map<String, Object> configuration
     ) {

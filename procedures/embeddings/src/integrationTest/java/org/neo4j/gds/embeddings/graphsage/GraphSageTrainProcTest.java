@@ -170,7 +170,7 @@ class GraphSageTrainProcTest extends BaseProcTest {
             .isEqualTo(1);
 
         var model = GraphSageModelResolver.resolveModel(modelCatalog, getUsername(), modelName);
-        assertThat(model.gdsVersion()).isEqualTo(GdsVersionInfoProvider.GDS_VERSION_INFO.gdsVersion());
+        assertThat(model.metadata().gdsVersion()).isEqualTo(GdsVersionInfoProvider.GDS_VERSION_INFO.gdsVersion());
 
         assertThat(model.name()).isEqualTo(modelName);
         assertThat(model.algoType()).isEqualTo(GraphSage.MODEL_TYPE);

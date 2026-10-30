@@ -30,10 +30,8 @@ import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Objects;
 
-public record ModelMetaData(
-    String creator,
+public record ModelMetadata(
     List<String> sharedWith,
-    String name,
     ModelType algoType,
     GraphSchema graphSchema,
     ModelConfig trainConfig,
@@ -41,25 +39,22 @@ public record ModelMetaData(
     CustomInfo customInfo,
     String gdsVersion
 ) {
-    public ModelMetaData {
+    public ModelMetadata {
         sharedWith = List.copyOf(sharedWith);
         Objects.requireNonNull(creationTime);
     }
 
-    public static final String PUBLIC_MODEL_SUFFIX = "_public";
     private static final String ALL_USERS = "*";
 
-    public static  ModelMetaData of(
+    public static ModelMetadata of(
         String gdsVersion,
         ModelType algoType,
         GraphSchema graphSchema,
         ModelConfig trainConfig,
         CustomInfo customInfo
     ) {
-        return new ModelMetaData(
-            trainConfig.username(),
+        return new ModelMetadata(
             List.of(),
-            trainConfig.modelName(),
             algoType,
             graphSchema,
             trainConfig,
@@ -69,13 +64,19 @@ public record ModelMetaData(
         );
     }
 
-    public ModelMetaData withCreationTime(ZonedDateTime creationTime) {
-        return new ModelMetaData(creator, sharedWith, name, algoType, graphSchema, trainConfig, creationTime, customInfo, gdsVersion);
+    public String creator()     { return trainConfig.username(); }
+    public String name() {
+        return isPublished()
+            ? trainConfig.modelName() + ModelConstants.PUBLIC_MODEL_SUFFIX
+            : trainConfig.modelName();
     }
 
-    public ModelMetaData publish() {
-        var name = name() + PUBLIC_MODEL_SUFFIX;
-        return new ModelMetaData(creator, List.of(ALL_USERS), name, algoType, graphSchema, trainConfig, creationTime, customInfo, gdsVersion);
+    public ModelMetadata withCreationTime(ZonedDateTime creationTime) {
+        return new ModelMetadata(sharedWith, algoType, graphSchema, trainConfig, creationTime, customInfo, gdsVersion);
+    }
+
+    public ModelMetadata publish() {
+        return new ModelMetadata(List.of(ALL_USERS), algoType, graphSchema, trainConfig, creationTime, customInfo, gdsVersion);
     }
 
     public boolean isPublished() {
@@ -83,7 +84,7 @@ public record ModelMetaData(
     }
 
     public ModelKey key() {
-        return new ModelKey(creator, name, creationTime);
+        return new ModelKey(creator(), name(), creationTime);
     }
 
     private static ZonedDateTime now() {

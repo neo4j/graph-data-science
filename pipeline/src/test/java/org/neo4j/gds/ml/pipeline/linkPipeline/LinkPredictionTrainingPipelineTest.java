@@ -33,7 +33,7 @@ import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.model.Model;
 import org.neo4j.gds.core.model.ModelCatalog;
-import org.neo4j.gds.core.model.ModelMetaData;
+import org.neo4j.gds.core.model.ModelMetadata;
 import org.neo4j.gds.core.model.ModelType;
 import org.neo4j.gds.core.model.OpenModelCatalog;
 import org.neo4j.gds.core.model.TestCustomInfo;
@@ -264,14 +264,14 @@ class LinkPredictionTrainingPipelineTest {
             .modelUser(modelUser)
             .modelName(modelName)
             .relationshipWeightProperty("derivedWeight").build();
-        var metaData = ModelMetaData.of(
+        var metadata = ModelMetadata.of(
             "default",
             new ModelType("myAlgo"),
             GraphSchema.empty(),
             config,
             new TestCustomInfo()
         ).publish();
-        var model = new Model(metaData, 1L, Optional.empty());
+        var model = new Model(metadata, 1L, Optional.empty());
         modelCatalog.set(model);
 
         var pipeline = new LinkPredictionTrainingPipeline();

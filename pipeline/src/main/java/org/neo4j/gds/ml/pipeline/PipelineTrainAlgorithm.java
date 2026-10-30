@@ -22,36 +22,29 @@ package org.neo4j.gds.ml.pipeline;
 import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.config.AlgoBaseConfig;
-import org.neo4j.gds.core.model.CatalogModelContainer;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.model.ModelConfig;
-import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Set;
 
 public abstract class PipelineTrainAlgorithm<
     RESULT,
-    MODEL_RESULT extends CatalogModelContainer<?, CONFIG, ?>,
+    MODEL_RESULT,
     CONFIG extends AlgoBaseConfig & ModelConfig,
     FEATURE_STEP extends FeatureStep> implements Algorithm<MODEL_RESULT> {
     protected final TrainingPipeline<FEATURE_STEP> pipeline;
     protected final GraphStore graphStore;
     protected final CONFIG config;
-    private final ProgressTracker progressTracker;
 
     private final PipelineTrainer<RESULT> pipelineTrainer;
     private final ResultToModelConverter<MODEL_RESULT, RESULT> toCatalogModelConverter;
 
     public PipelineTrainAlgorithm(
-        ProgressTracker progressTracker,
-        TerminationFlag terminationFlag,
         PipelineTrainer<RESULT> pipelineTrainer,
         TrainingPipeline<FEATURE_STEP> pipeline,
         ResultToModelConverter<MODEL_RESULT, RESULT> toCatalogModelConverter,
         GraphStore graphStore,
         CONFIG config
     ) {
-        this.progressTracker = progressTracker;
         this.pipelineTrainer = pipelineTrainer;
         this.pipeline = pipeline;
         this.toCatalogModelConverter = toCatalogModelConverter;

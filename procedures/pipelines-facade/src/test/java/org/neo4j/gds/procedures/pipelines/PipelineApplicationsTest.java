@@ -33,8 +33,8 @@ import org.neo4j.gds.ml.pipeline.linkPipeline.LinkPredictionTrainingPipeline;
 import org.neo4j.gds.ml.pipeline.linkPipeline.train.LinkPredictionTrainConfig;
 import org.neo4j.gds.ml.pipeline.nodePipeline.classification.NodeClassificationTrainingPipeline;
 import org.neo4j.gds.ml.pipeline.nodePipeline.classification.train.NodeClassificationPipelineTrainConfig;
+import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionModelResult;
 import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionPipelineTrainConfig;
-import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionTrainResult;
 import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionTrainingPipeline;
 import org.neo4j.gds.termination.TerminationMonitor;
 
@@ -108,7 +108,7 @@ class PipelineApplicationsTest {
             "targetProperty",
             "some target property"
         );
-        @SuppressWarnings("unchecked") Computation<NodeRegressionTrainResult.NodeRegressionTrainPipelineResult> computation = mock(
+        @SuppressWarnings("unchecked") Computation<NodeRegressionModelResult> computation = mock(
             Computation.class
         );
         when(nodeRegressionTrainComputationFactory.create(any())).thenReturn(computation);

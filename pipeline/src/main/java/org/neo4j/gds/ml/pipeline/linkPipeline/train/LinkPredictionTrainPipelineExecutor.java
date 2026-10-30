@@ -23,7 +23,6 @@ import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.compat.GdsVersionInfoProvider;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.model.CatalogModelContainer;
 import org.neo4j.gds.core.model.ModelCatalog;
 import org.neo4j.gds.core.model.TypedModel;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
@@ -33,14 +32,12 @@ import org.neo4j.gds.executor.ExecutionContext;
 import org.neo4j.gds.logging.Log;
 import org.neo4j.gds.mem.MemoryEstimation;
 import org.neo4j.gds.mem.MemoryEstimations;
-import org.neo4j.gds.ml.models.Classifier;
 import org.neo4j.gds.ml.pipeline.NodePropertyStepExecutor;
 import org.neo4j.gds.ml.pipeline.PipelineExecutor;
 import org.neo4j.gds.ml.pipeline.PipelineGraphFilter;
 import org.neo4j.gds.ml.pipeline.linkPipeline.LinkPredictionModelInfo;
 import org.neo4j.gds.ml.pipeline.linkPipeline.LinkPredictionPredictPipeline;
 import org.neo4j.gds.ml.pipeline.linkPipeline.LinkPredictionTrainingPipeline;
-import org.neo4j.gds.ml.training.TrainingStatistics;
 import org.neo4j.gds.procedures.algorithms.AlgorithmsProcedureFacade;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -53,11 +50,11 @@ import java.util.stream.Collectors;
 
 import static org.neo4j.gds.ml.pipeline.linkPipeline.LinkPredictionTrainingPipeline.MODEL_TYPE;
 import static org.neo4j.gds.ml.pipeline.linkPipeline.train.LinkPredictionRelationshipSampler.splitEstimation;
-import static org.neo4j.gds.ml.pipeline.linkPipeline.train.LinkPredictionTrainPipelineExecutor.LinkPredictionTrainPipelineResult;
+
 import static org.neo4j.gds.ml.util.TrainingSetWarnings.warnForSmallRelationshipSets;
 
 public class LinkPredictionTrainPipelineExecutor extends PipelineExecutor
-    <LinkPredictionTrainConfig, LinkPredictionTrainingPipeline, LinkPredictionTrainPipelineResult> {
+    <LinkPredictionTrainConfig, LinkPredictionTrainingPipeline, LinkPredictionModelResult> {
     private final Log log;
 
     private final LinkPredictionRelationshipSampler linkPredictionRelationshipSampler;
@@ -169,7 +166,7 @@ public class LinkPredictionTrainPipelineExecutor extends PipelineExecutor
     }
 
     @Override
-    protected LinkPredictionTrainPipelineResult execute(Map<DatasetSplits, PipelineGraphFilter> dataSplits) {
+    protected LinkPredictionModelResult execute(Map<DatasetSplits, PipelineGraphFilter> dataSplits) {
         pipeline.validateTrainingParameterSpace();
 
         var trainDataSplit = dataSplits.get(DatasetSplits.TRAIN);
@@ -217,7 +214,7 @@ public class LinkPredictionTrainPipelineExecutor extends PipelineExecutor
             )
         );
 
-        return new LinkPredictionTrainPipelineResult(model, trainResult.trainingStatistics());
+        return new LinkPredictionModelResult(model, trainResult.trainingStatistics());
     }
 
     @Override
@@ -239,9 +236,4 @@ public class LinkPredictionTrainPipelineExecutor extends PipelineExecutor
         removeDataSplitRelationships(datasets);
         super.additionalGraphStoreCleanup(datasets);
     }
-
-    public record LinkPredictionTrainPipelineResult(
-        TypedModel<Classifier.ClassifierData, LinkPredictionTrainConfig, LinkPredictionModelInfo> model,
-        TrainingStatistics trainingStatistics
-    ) implements CatalogModelContainer<Classifier.ClassifierData, LinkPredictionTrainConfig, LinkPredictionModelInfo> {}
 }

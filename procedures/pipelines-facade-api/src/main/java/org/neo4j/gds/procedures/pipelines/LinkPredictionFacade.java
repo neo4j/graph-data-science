@@ -97,7 +97,7 @@ public interface LinkPredictionFacade {
         Map<String, Object> rawConfiguration
     );
 
-    Stream<LinkPredictionTrainResult> train(
+    Stream<PipelineTrainResult> train(
         String graphNameAsString,
         Map<String, Object> configuration
     );

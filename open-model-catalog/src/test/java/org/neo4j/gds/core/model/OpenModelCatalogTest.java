@@ -259,7 +259,7 @@ class OpenModelCatalogTest {
         );
 
         assertEquals("Model with name `testModel` does not exist.", ex.getMessage());
-        assertNotNull(TEST_MODEL.creationTime());
+        assertNotNull(TEST_MODEL.metadata().creationTime());
     }
 
     @Test

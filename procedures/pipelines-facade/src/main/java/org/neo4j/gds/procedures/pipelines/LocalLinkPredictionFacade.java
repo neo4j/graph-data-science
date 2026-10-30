@@ -250,7 +250,7 @@ public final class LocalLinkPredictionFacade implements LinkPredictionFacade {
     }
 
     @Override
-    public Stream<LinkPredictionTrainResult> train(
+    public Stream<PipelineTrainResult> train(
         String graphNameAsString,
         Map<String, Object> configuration
     ) {

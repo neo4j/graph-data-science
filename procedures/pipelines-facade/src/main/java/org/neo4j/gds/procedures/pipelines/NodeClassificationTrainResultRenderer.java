@@ -27,9 +27,9 @@ import org.neo4j.gds.ml.pipeline.nodePipeline.classification.train.NodeClassific
 import java.util.Optional;
 import java.util.stream.Stream;
 
-class NodeClassificationTrainResultRenderer implements ResultRenderer<NodeClassificationModelResult, Stream<NodeClassificationPipelineTrainResult>, Void> {
+class NodeClassificationTrainResultRenderer implements ResultRenderer<NodeClassificationModelResult, Stream<PipelineTrainResult>, Void> {
     @Override
-    public Stream<NodeClassificationPipelineTrainResult> render(
+    public Stream<PipelineTrainResult> render(
         GraphResources unused1,
         Optional<NodeClassificationModelResult> result,
         AlgorithmProcessingTimings timings,
@@ -38,10 +38,15 @@ class NodeClassificationTrainResultRenderer implements ResultRenderer<NodeClassi
         if (result.isEmpty()) return Stream.empty();
 
         var nodeClassificationModelResult = result.get();
+        var model = nodeClassificationModelResult.model();
 
-        var nodeClassificationPipelineTrainResult = NodeClassificationPipelineTrainResult.create(
-            nodeClassificationModelResult,
-            timings.computeMillis
+        var nodeClassificationPipelineTrainResult = PipelineTrainResult.create(
+            timings.computeMillis,
+            model.name(),
+            model.algoType(),
+            model.customInfo(),
+            model.trainConfig(),
+            nodeClassificationModelResult.trainingStatistics()
         );
 
         return Stream.of(nodeClassificationPipelineTrainResult);

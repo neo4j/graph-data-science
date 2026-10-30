@@ -28,6 +28,7 @@ import org.neo4j.gds.applications.algorithms.machinery.Computation;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.core.RequestCorrelationId;
 import org.neo4j.gds.core.loading.GraphResources;
+import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionModelResult;
 import org.neo4j.gds.progress.registration.TaskRegistryFactory;
 import org.neo4j.gds.core.write.NodePropertyExporterBuilder;
 import org.neo4j.gds.core.write.RelationshipExporterBuilder;
@@ -41,12 +42,11 @@ import org.neo4j.gds.ml.pipeline.nodePipeline.NodeFeatureProducer;
 import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionPipelineTrainConfig;
 import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionTrain;
 import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionTrainAlgorithm;
-import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionTrainResult;
 import org.neo4j.gds.procedures.algorithms.AlgorithmsProcedureFacade;
 import org.neo4j.gds.termination.TerminationFlag;
 import org.neo4j.gds.termination.TerminationMonitor;
 
-final class NodeRegressionTrainComputation implements Computation<NodeRegressionTrainResult.NodeRegressionTrainPipelineResult> {
+final class NodeRegressionTrainComputation implements Computation<NodeRegressionModelResult> {
     private final ProgressTrackerManager progressTrackerManager = new ProgressTrackerManager();
 
     private final Log log;
@@ -102,7 +102,7 @@ final class NodeRegressionTrainComputation implements Computation<NodeRegression
         this.configuration = configuration;
     }
 
-    static Computation<NodeRegressionTrainResult.NodeRegressionTrainPipelineResult> create(
+    static Computation<NodeRegressionModelResult> create(
         Log log,
         GloballyScopedDependencies globallyScopedDependencies,
         PipelineRepository pipelineRepository,
@@ -141,7 +141,7 @@ final class NodeRegressionTrainComputation implements Computation<NodeRegression
     }
 
     @Override
-    public NodeRegressionTrainResult.NodeRegressionTrainPipelineResult compute(GraphResources graphResources) {
+    public NodeRegressionModelResult compute(GraphResources graphResources) {
         var graphStore = graphResources.graphStore();
         var user = new User(configuration.username(), false);
         var pipelineName = PipelineName.parse(configuration.pipeline());
@@ -192,8 +192,6 @@ final class NodeRegressionTrainComputation implements Computation<NodeRegression
         );
 
         var algorithm = new NodeRegressionTrainAlgorithm(
-            progressTracker,
-            terminationFlag,
             pipelineTrainer,
             pipeline,
             graphStore,

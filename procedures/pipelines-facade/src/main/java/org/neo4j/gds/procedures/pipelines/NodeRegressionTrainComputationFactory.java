@@ -25,6 +25,7 @@ import org.neo4j.gds.api.ProcedureReturnColumns;
 import org.neo4j.gds.applications.algorithms.machinery.Computation;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.core.RequestCorrelationId;
+import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionModelResult;
 import org.neo4j.gds.progress.registration.TaskRegistryFactory;
 import org.neo4j.gds.core.write.NodePropertyExporterBuilder;
 import org.neo4j.gds.core.write.RelationshipExporterBuilder;
@@ -33,7 +34,6 @@ import org.neo4j.gds.executor.MemoryEstimationContext;
 import org.neo4j.gds.logging.Log;
 import org.neo4j.gds.metrics.Metrics;
 import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionPipelineTrainConfig;
-import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionTrainResult;
 import org.neo4j.gds.procedures.algorithms.AlgorithmsProcedureFacade;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -91,7 +91,7 @@ class NodeRegressionTrainComputationFactory {
         this.terminationFlag = terminationFlag;
     }
 
-    Computation<NodeRegressionTrainResult.NodeRegressionTrainPipelineResult> create(NodeRegressionPipelineTrainConfig configuration) {
+    Computation<NodeRegressionModelResult> create(NodeRegressionPipelineTrainConfig configuration) {
         return NodeRegressionTrainComputation.create(
             log,
             globallyScopedDependencies,

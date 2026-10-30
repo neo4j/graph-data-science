@@ -21,15 +21,15 @@ package org.neo4j.gds.procedures.pipelines;
 
 import org.neo4j.gds.applications.algorithms.machinery.SideEffect;
 import org.neo4j.gds.core.loading.GraphResources;
+import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionModelResult;
 import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionPipelineTrainConfig;
-import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionTrainResult;
 
 import java.util.Optional;
 
 /**
  * We store in catalog and optionally on disk
  */
-class NodeRegressionTrainSideEffects implements SideEffect<NodeRegressionTrainResult.NodeRegressionTrainPipelineResult, Void> {
+class NodeRegressionTrainSideEffects implements SideEffect<NodeRegressionModelResult, Void> {
     private final ModelPersister modelPersister;
     private final NodeRegressionPipelineTrainConfig configuration;
 
@@ -44,14 +44,14 @@ class NodeRegressionTrainSideEffects implements SideEffect<NodeRegressionTrainRe
     @Override
     public Optional<Void> process(
         GraphResources graphResources,
-        Optional<NodeRegressionTrainResult.NodeRegressionTrainPipelineResult> result
+        Optional<NodeRegressionModelResult> result
     ) {
         if (result.isEmpty()) return Optional.empty();
 
         var nodeRegressionTrainPipelineResult = result.get();
-        var model = nodeRegressionTrainPipelineResult.model();
+        var typedModel = nodeRegressionTrainPipelineResult.model();
 
-        modelPersister.persistModel(model, configuration.storeModelToDisk());
+        modelPersister.persistModel(typedModel.model(), configuration.storeModelToDisk());
 
         return Optional.empty();
     }

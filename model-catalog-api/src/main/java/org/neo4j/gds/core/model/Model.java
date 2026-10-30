@@ -25,7 +25,6 @@ import org.neo4j.gds.api.schema.GraphSchema;
 import org.neo4j.gds.model.ModelConfig;
 
 import java.nio.file.Path;
-import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -38,24 +37,24 @@ import java.util.Optional;
  *    It may be retrieved with or without Data.
  */
 public record Model(
-    ModelMetaData metaData,
+    ModelMetadata metadata,
     @Nullable Object data,
     Optional<Path> fileLocation
 ) {
-    public static Model trained(ModelMetaData metaData, Object data) {
-        return new Model(metaData, data, Optional.empty());
+    public static Model trained(ModelMetadata metadata, Object data) {
+        return new Model(metadata, data, Optional.empty());
     }
 
-    public static Model stored(ModelMetaData metaData, Object data, Path fileLocation) {
-        return new Model(metaData, data, Optional.of(fileLocation));
+    public static Model stored(ModelMetadata metadata, Object data, Path fileLocation) {
+        return new Model(metadata, data, Optional.of(fileLocation));
     }
 
-    public static Model stored(ModelMetaData metaData, Path fileLocation) {
-        return new Model(metaData, null, Optional.of(fileLocation));
+    public static Model stored(ModelMetadata metadata, Path fileLocation) {
+        return new Model(metadata, null, Optional.of(fileLocation));
     }
 
-    public static Model metadataOnly(ModelMetaData metaData) {
-        return new Model(metaData, null, Optional.empty());
+    public static Model metadataOnly(ModelMetadata metadata) {
+        return new Model(metadata, null, Optional.empty());
     }
 
     public <D, C extends ModelConfig, I extends CustomInfo> TypedModel<D, C, I> as(Class<D> dataClass, Class<C> configClass, Class<I> infoClass) {
@@ -63,31 +62,27 @@ public record Model(
     }
 
     public Model withData(@Nullable Object data) {
-        return new Model(metaData, data, fileLocation);
+        return new Model(metadata, data, fileLocation);
     }
 
     public Model withFileLocation(Optional<Path> fileLocation) {
-        return new Model(metaData, data, fileLocation);
+        return new Model(metadata, data, fileLocation);
     }
 
     public boolean isLoaded() { return data != null; }
     public boolean isStored() { return fileLocation.isPresent(); }
 
     public Model publish() {
-        return new Model(metaData.publish(), data, fileLocation);
+        return new Model(metadata.publish(), data, fileLocation);
     }
 
-    public String creator()              { return metaData.creator(); }
-    public String name()                 { return metaData.name(); }
-    public ModelType algoType()          { return metaData.algoType(); }
-    public GraphSchema graphSchema()     { return metaData.graphSchema(); }
-    public ModelConfig trainConfig()     { return metaData.trainConfig(); }
-    public CustomInfo customInfo()       { return metaData.customInfo(); }
-    public String gdsVersion()           { return metaData.gdsVersion(); }
-    public List<String> sharedWith()     { return metaData.sharedWith(); }
-    public ZonedDateTime creationTime()  { return metaData.creationTime(); }
-    public boolean isPublished()         { return metaData.isPublished(); }
-    public ModelKey key()                { return metaData.key(); }
+    public String creator()              { return metadata.creator(); }
+    public String name()                 { return metadata.name(); }
+    public ModelType algoType()          { return metadata.algoType(); }
+    public ModelConfig trainConfig()     { return metadata.trainConfig(); }
+    public CustomInfo customInfo()       { return metadata.customInfo(); }
+    public List<String> sharedWith()     { return metadata.sharedWith(); }
+    public boolean isPublished()         { return metadata.isPublished(); }
 
     @TestOnly
     public static Model of(
@@ -98,7 +93,7 @@ public record Model(
         CustomInfo customInfo
     ) {
         return new Model(
-            ModelMetaData.of("default", algoType, graphSchema, trainConfig, customInfo),
+            ModelMetadata.of("default", algoType, graphSchema, trainConfig, customInfo),
             data,
             Optional.empty()
         );

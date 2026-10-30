@@ -22,8 +22,6 @@ package org.neo4j.gds.core.model;
 import org.neo4j.gds.api.schema.GraphSchema;
 import org.neo4j.gds.model.ModelConfig;
 
-import java.time.ZonedDateTime;
-
 import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
 public record TypedModel<D, C extends ModelConfig, I extends CustomInfo>(
@@ -35,6 +33,9 @@ public record TypedModel<D, C extends ModelConfig, I extends CustomInfo>(
     public static <D, C extends ModelConfig, I extends CustomInfo> TypedModel<D, C, I> of(
         Model model, Class<D> dataClass, Class<C> configClass, Class<I> infoClass
     ) {
+        if (!model.isLoaded()) {
+            throw new IllegalStateException("Model is not loaded."); // Reuse ModelNotLoadedException?
+        }
         var message = "The model `%1$s` has %2$s with different type than expected. " +
             "Expected %2$s type: `%3$s`, invoked with %2$s type: `%4$s`.";
         if (!dataClass.isInstance(model.data())) {
@@ -62,20 +63,14 @@ public record TypedModel<D, C extends ModelConfig, I extends CustomInfo>(
     public static <D, C extends ModelConfig, I extends CustomInfo> TypedModel<D, C, I> trained(
         String gdsVersion, ModelType modelType, GraphSchema schema, D data, C config, I info
     ) {
-        var metadata = ModelMetaData.of(gdsVersion, modelType, schema, config, info);
+        var metadata = ModelMetadata.of(gdsVersion, modelType, schema, config, info);
         return new TypedModel<>(Model.trained(metadata, data), data, config, info);
     }
 
-    public ModelMetaData metaData()     { return model.metaData(); }
+    public ModelMetadata metadata()     { return model.metadata(); }
 
-    public String creator()              { return model.creator(); }
     public String name()                 { return model.name(); }
     public ModelType algoType()          { return model.algoType(); }
-    public GraphSchema graphSchema()     { return model.graphSchema(); }
-    public String gdsVersion()           { return model.gdsVersion(); }
-    public ZonedDateTime creationTime()  { return model.creationTime(); }
-    public boolean isPublished()         { return model.isPublished(); }
-    public ModelKey key()                { return model.key(); }
 
     public boolean isStored()             { return model.isStored(); }
 }

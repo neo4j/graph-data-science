@@ -22,27 +22,31 @@ package org.neo4j.gds.procedures.pipelines;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmProcessingTimings;
 import org.neo4j.gds.applications.algorithms.machinery.ResultRenderer;
 import org.neo4j.gds.core.loading.GraphResources;
-import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionTrainResult;
+import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionModelResult;
 
 import java.util.Optional;
 import java.util.stream.Stream;
 
-class NodeRegressionTrainResultRenderer implements ResultRenderer<NodeRegressionTrainResult.NodeRegressionTrainPipelineResult, Stream<NodeRegressionPipelineTrainResult>, Void> {
+class NodeRegressionTrainResultRenderer implements ResultRenderer<NodeRegressionModelResult, Stream<PipelineTrainResult>, Void> {
     @Override
-    public Stream<NodeRegressionPipelineTrainResult> render(
+    public Stream<PipelineTrainResult> render(
         GraphResources unused1,
-        Optional<NodeRegressionTrainResult.NodeRegressionTrainPipelineResult> result,
+        Optional<NodeRegressionModelResult> result,
         AlgorithmProcessingTimings timings,
         Optional<Void> unused2
     ) {
         if (result.isEmpty()) return Stream.empty();
 
         var nodeRegressionTrainPipelineResult = result.get();
+        var model = nodeRegressionTrainPipelineResult.model();
 
-        var nodeClassificationPipelineTrainResult = new NodeRegressionPipelineTrainResult(
-            nodeRegressionTrainPipelineResult.model(),
-            nodeRegressionTrainPipelineResult.trainingStatistics(),
-            timings.computeMillis
+        var nodeClassificationPipelineTrainResult =  PipelineTrainResult.create(
+            timings.computeMillis,
+            model.name(),
+            model.algoType(),
+            model.customInfo(),
+            model.trainConfig(),
+            nodeRegressionTrainPipelineResult.trainingStatistics()
         );
 
         return Stream.of(nodeClassificationPipelineTrainResult);
