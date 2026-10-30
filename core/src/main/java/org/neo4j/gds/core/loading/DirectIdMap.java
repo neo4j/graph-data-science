@@ -65,11 +65,6 @@ public class DirectIdMap implements IdMap {
     }
 
     @Override
-    public long toRootNodeId(long mappedNodeId) {
-        return mappedNodeId;
-    }
-
-    @Override
     public long highestOriginalId() {
         return nodeCount;
     }
