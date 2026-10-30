@@ -70,13 +70,4 @@ public record IndirectExposureResult(
             }
         };
     }
-
-    public static IndirectExposureResult EMPTY = new IndirectExposureResult(
-        HugeDoubleArray.newArray(0),
-        HugeLongArray.newArray(0),
-        HugeLongArray.newArray(0),
-        HugeLongArray.newArray(0),
-        0,
-        false
-    );
 }
