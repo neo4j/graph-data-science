@@ -32,7 +32,6 @@ import org.neo4j.gds.metrics.Metrics;
 import org.neo4j.gds.settings.GdsSettings;
 import org.neo4j.gds.settings.Neo4jSettings;
 import org.neo4j.graphdb.GraphDatabaseService;
-import org.neo4j.graphdb.Node;
 import org.neo4j.graphdb.Result;
 import org.neo4j.graphdb.Transaction;
 import org.neo4j.kernel.api.procedure.GlobalProcedures;
@@ -45,7 +44,6 @@ import org.neo4j.test.extension.ExtensionCallback;
 import org.neo4j.test.extension.ImpermanentDbmsExtension;
 
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
@@ -55,7 +53,6 @@ import java.util.function.Function;
 
 import static java.util.Collections.emptyMap;
 import static java.util.Collections.singletonList;
-import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
 @ImpermanentDbmsExtension(configurationCallback = "configuration")
 @Neo4jGraphExtension
@@ -117,21 +114,6 @@ public abstract class BaseTest {
         return deletedNodes.get();
     }
 
-    protected List<Node> allNodes() {
-        var sourceNodes = new ArrayList<Node>();
-        runQueryWithRowConsumer("MATCH (n) RETURN n", row -> sourceNodes.add(row.getNode("n")));
-        return sourceNodes;
-    }
-
-    protected List<Node> allNodesWithLabel(String label) {
-        var sourceNodes = new ArrayList<Node>();
-        runQueryWithRowConsumer(
-            formatWithLocale("MATCH (n:%s) RETURN n", label),
-            row -> sourceNodes.add(row.getNode("n"))
-        );
-        return sourceNodes;
-    }
-
     protected long runQueryWithRowConsumer(
         @Language("Cypher") String query,
         Consumer<Result.ResultRow> check
@@ -155,23 +137,6 @@ public abstract class BaseTest {
     }
 
     protected long runQueryWithRowConsumer(
-        GraphDatabaseService localDb,
-        @Language("Cypher") String query,
-        Map<String, Object> params,
-        Consumer<Result.ResultRow> check
-    ) {
-        return QueryRunner.runQueryWithRowConsumer(localDb, query, params, discardTx(check));
-    }
-
-    protected long runQueryWithRowConsumer(
-        GraphDatabaseService localDb,
-        @Language("Cypher") String query,
-        Consumer<Result.ResultRow> check
-    ) {
-        return QueryRunner.runQueryWithRowConsumer(localDb, query, emptyMap(), discardTx(check));
-    }
-
-    protected long runQueryWithRowConsumer(
         String username,
         @Language("Cypher") String query,
         Consumer<Result.ResultRow> check
@@ -189,32 +154,9 @@ public abstract class BaseTest {
 
     protected void runQuery(
         String username,
-        @Language("Cypher") String query,
-        Map<String, Object> params
-    ) {
-        QueryRunner.runQuery(db, username, query, params);
-    }
-
-    protected void runQuery(
-        String username,
         @Language("Cypher") String query
     ) {
-        runQuery(username, query, Map.of());
-    }
-
-    protected void runQuery(
-        GraphDatabaseService db,
-        @Language("Cypher") String query
-    ) {
-        runQuery(db, query, Map.of());
-    }
-
-    protected void runQuery(
-        GraphDatabaseService db,
-        @Language("Cypher") String query,
-        Map<String, Object> params
-    ) {
-        QueryRunner.runQuery(db, query, params);
+        QueryRunner.runQuery(db, username, query, Map.of());
     }
 
     protected void runQuery(@Language("Cypher") String query) {
@@ -243,26 +185,12 @@ public abstract class BaseTest {
         return QueryRunner.runQuery(db, query, params, resultFunction);
     }
 
-    protected <T> T runQuery(
-        GraphDatabaseService db,
-        @Language("Cypher") String query,
-        Map<String, Object> params,
-        Function<Result, T> resultFunction
-    ) {
-        return QueryRunner.runQuery(db, query, params, resultFunction);
-    }
-
     protected void runQueryWithResultConsumer(
         @Language("Cypher") String query,
         Map<String, Object> params,
         Consumer<Result> check
     ) {
-        QueryRunner.runQueryWithResultConsumer(
-            db,
-            query,
-            params,
-            check
-        );
+        QueryRunner.runQueryWithResultConsumer(db, query, params, check);
     }
 
     protected void runQueryWithResultConsumer(

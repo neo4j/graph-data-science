@@ -31,8 +31,10 @@ import org.neo4j.gds.catalog.GraphProjectProc;
 import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
 import org.neo4j.gds.extension.Neo4jGraph;
+import org.neo4j.graphdb.Node;
 import org.neo4j.graphdb.QueryExecutionException;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +42,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.closeTo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
 class PageRankStreamProcTest extends BaseProcTest {
 
@@ -202,18 +205,20 @@ class PageRankStreamProcTest extends BaseProcTest {
 
     @Test
     void streamWithSourceNodes() {
-
-        var sourceNodes = allNodesWithLabel("Label1");
-
-        String queryWithSourceNodes = GdsCypher.call("graphLabel1")
+        var queryWithSourceNodes = GdsCypher.call("graphLabel1")
             .algo("pageRank")
             .streamMode()
             .addPlaceholder("sourceNodes", "sources")
             .yields();
 
+        var expected = new ArrayList<Node>();
+        runQueryWithRowConsumer(
+            formatWithLocale("MATCH (n:%s) RETURN n", "Label1"),
+            row -> expected.add(row.getNode("n"))
+        );
         assertCypherResult(
             queryWithSourceNodes,
-            Map.of("sources", sourceNodes),
+            Map.of("sources", expected),
             List.of(
                 Map.of("nodeId", idFunction.of("a"), "score", closeTo(0.24301, 1e-5)),
                 Map.of("nodeId", idFunction.of("b"), "score", closeTo(1.83865, 1e-5)),

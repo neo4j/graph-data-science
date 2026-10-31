@@ -31,7 +31,9 @@ import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
 import org.neo4j.gds.extension.Neo4jGraph;
 import org.neo4j.gds.scaling.ScalerType;
+import org.neo4j.graphdb.Node;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -151,7 +153,8 @@ class ArticleRankProcTest extends BaseProcTest {
 
     @Test
     void streamWithSourceNodes() {
-        var sourceNodes = allNodes();
+        var sourceNodes = new ArrayList<Node>();
+        runQueryWithRowConsumer("MATCH (n) RETURN n", row -> sourceNodes.add(row.getNode("n")));
 
         var query = GdsCypher.call(GRAPH_NAME)
             .algo("articleRank")
@@ -164,7 +167,7 @@ class ArticleRankProcTest extends BaseProcTest {
             Map.of("nodeId", idFunction.of("b"), "score", closeTo(0.235, 1e-5))
         ));
     }
-    
+
     @Test
     void write() {
         String propertyKey = "pr";

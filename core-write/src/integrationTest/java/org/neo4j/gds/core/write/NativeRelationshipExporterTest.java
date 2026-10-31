@@ -139,7 +139,7 @@ class NativeRelationshipExporterTest extends BaseTest {
             .build()
             .write("NEW_REL", "newWeight");
 
-        runQueryWithRowConsumer(db,
+        runQueryWithRowConsumer(
             "MATCH ()-[r:NEW_REL]->() RETURN r.newWeight AS newWeight",
             row -> assertThat(row.get("newWeight")).isInstanceOf(Long.class));
     }
@@ -151,7 +151,6 @@ class NativeRelationshipExporterTest extends BaseTest {
         validateWrittenGraphWithoutProperties();
 
         runQueryWithRowConsumer(
-            db,
             "MATCH ()-[r:FOOBAR]->() RETURN sum(size(keys(r))) AS keyCount",
             Collections.emptyMap(),
             row -> assertEquals(0L, row.getNumber("keyCount").longValue())
@@ -165,9 +164,7 @@ class NativeRelationshipExporterTest extends BaseTest {
         validateWrittenGraphWithoutProperties();
 
         runQueryWithRowConsumer(
-            db,
             "MATCH ()-[r:FOOBAR]->() RETURN sum(size(keys(r))) AS keyCount",
-            Collections.emptyMap(),
             row -> assertEquals(0L, row.getNumber("keyCount").longValue())
         );
     }
@@ -245,7 +242,6 @@ class NativeRelationshipExporterTest extends BaseTest {
         var fromGraphStore = storeLoaderBuilder
             .build()
             .graphStore();
-
 
         // export into new database
         return new NativeRelationshipExporterBuilder(TestSupport.fullAccessTransaction(db))

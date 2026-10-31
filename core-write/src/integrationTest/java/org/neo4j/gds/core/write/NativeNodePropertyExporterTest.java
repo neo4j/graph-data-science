@@ -342,7 +342,6 @@ class NativeNodePropertyExporterTest extends BaseTest {
 
     private void assertNoPropertyWritten(String propertyKey) {
         runQueryWithRowConsumer(
-            db,
             "MATCH (n) WHERE n." + propertyKey + " IS NOT NULL RETURN COUNT(*) AS count",
             row -> assertEquals(0, row.getNumber("count").intValue())
         );
@@ -363,7 +362,7 @@ class NativeNodePropertyExporterTest extends BaseTest {
             () -> exporter.write("foo", new DoubleTestPropertyValues(ignore -> 42.0))
         );
 
-        runQueryWithRowConsumer(db, "MATCH (n) WHERE n.foo IS NOT NULL RETURN COUNT(*) AS count", row -> {
+        runQueryWithRowConsumer("MATCH (n) WHERE n.foo IS NOT NULL RETURN COUNT(*) AS count", row -> {
             Number count = row.getNumber("count");
             assertNotNull(count);
             assertEquals(0, count.intValue());
