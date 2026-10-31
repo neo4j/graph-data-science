@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.core;
 
+import com.carrotsearch.hppc.LongArrayList;
 import org.neo4j.gds.BaseTest;
 import org.neo4j.gds.CypherLoaderBuilder;
 import org.neo4j.gds.Orientation;
@@ -32,13 +33,14 @@ import org.neo4j.gds.projection.GraphProjectFromStoreConfig;
 import org.neo4j.gds.projection.GraphStoreFactorySuppliers;
 import org.neo4j.gds.projection.NativeProjectionGraphStoreFactorySupplier;
 
+import java.util.Arrays;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.neo4j.gds.GraphFactoryTestSupport.AllGraphStoreFactoryTypesTest;
 import static org.neo4j.gds.GraphFactoryTestSupport.FactoryType;
 import static org.neo4j.gds.GraphFactoryTestSupport.FactoryType.CYPHER;
-import static org.neo4j.gds.GraphHelper.assertRelationships;
 import static org.neo4j.gds.compat.GraphDatabaseApiProxy.applyInFullAccessTransaction;
 
 class GraphLoaderDirectionalityTest extends BaseTest {
@@ -277,6 +279,18 @@ class GraphLoaderDirectionalityTest extends BaseTest {
                 .build();
         }
         return applyInFullAccessTransaction(db, tx -> graphLoader.graph());
+    }
+
+    private static void assertRelationships(Graph graph, long node, long... expected) {
+        LongArrayList idList = new LongArrayList();
+        graph.forEachRelationship(node, (s, t) -> {
+            idList.add(t);
+            return true;
+        });
+        long[] ids = idList.toArray();
+        Arrays.sort(ids);
+        Arrays.sort(expected);
+        assertArrayEquals(expected, ids);
     }
 
 }
