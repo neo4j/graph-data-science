@@ -19,11 +19,9 @@
  */
 package org.neo4j.gds.executor;
 
-import org.immutables.value.Value;
 import org.jetbrains.annotations.NotNull;
 import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.AlgorithmFactory;
-import org.neo4j.gds.annotation.ValueClass;
 import org.neo4j.gds.config.AlgoBaseConfig;
 import org.reflections.Reflections;
 import org.reflections.scanners.Scanners;
@@ -46,7 +44,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -54,6 +51,8 @@ import java.util.stream.Stream;
 public final class GdsCallableFinder {
 
     private static final List<String> DEFAULT_PACKAGE_DENY_LIST = List.of();
+
+    private GdsCallableFinder() {}
 
     public static Stream<GdsCallableDefinition> findAll() {
         return findAll(DEFAULT_PACKAGE_DENY_LIST);
@@ -129,19 +128,13 @@ public final class GdsCallableFinder {
                     return Stream
                         .concat(Arrays.stream(gdsCallable.aliases()), Stream.of(gdsCallable.name()))
                         .map(gdsCallableName ->
-                            ImmutableGdsCallableDefinition
-                                .builder()
-                                .name(gdsCallableName)
-                                .description(gdsCallable.description())
-                                .executionMode(gdsCallable.executionMode())
-                                .algorithmSpecClass((Class<AlgorithmSpec<Algorithm<Object>, Object, AlgoBaseConfig, Object, AlgorithmFactory<?, Algorithm<Object>, AlgoBaseConfig>>>) clazz)
-                                .build());
-                })
-                .collect(Collectors.toMap(
-                    def -> def.name().toLowerCase(Locale.ENGLISH),
-                    Function.identity(),
-                    (l, r) -> l
-                ));
+                            new GdsCallableDefinition(
+                                gdsCallableName,
+                                gdsCallable.description(),
+                                gdsCallable.executionMode(),
+                                (Class<AlgorithmSpec<Algorithm<Object>, Object, AlgoBaseConfig, Object, AlgorithmFactory<?, Algorithm<Object>, AlgoBaseConfig>>>) clazz)
+                            );
+                }).collect(Collectors.toMap(def -> def.name().toLowerCase(Locale.ENGLISH), i -> i, (l, r) -> l));
         }
 
         private static List<Class<?>> loadPossibleClassesFromJar(ClassLoader classLoader) {
@@ -197,12 +190,13 @@ public final class GdsCallableFinder {
         }
     }
 
-    @ValueClass
-    public interface GdsCallableDefinition {
-        Class<AlgorithmSpec<Algorithm<Object>, Object, AlgoBaseConfig, Object, AlgorithmFactory<?, Algorithm<Object>, AlgoBaseConfig>>> algorithmSpecClass();
-
-        @Value.Lazy
-        default AlgorithmSpec<Algorithm<Object>, Object, AlgoBaseConfig, Object, AlgorithmFactory<?, Algorithm<Object>, AlgoBaseConfig>> algorithmSpec() {
+    public record GdsCallableDefinition(
+        String name,
+        String description,
+        ExecutionMode executionMode,
+        Class<AlgorithmSpec<Algorithm<Object>, Object, AlgoBaseConfig, Object, AlgorithmFactory<?, Algorithm<Object>, AlgoBaseConfig>>> algorithmSpecClass
+    ) {
+        public AlgorithmSpec<Algorithm<Object>, Object, AlgoBaseConfig, Object, AlgorithmFactory<?, Algorithm<Object>, AlgoBaseConfig>> algorithmSpec() {
             try {
                 return algorithmSpecClass().getConstructor().newInstance();
             } catch (InstantiationException | IllegalAccessException | InvocationTargetException |
@@ -210,13 +204,5 @@ public final class GdsCallableFinder {
                 throw new RuntimeException(e);
             }
         }
-
-        String name();
-
-        String description();
-
-        ExecutionMode executionMode();
     }
-
-    private GdsCallableFinder() {}
 }

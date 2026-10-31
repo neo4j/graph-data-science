@@ -26,7 +26,6 @@ import org.neo4j.gds.config.AlgoBaseConfig;
 import org.neo4j.gds.executor.AlgorithmSpec;
 import org.neo4j.gds.executor.GdsCallable;
 import org.neo4j.gds.executor.GdsCallableFinder;
-import org.neo4j.gds.executor.ImmutableGdsCallableDefinition;
 import org.reflections.Reflections;
 import org.reflections.scanners.Scanners;
 
@@ -56,13 +55,12 @@ public final class TestGdsCallableFinder {
             .peek(clazz -> {assert AlgorithmSpec.class.isAssignableFrom(clazz);})
             .map(clazz -> {
                 GdsCallable gdsCallable = clazz.getAnnotation(GdsCallable.class);
-                return ImmutableGdsCallableDefinition
-                    .builder()
-                    .name(gdsCallable.name())
-                    .description(gdsCallable.description())
-                    .executionMode(gdsCallable.executionMode())
-                    .algorithmSpecClass((Class<AlgorithmSpec<Algorithm<Object>, Object, AlgoBaseConfig, Object, AlgorithmFactory<?, Algorithm<Object>, AlgoBaseConfig>>>) clazz)
-                    .build();
+                return new GdsCallableFinder.GdsCallableDefinition(
+                    gdsCallable.name(),
+                    gdsCallable.description(),
+                    gdsCallable.executionMode(),
+                    (Class<AlgorithmSpec<Algorithm<Object>, Object, AlgoBaseConfig, Object, AlgorithmFactory<?, Algorithm<Object>, AlgoBaseConfig>>>) clazz
+                );
             });
     }
 
