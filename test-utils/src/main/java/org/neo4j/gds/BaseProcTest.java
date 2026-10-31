@@ -33,7 +33,6 @@ import org.neo4j.gds.core.Username;
 import org.neo4j.gds.core.loading.GraphStoreCatalog;
 import org.neo4j.gds.progress.registration.StoredTask;
 import org.neo4j.gds.progress.registration.TaskStore;
-import org.neo4j.graphdb.GraphDatabaseService;
 import org.neo4j.graphdb.ResourceIterator;
 import org.neo4j.graphdb.Result;
 
@@ -79,20 +78,8 @@ public class BaseProcTest extends BaseTest {
         GraphDatabaseApiProxy.registerAggregationFunctions(db, functionClasses);
     }
 
-    protected void registerFunctions(GraphDatabaseService db, Class<?>... functionClasses) throws Exception {
-        GraphDatabaseApiProxy.registerFunctions(db, functionClasses);
-    }
-
     protected void registerProcedures(Class<?>... procedureClasses) throws Exception {
-        registerProcedures(db, procedureClasses);
-    }
-
-    protected void registerProcedures(GraphDatabaseService db, Class<?>... procedureClasses) throws Exception {
         GraphDatabaseApiProxy.registerProcedures(db, procedureClasses);
-    }
-
-    <T> T resolveDependency(Class<T> dependency) {
-        return GraphDatabaseApiProxy.resolveDependency(db, dependency);
     }
 
     protected String getUsername() {
@@ -134,15 +121,7 @@ public class BaseProcTest extends BaseTest {
         @Language("Cypher") String query,
         @RegExp String regex
     ) {
-        assertErrorRegex(query, emptyMap(), regex);
-    }
-
-    private void assertErrorRegex(
-        @Language("Cypher") String query,
-        Map<String, Object> queryParameters,
-        @RegExp String regex
-    ) {
-        assertError(query, queryParameters, ExceptionMessageMatcher.containsMessageRegex(regex));
+        assertError(query, emptyMap(), ExceptionMessageMatcher.containsMessageRegex(regex));
     }
 
     private void assertError(
