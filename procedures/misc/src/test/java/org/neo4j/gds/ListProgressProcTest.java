@@ -63,8 +63,6 @@ class ListProgressProcTest extends BaseProgressTest {
             BaseProgressTestProc.class,
             FinishedProc.class
         );
-
-
     }
 
     @Test
@@ -151,9 +149,7 @@ class ListProgressProcTest extends BaseProgressTest {
     public static class FinishedProc extends BaseProc {
 
         @Procedure("gds.test.plfinished")
-        public Stream<Bar> foo2(
-            @Name(value = "taskName") String taskName
-        ) {
+        public Stream<Bar> foo2(@Name(value = "taskName") String taskName) {
             var task = Tasks.task(
                 taskName,
                 new Concurrency(1), Tasks.leaf("bar", new Concurrency(1), 3),
@@ -198,8 +194,12 @@ class ListProgressProcTest extends BaseProgressTest {
 
             taskProgressTracker.endSubTask(/*taskName*/);
 
-
             return Stream.empty();
         }
+    }
+
+    private static class NonReleasingTaskRegistry extends TaskRegistry {
+        NonReleasingTaskRegistry(TaskRegistry taskRegistry) { super(taskRegistry); }
+        @Override public void markCompleted() {}
     }
 }
