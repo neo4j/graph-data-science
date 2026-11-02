@@ -52,7 +52,7 @@ import java.util.Set;
 import java.util.function.LongPredicate;
 import java.util.stream.Stream;
 
-public class NodeFilteredGraph extends CSRGraphAdapter implements FilteredIdMap {
+public class NodeFilteredGraph extends CSRGraphAdapter {
 
     private static final int NO_DEGREE = -1;
 
@@ -94,11 +94,6 @@ public class NodeFilteredGraph extends CSRGraphAdapter implements FilteredIdMap 
         var degreeCache = HugeIntArray.newArray(filteredIdMap.nodeCount());
         degreeCache.fill(NO_DEGREE);
         return degreeCache;
-    }
-
-    @Override
-    public NodeTranslator nodeTranslator() {
-        return filteredIdMap.nodeTranslator();
     }
 
     @Override
@@ -199,42 +194,6 @@ public class NodeFilteredGraph extends CSRGraphAdapter implements FilteredIdMap 
             .run();
 
         this.relationshipCount = tasks.stream().mapToLong(RelationshipCounter::relationshipCount).sum();
-    }
-
-    @Override
-    public long highestOriginalId() {
-        return filteredIdMap.highestOriginalId();
-    }
-
-    @Override
-    public long toMappedNodeId(long originalNodeId) {
-        return filteredIdMap.toMappedNodeId(originalNodeId);
-    }
-
-    @Override
-    public long toOriginalNodeId(long mappedNodeId) {
-        return filteredIdMap.toOriginalNodeId(mappedNodeId);
-    }
-
-
-    @Override
-    public long toFilteredNodeId(long rootNodeId) {
-        return filteredIdMap.toFilteredNodeId(rootNodeId);
-    }
-
-    @Override
-    public boolean containsOriginalId(long originalNodeId) {
-        return filteredIdMap.containsOriginalId(originalNodeId);
-    }
-
-    @Override
-    public String typeId() {
-        return filteredIdMap.typeId();
-    }
-
-    @Override
-    public boolean containsRootNodeId(long rootNodeId) {
-        return filteredIdMap.containsRootNodeId(rootNodeId);
     }
 
     @Override
@@ -345,11 +304,6 @@ public class NodeFilteredGraph extends CSRGraphAdapter implements FilteredIdMap 
     @Override
     public void forEachNodeLabel(long mappedNodeId, NodeLabelConsumer consumer) {
         filteredIdMap.forEachNodeLabel(mappedNodeId, consumer);
-    }
-
-    @Override
-    public Optional<FilteredIdMap> withFilteredLabels(Collection<NodeLabel> nodeLabels, Concurrency concurrency) {
-        return filteredIdMap.withFilteredLabels(nodeLabels, concurrency);
     }
 
     @Override

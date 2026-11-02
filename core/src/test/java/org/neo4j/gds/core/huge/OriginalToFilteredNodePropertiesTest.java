@@ -27,10 +27,10 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.DefaultValue;
-import org.neo4j.gds.api.FilteredIdMap;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.properties.nodes.LongNodePropertyValues;
 import org.neo4j.gds.collections.ha.HugeLongArray;
+import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.huge.FilteredNodePropertyValues.OriginalToFilteredNodePropertyValues;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -64,7 +64,7 @@ class OriginalToFilteredNodePropertiesTest {
             graph.nodeProperties("doubleArray"),
             new NodeFilteredGraph(
                 graph,
-                (FilteredIdMap) graphStore.getGraph(Set.of(NodeLabel.of("A"), NodeLabel.of("B")))
+                graphStore.nodes().withFilteredLabels(Set.of(NodeLabel.of("A"), NodeLabel.of("B")), new Concurrency(1)).orElseThrow()
             )
         );
 
@@ -81,7 +81,7 @@ class OriginalToFilteredNodePropertiesTest {
             graph.nodeProperties("longArray"),
             new NodeFilteredGraph(
                 graph,
-                (FilteredIdMap) graphStore.getGraph(Set.of(NodeLabel.of("A"), NodeLabel.of("B")))
+                graphStore.nodes().withFilteredLabels(Set.of(NodeLabel.of("A"), NodeLabel.of("B")), new Concurrency(1)).orElseThrow()
             )
         );
 
@@ -95,7 +95,7 @@ class OriginalToFilteredNodePropertiesTest {
             graph.nodeProperties("floatArray"),
             new NodeFilteredGraph(
                 graph,
-                (FilteredIdMap) graphStore.getGraph(Set.of(NodeLabel.of("A"), NodeLabel.of("B")))
+                graphStore.nodes().withFilteredLabels(Set.of(NodeLabel.of("A"), NodeLabel.of("B")), new Concurrency(1)).orElseThrow()
             )
         );
 

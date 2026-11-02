@@ -84,7 +84,7 @@ class NodeFilteredGraphTest {
         var filteredNodeTranslator = graphStore.nodeTranslator(filteredGraph.rootNodeMapping());
 
         unfilteredGraph.forEachNode(nodeId -> {
-            long filteredNodeId = filteredGraph.toFilteredNodeId(nodeId);
+            long filteredNodeId = filteredGraph.rootNodeMapping().fromRootNodeId(nodeId);
             if (unfilteredGraph.hasLabel(nodeId, filterLabel)) {
                 assertThat(filteredNodeTranslator.toOriginalNodeId(filteredNodeId))
                     .isEqualTo(unfilteredNodeTranslator.toOriginalNodeId(nodeId));

@@ -42,10 +42,11 @@ public final class NodeFilteredCliqueIntersect implements CliqueAdjacency {
 
     @Override
     public AdjacencyCursor createCursor(long node) {
-        if (nodeFilteredGraph.containsRootNodeId(node)) {
+        var rootNodeMapping = nodeFilteredGraph.rootNodeMapping();
+        if (rootNodeMapping.containsRootNodeId(node)) {
             return new NodeFilteredAdjacencyCursor(
                 innerCliqueAdjacency.createCursor(node),
-                nodeFilteredGraph.rootNodeMapping()
+                rootNodeMapping
             );
         } else {
             return AdjacencyCursor.EmptyAdjacencyCursor.INSTANCE;
