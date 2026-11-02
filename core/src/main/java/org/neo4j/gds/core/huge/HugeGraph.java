@@ -215,11 +215,6 @@ public class HugeGraph implements CSRGraph {
     }
 
     @Override
-    public long highestOriginalId() {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
     public RootNodeMapping rootNodeMapping() {
         return RootNodeMapping.identity(nodeCount());
     }

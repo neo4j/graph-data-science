@@ -88,11 +88,6 @@ public abstract class GraphAdapter implements Graph {
     }
 
     @Override
-    public long highestOriginalId() {
-        return graph.highestOriginalId();
-    }
-
-    @Override
     public GraphSchema schema() {
         return graph.schema();
     }

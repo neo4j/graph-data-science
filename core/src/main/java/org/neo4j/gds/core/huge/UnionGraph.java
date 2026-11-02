@@ -81,11 +81,6 @@ public final class UnionGraph implements CSRGraph {
     }
 
     @Override
-    public long highestOriginalId() {
-        return first.highestOriginalId();
-    }
-
-    @Override
     public GraphSchema schema() {
         return graphs
             .stream()

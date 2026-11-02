@@ -41,16 +41,6 @@ public interface Graph extends GraphNodes, Degrees, RelationshipIterator, Relati
         return RootNodeMapping.identity(nodeCount());
     }
 
-    // The methods below are inherited from IdMap and will be removed from Graph.
-    // They are re-declared here only to mark them as deprecated on Graph; calls
-    // through an IdMap or NodeTranslator reference are not affected.
-
-    /**
-     * @deprecated use the graph store's NodeTranslator instead.
-     */
-    @Deprecated
-    long highestOriginalId();
-
     GraphCharacteristics characteristics();
 
     default boolean isEmpty() {
