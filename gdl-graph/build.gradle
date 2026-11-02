@@ -42,3 +42,7 @@ dependencies {
     testImplementation  openGds.junit.jupiter
     testImplementation  openGds.assertj.core
 }
+
+tasks.cyclonedxDirectBom {
+    enabled = false
+}
