@@ -19,7 +19,6 @@
  */
 package org.neo4j.gds.projection;
 
-import org.neo4j.gds.annotation.ValueClass;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.loading.AdjacencyBuffer;
 import org.neo4j.gds.core.loading.RecordScannerTask;
@@ -57,22 +56,14 @@ final class RecordScannerTaskRunner {
             importedProperties += task.propertiesImported();
         }
 
-        return ImmutableImportResult
-            .builder()
-            .importedRecords(importedRecords)
-            .importedProperties(importedProperties)
-            .durationNanos(elapsed)
-            .build();
+        return new ImportResult(importedRecords, importedProperties, elapsed);
     }
 
-    @ValueClass
-    interface ImportResult {
-        long durationNanos();
-
-        long importedRecords();
-
-        long importedProperties();
-    }
+    record ImportResult(
+        long importedRecords,
+        long importedProperties,
+        long durationNanos
+    ){}
 
     public interface RecordScannerTaskFactory {
 
