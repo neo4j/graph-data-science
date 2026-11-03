@@ -10,8 +10,6 @@ dependencies {
     annotationProcessor project(':annotations')
     annotationProcessor project(':procedure-collector')
     annotationProcessor openGds.google.auto.service
-    annotationProcessor openGds.immutables.builder
-    annotationProcessor openGds.immutables.value
 
     compileOnly         openGds.google.auto.service
 
@@ -35,7 +33,6 @@ dependencies {
     implementation(neo4j.logging) { transitive = false }
     implementation(neo4j.procedure.api) { transitive = false}
 
-    implementation openGds.immutables.value.annotations
     implementation openGds.google.auto.common
     implementation openGds.javapoet
     implementation openGds.jetbrains.annotations

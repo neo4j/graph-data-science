@@ -21,7 +21,6 @@ package org.neo4j.gds.pregel;
 
 import com.google.auto.common.MoreTypes;
 import com.squareup.javapoet.TypeName;
-import org.neo4j.gds.annotation.ValueClass;
 import org.neo4j.gds.beta.pregel.BasePregelComputation;
 import org.neo4j.gds.beta.pregel.BidirectionalPregelComputation;
 import org.neo4j.gds.beta.pregel.PregelProcedureConfig;
@@ -95,7 +94,7 @@ final class PregelValidation {
         var maybeDescription = Optional.of(procedure.description()).filter(not(String::isBlank));
         var maybeDeprecatedBy = Optional.of(procedure.deprecatedBy()).filter(not(String::isBlank));
 
-        return Optional.of(ImmutableSpec.of(
+        return Optional.of(new Spec(
             pregelElement,
             computationName,
             rootPackage,
@@ -224,25 +223,16 @@ final class PregelValidation {
             .orElseThrow(() -> new IllegalStateException("Could not find a pregel computation"));
     }
 
-    @ValueClass
-    interface Spec {
-        Element element();
-
-        String computationName();
-
-        String rootPackage();
-
-        TypeName configTypeName();
-
-        String procedureName();
-
-        GDSMode[] procedureModes();
-
-        Optional<String> description();
-
-        Optional<String> deprecatedBy();
-
-        boolean requiresInverseIndex();
-    }
+    record Spec(
+        Element element,
+        String computationName,
+        String rootPackage,
+        TypeName configTypeName,
+        String procedureName,
+        GDSMode[] procedureModes,
+        Optional<String> description,
+        Optional<String> deprecatedBy,
+        boolean requiresInverseIndex
+    ) {}
 
 }
