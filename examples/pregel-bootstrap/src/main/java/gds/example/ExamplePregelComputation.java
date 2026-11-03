@@ -20,7 +20,6 @@
 package gds.example;
 
 import org.neo4j.gds.annotation.Configuration;
-import org.neo4j.gds.annotation.ValueClass;
 import org.neo4j.gds.api.nodeproperties.ValueType;
 import org.neo4j.gds.beta.pregel.Element;
 import org.neo4j.gds.beta.pregel.Messages;
@@ -69,9 +68,7 @@ public class ExamplePregelComputation implements PregelComputation<ExamplePregel
         context.voteToHalt();
     }
 
-    @ValueClass
     @Configuration
-    @SuppressWarnings("immutables:subtype")
     public interface ExampleConfig extends PregelProcedureConfig {
 
         static ExamplePregelComputation.ExampleConfig of(CypherMapWrapper userConfig) {

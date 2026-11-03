@@ -10,9 +10,6 @@ ext {
     gdsVersion = '2026.08.1'
     neo4jVersion = '2026.08.1'
 
-    // Necessary to generate value classes for Pregel configs
-    immutablesVersion = '2.10.1'
-
     // Necessary compile-time dependency for code generation
     jetbrainsAnnotations = '24.1.0'
 
@@ -49,14 +46,12 @@ dependencies {
     compileOnly "org.neo4j:neo4j-procedure-api:$neo4jVersion"
 
     // We need an annotation processor for our K1 configuration
-    annotationProcessor "org.immutables:value:$immutablesVersion"
     annotationProcessor "org.neo4j.gds:config-generator:$gdsVersion"
     annotationProcessor "org.neo4j.gds:pregel-proc-generator:$gdsVersion"
     annotationProcessor "org.neo4j:neo4j-procedure-api:$neo4jVersion"
     annotationProcessor "org.neo4j:neo4j-logging:$neo4jVersion"
 
     compileOnly         "org.jetbrains:annotations:$jetbrainsAnnotations"
-    compileOnly         "org.immutables:value-annotations:$immutablesVersion"
 
     // We need an annotation processor for our test configurations
     testAnnotationProcessor "org.neo4j.gds:config-generator:$gdsVersion"

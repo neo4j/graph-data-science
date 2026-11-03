@@ -56,7 +56,7 @@ class ExamplePregelComputationAlgoTest {
     void runExamplePregelComputation() {
         int maxIterations = 10;
 
-        var config = ImmutableExampleConfig.builder()
+        var config = ExampleConfigImpl.builder()
             .maxIterations(maxIterations)
             .build();
 
