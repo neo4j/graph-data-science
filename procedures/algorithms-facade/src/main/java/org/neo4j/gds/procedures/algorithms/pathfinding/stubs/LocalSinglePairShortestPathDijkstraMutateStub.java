@@ -46,6 +46,7 @@ public class LocalSinglePairShortestPathDijkstraMutateStub implements
         this.mutateModeBusinessFacade = mutateModeBusinessFacade;
         this.estimationModeBusinessFacade = estimationModeBusinessFacade;
     }
+
     @Override
     public ShortestPathDijkstraMutateConfig parseConfiguration(Map<String, Object> configuration) {
         return genericStub.parseConfiguration(ShortestPathDijkstraMutateConfig::of, configuration);
@@ -56,7 +57,8 @@ public class LocalSinglePairShortestPathDijkstraMutateStub implements
         return genericStub.getMemoryEstimation(
             rawConfiguration,
             ShortestPathDijkstraMutateConfig::of,
-            configuration -> estimationModeBusinessFacade.singlePairShortestPathDijkstra(configuration.toMemoryEstimateParameters())
+            configuration -> estimationModeBusinessFacade
+                .singlePairShortestPathDijkstra(configuration.toMemoryEstimateParameters())
         );
     }
 
@@ -66,7 +68,8 @@ public class LocalSinglePairShortestPathDijkstraMutateStub implements
             graphName,
             rawConfiguration,
             ShortestPathDijkstraMutateConfig::of,
-            configuration -> estimationModeBusinessFacade.singlePairShortestPathDijkstra(configuration.toMemoryEstimateParameters())
+            configuration -> estimationModeBusinessFacade
+                .singlePairShortestPathDijkstra(configuration.toMemoryEstimateParameters())
         );
     }
 

@@ -25,7 +25,8 @@ import org.neo4j.gds.core.model.TypedModel;
 import org.neo4j.gds.ml.pipeline.ResultToModelConverter;
 import org.neo4j.gds.ml.pipeline.nodePipeline.NodePropertyPredictPipeline;
 
-public class NodeRegressionToModelConverter implements ResultToModelConverter<NodeRegressionModelResult, NodeRegressionTrainResult> {
+public class NodeRegressionToModelConverter implements
+    ResultToModelConverter<NodeRegressionModelResult, NodeRegressionTrainResult> {
     private final NodeRegressionTrainingPipeline pipeline;
     private final NodeRegressionPipelineTrainConfig config;
 

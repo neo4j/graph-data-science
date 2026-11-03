@@ -64,7 +64,10 @@ public record ModelMetadata(
         );
     }
 
-    public String creator()     { return trainConfig.username(); }
+    public String creator() {
+        return trainConfig.username();
+    }
+
     public String name() {
         return isPublished()
             ? trainConfig.modelName() + ModelConstants.PUBLIC_MODEL_SUFFIX
@@ -76,7 +79,15 @@ public record ModelMetadata(
     }
 
     public ModelMetadata publish() {
-        return new ModelMetadata(List.of(ALL_USERS), algoType, graphSchema, trainConfig, creationTime, customInfo, gdsVersion);
+        return new ModelMetadata(
+            List.of(ALL_USERS),
+            algoType,
+            graphSchema,
+            trainConfig,
+            creationTime,
+            customInfo,
+            gdsVersion
+        );
     }
 
     public boolean isPublished() {

@@ -22,4 +22,8 @@ package org.neo4j.gds.ml.pipeline.nodePipeline.regression;
 import org.neo4j.gds.ml.models.Regressor;
 import org.neo4j.gds.ml.training.TrainingStatistics;
 
-public record NodeRegressionTrainResult(Regressor regressor, TrainingStatistics trainingStatistics) {}
+public record NodeRegressionTrainResult(
+    Regressor regressor,
+    TrainingStatistics trainingStatistics
+) {
+}

@@ -27,7 +27,6 @@ import org.neo4j.gds.api.AdjacencyCursor;
 import org.neo4j.gds.api.AdjacencyList;
 import org.neo4j.gds.api.AdjacencyProperties;
 import org.neo4j.gds.api.CSRGraph;
-import org.neo4j.gds.api.FilteredIdMap;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphCharacteristics;
 import org.neo4j.gds.api.Topology;
@@ -42,9 +41,7 @@ import org.neo4j.gds.api.properties.relationships.RelationshipConsumer;
 import org.neo4j.gds.api.properties.relationships.RelationshipCursor;
 import org.neo4j.gds.api.properties.relationships.RelationshipWithPropertyConsumer;
 import org.neo4j.gds.api.schema.GraphSchema;
-import org.neo4j.gds.core.concurrency.Concurrency;
 
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -53,6 +50,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
+import static org.neo4j.gds.api.nodes.NodeTranslator.NOT_FOUND;
 import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
 /**
@@ -214,11 +212,6 @@ public class HugeGraph implements CSRGraph {
     @Override
     public long nodeCount(NodeLabel nodeLabel) {
         return nodeLabels.nodeCount(nodeLabel);
-    }
-
-    @Override
-    public long highestOriginalId() {
-        throw new UnsupportedOperationException();
     }
 
     @Override
@@ -390,26 +383,6 @@ public class HugeGraph implements CSRGraph {
         var degreeCounter = new ParallelRelationshipsDegreeCounter();
         runForEach(nodeId, degreeCounter);
         return degreeCounter.degree;
-    }
-
-    @Override
-    public long toMappedNodeId(long originalNodeId) {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public String typeId() {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public long toOriginalNodeId(long mappedNodeId) {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public boolean containsOriginalId(long originalNodeId) {
-        throw new UnsupportedOperationException();
     }
 
     @Override
@@ -612,11 +585,6 @@ public class HugeGraph implements CSRGraph {
         return nodeLabels.hasLabel(mappedNodeId, label);
     }
 
-    @Override
-    public Optional<FilteredIdMap> withFilteredLabels(Collection<NodeLabel> nodeLabels, Concurrency concurrency) {
-        throw new UnsupportedOperationException();
-    }
-
     private static class ParallelRelationshipsDegreeCounter implements RelationshipConsumer {
         private long previousNodeId;
         private int degree;
@@ -639,7 +607,7 @@ public class HugeGraph implements CSRGraph {
         nodeLabels.addNodeLabel(nodeLabel);
     }
 
-    public void addNodeIdToLabel(long nodeId, NodeLabel nodeLabel) {
-        nodeLabels.addNodeIdToLabel(nodeId, nodeLabel);
+    public void addNodeIdToLabel(long rootNodeId, NodeLabel nodeLabel) {
+        nodeLabels.addNodeIdToLabel(rootNodeId, nodeLabel);
     }
 }

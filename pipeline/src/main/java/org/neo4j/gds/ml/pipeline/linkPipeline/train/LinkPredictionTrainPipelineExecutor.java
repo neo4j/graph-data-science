@@ -53,8 +53,8 @@ import static org.neo4j.gds.ml.pipeline.linkPipeline.train.LinkPredictionRelatio
 
 import static org.neo4j.gds.ml.util.TrainingSetWarnings.warnForSmallRelationshipSets;
 
-public class LinkPredictionTrainPipelineExecutor extends PipelineExecutor
-    <LinkPredictionTrainConfig, LinkPredictionTrainingPipeline, LinkPredictionModelResult> {
+public class LinkPredictionTrainPipelineExecutor extends
+    PipelineExecutor<LinkPredictionTrainConfig, LinkPredictionTrainingPipeline, LinkPredictionModelResult> {
     private final Log log;
 
     private final LinkPredictionRelationshipSampler linkPredictionRelationshipSampler;
@@ -94,21 +94,27 @@ public class LinkPredictionTrainPipelineExecutor extends PipelineExecutor
     public static Task progressTask(
         String taskName,
         Concurrency concurrency,
-        LinkPredictionTrainingPipeline pipeline, long relationshipCount
+        LinkPredictionTrainingPipeline pipeline,
+        long relationshipCount
     ) {
         var sizes = pipeline.splitConfig().expectedSetSizes(relationshipCount);
         List<Task> childTasks = new ArrayList<>();
         childTasks.add(LinkPredictionRelationshipSampler.progressTask(concurrency, sizes));
-        childTasks.add(NodePropertyStepExecutor.tasks(
-            concurrency,
-            pipeline.nodePropertySteps(),
-            sizes.featureInputSize()
-        ));
-        childTasks.addAll(LinkPredictionTrain.progressTasks(
-            concurrency, relationshipCount,
-            pipeline.splitConfig(),
-            pipeline.numberOfModelSelectionTrials()
-        ));
+        childTasks.add(
+            NodePropertyStepExecutor.tasks(
+                concurrency,
+                pipeline.nodePropertySteps(),
+                sizes.featureInputSize()
+            )
+        );
+        childTasks.addAll(
+            LinkPredictionTrain.progressTasks(
+                concurrency,
+                relationshipCount,
+                pipeline.splitConfig(),
+                pipeline.numberOfModelSelectionTrials()
+            )
+        );
 
         return Tasks.task(taskName, concurrency, childTasks);
     }
@@ -152,9 +158,21 @@ public class LinkPredictionTrainPipelineExecutor extends PipelineExecutor
         var splitConfig = pipeline.splitConfig();
 
         return Map.of(
-            DatasetSplits.TRAIN, new PipelineGraphFilter(config.nodeLabelIdentifiers(graphStore), List.of(splitConfig.trainRelationshipType())),
-            DatasetSplits.TEST, new PipelineGraphFilter(config.nodeLabelIdentifiers(graphStore), List.of(splitConfig.testRelationshipType())),
-            DatasetSplits.FEATURE_INPUT, new PipelineGraphFilter(config.nodeLabelIdentifiers(graphStore), List.of(splitConfig.featureInputRelationshipType()))
+            DatasetSplits.TRAIN,
+            new PipelineGraphFilter(
+                config.nodeLabelIdentifiers(graphStore),
+                List.of(splitConfig.trainRelationshipType())
+            ),
+            DatasetSplits.TEST,
+            new PipelineGraphFilter(
+                config.nodeLabelIdentifiers(graphStore),
+                List.of(splitConfig.testRelationshipType())
+            ),
+            DatasetSplits.FEATURE_INPUT,
+            new PipelineGraphFilter(
+                config.nodeLabelIdentifiers(graphStore),
+                List.of(splitConfig.featureInputRelationshipType())
+            )
         );
     }
 

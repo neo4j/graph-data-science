@@ -29,11 +29,8 @@ import org.neo4j.gds.api.properties.relationships.RelationshipConsumer;
 import org.neo4j.gds.api.properties.relationships.RelationshipCursor;
 import org.neo4j.gds.api.properties.relationships.RelationshipWithPropertyConsumer;
 import org.neo4j.gds.api.schema.GraphSchema;
-import org.neo4j.gds.core.concurrency.Concurrency;
 
-import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -47,11 +44,6 @@ public abstract class GraphAdapter implements Graph {
 
     public Graph graph() {
         return graph;
-    }
-
-    @Override
-    public String typeId() {
-        return graph.typeId();
     }
 
     @Override
@@ -81,23 +73,8 @@ public abstract class GraphAdapter implements Graph {
     }
 
     @Override
-    public long toMappedNodeId(long originalNodeId) {
-        return graph.toMappedNodeId(originalNodeId);
-    }
-
-    @Override
-    public long toOriginalNodeId(long mappedNodeId) {
-        return graph.toOriginalNodeId(mappedNodeId);
-    }
-
-    @Override
     public RootNodeMapping rootNodeMapping() {
         return graph.rootNodeMapping();
-    }
-
-    @Override
-    public boolean containsOriginalId(long originalNodeId) {
-        return graph.containsOriginalId(originalNodeId);
     }
 
     @Override
@@ -108,11 +85,6 @@ public abstract class GraphAdapter implements Graph {
     @Override
     public long nodeCount(NodeLabel nodeLabel) {
         return graph.nodeCount(nodeLabel);
-    }
-
-    @Override
-    public long highestOriginalId() {
-        return graph.highestOriginalId();
     }
 
     @Override
@@ -148,11 +120,6 @@ public abstract class GraphAdapter implements Graph {
     @Override
     public boolean hasLabel(long mappedNodeId, NodeLabel label) {
         return graph.hasLabel(mappedNodeId, label);
-    }
-
-    @Override
-    public Optional<FilteredIdMap> withFilteredLabels(Collection<NodeLabel> nodeLabels, Concurrency concurrency) {
-        return graph.withFilteredLabels(nodeLabels, concurrency);
     }
 
     @Override

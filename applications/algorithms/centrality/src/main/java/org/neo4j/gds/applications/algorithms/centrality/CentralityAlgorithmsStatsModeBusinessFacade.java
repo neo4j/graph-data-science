@@ -77,12 +77,14 @@ public final class CentralityAlgorithmsStatsModeBusinessFacade {
         ArticleRankConfig configuration,
         StatsResultBuilder<PageRankResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.articleRank(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StatsResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.articleRank(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StatsResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT articulationPoints(
@@ -90,13 +92,15 @@ public final class CentralityAlgorithmsStatsModeBusinessFacade {
         ArticulationPointsBaseConfig configuration,
         StatsResultBuilder<ArticulationPointsResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.articulationPoints(
-            graphName,
-            configurationConversions.articulationPoints(configuration, false),
-            Optional.empty(),
-            new StatsResultRenderer<>(resultBuilder),
-            false
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.articulationPoints(
+                graphName,
+                configurationConversions.articulationPoints(configuration, false),
+                Optional.empty(),
+                new StatsResultRenderer<>(resultBuilder),
+                false
+            )
+        );
     }
 
     public <RESULT> RESULT betweennessCentrality(
@@ -104,12 +108,14 @@ public final class CentralityAlgorithmsStatsModeBusinessFacade {
         BetweennessCentralityBaseConfig configuration,
         StatsResultBuilder<BetwennessCentralityResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.betweennessCentrality(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StatsResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.betweennessCentrality(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StatsResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT celf(
@@ -117,12 +123,14 @@ public final class CentralityAlgorithmsStatsModeBusinessFacade {
         InfluenceMaximizationBaseConfig configuration,
         StatsResultBuilder<CELFResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.celf(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StatsResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.celf(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StatsResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT closenessCentrality(
@@ -130,12 +138,14 @@ public final class CentralityAlgorithmsStatsModeBusinessFacade {
         ClosenessCentralityBaseConfig configuration,
         StatsResultBuilder<ClosenessCentralityResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.closenessCentrality(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StatsResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.closenessCentrality(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StatsResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT degreeCentrality(
@@ -143,12 +153,14 @@ public final class CentralityAlgorithmsStatsModeBusinessFacade {
         DegreeCentralityConfig configuration,
         StatsResultBuilder<DegreeCentralityResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.degreeCentrality(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StatsResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.degreeCentrality(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StatsResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT eigenVector(
@@ -156,12 +168,14 @@ public final class CentralityAlgorithmsStatsModeBusinessFacade {
         EigenvectorConfig configuration,
         StatsResultBuilder<PageRankResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.eigenVector(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StatsResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.eigenVector(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StatsResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT harmonicCentrality(
@@ -169,12 +183,14 @@ public final class CentralityAlgorithmsStatsModeBusinessFacade {
         HarmonicCentralityBaseConfig configuration,
         StatsResultBuilder<HarmonicResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.harmonicCentrality(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StatsResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.harmonicCentrality(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StatsResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT hits(
@@ -182,12 +198,14 @@ public final class CentralityAlgorithmsStatsModeBusinessFacade {
         HitsConfig configuration,
         StatsResultBuilder<PregelResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.hits(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StatsResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.hits(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StatsResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT pageRank(
@@ -195,11 +213,13 @@ public final class CentralityAlgorithmsStatsModeBusinessFacade {
         PageRankConfig configuration,
         StatsResultBuilder<PageRankResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.pageRank(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StatsResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.pageRank(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StatsResultRenderer<>(resultBuilder)
+            )
+        );
     }
 }

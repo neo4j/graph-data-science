@@ -37,7 +37,8 @@ public final class LocalLinkPredictionFacade implements LinkPredictionFacade {
     private final PipelineApplications pipelineApplications;
 
     private LocalLinkPredictionFacade(
-        Configurer configurer, PipelineConfigurationParser pipelineConfigurationParser,
+        Configurer configurer,
+        PipelineConfigurationParser pipelineConfigurationParser,
         PipelineApplications pipelineApplications
     ) {
         this.configurer = configurer;
@@ -81,7 +82,8 @@ public final class LocalLinkPredictionFacade implements LinkPredictionFacade {
     ) {
         return configurer.configureLinkPredictionTrainingPipeline(
             pipelineName,
-            () -> pipelineConfigurationParser.parseLogisticRegressionTrainerConfigForLinkPredictionOrNodeClassification(configuration),
+            () -> pipelineConfigurationParser
+                .parseLogisticRegressionTrainerConfigForLinkPredictionOrNodeClassification(configuration),
             TrainingPipeline::addTrainerConfig
         );
     }
@@ -127,7 +129,8 @@ public final class LocalLinkPredictionFacade implements LinkPredictionFacade {
     ) {
         return configurer.configureLinkPredictionTrainingPipeline(
             pipelineName,
-            () -> pipelineConfigurationParser.parseRandomForestClassifierTrainerConfigForLinkPredictionOrNodeClassification(configuration),
+            () -> pipelineConfigurationParser
+                .parseRandomForestClassifierTrainerConfigForLinkPredictionOrNodeClassification(configuration),
             TrainingPipeline::addTrainerConfig
         );
     }
@@ -193,7 +196,8 @@ public final class LocalLinkPredictionFacade implements LinkPredictionFacade {
     ) {
         PipelineCompanion.preparePipelineConfig(graphNameOrConfiguration, rawConfiguration);
 
-        var configuration = pipelineConfigurationParser.parseLinkPredictionPredictPipelineMutateConfig(rawConfiguration);
+        var configuration = pipelineConfigurationParser
+            .parseLinkPredictionPredictPipelineMutateConfig(rawConfiguration);
 
         var result = pipelineApplications.linkPredictionEstimate(
             graphNameOrConfiguration,
@@ -239,7 +243,8 @@ public final class LocalLinkPredictionFacade implements LinkPredictionFacade {
     ) {
         PipelineCompanion.preparePipelineConfig(graphNameOrConfiguration, rawConfiguration);
 
-        var configuration = pipelineConfigurationParser.parseLinkPredictionPredictPipelineStreamConfig(rawConfiguration);
+        var configuration = pipelineConfigurationParser
+            .parseLinkPredictionPredictPipelineStreamConfig(rawConfiguration);
 
         var result = pipelineApplications.linkPredictionEstimate(
             graphNameOrConfiguration,

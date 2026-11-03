@@ -27,5 +27,10 @@ import org.neo4j.gds.api.nodes.NodeTranslator;
 import java.util.Collection;
 
 public interface GraphLoadedETL {
-    void onGraphLoaded(GraphStore graphStore, Collection<NodeLabel> selectedLabels, Graph graph, NodeTranslator nodeTranslator);
+    void onGraphLoaded(
+        GraphStore graphStore,
+        Collection<NodeLabel> selectedLabels,
+        Graph graph,
+        NodeTranslator nodeTranslator
+    );
 }

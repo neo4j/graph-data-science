@@ -104,12 +104,14 @@ public final class CentralityAlgorithmsMutateModeBusinessFacade {
             configuration.nodeLabels()
         );
 
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.articleRank(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.articleRank(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <CONFIGURATION extends ArticulationPointsMutateConfig, RESULT> RESULT articulationPoints(
@@ -124,13 +126,15 @@ public final class CentralityAlgorithmsMutateModeBusinessFacade {
             configuration.nodeLabels()
         );
 
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.articulationPoints(
-            graphName,
-            configurationConversions.articulationPoints(configuration, false),
-            Optional.of(new MutateSideEffect<>(mutateStep)), // and this
-            new MutateResultRenderer<>(configuration, resultBuilder), // and this
-            false
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.articulationPoints(
+                graphName,
+                configurationConversions.articulationPoints(configuration, false),
+                Optional.of(new MutateSideEffect<>(mutateStep)), // and this
+                new MutateResultRenderer<>(configuration, resultBuilder), // and this
+                false
+            )
+        );
     }
 
     public <RESULT> RESULT betweennessCentrality(
@@ -144,12 +148,14 @@ public final class CentralityAlgorithmsMutateModeBusinessFacade {
             configuration.nodeLabels()
         );
 
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.betweennessCentrality(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.betweennessCentrality(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT celf(
@@ -163,12 +169,14 @@ public final class CentralityAlgorithmsMutateModeBusinessFacade {
             configuration.nodeLabels()
         );
 
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.celf(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.celf(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT closenessCentrality(
@@ -182,12 +190,14 @@ public final class CentralityAlgorithmsMutateModeBusinessFacade {
             configuration.nodeLabels()
         );
 
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.closenessCentrality(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.closenessCentrality(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT degreeCentrality(
@@ -201,12 +211,14 @@ public final class CentralityAlgorithmsMutateModeBusinessFacade {
             configuration.nodeLabels()
         );
 
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.degreeCentrality(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.degreeCentrality(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT eigenVector(
@@ -220,12 +232,14 @@ public final class CentralityAlgorithmsMutateModeBusinessFacade {
             configuration.nodeLabels()
         );
 
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.eigenVector(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.eigenVector(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <CONFIGURATION extends HarmonicCentralityMutateConfig, RESULT> RESULT harmonicCentrality(
@@ -239,12 +253,14 @@ public final class CentralityAlgorithmsMutateModeBusinessFacade {
             configuration.nodeLabels()
         );
 
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.harmonicCentrality(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.harmonicCentrality(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT hits(
@@ -260,12 +276,14 @@ public final class CentralityAlgorithmsMutateModeBusinessFacade {
             configuration.nodeLabels()
         );
 
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.hits(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.hits(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT indirectExposure(
@@ -282,12 +300,14 @@ public final class CentralityAlgorithmsMutateModeBusinessFacade {
             configuration.mutateProperties().roots()
         );
 
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.indirectExposure(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.indirectExposure(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 
     public <RESULT> RESULT pageRank(
@@ -301,11 +321,13 @@ public final class CentralityAlgorithmsMutateModeBusinessFacade {
             configuration.nodeLabels()
         );
 
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.pageRank(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.pageRank(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
     }
 }

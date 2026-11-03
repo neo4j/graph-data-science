@@ -72,21 +72,22 @@ public class LaunchConvenience {
         Optional<SideEffect<RESULT, METADATA>> sideEffect,
         ResultRenderer<RESULT, RENDERING, METADATA> resultRenderer
     ) {
-        var configurationProducts = ConfigurationProductsFactory.create(log).create(
-            configuration,
-            new Function<NodeTranslator, Object>() {
-                @Override
-                public Object apply(NodeTranslator nodeTranslator) {
-                    throw new UnsupportedOperationException("TODO: obviously a bad temporary state of affairs");
+        var configurationProducts = ConfigurationProductsFactory.create(log)
+            .create(
+                configuration,
+                new Function<NodeTranslator, Object>() {
+                    @Override
+                    public Object apply(NodeTranslator nodeTranslator) {
+                        throw new UnsupportedOperationException("TODO: obviously a bad temporary state of affairs");
+                    }
+                },
+                new Function<Object, Object>() {
+                    @Override
+                    public Object apply(Object o) {
+                        throw new UnsupportedOperationException("TODO: obviously a bad temporary state of affairs");
+                    }
                 }
-            },
-            new Function<Object, Object>() {
-                @Override
-                public Object apply(Object o) {
-                    throw new UnsupportedOperationException("TODO: obviously a bad temporary state of affairs");
-                }
-            }
-        );
+            );
 
         return launchAlgorithm(
             graphName,
@@ -144,21 +145,22 @@ public class LaunchConvenience {
         Optional<SideEffect<RESULT, METADATA>> sideEffect,
         ResultRenderer<RESULT, RENDERING, METADATA> resultRenderer
     ) {
-        var configurationProducts = ConfigurationProductsFactory.create(log).create(
-            configuration,
-            new Function<NodeTranslator, Object>() {
-                @Override
-                public Object apply(NodeTranslator nodeTranslator) {
-                    throw new UnsupportedOperationException("TODO: obviously a bad temporary state of affairs");
+        var configurationProducts = ConfigurationProductsFactory.create(log)
+            .create(
+                configuration,
+                new Function<NodeTranslator, Object>() {
+                    @Override
+                    public Object apply(NodeTranslator nodeTranslator) {
+                        throw new UnsupportedOperationException("TODO: obviously a bad temporary state of affairs");
+                    }
+                },
+                new Function<Object, Object>() {
+                    @Override
+                    public Object apply(Object o) {
+                        throw new UnsupportedOperationException("TODO: obviously a bad temporary state of affairs");
+                    }
                 }
-            },
-            new Function<Object, Object>() {
-                @Override
-                public Object apply(Object o) {
-                    throw new UnsupportedOperationException("TODO: obviously a bad temporary state of affairs");
-                }
-            }
-        );
+            );
 
         return launchAlgorithm(
             graphName,
@@ -182,7 +184,8 @@ public class LaunchConvenience {
      * _Work_ is launched asynchronously, caller deals with completing work and handling errors.
      *
      * @param configurationProducts     the bits needed to launch work, stemming from its configuration
-     * @param graphLoadETLBuilder       algorithms load up their specific validations, and we add some cross-cutting ones
+     * @param graphLoadETLBuilder       algorithms load up their specific validations, and we add some cross-cutting
+     *                                  ones
      * @param secondGraphLoadETLBuilder we can optionally load another graph
      */
     public <PARAMETERS, ESTIMATION_PARAMETERS, RESULT, METADATA, RENDERING> CompletableFuture<RENDERING> launchAlgorithm(

@@ -27,7 +27,8 @@ import org.neo4j.gds.ml.pipeline.nodePipeline.regression.NodeRegressionModelResu
 import java.util.Optional;
 import java.util.stream.Stream;
 
-class NodeRegressionTrainResultRenderer implements ResultRenderer<NodeRegressionModelResult, Stream<PipelineTrainResult>, Void> {
+class NodeRegressionTrainResultRenderer implements
+    ResultRenderer<NodeRegressionModelResult, Stream<PipelineTrainResult>, Void> {
     @Override
     public Stream<PipelineTrainResult> render(
         GraphResources unused1,
@@ -40,7 +41,7 @@ class NodeRegressionTrainResultRenderer implements ResultRenderer<NodeRegression
         var nodeRegressionTrainPipelineResult = result.get();
         var model = nodeRegressionTrainPipelineResult.model();
 
-        var nodeClassificationPipelineTrainResult =  PipelineTrainResult.create(
+        var nodeClassificationPipelineTrainResult = PipelineTrainResult.create(
             timings.computeMillis,
             model.name(),
             model.algoType(),

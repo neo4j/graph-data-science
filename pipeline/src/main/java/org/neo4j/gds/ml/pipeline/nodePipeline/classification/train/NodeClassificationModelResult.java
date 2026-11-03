@@ -26,4 +26,5 @@ import org.neo4j.gds.ml.training.TrainingStatistics;
 public record NodeClassificationModelResult(
     TypedModel<Classifier.ClassifierData, NodeClassificationPipelineTrainConfig, NodeClassificationPipelineModelInfo> model,
     TrainingStatistics trainingStatistics
-) {}
+) {
+}

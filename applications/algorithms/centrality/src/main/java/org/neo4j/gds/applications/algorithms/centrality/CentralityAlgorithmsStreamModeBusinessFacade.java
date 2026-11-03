@@ -82,12 +82,14 @@ public final class CentralityAlgorithmsStreamModeBusinessFacade {
         ArticleRankConfig configuration,
         StreamResultBuilder<PageRankResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.articleRank(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.articleRank(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     /**
@@ -99,13 +101,15 @@ public final class CentralityAlgorithmsStreamModeBusinessFacade {
         StreamResultBuilder<ArticulationPointsResult, RESULT> resultBuilder,
         boolean shouldComputeComponents
     ) {
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.articulationPoints(
-            graphName,
-            configurationConversions.articulationPoints(configuration, shouldComputeComponents),
-            Optional.empty(), // this is the value add for this layer
-            new StreamResultRenderer<>(resultBuilder), // and this
-            shouldComputeComponents
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.articulationPoints(
+                graphName,
+                configurationConversions.articulationPoints(configuration, shouldComputeComponents),
+                Optional.empty(), // this is the value add for this layer
+                new StreamResultRenderer<>(resultBuilder), // and this
+                shouldComputeComponents
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> betweennessCentrality(
@@ -113,12 +117,14 @@ public final class CentralityAlgorithmsStreamModeBusinessFacade {
         BetweennessCentralityBaseConfig configuration,
         StreamResultBuilder<BetwennessCentralityResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.betweennessCentrality(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.betweennessCentrality(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> bridges(
@@ -127,13 +133,15 @@ public final class CentralityAlgorithmsStreamModeBusinessFacade {
         StreamResultBuilder<BridgeResult, RESULT> resultBuilder,
         boolean shouldComputeComponents
     ) {
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.bridges(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder),
-            shouldComputeComponents
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.bridges(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder),
+                shouldComputeComponents
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> celf(
@@ -141,12 +149,14 @@ public final class CentralityAlgorithmsStreamModeBusinessFacade {
         InfluenceMaximizationBaseConfig configuration,
         StreamResultBuilder<CELFResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.celf(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.celf(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> closenessCentrality(
@@ -154,12 +164,14 @@ public final class CentralityAlgorithmsStreamModeBusinessFacade {
         ClosenessCentralityBaseConfig configuration,
         StreamResultBuilder<ClosenessCentralityResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.closenessCentrality(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.closenessCentrality(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> degreeCentrality(
@@ -167,12 +179,14 @@ public final class CentralityAlgorithmsStreamModeBusinessFacade {
         DegreeCentralityConfig configuration,
         StreamResultBuilder<DegreeCentralityResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.degreeCentrality(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.degreeCentrality(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> eigenvector(
@@ -180,12 +194,14 @@ public final class CentralityAlgorithmsStreamModeBusinessFacade {
         EigenvectorConfig configuration,
         StreamResultBuilder<PageRankResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.eigenVector(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.eigenVector(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> harmonicCentrality(
@@ -193,12 +209,14 @@ public final class CentralityAlgorithmsStreamModeBusinessFacade {
         HarmonicCentralityBaseConfig configuration,
         StreamResultBuilder<HarmonicResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.harmonicCentrality(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.harmonicCentrality(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> hits(
@@ -206,12 +224,14 @@ public final class CentralityAlgorithmsStreamModeBusinessFacade {
         HitsConfig configuration,
         StreamResultBuilder<PregelResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.hits(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.hits(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 
     public <RESULT> Stream<RESULT> pageRank(
@@ -219,11 +239,13 @@ public final class CentralityAlgorithmsStreamModeBusinessFacade {
         PageRankConfig configuration,
         StreamResultBuilder<PageRankResult, RESULT> resultBuilder
     ) {
-        return synchroniser.synchronise(() -> instrumentedCentralityAlgorithms.pageRank(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
+        return synchroniser.synchronise(
+            () -> instrumentedCentralityAlgorithms.pageRank(
+                graphName,
+                configuration,
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
     }
 }

@@ -215,11 +215,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             HarmonicCentralityStreamConfig::of
         );
 
-        return centralityApplications.stream().harmonicCentrality(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.stream()
+            .harmonicCentrality(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -235,11 +236,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             DeprecatedTieredHarmonicCentralityWriteConfig::of
         );
 
-        return centralityApplications.write().harmonicCentrality(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.write()
+            .harmonicCentrality(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -268,11 +270,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             shouldComputeSimilarityDistribution
         );
 
-        return centralityApplications.stats().articleRank(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.stats()
+            .articleRank(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -297,16 +300,18 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             ArticleRankStreamConfig::of
         );
 
-        return centralityApplications.stream().articleRank(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.stream()
+            .articleRank(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
     public Stream<MemoryEstimateResult> articleRankStreamEstimate(
-        Object graphNameOrConfiguration, Map<String, Object> algorithmConfiguration
+        Object graphNameOrConfiguration,
+        Map<String, Object> algorithmConfiguration
     ) {
         var parsedConfiguration = configurationParser.parseConfiguration(
             algorithmConfiguration,
@@ -323,18 +328,20 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
     ) {
         var shouldComputeCentralityDistribution = procedureReturnColumns.contains("centralityDistribution");
         var resultBuilder = new PageRankResultBuilderForWriteMode<ArticleRankWriteConfig>(
-            shouldComputeCentralityDistribution);
+            shouldComputeCentralityDistribution
+        );
 
         var parsedConfiguration = configurationParser.parseConfiguration(
             configuration,
             ArticleRankWriteConfig::of
         );
 
-        return centralityApplications.write().articleRank(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.write()
+            .articleRank(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -364,12 +371,13 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
 
         var shouldComputeComponents = procedureReturnColumns.contains("resultingComponents");
 
-        return centralityApplications.stream().articulationPoints(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder,
-            shouldComputeComponents
-        );
+        return centralityApplications.stream()
+            .articulationPoints(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder,
+                shouldComputeComponents
+            );
     }
 
     @Override
@@ -382,11 +390,14 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             ArticulationPointsStreamConfig::of
         );
 
-        return Stream.of(centralityApplications.estimate().articulationPoints(
-            parsedConfiguration,
-            graphNameOrConfiguration,
-            true
-        ));
+        return Stream.of(
+            centralityApplications.estimate()
+                .articulationPoints(
+                    parsedConfiguration,
+                    graphNameOrConfiguration,
+                    true
+                )
+        );
     }
 
     @Override
@@ -418,11 +429,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
 
         var resultBuilder = new ArticulationPointsResultBuilderForStatsMode(parsedConfiguration);
 
-        return centralityApplications.stats().articulationPoints(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.stats()
+            .articulationPoints(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -435,11 +447,14 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             ArticulationPointsStatsConfig::of
         );
 
-        return Stream.of(centralityApplications.estimate().articulationPoints(
-            parsedConfiguration,
-            graphNameOrConfiguration,
-            false
-        ));
+        return Stream.of(
+            centralityApplications.estimate()
+                .articulationPoints(
+                    parsedConfiguration,
+                    graphNameOrConfiguration,
+                    false
+                )
+        );
     }
 
     @Override
@@ -452,11 +467,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             ArticulationPointsWriteConfig::of
         );
 
-        return centralityApplications.write().articulationPoints(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            new ArticulationPointsResultBuilderForWriteMode()
-        );
+        return centralityApplications.write()
+            .articulationPoints(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                new ArticulationPointsResultBuilderForWriteMode()
+            );
     }
 
     @Override
@@ -469,11 +485,14 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             ArticulationPointsWriteConfig::of
         );
 
-        return Stream.of(centralityApplications.estimate().articulationPoints(
-            parsedConfiguration,
-            graphNameOrConfiguration,
-            false
-        ));
+        return Stream.of(
+            centralityApplications.estimate()
+                .articulationPoints(
+                    parsedConfiguration,
+                    graphNameOrConfiguration,
+                    false
+                )
+        );
     }
 
     @Override
@@ -498,11 +517,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             ClosenessCentralityWriteConfig::of
         );
 
-        return centralityApplications.write().closenessCentrality(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.write()
+            .closenessCentrality(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -510,7 +530,7 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
         String graphName,
         Map<String, Object> configuration
     ) {
-        return stubs.betweenness().execute(graphName,configuration);
+        return stubs.betweenness().execute(graphName, configuration);
     }
 
     @Override
@@ -518,7 +538,7 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
-        return stubs.betweenness().estimate(graphNameOrConfiguration,algorithmConfiguration);
+        return stubs.betweenness().estimate(graphNameOrConfiguration, algorithmConfiguration);
     }
 
     @Override
@@ -537,11 +557,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             shouldComputeSimilarityDistribution
         );
 
-        return centralityApplications.stats().betweennessCentrality(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.stats()
+            .betweennessCentrality(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -554,10 +575,13 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             BetweennessCentralityStatsConfig::of
         );
 
-        return Stream.of(centralityApplications.estimate().betweennessCentrality(
-            parsedConfiguration,
-            graphNameOrConfiguration
-        ));
+        return Stream.of(
+            centralityApplications.estimate()
+                .betweennessCentrality(
+                    parsedConfiguration,
+                    graphNameOrConfiguration
+                )
+        );
     }
 
     @Override
@@ -572,11 +596,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             BetweennessCentralityStreamConfig::of
         );
 
-        return centralityApplications.stream().betweennessCentrality(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.stream()
+            .betweennessCentrality(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -589,10 +614,13 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             BetweennessCentralityStreamConfig::of
         );
 
-        return Stream.of(centralityApplications.estimate().betweennessCentrality(
-            parsedConfiguration,
-            graphNameOrConfiguration
-        ));
+        return Stream.of(
+            centralityApplications.estimate()
+                .betweennessCentrality(
+                    parsedConfiguration,
+                    graphNameOrConfiguration
+                )
+        );
     }
 
 
@@ -609,11 +637,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             BetweennessCentralityWriteConfig::of
         );
 
-        return centralityApplications.write().betweennessCentrality(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.write()
+            .betweennessCentrality(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -626,10 +655,13 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             BetweennessCentralityWriteConfig::of
         );
 
-        return Stream.of(centralityApplications.estimate().betweennessCentrality(
-            parsedConfiguration,
-            graphNameOrConfiguration
-        ));
+        return Stream.of(
+            centralityApplications.estimate()
+                .betweennessCentrality(
+                    parsedConfiguration,
+                    graphNameOrConfiguration
+                )
+        );
     }
 
     @Override
@@ -647,12 +679,13 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             BridgesStreamConfig::of
         );
 
-        return centralityApplications.stream().bridges(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder,
-            shouldComputeComponents
-        );
+        return centralityApplications.stream()
+            .bridges(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder,
+                shouldComputeComponents
+            );
     }
 
     @Override
@@ -665,10 +698,13 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             BridgesStreamConfig::of
         );
 
-        return Stream.of(centralityApplications.estimate().bridges(
-            parsedConfiguration,
-            graphNameOrConfiguration
-        ));
+        return Stream.of(
+            centralityApplications.estimate()
+                .bridges(
+                    parsedConfiguration,
+                    graphNameOrConfiguration
+                )
+        );
     }
 
     @Override
@@ -695,11 +731,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
         );
         var resultBuilder = new CelfResultBuilderForStatsMode(parsedConfiguration);
 
-        return centralityApplications.stats().celf(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.stats()
+            .celf(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -712,10 +749,13 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             InfluenceMaximizationStatsConfig::of
         );
 
-        return Stream.of(centralityApplications.estimate().celf(
-            parsedConfiguration,
-            graphNameOrConfiguration
-        ));
+        return Stream.of(
+            centralityApplications.estimate()
+                .celf(
+                    parsedConfiguration,
+                    graphNameOrConfiguration
+                )
+        );
     }
 
     @Override
@@ -730,11 +770,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             InfluenceMaximizationStreamConfig::of
         );
 
-        return centralityApplications.stream().celf(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.stream()
+            .celf(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -747,10 +788,13 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             InfluenceMaximizationStreamConfig::of
         );
 
-        return Stream.of(centralityApplications.estimate().celf(
-            parsedConfiguration,
-            graphNameOrConfiguration
-        ));
+        return Stream.of(
+            centralityApplications.estimate()
+                .celf(
+                    parsedConfiguration,
+                    graphNameOrConfiguration
+                )
+        );
     }
 
     @Override
@@ -765,11 +809,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             InfluenceMaximizationWriteConfig::of
         );
 
-        return centralityApplications.write().celf(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.write()
+            .celf(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -782,10 +827,13 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             InfluenceMaximizationWriteConfig::of
         );
 
-        return Stream.of(centralityApplications.estimate().celf(
-            parsedConfiguration,
-            graphNameOrConfiguration
-        ));
+        return Stream.of(
+            centralityApplications.estimate()
+                .celf(
+                    parsedConfiguration,
+                    graphNameOrConfiguration
+                )
+        );
     }
 
     @Override
@@ -817,11 +865,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             shouldComputeSimilarityDistribution
         );
 
-        return centralityApplications.stats().closenessCentrality(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.stats()
+            .closenessCentrality(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -834,10 +883,13 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             ClosenessCentralityStatsConfig::of
         );
 
-        return Stream.of(centralityApplications.estimate().closenessCentrality(
-            parsedConfiguration,
-            graphNameOrConfiguration
-        ));
+        return Stream.of(
+            centralityApplications.estimate()
+                .closenessCentrality(
+                    parsedConfiguration,
+                    graphNameOrConfiguration
+                )
+        );
     }
 
     @Override
@@ -852,11 +904,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             ClosenessCentralityStreamConfig::of
         );
 
-        return centralityApplications.stream().closenessCentrality(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.stream()
+            .closenessCentrality(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -869,10 +922,13 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             ClosenessCentralityStreamConfig::of
         );
 
-        return Stream.of(centralityApplications.estimate().closenessCentrality(
-            parsedConfiguration,
-            graphNameOrConfiguration
-        ));
+        return Stream.of(
+            centralityApplications.estimate()
+                .closenessCentrality(
+                    parsedConfiguration,
+                    graphNameOrConfiguration
+                )
+        );
     }
 
     @Override
@@ -885,11 +941,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             ClosenessCentralityWriteConfig::of
         );
 
-        return centralityApplications.write().closenessCentrality(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.write()
+            .closenessCentrality(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -902,10 +959,13 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             ClosenessCentralityWriteConfig::of
         );
 
-        return Stream.of(centralityApplications.estimate().closenessCentrality(
-            parsedConfiguration,
-            graphNameOrConfiguration
-        ));
+        return Stream.of(
+            centralityApplications.estimate()
+                .closenessCentrality(
+                    parsedConfiguration,
+                    graphNameOrConfiguration
+                )
+        );
     }
 
     @Override
@@ -935,11 +995,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             shouldComputeSimilarityDistribution
         );
 
-        return centralityApplications.stats().degreeCentrality(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.stats()
+            .degreeCentrality(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -952,10 +1013,13 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             DegreeCentralityStatsConfig::of
         );
 
-        return Stream.of(centralityApplications.estimate().degreeCentrality(
-            parsedConfiguration,
-            graphNameOrConfiguration
-        ));
+        return Stream.of(
+            centralityApplications.estimate()
+                .degreeCentrality(
+                    parsedConfiguration,
+                    graphNameOrConfiguration
+                )
+        );
     }
 
     @Override
@@ -970,11 +1034,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             DegreeCentralityStreamConfig::of
         );
 
-        return centralityApplications.stream().degreeCentrality(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.stream()
+            .degreeCentrality(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -987,10 +1052,13 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             DegreeCentralityStreamConfig::of
         );
 
-        return Stream.of(centralityApplications.estimate().degreeCentrality(
-            parsedConfiguration,
-            graphNameOrConfiguration
-        ));
+        return Stream.of(
+            centralityApplications.estimate()
+                .degreeCentrality(
+                    parsedConfiguration,
+                    graphNameOrConfiguration
+                )
+        );
     }
 
     @Override
@@ -1003,11 +1071,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             DegreeCentralityWriteConfig::of
         );
 
-        return centralityApplications.write().degreeCentrality(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.write()
+            .degreeCentrality(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -1020,10 +1089,13 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             DegreeCentralityWriteConfig::of
         );
 
-        return Stream.of(centralityApplications.estimate().degreeCentrality(
-            parsedConfiguration,
-            graphNameOrConfiguration
-        ));
+        return Stream.of(
+            centralityApplications.estimate()
+                .degreeCentrality(
+                    parsedConfiguration,
+                    graphNameOrConfiguration
+                )
+        );
     }
 
     @Override
@@ -1053,11 +1125,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             shouldComputeSimilarityDistribution
         );
 
-        return centralityApplications.stats().eigenVector(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.stats()
+            .eigenVector(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -1082,11 +1155,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             EigenvectorStreamConfig::of
         );
 
-        return centralityApplications.stream().eigenvector(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.stream()
+            .eigenvector(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -1106,18 +1180,20 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
     public Stream<PageRankWriteResult> eigenvectorWrite(String graphName, Map<String, Object> configuration) {
         var shouldComputeCentralityDistribution = procedureReturnColumns.contains("centralityDistribution");
         var resultBuilder = new PageRankResultBuilderForWriteMode<EigenvectorWriteConfig>(
-            shouldComputeCentralityDistribution);
+            shouldComputeCentralityDistribution
+        );
 
         var parsedConfiguration = configurationParser.parseConfiguration(
             configuration,
             EigenvectorWriteConfig::of
         );
 
-        return centralityApplications.write().eigenvector(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.write()
+            .eigenvector(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -1163,11 +1239,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             shouldComputeSimilarityDistribution
         );
 
-        return centralityApplications.stats().harmonicCentrality(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.stats()
+            .harmonicCentrality(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -1180,10 +1257,13 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             HarmonicCentralityStatsConfig::of
         );
 
-        return Stream.of(centralityApplications.estimate().harmonicCentrality(
-            parsedConfiguration,
-            graphNameOrConfiguration
-        ));
+        return Stream.of(
+            centralityApplications.estimate()
+                .harmonicCentrality(
+                    parsedConfiguration,
+                    graphNameOrConfiguration
+                )
+        );
     }
 
     @Override
@@ -1198,11 +1278,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             HarmonicCentralityStreamConfig::of
         );
 
-        return centralityApplications.stream().harmonicCentrality(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.stream()
+            .harmonicCentrality(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -1215,10 +1296,13 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             HarmonicCentralityStreamConfig::of
         );
 
-        return Stream.of(centralityApplications.estimate().harmonicCentrality(
-            parsedConfiguration,
-            graphNameOrConfiguration
-        ));
+        return Stream.of(
+            centralityApplications.estimate()
+                .harmonicCentrality(
+                    parsedConfiguration,
+                    graphNameOrConfiguration
+                )
+        );
     }
 
     @Override
@@ -1231,11 +1315,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             HarmonicCentralityWriteConfig::of
         );
 
-        return centralityApplications.write().harmonicCentrality(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.write()
+            .harmonicCentrality(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -1248,10 +1333,13 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             HarmonicCentralityWriteConfig::of
         );
 
-        return Stream.of(centralityApplications.estimate().harmonicCentrality(
-            parsedConfiguration,
-            graphNameOrConfiguration
-        ));
+        return Stream.of(
+            centralityApplications.estimate()
+                .harmonicCentrality(
+                    parsedConfiguration,
+                    graphNameOrConfiguration
+                )
+        );
     }
 
     @Override
@@ -1264,11 +1352,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
 
         var resultBuilder = new HitsResultBuilderForStreamMode(parsedConfiguration);
 
-        return centralityApplications.stream().hits(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.stream()
+            .hits(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -1292,11 +1381,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
 
         var resultBuilder = new HitsResultBuilderForStatsMode(parsedConfiguration);
 
-        return centralityApplications.stats().hits(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.stats()
+            .hits(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -1320,11 +1410,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
 
         var resultBuilder = new HitsResultBuilderForWriteMode();
 
-        return centralityApplications.write().hits(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.write()
+            .hits(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -1379,11 +1470,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             shouldComputeSimilarityDistribution
         );
 
-        return centralityApplications.stats().pageRank(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.stats()
+            .pageRank(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -1408,11 +1500,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             PageRankStreamConfig::of
         );
 
-        return centralityApplications.stream().pageRank(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.stream()
+            .pageRank(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override
@@ -1432,7 +1525,8 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
     public Stream<PageRankWriteResult> pageRankWrite(String graphName, Map<String, Object> configuration) {
         var shouldComputeCentralityDistribution = procedureReturnColumns.contains("centralityDistribution");
         var resultBuilder = new PageRankResultBuilderForWriteMode<PageRankWriteConfig>(
-            shouldComputeCentralityDistribution);
+            shouldComputeCentralityDistribution
+        );
 
 
         var parsedConfiguration = configurationParser.parseConfiguration(
@@ -1440,11 +1534,12 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             PageRankWriteConfig::of
         );
 
-        return centralityApplications.write().pageRank(
-            GraphName.parse(graphName),
-            parsedConfiguration,
-            resultBuilder
-        );
+        return centralityApplications.write()
+            .pageRank(
+                GraphName.parse(graphName),
+                parsedConfiguration,
+                resultBuilder
+            );
     }
 
     @Override

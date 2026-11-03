@@ -23,7 +23,6 @@ import com.carrotsearch.hppc.predicates.LongLongPredicate;
 import org.apache.commons.lang3.mutable.MutableLong;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.api.properties.relationships.RelationshipWithPropertyConsumer;
 import org.neo4j.gds.api.schema.Direction;
@@ -43,8 +42,8 @@ public abstract class EdgeSplitter {
     private final RelationshipType selectedRelationshipType;
     private final RelationshipType remainingRelationshipType;
 
-    private final IdMap sourceNodes;
-    private final IdMap targetNodes;
+    private final RootNodeMapping sourceNodes;
+    private final RootNodeMapping targetNodes;
     private final long rootNodeCount;
 
     final Concurrency concurrency;
@@ -52,8 +51,8 @@ public abstract class EdgeSplitter {
     EdgeSplitter(
         Optional<Long> maybeSeed,
         long rootNodeCount,
-        IdMap sourceNodes,
-        IdMap targetNodes,
+        RootNodeMapping sourceNodes,
+        RootNodeMapping targetNodes,
         RelationshipType selectedRelationshipType,
         RelationshipType remainingRelationshipType,
         Concurrency concurrency
@@ -75,8 +74,8 @@ public abstract class EdgeSplitter {
         Optional<String> remainingRelPropertyKey
     ) {
         var rootNodeMapping = graph.rootNodeMapping();
-        var sourceMapping = sourceNodes.rootNodeMapping();
-        var targetMapping = targetNodes.rootNodeMapping();
+        var sourceMapping = sourceNodes;
+        var targetMapping = targetNodes;
         LongLongPredicate isValidNodePair = (
             s,
             t

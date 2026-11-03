@@ -64,16 +64,22 @@ class NodeClassificationToModelConverterTest {
 
         trainingStatistics.addTestScore(metric, 0.799999);
         trainingStatistics.addOuterTrainScore(metric, 0.666666);
-        trainingStatistics.addCandidateStats(new ModelCandidateStats(modelCandidate,
-            Map.of(metric, new EvaluationScores(0.89999, 0.79999, 0.99999)),
-            Map.of(metric, new EvaluationScores(0.649999, 0.499999, 0.7999999))
-        ));
+        trainingStatistics.addCandidateStats(
+            new ModelCandidateStats(
+                modelCandidate,
+                Map.of(metric, new EvaluationScores(0.89999, 0.79999, 0.99999)),
+                Map.of(metric, new EvaluationScores(0.649999, 0.499999, 0.7999999))
+            )
+        );
         var ncResult = new NodeClassificationTrainResult(classifier, trainingStatistics, classIdMap, classCounts);
         var pipeline = new NodeClassificationTrainingPipeline();
-        pipeline.nodePropertySteps().add(NodePropertyStepFactory.createNodePropertyStep(
-            "testProc",
-            Map.of("mutateProperty", "pr")
-        ));
+        pipeline.nodePropertySteps()
+            .add(
+                NodePropertyStepFactory.createNodePropertyStep(
+                    "testProc",
+                    Map.of("mutateProperty", "pr")
+                )
+            );
         pipeline.addFeatureStep(NodeFeatureStep.of("array"));
         pipeline.addFeatureStep(NodeFeatureStep.of("scalar"));
         pipeline.addFeatureStep(NodeFeatureStep.of("pr"));
@@ -93,8 +99,11 @@ class NodeClassificationToModelConverterTest {
 
         var originalSchema = MutableGraphSchema.builder()
             .nodeSchema(NodeSchema.builder().addLabel("M").build())
-            .relationshipSchema(MutableRelationshipSchema
-                .empty().addRelationshipType(RelationshipType.of("R"), Direction.UNDIRECTED))
+            .relationshipSchema(
+                MutableRelationshipSchema
+                    .empty()
+                    .addRelationshipType(RelationshipType.of("R"), Direction.UNDIRECTED)
+            )
             .build();
         var model = converter.toModel(ncResult, originalSchema).model();
 
@@ -116,11 +125,16 @@ class NodeClassificationToModelConverterTest {
         NodeClassificationPipelineModelInfo customInfo = model.customInfo();
 
         var expectedMetrics = Map.of(
-            metric.toString(), Map.of(
-              "test",  0.799999,
-              "outerTrain", 0.666666,
-              "validation", Map.of("avg", 0.649999, "max", 0.799999, "min", 0.499999),
-              "train",   Map.of("avg", 0.89999, "max", 0.99999, "min", 0.79999)
+            metric.toString(),
+            Map.of(
+                "test",
+                0.799999,
+                "outerTrain",
+                0.666666,
+                "validation",
+                Map.of("avg", 0.649999, "max", 0.799999, "min", 0.499999),
+                "train",
+                Map.of("avg", 0.89999, "max", 0.99999, "min", 0.79999)
             )
         );
 

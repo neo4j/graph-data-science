@@ -63,13 +63,15 @@ class OpenModelCatalogTest {
         for (int i = 0; i < allowedModelsCount; i++) {
             int modelIndex = i;
             assertDoesNotThrow(() -> {
-                modelCatalog.set(Model.of(
-                    new ModelType("testAlgo"),
-                    GRAPH_SCHEMA,
-                    1337L,
-                    TestTrainConfig.of(USERNAME, "testModel_" + modelIndex),
-                    new TestCustomInfo()
-                ));
+                modelCatalog.set(
+                    Model.of(
+                        new ModelType("testAlgo"),
+                        GRAPH_SCHEMA,
+                        1337L,
+                        TestTrainConfig.of(USERNAME, "testModel_" + modelIndex),
+                        new TestCustomInfo()
+                    )
+                );
             });
         }
 
@@ -83,7 +85,8 @@ class OpenModelCatalogTest {
 
         assertThatThrownBy(() -> modelCatalog.set(tippingModel))
             .isInstanceOf(IllegalStateException.class)
-            .hasMessageContaining(String.format(
+            .hasMessageContaining(
+                String.format(
                     Locale.ENGLISH,
                     "Storing more than `%d` models in the catalog is not available in openGDS.",
                     allowedModelsCount

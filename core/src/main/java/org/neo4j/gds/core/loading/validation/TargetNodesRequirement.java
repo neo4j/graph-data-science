@@ -65,7 +65,11 @@ public class TargetNodesRequirement implements GraphStoreFilteredETL {
         );
     }
 
-    static void verifyTargetNodes(GraphStore graphStore, Collection<NodeLabel> selectedLabels, TranslatedInputNodes targetNodes) {
+    static void verifyTargetNodes(
+        GraphStore graphStore,
+        Collection<NodeLabel> selectedLabels,
+        TranslatedInputNodes targetNodes
+    ) {
         nodesNotNegative(targetNodes.inputNodes(), TARGET_NODES_KEY);
 
         ConfigNodesValidations.nodesExistInGraph(

@@ -28,7 +28,6 @@ import org.neo4j.gds.api.FilteredIdMap;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.api.nodes.NodeLabelConsumer;
-import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.properties.relationships.ModifiableRelationshipCursor;
@@ -38,13 +37,11 @@ import org.neo4j.gds.api.properties.relationships.RelationshipWithPropertyConsum
 import org.neo4j.gds.api.schema.GraphSchema;
 import org.neo4j.gds.collections.ha.HugeIntArray;
 import org.neo4j.gds.config.ConcurrencyConfig;
-import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
 import org.neo4j.gds.core.utils.partition.Partition;
 import org.neo4j.gds.core.utils.partition.PartitionUtils;
 import org.neo4j.gds.utils.CloseableThreadLocal;
 
-import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.PrimitiveIterator;
@@ -52,7 +49,7 @@ import java.util.Set;
 import java.util.function.LongPredicate;
 import java.util.stream.Stream;
 
-public class NodeFilteredGraph extends CSRGraphAdapter implements FilteredIdMap {
+public class NodeFilteredGraph extends CSRGraphAdapter {
 
     private static final int NO_DEGREE = -1;
 
@@ -94,11 +91,6 @@ public class NodeFilteredGraph extends CSRGraphAdapter implements FilteredIdMap 
         var degreeCache = HugeIntArray.newArray(filteredIdMap.nodeCount());
         degreeCache.fill(NO_DEGREE);
         return degreeCache;
-    }
-
-    @Override
-    public NodeTranslator nodeTranslator() {
-        return filteredIdMap.nodeTranslator();
     }
 
     @Override
@@ -199,37 +191,6 @@ public class NodeFilteredGraph extends CSRGraphAdapter implements FilteredIdMap 
             .run();
 
         this.relationshipCount = tasks.stream().mapToLong(RelationshipCounter::relationshipCount).sum();
-    }
-
-    @Override
-    public long highestOriginalId() {
-        return filteredIdMap.highestOriginalId();
-    }
-
-    @Override
-    public long toMappedNodeId(long originalNodeId) {
-        return filteredIdMap.toMappedNodeId(originalNodeId);
-    }
-
-    @Override
-    public long toOriginalNodeId(long mappedNodeId) {
-        return filteredIdMap.toOriginalNodeId(mappedNodeId);
-    }
-
-
-    @Override
-    public long toFilteredNodeId(long rootNodeId) {
-        return filteredIdMap.toFilteredNodeId(rootNodeId);
-    }
-
-    @Override
-    public boolean containsOriginalId(long originalNodeId) {
-        return filteredIdMap.containsOriginalId(originalNodeId);
-    }
-
-    @Override
-    public boolean containsRootNodeId(long rootNodeId) {
-        return filteredIdMap.containsRootNodeId(rootNodeId);
     }
 
     @Override
@@ -340,11 +301,6 @@ public class NodeFilteredGraph extends CSRGraphAdapter implements FilteredIdMap 
     @Override
     public void forEachNodeLabel(long mappedNodeId, NodeLabelConsumer consumer) {
         filteredIdMap.forEachNodeLabel(mappedNodeId, consumer);
-    }
-
-    @Override
-    public Optional<FilteredIdMap> withFilteredLabels(Collection<NodeLabel> nodeLabels, Concurrency concurrency) {
-        return filteredIdMap.withFilteredLabels(nodeLabels, concurrency);
     }
 
     @Override

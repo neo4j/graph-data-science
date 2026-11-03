@@ -28,6 +28,7 @@ import org.neo4j.gds.api.GraphCharacteristics;
 import org.neo4j.gds.api.Topology;
 import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.NodeLabelConsumer;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.properties.relationships.RelationshipConsumer;
@@ -80,11 +81,6 @@ public final class UnionGraph implements CSRGraph {
     }
 
     @Override
-    public long highestOriginalId() {
-        return first.highestOriginalId();
-    }
-
-    @Override
     public GraphSchema schema() {
         return graphs
             .stream()
@@ -118,28 +114,8 @@ public final class UnionGraph implements CSRGraph {
     }
 
     @Override
-    public long toMappedNodeId(long originalNodeId) {
-        return first.toMappedNodeId(originalNodeId);
-    }
-
-    @Override
-    public String typeId() {
-        return first.typeId();
-    }
-
-    @Override
-    public long toOriginalNodeId(long mappedNodeId) {
-        return first.toOriginalNodeId(mappedNodeId);
-    }
-
-    @Override
     public RootNodeMapping rootNodeMapping() {
         return first.rootNodeMapping();
-    }
-
-    @Override
-    public boolean containsOriginalId(final long originalNodeId) {
-        return first.containsOriginalId(originalNodeId);
     }
 
     @Override
@@ -277,7 +253,7 @@ public final class UnionGraph implements CSRGraph {
             }
             remaining -= localDegree;
         }
-        return NOT_FOUND;
+        return NodeTranslator.NOT_FOUND;
     }
 
     @Override
@@ -360,7 +336,7 @@ public final class UnionGraph implements CSRGraph {
         first.addNodeLabel(nodeLabel);
     }
 
-    public void addNodeIdToLabel(long mappedNodeId, NodeLabel nodeLabel) {
-        first.addNodeIdToLabel(toOriginalNodeId(mappedNodeId), nodeLabel);
+    public void addNodeIdToLabel(long internalId, NodeLabel nodeLabel) {
+        first.addNodeIdToLabel(rootNodeMapping().toRootNodeId(internalId), nodeLabel);
     }
 }

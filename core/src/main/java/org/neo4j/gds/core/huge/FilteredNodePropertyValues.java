@@ -156,8 +156,8 @@ public abstract class FilteredNodePropertyValues implements NodePropertyValues {
         }
 
         @Override
-        protected long translateId(long nodeId) {
-            return rootNodeMapping.toRootNodeId(nodeId);
+        protected long translateId(long internalId) {
+            return filteredGraph.rootNodeMapping().toRootNodeId(internalId);
         }
     }
 

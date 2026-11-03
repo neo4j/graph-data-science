@@ -298,10 +298,12 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
             AllShortestPathsConfig::of
         );
 
-        return Stream.of(estimationModeBusinessFacade.allShortestPaths(
-            parsedConfiguration,
-            graphNameOrConfiguration
-        ));
+        return Stream.of(
+            estimationModeBusinessFacade.allShortestPaths(
+                parsedConfiguration,
+                graphNameOrConfiguration
+            )
+        );
     }
 
     @Override
@@ -338,7 +340,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
 
     @Override
     public Stream<BellmanFordMutateResult> bellmanFordMutate(String graphName, Map<String, Object> configuration) {
-        return stubs.bellmanFord().execute(graphName,configuration);
+        return stubs.bellmanFord().execute(graphName, configuration);
     }
 
     @Override
@@ -346,7 +348,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
-        return stubs.bellmanFord().estimate(graphNameOrConfiguration,algorithmConfiguration);
+        return stubs.bellmanFord().estimate(graphNameOrConfiguration, algorithmConfiguration);
     }
 
     @Override
@@ -414,7 +416,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         String graphName,
         Map<String, Object> configuration
     ) {
-        return stubs.bfs().execute(graphName,configuration);
+        return stubs.bfs().execute(graphName, configuration);
     }
 
     @Override
@@ -422,7 +424,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
-        return stubs.bfs().estimate(graphNameOrConfiguration,algorithmConfiguration);
+        return stubs.bfs().estimate(graphNameOrConfiguration, algorithmConfiguration);
     }
 
     @Override
@@ -474,7 +476,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
 
     @Override
     public Stream<PathFindingMutateResult> deltaSteppingMutate(String graphName, Map<String, Object> configuration) {
-        return stubs.deltaStepping().execute(graphName,configuration);
+        return stubs.deltaStepping().execute(graphName, configuration);
     }
 
     @Override
@@ -482,7 +484,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
-        return stubs.deltaStepping().estimate(graphNameOrConfiguration,algorithmConfiguration);
+        return stubs.deltaStepping().estimate(graphNameOrConfiguration, algorithmConfiguration);
     }
 
     @Override
@@ -570,7 +572,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
 
     @Override
     public Stream<PathFindingMutateResult> depthFirstSearchMutate(String graphName, Map<String, Object> configuration) {
-        return stubs.dfs().execute(graphName,configuration);
+        return stubs.dfs().execute(graphName, configuration);
     }
 
     @Override
@@ -578,7 +580,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
-        return stubs.dfs().estimate(graphNameOrConfiguration,algorithmConfiguration);
+        return stubs.dfs().estimate(graphNameOrConfiguration, algorithmConfiguration);
     }
 
 
@@ -641,7 +643,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
-        return stubs.maxFlow().estimate(graphNameOrConfiguration,algorithmConfiguration);
+        return stubs.maxFlow().estimate(graphNameOrConfiguration, algorithmConfiguration);
 
     }
 
@@ -741,9 +743,9 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
     @Override
     public Stream<MaxFlowStreamResult> mcmfStream(String graphName, Map<String, Object> configuration) {
         return streamModeBusinessFacade.minCostMaxFlow(
-                GraphName.parse(graphName),
-                configurationParser.parseConfiguration(configuration, MCMFStreamConfig::of),
-                new MCMFResultBuilderForStreamMode()
+            GraphName.parse(graphName),
+            configurationParser.parseConfiguration(configuration, MCMFStreamConfig::of),
+            new MCMFResultBuilderForStreamMode()
         );
     }
 
@@ -768,10 +770,10 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
             MCMFStatsConfig::of
         );
         return statsModeBusinessFacade.minCostMaxFlow(
-                GraphName.parse(graphName),
-                configuration,
-                new MCMFResultBuilderForStatsMode(configuration)
-            );
+            GraphName.parse(graphName),
+            configuration,
+            new MCMFResultBuilderForStatsMode(configuration)
+        );
     }
 
     @Override
@@ -816,7 +818,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         String graphName,
         Map<String, Object> configuration
     ) {
-        var resultBuilder  = new PrizeCollectingSteinerTreeResultBuilderForStreamMode();
+        var resultBuilder = new PrizeCollectingSteinerTreeResultBuilderForStreamMode();
 
         return streamModeBusinessFacade.prizeCollectingSteinerTree(
             GraphName.parse(graphName),
@@ -830,7 +832,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         String graphName,
         Map<String, Object> configuration
     ) {
-        return stubs.pcst().execute(graphName,configuration);
+        return stubs.pcst().execute(graphName, configuration);
     }
 
     @Override
@@ -838,7 +840,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
-        return stubs.pcst().estimate(graphNameOrConfiguration,algorithmConfiguration);
+        return stubs.pcst().estimate(graphNameOrConfiguration, algorithmConfiguration);
     }
 
     @Override
@@ -846,13 +848,12 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
-        return
-            Stream.of(
-                estimationModeBusinessFacade.prizeCollectingSteinerTree(
-                    configurationParser.parseConfiguration(algorithmConfiguration, PCSTStreamConfig::of),
-                    graphNameOrConfiguration
-                )
-            );
+        return Stream.of(
+            estimationModeBusinessFacade.prizeCollectingSteinerTree(
+                configurationParser.parseConfiguration(algorithmConfiguration, PCSTStreamConfig::of),
+                graphNameOrConfiguration
+            )
+        );
     }
 
     @Override
@@ -861,7 +862,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         Map<String, Object> configuration
     ) {
         var config = configurationParser.parseConfiguration(configuration, PCSTStatsConfig::of);
-        var resultBuilder  = new PrizeCollectingSteinerTreeResultBuilderForStatsMode(config);
+        var resultBuilder = new PrizeCollectingSteinerTreeResultBuilderForStatsMode(config);
 
         return statsModeBusinessFacade.prizeCollectingSteinerTree(
             GraphName.parse(graphName),
@@ -875,13 +876,12 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
-        return
-            Stream.of(
-                estimationModeBusinessFacade.prizeCollectingSteinerTree(
-                    configurationParser.parseConfiguration(algorithmConfiguration, PCSTStatsConfig::of),
-                    graphNameOrConfiguration
-                )
-            );
+        return Stream.of(
+            estimationModeBusinessFacade.prizeCollectingSteinerTree(
+                configurationParser.parseConfiguration(algorithmConfiguration, PCSTStatsConfig::of),
+                graphNameOrConfiguration
+            )
+        );
     }
 
     @Override
@@ -890,10 +890,10 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         Map<String, Object> configuration
     ) {
         var config = configurationParser.parseConfiguration(configuration, PCSTWriteConfig::of);
-        var resultBuilder  = new PrizeCollectingSteinerTreeResultBuilderForWriteMode();
+        var resultBuilder = new PrizeCollectingSteinerTreeResultBuilderForWriteMode();
 
-        return  Stream.of(
-                writeModeBusinessFacade.prizeCollectingSteinerTree(
+        return Stream.of(
+            writeModeBusinessFacade.prizeCollectingSteinerTree(
                 GraphName.parse(graphName),
                 config,
                 resultBuilder
@@ -906,13 +906,12 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
-        return
-            Stream.of(
-                estimationModeBusinessFacade.prizeCollectingSteinerTree(
-                    configurationParser.parseConfiguration(algorithmConfiguration, PCSTWriteConfig::of),
-                    graphNameOrConfiguration
-                )
-            );
+        return Stream.of(
+            estimationModeBusinessFacade.prizeCollectingSteinerTree(
+                configurationParser.parseConfiguration(algorithmConfiguration, PCSTWriteConfig::of),
+                graphNameOrConfiguration
+            )
+        );
     }
 
     @Override
@@ -973,7 +972,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
 
     @Override
     public Stream<RandomWalkMutateResult> randomWalkMutate(String graphName, Map<String, Object> configuration) {
-        return stubs.randomWalk().execute(graphName,configuration);
+        return stubs.randomWalk().execute(graphName, configuration);
     }
 
     @Override
@@ -981,7 +980,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
-        return stubs.randomWalk().estimate(graphNameOrConfiguration,algorithmConfiguration);
+        return stubs.randomWalk().estimate(graphNameOrConfiguration, algorithmConfiguration);
     }
 
     @Override
@@ -1021,7 +1020,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         String graphName,
         Map<String, Object> configuration
     ) {
-        return stubs.aStar().execute(graphName,configuration);
+        return stubs.aStar().execute(graphName, configuration);
     }
 
     @Override
@@ -1029,7 +1028,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
-        return stubs.aStar().estimate(graphNameOrConfiguration,algorithmConfiguration);
+        return stubs.aStar().estimate(graphNameOrConfiguration, algorithmConfiguration);
     }
 
     @Override
@@ -1102,7 +1101,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         String graphName,
         Map<String, Object> configuration
     ) {
-        return stubs.singlePairDijkstra().execute(graphName,configuration);
+        return stubs.singlePairDijkstra().execute(graphName, configuration);
     }
 
     @Override
@@ -1110,7 +1109,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
-        return stubs.singlePairDijkstra().estimate(graphNameOrConfiguration,algorithmConfiguration);
+        return stubs.singlePairDijkstra().estimate(graphNameOrConfiguration, algorithmConfiguration);
     }
 
     @Override
@@ -1184,7 +1183,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         String graphName,
         Map<String, Object> configuration
     ) {
-        return stubs.yens().execute(graphName,configuration);
+        return stubs.yens().execute(graphName, configuration);
     }
 
     @Override
@@ -1192,7 +1191,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
-        return stubs.yens().estimate(graphNameOrConfiguration,algorithmConfiguration);
+        return stubs.yens().estimate(graphNameOrConfiguration, algorithmConfiguration);
     }
 
     @Override
@@ -1260,7 +1259,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         String graphName,
         Map<String, Object> configuration
     ) {
-        return stubs.singleSourceDijktra().execute(graphName,configuration);
+        return stubs.singleSourceDijktra().execute(graphName, configuration);
     }
 
     @Override
@@ -1268,7 +1267,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
-        return stubs.singleSourceDijktra().estimate(graphNameOrConfiguration,algorithmConfiguration);
+        return stubs.singleSourceDijktra().estimate(graphNameOrConfiguration, algorithmConfiguration);
     }
 
     @Override
@@ -1331,7 +1330,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
 
     @Override
     public Stream<SpanningTreeMutateResult> spanningTreeMutate(String graphName, Map<String, Object> configuration) {
-        return  stubs.spanningTree().execute(graphName,configuration);
+        return stubs.spanningTree().execute(graphName, configuration);
     }
 
     @Override
@@ -1339,7 +1338,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
-        return stubs.spanningTree().estimate(graphNameOrConfiguration,algorithmConfiguration);
+        return stubs.spanningTree().estimate(graphNameOrConfiguration, algorithmConfiguration);
     }
 
     @Override
@@ -1421,7 +1420,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
 
     @Override
     public Stream<SteinerMutateResult> steinerTreeMutate(String graphName, Map<String, Object> configuration) {
-        return stubs.steinerTree().execute(graphName,configuration);
+        return stubs.steinerTree().execute(graphName, configuration);
     }
 
     @Override
@@ -1429,7 +1428,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
-        return stubs.steinerTree().estimate(graphNameOrConfiguration,algorithmConfiguration);
+        return stubs.steinerTree().estimate(graphNameOrConfiguration, algorithmConfiguration);
     }
 
     @Override
