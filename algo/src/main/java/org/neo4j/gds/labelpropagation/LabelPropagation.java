@@ -35,11 +35,10 @@ import org.neo4j.gds.core.utils.LazyBatchCollection;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-
-import static java.util.concurrent.TimeUnit.MICROSECONDS;
 
 public class LabelPropagation implements Algorithm<LabelPropagationResult> {
 
@@ -114,7 +113,7 @@ public class LabelPropagation implements Algorithm<LabelPropagationResult> {
             RunWithConcurrency.builder()
                 .concurrency(parameters.concurrency())
                 .tasks(stepRunners)
-                .waitTime(1L, MICROSECONDS)
+                .waitTime(Duration.ofNanos(1_000L))
                 .terminationFlag(terminationFlag)
                 .run();
             ++ranIterations;
@@ -161,7 +160,7 @@ public class LabelPropagation implements Algorithm<LabelPropagationResult> {
         RunWithConcurrency.builder()
             .concurrency(parameters.concurrency())
             .tasks(tasks)
-            .waitTime(1, MICROSECONDS)
+            .waitTime(Duration.ofNanos(1_000L))
             .terminationFlag(terminationFlag)
             .run();
         progressTracker.endSubTask();

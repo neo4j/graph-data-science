@@ -307,7 +307,6 @@ public final class ParallelUtil {
         runWithConcurrency(
             params.concurrency(),
             params.tasks(),
-            params.forceUsageOfExecutor(),
             params.waitNanos(),
             params.maxWaitRetries(),
             params.mayInterruptIfRunning(),
@@ -320,15 +319,13 @@ public final class ParallelUtil {
     private static void runWithConcurrency(
         Concurrency concurrency,
         Iterator<? extends Runnable> tasks,
-        boolean forceUsageOfExecutor,
         long waitNanos,
         long maxWaitRetries,
         boolean mayInterruptIfRunning,
         TerminationFlag terminationFlag,
         @Nullable ExecutorService executor
     ) {
-        // Params validation ensures that `forceUsageOfExecutor==true && canRunInParallel(executor)==false` cannot happen
-        if (!canRunInParallel(executor) || (concurrency.value() == 1 && !forceUsageOfExecutor)) { // concurrency.value() == 1 could be a method Concurrency#singleThreaded or something
+        if (!canRunInParallel(executor) || (concurrency.value() == 1)) { // concurrency.value() == 1 could be a method Concurrency#singleThreaded or something
             while (tasks.hasNext()) {
                 Runnable task = tasks.next();
                 terminationFlag.assertRunning();

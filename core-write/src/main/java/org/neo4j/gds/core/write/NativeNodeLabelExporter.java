@@ -29,9 +29,9 @@ import org.neo4j.gds.transaction.TransactionContext;
 import org.neo4j.gds.utility.StatementApi;
 import org.neo4j.internal.kernel.api.Write;
 
+import java.time.Duration;
 import java.util.Collection;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.LongAdder;
 import java.util.function.LongUnaryOperator;
 
@@ -152,7 +152,7 @@ public class NativeNodeLabelExporter extends StatementApi implements NodeLabelEx
             .concurrency(concurrency)
             .tasks(runnables)
             .maxWaitRetries(Integer.MAX_VALUE)
-            .waitTime(10L, TimeUnit.MICROSECONDS)
+            .waitTime(Duration.ofNanos(10_000L))
             .terminationFlag(terminationFlag)
             .executor(executorService)
             .mayInterruptIfRunning(false)

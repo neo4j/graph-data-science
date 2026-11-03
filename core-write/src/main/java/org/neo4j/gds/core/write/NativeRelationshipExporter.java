@@ -34,8 +34,8 @@ import org.neo4j.gds.utility.StatementApi;
 import org.neo4j.gds.utils.ExceptionUtil;
 import org.neo4j.internal.kernel.api.Write;
 
+import java.time.Duration;
 import java.util.Objects;
-import java.util.concurrent.TimeUnit;
 import java.util.function.LongUnaryOperator;
 
 import static org.neo4j.kernel.api.StatementConstants.NO_SUCH_PROPERTY_KEY;
@@ -106,7 +106,7 @@ public final class NativeRelationshipExporter extends StatementApi implements Re
                 .concurrency(RelationshipExporterBuilder.TYPED_DEFAULT_WRITE_CONCURRENCY)
                 .tasks(tasks)
                 .maxWaitRetries(Integer.MAX_VALUE)
-                .waitTime(10L, TimeUnit.MICROSECONDS)
+                .waitTime(Duration.ofNanos(10_000L))
                 .terminationFlag(terminationFlag)
                 .mayInterruptIfRunning(false)
                 .run();

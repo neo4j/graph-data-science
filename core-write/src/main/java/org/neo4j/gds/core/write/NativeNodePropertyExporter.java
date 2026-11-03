@@ -36,10 +36,10 @@ import org.neo4j.internal.kernel.api.Write;
 import org.neo4j.values.storable.Value;
 import org.neo4j.values.storable.VectorValue;
 
+import java.time.Duration;
 import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.LongAdder;
 import java.util.function.BooleanSupplier;
 import java.util.function.LongUnaryOperator;
@@ -71,18 +71,6 @@ public class NativeNodePropertyExporter extends StatementApi implements NodeProp
 
     public interface WriteConsumer {
         void accept(Write ops, long value) throws Exception;
-    }
-
-    NativeNodePropertyExporter(
-        TransactionContext tx,
-        long nodeCount,
-        LongUnaryOperator toOriginalId,
-        TerminationFlag terminationFlag,
-        ProgressTracker progressTracker,
-        Concurrency concurrency,
-        ExecutorService executorService
-    ) {
-        this(tx, nodeCount, toOriginalId, terminationFlag, progressTracker, concurrency, executorService, () -> true);
     }
 
     NativeNodePropertyExporter(
@@ -253,7 +241,7 @@ public class NativeNodePropertyExporter extends StatementApi implements NodeProp
             .concurrency(concurrency)
             .tasks(runnables)
             .maxWaitRetries(Integer.MAX_VALUE)
-            .waitTime(10L, TimeUnit.MICROSECONDS)
+            .waitTime(Duration.ofNanos(10_000L))
             .terminationFlag(terminationFlag)
             .executor(executorService)
             .mayInterruptIfRunning(false)

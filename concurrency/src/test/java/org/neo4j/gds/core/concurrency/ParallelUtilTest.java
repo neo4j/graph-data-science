@@ -28,6 +28,7 @@ import org.neo4j.function.ThrowingConsumer;
 import org.neo4j.gds.termination.TerminatedException;
 import org.neo4j.gds.termination.TerminationFlag;
 
+import java.time.Duration;
 import java.util.AbstractCollection;
 import java.util.Arrays;
 import java.util.Collection;
@@ -397,7 +398,7 @@ final class ParallelUtilTest {
                 .concurrency(new Concurrency(4))
                 .tasks(t)
                 .maxWaitRetries(10)
-                .waitTime(5, TimeUnit.MILLISECONDS)
+                .waitTime(Duration.ofMillis(5))
                 .executor(pool)
                 .run());
         } catch (IllegalThreadStateException e) {

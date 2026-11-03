@@ -24,17 +24,16 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.properties.relationships.RelationshipIterator;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
 import org.neo4j.gds.termination.TerminationFlag;
 import org.neo4j.gds.utils.CloseableThreadLocal;
 
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.TimeUnit;
 
 /**
  * Multi Source Breadth First Search implemented as described in [1].
@@ -189,23 +188,29 @@ public final class MultiSourceBFSAccessMethods {
      * Runs MS-BFS, possibly in parallel.
      */
     public void run(Concurrency concurrency) {
-        run(concurrency, DefaultPool.INSTANCE);
+        var builder = RunWithConcurrency.builder()
+            .concurrency(concurrency);
+        run(builder);
     }
 
     /**
      * Runs MS-BFS, possibly in parallel.
      */
     public void run(Concurrency concurrency, ExecutorService executor) {
+        var builder = RunWithConcurrency.builder()
+            .concurrency(concurrency)
+            .executor(executor);
+        run(builder);
+    }
+
+    private void run(RunWithConcurrency.Builder builder) {
         final int threads = numberOfThreads();
         var bfss = allSourceBfss(threads);
-
-        RunWithConcurrency.builder()
-            .concurrency(concurrency)
+        builder
             .tasks(bfss)
             .terminationFlag(terminationFlag)
             .maxWaitRetries((long) threads << 2)
-            .waitTime(100L, TimeUnit.MICROSECONDS)
-            .executor(executor)
+            .waitTime(Duration.ofNanos(100_000L))
             .run();
     }
 
