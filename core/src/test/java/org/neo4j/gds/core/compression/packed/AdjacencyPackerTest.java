@@ -34,12 +34,12 @@ import org.neo4j.gds.utils.GdsFeatureToggles;
 
 import java.util.Arrays;
 import java.util.Locale;
+import java.util.Random;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.neo4j.gds.SeededRandom.newRandom;
 import static org.neo4j.gds.core.compression.common.CursorUtil.decompressCursor;
 
 class AdjacencyPackerTest {
@@ -48,7 +48,7 @@ class AdjacencyPackerTest {
     @ParameterizedTest
     @EnumSource(GdsFeatureToggles.AdjacencyPackingStrategy.class)
     void roundtrip(GdsFeatureToggles.AdjacencyPackingStrategy strategy) {
-        var random = newRandom();
+        var random = SeededRandom.newRandom();
 
         var values = random.random().longs(256, 0, 1L << 50).toArray();
         Arrays.sort(values);
@@ -112,7 +112,7 @@ class AdjacencyPackerTest {
     @ParameterizedTest
     @EnumSource(GdsFeatureToggles.AdjacencyPackingStrategy.class)
     void compressRandomLongs(GdsFeatureToggles.AdjacencyPackingStrategy strategy) {
-        var random = newRandom();
+        var random = SeededRandom.newRandom();
         var data = random.random().longs(AdjacencyPacking.BLOCK_SIZE, 0, 1L << 50).toArray();
 
         TestAllocator.testCursor(strategy, data, data.length, Aggregation.NONE, (cursor, slice) -> {
@@ -132,7 +132,7 @@ class AdjacencyPackerTest {
     @ParameterizedTest
     @EnumSource(GdsFeatureToggles.AdjacencyPackingStrategy.class)
     void compressDuplicatedLongs(GdsFeatureToggles.AdjacencyPackingStrategy strategy) {
-        var random = newRandom();
+        var random = SeededRandom.newRandom();
         var data = LongStream.range(0, AdjacencyPacking.BLOCK_SIZE)
             .flatMap(value -> random.random().nextBoolean() ? LongStream.of(value) : LongStream.of(value, value))
             .limit(AdjacencyPacking.BLOCK_SIZE)
@@ -168,7 +168,7 @@ class AdjacencyPackerTest {
     @ParameterizedTest
     @EnumSource(GdsFeatureToggles.AdjacencyPackingStrategy.class)
     void compressRandomDuplicatedLongs(GdsFeatureToggles.AdjacencyPackingStrategy strategy) {
-        var random = newRandom();
+        var random = SeededRandom.newRandom();
         var data = random.random().longs(2 * AdjacencyPacking.BLOCK_SIZE, 0, 1L << 50)
             .distinct()
             .flatMap(value -> random.random().nextBoolean() ? LongStream.of(value) : LongStream.of(value, value))
@@ -229,7 +229,7 @@ class AdjacencyPackerTest {
     @MethodSource("strategyAndValueCount")
     void compressNonBlockAlignedRandomLongs(GdsFeatureToggles.AdjacencyPackingStrategy strategy, int valueCount) {
         assertThat(valueCount % AdjacencyPacking.BLOCK_SIZE).isNotEqualTo(0);
-        var random = newRandom();
+        var random = SeededRandom.newRandom();
         var data = random.random().longs(4242, 0, 1L << 50)
             .distinct()
             .limit(valueCount)
@@ -292,7 +292,7 @@ class AdjacencyPackerTest {
     @ParameterizedTest
     @MethodSource("strategyAndBlockSizes")
     void decompressRandomLongsViaCursor(GdsFeatureToggles.AdjacencyPackingStrategy strategy, int length) {
-        var random = newRandom();
+        var random = SeededRandom.newRandom();
         var data = random.random().longs(length, 0, 1L << 50).toArray();
         var alignedData = Arrays.copyOf(data, AdjacencyPackerUtil.align(length));
 
@@ -309,5 +309,14 @@ class AdjacencyPackerTest {
                 .as("compressed data did not roundtrip, seed = %d", random.seed())
                 .containsExactly(data);
         });
+    }
+
+    private record SeededRandom(Random random, long seed) {
+        private static SeededRandom newRandom() {
+            var random = new Random();
+            var seed = random.nextLong();
+            random.setSeed(seed);
+            return new SeededRandom(random, seed);
+        }
     }
 }
