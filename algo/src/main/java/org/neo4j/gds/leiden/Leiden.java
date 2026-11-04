@@ -23,6 +23,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.IdentityNodeTranslator;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.schema.Direction;
@@ -123,7 +124,7 @@ public class Leiden implements Algorithm<LeidenResult> {
         progressTracker.beginSubTask(/*Leiden*/);
         var workingGraph = rootGraph;
         // only consulted from iteration 1 on, after the first aggregation; iteration 0 uses root node ids directly
-        var workingNodeTranslator = NodeTranslator.IDENTITY;
+        NodeTranslator workingNodeTranslator = new IdentityNodeTranslator(workingGraph.nodeCount());
         var nodeCount = workingGraph.nodeCount();
         var localMoveCommunities = LeidenUtils.createStartingCommunities(nodeCount, seedValues.orElse(null));
 
@@ -283,7 +284,7 @@ public class Leiden implements Algorithm<LeidenResult> {
         boolean stoppedAtFirstIteration = didConverge && iteration == 0;
         if (stoppedAtFirstIteration) {
             var modularity = modularities[0];
-            return  LeidenResult.createWithoutDendrograms(
+            return LeidenResult.createWithoutDendrograms(
                 LeidenUtils.createStartingCommunities(rootGraph.nodeCount(), seedValues.orElse(null)),
                 1,
                 true,
@@ -349,9 +350,9 @@ public class Leiden implements Algorithm<LeidenResult> {
                 ),
                 Optional.empty()
             );
-            RunWithConcurrency.builder().
-                concurrency(concurrency).
-                tasks(tasks)
+            RunWithConcurrency.builder()
+                .concurrency(concurrency)
+                .tasks(tasks)
                 .run();
             totalVolume = volumeAdder.sum();
         } else {

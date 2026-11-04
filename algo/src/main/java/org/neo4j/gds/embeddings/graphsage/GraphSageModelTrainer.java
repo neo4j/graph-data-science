@@ -70,8 +70,24 @@ public class GraphSageModelTrainer {
     private final Layer[] layers;
     private final TerminationFlag terminationFlag;
 
-    public GraphSageModelTrainer(Log log, GraphSageTrainParameters parameters, int featureDimension, ExecutorService executor, ProgressTracker progressTracker, TerminationFlag terminationFlag) {
-        this(log, parameters, executor, progressTracker, terminationFlag, new SingleLabelFeatureFunction(), Collections.emptyList(), featureDimension);
+    public GraphSageModelTrainer(
+        Log log,
+        GraphSageTrainParameters parameters,
+        int featureDimension,
+        ExecutorService executor,
+        ProgressTracker progressTracker,
+        TerminationFlag terminationFlag
+    ) {
+        this(
+            log,
+            parameters,
+            executor,
+            progressTracker,
+            terminationFlag,
+            new SingleLabelFeatureFunction(),
+            Collections.emptyList(),
+            featureDimension
+        );
     }
 
     public GraphSageModelTrainer(
@@ -100,16 +116,24 @@ public class GraphSageModelTrainer {
 
     public static List<Task> progressTasks(
         Concurrency concurrency,
-        long numberOfBatches, int batchesPerIteration, int maxIterations, int epochs) {
+        long numberOfBatches,
+        int batchesPerIteration,
+        int maxIterations,
+        int epochs
+    ) {
         return List.of(
             Tasks.leaf("Prepare batches", concurrency, numberOfBatches),
             Tasks.iterativeDynamic(
                 "Train model",
-                concurrency, () -> List.of(Tasks.iterativeDynamic(
-                    "Epoch",
-                    concurrency, () -> List.of(Tasks.leaf("Iteration", concurrency, batchesPerIteration)),
-                    maxIterations
-                )),
+                concurrency,
+                () -> List.of(
+                    Tasks.iterativeDynamic(
+                        "Epoch",
+                        concurrency,
+                        () -> List.of(Tasks.leaf("Iteration", concurrency, batchesPerIteration)),
+                        maxIterations
+                    )
+                ),
                 epochs
             )
         );
@@ -140,7 +164,8 @@ public class GraphSageModelTrainer {
         int epochs = parameters.epochs();
 
         // if each batch is used more than once, we cache the tasks, otherwise we compute them lazily
-        boolean createBatchTasksEagerly = parameters.batchesPerIteration(graph.nodeCount()) * parameters.maxIterations() > extendedBatches.size();
+        boolean createBatchTasksEagerly = parameters.batchesPerIteration(graph.nodeCount()) * parameters
+            .maxIterations() > extendedBatches.size();
 
         for (int epoch = 1; epoch <= epochs && !converged; epoch++) {
             progressTracker.beginSubTask(/*Epoch*/);
@@ -152,14 +177,17 @@ public class GraphSageModelTrainer {
             if (createBatchTasksEagerly) {
                 List<BatchTask> tasksForEpoch = extendedBatches
                     .stream()
-                    .map(extendedBatch -> createBatchTask(
-                        extendedBatch,
-                        graph,
-                        features,
-                        layers,
-                        weights,
-                        epochLocalSeed
-                    )).toList();
+                    .map(
+                        extendedBatch -> createBatchTask(
+                            extendedBatch,
+                            graph,
+                            features,
+                            layers,
+                            weights,
+                            epochLocalSeed
+                        )
+                    )
+                    .toList();
 
                 batchTaskSampler = () -> IntStream
                     .range(0, parameters.batchesPerIteration(graph.nodeCount()))
@@ -168,14 +196,16 @@ public class GraphSageModelTrainer {
             } else {
                 batchTaskSampler = () -> IntStream
                     .range(0, parameters.batchesPerIteration(graph.nodeCount()))
-                    .mapToObj(__ -> createBatchTask(
-                        extendedBatches.get(random.nextInt(extendedBatches.size())),
-                        graph,
-                        features,
-                        layers,
-                        weights,
-                        epochLocalSeed
-                    ))
+                    .mapToObj(
+                        __ -> createBatchTask(
+                            extendedBatches.get(random.nextInt(extendedBatches.size())),
+                            graph,
+                            features,
+                            layers,
+                            weights,
+                            epochLocalSeed
+                        )
+                    )
                     .collect(Collectors.toList());
             }
 
@@ -233,14 +263,16 @@ public class GraphSageModelTrainer {
                 .flatMap(layerWeights -> layerWeights.stream().map(L2NormSquared::new))
                 .collect(Collectors.toList());
 
-            loss = new ElementSum(List.of(
-                lossWithoutPenalty,
-                new ConstantScale<>(
-                    new ElementSum(l2penalty),
-                    // we scale the penalty to achieve the same impact on the last (smaller) batch as on every other batch
-                    parameters.penaltyL2() * originalBatchSize / graph.nodeCount()
+            loss = new ElementSum(
+                List.of(
+                    lossWithoutPenalty,
+                    new ConstantScale<>(
+                        new ElementSum(l2penalty),
+                        // we scale the penalty to achieve the same impact on the last (smaller) batch as on every other batch
+                        parameters.penaltyL2() * originalBatchSize / graph.nodeCount()
+                    )
                 )
-            ));
+            );
         } else {
             loss = lossWithoutPenalty;
         }
@@ -273,7 +305,8 @@ public class GraphSageModelTrainer {
                 .tasks(sampledBatchTasks)
                 .executor(executor)
                 .run();
-            var avgLossPerNode = sampledBatchTasks.stream().mapToDouble(BatchTask::loss).sum() / sampledBatchTasks.size();
+            var avgLossPerNode = sampledBatchTasks.stream().mapToDouble(BatchTask::loss).sum() / sampledBatchTasks
+                .size();
             iterationLosses.add(avgLossPerNode);
             log.info(formatWithLocale("Average loss per node: %.10f", avgLossPerNode));
 
@@ -299,7 +332,11 @@ public class GraphSageModelTrainer {
         return new EpochResult(converged, iterationLosses);
     }
 
-    private record EpochResult(boolean converged, List<Double> losses) {}
+    private record EpochResult(
+        boolean converged,
+        List<Double> losses
+    ) {
+    }
 
     static class BatchTask implements Runnable {
 
@@ -366,17 +403,27 @@ public class GraphSageModelTrainer {
         @Override
         public Map<String, Object> toMap() {
             return Map.of(
-                "metrics", Map.of(
-                    "epochLosses", epochLosses(),
-                    "iterationLossesPerEpoch", iterationLossPerEpoch(),
-                    "didConverge", didConverge(),
-                    "ranEpochs", ranEpochs(),
-                    "ranIterationsPerEpoch", ranIterationsPerEpoch()
-            ));
+                "metrics",
+                Map.of(
+                    "epochLosses",
+                    epochLosses(),
+                    "iterationLossesPerEpoch",
+                    iterationLossPerEpoch(),
+                    "didConverge",
+                    didConverge(),
+                    "ranEpochs",
+                    ranEpochs(),
+                    "ranIterationsPerEpoch",
+                    ranIterationsPerEpoch()
+                )
+            );
         }
     }
 
-    public record ModelTrainResult(GraphSageTrainMetrics metrics, Layer[] layers) {
+    public record ModelTrainResult(
+        GraphSageTrainMetrics metrics,
+        Layer[] layers
+    ) {
         static ModelTrainResult of(
             List<List<Double>> iterationLossesPerEpoch,
             boolean converged,

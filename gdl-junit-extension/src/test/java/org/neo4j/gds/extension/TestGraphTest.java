@@ -24,7 +24,7 @@ import org.neo4j.gds.GdlSupport;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.CSRGraph;
-import org.neo4j.gds.api.nodes.NodeTranslator;
+import org.neo4j.gds.api.nodes.IdentityNodeTranslator;
 import org.neo4j.gds.core.huge.HugeGraph;
 import org.neo4j.gds.core.huge.UnionGraph;
 import org.neo4j.gds.gdl.GdlFactory;
@@ -48,7 +48,7 @@ class TestGraphTest {
                 .build()
                 .getGraph(NodeLabel.listOf("A", "B"), RelationshipType.listOf("T1", "T2"), Optional.empty()),
             (a) -> 0,
-            NodeTranslator.IDENTITY,
+            new IdentityNodeTranslator(3),
             "foo"
         );
         assertTrue(g.innerGraph() instanceof UnionGraph);
@@ -75,7 +75,7 @@ class TestGraphTest {
         org.neo4j.gds.TestGraph g = new org.neo4j.gds.TestGraph(
             bGraph,
             (a) -> a.equals("b") ? 1 : 2,
-            NodeTranslator.IDENTITY,
+            new IdentityNodeTranslator(3),
             "foo"
         );
         assertEquals(1, g.toOriginalNodeId("b"));

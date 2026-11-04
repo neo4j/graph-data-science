@@ -26,6 +26,7 @@ import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.algorithms.community.CommunityCompanion;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.IdentityNodeTranslator;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.properties.relationships.RelationshipIterator;
@@ -101,7 +102,12 @@ public final class Louvain implements Algorithm<LouvainResult> {
         this.trackIntermediateCommunities = trackIntermediateCommunities;
     }
 
-    public Louvain(Graph graph, LouvainParameters parameters, ProgressTracker progressTracker, TerminationFlag terminationFlag) {
+    public Louvain(
+        Graph graph,
+        LouvainParameters parameters,
+        ProgressTracker progressTracker,
+        TerminationFlag terminationFlag
+    ) {
         this(
             graph,
             parameters.concurrency(),
@@ -122,7 +128,7 @@ public final class Louvain implements Algorithm<LouvainResult> {
 
         Graph workingGraph = rootGraph;
         // only consulted from level 1 on, after the first aggregation; level 0 uses root node ids directly
-        NodeTranslator workingNodeTranslator = NodeTranslator.IDENTITY;
+        NodeTranslator workingNodeTranslator = new IdentityNodeTranslator(rootGraph.nodeCount());
         NodePropertyValues nextSeedingValues = seedingValues;
 
         boolean resized = false;
@@ -157,9 +163,7 @@ public final class Louvain implements Algorithm<LouvainResult> {
                 }
             };
 
-            if (workingGraph.nodeCount() == oldNodeCount
-                || workingGraph.nodeCount() == 1
-                || hasConverged()
+            if (workingGraph.nodeCount() == oldNodeCount || workingGraph.nodeCount() == 1 || hasConverged()
             ) {
                 resized = true;
                 resizeResultArrays();
@@ -267,13 +271,12 @@ public final class Louvain implements Algorithm<LouvainResult> {
         var relationshipCreators = PartitionUtils.rangePartition(
             concurrency,
             workingGraph.nodeCount(),
-            partition ->
-                new RelationshipCreator(
-                    relationshipsBuilder,
-                    modularityOptimizationResult,
-                    workingGraph.concurrentCopy(),
-                    partition
-                ),
+            partition -> new RelationshipCreator(
+                relationshipsBuilder,
+                modularityOptimizationResult,
+                workingGraph.concurrentCopy(),
+                partition
+            ),
             Optional.empty()
         );
 
@@ -289,7 +292,8 @@ public final class Louvain implements Algorithm<LouvainResult> {
 
         double previousModularity = modularities[ranLevels - 1];
         double currentModularity = modularities[ranLevels];
-        return !(currentModularity > previousModularity && Math.abs(currentModularity - previousModularity) > tolerance);
+        return !(currentModularity > previousModularity && Math
+            .abs(currentModularity - previousModularity) > tolerance);
     }
 
     private int levels() {
@@ -324,11 +328,11 @@ public final class Louvain implements Algorithm<LouvainResult> {
                 long communityId = modularityOptimizationResult.communityId(nodeId);
                 relationshipIterator.forEachRelationship(nodeId, 1.0, (source, target, property) -> {
                     //ignore scaling alltogether
-                        relationshipsBuilder.add(
-                            communityId,
-                            modularityOptimizationResult.communityId(target),
-                            property
-                        );
+                    relationshipsBuilder.add(
+                        communityId,
+                        modularityOptimizationResult.communityId(target),
+                        property
+                    );
 
 
                     return true;
