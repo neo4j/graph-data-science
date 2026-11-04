@@ -29,7 +29,6 @@ import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.beta.pregel.Pregel;
 import org.neo4j.gds.beta.pregel.PregelResult;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.termination.TerminationFlag;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 
@@ -87,9 +86,8 @@ public class AlgorithmGenerator {
             .addParameter(TerminationFlag.class, "terminationFlag")
             .addStatement("var computation = new $T()", typeNames.computation())
             .addStatement(
-                "this.pregelJob = $T.create(graph, configuration, computation, $T.INSTANCE, progressTracker, terminationFlag)",
-                Pregel.class,
-                DefaultPool.class
+                "this.pregelJob = $T.create(graph, configuration, computation, progressTracker, terminationFlag)",
+                Pregel.class
             ).build();
     }
 

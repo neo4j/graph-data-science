@@ -65,17 +65,6 @@ public final class Pregel<CONFIG extends PregelConfig> {
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
-        return create(graph, config, computation, DefaultPool.INSTANCE, progressTracker, terminationFlag);
-    }
-
-    public static <CONFIG extends PregelConfig> Pregel<CONFIG> create(
-        Graph graph,
-        CONFIG config,
-        BasePregelComputation<CONFIG> computation,
-        ExecutorService executor,
-        ProgressTracker progressTracker,
-        TerminationFlag terminationFlag
-    ) {
         // This prevents users from disabling concurrency
         // validation in custom PregelConfig implementations.
         // Creating a copy of the user config triggers the
@@ -96,7 +85,7 @@ public final class Pregel<CONFIG extends PregelConfig> {
             config,
             computation,
             NodeValue.of(computation.schema(config), graph.nodeCount(), config.concurrency()),
-            executor,
+            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         );
