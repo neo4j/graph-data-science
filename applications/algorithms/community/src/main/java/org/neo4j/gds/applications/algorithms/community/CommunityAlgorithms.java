@@ -299,7 +299,6 @@ public class CommunityAlgorithms {
         return new SpeakerListenerLPA(
             graph,
             configuration,
-            DefaultPool.INSTANCE,
             progressTracker,
             Optional.empty(),
             terminationFlag

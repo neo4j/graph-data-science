@@ -27,8 +27,6 @@ import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
-
 
 public class SpeakerListenerLPA implements Algorithm<PregelResult> {
     public static final String LABELS_PROPERTY = "communityIds";
@@ -37,13 +35,11 @@ public class SpeakerListenerLPA implements Algorithm<PregelResult> {
     private final TerminationFlag terminationFlag;
     private final Graph graph;
     private final SpeakerListenerLPAConfig config;
-    private final ExecutorService executorService;
     private final Optional<Long> seed;
 
     public SpeakerListenerLPA(
         Graph graph,
         SpeakerListenerLPAConfig config,
-        ExecutorService executorService,
         ProgressTracker progressTracker,
         Optional<Long> seed,
         TerminationFlag terminationFlag
@@ -52,7 +48,6 @@ public class SpeakerListenerLPA implements Algorithm<PregelResult> {
         this.terminationFlag = terminationFlag;
         this.graph = graph;
         this.config = config;
-        this.executorService = executorService;
         this.seed = seed;
     }
 
@@ -65,7 +60,6 @@ public class SpeakerListenerLPA implements Algorithm<PregelResult> {
             graph,
             config,
             computation,
-            executorService,
             progressTracker,
             terminationFlag
         ).run();

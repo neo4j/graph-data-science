@@ -89,7 +89,6 @@ public class CentralityAlgorithms {
             configuration,
             articleRankComputation,
             ARTICLE_RANK,
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         );
@@ -177,7 +176,6 @@ public class CentralityAlgorithms {
             configuration,
             eigenvectorComputation,
             EIGENVECTOR,
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         );
@@ -207,7 +205,6 @@ public class CentralityAlgorithms {
         var algorithm = new Hits(
             graph,
             configuration,
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         );
@@ -224,7 +221,6 @@ public class CentralityAlgorithms {
         var algorithm = new IndirectExposure(
             graph,
             configuration,
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         );
@@ -246,7 +242,6 @@ public class CentralityAlgorithms {
             configuration,
             pageRankComputation,
             PAGE_RANK,
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         );

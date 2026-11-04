@@ -26,20 +26,16 @@ import org.neo4j.gds.beta.pregel.PregelResult;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
-import java.util.concurrent.ExecutorService;
-
 public class Hits implements Algorithm<PregelResult> {
 
     private final ProgressTracker progressTracker;
     private final TerminationFlag terminationFlag;
     private final Graph graph;
     private final HitsConfig config;
-    private final ExecutorService executorService;
 
     public Hits(
         Graph graph,
         HitsConfig config,
-        ExecutorService executorService,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ){
@@ -47,7 +43,6 @@ public class Hits implements Algorithm<PregelResult> {
         this.terminationFlag = terminationFlag;
         this.graph = graph;
         this.config = config;
-        this.executorService = executorService;
     }
 
     @Override
@@ -59,7 +54,6 @@ public class Hits implements Algorithm<PregelResult> {
             graph,
             config,
             computation,
-            executorService,
             progressTracker,
             terminationFlag
         ).run();

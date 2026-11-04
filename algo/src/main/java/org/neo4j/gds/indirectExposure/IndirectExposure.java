@@ -24,6 +24,7 @@ import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.beta.pregel.Pregel;
+import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.utils.paged.HugeAtomicBitSet;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.degree.DegreeCentrality;
@@ -31,20 +32,16 @@ import org.neo4j.gds.degree.DegreeCentralityParameters;
 import org.neo4j.gds.degree.DegreeFunction;
 import org.neo4j.gds.termination.TerminationFlag;
 
-import java.util.concurrent.ExecutorService;
-
 public class IndirectExposure implements Algorithm<IndirectExposureResult> {
 
     private final ProgressTracker progressTracker;
     private final TerminationFlag terminationFlag;
     private final Graph graph;
     private final IndirectExposureConfig config;
-    private final ExecutorService executorService;
 
     public IndirectExposure(
         Graph graph,
         IndirectExposureConfig config,
-        ExecutorService executorService,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
@@ -52,7 +49,6 @@ public class IndirectExposure implements Algorithm<IndirectExposureResult> {
         this.terminationFlag = terminationFlag;
         this.graph = graph;
         this.config = config;
-        this.executorService = executorService;
     }
 
     @Override
@@ -74,7 +70,6 @@ public class IndirectExposure implements Algorithm<IndirectExposureResult> {
             graph,
             config,
             computation,
-            executorService,
             progressTracker,
             terminationFlag
         ).run();
@@ -94,7 +89,7 @@ public class IndirectExposure implements Algorithm<IndirectExposureResult> {
     private DegreeFunction totalTransfersFunction() {
         return new DegreeCentrality(
             this.graph,
-            this.executorService,
+            DefaultPool.INSTANCE,
             this.config.concurrency(),
             Orientation.NATURAL,
             this.config.hasRelationshipWeightProperty(),

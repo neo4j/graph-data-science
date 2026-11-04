@@ -30,7 +30,6 @@ import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.IdFunction;
@@ -149,7 +148,6 @@ class IndirectExposureTest {
         var result = new IndirectExposure(
             graph,
             config,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute();
@@ -217,7 +215,6 @@ class IndirectExposureTest {
         var result = new IndirectExposure(
             filteredGraph,
             config,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute();

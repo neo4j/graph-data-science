@@ -22,6 +22,7 @@ package org.neo4j.gds.beta.pregel;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodeproperties.ValueType;
 import org.neo4j.gds.beta.pregel.context.MasterComputeContext;
+import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ExecutorServiceUtil;
 import org.neo4j.gds.core.utils.paged.HugeAtomicBitSet;
 import org.neo4j.gds.mem.MemoryEstimation;
@@ -56,6 +57,16 @@ public final class Pregel<CONFIG extends PregelConfig> {
     private final TerminationFlag terminationFlag;
 
     private final ExecutorService executor;
+
+    public static <CONFIG extends PregelConfig> Pregel<CONFIG> create(
+        Graph graph,
+        CONFIG config,
+        BasePregelComputation<CONFIG> computation,
+        ProgressTracker progressTracker,
+        TerminationFlag terminationFlag
+    ) {
+        return create(graph, config, computation, DefaultPool.INSTANCE, progressTracker, terminationFlag);
+    }
 
     public static <CONFIG extends PregelConfig> Pregel<CONFIG> create(
         Graph graph,

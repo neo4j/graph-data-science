@@ -46,7 +46,6 @@ import org.neo4j.gds.core.ImmutableGraphDimensions;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -113,7 +112,6 @@ class PregelTest {
             graph,
             config,
             computation,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -130,7 +128,6 @@ class PregelTest {
             graph,
             config,
             new TestPregelComputation(),
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             () -> false
         );
@@ -170,7 +167,6 @@ class PregelTest {
             graph,
             config,
             computation,
-            DefaultPool.INSTANCE,
             progressTracker,
             TerminationFlag.RUNNING_TRUE
         ).run();
@@ -234,7 +230,6 @@ class PregelTest {
             graph,
             config,
             computation,
-            DefaultPool.INSTANCE,
             progressTracker,
             TerminationFlag.RUNNING_TRUE
         );
@@ -292,7 +287,6 @@ class PregelTest {
             graph,
             config,
             computation,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -313,7 +307,6 @@ class PregelTest {
             graph,
             config,
             new TestSendTo(),
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -339,7 +332,6 @@ class PregelTest {
             graph,
             config,
             new CompositeTestComputation(),
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -378,7 +370,6 @@ class PregelTest {
             graph,
             PregelConfigImpl.builder().maxIterations(4).partitioning(partitioning).build(),
             new TestMasterCompute(),
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -394,7 +385,6 @@ class PregelTest {
             graph,
             PregelConfigImpl.builder().maxIterations(4).partitioning(partitioning).build(),
             new TestMasterCompute(2),
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -612,7 +602,6 @@ class PregelTest {
             graph,
             config,
             new TestSendTo(),
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ));
@@ -636,7 +625,6 @@ class PregelTest {
             graph,
             config,
             new TestEmptyMessageInInitialSuperstep(),
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -857,7 +845,6 @@ class PregelTest {
             graph,
             PregelConfigImpl.builder().maxIterations(4).build(),
             new Bidirectional(),
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
