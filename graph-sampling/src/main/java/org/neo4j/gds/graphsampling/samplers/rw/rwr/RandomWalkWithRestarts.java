@@ -68,7 +68,7 @@ public class RandomWalkWithRestarts extends RandomWalkBasedNodesSampler {
         progressTracker.beginSubTask(/*Sample nodes*/);
 
         var seenNodes = SeenNodes.create(
-            inputGraph,
+            inputGraph.labelInformation(),
             progressTracker,
             terminationFlag,
             config.nodeLabelStratification(),
@@ -93,8 +93,9 @@ public class RandomWalkWithRestarts extends RandomWalkBasedNodesSampler {
             inputGraph.nodeCount()
         );
 
-        var tasks = ParallelUtil.tasks(concurrency, () ->
-            walkerProducer.getWalker(
+        var tasks = ParallelUtil.tasks(
+            concurrency,
+            () -> walkerProducer.getWalker(
                 seenNodes,
                 totalWeights,
                 QUALITY_THRESHOLD_BASE / concurrency.squared(),
@@ -128,13 +129,15 @@ public class RandomWalkWithRestarts extends RandomWalkBasedNodesSampler {
         if (config.nodeLabelStratification()) {
             return Tasks.task(
                 "Sample nodes",
-                concurrency, Tasks.leaf("Count node labels", concurrency, graphStore.nodeCount()),
+                concurrency,
+                Tasks.leaf("Count node labels", concurrency, graphStore.nodeCount()),
                 Tasks.leaf("Do random walks", concurrency, sampledNodes)
             );
         } else {
             return Tasks.task(
                 "Sample nodes",
-                concurrency, Tasks.leaf("Do random walks", concurrency, sampledNodes)
+                concurrency,
+                Tasks.leaf("Do random walks", concurrency, sampledNodes)
             );
         }
     }

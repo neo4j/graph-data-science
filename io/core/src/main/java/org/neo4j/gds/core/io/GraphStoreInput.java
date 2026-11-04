@@ -103,8 +103,8 @@ public final class GraphStoreInput {
         // prepared for more reserved ids. The only other option would
         // be to scan through all original ids in the id map and
         // perform individual checks with `IdValidator#isReservedId`.
-        if (idMappingType.highestId(nodeStore.idMap) >= IdValidator.INTEGER_MINUS_ONE
-            && idMappingType.contains(nodeStore.idMap, IdValidator.INTEGER_MINUS_ONE)) {
+        if (idMappingType.highestId(nodeStore.idMap) >= IdValidator.INTEGER_MINUS_ONE && idMappingType
+            .contains(nodeStore.idMap, IdValidator.INTEGER_MINUS_ONE)) {
             try {
                 // We try to encode the highest mapped neo id in order to check if we
                 // exceed the limit. This is the encoder used when using IdType.INTEGER
@@ -399,20 +399,21 @@ public final class GraphStoreInput {
             super(inputEntityIdVisitor);
             this.relationshipStore = relationshipStore;
 
-            this.relationshipConsumers = relationshipStore
-                .relationshipIterators
+            this.relationshipConsumers = relationshipStore.relationshipIterators
                 .entrySet()
                 .stream()
-                .collect(Collectors.toMap(
-                    Map.Entry::getKey,
-                    e -> new RelationshipConsumer(
-                        relationshipStore.idMap(),
-                        e.getKey().name,
-                        e.getValue().propertyKeys(),
-                        inputEntityIdVisitor,
-                        idMapFunction
+                .collect(
+                    Collectors.toMap(
+                        Map.Entry::getKey,
+                        e -> new RelationshipConsumer(
+                            relationshipStore.idMap(),
+                            e.getKey().name,
+                            e.getValue().propertyKeys(),
+                            inputEntityIdVisitor,
+                            idMapFunction
+                        )
                     )
-                ));
+                );
         }
 
         @Override

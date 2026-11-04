@@ -70,7 +70,7 @@ public class CommonNeighbourAwareRandomWalk extends RandomWalkBasedNodesSampler 
         progressTracker.beginSubTask(/*Sample nodes*/);
 
         var seenNodes = SeenNodes.create(
-            inputGraph,
+            inputGraph.labelInformation(),
             progressTracker,
             terminationFlag,
             config.nodeLabelStratification(),
@@ -92,8 +92,9 @@ public class CommonNeighbourAwareRandomWalk extends RandomWalkBasedNodesSampler 
         var initialStartQualities = InitialStartQualities.init(inputGraph.nodeCount(), rng, translatedStartNodes);
         Optional<HugeAtomicDoubleArray> totalWeights = initializeTotalWeights(config, inputGraph.nodeCount());
 
-        var tasks = ParallelUtil.tasks(concurrency, () ->
-            walkerProducer.getWalker(
+        var tasks = ParallelUtil.tasks(
+            concurrency,
+            () -> walkerProducer.getWalker(
                 seenNodes,
                 totalWeights,
                 QUALITY_THRESHOLD_BASE / concurrency.squared(),
@@ -153,18 +154,22 @@ public class CommonNeighbourAwareRandomWalk extends RandomWalkBasedNodesSampler 
         if (config.nodeLabelStratification()) {
             return Tasks.task(
                 "Sample nodes",
-                concurrency, Tasks.leaf("Count node labels", concurrency, graphStore.nodeCount()),
+                concurrency,
+                Tasks.leaf("Count node labels", concurrency, graphStore.nodeCount()),
                 Tasks.leaf(
                     "Do common neighbour aware random walks",
-                    concurrency, 10 * Math.round(graphStore.nodeCount() * config.samplingRatio())
+                    concurrency,
+                    10 * Math.round(graphStore.nodeCount() * config.samplingRatio())
                 )
             );
         } else {
             return Tasks.task(
                 "Sample nodes",
-                concurrency, Tasks.leaf(
+                concurrency,
+                Tasks.leaf(
                     "Do common neighbour aware random walks",
-                    concurrency, 10 * Math.round(graphStore.nodeCount() * config.samplingRatio())
+                    concurrency,
+                    10 * Math.round(graphStore.nodeCount() * config.samplingRatio())
                 )
             );
         }

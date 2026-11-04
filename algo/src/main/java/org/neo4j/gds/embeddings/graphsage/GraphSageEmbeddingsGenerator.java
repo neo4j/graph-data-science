@@ -112,7 +112,7 @@ public class GraphSageEmbeddingsGenerator {
             );
 
             Variable<Matrix> batchedFeaturesExtractor = featureFunction.apply(
-                graph,
+                graph.labelInformation(),
                 subGraphs.get(subGraphs.size() - 1).originalNodeIds(),
                 features
             );

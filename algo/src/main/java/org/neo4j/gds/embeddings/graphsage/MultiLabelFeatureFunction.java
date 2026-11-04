@@ -20,7 +20,7 @@
 package org.neo4j.gds.embeddings.graphsage;
 
 import org.neo4j.gds.NodeLabel;
-import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.NodeLabelConsumer;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.ml.core.Variable;
@@ -53,12 +53,16 @@ public class MultiLabelFeatureFunction implements FeatureFunction {
      * @return Create a matrix variable around a batch of nodes.
      */
     @Override
-    public Variable<Matrix> apply(Graph graph, long[] nodeIds, HugeObjectArray<double[]> features) {
+    public Variable<Matrix> apply(
+        LabelInformation labelInformation,
+        long[] nodeIds,
+        HugeObjectArray<double[]> features
+    ) {
         var labels = new NodeLabel[nodeIds.length];
         var consumer = new SingleNodeLabelConsumer();
 
         for (int i = 0; i < nodeIds.length; i++) {
-            graph.labelInformation().forEachNodeLabel(nodeIds[i], consumer);
+            labelInformation.forEachNodeLabel(nodeIds[i], consumer);
             labels[i] = consumer.nodeLabel;
         }
         return new LabelwiseFeatureProjection(nodeIds, features, weightsByLabel, projectedFeatureDimension, labels);

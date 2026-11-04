@@ -20,7 +20,7 @@
 package org.neo4j.gds.embeddings.graphsage;
 
 import org.jetbrains.annotations.NotNull;
-import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.ml.core.Variable;
 import org.neo4j.gds.ml.core.functions.LazyConstant;
@@ -30,7 +30,9 @@ public class SingleLabelFeatureFunction implements FeatureFunction {
 
     @Override
     public Variable<Matrix> apply(
-        Graph graph, long[] nodeIds, HugeObjectArray<double[]> features
+        LabelInformation labelInformation,
+        long[] nodeIds,
+        HugeObjectArray<double[]> features
     ) {
         int featureDimension = features.get(0).length;
         int[] dimension = {nodeIds.length, featureDimension};

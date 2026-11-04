@@ -23,7 +23,6 @@ import com.carrotsearch.hppc.LongLongHashMap;
 import com.carrotsearch.hppc.procedures.LongLongProcedure;
 import org.neo4j.gds.ElementIdentifier;
 import org.neo4j.gds.NodeLabel;
-import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
@@ -44,14 +43,14 @@ public final class NodeLabelHistogram {
     }
 
     public static Result compute(
-        Graph inputGraph,
+        LabelInformation inputLabelInformation,
         Concurrency concurrency,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
-        progressTracker.beginSubTaskWithSteps(/*Count node labels*/inputGraph.nodeCount());
+        progressTracker.beginSubTaskWithSteps(/*Count node labels*/inputLabelInformation.nodeCount());
 
-        var availableNodeLabels = inputGraph.labelInformation()
+        var availableNodeLabels = inputLabelInformation
             .availableNodeLabels()
             .stream()
             .sorted(Comparator.comparing(ElementIdentifier::name))
@@ -62,13 +61,13 @@ public final class NodeLabelHistogram {
 
         var tasks = PartitionUtils.rangePartition(
             concurrency,
-            inputGraph.nodeCount(),
+            inputLabelInformation.nodeCount(),
             partition -> (Runnable) () -> {
                 terminationFlag.assertRunning();
                 var labelCount = new LongLongHashMap();
                 partition.consume(nodeId -> {
                     labelCount.addTo(
-                        encodedLabelCombination(inputGraph.labelInformation(), availableNodeLabels, nodeId),
+                        encodedLabelCombination(inputLabelInformation, availableNodeLabels, nodeId),
                         1
                     );
                 });

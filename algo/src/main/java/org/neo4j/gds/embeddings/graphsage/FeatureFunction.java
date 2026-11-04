@@ -19,13 +19,13 @@
  */
 package org.neo4j.gds.embeddings.graphsage;
 
+import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.ml.core.Variable;
 import org.neo4j.gds.ml.core.tensor.Matrix;
-import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 
 public interface FeatureFunction {
 
-    Variable<Matrix> apply(Graph graph, long[] nodeIds, HugeObjectArray<double[]> features);
+    Variable<Matrix> apply(LabelInformation labelInformation, long[] nodeIds, HugeObjectArray<double[]> features);
 
 }

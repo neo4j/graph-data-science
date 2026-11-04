@@ -209,7 +209,7 @@ public class GraphSageModelTrainer {
         List<SubGraph> subGraphs = GraphSageHelper.subGraphsPerLayer(localGraph, extendedBatch, layers, localSeed);
 
         Variable<Matrix> batchedFeaturesExtractor = featureFunction.apply(
-            localGraph,
+            localGraph.labelInformation(),
             subGraphs.get(subGraphs.size() - 1).originalNodeIds(),
             features
         );

@@ -22,7 +22,7 @@ package org.neo4j.gds.graphsampling.samplers;
 import com.carrotsearch.hppc.LongLongHashMap;
 import com.carrotsearch.hppc.procedures.LongLongProcedure;
 import org.neo4j.gds.NodeLabel;
-import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.paged.HugeAtomicBitSet;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
@@ -41,7 +41,7 @@ public interface SeenNodes {
     long totalExpectedNodes();
 
     static SeenNodes create(
-        Graph inputGraph,
+        LabelInformation inputLabelInformation,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag,
         boolean nodeLabelStratification,
@@ -50,23 +50,23 @@ public interface SeenNodes {
     ) {
         if (nodeLabelStratification) {
             var nodeLabelHistogram = NodeLabelHistogram.compute(
-                inputGraph,
+                inputLabelInformation,
                 concurrency,
                 progressTracker,
                 terminationFlag
             );
 
-            return new SeenNodes.SeenNodesByLabelSet(inputGraph, nodeLabelHistogram, samplingRatio);
+            return new SeenNodes.SeenNodesByLabelSet(inputLabelInformation, nodeLabelHistogram, samplingRatio);
         }
 
         return new SeenNodes.GlobalSeenNodes(
-            HugeAtomicBitSet.create(inputGraph.nodeCount()),
-            Math.max(1, Math.round(inputGraph.nodeCount() * samplingRatio))
+            HugeAtomicBitSet.create(inputLabelInformation.nodeCount()),
+            Math.max(1, Math.round(inputLabelInformation.nodeCount() * samplingRatio))
         );
     }
 
     class SeenNodesByLabelSet implements SeenNodes {
-        private final Graph inputGraph;
+        private final LabelInformation inputLabelInformation;
         private final LongLongHashMap seenNodesPerLabels;
         private final LongLongHashMap expectedNodesPerLabels;
         private final NodeLabel[] availableNodeLabels;
@@ -74,13 +74,13 @@ public interface SeenNodes {
         private final long totalExpectedNodes;
 
         public SeenNodesByLabelSet(
-            Graph inputGraph,
+            LabelInformation inputLabelInformation,
             NodeLabelHistogram.Result nodeLabelHistogram,
             double samplingRatio
         ) {
-            this.inputGraph = inputGraph;
+            this.inputLabelInformation = inputLabelInformation;
             this.availableNodeLabels = nodeLabelHistogram.availableNodeLabels();
-            this.seenBitSet = HugeAtomicBitSet.create(inputGraph.nodeCount());
+            this.seenBitSet = HugeAtomicBitSet.create(inputLabelInformation.nodeCount());
 
             this.expectedNodesPerLabels = new LongLongHashMap(nodeLabelHistogram.histogram().size());
             this.seenNodesPerLabels = new LongLongHashMap(nodeLabelHistogram.histogram().size());
@@ -93,7 +93,7 @@ public interface SeenNodes {
 
         public boolean addNode(long nodeId) {
             var labelCombination = NodeLabelHistogram.encodedLabelCombination(
-                this.inputGraph.labelInformation(),
+                this.inputLabelInformation,
                 this.availableNodeLabels,
                 nodeId
             );
