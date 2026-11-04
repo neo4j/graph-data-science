@@ -21,8 +21,7 @@ package org.neo4j.gds.core.loading;
 
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.nodes.FilterableNodeTranslator;
-import org.neo4j.gds.api.nodes.NodeLabels;
-import org.neo4j.gds.api.nodes.NodeLabelsImpl;
+import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -36,7 +35,7 @@ public final class NodeFiltering {
     }
 
     public static Optional<FilteredNodes> filterByLabels(
-        NodeLabels rootNodeLabels,
+        LabelInformation rootNodeLabels,
         NodeTranslator rootTranslator,
         Collection<NodeLabel> nodeLabels,
         Concurrency concurrency
@@ -47,21 +46,20 @@ public final class NodeFiltering {
             );
         }
 
-        var rootLabelInformation = rootNodeLabels.labelInformation();
-        rootLabelInformation.validateNodeLabelFilter(nodeLabels);
+        rootNodeLabels.validateNodeLabelFilter(nodeLabels);
 
-        if (rootLabelInformation.isEmpty()) {
+        if (rootNodeLabels.isEmpty()) {
             return Optional.empty();
         }
 
-        if (nodeLabels.containsAll(rootLabelInformation.availableNodeLabels())) {
+        if (nodeLabels.containsAll(rootNodeLabels.availableNodeLabels())) {
             return Optional.empty();
         }
 
-        var unionBitSet = rootLabelInformation.unionBitSet(nodeLabels);
+        var unionBitSet = rootNodeLabels.unionBitSet(nodeLabels);
         var filteredTranslator = filterable.filteredNodeTranslator(unionBitSet, concurrency);
 
-        var filteredLabelInformation = rootLabelInformation.filter(
+        var filteredLabelInformation = rootNodeLabels.filter(
             nodeLabels,
             filteredTranslator.nodeCount(),
             filteredTranslator::toMappedNodeId
@@ -71,7 +69,7 @@ public final class NodeFiltering {
 
         var filteredNodes = new FilteredNodes(
             filteredTranslator.nodeCount(),
-            new NodeLabelsImpl(filteredLabelInformation),
+            filteredLabelInformation,
             filteredRootNodeMapping
         );
 
@@ -118,7 +116,7 @@ public final class NodeFiltering {
 
     public record FilteredNodes(
         long nodeCount,
-        NodeLabels nodeLabels,
+        LabelInformation nodeLabels,
         RootNodeMapping rootNodeMapping
     ) {
     }

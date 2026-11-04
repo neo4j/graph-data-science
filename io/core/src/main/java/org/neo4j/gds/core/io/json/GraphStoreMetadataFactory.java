@@ -34,7 +34,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 public final class GraphStoreMetadataFactory {
-    private GraphStoreMetadataFactory() {}
+    private GraphStoreMetadataFactory() {
+    }
 
     public static GraphStoreMetadata fromGraphStore(GraphStore graphStore, Config config) {
         var databaseInfo = toDatabaseInfo(graphStore.databaseInfo());
@@ -62,7 +63,9 @@ public final class GraphStoreMetadataFactory {
         );
     }
 
-    static DatabaseInfo.DatabaseLocation toDatabaseLocation(org.neo4j.gds.api.DatabaseInfo.DatabaseLocation databaseLocation) {
+    static DatabaseInfo.DatabaseLocation toDatabaseLocation(
+        org.neo4j.gds.api.DatabaseInfo.DatabaseLocation databaseLocation
+    ) {
         return switch (databaseLocation) {
             case LOCAL -> DatabaseInfo.DatabaseLocation.LOCAL;
             case REMOTE -> DatabaseInfo.DatabaseLocation.REMOTE;
@@ -83,10 +86,13 @@ public final class GraphStoreMetadataFactory {
             idMap.typeId(),
             idMap.nodeCount(),
             idMap.highestOriginalId(),
-            idMap.availableNodeLabels().stream()
-                .collect(Collectors.toMap(
+            idMap.labelInformation()
+                .availableNodeLabels()
+                .stream()
+                .collect(
+                    Collectors.toMap(
                         ElementIdentifier::name,
-                        idMap::nodeCount
+                        idMap.labelInformation()::nodeCountForLabel
                     )
                 )
         );
@@ -98,24 +104,32 @@ public final class GraphStoreMetadataFactory {
     ) {
         var inverseIndexedRelationshipTypes = graphStore.inverseIndexedRelationshipTypes();
 
-        return graphStore.relationshipTypes().stream()
+        return graphStore.relationshipTypes()
+            .stream()
             .filter(relationshipType -> relationships.containsKey(relationshipType))
-            .collect(Collectors.toMap(
-                RelationshipType::name,
-                relationshipType -> {
-                    var relationshipCount = graphStore.relationshipCount(relationshipType);
-                    var isInverseIndexed = inverseIndexedRelationshipTypes.contains(relationshipType);
-                    var properties = relationships.get(relationshipType);
-                    var propertyCount = graphStore.relationshipPropertyKeys(relationshipType).stream()
-                        .filter(property -> properties.contains(property))
-                        .collect(Collectors.toSet()).size();
+            .collect(
+                Collectors.toMap(
+                    RelationshipType::name,
+                    relationshipType -> {
+                        var relationshipCount = graphStore.relationshipCount(relationshipType);
+                        var isInverseIndexed = inverseIndexedRelationshipTypes.contains(relationshipType);
+                        var properties = relationships.get(relationshipType);
+                        var propertyCount = graphStore.relationshipPropertyKeys(relationshipType)
+                            .stream()
+                            .filter(property -> properties.contains(property))
+                            .collect(Collectors.toSet())
+                            .size();
 
-                    return new RelationshipInfo(relationshipCount, isInverseIndexed, propertyCount);
-                }
-            ));
+                        return new RelationshipInfo(relationshipCount, isInverseIndexed, propertyCount);
+                    }
+                )
+            );
     }
 
-    static Map<String, NodeSchema> toNodeSchema(org.neo4j.gds.api.schema.NodeSchema nodeSchema, Set<String> nodeProperties) {
+    static Map<String, NodeSchema> toNodeSchema(
+        org.neo4j.gds.api.schema.NodeSchema nodeSchema,
+        Set<String> nodeProperties
+    ) {
         var result = new HashMap<String, NodeSchema>();
 
         for (var entry : nodeSchema.entries().entrySet()) {
@@ -128,19 +142,19 @@ public final class GraphStoreMetadataFactory {
             } else {
                 var properties = propertySchemas.stream()
                     .filter(propertySchema -> nodeProperties.contains(propertySchema.key()))
-                    .collect(Collectors.toMap(
-                    PropertySchema::key,
-                    (propertySchema ->
-                        new org.neo4j.gds.core.io.json.NodePropertySchema(
-                            toValueType(propertySchema.valueType()),
-                            toDefaultValue(propertySchema.defaultValue()),
-                            toPropertyState(propertySchema.state()),
-                            propertySchema.dimension().isPresent()
-                                ? propertySchema.dimension().getAsInt()
-                                : null
+                    .collect(
+                        Collectors.toMap(
+                            PropertySchema::key,
+                            (propertySchema -> new org.neo4j.gds.core.io.json.NodePropertySchema(
+                                toValueType(propertySchema.valueType()),
+                                toDefaultValue(propertySchema.defaultValue()),
+                                toPropertyState(propertySchema.state()),
+                                propertySchema.dimension().isPresent()
+                                    ? propertySchema.dimension().getAsInt()
+                                    : null
+                            ))
                         )
-                    )
-                ));
+                    );
                 result.put(labelName, new NodeSchema(properties));
             }
         }
@@ -151,37 +165,42 @@ public final class GraphStoreMetadataFactory {
         org.neo4j.gds.api.schema.RelationshipSchema relationshipSchema,
         Map<RelationshipType, Set<String>> relationships
     ) {
-        return relationshipSchema.availableTypes().stream()
+        return relationshipSchema.availableTypes()
+            .stream()
             .filter(relationshipType -> relationships.containsKey(relationshipType))
-            .collect(Collectors.toMap(
-                RelationshipType::name,
-                relationshipType -> {
-                    var direction = toDirection(relationshipSchema, relationshipType);
-                    var properties = relationships.get(relationshipType);
-                    var propertySchemas = relationshipSchema.propertySchemasFor(relationshipType).stream()
-                        .filter(propertySchema -> properties.contains(propertySchema.key()))
-                        .collect(
-                        Collectors.toMap(
-                            PropertySchema::key,
-                            propertySchema -> {
-                                var valueType = toValueType(propertySchema.valueType());
-                                var defaultValue = toDefaultValue(propertySchema.defaultValue());
-                                var propertyState = toPropertyState(propertySchema.state());
-                                var aggregation = toAggregation(propertySchema.aggregation());
+            .collect(
+                Collectors.toMap(
+                    RelationshipType::name,
+                    relationshipType -> {
+                        var direction = toDirection(relationshipSchema, relationshipType);
+                        var properties = relationships.get(relationshipType);
+                        var propertySchemas = relationshipSchema.propertySchemasFor(relationshipType)
+                            .stream()
+                            .filter(propertySchema -> properties.contains(propertySchema.key()))
+                            .collect(
+                                Collectors.toMap(
+                                    PropertySchema::key,
+                                    propertySchema -> {
+                                        var valueType = toValueType(propertySchema.valueType());
+                                        var defaultValue = toDefaultValue(propertySchema.defaultValue());
+                                        var propertyState = toPropertyState(propertySchema.state());
+                                        var aggregation = toAggregation(propertySchema.aggregation());
 
-                                return new RelationshipPropertySchema(
-                                    valueType,
-                                    defaultValue,
-                                    propertyState,
-                                    aggregation
-                                );
+                                        return new RelationshipPropertySchema(
+                                            valueType,
+                                            defaultValue,
+                                            propertyState,
+                                            aggregation
+                                        );
 
-                            }
-                        ));
+                                    }
+                                )
+                            );
 
-                    return new RelationshipSchema(direction, propertySchemas);
-                }
-            ));
+                        return new RelationshipSchema(direction, propertySchemas);
+                    }
+                )
+            );
     }
 
     private static DefaultValue toDefaultValue(org.neo4j.gds.api.DefaultValue defaultValue) {
@@ -196,13 +215,16 @@ public final class GraphStoreMetadataFactory {
             case FLOAT_ARRAY -> ValueType.FLOAT_ARRAY;
             case LONG_ARRAY -> ValueType.LONG_ARRAY;
             case STRING -> throw new IllegalArgumentException(
-                "String value type is not supported in graph store metadata");
+                "String value type is not supported in graph store metadata"
+            );
             case UNTYPED_ARRAY -> throw new IllegalArgumentException(
-                "Untyped array value type is not supported in graph store metadata");
+                "Untyped array value type is not supported in graph store metadata"
+            );
             case FLOAT_VECTOR -> ValueType.FLOAT_VECTOR;
             case DOUBLE_VECTOR -> ValueType.DOUBLE_VECTOR;
             case UNKNOWN -> throw new IllegalArgumentException(
-                "Unknown value type is not supported in graph store metadata");
+                "Unknown value type is not supported in graph store metadata"
+            );
         };
     }
 
@@ -230,9 +252,14 @@ public final class GraphStoreMetadataFactory {
             case MAX -> Aggregation.MAX;
             case COUNT -> Aggregation.COUNT;
             case DEFAULT -> throw new IllegalArgumentException(
-                "Default aggregation is not supported in graph store metadata");
+                "Default aggregation is not supported in graph store metadata"
+            );
         };
     }
 
-    public static record Config(Set<String> nodeProperties, Map<RelationshipType, Set<String>> relationships) {}
+    public static record Config(
+        Set<String> nodeProperties,
+        Map<RelationshipType, Set<String>> relationships
+    ) {
+    }
 }

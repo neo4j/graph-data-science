@@ -88,7 +88,7 @@ class NodeFilteredGraphTest {
 
         unfilteredGraph.forEachNode(nodeId -> {
             long filteredNodeId = filteredGraph.rootNodeMapping().fromRootNodeId(nodeId);
-            if (unfilteredGraph.hasLabel(nodeId, filterLabel)) {
+            if (unfilteredGraph.labelInformation().hasLabel(nodeId, filterLabel)) {
                 assertThat(filteredNodeTranslator.toOriginalNodeId(filteredNodeId))
                     .isEqualTo(unfilteredNodeTranslator.toOriginalNodeId(nodeId));
             } else {
@@ -206,8 +206,8 @@ class NodeFilteredGraphTest {
         var personLabel = NodeLabel.of("Person");
         var personGraph = graphStore.getGraph(personLabel);
 
-        assertThat(personGraph.nodeCount()).isEqualTo(personGraph.nodeCount(personLabel));
-        assertThat(personGraph.nodeCount(personLabel)).isEqualTo(4);
+        assertThat(personGraph.nodeCount()).isEqualTo(personGraph.labelInformation().nodeCountForLabel(personLabel));
+        assertThat(personGraph.labelInformation().nodeCountForLabel(personLabel)).isEqualTo(4);
     }
 
     @Test
@@ -218,11 +218,11 @@ class NodeFilteredGraphTest {
 
         for (var variable : List.of("a", "b", "c", "d")) {
             long filteredId = toFilteredId.apply(variable);
-            assertThat(personGraph.nodeLabels(filteredId)).containsExactly(person);
-            assertThat(personGraph.hasLabel(filteredId, person)).isTrue();
+            assertThat(personGraph.labelInformation().nodeLabelsForNodeId(filteredId)).containsExactly(person);
+            assertThat(personGraph.labelInformation().hasLabel(filteredId, person)).isTrue();
 
             var labels = new ArrayList<NodeLabel>();
-            personGraph.forEachNodeLabel(filteredId, label -> labels.add(label));
+            personGraph.labelInformation().forEachNodeLabel(filteredId, label -> labels.add(label));
             assertThat(labels).containsExactly(person);
         }
     }
@@ -234,13 +234,18 @@ class NodeFilteredGraphTest {
         var personGraph = graphStore.getGraph(person);
         long b = filteredIdFunction(personGraph).apply("b");
 
-        assertThat(graphStore.nodes().nodeLabels(graphStore.nodes().toMappedNodeId(idFunction.of("b"))))
+        assertThat(
+            graphStore.nodes()
+                .labelInformation()
+                .nodeLabelsForNodeId(graphStore.nodes().toMappedNodeId(idFunction.of("b")))
+        )
             .containsExactlyInAnyOrder(person, ignore);
 
-        assertThat(personGraph.availableNodeLabels()).containsExactly(person);
-        assertThat(personGraph.nodeLabels(b)).containsExactly(person);
-        assertThat(personGraph.hasLabel(b, ignore)).isFalse();
-        assertThatThrownBy(() -> personGraph.nodeCount(ignore)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(personGraph.labelInformation().availableNodeLabels()).containsExactly(person);
+        assertThat(personGraph.labelInformation().nodeLabelsForNodeId(b)).containsExactly(person);
+        assertThat(personGraph.labelInformation().hasLabel(b, ignore)).isFalse();
+        assertThatThrownBy(() -> personGraph.labelInformation().nodeCountForLabel(ignore))
+            .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
@@ -263,7 +268,7 @@ class NodeFilteredGraphTest {
         var personGraph = graphStore.getGraph(person);
 
         var nodeIds = new ArrayList<Long>();
-        personGraph.nodeIterator(Set.of(person)).forEachRemaining((LongConsumer) nodeIds::add);
+        personGraph.labelInformation().nodeIterator(Set.of(person)).forEachRemaining((LongConsumer) nodeIds::add);
 
         assertThat(nodeIds).containsExactly(0L, 1L, 2L, 3L);
     }
@@ -278,17 +283,9 @@ class NodeFilteredGraphTest {
         graphStore.addNodeLabel(newLabel);
         graphStore.nodes().labelInformation().addNodeIdToLabel(0, newLabel);
 
-        assertThat(unfilteredGraph.availableNodeLabels()).contains(newLabel);
-        assertThat(unfilteredGraph.hasLabel(0, newLabel)).isTrue();
-        assertThat(filteredGraph.availableNodeLabels()).containsExactly(NodeLabel.of("B"));
-    }
-
-    @Test
-    void shouldThrowWhenAddingNodeLabel() {
-        var personGraph = graphStore.getGraph(NodeLabel.of("Person"));
-
-        assertThatThrownBy(() -> personGraph.addNodeLabel(NodeLabel.of("New")))
-            .isInstanceOf(UnsupportedOperationException.class);
+        assertThat(unfilteredGraph.labelInformation().availableNodeLabels()).contains(newLabel);
+        assertThat(unfilteredGraph.labelInformation().hasLabel(0, newLabel)).isTrue();
+        assertThat(filteredGraph.labelInformation().availableNodeLabels()).containsExactly(NodeLabel.of("B"));
     }
 
     @Test

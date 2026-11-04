@@ -26,7 +26,7 @@ import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.TranslatedInputNodes;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.IdMap;
-import org.neo4j.gds.api.nodes.NodeLabels;
+import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.utils.StringFormatting;
 import org.neo4j.gds.utils.StringJoining;
 
@@ -102,7 +102,7 @@ public final class ConfigNodesValidations {
             filteredNodeLabels,
             nodes.inputNodes(),
             parameterKey,
-            targetNode -> isNodeMissing(filteredNodeLabels, graphStore.nodes(), targetNode)
+            targetNode -> isNodeMissing(filteredNodeLabels, graphStore.nodes().labelInformation(), targetNode)
         );
     }
 
@@ -156,7 +156,7 @@ public final class ConfigNodesValidations {
             graphStore,
             filteredNodeLabels,
             parameterKey,
-            () -> isNodeMissing(filteredNodeLabels, graphStore.nodes(), node.node()),
+            () -> isNodeMissing(filteredNodeLabels, graphStore.nodes().labelInformation(), node.node()),
             node.node()
         );
     }
@@ -206,16 +206,16 @@ public final class ConfigNodesValidations {
     ) {
         if (!idMap.containsOriginalId(neoNodeId)) return true;
 
-        return isNodeMissing(filteredNodeLabels, idMap, idMap.toMappedNodeId(neoNodeId));
+        return isNodeMissing(filteredNodeLabels, idMap.labelInformation(), idMap.toMappedNodeId(neoNodeId));
     }
 
     private static boolean isNodeMissing(
         Collection<NodeLabel> filteredNodeLabels,
-        NodeLabels nodeLabels,
+        LabelInformation labelInformation,
         long nodeId
     ) {
-        return nodeLabels
-            .nodeLabels(nodeId)
+        return labelInformation
+            .nodeLabelsForNodeId(nodeId)
             .stream()
             .noneMatch(filteredNodeLabels::contains);
     }

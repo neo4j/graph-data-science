@@ -133,7 +133,7 @@ public class WriteNodePropertiesApplication {
         try {
             var exporter = nodePropertyExporterBuilder
                 .withNodeTranslator(nodeTranslator)
-                .withNodeLabels(subGraph.availableNodeLabels())
+                .withNodeLabels(subGraph.labelInformation().availableNodeLabels())
                 .withTerminationFlag(terminationFlag)
                 .parallel(DefaultPool.INSTANCE, config.writeConcurrency())
                 .withProgressTracker(progressTracker)

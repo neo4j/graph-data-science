@@ -383,7 +383,11 @@ final class NodeSimilarityTest {
             TerminationFlag.RUNNING_TRUE,
             false
         );
-        Graph similarityGraph = asGraph(graphBuilder.build(nodeSimilarityResult).graph(), graph.nodeCount(), graph);
+        Graph similarityGraph = asGraph(
+            graphBuilder.build(nodeSimilarityResult).graph(),
+            graph.nodeCount(),
+            graph.labelInformation()
+        );
 
         assertGraphEquals(
             orientation == REVERSE
@@ -464,7 +468,7 @@ final class NodeSimilarityTest {
         Graph similarityGraph = asGraph(
             graphBuilder.build(nodeSimilarityResult).graph(),
             graph.nodeCount(),
-            graph,
+            graph.labelInformation(),
             "SIMILAR"
         );
 
@@ -654,7 +658,7 @@ final class NodeSimilarityTest {
         Graph resultGraph = asGraph(
             graphBuilder.build(nodeSimilarityResult).graph(),
             graph.nodeCount(),
-            graph,
+            graph.labelInformation(),
             "SIMILAR"
         );
 
@@ -720,7 +724,11 @@ final class NodeSimilarityTest {
             TerminationFlag.RUNNING_TRUE,
             false
         );
-        var resultGraph = asGraph(graphBuilder.build(nodeSimilarityResult).graph(), graph.nodeCount(), graph);
+        var resultGraph = asGraph(
+            graphBuilder.build(nodeSimilarityResult).graph(),
+            graph.nodeCount(),
+            graph.labelInformation()
+        );
         assertEquals(
             orientation == REVERSE ? COMPARED_ITEMS : COMPARED_PERSONS,
             nodeSimilarityResult.comparedNodes()

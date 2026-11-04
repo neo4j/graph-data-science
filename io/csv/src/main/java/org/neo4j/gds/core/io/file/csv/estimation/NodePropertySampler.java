@@ -60,7 +60,7 @@ final class NodePropertySampler {
         var random = ThreadLocalRandom.current();
         for (long i = 0; i < nodesToSample; i++) {
             var nodeId = random.nextLong(graphStore.nodeCount());
-            var labels = graphStore.nodes().nodeLabels(nodeId);
+            var labels = graphStore.nodes().labelInformation().nodeLabelsForNodeId(nodeId);
 
             var schemaSample = schemaSamples.computeIfAbsent(labels, (l) -> new NodeLabelSample(graphStore, l));
             schemaSample.sample(nodeId);
@@ -73,7 +73,8 @@ final class NodePropertySampler {
                 var relativeSampleSize = nodeLabelSample.encounters() / (double) nodesToSample;
                 var averageEntrySize = nodeLabelSample.averageEntrySize();
                 return Math.round(relativeSampleSize * averageEntrySize);
-            }).sum();
+            })
+            .sum();
     }
 
     /**
@@ -103,10 +104,11 @@ final class NodePropertySampler {
             return propertyCharactersSamples
                 .values()
                 .stream()
-                .mapToInt(propertySamples ->
-                    propertySamples
+                .mapToInt(
+                    propertySamples -> propertySamples
                         .stream()
-                        .reduce(0, Integer::sum) / propertySamples.size() + 1)
+                        .reduce(0, Integer::sum) / propertySamples.size() + 1
+                )
                 .sum();
         }
 

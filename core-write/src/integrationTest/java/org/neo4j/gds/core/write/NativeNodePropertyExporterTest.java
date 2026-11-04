@@ -251,7 +251,7 @@ class NativeNodePropertyExporterTest extends BaseTest {
             () -> false
         )
             .withNodeTranslator(idMap.nodeTranslator())
-            .withNodeLabels(idMap.availableNodeLabels())
+            .withNodeLabels(idMap.labelInformation().availableNodeLabels())
             .withTerminationFlag(TerminationFlag.RUNNING_TRUE)
             .build();
 
@@ -273,7 +273,7 @@ class NativeNodePropertyExporterTest extends BaseTest {
             () -> true
         )
             .withNodeTranslator(idMap.nodeTranslator())
-            .withNodeLabels(idMap.availableNodeLabels())
+            .withNodeLabels(idMap.labelInformation().availableNodeLabels())
             .withTerminationFlag(TerminationFlag.RUNNING_TRUE)
             .build();
 
@@ -298,7 +298,7 @@ class NativeNodePropertyExporterTest extends BaseTest {
             () -> false
         )
             .withNodeTranslator(idMap.nodeTranslator())
-            .withNodeLabels(idMap.availableNodeLabels())
+            .withNodeLabels(idMap.labelInformation().availableNodeLabels())
             .withTerminationFlag(TerminationFlag.RUNNING_TRUE)
             .build();
 
@@ -353,7 +353,7 @@ class NativeNodePropertyExporterTest extends BaseTest {
         var idMap = new DirectIdMap(3);
         var exporter = new NativeNodePropertiesExporterBuilder(TestSupport.fullAccessTransaction(db), () -> true)
             .withNodeTranslator(idMap.nodeTranslator())
-            .withNodeLabels(idMap.availableNodeLabels())
+            .withNodeLabels(idMap.labelInformation().availableNodeLabels())
             .withTerminationFlag(terminationFlag)
             .parallel(executorService, new Concurrency(4))
             .build();

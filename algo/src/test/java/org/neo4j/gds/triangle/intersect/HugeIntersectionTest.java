@@ -57,14 +57,19 @@ final class HugeIntersectionTest {
 
         var intersect = RelationshipIntersectFactoryLocator.lookup(graph)
             .orElseThrow(IllegalArgumentException::new)
-            .load(graph, Long.MAX_VALUE, new LabelFilterChecker(Collections.emptyList(), graph::hasLabel));
+            .load(
+                graph,
+                Long.MAX_VALUE,
+                new LabelFilterChecker(Collections.emptyList(), graph.labelInformation()::hasLabel)
+            );
 
         var start1 = Math.min(nodeTranslator.toMappedNodeId(DEGREE + 1), nodeTranslator.toMappedNodeId(DEGREE));
         var start2 = Math.max(nodeTranslator.toMappedNodeId(DEGREE + 1), nodeTranslator.toMappedNodeId(DEGREE));
 
 
         intersect.intersectAll(
-            start2, (a, b, c) -> {
+            start2,
+            (a, b, c) -> {
                 Long next = targetIterator.next();
                 var targetMappedId = nodeTranslator.toMappedNodeId(next);
                 assertThat(a).isEqualTo(targetMappedId);

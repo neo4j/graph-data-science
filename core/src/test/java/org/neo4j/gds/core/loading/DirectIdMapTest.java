@@ -35,10 +35,12 @@ class DirectIdMapTest {
         idMap.labelInformation().addNodeIdToLabel(1, newLabel);
 
         assertThat(idMap.labelInformation().isSingleLabel()).isFalse();
-        assertThat(idMap.availableNodeLabels()).containsExactlyInAnyOrder(NodeLabel.ALL_NODES, newLabel);
-        assertThat(idMap.nodeLabels(0)).containsExactly(NodeLabel.ALL_NODES);
-        assertThat(idMap.nodeLabels(1)).containsExactlyInAnyOrder(NodeLabel.ALL_NODES, newLabel);
-        assertThat(idMap.hasLabel(1, newLabel)).isTrue();
-        assertThat(idMap.nodeCount(newLabel)).isEqualTo(1);
+        assertThat(idMap.labelInformation().availableNodeLabels())
+            .containsExactlyInAnyOrder(NodeLabel.ALL_NODES, newLabel);
+        assertThat(idMap.labelInformation().nodeLabelsForNodeId(0)).containsExactly(NodeLabel.ALL_NODES);
+        assertThat(idMap.labelInformation().nodeLabelsForNodeId(1))
+            .containsExactlyInAnyOrder(NodeLabel.ALL_NODES, newLabel);
+        assertThat(idMap.labelInformation().hasLabel(1, newLabel)).isTrue();
+        assertThat(idMap.labelInformation().nodeCountForLabel(newLabel)).isEqualTo(1);
     }
 }

@@ -56,7 +56,7 @@ class HugeGraphCursorReuseTest {
 
         var mockGraph = HugeGraph.create(
             baseGraph.nodeCount(),
-            baseGraph,
+            baseGraph.labelInformation(),
             baseGraph.schema(),
             baseGraph.characteristics,
             Map.of(),

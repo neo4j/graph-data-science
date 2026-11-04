@@ -78,7 +78,11 @@ public class KSpanningTreeWriteStep implements WriteStep<SpanningTree, Void> {
         var progressTracker = TaskProgressTracker.create(
             log,
             new LoggerForProgressTrackingAdapter(log),
-            NodePropertyExporter.baseTask(AlgorithmLabel.KSpanningTree.asString(), writeConcurrency, graphResources.graph().nodeCount()),
+            NodePropertyExporter.baseTask(
+                AlgorithmLabel.KSpanningTree.asString(),
+                writeConcurrency,
+                graphResources.graph().nodeCount()
+            ),
             writeConcurrency,
             requestScopedDependencies.correlationId(),
             taskRegistry
@@ -86,7 +90,7 @@ public class KSpanningTreeWriteStep implements WriteStep<SpanningTree, Void> {
 
         var nodePropertyExporter = writeContext.nodePropertyExporterBuilder()
             .withNodeTranslator(graphResources.nodeTranslator())
-            .withNodeLabels(graphResources.graph().availableNodeLabels())
+            .withNodeLabels(graphResources.graph().labelInformation().availableNodeLabels())
             .withTerminationFlag(requestScopedDependencies.terminationFlag())
             .withProgressTracker(progressTracker)
             .withResultStore(resultStoreResolver.apply(graphResources.resultStore()))

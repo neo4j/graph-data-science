@@ -60,8 +60,7 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 class RandomWalkWithRestartsTest {
 
     @GdlGraph(idOffset = 42)
-    private static final String DB_CYPHER =
-        "CREATE" +
+    private static final String DB_CYPHER = "CREATE" +
         "  (x:Z {prop: 42})" +
         ", (x1:Z {prop: 43})" +
         ", (x2:Z {prop: 44})" +
@@ -104,7 +103,10 @@ class RandomWalkWithRestartsTest {
     @Inject
     private NodeTranslator tinyNodeTranslator;
 
-    record GraphAndTranslator(Graph graph, NodeTranslator nodeTranslator) {
+    record GraphAndTranslator(
+        Graph graph,
+        NodeTranslator nodeTranslator
+    ) {
     }
 
     GraphAndTranslator getGraphAndNodeTranslator(RandomWalkWithRestartsConfig config) {
@@ -175,9 +177,9 @@ class RandomWalkWithRestartsTest {
             assertThat(nodes.cardinality()).isEqualTo(3L);
             assertThat(nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x1")))).isFalse();
 
-            if (nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x"))) &&
-                !nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x2"))) &&
-                nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x3")))
+            if (nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x"))) && !nodes
+                .get(nodeTranslator.toMappedNodeId(idFunction.of("x2"))) && nodes
+                    .get(nodeTranslator.toMappedNodeId(idFunction.of("x3")))
             ) {
                 casesPassed++;
             }
@@ -200,7 +202,8 @@ class RandomWalkWithRestartsTest {
             .relationshipWeightProperty("distance")
             .concurrency(4)
             .samplingRatio(0.22)
-            .restartProbability(0.01).build();
+            .restartProbability(0.01)
+            .build();
 
         var graphAndTranslator = getGraphAndNodeTranslator(config);
         var graph = graphAndTranslator.graph();
@@ -220,9 +223,9 @@ class RandomWalkWithRestartsTest {
             assertThat(nodes.cardinality()).isBetween(3L, 4L);
             assertThat(nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x1")))).isFalse();
 
-            if (nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x"))) &&
-                !nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x2"))) &&
-                nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x3")))
+            if (nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x"))) && !nodes
+                .get(nodeTranslator.toMappedNodeId(idFunction.of("x2"))) && nodes
+                    .get(nodeTranslator.toMappedNodeId(idFunction.of("x3")))
             ) {
                 casesPassed++;
             }
@@ -386,10 +389,14 @@ class RandomWalkWithRestartsTest {
         assertThat(nodes.cardinality()).isEqualTo(8);
 
         var expectedLabelCounts = Map.of(
-            Set.of(NodeLabel.of("X")), 1L,
-            Set.of(NodeLabel.of("Z")), 2L,
-            Set.of(NodeLabel.of("M")), 3L,
-            Set.of(NodeLabel.of("N")), 2L
+            Set.of(NodeLabel.of("X")),
+            1L,
+            Set.of(NodeLabel.of("Z")),
+            2L,
+            Set.of(NodeLabel.of("M")),
+            3L,
+            Set.of(NodeLabel.of("N")),
+            2L
         );
         var labelCounts = new HashMap<Set<NodeLabel>, Long>();
         for (long nodeId = 0; nodeId < nodes.size(); nodeId++) {
@@ -397,7 +404,7 @@ class RandomWalkWithRestartsTest {
                 continue;
             }
 
-            var labelSet = new HashSet<>(graph.nodeLabels(nodeId));
+            var labelSet = new HashSet<>(graph.labelInformation().nodeLabelsForNodeId(nodeId));
             labelCounts.put(labelSet, 1L + labelCounts.getOrDefault(labelSet, 0L));
         }
 

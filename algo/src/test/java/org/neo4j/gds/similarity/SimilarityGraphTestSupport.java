@@ -20,7 +20,7 @@
 package org.neo4j.gds.similarity;
 
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.nodes.NodeLabels;
+import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 
 public final class SimilarityGraphTestSupport {
@@ -31,14 +31,14 @@ public final class SimilarityGraphTestSupport {
     /**
      * Materializes the similarity relationships as a graph for assertions.
      */
-    public static Graph asGraph(SimilarityGraph similarityGraph, long nodeCount, NodeLabels nodeLabels) {
+    public static Graph asGraph(SimilarityGraph similarityGraph, long nodeCount, LabelInformation nodeLabels) {
         return asGraph(similarityGraph, nodeCount, nodeLabels, "REL");
     }
 
     public static Graph asGraph(
         SimilarityGraph similarityGraph,
         long nodeCount,
-        NodeLabels nodeLabels,
+        LabelInformation nodeLabels,
         String relationshipType
     ) {
         return GraphFactory.create(nodeCount, nodeLabels, similarityGraph.relationships(relationshipType, "property"));

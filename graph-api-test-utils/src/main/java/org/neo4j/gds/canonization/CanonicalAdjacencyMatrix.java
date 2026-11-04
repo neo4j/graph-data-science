@@ -38,21 +38,24 @@ import static org.neo4j.gds.utils.StringJoining.join;
 
 public final class CanonicalAdjacencyMatrix {
 
-    private CanonicalAdjacencyMatrix() {}
+    private CanonicalAdjacencyMatrix() {
+    }
 
     private static Map<Long, String> canonizeLabels(Graph g) {
 
         Map<Long, String> canonicalLabels = new HashMap<>();
         g.forEachNode(nodeId -> {
             String sortedLabels = g
-                .nodeLabels(nodeId)
+                .labelInformation()
+                .nodeLabelsForNodeId(nodeId)
                 .stream()
                 .filter(not(NodeLabel.ALL_NODES::equals))
                 .map(NodeLabel::name)
                 .sorted()
                 .collect(Collectors.joining(":"));
 
-            String sortedProperties = g.nodeLabels(nodeId)
+            String sortedProperties = g.labelInformation()
+                .nodeLabelsForNodeId(nodeId)
                 .stream()
                 .flatMap(label -> g.schema().nodeSchema().entries().get(label).stream())
                 .map(NodePropertySchema::key)
@@ -78,10 +81,12 @@ public final class CanonicalAdjacencyMatrix {
                             propertyKey,
                             Arrays.toString(nodeProperties.floatArrayValue(nodeId))
                         );
-                        default -> throw new IllegalArgumentException(formatWithLocale(
-                            "Unsupported type: %s",
-                            nodeProperties.valueType()
-                        ));
+                        default -> throw new IllegalArgumentException(
+                            formatWithLocale(
+                                "Unsupported type: %s",
+                                nodeProperties.valueType()
+                            )
+                        );
                     };
                 })
                 .sorted()
@@ -108,13 +113,15 @@ public final class CanonicalAdjacencyMatrix {
         for (RelationshipType relationshipType : g.schema().relationshipSchema().availableTypes()) {
             g.forEachNode(nodeId -> {
                 g.forEachRelationship(nodeId, 1.0, (sourceId, targetId, propertyValue) -> {
-                    consumeRelationship(canonicalLabels,
+                    consumeRelationship(
+                        canonicalLabels,
                         outAdjacencies,
                         inAdjacencies,
                         relationshipType,
                         sourceId,
                         targetId,
-                        propertyValue);
+                        propertyValue
+                    );
                     return true;
                 });
                 return true;
@@ -163,13 +170,15 @@ public final class CanonicalAdjacencyMatrix {
         for (RelationshipType relationshipType : g.schema().relationshipSchema().availableTypes()) {
             g.forEachNode(nodeId -> {
                 g.forEachRelationship(nodeId, (sourceId, targetId) -> {
-                    consumeRelationship(canonicalLabels,
+                    consumeRelationship(
+                        canonicalLabels,
                         outAdjacencies,
                         inAdjacencies,
                         relationshipType,
                         sourceId,
                         targetId,
-                        1.0);
+                        1.0
+                    );
                     return true;
                 });
                 return true;
@@ -188,13 +197,16 @@ public final class CanonicalAdjacencyMatrix {
         Map<Long, String> canonicalInAdjacencies = canonicalAdjacencies(inAdjacencies);
 
         // canonical matrix
-        return canonicalLabels.entrySet().stream()
-            .map(entry -> formatWithLocale(
-                "%s => out: %s in: %s",
-                entry.getValue(),
-                canonicalOutAdjacencies.getOrDefault(entry.getKey(), ""),
-                canonicalInAdjacencies.getOrDefault(entry.getKey(), "")
-            ))
+        return canonicalLabels.entrySet()
+            .stream()
+            .map(
+                entry -> formatWithLocale(
+                    "%s => out: %s in: %s",
+                    entry.getValue(),
+                    canonicalOutAdjacencies.getOrDefault(entry.getKey(), ""),
+                    canonicalInAdjacencies.getOrDefault(entry.getKey(), "")
+                )
+            )
             .sorted()
             .collect(Collectors.joining(System.lineSeparator()));
     }
@@ -203,10 +215,12 @@ public final class CanonicalAdjacencyMatrix {
         return outAdjacencies
             .entrySet()
             .stream()
-            .collect(Collectors.toMap(
-                Map.Entry::getKey,
-                entry -> join(entry.getValue(), ", ")
-            ));
+            .collect(
+                Collectors.toMap(
+                    Map.Entry::getKey,
+                    entry -> join(entry.getValue(), ", ")
+                )
+            );
     }
 
 

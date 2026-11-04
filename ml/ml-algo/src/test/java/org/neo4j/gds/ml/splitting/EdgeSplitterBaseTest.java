@@ -79,7 +79,7 @@ abstract class EdgeSplitterBaseTest {
 
         return HugeGraph.create(
             graphStore.nodes().nodeCount(),
-            graphStore.nodes(),
+            graphStore.nodes().labelInformation(),
             schema,
             graphCharacteristicsBuilder.build(),
             Map.of(),
@@ -113,11 +113,18 @@ abstract class EdgeSplitterBaseTest {
     ) {
         actualGraph.forEachNode(sourceNode -> {
             if (actualGraph.degree(sourceNode) > 0) {
-                assertThat(actualGraph.nodeLabels(sourceNode).stream().filter(sourceLabels::contains)).isNotEmpty();
+                assertThat(
+                    actualGraph.labelInformation()
+                        .nodeLabelsForNodeId(sourceNode)
+                        .stream()
+                        .filter(sourceLabels::contains)
+                ).isNotEmpty();
             }
 
             actualGraph.forEachRelationship(sourceNode, (src, trg) -> {
-                assertThat(actualGraph.nodeLabels(trg).stream().filter(targetLabels::contains)).isNotEmpty();
+                assertThat(
+                    actualGraph.labelInformation().nodeLabelsForNodeId(trg).stream().filter(targetLabels::contains)
+                ).isNotEmpty();
 
                 return true;
             });

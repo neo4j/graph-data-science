@@ -72,9 +72,6 @@ public final class ComposedIdMap implements IdMap {
         return nodeTranslator;
     }
 
-    // NodeLabels
-
-    @Override
     public LabelInformation labelInformation() {
         return this.labelInformation;
     }

@@ -29,7 +29,7 @@ import org.neo4j.gds.api.properties.nodes.NodePropertyContainer;
  * {@link NodeTranslator}, combined with {@link #rootNodeMapping()} for
  * graphs that live in a filtered id space.
  */
-public interface GraphNodes extends NodeIterator, NodeLabels, NodePropertyContainer {
+public interface GraphNodes extends NodeIterator, NodePropertyContainer {
 
     /**
      * Returns the mapping between the node ids of this graph and the
@@ -37,4 +37,6 @@ public interface GraphNodes extends NodeIterator, NodeLabels, NodePropertyContai
      * For unfiltered graphs this is the identity mapping.
      */
     RootNodeMapping rootNodeMapping();
+
+    LabelInformation labelInformation();
 }

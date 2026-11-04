@@ -125,7 +125,7 @@ public abstract class EvaluationContext {
         public boolean hasNodeLabels(List<NodeLabel> labels) {
             boolean hasAllLabels = true;
             for (NodeLabel label : labels) {
-                hasAllLabels &= graphStore.nodes().hasLabel(nodeId, label);
+                hasAllLabels &= graphStore.nodes().labelInformation().hasLabel(nodeId, label);
             }
             return hasAllLabels;
         }
@@ -138,8 +138,8 @@ public abstract class EvaluationContext {
         @Override
         public boolean hasLabelsOrTypes(List<String> labels) {
             boolean hasAllLabels = true;
-            for (String label: labels) {
-                hasAllLabels &= graphStore.nodes().hasLabel(nodeId, NodeLabel.of(label));
+            for (String label : labels) {
+                hasAllLabels &= graphStore.nodes().labelInformation().hasLabel(nodeId, NodeLabel.of(label));
             }
             return hasAllLabels;
         }

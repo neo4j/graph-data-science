@@ -90,7 +90,7 @@ class SimilarityGraphBuilderTest {
                 )
             ).graph(),
             unlabelledGraph.nodeCount(),
-            unlabelledGraph
+            unlabelledGraph.labelInformation()
         );
 
         assertEquals(graph.nodeCount(), simGraph.nodeCount());
@@ -120,7 +120,7 @@ class SimilarityGraphBuilderTest {
                 )
             ).graph(),
             graph.nodeCount(),
-            graph
+            graph.labelInformation()
         );
 
         assertEquals(graph.nodeCount(), simGraph.nodeCount());
@@ -163,7 +163,7 @@ class SimilarityGraphBuilderTest {
                 )
             ).graph(),
             nodes.nodeCount(),
-            nodes
+            nodes.labelInformation()
         );
 
         assertGraphEquals(fromGdl("(a:A), (b:A), (c:B), (d:B), (c)-[:REL {similarity: 0.42}]->(d)"), simGraph);

@@ -87,12 +87,12 @@ class GraphStoreAddNodeLabelTest {
         var newLabelGraph = graphStore.getGraph(newLabel);
         assertThat(newLabelGraph.schema().nodeSchema().availableLabels())
             .containsExactly(newLabel);
-        assertThat(newLabelGraph.availableNodeLabels())
+        assertThat(newLabelGraph.labelInformation().availableNodeLabels())
             .containsExactly(newLabel);
 
         // The given nodes should have the node label
         assertThat(newLabelGraph.nodeCount()).isEqualTo(2L);
-        assertThat(newLabelGraph.nodeCount(newLabel)).isEqualTo(2L);
+        assertThat(newLabelGraph.labelInformation().nodeCountForLabel(newLabel)).isEqualTo(2L);
 
         var nodeTranslator = graphStore.nodeTranslator(newLabelGraph.rootNodeMapping());
         var softly = new SoftAssertions();

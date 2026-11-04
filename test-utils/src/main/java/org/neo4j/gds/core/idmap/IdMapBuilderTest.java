@@ -116,9 +116,12 @@ public abstract class IdMapBuilderTest {
         var highestOriginalId = idMapAndHighestId.highestOriginalId();
 
         assertThat(idMap.nodeCount()).as("node count").isEqualTo(originalIds.length);
-        Arrays.stream(originalIds).forEach(originalId -> assertThat(idMap.containsOriginalId(originalId))
-            .as(originalId + " is contained in IdMap")
-            .isTrue());
+        Arrays.stream(originalIds)
+            .forEach(
+                originalId -> assertThat(idMap.containsOriginalId(originalId))
+                    .as(originalId + " is contained in IdMap")
+                    .isTrue()
+            );
 
         // Create some random ids that aren't originalIds and
         // check that they are not contained in the map.
@@ -282,7 +285,8 @@ public abstract class IdMapBuilderTest {
 
         for (int mappedNodeId = 0; mappedNodeId < idMap.nodeCount(); mappedNodeId++) {
             var originalNodeId = idMap.toOriginalNodeId(mappedNodeId);
-            assertThat(idMap.nodeLabels(mappedNodeId)).containsAll(expectedLabels.get(originalNodeId));
+            assertThat(idMap.labelInformation().nodeLabelsForNodeId(mappedNodeId))
+                .containsAll(expectedLabels.get(originalNodeId));
         }
     }
 
@@ -290,7 +294,11 @@ public abstract class IdMapBuilderTest {
         return builder(highestOriginalId + 1, concurrency);
     }
 
-    record IdMapAndHighestId(IdMap idMap, long highestOriginalId) {}
+    record IdMapAndHighestId(
+        IdMap idMap,
+        long highestOriginalId
+    ) {
+    }
 
     private IdMap buildIdMapFrom(long[] originalIds, Concurrency concurrency) {
         return buildFrom(originalIds, concurrency).idMap();

@@ -37,8 +37,7 @@ class CSRGraphStoreUtilTest {
 
     @Test
     void fromGraph() {
-        String GDL =
-            "  CREATE" +
+        String GDL = "  CREATE" +
             "  (a:A { foo: 42, bar: 1337 })" +
             ", (b:A { foo: 84, bar: 1234 })" +
             ", (c:B { foo: 23 })" +
@@ -49,7 +48,7 @@ class CSRGraphStoreUtilTest {
         var graphStore = GdlSupport.graphStoreFromGDL(GDL);
         var graph = graphStore.getUnion();
         assertThat(graph).isInstanceOf(HugeGraph.class);
-        assertThat(graph.availableNodeLabels()).contains(NodeLabel.of("A"), NodeLabel.of("B"));
+        assertThat(graph.labelInformation().availableNodeLabels()).contains(NodeLabel.of("A"), NodeLabel.of("B"));
         assertThat(graph.availableNodeProperties()).contains("foo", "bar");
         assertThat(graph.schema().relationshipSchema().availableTypes()).contains(RelationshipType.of("REL1"));
         assertThat(graph.hasRelationshipProperty()).isTrue();
@@ -67,8 +66,7 @@ class CSRGraphStoreUtilTest {
 
     @Test
     void fromGraphWithNoRelationships() {
-        String GDL =
-            "  CREATE" +
+        String GDL = "  CREATE" +
             "  (a:A { foo: 42, bar: 1337 })" +
             ", (b:A { foo: 84, bar: 1234 })" +
             ", (c:B { foo: 23 })";

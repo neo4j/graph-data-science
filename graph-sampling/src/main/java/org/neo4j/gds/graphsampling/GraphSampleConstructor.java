@@ -23,7 +23,7 @@ import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.IdMap;
-import org.neo4j.gds.api.nodes.NodeLabels;
+import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.beta.filter.GraphStoreFilter;
 import org.neo4j.gds.beta.filter.NodesFilter;
@@ -145,15 +145,17 @@ public class GraphSampleConstructor {
             concurrency
         );
 
-        log.info(StringFormatting.formatWithLocale(
-            "Sampled Graph: {nodes: {count: %d, propertyCount: %d, labelCount: %d}, relationships: {count: %d, typeCount: %d, propertyCount: %d}}",
-            outputGraphStore.nodeCount(),
-            outputGraphStore.nodePropertyKeys().size(),
-            outputGraphStore.nodeLabels().size(),
-            outputGraphStore.relationshipCount(),
-            outputGraphStore.relationshipTypes().size(),
-            outputGraphStore.relationshipPropertyKeys().size()
-        ));
+        log.info(
+            StringFormatting.formatWithLocale(
+                "Sampled Graph: {nodes: {count: %d, propertyCount: %d, labelCount: %d}, relationships: {count: %d, typeCount: %d, propertyCount: %d}}",
+                outputGraphStore.nodeCount(),
+                outputGraphStore.nodePropertyKeys().size(),
+                outputGraphStore.nodeLabels().size(),
+                outputGraphStore.relationshipCount(),
+                outputGraphStore.relationshipTypes().size(),
+                outputGraphStore.relationshipPropertyKeys().size()
+            )
+        );
 
         progressTracker.endSubTask(/*Construct graph*/);
 
@@ -178,7 +180,7 @@ public class GraphSampleConstructor {
             partition -> new IdMapSampleTask(
                 nodesBuilder,
                 sampledNodesBitSet,
-                inputGraph,
+                inputGraph.labelInformation(),
                 nodeTranslator,
                 hasLabelInformation,
                 partition,
@@ -199,7 +201,7 @@ public class GraphSampleConstructor {
     static class IdMapSampleTask implements Runnable {
         private final NodesBuilder nodesBuilder;
         private final HugeAtomicBitSet nodesBitSet;
-        private final NodeLabels nodeLabels;
+        private final LabelInformation nodeLabels;
         private final NodeTranslator nodeTranslator;
         private final boolean hasLabelInformation;
         private final Partition partition;
@@ -208,7 +210,7 @@ public class GraphSampleConstructor {
         IdMapSampleTask(
             NodesBuilder nodesBuilder,
             HugeAtomicBitSet nodesBitSet,
-            NodeLabels nodeLabels,
+            LabelInformation nodeLabels,
             NodeTranslator nodeTranslator,
             boolean hasLabelInformation,
             Partition partition,
@@ -233,7 +235,7 @@ public class GraphSampleConstructor {
 
                 long originalId = nodeTranslator.toOriginalNodeId(mappedId);
                 if (hasLabelInformation) {
-                    var nodeLabelToken = NodeLabelTokens.of(nodeLabels.nodeLabels(mappedId));
+                    var nodeLabelToken = NodeLabelTokens.of(nodeLabels.nodeLabelsForNodeId(mappedId));
                     nodesBuilder.addNode(originalId, nodeLabelToken);
                 } else {
                     nodesBuilder.addNode(originalId);

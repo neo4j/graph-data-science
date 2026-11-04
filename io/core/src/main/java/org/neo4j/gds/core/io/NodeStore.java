@@ -56,7 +56,8 @@ public final class NodeStore {
 
     @FunctionalInterface
     interface NodePropertyValueReader {
-        @Nullable Object read(NodePropertyValues values, long nodeId);
+        @Nullable
+        Object read(NodePropertyValues values, long nodeId);
     }
 
     private NodeStore(
@@ -74,7 +75,7 @@ public final class NodeStore {
         this.idMap = idMap;
         this.nodeProperties = nodeProperties;
         this.hasLabels = hasLabels;
-        this.availableNodeLabels = idMap.availableNodeLabels();
+        this.availableNodeLabels = idMap.labelInformation().availableNodeLabels();
         this.additionalProperties = additionalProperties;
         this.nodeLabelMapping = nodeLabelMapping;
         this.nodePropertyValueReader = nodePropertyValueReader;
@@ -104,8 +105,8 @@ public final class NodeStore {
             labelCounts = HugeIntArray.newArray(graphStore.nodeCount());
             labelCounts.setAll(i -> {
                 int labelCount = 0;
-                for (var nodeLabel : nodeLabels.availableNodeLabels()) {
-                    if (nodeLabels.hasLabel(i, nodeLabel)) {
+                for (var nodeLabel : nodeLabels.labelInformation().availableNodeLabels()) {
+                    if (nodeLabels.labelInformation().hasLabel(i, nodeLabel)) {
                         labelCount++;
                     }
                 }
@@ -115,10 +116,16 @@ public final class NodeStore {
 
         graphStore.nodeLabels().forEach(label -> {
             var properties = nodeProperties.computeIfAbsent(label.name, k -> new HashMap<>());
-            graphStore.schema().nodeSchema().entries().get(label).forEach(propertySchema -> properties.put(
-                propertySchema.key(),
-                graphStore.nodeProperty(propertySchema.key()).values()
-            ));
+            graphStore.schema()
+                .nodeSchema()
+                .entries()
+                .get(label)
+                .forEach(
+                    propertySchema -> properties.put(
+                        propertySchema.key(),
+                        graphStore.nodeProperty(propertySchema.key()).values()
+                    )
+                );
         });
 
         return new NodeStore(
@@ -134,7 +141,7 @@ public final class NodeStore {
     }
 
     int labelCount() {
-        return !hasLabels() ? 0 : idMap.availableNodeLabels().size();
+        return !hasLabels() ? 0 : idMap.labelInformation().availableNodeLabels().size();
     }
 
     IdentifierMapper<NodeLabel> labelMapping() {
@@ -158,7 +165,7 @@ public final class NodeStore {
 
         int i = 0;
         for (var nodeLabel : availableNodeLabels) {
-            if (idMap.hasLabel(nodeId, nodeLabel)) {
+            if (idMap.labelInformation().hasLabel(nodeId, nodeLabel)) {
                 labels[i++] = this.nodeLabelMapping.identifierFor(nodeLabel);
             }
         }
@@ -173,9 +180,11 @@ public final class NodeStore {
         return this.nodeProperties
             .entrySet()
             .stream()
-            .collect(Collectors.toMap(
-                entry -> this.nodeLabelMapping.identifierFor(NodeLabel.of(entry.getKey())),
-                Map.Entry::getValue
-            ));
+            .collect(
+                Collectors.toMap(
+                    entry -> this.nodeLabelMapping.identifierFor(NodeLabel.of(entry.getKey())),
+                    Map.Entry::getValue
+                )
+            );
     }
 }

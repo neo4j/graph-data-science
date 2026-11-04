@@ -22,7 +22,7 @@ package org.neo4j.gds.applications.graphstorecatalog;
 import org.apache.commons.lang3.tuple.Pair;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.NodeLabels;
+import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies;
@@ -66,14 +66,15 @@ public class StreamNodePropertiesApplication {
         var subGraph = graphStore.getGraph(nodeLabels, graphStore.relationshipTypes(), Optional.empty());
         var nodeTranslator = graphStore.nodeTranslator(subGraph.rootNodeMapping());
 
-        var nodePropertyKeysAndValues = configuration.nodeProperties().stream()
+        var nodePropertyKeysAndValues = configuration.nodeProperties()
+            .stream()
             .map(propertyKey -> Pair.of(propertyKey, subGraph.nodeProperties(propertyKey)))
             .collect(Collectors.toList());
 
         return _compute(
             requestScopedDependencies,
             configuration,
-            subGraph,
+            subGraph.labelInformation(),
             nodeTranslator,
             nodePropertyKeysAndValues,
             usesPropertyNameColumn,
@@ -84,7 +85,7 @@ public class StreamNodePropertiesApplication {
     private <T> Stream<T> _compute(
         RequestScopedDependencies requestScopedDependencies,
         GraphExportNodePropertiesConfig configuration,
-        NodeLabels nodeLabels,
+        LabelInformation nodeLabels,
         NodeTranslator nodeTranslator,
         Collection<Pair<String, NodePropertyValues>> nodePropertyKeysAndValues,
         boolean usesPropertyNameColumn,
@@ -92,7 +93,8 @@ public class StreamNodePropertiesApplication {
     ) {
         var task = Tasks.leaf(
             "Graph :: NodeProperties :: Stream",
-            configuration.concurrency(), nodeTranslator.nodeCount() * nodePropertyKeysAndValues.size()
+            configuration.concurrency(),
+            nodeTranslator.nodeCount() * nodePropertyKeysAndValues.size()
         );
 
         var jobId = configuration.jobId();
@@ -120,7 +122,7 @@ public class StreamNodePropertiesApplication {
 
     <T> Stream<T> computeWithProgressTracking(
         GraphExportNodePropertiesConfig configuration,
-        NodeLabels nodeLabels,
+        LabelInformation nodeLabels,
         NodeTranslator nodeTranslator,
         Collection<Pair<String, NodePropertyValues>> nodePropertyKeysAndValues,
         boolean usesPropertyNameColumn,
@@ -144,7 +146,7 @@ public class StreamNodePropertiesApplication {
 
     <T> Stream<T> computeNodePropertyStream(
         GraphExportNodePropertiesConfig configuration,
-        NodeLabels nodeLabels,
+        LabelInformation nodeLabels,
         NodeTranslator nodeTranslator,
         Collection<Pair<String, NodePropertyValues>> nodePropertyKeysAndValues,
         boolean usesPropertyNameColumn,
@@ -152,26 +154,29 @@ public class StreamNodePropertiesApplication {
         GraphStreamNodePropertyOrPropertiesResultProducer<T> outputMarshaller
     ) {
         Function<Long, List<String>> nodeLabelsFn = configuration.listNodeLabels()
-            ? nodeId -> nodeLabels.nodeLabels(nodeId).stream().map(NodeLabel::name).collect(Collectors.toList())
+            ? nodeId -> nodeLabels.nodeLabelsForNodeId(nodeId)
+                .stream()
+                .map(NodeLabel::name)
+                .collect(Collectors.toList())
             : __ -> Collections.emptyList();
 
         return LongStream.range(0, nodeTranslator.nodeCount())
             .boxed()
             .flatMap(nodeId -> {
-                    var originalId = nodeTranslator.toOriginalNodeId(nodeId);
+                var originalId = nodeTranslator.toOriginalNodeId(nodeId);
 
-                    return nodePropertyKeysAndValues.stream().map(propertyKeyAndValues -> {
-                            progressTracker.onProgress();
+                return nodePropertyKeysAndValues.stream().map(propertyKeyAndValues -> {
+                    progressTracker.onProgress();
 
-                            return outputMarshaller.produce(
-                                originalId,
-                                usesPropertyNameColumn ? propertyKeyAndValues.getKey() : null,
-                                propertyKeyAndValues.getValue().getObject(nodeId),
-                                nodeLabelsFn.apply(nodeId)
-                            );
-                        }
+                    return outputMarshaller.produce(
+                        originalId,
+                        usesPropertyNameColumn ? propertyKeyAndValues.getKey() : null,
+                        propertyKeyAndValues.getValue().getObject(nodeId),
+                        nodeLabelsFn.apply(nodeId)
                     );
                 }
+                );
+            }
             );
     }
 }

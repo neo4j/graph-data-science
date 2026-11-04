@@ -224,7 +224,7 @@ class RandomGraphGeneratorTest {
             .generate();
 
         graph.forEachNode(nodeId -> {
-            var nodeLabels = graph.nodeLabels(nodeId);
+            var nodeLabels = graph.labelInformation().nodeLabelsForNodeId(nodeId);
             assertEquals(1, nodeLabels.size());
             if (nodeId % 2 == 0) {
                 assertTrue(
@@ -310,7 +310,7 @@ class RandomGraphGeneratorTest {
         var bazProperties = graph.nodeProperties("baz");
 
         graph.forEachNode(nodeId -> {
-            var nodeLabels = graph.nodeLabels(nodeId);
+            var nodeLabels = graph.labelInformation().nodeLabelsForNodeId(nodeId);
             assertEquals(2, nodeLabels.size());
             assertEquals(1337.0, allProperties.doubleValue(nodeId));
             if (nodeId % 2 == 0) {
@@ -563,7 +563,7 @@ class RandomGraphGeneratorTest {
             .build()
             .generate();
 
-        assertThat(graph.availableNodeLabels()).containsExactly(NodeLabel.ALL_NODES);
+        assertThat(graph.labelInformation().availableNodeLabels()).containsExactly(NodeLabel.ALL_NODES);
         assertThat(graph.nodeCount()).isEqualTo(100);
     }
 
@@ -586,7 +586,7 @@ class RandomGraphGeneratorTest {
             NodeLabel.of("LABEL1"),
             NodeLabel.of("LABEL2")
         );
-        assertThat(graphStore.nodes().nodeCount(NodeLabel.of("LABEL1"))).isEqualTo(50);
+        assertThat(graphStore.nodes().labelInformation().nodeCountForLabel(NodeLabel.of("LABEL1"))).isEqualTo(50);
     }
 
     static Stream<Arguments> expectedSchemas() {

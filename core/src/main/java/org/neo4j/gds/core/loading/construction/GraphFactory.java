@@ -32,7 +32,7 @@ import org.neo4j.gds.api.GraphCharacteristics;
 import org.neo4j.gds.api.PartialIdMap;
 import org.neo4j.gds.api.PropertyState;
 import org.neo4j.gds.api.nodes.IdMap;
-import org.neo4j.gds.api.nodes.NodeLabels;
+import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.schema.Direction;
 import org.neo4j.gds.api.schema.GraphSchema;
@@ -331,7 +331,8 @@ public final class GraphFactory {
      */
     @Deprecated
     public static HugeGraph create(IdMap idMap, SingleTypeRelationships relationships) {
-        var nodeSchema = idMap.availableNodeLabels()
+        var nodeSchema = idMap.labelInformation()
+            .availableNodeLabels()
             .stream()
             .map(NodeLabel::name)
             .collect(
@@ -352,14 +353,18 @@ public final class GraphFactory {
         return create(
             MutableGraphSchema.of(nodeSchema, relationshipSchema),
             idMap.rootNodeMapping().rootNodeCount(),
-            idMap,
+            idMap.labelInformation(),
             Map.of(),
             relationships
         );
     }
 
-    public static HugeGraph create(long nodeCount, NodeLabels nodeLabels, SingleTypeRelationships relationships) {
-        var nodeSchema = nodeLabels.availableNodeLabels()
+    public static HugeGraph create(
+        long nodeCount,
+        LabelInformation labelInformation,
+        SingleTypeRelationships relationships
+    ) {
+        var nodeSchema = labelInformation.availableNodeLabels()
             .stream()
             .map(NodeLabel::name)
             .collect(
@@ -380,7 +385,7 @@ public final class GraphFactory {
         return create(
             MutableGraphSchema.of(nodeSchema, relationshipSchema),
             nodeCount,
-            nodeLabels,
+            labelInformation,
             Map.of(),
             relationships
         );
@@ -389,7 +394,7 @@ public final class GraphFactory {
     public static HugeGraph create(
         GraphSchema graphSchema,
         long nodeCount,
-        NodeLabels nodeLabels,
+        LabelInformation labelInformation,
         Map<String, NodePropertyValues> nodeProperties,
         SingleTypeRelationships relationships
     ) {
@@ -412,7 +417,7 @@ public final class GraphFactory {
 
         return HugeGraph.create(
             nodeCount,
-            nodeLabels,
+            labelInformation,
             graphSchema,
             characteristicsBuilder.build(),
             nodeProperties,

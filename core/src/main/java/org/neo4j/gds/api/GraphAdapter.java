@@ -19,10 +19,8 @@
  */
 package org.neo4j.gds.api;
 
-import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.nodes.LabelInformation;
-import org.neo4j.gds.api.nodes.NodeLabelConsumer;
 import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.properties.relationships.RelationshipConsumer;
@@ -30,7 +28,6 @@ import org.neo4j.gds.api.properties.relationships.RelationshipCursor;
 import org.neo4j.gds.api.properties.relationships.RelationshipWithPropertyConsumer;
 import org.neo4j.gds.api.schema.GraphSchema;
 
-import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -83,11 +80,6 @@ public abstract class GraphAdapter implements Graph {
     }
 
     @Override
-    public long nodeCount(NodeLabel nodeLabel) {
-        return graph.nodeCount(nodeLabel);
-    }
-
-    @Override
     public GraphSchema schema() {
         return graph.schema();
     }
@@ -98,28 +90,8 @@ public abstract class GraphAdapter implements Graph {
     }
 
     @Override
-    public List<NodeLabel> nodeLabels(long mappedNodeId) {
-        return graph.nodeLabels(mappedNodeId);
-    }
-
-    @Override
-    public void forEachNodeLabel(long mappedNodeId, NodeLabelConsumer consumer) {
-        graph.forEachNodeLabel(mappedNodeId, consumer);
-    }
-
-    @Override
     public LabelInformation labelInformation() {
         return graph.labelInformation();
-    }
-
-    @Override
-    public Set<NodeLabel> availableNodeLabels() {
-        return graph.availableNodeLabels();
-    }
-
-    @Override
-    public boolean hasLabel(long mappedNodeId, NodeLabel label) {
-        return graph.hasLabel(mappedNodeId, label);
     }
 
     @Override
@@ -191,10 +163,5 @@ public abstract class GraphAdapter implements Graph {
         // by filtering out elements the guarantee could become fulfilled, but we don't know
         // it would never go from fulfilled to not fulfilled however, so this is safe
         return graph.isMultiGraph();
-    }
-
-    @Override
-    public void addNodeLabel(NodeLabel nodeLabel) {
-        throw new UnsupportedOperationException();
     }
 }

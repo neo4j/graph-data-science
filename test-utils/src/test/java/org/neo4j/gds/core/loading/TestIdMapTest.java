@@ -74,10 +74,10 @@ class TestIdMapTest {
             .add(53, 3)
             .build();
 
-        assertThat(idMap.nodeLabels(0)).containsExactly(labelA);
-        assertThat(idMap.nodeLabels(1)).containsExactly(labelB);
-        assertThat(idMap.nodeLabels(2)).containsExactly(labelA, labelB);
-        assertThat(idMap.nodeLabels(3)).isEmpty();
+        assertThat(idMap.labelInformation().nodeLabelsForNodeId(0)).containsExactly(labelA);
+        assertThat(idMap.labelInformation().nodeLabelsForNodeId(1)).containsExactly(labelB);
+        assertThat(idMap.labelInformation().nodeLabelsForNodeId(2)).containsExactly(labelA, labelB);
+        assertThat(idMap.labelInformation().nodeLabelsForNodeId(3)).isEmpty();
     }
 
     @Test
@@ -119,7 +119,7 @@ class TestIdMapTest {
     @Test
     void addAll() {
         var builder = TestIdMap.builder();
-        
+
         var idMap = builder.addAll(42, 0, 43, 1, 44, 2, 1337, 3).build();
 
         assertThat(idMap.nodeCount()).isEqualTo(4);

@@ -107,7 +107,7 @@ public final class GdlSupport {
         var graph = graphStore.getUnion();
 
         graph.forEachNode(nodeId -> {
-            List<NodeLabel> nodeLabels = graph.nodeLabels(nodeId);
+            List<NodeLabel> nodeLabels = graph.labelInformation().nodeLabelsForNodeId(nodeId);
 
             List<String> labels = nodeLabels.stream()
                 .filter(label -> !label.equals(ALL_NODES))

@@ -21,7 +21,7 @@ package org.neo4j.gds.applications.graphstorecatalog;
 
 import org.apache.commons.lang3.tuple.Pair;
 import org.junit.jupiter.api.Test;
-import org.neo4j.gds.api.nodes.NodeLabels;
+import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
@@ -39,7 +39,7 @@ class StreamNodePropertiesApplicationTest {
             @Override
             <T> Stream<T> computeNodePropertyStream(
                 GraphExportNodePropertiesConfig configuration,
-                NodeLabels nodeLabels,
+                LabelInformation nodeLabels,
                 NodeTranslator nodeTranslator,
                 Collection<Pair<String, NodePropertyValues>> nodePropertyKeysAndValues,
                 boolean usesPropertyNameColumn,

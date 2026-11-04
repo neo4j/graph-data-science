@@ -69,11 +69,12 @@ final class CompositeIntersectionTest {
         var intersect = new UnionGraphIntersect.UnionGraphIntersectFactory().load(
             graph,
             Long.MAX_VALUE,
-            new LabelFilterChecker(Collections.emptyList(), graph::hasLabel)
+            new LabelFilterChecker(Collections.emptyList(), graph.labelInformation()::hasLabel)
         );
 
         intersect.intersectAll(
-            start2, (a, b, c) -> {
+            start2,
+            (a, b, c) -> {
                 Long next = targetIterator.next();
                 var targetMappedId = nodeTranslator.toMappedNodeId(next);
                 assertThat(a).isEqualTo(targetMappedId);
@@ -98,16 +99,15 @@ final class CompositeIntersectionTest {
         var intersect = new UnionGraphIntersect.UnionGraphIntersectFactory().load(
             graph,
             0,
-            new LabelFilterChecker(Collections.emptyList(), graph::hasLabel)
+            new LabelFilterChecker(Collections.emptyList(), graph.labelInformation()::hasLabel)
         );
         assertThatNoException().isThrownBy(
-            () ->
-                intersect.intersectAll(
-                    start2, (a, b, c) ->
-                    {
-                        throw new IllegalArgumentException();
-                    }
-                )
+            () -> intersect.intersectAll(
+                start2,
+                (a, b, c) -> {
+                    throw new IllegalArgumentException();
+                }
+            )
         );
 
     }
@@ -167,19 +167,21 @@ final class CompositeIntersectionTest {
         return new GraphAndTranslator(unionGraph, nodeTranslator);
     }
 
-    private record GraphAndTranslator(CSRGraph graph, NodeTranslator nodeTranslator) {
+    private record GraphAndTranslator(
+        CSRGraph graph,
+        NodeTranslator nodeTranslator
+    ) {
     }
 
     @GdlExtension
     @Nested
     class UnionGraphWithFilters {
         @GdlGraph(idOffset = 87, orientation = Orientation.UNDIRECTED)
-        public static final String GRAPH =
-            "(:A),(:A),(:A),(:A)," +
-                "(a:B),(b:B),(c:B)," +
-                "(a)-[:R1]->(b)," +
-                "(b)-[:R]->(c)," +
-                "(c)-[:R]->(a)";
+        public static final String GRAPH = "(:A),(:A),(:A),(:A)," +
+            "(a:B),(b:B),(c:B)," +
+            "(a)-[:R1]->(b)," +
+            "(b)-[:R]->(c)," +
+            "(c)-[:R]->(a)";
         @Inject
         private GraphStore graphStore;
 
@@ -202,11 +204,12 @@ final class CompositeIntersectionTest {
             var intersect = new UnionGraphIntersect.NodeFilteredUnionGraphIntersectFactory().load(
                 graph,
                 maxDegree,
-                new LabelFilterChecker(Collections.emptyList(), graph::hasLabel)
+                new LabelFilterChecker(Collections.emptyList(), graph.labelInformation()::hasLabel)
             );
 
             var triangleCount = new MutableInt(0);
-            intersect.intersectAll(                 //triangles are found in reverse, so must change from 'a' to 'c'
+            intersect.intersectAll(
+                //triangles are found in reverse, so must change from 'a' to 'c'
                 graphStore.nodeTranslator(graph.rootNodeMapping()).toMappedNodeId(idFunction.of("c")),
                 (nodeA, nodeB, nodeC) -> triangleCount.increment()
             );

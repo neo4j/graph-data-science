@@ -168,12 +168,12 @@ class UndirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         var splitResult = splitter.splitPositiveExamples(huuuuugeDenseGraph, 0.9, Optional.empty());
         var graph = GraphFactory.create(
             huuuuugeDenseGraph.nodeCount(),
-            huuuuugeDenseGraph,
+            huuuuugeDenseGraph.labelInformation(),
             splitResult.remainingRels().build()
         );
         var nestedSplit = splitter.splitPositiveExamples(graph, 0.9, Optional.empty());
         var nestedHoldout = nestedSplit.selectedRels().build();
-        HugeGraph nestedHoldoutGraph = GraphFactory.create(graph.nodeCount(), graph, nestedHoldout);
+        HugeGraph nestedHoldoutGraph = GraphFactory.create(graph.nodeCount(), graph.labelInformation(), nestedHoldout);
         nestedHoldoutGraph.forEachNode(nodeId -> {
             nestedHoldoutGraph.forEachRelationship(nodeId, Double.NaN, (src, trg, val) -> {
                 if (Double.compare(val, NEGATIVE) == 0) {
@@ -452,8 +452,8 @@ class UndirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
             return false;
         }
 
-        var g1 = GraphFactory.create(graph.nodeCount(), graph, r1);
-        var g2 = GraphFactory.create(graph.nodeCount(), graph, r2);
+        var g1 = GraphFactory.create(graph.nodeCount(), graph.labelInformation(), r1);
+        var g2 = GraphFactory.create(graph.nodeCount(), graph.labelInformation(), r2);
         var equalSoFar = new AtomicBoolean(true);
         g1.forEachNode(nodeId -> {
             g1.forEachRelationship(nodeId, fallbackValue, (source, target, val) -> {

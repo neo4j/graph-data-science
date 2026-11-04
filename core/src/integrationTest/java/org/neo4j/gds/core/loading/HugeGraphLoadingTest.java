@@ -68,7 +68,8 @@ final class HugeGraphLoadingTest extends BaseTest {
     private static final GraphStoreFactorySuppliers GRAPH_STORE_FACTORY_SUPPLIERS = new GraphStoreFactorySuppliers(
         Log.noOpLog(),
         Map.of(
-            GraphProjectFromStoreConfig.class, NativeProjectionGraphStoreFactorySupplier::create
+            GraphProjectFromStoreConfig.class,
+            NativeProjectionGraphStoreFactorySupplier::create
         )
     );
 
@@ -123,7 +124,9 @@ final class HugeGraphLoadingTest extends BaseTest {
         long propertyCountDiff = nodeCount - nodePropertyValues.nodeCount();
         String errorMessage = formatWithLocale(
             "Expected %d properties to be imported. Actually imported %d properties (missing %d properties).",
-            nodeCount, nodePropertyValues.nodeCount(), propertyCountDiff
+            nodeCount,
+            nodePropertyValues.nodeCount(),
+            propertyCountDiff
         );
         assertEquals(0, propertyCountDiff, errorMessage);
 
@@ -192,10 +195,12 @@ final class HugeGraphLoadingTest extends BaseTest {
 
     @Test
     void testMultipleRelationshipProjectionsOnTheSameType() {
-        runQuery("CREATE" +
-                 "  (a:Node {id: 0})" +
-                 ", (b:Node {id: 1})" +
-                 ", (a)-[:TYPE]->(b)");
+        runQuery(
+            "CREATE" +
+                "  (a:Node {id: 0})" +
+                ", (b:Node {id: 1})" +
+                ", (a)-[:TYPE]->(b)"
+        );
 
         GraphStore graphStore = createStoreLoaderBuilder()
             .putRelationshipProjectionsWithIdentifier(
@@ -221,16 +226,27 @@ final class HugeGraphLoadingTest extends BaseTest {
         assertGraphEquals(fromGdl("({id: 1})-[:TYPE_REVERSE]->({id: 0})"), reverse);
 
         Graph undirected = graphStore.getGraph(RelationshipType.of("TYPE_UNDIRECTED"));
-        assertGraphEquals(fromGdl("(a {id: 0})-[:TYPE_UNDIRECTED]->(b {id: 1}), (a)<-[:TYPE_UNDIRECTED]-(b)"), undirected);
+        assertGraphEquals(
+            fromGdl("(a {id: 0})-[:TYPE_UNDIRECTED]->(b {id: 1}), (a)<-[:TYPE_UNDIRECTED]-(b)"),
+            undirected
+        );
 
-        Graph both = graphStore.getGraph(Arrays.asList(
-            RelationshipType.of("TYPE_NATURAL"),
-            RelationshipType.of("TYPE_REVERSE")
-        ), Optional.empty());
+        Graph both = graphStore.getGraph(
+            Arrays.asList(
+                RelationshipType.of("TYPE_NATURAL"),
+                RelationshipType.of("TYPE_REVERSE")
+            ),
+            Optional.empty()
+        );
         assertGraphEquals(fromGdl("(a {id: 0})-[:TYPE_NATURAL]->(b {id: 1}), (a)<-[:TYPE_REVERSE]-(b)"), both);
 
         Graph union = graphStore.getUnion();
-        assertGraphEquals(fromGdl("(a {id: 0})-[:TYPE_NATURAL]->(b {id: 1.0}), (a)<-[:TYPE_REVERSE]-(b), (a)<-[:TYPE_UNDIRECTED]-(b), (a)-[:TYPE_UNDIRECTED]->(b)"), union);
+        assertGraphEquals(
+            fromGdl(
+                "(a {id: 0})-[:TYPE_NATURAL]->(b {id: 1.0}), (a)<-[:TYPE_REVERSE]-(b), (a)<-[:TYPE_UNDIRECTED]-(b), (a)-[:TYPE_UNDIRECTED]->(b)"
+            ),
+            union
+        );
     }
 
     @Test
@@ -246,7 +262,7 @@ final class HugeGraphLoadingTest extends BaseTest {
                 "TYPE_PROP_NONE",
                 new RelationshipProjection(
                     "TYPE",
-                    PropertyMappings.of( PropertyMappingHelper.of("t"))
+                    PropertyMappings.of(PropertyMappingHelper.of("t"))
                 )
             )
             .putRelationshipProjectionsWithIdentifier(
@@ -275,12 +291,16 @@ final class HugeGraphLoadingTest extends BaseTest {
         // using multiple rel types does not guarantee, even if they are all aggregated
         // if union graph improves, these conditions could change
         assertTrue(graphStore.getUnion().isMultiGraph());
-        assertTrue(graphStore
-            .getGraph(RelationshipType.of("TYPE_SINGLE"), RelationshipType.of("TYPE2"))
-            .isMultiGraph());
-        assertTrue(graphStore
-            .getGraph(RelationshipType.of("TYPE_SINGLE"), RelationshipType.of("TYPE_PROP_SINGLE"))
-            .isMultiGraph());
+        assertTrue(
+            graphStore
+                .getGraph(RelationshipType.of("TYPE_SINGLE"), RelationshipType.of("TYPE2"))
+                .isMultiGraph()
+        );
+        assertTrue(
+            graphStore
+                .getGraph(RelationshipType.of("TYPE_SINGLE"), RelationshipType.of("TYPE_PROP_SINGLE"))
+                .isMultiGraph()
+        );
     }
 
     @ParameterizedTest
@@ -320,7 +340,8 @@ final class HugeGraphLoadingTest extends BaseTest {
         graphStore.nodes().forEachNode(node -> {
             var nodeLabels = graphStore
                 .nodes()
-                .nodeLabels(node)
+                .labelInformation()
+                .nodeLabelsForNodeId(node)
                 .stream()
                 .map(NodeLabel::name)
                 .collect(Collectors.toSet());
@@ -330,8 +351,7 @@ final class HugeGraphLoadingTest extends BaseTest {
             if (labelABits.get(neoId) && !labelBBits.get(neoId)) {
                 assertThat(nodeLabels).contains(labelA.name());
                 assertThat(nodeLabels).doesNotContain(labelB.name());
-            }
-            else if (!labelABits.get(neoId) && labelBBits.get(neoId)) {
+            } else if (!labelABits.get(neoId) && labelBBits.get(neoId)) {
                 assertThat(nodeLabels).doesNotContain(labelA.name());
                 assertThat(nodeLabels).contains(labelB.name());
             } else if (labelABits.get(neoId) && labelBBits.get(neoId)) {
@@ -462,12 +482,14 @@ final class HugeGraphLoadingTest extends BaseTest {
                     "A",
                     PropertyMappings.of(PropertyMappingHelper.of("prop1"))
                 )
-            ).addNodeProjection(
+            )
+            .addNodeProjection(
                 new NodeProjection(
                     "B",
                     PropertyMappings.of(PropertyMappingHelper.of("prop2"))
                 )
-            ).build()
+            )
+            .build()
             .graphStore();
         var graph = graphStore.getUnion();
         var nodeTranslator = graphStore.nodeTranslator();
@@ -475,8 +497,8 @@ final class HugeGraphLoadingTest extends BaseTest {
         long idA = nodeTranslator.toMappedNodeId(ids[0]);
         long idB = nodeTranslator.toMappedNodeId(ids[1]);
 
-        assertThat(graph.nodeCount(NodeLabel.of("A"))).isEqualTo(3);
-        assertThat(graph.nodeCount(NodeLabel.of("B"))).isEqualTo(1);
+        assertThat(graph.labelInformation().nodeCountForLabel(NodeLabel.of("A"))).isEqualTo(3);
+        assertThat(graph.labelInformation().nodeCountForLabel(NodeLabel.of("B"))).isEqualTo(1);
 
         assertThat(graph.nodeProperties("prop1").longValue(idA)).isEqualTo(42);
         assertThat(graph.nodeProperties("prop2").longValue(idB)).isEqualTo(1337);

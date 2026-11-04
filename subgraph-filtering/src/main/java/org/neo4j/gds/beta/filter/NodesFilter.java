@@ -55,7 +55,11 @@ import java.util.function.Function;
 
 public final class NodesFilter {
 
-    public record FilteredNodes(IdMap idMap, NodePropertyStore propertyStores) {}
+    public record FilteredNodes(
+        IdMap idMap,
+        NodePropertyStore propertyStores
+    ) {
+    }
 
     public static FilteredNodes filterNodes(
         GraphStore inputGraphStore,
@@ -269,13 +273,16 @@ public final class NodesFilter {
                     }
                 };
             }
-            case UNKNOWN, STRING, UNTYPED_ARRAY -> throw new UnsupportedOperationException("Cannot import properties of type UNKNOWN");
+            case UNKNOWN, STRING, UNTYPED_ARRAY -> throw new UnsupportedOperationException(
+                "Cannot import properties of type UNKNOWN"
+            );
         };
 
         return propertiesBuilder;
     }
 
-    private NodesFilter() {}
+    private NodesFilter() {
+    }
 
     private static final class NodeFilterTask implements Runnable {
         private final Partition partition;
@@ -335,7 +342,7 @@ public final class NodesFilter {
                 nodeContext.init(node);
                 if (expression.evaluate(nodeContext) == Expression.TRUE) {
                     var originalId = idMap.toOriginalNodeId(node);
-                    var labels = NodeLabelTokens.of(idMap.nodeLabels(node));
+                    var labels = NodeLabelTokens.of(idMap.labelInformation().nodeLabelsForNodeId(node));
                     nodesBuilder.addNode(originalId, labels);
                 }
                 progressTracker.onProgress();

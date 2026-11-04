@@ -38,8 +38,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class NodeFilteredGraphIntersectTest {
 
     @GdlGraph(idOffset = 87)
-    public static final String GRAPH =
-        "(:A),(:A),(:A),(:A)," +
+    public static final String GRAPH = "(:A),(:A),(:A),(:A)," +
         "(a:B),(b:B),(c:B)," +
         "(a)-->(b),(b)-->(a)," +
         "(b)-->(c),(c)-->(b)" +
@@ -64,11 +63,12 @@ class NodeFilteredGraphIntersectTest {
         var intersect = new NodeFilteredGraphIntersect.NodeFilteredGraphIntersectFactory().load(
             graph,
             maxDegree,
-            new LabelFilterChecker(Collections.emptyList(), graph::hasLabel)
+            new LabelFilterChecker(Collections.emptyList(), graph.labelInformation()::hasLabel)
         );
 
         var triangleCount = new MutableInt(0);
-        intersect.intersectAll(                 //triangles are found in reverse, so must change from 'a' to 'c'
+        intersect.intersectAll(
+            //triangles are found in reverse, so must change from 'a' to 'c'
             nodeTranslator.toMappedNodeId(idFunction.of("c")),
             (nodeA, nodeB, nodeC) -> triangleCount.increment()
         );

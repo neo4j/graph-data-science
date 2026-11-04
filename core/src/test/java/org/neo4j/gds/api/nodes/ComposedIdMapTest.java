@@ -107,9 +107,9 @@ class ComposedIdMapTest {
         assertThat(idMap.highestOriginalId()).isEqualTo(109);
         assertThat(idMap.rootNodeMapping().rootNodeCount()).isEqualTo(10);
         assertThat(idMap.rootNodeMapping().toRootNodeId(7)).isEqualTo(7);
-        assertThat(idMap.availableNodeLabels()).containsExactlyInAnyOrder(A, B);
-        assertThat(idMap.hasLabel(4, A)).isTrue();
-        assertThat(idMap.nodeCount(A)).isEqualTo(5);
+        assertThat(idMap.labelInformation().availableNodeLabels()).containsExactlyInAnyOrder(A, B);
+        assertThat(idMap.labelInformation().hasLabel(4, A)).isTrue();
+        assertThat(idMap.labelInformation().nodeCountForLabel(A)).isEqualTo(5);
     }
 
     @Test
@@ -121,14 +121,15 @@ class ComposedIdMapTest {
         );
         idMap.addNodeLabel(B);
         idMap.labelInformation().addNodeIdToLabel(1, B);
-        assertThat(idMap.availableNodeLabels()).contains(A, B);
-        assertThat(idMap.hasLabel(1, B)).isTrue();
+        assertThat(idMap.labelInformation().availableNodeLabels()).contains(A, B);
+        assertThat(idMap.labelInformation().hasLabel(1, B)).isTrue();
     }
 
     @Test
     void shouldComposeFilteredView() {
         var idMap = idMap(10, 100);
-        var filtered = NodeFiltering.filterByLabels(idMap, idMap.nodeTranslator(), List.of(A), CONCURRENCY)
+        var filtered = NodeFiltering
+            .filterByLabels(idMap.labelInformation(), idMap.nodeTranslator(), List.of(A), CONCURRENCY)
             .orElseThrow();
         var rootNodeMapping = filtered.rootNodeMapping();
         var translator = RootNodeMapping.nodeTranslator(idMap.nodeTranslator(), rootNodeMapping);
@@ -181,7 +182,9 @@ class ComposedIdMapTest {
         lb.addNodeIdToLabel(A, 0);
         var idMap = ComposedIdMap.of(translator, lb.build(2, id -> id));
         Assertions
-            .assertThatThrownBy(() -> NodeFiltering.filterByLabels(idMap, translator, List.of(A), CONCURRENCY))
+            .assertThatThrownBy(
+                () -> NodeFiltering.filterByLabels(idMap.labelInformation(), translator, List.of(A), CONCURRENCY)
+            )
             .isInstanceOf(UnsupportedOperationException.class);
     }
 

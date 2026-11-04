@@ -27,7 +27,7 @@ import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.DefaultValue;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodeproperties.ValueType;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValuesAdapter;
 import org.neo4j.gds.api.schema.Direction;
@@ -134,7 +134,7 @@ public final class RandomGraphGenerator {
         return GraphFactory.create(
             specs.graphSchema(),
             specs.idMap().nodeCount(),
-            specs.idMap(),
+            specs.idMap().labelInformation(),
             specs.nodePropertyValues(),
             specs.relationships()
         );
@@ -146,7 +146,7 @@ public final class RandomGraphGenerator {
             databaseId,
             specs.graphSchema(),
             specs.idMap().nodeCount(),
-            specs.idMap(),
+            specs.idMap().labelInformation(),
             specs.nodePropertyValues()::get,
             (relationshipType) -> specs.relationships(),
             concurrency
@@ -168,7 +168,7 @@ public final class RandomGraphGenerator {
         }
 
         var idMap = nodesBuilder.build().idMap();
-        var nodePropertiesAndSchema = generateNodeProperties(idMap);
+        var nodePropertiesAndSchema = generateNodeProperties(idMap.labelInformation());
 
         var relationshipsBuilder = GraphFactory.initRelationshipsBuilder()
             .nodes(idMap)
@@ -326,10 +326,10 @@ public final class RandomGraphGenerator {
     ) {
     }
 
-    private NodePropertiesAndSchema generateNodeProperties(IdMap idMap) {
+    private NodePropertiesAndSchema generateNodeProperties(LabelInformation labelInformation) {
         if (this.nodePropertyProducers.isEmpty()) {
             var nodeSchemaBuilder = NodeSchema.builder();
-            idMap.availableNodeLabels().forEach(nodeLabel -> nodeSchemaBuilder.addLabel(nodeLabel.name()));
+            labelInformation.availableNodeLabels().forEach(nodeLabel -> nodeSchemaBuilder.addLabel(nodeLabel.name()));
             return new NodePropertiesAndSchema(nodeSchemaBuilder.build(), Map.of());
         }
 
@@ -337,7 +337,7 @@ public final class RandomGraphGenerator {
         var propertyNameToProducers = new HashMap<String, PropertyProducer<?>>();
 
         this.nodePropertyProducers.forEach((nodeLabel, propertyProducers) -> {
-            if (nodeLabel != NodeLabel.ALL_NODES && !idMap.availableNodeLabels().contains(nodeLabel)) {
+            if (nodeLabel != NodeLabel.ALL_NODES && !labelInformation.availableNodeLabels().contains(nodeLabel)) {
                 return;
             }
 
@@ -375,7 +375,7 @@ public final class RandomGraphGenerator {
                     Map.Entry::getKey,
                     entry -> {
                         var nodeLabels = new HashSet<>(propertyNameToLabels.get(entry.getKey()));
-                        var nodes = idMap.nodeIterator(nodeLabels);
+                        var nodes = labelInformation.nodeIterator(nodeLabels);
                         return generateProperties(nodes, entry.getValue());
                     }
                 )
@@ -391,7 +391,7 @@ public final class RandomGraphGenerator {
             .stream()
             .flatMap(
                 nodeLabel -> nodeLabel == NodeLabel.ALL_NODES
-                    ? idMap.availableNodeLabels().stream()
+                    ? labelInformation.availableNodeLabels().stream()
                     : Stream.of(nodeLabel)
             );
 

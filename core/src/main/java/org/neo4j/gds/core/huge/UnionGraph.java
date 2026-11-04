@@ -20,14 +20,12 @@
 package org.neo4j.gds.core.huge;
 
 import com.carrotsearch.hppc.BitSet;
-import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.CSRGraph;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphCharacteristics;
 import org.neo4j.gds.api.Topology;
 import org.neo4j.gds.api.nodes.LabelInformation;
-import org.neo4j.gds.api.nodes.NodeLabelConsumer;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
@@ -73,11 +71,6 @@ public final class UnionGraph implements CSRGraph {
     @Override
     public long nodeCount() {
         return first.nodeCount();
-    }
-
-    @Override
-    public long nodeCount(NodeLabel nodeLabel) {
-        return first.nodeCount(nodeLabel);
     }
 
     @Override
@@ -286,28 +279,8 @@ public final class UnionGraph implements CSRGraph {
     }
 
     @Override
-    public List<NodeLabel> nodeLabels(long mappedNodeId) {
-        return first.nodeLabels(mappedNodeId);
-    }
-
-    @Override
-    public void forEachNodeLabel(long mappedNodeId, NodeLabelConsumer consumer) {
-        first.forEachNodeLabel(mappedNodeId, consumer);
-    }
-
-    @Override
     public LabelInformation labelInformation() {
         return first.labelInformation();
-    }
-
-    @Override
-    public Set<NodeLabel> availableNodeLabels() {
-        return first.availableNodeLabels();
-    }
-
-    @Override
-    public boolean hasLabel(long mappedNodeId, NodeLabel label) {
-        return first.hasLabel(mappedNodeId, label);
     }
 
     public boolean isNodeFilteredGraph() {
@@ -330,10 +303,5 @@ public final class UnionGraph implements CSRGraph {
         int degree() {
             return Math.toIntExact(visited.cardinality());
         }
-    }
-
-    @Override
-    public void addNodeLabel(NodeLabel nodeLabel) {
-        throw new UnsupportedOperationException();
     }
 }

@@ -76,7 +76,7 @@ class GdlFactoryTest {
         var expectedLabels = Stream.of("A", "B1", "B2", "__ALL__")
             .map(NodeLabel::new)
             .collect(Collectors.toSet());
-        assertThat(graph.availableNodeLabels()).isEqualTo(expectedLabels);
+        assertThat(graph.labelInformation().availableNodeLabels()).isEqualTo(expectedLabels);
     }
 
     @Test
@@ -101,12 +101,14 @@ class GdlFactoryTest {
     @Test
     void testInverseIndexedRelationshipTypes() {
         var graphFactory = GdlFactory.builder()
-            .graphProjectConfig(GraphProjectFromGdlConfigImpl.builder()
-                .gdlGraph("(a)-[:REL]->(b)-[:REL]->(c),(a)-[:REL]->(c)")
-                .graphName("test")
-                .indexInverse(true)
-                .build()
-            ).build();
+            .graphProjectConfig(
+                GraphProjectFromGdlConfigImpl.builder()
+                    .gdlGraph("(a)-[:REL]->(b)-[:REL]->(c),(a)-[:REL]->(c)")
+                    .graphName("test")
+                    .indexInverse(true)
+                    .build()
+            )
+            .build();
 
         var graph = graphFactory.build().getGraph(RelationshipType.of("REL"));
 
@@ -134,12 +136,14 @@ class GdlFactoryTest {
     @Test
     void testInverseIndexedWeightedRelationshipTypes() {
         var graphFactory = GdlFactory.builder()
-            .graphProjectConfig(GraphProjectFromGdlConfigImpl.builder()
-                .gdlGraph("(a)-[:REL { prop: 42 }]->(b)-[:REL { prop: 1337 } ]->(c),(a)-[:REL { prop: 1984 }]->(c)")
-                .graphName("test")
-                .indexInverse(true)
-                .build()
-            ).build();
+            .graphProjectConfig(
+                GraphProjectFromGdlConfigImpl.builder()
+                    .gdlGraph("(a)-[:REL { prop: 42 }]->(b)-[:REL { prop: 1337 } ]->(c),(a)-[:REL { prop: 1984 }]->(c)")
+                    .graphName("test")
+                    .indexInverse(true)
+                    .build()
+            )
+            .build();
 
         var graph = graphFactory.build().getGraph(RelationshipType.of("REL"), Optional.of("prop"));
 
@@ -176,9 +180,9 @@ class GdlFactoryTest {
 
     @Test
     void testRelationshipPropertiesDifferentProperties() {
-        var gdlFactory = GdlFactory.of((
-            "(a)-[:REL { foo: 42, bar: 1337, baz: 84 }]->(b)" +
-            "(b)-[:REL { foo: 42 }]->(c)")
+        var gdlFactory = GdlFactory.of(
+            ("(a)-[:REL { foo: 42, bar: 1337, baz: 84 }]->(b)" +
+                "(b)-[:REL { foo: 42 }]->(c)")
         );
         var graphStore = gdlFactory.build();
         var sourceNodeId = gdlFactory.nodeId("b");
@@ -190,9 +194,9 @@ class GdlFactoryTest {
 
     @Test
     void testRelationshipPropertiesMixedSchema() {
-        var gdlFactory = GdlFactory.of((
-            "(a)-[:REL1 { foo: 42, bar: 1337, baz: 84 }]->(b)" +
-            "(b)-[:REL2 { foo: 4.2D, bob: 13.37D }]->(c)")
+        var gdlFactory = GdlFactory.of(
+            ("(a)-[:REL1 { foo: 42, bar: 1337, baz: 84 }]->(b)" +
+                "(b)-[:REL2 { foo: 4.2D, bob: 13.37D }]->(c)")
         );
         var graphStore = gdlFactory.build();
         var idA = gdlFactory.nodeId("a");
@@ -262,24 +266,44 @@ class GdlFactoryTest {
     @Test
     void correctSchema() {
         var graph = fromGdl(
-                            "  (a1:A   {double: 42.0D, long: 42L, doubleArray: [42.0D], longArray: [42L]})" +
-                            ", (a2b:A  {double: 84.0D})" +
-                            ", (ab:A:B {double: 84.0D, long: 1337L})" +
-                            ", (c:C)" +
-                            ", (a1)-[:A {prop1: 42.0D, prop2: 42.0D}]->(c)" +
-                            ", (a1)-[:A {prop1: 84.0D}]->(c)" +
-                            ", (a1)-[:B {prop1: 84.0D, prop3: 1337.0D}]->(c)" +
-                            ", (a1)-[:C]->(c)"
+            "  (a1:A   {double: 42.0D, long: 42L, doubleArray: [42.0D], longArray: [42L]})" +
+                ", (a2b:A  {double: 84.0D})" +
+                ", (ab:A:B {double: 84.0D, long: 1337L})" +
+                ", (c:C)" +
+                ", (a1)-[:A {prop1: 42.0D, prop2: 42.0D}]->(c)" +
+                ", (a1)-[:A {prop1: 84.0D}]->(c)" +
+                ", (a1)-[:B {prop1: 84.0D, prop3: 1337.0D}]->(c)" +
+                ", (a1)-[:C]->(c)"
         );
 
         var nodeSchema = graph.schema().nodeSchema();
         var expectedNodeSchema = NodeSchema.builder()
-            .addProperty("A", NodePropertySchema.of("double", ValueType.DOUBLE, DefaultValue.forDouble(), PropertyState.TRANSIENT))
-            .addProperty("A", NodePropertySchema.of("long", ValueType.LONG, DefaultValue.forLong(), PropertyState.TRANSIENT))
-            .addProperty("A", NodePropertySchema.of("doubleArray", ValueType.DOUBLE_ARRAY,  DefaultValue.forDoubleArray(), PropertyState.TRANSIENT))
-            .addProperty("A", NodePropertySchema.of("longArray", ValueType.LONG_ARRAY, DefaultValue.forLongArray(), PropertyState.TRANSIENT))
-            .addProperty("B", NodePropertySchema.of("double", ValueType.DOUBLE, DefaultValue.forDouble(), PropertyState.TRANSIENT))
-            .addProperty("B", NodePropertySchema.of("long", ValueType.LONG, DefaultValue.forLong(), PropertyState.TRANSIENT))
+            .addProperty(
+                "A",
+                NodePropertySchema.of("double", ValueType.DOUBLE, DefaultValue.forDouble(), PropertyState.TRANSIENT)
+            )
+            .addProperty(
+                "A",
+                NodePropertySchema.of("long", ValueType.LONG, DefaultValue.forLong(), PropertyState.TRANSIENT)
+            )
+            .addProperty(
+                "A",
+                NodePropertySchema
+                    .of("doubleArray", ValueType.DOUBLE_ARRAY, DefaultValue.forDoubleArray(), PropertyState.TRANSIENT)
+            )
+            .addProperty(
+                "A",
+                NodePropertySchema
+                    .of("longArray", ValueType.LONG_ARRAY, DefaultValue.forLongArray(), PropertyState.TRANSIENT)
+            )
+            .addProperty(
+                "B",
+                NodePropertySchema.of("double", ValueType.DOUBLE, DefaultValue.forDouble(), PropertyState.TRANSIENT)
+            )
+            .addProperty(
+                "B",
+                NodePropertySchema.of("long", ValueType.LONG, DefaultValue.forLong(), PropertyState.TRANSIENT)
+            )
             .addLabel("C")
             .build();
         assertThat(nodeSchema).isEqualTo(expectedNodeSchema);
@@ -306,21 +330,25 @@ class GdlFactoryTest {
     @ParameterizedTest
     @MethodSource("orientations")
     void correctRelationshipSchemaDirection(Orientation orientation) {
-        var graphStore = GdlFactory.builder().graphProjectConfig(
-            GraphProjectFromGdlConfigImpl.builder()
-                .gdlGraph(
-                    "  (a1:A   {double: 42.0D, long: 42L, doubleArray: [42.0D], longArray: [42L]})" +
-                    ", (a2b:A  {double: 84.0D})" +
-                    ", (ab:A:B {double: 84.0D, long: 1337L})" +
-                    ", (c:C)" +
-                    ", (a1)-[:A {prop1: 42.0D, prop2: 42.0D}]->(c)" +
-                    ", (a1)-[:A {prop1: 84.0D}]->(c)" +
-                    ", (a1)-[:B {prop1: 84.0D, prop3: 1337.0D}]->(c)" +
-                    ", (a1)-[:C]->(c)"
-                ).graphName("test")
-                .orientation(orientation)
-                .build()
-        ).build().build();
+        var graphStore = GdlFactory.builder()
+            .graphProjectConfig(
+                GraphProjectFromGdlConfigImpl.builder()
+                    .gdlGraph(
+                        "  (a1:A   {double: 42.0D, long: 42L, doubleArray: [42.0D], longArray: [42L]})" +
+                            ", (a2b:A  {double: 84.0D})" +
+                            ", (ab:A:B {double: 84.0D, long: 1337L})" +
+                            ", (c:C)" +
+                            ", (a1)-[:A {prop1: 42.0D, prop2: 42.0D}]->(c)" +
+                            ", (a1)-[:A {prop1: 84.0D}]->(c)" +
+                            ", (a1)-[:B {prop1: 84.0D, prop3: 1337.0D}]->(c)" +
+                            ", (a1)-[:C]->(c)"
+                    )
+                    .graphName("test")
+                    .orientation(orientation)
+                    .build()
+            )
+            .build()
+            .build();
 
         var expectedRelationshipSchema = MutableRelationshipSchema.empty();
 
@@ -335,7 +363,8 @@ class GdlFactoryTest {
 
         expectedRelationshipSchema.getOrCreateRelationshipType(RelationshipType.of("C"), direction);
 
-        assertThat(graphStore.schema().relationshipSchema().directions()).isEqualTo(expectedRelationshipSchema.directions());
+        assertThat(graphStore.schema().relationshipSchema().directions())
+            .isEqualTo(expectedRelationshipSchema.directions());
     }
 
     @Test
@@ -359,12 +388,14 @@ class GdlFactoryTest {
     @Test
     void testIndexInverse() {
         var gdlFactory = GdlFactory.builder()
-            .graphProjectConfig(GraphProjectFromGdlConfigImpl
-                .builder()
-                .graphName("testGraph")
-                .gdlGraph("(a)-[:REL { foo: 42 }]->(b)")
-                .indexInverse(true)
-                .build())
+            .graphProjectConfig(
+                GraphProjectFromGdlConfigImpl
+                    .builder()
+                    .graphName("testGraph")
+                    .gdlGraph("(a)-[:REL { foo: 42 }]->(b)")
+                    .indexInverse(true)
+                    .build()
+            )
             .build();
 
         var graph = gdlFactory.build().getGraph(RelationshipType.of("REL"));

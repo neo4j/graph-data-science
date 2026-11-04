@@ -72,8 +72,7 @@ import static org.neo4j.gds.Orientation.NATURAL;
 class CommonNeighbourAwareRandomWalkTest {
 
     @GdlGraph(idOffset = 42)
-    private static final String DB_CYPHER =
-        "CREATE" +
+    private static final String DB_CYPHER = "CREATE" +
         "  (x:Z {prop: 42})" +
         ", (x1:Z {prop: 43})" +
         ", (x2:Z {prop: 44})" +
@@ -108,8 +107,7 @@ class CommonNeighbourAwareRandomWalkTest {
     private IdFunction idFunction;
 
     @GdlGraph(graphNamePrefix = "lollipop", idOffset = 42)
-    private static final String lollipopGDL =
-        "CREATE" +
+    private static final String lollipopGDL = "CREATE" +
         "  (xy:Z {prop: 42})" +
         ", (x1:Z {prop: 43})" +
         ", (x2:Z {prop: 44})" +
@@ -137,8 +135,7 @@ class CommonNeighbourAwareRandomWalkTest {
     private IdFunction lollipopIdFunction;
 
     @GdlGraph(graphNamePrefix = "natural", orientation = NATURAL)
-    private static final String DB_CYPHER_NATURAL =
-        "CREATE" +
+    private static final String DB_CYPHER_NATURAL = "CREATE" +
         "  (a:Person)" +
         ", (b:Person)" +
         ", (c:Person)" +
@@ -158,8 +155,7 @@ class CommonNeighbourAwareRandomWalkTest {
         ", (d)-[:LIKES {prop: 1.0}]->(i3)";
 
     @GdlGraph(graphNamePrefix = "naturalUnion", orientation = NATURAL)
-    private static final String DB_CYPHER_UNION =
-        "CREATE" +
+    private static final String DB_CYPHER_UNION = "CREATE" +
         "  (a:Person)" +
         ", (b:Person)" +
         ", (c:Person)" +
@@ -205,7 +201,10 @@ class CommonNeighbourAwareRandomWalkTest {
     @Inject
     private NodeTranslator tinyNodeTranslator;
 
-    record GraphAndTranslator(Graph graph, NodeTranslator nodeTranslator) {
+    record GraphAndTranslator(
+        Graph graph,
+        NodeTranslator nodeTranslator
+    ) {
     }
 
     private GraphAndTranslator getGraphAndNodeTranslator(CommonNeighbourAwareRandomWalkConfig config) {
@@ -322,8 +321,8 @@ class CommonNeighbourAwareRandomWalkTest {
             var nodeTranslator = graphAndTranslator.nodeTranslator();
 
             var nodes = cnarw.compute(graph, nodeTranslator, ProgressTracker.NULL_TRACKER);
-            if (cnarw.startNodesUsed().contains(idFunction.of("x1")) ||
-                cnarw.startNodesUsed().contains(idFunction.of("x2"))) {
+            if (cnarw.startNodesUsed().contains(idFunction.of("x1")) || cnarw.startNodesUsed()
+                .contains(idFunction.of("x2"))) {
                 continue;
             }
             validCases++;
@@ -331,9 +330,9 @@ class CommonNeighbourAwareRandomWalkTest {
             assertThat(nodes.cardinality()).isEqualTo(3L);
             assertThat(nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x1")))).isFalse();
 
-            if (nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x"))) &&
-                !nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x2"))) &&
-                nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x3")))
+            if (nodes.get(nodeTranslator.toMappedNodeId(idFunction.of("x"))) && !nodes
+                .get(nodeTranslator.toMappedNodeId(idFunction.of("x2"))) && nodes
+                    .get(nodeTranslator.toMappedNodeId(idFunction.of("x3")))
             ) {
                 casesPassed++;
             }
@@ -353,7 +352,8 @@ class CommonNeighbourAwareRandomWalkTest {
             .relationshipWeightProperty("distance")
             .concurrency(4)
             .samplingRatio(0.22)
-            .restartProbability(0.01).build();
+            .restartProbability(0.01)
+            .build();
         var graphAndTranslator = getGraphAndNodeTranslator(config);
         var graph = graphAndTranslator.graph();
         var nodeTranslator = graphAndTranslator.nodeTranslator();
@@ -364,8 +364,7 @@ class CommonNeighbourAwareRandomWalkTest {
             var cnarw = new CommonNeighbourAwareRandomWalk(config);
             var result = cnarw.compute(graph, nodeTranslator, ProgressTracker.NULL_TRACKER);
             if (
-                cnarw.startNodesUsed().contains(x1) ||
-                cnarw.startNodesUsed().contains(x2)
+                cnarw.startNodesUsed().contains(x1) || cnarw.startNodesUsed().contains(x2)
             ) {
                 continue;
             }
@@ -375,9 +374,8 @@ class CommonNeighbourAwareRandomWalkTest {
             assertThat(result.get(nodeTranslator.toMappedNodeId(x1))).isFalse();
 
             if (
-                result.get(nodeTranslator.toMappedNodeId(x)) &&
-                !result.get(nodeTranslator.toMappedNodeId(x2)) &&
-                result.get(nodeTranslator.toMappedNodeId(x3))
+                result.get(nodeTranslator.toMappedNodeId(x)) && !result.get(nodeTranslator.toMappedNodeId(x2)) && result
+                    .get(nodeTranslator.toMappedNodeId(x3))
             ) {
                 casesPassed++;
             }
@@ -538,10 +536,14 @@ class CommonNeighbourAwareRandomWalkTest {
         assertThat(nodes.cardinality()).isEqualTo(8);
 
         var expectedLabelCounts = Map.of(
-            Set.of(NodeLabel.of("X")), 1L,
-            Set.of(NodeLabel.of("Z")), 2L,
-            Set.of(NodeLabel.of("M")), 3L,
-            Set.of(NodeLabel.of("N")), 2L
+            Set.of(NodeLabel.of("X")),
+            1L,
+            Set.of(NodeLabel.of("Z")),
+            2L,
+            Set.of(NodeLabel.of("M")),
+            3L,
+            Set.of(NodeLabel.of("N")),
+            2L
         );
         var labelCounts = new HashMap<Set<NodeLabel>, Long>();
         for (long nodeId = 0; nodeId < nodes.size(); nodeId++) {
@@ -549,7 +551,7 @@ class CommonNeighbourAwareRandomWalkTest {
                 continue;
             }
 
-            var labelSet = new HashSet<>(graph.nodeLabels(nodeId));
+            var labelSet = new HashSet<>(graph.labelInformation().nodeLabelsForNodeId(nodeId));
             labelCounts.put(labelSet, 1L + labelCounts.getOrDefault(labelSet, 0L));
         }
 
@@ -591,15 +593,19 @@ class CommonNeighbourAwareRandomWalkTest {
             .build();
 
         var concurrency = new Concurrency(1);
-        MemoryRange mem1k = CommonNeighbourAwareRandomWalk.memoryEstimation(config).estimate(
-            GraphDimensions.of(1000),
-            concurrency
-        ).memoryUsage();
+        MemoryRange mem1k = CommonNeighbourAwareRandomWalk.memoryEstimation(config)
+            .estimate(
+                GraphDimensions.of(1000),
+                concurrency
+            )
+            .memoryUsage();
 
-        MemoryRange mem10k = CommonNeighbourAwareRandomWalk.memoryEstimation(config).estimate(
-            GraphDimensions.of(10000),
-            concurrency
-        ).memoryUsage();
+        MemoryRange mem10k = CommonNeighbourAwareRandomWalk.memoryEstimation(config)
+            .estimate(
+                GraphDimensions.of(10000),
+                concurrency
+            )
+            .memoryUsage();
 
         assertThat(mem1k).isEqualTo(MemoryRange.of(116_232L));
         assertThat(mem10k).isEqualTo(MemoryRange.of(1_161_360L));
@@ -616,20 +622,26 @@ class CommonNeighbourAwareRandomWalkTest {
         var config09 = CommonNeighbourAwareRandomWalkConfigImpl.builder().samplingRatio(0.9).build();
 
         var concurrency = new Concurrency(1);
-        MemoryRange mem01 = CommonNeighbourAwareRandomWalk.memoryEstimation(config01).estimate(
-            GraphDimensions.of(10000),
-            concurrency
-        ).memoryUsage();
+        MemoryRange mem01 = CommonNeighbourAwareRandomWalk.memoryEstimation(config01)
+            .estimate(
+                GraphDimensions.of(10000),
+                concurrency
+            )
+            .memoryUsage();
 
-        MemoryRange mem05 = CommonNeighbourAwareRandomWalk.memoryEstimation(config05).estimate(
-            GraphDimensions.of(10000),
-            concurrency
-        ).memoryUsage();
+        MemoryRange mem05 = CommonNeighbourAwareRandomWalk.memoryEstimation(config05)
+            .estimate(
+                GraphDimensions.of(10000),
+                concurrency
+            )
+            .memoryUsage();
 
-        MemoryRange mem09 = CommonNeighbourAwareRandomWalk.memoryEstimation(config09).estimate(
-            GraphDimensions.of(10000),
-            concurrency
-        ).memoryUsage();
+        MemoryRange mem09 = CommonNeighbourAwareRandomWalk.memoryEstimation(config09)
+            .estimate(
+                GraphDimensions.of(10000),
+                concurrency
+            )
+            .memoryUsage();
 
         assertThat(mem01).isEqualTo(MemoryRange.of(745_360L));
         assertThat(mem05).isEqualTo(MemoryRange.of(1_161_360L));
@@ -674,20 +686,26 @@ class CommonNeighbourAwareRandomWalkTest {
             .build();
         var concurrency = new Concurrency(1);
 
-        MemoryRange mem1k = CommonNeighbourAwareRandomWalk.memoryEstimation(config1k).estimate(
-            GraphDimensions.of(10000),
-            concurrency
-        ).memoryUsage();
+        MemoryRange mem1k = CommonNeighbourAwareRandomWalk.memoryEstimation(config1k)
+            .estimate(
+                GraphDimensions.of(10000),
+                concurrency
+            )
+            .memoryUsage();
 
-        MemoryRange mem3k = CommonNeighbourAwareRandomWalk.memoryEstimation(config3k).estimate(
-            GraphDimensions.of(10000),
-            concurrency
-        ).memoryUsage();
+        MemoryRange mem3k = CommonNeighbourAwareRandomWalk.memoryEstimation(config3k)
+            .estimate(
+                GraphDimensions.of(10000),
+                concurrency
+            )
+            .memoryUsage();
 
-        MemoryRange mem5k = CommonNeighbourAwareRandomWalk.memoryEstimation(config5k).estimate(
-            GraphDimensions.of(10000),
-            concurrency
-        ).memoryUsage();
+        MemoryRange mem5k = CommonNeighbourAwareRandomWalk.memoryEstimation(config5k)
+            .estimate(
+                GraphDimensions.of(10000),
+                concurrency
+            )
+            .memoryUsage();
 
         assertThat(mem1k).isEqualTo(MemoryRange.of(1_177_360L));
         assertThat(mem3k).isEqualTo(MemoryRange.of(1_209_360L));
@@ -740,11 +758,13 @@ class CommonNeighbourAwareRandomWalkTest {
             .build();
         var cnarw = new CommonNeighbourAwareRandomWalk(config);
         cnarw.setTerminationFlag(TerminationFlag.STOP_RUNNING);
-        assertThatThrownBy(() -> cnarw.compute(
-            naturalGraph,
-            naturalNodeTranslator,
-            ProgressTracker.NULL_TRACKER
-        ))
+        assertThatThrownBy(
+            () -> cnarw.compute(
+                naturalGraph,
+                naturalNodeTranslator,
+                ProgressTracker.NULL_TRACKER
+            )
+        )
             .isInstanceOf(TerminatedException.class)
             .hasMessageContaining("The execution has been terminated.");
     }

@@ -61,18 +61,25 @@ public final class GraphStoreFilter {
         );
     }
 
-    public static Task progressTask(Concurrency concurrency, long nodeCount, long nodePropertyCount, int relationshipTypes) {
+    public static Task progressTask(
+        Concurrency concurrency,
+        long nodeCount,
+        long nodePropertyCount,
+        int relationshipTypes
+    ) {
         var nodesTask = Tasks.leaf("Nodes", concurrency, nodeCount);
         var nodePropertiesTask = Tasks.iterativeOpen(
             "Node properties",
-            concurrency, () -> List.of(
+            concurrency,
+            () -> List.of(
                 Tasks.leaf("Label", concurrency, nodeCount * nodePropertyCount)
             )
         );
 
         var relationshipsTask = Tasks.iterativeFixed(
             "Relationships",
-            concurrency, () -> List.of(
+            concurrency,
+            () -> List.of(
                 Tasks.leaf("Relationship type", concurrency)
             ),
             relationshipTypes
@@ -80,7 +87,8 @@ public final class GraphStoreFilter {
 
         return Tasks.task(
             "GraphStore Filter",
-            concurrency, nodesTask,
+            concurrency,
+            nodesTask,
             nodePropertiesTask,
             relationshipsTask
         );
@@ -89,7 +97,11 @@ public final class GraphStoreFilter {
     private GraphStoreFilter() {
     }
 
-    public record Expressions(Expression nodeExpression, Expression relationshipExpression) {}
+    public record Expressions(
+        Expression nodeExpression,
+        Expression relationshipExpression
+    ) {
+    }
 
     public static Expressions parseAndValidate(
         GraphStore graphStore,
@@ -176,15 +188,17 @@ public final class GraphStoreFilter {
                 config.readConcurrency()
             );
 
-            log.info(StringFormatting.formatWithLocale(
-                "Filtered Graph: {nodes: {count: %d, propertyCount: %d, labelCount: %d}, relationships: {count: %d, typeCount: %d, propertyCount: %d}}",
-                graphStore.nodeCount(),
-                graphStore.nodePropertyKeys().size(),
-                graphStore.nodeLabels().size(),
-                graphStore.relationshipCount(),
-                graphStore.relationshipTypes().size(),
-                graphStore.relationshipPropertyKeys().size()
-            ));
+            log.info(
+                StringFormatting.formatWithLocale(
+                    "Filtered Graph: {nodes: {count: %d, propertyCount: %d, labelCount: %d}, relationships: {count: %d, typeCount: %d, propertyCount: %d}}",
+                    graphStore.nodeCount(),
+                    graphStore.nodePropertyKeys().size(),
+                    graphStore.nodeLabels().size(),
+                    graphStore.relationshipCount(),
+                    graphStore.relationshipTypes().size(),
+                    graphStore.relationshipPropertyKeys().size()
+                )
+            );
 
             progressTracker.endSubTask();
 
@@ -200,7 +214,8 @@ public final class GraphStoreFilter {
         NodesFilter.FilteredNodes filteredNodes,
         Set<RelationshipType> filteredRelationshipTypes
     ) {
-        var nodeSchema = inputGraphSchema.nodeSchema().filter(filteredNodes.idMap().availableNodeLabels());
+        var nodeSchema = inputGraphSchema.nodeSchema()
+            .filter(filteredNodes.idMap().labelInformation().availableNodeLabels());
         if (nodeSchema.availableLabels().isEmpty()) {
             nodeSchema = NodeSchema.builder().addLabel(NodeLabel.ALL_LABEL).build();
         }

@@ -21,13 +21,10 @@ package org.neo4j.gds.core.huge;
 
 import org.apache.commons.lang3.mutable.MutableInt;
 import org.jetbrains.annotations.Nullable;
-import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.CSRGraph;
 import org.neo4j.gds.api.CSRGraphAdapter;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.LabelInformation;
-import org.neo4j.gds.api.nodes.NodeLabelConsumer;
-import org.neo4j.gds.api.nodes.NodeLabels;
 import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.properties.relationships.ModifiableRelationshipCursor;
@@ -42,9 +39,7 @@ import org.neo4j.gds.core.utils.partition.Partition;
 import org.neo4j.gds.core.utils.partition.PartitionUtils;
 import org.neo4j.gds.utils.CloseableThreadLocal;
 
-import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.stream.Stream;
 
 public class NodeFilteredGraph extends CSRGraphAdapter {
@@ -52,7 +47,7 @@ public class NodeFilteredGraph extends CSRGraphAdapter {
     private static final int NO_DEGREE = -1;
 
     private final long nodeCount;
-    private final NodeLabels nodeLabels;
+    private final LabelInformation labelInformation;
     private final RootNodeMapping rootNodeMapping;
     private long relationshipCount;
     private final HugeIntArray degreeCache;
@@ -62,13 +57,13 @@ public class NodeFilteredGraph extends CSRGraphAdapter {
     public NodeFilteredGraph(
         CSRGraph originalGraph,
         long nodeCount,
-        NodeLabels nodeLabels,
+        LabelInformation labelInformation,
         RootNodeMapping rootNodeMapping
     ) {
         this(
             originalGraph,
             nodeCount,
-            nodeLabels,
+            labelInformation,
             rootNodeMapping,
             emptyDegreeCache(nodeCount),
             originalGraph.characteristics().isInverseIndexed() ? emptyDegreeCache(nodeCount) : null,
@@ -79,7 +74,7 @@ public class NodeFilteredGraph extends CSRGraphAdapter {
     private NodeFilteredGraph(
         CSRGraph originalGraph,
         long nodeCount,
-        NodeLabels nodeLabels,
+        LabelInformation labelInformation,
         RootNodeMapping rootNodeMapping,
         HugeIntArray degreeCache,
         @Nullable HugeIntArray degreeInverseCache,
@@ -87,7 +82,7 @@ public class NodeFilteredGraph extends CSRGraphAdapter {
     ) {
         super(originalGraph);
         this.nodeCount = nodeCount;
-        this.nodeLabels = nodeLabels;
+        this.labelInformation = labelInformation;
         this.rootNodeMapping = rootNodeMapping;
         this.degreeCache = degreeCache;
         this.degreeInverseCache = degreeInverseCache;
@@ -108,7 +103,7 @@ public class NodeFilteredGraph extends CSRGraphAdapter {
 
     @Override
     public GraphSchema schema() {
-        return csrGraph.schema().filterNodeLabels(nodeLabels.availableNodeLabels());
+        return csrGraph.schema().filterNodeLabels(labelInformation.availableNodeLabels());
     }
 
     @Override
@@ -161,11 +156,6 @@ public class NodeFilteredGraph extends CSRGraphAdapter {
     @Override
     public long nodeCount() {
         return nodeCount;
-    }
-
-    @Override
-    public long nodeCount(NodeLabel nodeLabel) {
-        return nodeLabels.nodeCount(nodeLabel);
     }
 
     @Override
@@ -275,32 +265,12 @@ public class NodeFilteredGraph extends CSRGraphAdapter {
         return new NodeFilteredGraph(
             csrGraph.concurrentCopy(),
             nodeCount,
-            nodeLabels,
+            labelInformation,
             rootNodeMapping,
             degreeCache,
             degreeInverseCache,
             relationshipCount
         );
-    }
-
-    @Override
-    public Set<NodeLabel> availableNodeLabels() {
-        return nodeLabels.availableNodeLabels();
-    }
-
-    @Override
-    public List<NodeLabel> nodeLabels(long mappedNodeId) {
-        return nodeLabels.nodeLabels(mappedNodeId);
-    }
-
-    @Override
-    public boolean hasLabel(long mappedNodeId, NodeLabel label) {
-        return nodeLabels.hasLabel(mappedNodeId, label);
-    }
-
-    @Override
-    public void forEachNodeLabel(long mappedNodeId, NodeLabelConsumer consumer) {
-        nodeLabels.forEachNodeLabel(mappedNodeId, consumer);
     }
 
     @Override
@@ -314,7 +284,7 @@ public class NodeFilteredGraph extends CSRGraphAdapter {
 
     @Override
     public LabelInformation labelInformation() {
-        return nodeLabels.labelInformation();
+        return this.labelInformation;
     }
 
     private void validateIndexInverse() {

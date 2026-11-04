@@ -138,14 +138,14 @@ public final class NodesBuilder implements NodesBuilderApi {
 
         var idMap = this.idMapBuilder.build(labelInformationBuilder, highestNeoId, concurrency);
         var nodeProperties = buildProperties(idMap);
-        var nodeSchema = buildNodeSchema(idMap, nodeProperties);
+        var nodeSchema = buildNodeSchema(idMap.labelInformation(), nodeProperties);
         var nodePropertyStore = new NodePropertyStore(nodeProperties);
 
         return new Nodes(nodeSchema, idMap, nodePropertyStore);
     }
 
     private NodeSchema buildNodeSchema(
-        IdMap idMap,
+        LabelInformation labelInformation,
         Map<String, NodeProperty> nodeProperties
     ) {
         var localLabelTokenToPropertyKeys = this.nodesBuilderContext.nodeLabelTokenToPropertyKeys();
@@ -164,7 +164,7 @@ public final class NodesBuilder implements NodesBuilderApi {
             );
         // Collect node labels without properties from the id map
         // as they are not stored in the above union mapping.
-        var nodeLabels = new HashSet<>(idMap.availableNodeLabels());
+        var nodeLabels = new HashSet<>(labelInformation.availableNodeLabels());
         // Add labels that actually have node properties attached.
         localLabelTokenToPropertyKeys.forEach(localMapping -> nodeLabels.addAll(localMapping.nodeLabels()));
 
@@ -174,7 +174,9 @@ public final class NodesBuilder implements NodesBuilderApi {
             .collect(
                 NodeSchema::builder,
                 (builder, nodeLabel) -> {
-                    var propertySchemas = globalLabelTokenToPropertyKeys.propertySchemas(nodeLabel, propertyKeysToSchema).values();
+                    var propertySchemas = globalLabelTokenToPropertyKeys
+                        .propertySchemas(nodeLabel, propertyKeysToSchema)
+                        .values();
 
                     if (propertySchemas.isEmpty()) {
                         builder.addLabel(nodeLabel.name());
@@ -191,10 +193,15 @@ public final class NodesBuilder implements NodesBuilderApi {
     }
 
     private Map<String, NodeProperty> buildProperties(IdMap idMap) {
-        return this.nodesBuilderContext.nodePropertyBuilders().entrySet().stream().collect(toMap(
-            Map.Entry::getKey,
-            entry -> entryToNodeProperty(entry, propertyStates.apply(entry.getKey()), idMap)
-        ));
+        return this.nodesBuilderContext.nodePropertyBuilders()
+            .entrySet()
+            .stream()
+            .collect(
+                toMap(
+                    Map.Entry::getKey,
+                    entry -> entryToNodeProperty(entry, propertyStates.apply(entry.getKey()), idMap)
+                )
+            );
     }
 
     private static LongPredicate seenNodesPredicate(

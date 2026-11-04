@@ -62,7 +62,7 @@ class GraphStoreNodeVisitorTest {
         GraphStoreNodeVisitor nodeVisitor = new GraphStoreNodeVisitor(nodeSchema, nodesBuilder);
         graph.forEachNode(nodeId -> {
             nodeVisitor.id(nodeId);
-            var nodeLabels = graph.nodeLabels(nodeId);
+            var nodeLabels = graph.labelInformation().nodeLabelsForNodeId(nodeId);
             nodeVisitor.labels(nodeLabels.stream().map(NodeLabel::name).toArray(String[]::new));
             var propertyKeys = graphStore.nodePropertyKeys(nodeLabels);
             for (String propertyKey : propertyKeys) {
@@ -87,7 +87,7 @@ class GraphStoreNodeVisitorTest {
         HugeGraph actualGraph = GraphFactory.create(
             graphSchema,
             idMap.nodeCount(),
-            idMap,
+            idMap.labelInformation(),
             nodeProperties,
             SingleTypeRelationships.EMPTY
         );

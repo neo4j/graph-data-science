@@ -221,12 +221,12 @@ class DirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         var splitResult = splitter.splitPositiveExamples(huuuuugeDenseGraph, 0.9, Optional.empty());
         var graph = GraphFactory.create(
             huuuuugeDenseGraph.nodeCount(),
-            huuuuugeDenseGraph,
+            huuuuugeDenseGraph.labelInformation(),
             splitResult.remainingRels().build()
         );
         var nestedSplit = splitter.splitPositiveExamples(graph, 0.9, Optional.empty());
         var nestedHoldout = nestedSplit.selectedRels().build();
-        HugeGraph nestedHoldoutGraph = GraphFactory.create(graph.nodeCount(), graph, nestedHoldout);
+        HugeGraph nestedHoldoutGraph = GraphFactory.create(graph.nodeCount(), graph.labelInformation(), nestedHoldout);
         nestedHoldoutGraph.forEachNode(nodeId -> {
             nestedHoldoutGraph.forEachRelationship(nodeId, Double.NaN, (src, trg, val) -> {
                 if (Double.compare(val, NEGATIVE) == 0) {

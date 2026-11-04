@@ -43,8 +43,7 @@ class LabelwiseFeatureProjectionTest implements FiniteDifferenceTest {
     private static final int PROJECTED_FEATURE_SIZE = 5;
 
     @GdlGraph
-    private static final String GDL =
-        "CREATE" +
+    private static final String GDL = "CREATE" +
         "  (r1:Restaurant {numEmployees: 5.0, rating: 2.0})" +
         ", (d1:Dish {numIngredients: 3.0, rating: 5.0})" +
         ", (c1:Customer {numPurchases: 15.0}) " +
@@ -59,7 +58,7 @@ class LabelwiseFeatureProjectionTest implements FiniteDifferenceTest {
         var nodeIds = new long[]{0, 1, 2};
         var labels = new NodeLabel[nodeIds.length];
         for (int i = 0; i < nodeIds.length; i++) {
-            labels[i] = graph.nodeLabels(nodeIds[i]).stream().findFirst().orElseThrow();
+            labels[i] = graph.labelInformation().nodeLabelsForNodeId(nodeIds[i]).stream().findFirst().orElseThrow();
         }
 
         var features = HugeObjectArray.of(
@@ -79,11 +78,27 @@ class LabelwiseFeatureProjectionTest implements FiniteDifferenceTest {
 
         var actual = projection.apply(new ComputationContext());
 
-        var expected = new Matrix(new double[]{
-            5.0, 2.0, 0.0, 0.0, 0.0,
-            0.0, 0.0, 3.0, 5.0, 0.0,
-            0.0, 0.0, 0.0, 0.0, 15.0
-        }, nodeIds.length, PROJECTED_FEATURE_SIZE);
+        var expected = new Matrix(
+            new double[]{
+                5.0,
+                2.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                3.0,
+                5.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                15.0
+            },
+            nodeIds.length,
+            PROJECTED_FEATURE_SIZE
+        );
 
         assertThat(actual).isEqualTo(expected);
     }
@@ -93,7 +108,7 @@ class LabelwiseFeatureProjectionTest implements FiniteDifferenceTest {
         var nodeIds = new long[]{0, 1, 2};
         var labels = new NodeLabel[nodeIds.length];
         for (int i = 0; i < nodeIds.length; i++) {
-            labels[i] = graph.nodeLabels(nodeIds[i]).stream().findFirst().orElseThrow();
+            labels[i] = graph.labelInformation().nodeLabelsForNodeId(nodeIds[i]).stream().findFirst().orElseThrow();
         }
 
         var features = HugeObjectArray.of(
@@ -127,43 +142,62 @@ class LabelwiseFeatureProjectionTest implements FiniteDifferenceTest {
     private Map<NodeLabel, Weights<Matrix>> makeWeights() {
         // design the new feature space so it has 5 features which are in order: restaurant.numEmployees, restaurant.rating, dish.numIngredients, dish.rating, customer.numPurchases
         // this makes it so that its easy to inspect that projection is correct, because any vector is just inserted at some offset into the projected vector
-        Weights<Matrix> restaurantWeights = new Weights<>(new Matrix(
-            new double[]{
-                1.0, 0.0,
-                0.0, 1.0,
-                0.0, 0.0,
-                0.0, 0.0,
-                0.0, 0.0
-            },
-            5,
-            2
-        ));
-        Weights<Matrix> dishWeights = new Weights<>(new Matrix(
-            new double[]{
-                0.0, 0.0,
-                0.0, 0.0,
-                1.0, 0.0,
-                0.0, 1.0,
-                0.0, 0.0
-            },
-            5,
-            2
-        ));
-        Weights<Matrix> customerWeights = new Weights<>(new Matrix(
-            new double[]{
-                0.0,
-                0.0,
-                0.0,
-                0.0,
-                1.0,
-            },
-            5,
-            1
-        ));
+        Weights<Matrix> restaurantWeights = new Weights<>(
+            new Matrix(
+                new double[]{
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                },
+                5,
+                2
+            )
+        );
+        Weights<Matrix> dishWeights = new Weights<>(
+            new Matrix(
+                new double[]{
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    0.0
+                },
+                5,
+                2
+            )
+        );
+        Weights<Matrix> customerWeights = new Weights<>(
+            new Matrix(
+                new double[]{
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                },
+                5,
+                1
+            )
+        );
         return Map.of(
-            NodeLabel.of("Restaurant"), restaurantWeights,
-            NodeLabel.of("Dish"), dishWeights,
-            NodeLabel.of("Customer"), customerWeights
+            NodeLabel.of("Restaurant"),
+            restaurantWeights,
+            NodeLabel.of("Dish"),
+            dishWeights,
+            NodeLabel.of("Customer"),
+            customerWeights
         );
     }
 

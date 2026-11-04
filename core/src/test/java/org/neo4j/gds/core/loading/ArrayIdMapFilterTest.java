@@ -53,7 +53,7 @@ class ArrayIdMapFilterTest {
             lib.addNodeIdToLabel(original % 2 == 0 ? A : B, original);
         this.rootIdMap = builder.build(lib, 109, CONCURRENCY);
         this.filtered = NodeFiltering
-            .filterByLabels(rootIdMap, rootIdMap.nodeTranslator(), List.of(A), CONCURRENCY)
+            .filterByLabels(rootIdMap.labelInformation(), rootIdMap.nodeTranslator(), List.of(A), CONCURRENCY)
             .orElseThrow();
         this.filteredTranslator = RootNodeMapping
             .nodeTranslator(rootIdMap.nodeTranslator(), filtered.rootNodeMapping());
@@ -78,9 +78,9 @@ class ArrayIdMapFilterTest {
     void shouldDelegateLabelsAndIterate() {
         var nodeLabels = filtered.nodeLabels();
         assertThat(nodeLabels.hasLabel(2, A)).isTrue();
-        assertThat(nodeLabels.nodeLabels(2)).containsExactly(A);
+        assertThat(nodeLabels.nodeLabelsForNodeId(2)).containsExactly(A);
         assertThat(nodeLabels.availableNodeLabels()).containsExactly(A);
-        assertThat(nodeLabels.nodeCount(A)).isEqualTo(5);
+        assertThat(nodeLabels.nodeCountForLabel(A)).isEqualTo(5);
         // label-restricted iteration must yield filtered ids
         assertThat(collect(nodeLabels.nodeIterator(Set.of(A)))).containsExactly(0L, 1L, 2L, 3L, 4L);
     }
@@ -102,7 +102,7 @@ class ArrayIdMapFilterTest {
         // keep A and B -> root id 3 (only C) is filtered out, so filtered ids shift:
         // root 0,1,2 -> 0,1,2 ; root 4 -> 3 ; root 5 -> 4
         var filteredNodes = NodeFiltering.filterByLabels(
-            localRootIdMap,
+            localRootIdMap.labelInformation(),
             localRootIdMap.nodeTranslator(),
             List.of(A, B),
             CONCURRENCY
@@ -111,8 +111,8 @@ class ArrayIdMapFilterTest {
 
         assertThat(filteredNodes.nodeCount()).isEqualTo(5);
         assertThat(nodeLabels.availableNodeLabels()).containsExactlyInAnyOrder(A, B);
-        assertThat(nodeLabels.nodeCount(A)).isEqualTo(3);
-        assertThat(nodeLabels.nodeCount(B)).isEqualTo(2);
+        assertThat(nodeLabels.nodeCountForLabel(A)).isEqualTo(3);
+        assertThat(nodeLabels.nodeCountForLabel(B)).isEqualTo(2);
         assertThat(collect(nodeLabels.nodeIterator(Set.of(A)))).containsExactly(0L, 2L, 3L);
         assertThat(collect(nodeLabels.nodeIterator(Set.of(B)))).containsExactly(1L, 4L);
         assertThat(collect(nodeLabels.nodeIterator(Set.of(A, B)))).containsExactly(0L, 1L, 2L, 3L, 4L);
@@ -130,7 +130,12 @@ class ArrayIdMapFilterTest {
         b.allocate(2).insert(new long[]{0, 1});
         var idMap = b.build(LabelInformationBuilders.allNodes(), 1, CONCURRENCY);
         assertThat(
-            NodeFiltering.filterByLabels(idMap, idMap.nodeTranslator(), List.of(NodeLabel.ALL_NODES), CONCURRENCY)
+            NodeFiltering.filterByLabels(
+                idMap.labelInformation(),
+                idMap.nodeTranslator(),
+                List.of(NodeLabel.ALL_NODES),
+                CONCURRENCY
+            )
         ).isEmpty();
     }
 }

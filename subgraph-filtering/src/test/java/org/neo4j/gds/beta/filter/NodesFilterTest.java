@@ -43,16 +43,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 class NodesFilterTest {
 
     @GdlGraph(idOffset = 17)
-    private static final String DB_CYPHER =
-        "CREATE" +
+    private static final String DB_CYPHER = "CREATE" +
         "  (a:A {p: 1L})" +
         ", (b:A {p: 2L})" +
         ", (c:A {p: 3L})" +
         ", (d:B)";
 
     @GdlGraph(graphNamePrefix = "vector")
-    private static final String VECTOR_DB_CYPHER =
-        "CREATE" +
+    private static final String VECTOR_DB_CYPHER = "CREATE" +
         "  (a:A {p: 1L, emb: vector([1.0D, 2.0D, 3.0D]), embF: vector([1.0F, 2.0F, 3.0F])})" +
         ", (b:A {p: 2L, emb: vector([4.0D, 5.0D, 6.0D]), embF: vector([4.0F, 5.0F, 6.0F])})" +
         ", (c:A {p: 3L, emb: vector([7.0D, 8.0D, 9.0D]), embF: vector([7.0F, 8.0F, 9.0F])})" +
@@ -84,7 +82,7 @@ class NodesFilterTest {
         var idMap = filteredNodes.idMap();
         var filteredNodeIds = new ArrayList<Long>();
 
-        assertThat(idMap.availableNodeLabels())
+        assertThat(idMap.labelInformation().availableNodeLabels())
             .containsExactly(NodeLabel.of("A"));
 
         idMap.forEachNode(n -> {
@@ -112,7 +110,7 @@ class NodesFilterTest {
 
         var idMap = filteredNodes.idMap();
 
-        assertThat(idMap.availableNodeLabels())
+        assertThat(idMap.labelInformation().availableNodeLabels())
             .containsExactly(NodeLabel.of("A"));
         assertThat(idMap.nodeCount()).isEqualTo(2L);
 

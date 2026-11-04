@@ -24,7 +24,7 @@ import com.carrotsearch.hppc.procedures.LongLongProcedure;
 import org.neo4j.gds.ElementIdentifier;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.nodes.NodeLabels;
+import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
 import org.neo4j.gds.core.utils.partition.PartitionUtils;
@@ -40,14 +40,19 @@ public final class NodeLabelHistogram {
     public record Result(
         NodeLabel[] availableNodeLabels,
         LongLongHashMap histogram
-    ) {}
+    ) {
+    }
 
-    public static Result compute(Graph inputGraph, Concurrency concurrency, ProgressTracker progressTracker,
+    public static Result compute(
+        Graph inputGraph,
+        Concurrency concurrency,
+        ProgressTracker progressTracker,
         TerminationFlag terminationFlag
-        ) {
+    ) {
         progressTracker.beginSubTaskWithSteps(/*Count node labels*/inputGraph.nodeCount());
 
-        var availableNodeLabels = inputGraph.availableNodeLabels()
+        var availableNodeLabels = inputGraph.labelInformation()
+            .availableNodeLabels()
             .stream()
             .sorted(Comparator.comparing(ElementIdentifier::name))
             .toList()
@@ -63,7 +68,7 @@ public final class NodeLabelHistogram {
                 var labelCount = new LongLongHashMap();
                 partition.consume(nodeId -> {
                     labelCount.addTo(
-                        encodedLabelCombination(inputGraph, availableNodeLabels, nodeId),
+                        encodedLabelCombination(inputGraph.labelInformation(), availableNodeLabels, nodeId),
                         1
                     );
                 });
@@ -77,11 +82,15 @@ public final class NodeLabelHistogram {
             .run();
 
         var totalCounts = new LongLongHashMap();
-        localLabelCounts.forEach(labelCount -> labelCount
-            .forEach((LongLongProcedure) (labelCombination, count) -> totalCounts.put(
-                labelCombination,
-                totalCounts.getOrDefault(labelCombination, 0) + count
-            )));
+        localLabelCounts.forEach(
+            labelCount -> labelCount
+                .forEach(
+                    (LongLongProcedure) (labelCombination, count) -> totalCounts.put(
+                        labelCombination,
+                        totalCounts.getOrDefault(labelCombination, 0) + count
+                    )
+                )
+        );
 
         progressTracker.endSubTask(/*Count node labels*/);
 
@@ -94,7 +103,7 @@ public final class NodeLabelHistogram {
      *
      * @return a long representing the labels of the given node
      */
-    static long encodedLabelCombination(NodeLabels nodeLabels, NodeLabel[] availableNodeLabels, long nodeId) {
+    static long encodedLabelCombination(LabelInformation nodeLabels, NodeLabel[] availableNodeLabels, long nodeId) {
         long labelCombination = 0L;
 
         for (int i = 0; i < availableNodeLabels.length; i++) {
@@ -106,5 +115,6 @@ public final class NodeLabelHistogram {
         return labelCombination;
     }
 
-    private NodeLabelHistogram() {}
+    private NodeLabelHistogram() {
+    }
 }

@@ -25,7 +25,7 @@ import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.DatabaseInfo;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodeproperties.ValueType;
-import org.neo4j.gds.api.nodes.NodeLabels;
+import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.properties.nodes.NodeProperty;
 import org.neo4j.gds.api.properties.nodes.NodePropertyStore;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
@@ -81,7 +81,7 @@ public final class CSRGraphStoreUtil {
             databaseId,
             schema,
             graph.nodeCount(),
-            graph,
+            graph.labelInformation(),
             graph::nodeProperties,
             (relType) -> singleTypeRelationshipsFromGraph(graph, relationshipSchema, relType, relationshipPropertyKey),
             concurrency
@@ -92,7 +92,7 @@ public final class CSRGraphStoreUtil {
         DatabaseId databaseId,
         MutableGraphSchema mutableGraphSchema,
         long nodeCount,
-        NodeLabels nodeLabels,
+        LabelInformation labelInformation,
         Function<String, NodePropertyValues> valuesFunction,
         Function<RelationshipType, SingleTypeRelationships> singleTypeRelationshipsSupplier,
         Concurrency concurrency
@@ -113,7 +113,7 @@ public final class CSRGraphStoreUtil {
             databaseInfo,
             new Capabilities(Capabilities.WriteMode.NONE),
             mutableGraphSchema,
-            new Nodes(nodeSchema, new DirectIdMap(nodeCount, nodeLabels), nodeProperties),
+            new Nodes(nodeSchema, new DirectIdMap(nodeCount, labelInformation), nodeProperties),
             builder.build(),
             concurrency
         );

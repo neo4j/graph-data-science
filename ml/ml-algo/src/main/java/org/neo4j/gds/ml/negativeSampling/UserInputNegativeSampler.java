@@ -44,7 +44,7 @@ public class UserInputNegativeSampler implements NegativeSampler {
         Optional<Long> randomSeed,
         Collection<NodeLabel> sourceLabels,
         Collection<NodeLabel> targetLabels
-        ) {
+    ) {
         if (!negativeExampleGraph.schema().isUndirected()) {
             throw new IllegalArgumentException("UserInputNegativeSampler requires graph to be UNDIRECTED.");
         }
@@ -61,7 +61,7 @@ public class UserInputNegativeSampler implements NegativeSampler {
         RelationshipsBuilder testSetBuilder,
         RelationshipsBuilder trainSetBuilder
     ) {
-        var totalRelationshipCount = negativeExampleGraph.relationshipCount()/2;
+        var totalRelationshipCount = negativeExampleGraph.relationshipCount() / 2;
         var testRelationshipCount = (long) (totalRelationshipCount * testTrainFraction);
         var testRelationshipsToAdd = new MutableLong(testRelationshipCount);
         var trainRelationshipsToAdd = new MutableLong(totalRelationshipCount - testRelationshipCount);
@@ -74,7 +74,10 @@ public class UserInputNegativeSampler implements NegativeSampler {
                 long rootS = rootNodeMapping.toRootNodeId(s);
                 long rootT = rootNodeMapping.toRootNodeId(t);
                 if (s < t) {
-                    if (sample(testRelationshipsToAdd.doubleValue()/(testRelationshipsToAdd.doubleValue() + trainRelationshipsToAdd.doubleValue()))) {
+                    if (sample(
+                        testRelationshipsToAdd.doubleValue() / (testRelationshipsToAdd
+                            .doubleValue() + trainRelationshipsToAdd.doubleValue())
+                    )) {
                         testRelationshipsToAdd.decrement();
                         testSetBuilder.addFromInternal(rootS, rootT, NEGATIVE);
                     } else {
@@ -92,28 +95,48 @@ public class UserInputNegativeSampler implements NegativeSampler {
         return rng.nextDouble() < probability;
     }
 
-    private void validateNegativeRelationships(Collection<NodeLabel> validSourceLabel, Collection<NodeLabel> validTargetLabel) {
-         negativeExampleGraph.forEachNode(nodeId -> {
-                negativeExampleGraph.forEachRelationship(nodeId, (s, t) -> {
-                    var negativeRelHasCorrectType = nodePairsHaveValidLabels(negativeExampleGraph.nodeLabels(s), negativeExampleGraph.nodeLabels(t), validSourceLabel, validTargetLabel);
-                    if (!negativeRelHasCorrectType) {
-                        throw new IllegalArgumentException(formatWithLocale(
+    private void validateNegativeRelationships(
+        Collection<NodeLabel> validSourceLabel,
+        Collection<NodeLabel> validTargetLabel
+    ) {
+        negativeExampleGraph.forEachNode(nodeId -> {
+            negativeExampleGraph.forEachRelationship(nodeId, (s, t) -> {
+                var negativeRelHasCorrectType = nodePairsHaveValidLabels(
+                    negativeExampleGraph.labelInformation().nodeLabelsForNodeId(s),
+                    negativeExampleGraph.labelInformation().nodeLabelsForNodeId(t),
+                    validSourceLabel,
+                    validTargetLabel
+                );
+                if (!negativeRelHasCorrectType) {
+                    throw new IllegalArgumentException(
+                        formatWithLocale(
                             "There is a relationship of negativeRelationshipType between nodes %s and %s. The nodes have types %s and %s. However, they need to be between %s and %s.",
-                            nodeTranslator.toOriginalNodeId(s), nodeTranslator.toOriginalNodeId(t),
-                            negativeExampleGraph.nodeLabels(s), negativeExampleGraph.nodeLabels(t), validSourceLabel.toString(), validTargetLabel.toString()
-                        ));
-                    }
-                    return true;
-                });
+                            nodeTranslator.toOriginalNodeId(s),
+                            nodeTranslator.toOriginalNodeId(t),
+                            negativeExampleGraph.labelInformation().nodeLabelsForNodeId(s),
+                            negativeExampleGraph.labelInformation().nodeLabelsForNodeId(t),
+                            validSourceLabel.toString(),
+                            validTargetLabel.toString()
+                        )
+                    );
+                }
                 return true;
             });
+            return true;
+        });
     }
 
-    private boolean nodePairsHaveValidLabels(Collection<NodeLabel> candidateSource, Collection<NodeLabel> candidateTarget, Collection<NodeLabel> validSourceLabels, Collection<NodeLabel> validTargetLabels) {
-        return (candidateSource.stream().anyMatch(validSourceLabels::contains)
-                && candidateTarget.stream().anyMatch(validTargetLabels::contains)) ||
-               ((candidateSource.stream().anyMatch(validTargetLabels::contains)
-                 && candidateTarget.stream().anyMatch(validSourceLabels::contains)));
+    private boolean nodePairsHaveValidLabels(
+        Collection<NodeLabel> candidateSource,
+        Collection<NodeLabel> candidateTarget,
+        Collection<NodeLabel> validSourceLabels,
+        Collection<NodeLabel> validTargetLabels
+    ) {
+        return (candidateSource.stream().anyMatch(validSourceLabels::contains) && candidateTarget.stream()
+            .anyMatch(
+                validTargetLabels::contains
+            )) || ((candidateSource.stream().anyMatch(validTargetLabels::contains) && candidateTarget.stream()
+                .anyMatch(validSourceLabels::contains)));
     }
 
 }

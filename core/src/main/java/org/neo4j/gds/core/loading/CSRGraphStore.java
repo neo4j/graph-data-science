@@ -163,8 +163,8 @@ public final class CSRGraphStore implements GraphStoreWithTopology {
 
     @Override
     public Set<NodeLabel> nodeLabels() {
-        assert schema().nodeSchema().availableLabels().size() == nodes.availableNodeLabels().size();
-        return nodes.availableNodeLabels();
+        assert schema().nodeSchema().availableLabels().size() == nodes.labelInformation().availableNodeLabels().size();
+        return nodes.labelInformation().availableNodeLabels();
     }
 
     @Override
@@ -585,7 +585,7 @@ public final class CSRGraphStore implements GraphStoreWithTopology {
 
         var initialGraph = HugeGraph.create(
             nodes.nodeCount(),
-            nodes,
+            nodes.labelInformation(),
             graphSchema,
             GraphCharacteristics.NONE,
             filteredNodeProperties,
@@ -613,7 +613,8 @@ public final class CSRGraphStore implements GraphStoreWithTopology {
 
         return loadAllNodes || containsOnlyAllNodes
             ? Optional.empty()
-            : NodeFiltering.filterByLabels(nodes, nodes.nodeTranslator(), filteredLabels, concurrency);
+            : NodeFiltering
+                .filterByLabels(nodes.labelInformation(), nodes.nodeTranslator(), filteredLabels, concurrency);
     }
 
     private CSRGraph createGraphFromRelationshipType(
@@ -650,7 +651,7 @@ public final class CSRGraphStore implements GraphStoreWithTopology {
 
         var initialGraph = HugeGraph.create(
             nodes.nodeCount(),
-            nodes,
+            nodes.labelInformation(),
             graphSchema,
             characteristicsBuilder.build(),
             filteredNodeProperties,

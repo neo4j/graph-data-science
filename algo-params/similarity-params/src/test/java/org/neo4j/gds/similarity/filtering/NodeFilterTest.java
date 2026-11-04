@@ -39,7 +39,8 @@ class NodeFilterTest {
         var labelOne = NodeLabel.of("one");
         var labelTwo = NodeLabel.of("two");
 
-        var labelInformationBuilder = LabelInformationBuilders.multiLabelWithCapacityAndLabelInformation(4, List.of(labelOne, labelTwo), Collections.emptyList());
+        var labelInformationBuilder = LabelInformationBuilders
+            .multiLabelWithCapacityAndLabelInformation(4, List.of(labelOne, labelTwo), Collections.emptyList());
         labelInformationBuilder.addNodeIdToLabel(labelOne, 0);
         labelInformationBuilder.addNodeIdToLabel(labelTwo, 1);
         labelInformationBuilder.addNodeIdToLabel(labelOne, 2);
@@ -55,10 +56,10 @@ class NodeFilterTest {
         var arrayIdMap = arrayIdMapBuilder.build(labelInformationBuilder, 3, new Concurrency(1));
 
         // test that the idMap is as expected
-        assertThat(arrayIdMap.hasLabel(0, labelOne)).isTrue();
-        assertThat(arrayIdMap.hasLabel(1, labelTwo)).isTrue();
-        assertThat(arrayIdMap.hasLabel(2, labelOne)).isTrue();
-        assertThat(arrayIdMap.hasLabel(3, labelTwo)).isTrue();
+        assertThat(arrayIdMap.labelInformation().hasLabel(0, labelOne)).isTrue();
+        assertThat(arrayIdMap.labelInformation().hasLabel(1, labelTwo)).isTrue();
+        assertThat(arrayIdMap.labelInformation().hasLabel(2, labelOne)).isTrue();
+        assertThat(arrayIdMap.labelInformation().hasLabel(3, labelTwo)).isTrue();
 
         // create a node filter based on the labelInformation
         var nodeFilterOne = LabelNodeFilter.create("one", arrayIdMap.labelInformation());

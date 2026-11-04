@@ -93,7 +93,7 @@ public interface SeenNodes {
 
         public boolean addNode(long nodeId) {
             var labelCombination = NodeLabelHistogram.encodedLabelCombination(
-                this.inputGraph,
+                this.inputGraph.labelInformation(),
                 this.availableNodeLabels,
                 nodeId
             );

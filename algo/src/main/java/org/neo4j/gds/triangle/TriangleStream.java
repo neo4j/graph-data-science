@@ -71,7 +71,9 @@ public final class TriangleStream implements Algorithm<Stream<TriangleResult>> {
         var factory = RelationshipIntersectFactoryLocator
             .lookup(graph)
             .orElseThrow(
-                () -> new IllegalArgumentException("No relationship intersect factory registered for graph: " + graph.getClass())
+                () -> new IllegalArgumentException(
+                    "No relationship intersect factory registered for graph: " + graph.getClass()
+                )
             );
 
         return new TriangleStream(
@@ -101,7 +103,7 @@ public final class TriangleStream implements Algorithm<Stream<TriangleResult>> {
         this.resultQueue = new ArrayBlockingQueue<>(concurrency.value() << 10);
         this.runningThreads = new AtomicInteger();
         this.queue = new AtomicInteger();
-        this.labelFilterChecker = new LabelFilterChecker(labelFilter, graph::hasLabel);
+        this.labelFilterChecker = new LabelFilterChecker(labelFilter, graph.labelInformation()::hasLabel);
     }
 
     @Override
@@ -112,7 +114,8 @@ public final class TriangleStream implements Algorithm<Stream<TriangleResult>> {
             @Override
             protected TriangleResult fetch() {
                 TriangleResult result = null;
-                while (result == null && terminationFlag.running() && (runningThreads.get() > 0 || !resultQueue.isEmpty())) {
+                while (result == null && terminationFlag
+                    .running() && (runningThreads.get() > 0 || !resultQueue.isEmpty())) {
                     result = resultQueue.poll();
                 }
                 return result != null ? result : done();

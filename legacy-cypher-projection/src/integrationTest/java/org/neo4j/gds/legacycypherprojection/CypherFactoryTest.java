@@ -68,7 +68,8 @@ class CypherFactoryTest extends BaseTest {
     private static final GraphStoreFactorySuppliers GRAPH_STORE_FACTORY_SUPPLIERS = new GraphStoreFactorySuppliers(
         Log.noOpLog(),
         Map.of(
-            GraphProjectFromCypherConfig.class, CypherProjectionGraphStoreFactorySupplier::create
+            GraphProjectFromCypherConfig.class,
+            CypherProjectionGraphStoreFactorySupplier::create
         )
     );
     private static final int COUNT = 10_000;
@@ -380,8 +381,14 @@ class CypherFactoryTest extends BaseTest {
         var actual = new ArrayList<Pair<List<NodeLabel>, List<NodeLabel>>>();
         abGraph.forEachNode(nodeId -> {
             abGraph.forEachRelationship(
-                nodeId, (source, target) -> {
-                    actual.add(Pair.of(abGraph.nodeLabels(source), abGraph.nodeLabels(target)));
+                nodeId,
+                (source, target) -> {
+                    actual.add(
+                        Pair.of(
+                            abGraph.labelInformation().nodeLabelsForNodeId(source),
+                            abGraph.labelInformation().nodeLabelsForNodeId(target)
+                        )
+                    );
                     return true;
                 }
             );
@@ -542,7 +549,9 @@ class CypherFactoryTest extends BaseTest {
         var total = new AtomicInteger();
         graph.forEachNode(n -> {
             graph.forEachRelationship(
-                n, Double.NaN, (s, t, w) -> {
+                n,
+                Double.NaN,
+                (s, t, w) -> {
                     total.addAndGet((int) w);
                     return true;
                 }

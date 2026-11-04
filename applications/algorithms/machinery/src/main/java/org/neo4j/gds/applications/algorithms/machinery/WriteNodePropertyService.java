@@ -38,7 +38,11 @@ public class WriteNodePropertyService {
     private final RequestScopedDependencies requestScopedDependencies;
     private final WriteContext writeContext;
 
-    public WriteNodePropertyService(Log log, RequestScopedDependencies requestScopedDependencies, WriteContext writeContext) {
+    public WriteNodePropertyService(
+        Log log,
+        RequestScopedDependencies requestScopedDependencies,
+        WriteContext writeContext
+    ) {
         this.log = log;
         this.requestScopedDependencies = requestScopedDependencies;
         this.writeContext = writeContext;
@@ -92,13 +96,13 @@ public class WriteNodePropertyService {
         var nodePropertyRecord = NodePropertyRecord.of(writeProperty, nodePropertyValues);
 
         return perform(
-                graphResources,
-                resolvedResultStore,
-                writeConcurrency,
-                label,
-                jobId,
-                List.of(nodePropertyRecord)
-            );
+            graphResources,
+            resolvedResultStore,
+            writeConcurrency,
+            label,
+            jobId,
+            List.of(nodePropertyRecord)
+        );
     }
 
     public NodePropertiesWritten perform(
@@ -114,7 +118,7 @@ public class WriteNodePropertyService {
             writeContext.nodePropertyExporterBuilder(),
             requestScopedDependencies.taskRegistryFactory(),
             graphResources.nodeTranslator(),
-            graphResources.graph().availableNodeLabels(),
+            graphResources.graph().labelInformation().availableNodeLabels(),
             graphResources.graphStore(),
             writeConcurrency,
             nodeProperties,

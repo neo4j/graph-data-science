@@ -22,31 +22,23 @@ package org.neo4j.gds.core.loading;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.api.nodes.LabelInformation;
-import org.neo4j.gds.api.nodes.NodeLabelConsumer;
-import org.neo4j.gds.api.nodes.NodeLabels;
-import org.neo4j.gds.api.nodes.NodeLabelsImpl;
 import org.neo4j.gds.api.nodes.NodeTranslator;
-
-import java.util.List;
-import java.util.Set;
 
 public class DirectIdMap implements IdMap {
     public static final String ID = "direct";
 
     private final long nodeCount;
-    private final NodeLabels nodeLabels;
+    private LabelInformation labelInformation;
 
-    public DirectIdMap(long nodeCount, NodeLabels nodeLabels) {
+    public DirectIdMap(long nodeCount, LabelInformation labelInformation) {
         this.nodeCount = nodeCount;
-        this.nodeLabels = nodeLabels;
+        this.labelInformation = labelInformation;
     }
 
     public DirectIdMap(long nodeCount) {
         this(
             nodeCount,
-            new NodeLabelsImpl(
-                new SingleLabelInformation(nodeCount, NodeLabel.ALL_NODES)
-            )
+            new SingleLabelInformation(nodeCount, NodeLabel.ALL_NODES)
         );
     }
 
@@ -86,37 +78,19 @@ public class DirectIdMap implements IdMap {
     }
 
     @Override
-    public long nodeCount(NodeLabel nodeLabel) {
-        return nodeLabels.nodeCount(nodeLabel);
-    }
-
-    @Override
-    public List<NodeLabel> nodeLabels(long mappedNodeId) {
-        return nodeLabels.nodeLabels(mappedNodeId);
-    }
-
-    @Override
-    public void forEachNodeLabel(long mappedNodeId, NodeLabelConsumer consumer) {
-        nodeLabels.forEachNodeLabel(mappedNodeId, consumer);
-    }
-
-    @Override
     public LabelInformation labelInformation() {
-        return nodeLabels.labelInformation();
-    }
-
-    @Override
-    public Set<NodeLabel> availableNodeLabels() {
-        return nodeLabels.availableNodeLabels();
-    }
-
-    @Override
-    public boolean hasLabel(long mappedNodeId, NodeLabel label) {
-        return nodeLabels.hasLabel(mappedNodeId, label);
+        return labelInformation;
     }
 
     @Override
     public void addNodeLabel(NodeLabel nodeLabel) {
-        nodeLabels.addNodeLabel(nodeLabel);
+        prepareForAddingNodeLabel(nodeLabel);
+        this.labelInformation.addLabel(nodeLabel);
+    }
+
+    private void prepareForAddingNodeLabel(NodeLabel nodeLabel) {
+        if (this.labelInformation.isSingleLabel()) {
+            this.labelInformation = labelInformation.toMultiLabel(nodeLabel);
+        }
     }
 }

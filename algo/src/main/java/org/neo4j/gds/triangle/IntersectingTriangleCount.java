@@ -83,7 +83,9 @@ public final class IntersectingTriangleCount implements Algorithm<TriangleCountR
         var factory = RelationshipIntersectFactoryLocator
             .lookup(graph)
             .orElseThrow(
-                () -> new IllegalArgumentException("No relationship intersect factory registered for graph: " + graph.getClass())
+                () -> new IllegalArgumentException(
+                    "No relationship intersect factory registered for graph: " + graph.getClass()
+                )
             );
         return new IntersectingTriangleCount(
             graph,
@@ -121,7 +123,7 @@ public final class IntersectingTriangleCount implements Algorithm<TriangleCountR
         this.globalTriangleCounter = new LongAdder();
         this.queue = new AtomicLong();
 
-        this.labelFilterChecker = new LabelFilterChecker(labelFilter, graph::hasLabel);
+        this.labelFilterChecker = new LabelFilterChecker(labelFilter, graph.labelInformation()::hasLabel);
     }
 
     @Override

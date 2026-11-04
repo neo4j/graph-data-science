@@ -74,10 +74,10 @@ class LazyShardedIdMapTest {
             long mapped = idMap.toMappedNodeId(original);
             var expected = (original % 2 == 0) ? even : odd;
             var unexpected = (original % 2 == 0) ? odd : even;
-            assertThat(idMap.hasLabel(mapped, expected))
+            assertThat(idMap.labelInformation().hasLabel(mapped, expected))
                 .as("original node %d (mapped %d) should have label %s", original, mapped, expected.name())
                 .isTrue();
-            assertThat(idMap.hasLabel(mapped, unexpected))
+            assertThat(idMap.labelInformation().hasLabel(mapped, unexpected))
                 .as("original node %d (mapped %d) should not have label %s", original, mapped, unexpected.name())
                 .isFalse();
         }

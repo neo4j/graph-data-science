@@ -34,7 +34,13 @@ import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 import static org.neo4j.gds.utils.StringJoining.join;
 
 class NodePropertyApplication {
-    Object nodeProperty(RequestScopedDependencies requestScopedDependencies, String graphName, Object nodeId, String propertyKey, String nodeLabel) {
+    Object nodeProperty(
+        RequestScopedDependencies requestScopedDependencies,
+        String graphName,
+        Object nodeId,
+        String propertyKey,
+        String nodeLabel
+    ) {
         Objects.requireNonNull(graphName);
         Objects.requireNonNull(nodeId);
         Objects.requireNonNull(propertyKey);
@@ -44,30 +50,36 @@ class NodePropertyApplication {
             CatalogRequest.of(
                 requestScopedDependencies.user(),
                 requestScopedDependencies.databaseId()
-            ), graphName
+            ),
+            graphName
         ).graphStore();
         var projectAll = nodeLabel.equals(PROJECT_ALL);
         var nodeLabelType = projectAll ? NodeLabel.ALL_NODES : NodeLabel.of(nodeLabel);
 
         if (projectAll) {
-            var labelsWithProperty = graphStore.nodeLabels().stream()
+            var labelsWithProperty = graphStore.nodeLabels()
+                .stream()
                 .filter(label -> graphStore.hasNodeProperty(singletonList(label), propertyKey))
                 .count();
 
             if (labelsWithProperty == 0) {
-                throw new IllegalArgumentException(formatWithLocale(
-                    "No node projection with property '%s' exists.",
-                    propertyKey
-                ));
+                throw new IllegalArgumentException(
+                    formatWithLocale(
+                        "No node projection with property '%s' exists.",
+                        propertyKey
+                    )
+                );
             }
         } else {
             if (!graphStore.hasNodeProperty(singletonList(nodeLabelType), propertyKey)) {
-                throw new IllegalArgumentException(formatWithLocale(
-                    "Node projection '%s' does not have property key '%s'. Available keys: %s.",
-                    nodeLabel,
-                    propertyKey,
-                    join(graphStore.nodePropertyKeys(NodeLabel.of(nodeLabel)))
-                ));
+                throw new IllegalArgumentException(
+                    formatWithLocale(
+                        "Node projection '%s' does not have property key '%s'. Available keys: %s.",
+                        nodeLabel,
+                        propertyKey,
+                        join(graphStore.nodePropertyKeys(NodeLabel.of(nodeLabel)))
+                    )
+                );
             }
         }
 
@@ -79,7 +91,7 @@ class NodePropertyApplication {
         }
         var internalId = graphStore.nodes().toMappedNodeId(neoNodeId);
 
-        if (!projectAll && !graphStore.nodes().hasLabel(internalId, nodeLabelType)) {
+        if (!projectAll && !graphStore.nodes().labelInformation().hasLabel(internalId, nodeLabelType)) {
             return null;
         }
 
@@ -108,10 +120,12 @@ class NodePropertyApplication {
                 var longArray = propertyValues.longArrayValue(internalId);
                 return longArray == null ? new long[]{} : longArray;
             }
-            default -> throw new UnsupportedOperationException(formatWithLocale(
-                "Cannot retrieve value from a property with type %s",
-                propertyValues.valueType()
-            ));
+            default -> throw new UnsupportedOperationException(
+                formatWithLocale(
+                    "Cannot retrieve value from a property with type %s",
+                    propertyValues.valueType()
+                )
+            );
         }
 
 

@@ -21,7 +21,6 @@ package org.neo4j.gds.core.huge;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.AdjacencyCursor;
 import org.neo4j.gds.api.AdjacencyList;
@@ -31,8 +30,6 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphCharacteristics;
 import org.neo4j.gds.api.Topology;
 import org.neo4j.gds.api.nodes.LabelInformation;
-import org.neo4j.gds.api.nodes.NodeLabelConsumer;
-import org.neo4j.gds.api.nodes.NodeLabels;
 import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.properties.relationships.Properties;
@@ -42,7 +39,6 @@ import org.neo4j.gds.api.properties.relationships.RelationshipCursor;
 import org.neo4j.gds.api.properties.relationships.RelationshipWithPropertyConsumer;
 import org.neo4j.gds.api.schema.GraphSchema;
 
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -94,7 +90,7 @@ public class HugeGraph implements CSRGraph {
     static final double NO_PROPERTY_VALUE = Double.NaN;
 
     private final long nodeCount;
-    protected final NodeLabels nodeLabels;
+    protected final LabelInformation labelInformation;
 
     protected final GraphSchema schema;
     protected final GraphCharacteristics characteristics;
@@ -120,7 +116,7 @@ public class HugeGraph implements CSRGraph {
 
     public static HugeGraph create(
         long nodeCount,
-        NodeLabels nodeLabels,
+        LabelInformation nodeLabels,
         GraphSchema schema,
         GraphCharacteristics characteristics,
         Map<String, NodePropertyValues> nodeProperties,
@@ -141,7 +137,7 @@ public class HugeGraph implements CSRGraph {
 
     public static HugeGraph create(
         long nodeCount,
-        NodeLabels nodeLabels,
+        LabelInformation labelInformation,
         GraphSchema schema,
         GraphCharacteristics characteristics,
         Map<String, NodePropertyValues> nodeProperties,
@@ -152,7 +148,7 @@ public class HugeGraph implements CSRGraph {
     ) {
         return new HugeGraph(
             nodeCount,
-            nodeLabels,
+            labelInformation,
             schema,
             characteristics,
             nodeProperties,
@@ -169,7 +165,7 @@ public class HugeGraph implements CSRGraph {
 
     protected HugeGraph(
         long nodeCount,
-        NodeLabels nodeLabels,
+        LabelInformation labelInformation,
         GraphSchema schema,
         GraphCharacteristics characteristics,
         Map<String, NodePropertyValues> nodeProperties,
@@ -183,7 +179,7 @@ public class HugeGraph implements CSRGraph {
         boolean isMultiGraph
     ) {
         this.nodeCount = nodeCount;
-        this.nodeLabels = nodeLabels;
+        this.labelInformation = labelInformation;
         this.schema = schema;
         this.characteristics = characteristics;
         this.isMultiGraph = isMultiGraph;
@@ -210,13 +206,13 @@ public class HugeGraph implements CSRGraph {
     }
 
     @Override
-    public long nodeCount(NodeLabel nodeLabel) {
-        return nodeLabels.nodeCount(nodeLabel);
+    public RootNodeMapping rootNodeMapping() {
+        return RootNodeMapping.identity(nodeCount());
     }
 
     @Override
-    public RootNodeMapping rootNodeMapping() {
-        return RootNodeMapping.identity(nodeCount());
+    public LabelInformation labelInformation() {
+        return this.labelInformation;
     }
 
     @Override
@@ -389,7 +385,7 @@ public class HugeGraph implements CSRGraph {
     public HugeGraph concurrentCopy() {
         return new HugeGraph(
             nodeCount,
-            nodeLabels,
+            labelInformation,
             schema,
             characteristics,
             nodeProperties,
@@ -560,31 +556,6 @@ public class HugeGraph implements CSRGraph {
         }
     }
 
-    @Override
-    public List<NodeLabel> nodeLabels(long mappedNodeId) {
-        return nodeLabels.nodeLabels(mappedNodeId);
-    }
-
-    @Override
-    public void forEachNodeLabel(long mappedNodeId, NodeLabelConsumer consumer) {
-        nodeLabels.forEachNodeLabel(mappedNodeId, consumer);
-    }
-
-    @Override
-    public LabelInformation labelInformation() {
-        return nodeLabels.labelInformation();
-    }
-
-    @Override
-    public Set<NodeLabel> availableNodeLabels() {
-        return nodeLabels.availableNodeLabels();
-    }
-
-    @Override
-    public boolean hasLabel(long mappedNodeId, NodeLabel label) {
-        return nodeLabels.hasLabel(mappedNodeId, label);
-    }
-
     private static class ParallelRelationshipsDegreeCounter implements RelationshipConsumer {
         private long previousNodeId;
         private int degree;
@@ -601,10 +572,5 @@ public class HugeGraph implements CSRGraph {
             }
             return true;
         }
-    }
-
-    @Override
-    public void addNodeLabel(NodeLabel nodeLabel) {
-        throw new UnsupportedOperationException();
     }
 }

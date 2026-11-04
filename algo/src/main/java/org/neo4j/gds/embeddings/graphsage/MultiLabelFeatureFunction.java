@@ -48,7 +48,7 @@ public class MultiLabelFeatureFunction implements FeatureFunction {
      * This method expects the graph to be validated beforehand, such that each node has exactly one label
      * See feature initialization in {@link GraphSageHelper}.
      *
-     * @param nodeIds batch of node IDs
+     * @param nodeIds  batch of node IDs
      * @param features the global property array
      * @return Create a matrix variable around a batch of nodes.
      */
@@ -58,7 +58,7 @@ public class MultiLabelFeatureFunction implements FeatureFunction {
         var consumer = new SingleNodeLabelConsumer();
 
         for (int i = 0; i < nodeIds.length; i++) {
-            graph.forEachNodeLabel(nodeIds[i], consumer);
+            graph.labelInformation().forEachNodeLabel(nodeIds[i], consumer);
             labels[i] = consumer.nodeLabel;
         }
         return new LabelwiseFeatureProjection(nodeIds, features, weightsByLabel, projectedFeatureDimension, labels);

@@ -22,7 +22,7 @@ package org.neo4j.gds.embeddings.graphsage;
 import org.apache.commons.lang3.mutable.MutableInt;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.nodes.NodeLabels;
+import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.schema.GraphSchema;
 import org.neo4j.gds.api.schema.NodePropertySchema;
@@ -68,7 +68,8 @@ import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
 public final class GraphSageHelper {
 
-    private GraphSageHelper() {}
+    private GraphSageHelper() {
+    }
 
     static Variable<Matrix> embeddingsComputationGraph(
         List<SubGraph> subGraphs,
@@ -137,9 +138,11 @@ public final class GraphSageHelper {
 
             var subgraphRange = MemoryRange.of(
                 sizeOfIntArray(min) + sizeOfObjectArray(min) + min * sizeOfIntArray(0) + sizeOfLongArray(
-                    minNextNodeCount),
+                    minNextNodeCount
+                ),
                 sizeOfIntArray(max) + sizeOfObjectArray(max) + max * sizeOfIntArray(sampleSize) + sizeOfLongArray(
-                    maxNextNodeCount)
+                    maxNextNodeCount
+                )
             );
 
             computationGraphBuilder.add(MemoryEstimations.of("subgraph " + (i + 1), subgraphRange));
@@ -251,10 +254,12 @@ public final class GraphSageHelper {
         var featureCountPerLabel = new HashMap<NodeLabel, Integer>();
         var extractorsPerLabel = new HashMap<NodeLabel, List<FeatureExtractor>>();
         graph.forEachNode(nodeId -> {
-            var nodeLabel = labelOf(graph, nodeId);
+            var nodeLabel = labelOf(graph.labelInformation(), nodeId);
             extractorsPerLabel.computeIfAbsent(nodeLabel, label -> {
                 var propertyKeys = filteredKeysPerLabel.get(label);
-                var featureExtractors = new ArrayList<>(FeatureExtraction.propertyExtractors(graph, nodeTranslator, propertyKeys, nodeId));
+                var featureExtractors = new ArrayList<>(
+                    FeatureExtraction.propertyExtractors(graph, nodeTranslator, propertyKeys, nodeId)
+                );
                 featureExtractors.add(new BiasFeature());
                 return featureExtractors;
             });
@@ -274,7 +279,7 @@ public final class GraphSageHelper {
         var features = HugeObjectArray.newArray(double[].class, graph.nodeCount());
         var featureConsumer = new HugeObjectArrayFeatureConsumer(features);
         graph.forEachNode(nodeId -> {
-            var nodeLabel = labelOf(graph, nodeId);
+            var nodeLabel = labelOf(graph.labelInformation(), nodeId);
             var extractors = multiLabelFeatureExtractors.extractorsPerLabel().get(nodeLabel);
             var featureCount = multiLabelFeatureExtractors.featureCountPerLabel().get(nodeLabel);
             features.set(nodeId, new double[featureCount]);
@@ -285,13 +290,20 @@ public final class GraphSageHelper {
         return features;
     }
 
-    public static List<LayerParameters> layerParameters(int featureDimension, List<Integer> sampleSizes, Optional<Long> randomSeed, AggregatorType aggregatorType, ActivationFunctionType activationFunction, int embeddingDimension) {
+    public static List<LayerParameters> layerParameters(
+        int featureDimension,
+        List<Integer> sampleSizes,
+        Optional<Long> randomSeed,
+        AggregatorType aggregatorType,
+        ActivationFunctionType activationFunction,
+        int embeddingDimension
+    ) {
         Random random = new Random();
         randomSeed.ifPresent(random::setSeed);
 
         List<LayerParameters> result = new ArrayList<>(sampleSizes.size());
         for (int i = 0; i < sampleSizes.size(); i++) {
-            LayerParameters layerParameters =  new LayerParameters(
+            LayerParameters layerParameters = new LayerParameters(
                 embeddingDimension,
                 i == 0 ? featureDimension : embeddingDimension,
                 sampleSizes.get(i),
@@ -311,7 +323,8 @@ public final class GraphSageHelper {
         return graphSchema
             .nodeSchema()
             .entries()
-            .entrySet().stream()
+            .entrySet()
+            .stream()
             .collect(
                 Collectors.toMap(
                     entry -> entry.getKey(),
@@ -320,20 +333,25 @@ public final class GraphSageHelper {
             );
     }
 
-    private static Map<NodeLabel, Set<String>> filteredPropertyKeysPerNodeLabel(Graph graph, List<String> featureProperties) {
+    private static Map<NodeLabel, Set<String>> filteredPropertyKeysPerNodeLabel(
+        Graph graph,
+        List<String> featureProperties
+    ) {
         return propertyKeysPerNodeLabel(graph.schema())
             .entrySet()
             .stream()
-            .collect(Collectors.toMap(
-                Map.Entry::getKey,
-                e -> featureProperties
-                    .stream()
-                    .filter(e.getValue()::contains)
-                    .collect(Collectors.toSet())
-            ));
+            .collect(
+                Collectors.toMap(
+                    Map.Entry::getKey,
+                    e -> featureProperties
+                        .stream()
+                        .filter(e.getValue()::contains)
+                        .collect(Collectors.toSet())
+                )
+            );
     }
 
-    private static NodeLabel labelOf(NodeLabels nodeLabels, long nodeId) {
+    private static NodeLabel labelOf(LabelInformation nodeLabels, long nodeId) {
         var labelRef = new AtomicReference<NodeLabel>();
         var labelCount = new MutableInt(0);
 
@@ -344,7 +362,11 @@ public final class GraphSageHelper {
 
         if (labelCount.intValue() != 1) {
             throw new IllegalArgumentException(
-                formatWithLocale("Each node must have exactly one label: nodeId=%d, labels=%s", nodeId, nodeLabels.nodeLabels(nodeId))
+                formatWithLocale(
+                    "Each node must have exactly one label: nodeId=%d, labels=%s",
+                    nodeId,
+                    nodeLabels.nodeLabelsForNodeId(nodeId)
+                )
             );
         }
 

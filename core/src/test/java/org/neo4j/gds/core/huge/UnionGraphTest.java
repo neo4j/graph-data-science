@@ -228,25 +228,16 @@ class UnionGraphTest {
         );
 
         assertThat(unionGraph.nodeCount()).isEqualTo(2);
-        assertThat(unionGraph.nodeCount(labelB)).isEqualTo(2);
-        assertThat(unionGraph.availableNodeLabels()).containsExactly(labelB);
+        assertThat(unionGraph.labelInformation().nodeCountForLabel(labelB)).isEqualTo(2);
+        assertThat(unionGraph.labelInformation().availableNodeLabels()).containsExactly(labelB);
         for (long nodeId = 0; nodeId < unionGraph.nodeCount(); nodeId++) {
-            assertThat(unionGraph.nodeLabels(nodeId)).containsExactly(labelB);
-            assertThat(unionGraph.hasLabel(nodeId, labelB)).isTrue();
+            assertThat(unionGraph.labelInformation().nodeLabelsForNodeId(nodeId)).containsExactly(labelB);
+            assertThat(unionGraph.labelInformation().hasLabel(nodeId, labelB)).isTrue();
             assertThat(unionGraph.labelInformation().hasLabel(nodeId, labelB)).isTrue();
         }
 
         var nodeIds = new ArrayList<Long>();
-        unionGraph.nodeIterator(Set.of(labelB)).forEachRemaining((LongConsumer) nodeIds::add);
+        unionGraph.labelInformation().nodeIterator(Set.of(labelB)).forEachRemaining((LongConsumer) nodeIds::add);
         assertThat(nodeIds).containsExactly(0L, 1L);
-    }
-
-    @Test
-    void shouldThrowWhenAddingNodeLabel() {
-        var graphStore = GdlFactory.of("(a:A)-[:R1]->(b:B), (b)-[:R2]->(a)").build();
-        var unionGraph = graphStore.getUnion();
-
-        assertThatThrownBy(() -> unionGraph.addNodeLabel(NodeLabel.of("New")))
-            .isInstanceOf(UnsupportedOperationException.class);
     }
 }

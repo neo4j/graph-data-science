@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.LabelInformation;
 
 import java.util.List;
 
@@ -67,7 +68,9 @@ class SourceNodeConfigTest {
         when(graphStore.nodes()).thenReturn(idMap);
         when(idMap.containsOriginalId(anyLong())).thenReturn(true);
         when(idMap.toMappedNodeId(anyLong())).thenReturn(0L);
-        when(idMap.nodeLabels(anyLong())).thenReturn(List.of(NodeLabel.of("Node")));
+        var labelInformation = mock(LabelInformation.class);
+        when(idMap.labelInformation()).thenReturn(labelInformation);
+        when(labelInformation.nodeLabelsForNodeId(anyLong())).thenReturn(List.of(NodeLabel.of("Node")));
 
         doCallRealMethod().when(config).validateSourceNode(graphStore, List.of(NodeLabel.of("Node")), List.of());
         assertThatNoException().isThrownBy(
