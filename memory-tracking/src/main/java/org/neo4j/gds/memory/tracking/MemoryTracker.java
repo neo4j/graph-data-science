@@ -58,10 +58,10 @@ public final class MemoryTracker implements TaskStoreListener, GraphStoreAddedEv
         log.debug("Available memory after tracking task: %s bytes", availableMemory());
     }
 
-    public boolean checkLoadIsFeasible(
+    public boolean loadIsNotFeasible(
         long memoryEstimate
     ){
-        return  memoryEstimate <= initialMemory;
+        return  memoryEstimate > initialMemory;
     }
 
     public synchronized void tryToTrack(
@@ -71,7 +71,7 @@ public final class MemoryTracker implements TaskStoreListener, GraphStoreAddedEv
         long memoryEstimate
     ) throws MemoryGuardException {
 
-        if (!checkLoadIsFeasible(memoryEstimate)){
+        if (loadIsNotFeasible(memoryEstimate)){
             throw new TotalMemoryReservationExceededException(taskName, memoryEstimate, initialMemory);
         }
         var availableMemory = availableMemory();

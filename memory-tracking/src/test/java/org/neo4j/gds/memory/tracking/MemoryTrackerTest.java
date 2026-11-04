@@ -237,12 +237,12 @@ class MemoryTrackerTest {
     @Test
     void shouldReturnTrueForFeasibleLoad(){
         var memoryTracker = new MemoryTracker(Log.noOpLog(), 100L);
-        assertThat(memoryTracker.checkLoadIsFeasible(11L)).isTrue();
+        assertThat(memoryTracker.loadIsNotFeasible(11L)).isFalse();
     }
 
     @Test
     void shouldReturnFalseForInfeasibleLoad(){
         var memoryTracker = new MemoryTracker(Log.noOpLog(), 100L);
-        assertThat(memoryTracker.checkLoadIsFeasible(150L)).isFalse();
+        assertThat(memoryTracker.loadIsNotFeasible(150L)).isTrue();
     }
 }
