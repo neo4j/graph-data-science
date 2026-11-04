@@ -26,8 +26,6 @@ import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.paths.dijkstra.PathFindingResult;
 import org.neo4j.gds.termination.TerminationFlag;
 
-import java.util.concurrent.ExecutorService;
-
 public final class YensFactory {
     private YensFactory() {}
 
@@ -38,11 +36,10 @@ public final class YensFactory {
     public static Algorithm<PathFindingResult> create(
         Graph graph,
         YensParameters parameters,
-        ExecutorService executorService,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag) {
         return isPeekPruningAppropriate(graph.characteristics()) ?
-            PeekPruningYens.sourceTarget(graph, parameters, executorService, progressTracker, terminationFlag) :
+            PeekPruningYens.sourceTarget(graph, parameters, progressTracker, terminationFlag) :
             Yens.sourceTarget(graph, parameters, progressTracker, terminationFlag);
     }
 }

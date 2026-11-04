@@ -27,7 +27,6 @@ import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.paths.dijkstra.PathFindingResult;
 import org.neo4j.gds.termination.TerminationFlag;
 
-import java.util.concurrent.ExecutorService;
 import java.util.stream.Stream;
 
 public final class PeekPruningYens implements Algorithm<PathFindingResult> {
@@ -38,12 +37,10 @@ public final class PeekPruningYens implements Algorithm<PathFindingResult> {
     private final long targetNode;
     private final int k;
     private final Concurrency concurrency;
-    private final ExecutorService executorService;
 
     public static PeekPruningYens sourceTarget(
         Graph graph,
         YensParameters parameters,
-        ExecutorService executorService,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
@@ -53,7 +50,6 @@ public final class PeekPruningYens implements Algorithm<PathFindingResult> {
             parameters.targetNode(),
             parameters.k(),
             parameters.concurrency(),
-            executorService,
             progressTracker,
             terminationFlag
         );
@@ -65,7 +61,6 @@ public final class PeekPruningYens implements Algorithm<PathFindingResult> {
         TranslatedInputNode targetNode,
         int k,
         Concurrency concurrency,
-        ExecutorService executorService,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
@@ -76,7 +71,6 @@ public final class PeekPruningYens implements Algorithm<PathFindingResult> {
         this.targetNode = targetNode.node();
         this.k = k;
         this.concurrency = concurrency;
-        this.executorService = executorService;
     }
 
     @Override
@@ -88,7 +82,7 @@ public final class PeekPruningYens implements Algorithm<PathFindingResult> {
             graph,
             sourceNode,
             targetNode,
-            PeekPruning.deltaStep(concurrency, executorService, progressTracker, terminationFlag)
+            PeekPruning.deltaStep(concurrency, progressTracker, terminationFlag)
         );
         if (paths.reachable().cardinality() == 0) {
             progressTracker.endSubTask(/*Peek pruning*/);

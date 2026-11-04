@@ -362,7 +362,6 @@ class PathFindingAlgorithms {
         var algorithm = YensFactory.create(
             graph,
             parameters,
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         );

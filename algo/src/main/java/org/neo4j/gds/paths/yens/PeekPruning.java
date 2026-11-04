@@ -46,7 +46,6 @@ import org.neo4j.gds.termination.TerminationFlag;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -278,7 +277,6 @@ public final class PeekPruning {
 
     public static BiFunction<Graph, Long, DistanceAndPredecessors> deltaStep(
         Concurrency concurrency,
-        ExecutorService executorService,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
