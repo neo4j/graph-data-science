@@ -24,7 +24,6 @@ import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.beta.pregel.Pregel;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.utils.paged.HugeAtomicBitSet;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.degree.DegreeCentrality;
@@ -89,7 +88,6 @@ public class IndirectExposure implements Algorithm<IndirectExposureResult> {
     private DegreeFunction totalTransfersFunction() {
         return new DegreeCentrality(
             this.graph,
-            DefaultPool.INSTANCE,
             this.config.concurrency(),
             Orientation.NATURAL,
             this.config.hasRelationshipWeightProperty(),

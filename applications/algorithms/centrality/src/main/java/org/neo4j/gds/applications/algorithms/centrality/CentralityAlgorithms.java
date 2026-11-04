@@ -151,7 +151,6 @@ public class CentralityAlgorithms {
 
         var algorithm = new DegreeCentrality(
             graph,
-            DefaultPool.INSTANCE,
             parameters.concurrency(),
             parameters.orientation(),
             parameters.hasRelationshipWeightProperty(),

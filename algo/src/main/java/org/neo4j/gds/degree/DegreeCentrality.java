@@ -28,7 +28,6 @@ import org.neo4j.gds.api.properties.relationships.RelationshipWithPropertyConsum
 import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.collections.haa.HugeAtomicDoubleArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
 import org.neo4j.gds.core.utils.paged.ParallelDoublePageCreator;
 import org.neo4j.gds.core.utils.partition.Partition;
@@ -37,7 +36,6 @@ import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 import java.util.function.LongToIntFunction;
 
 public class DegreeCentrality implements Algorithm<DegreeCentralityResult> {
@@ -47,7 +45,6 @@ public class DegreeCentrality implements Algorithm<DegreeCentralityResult> {
     private final TerminationFlag terminationFlag;
 
     private final Graph graph;
-    private final ExecutorService executor;
     private final Concurrency concurrency;
     private final Orientation orientation;
     private final boolean hasRelationshipWeightProperty;
@@ -62,22 +59,9 @@ public class DegreeCentrality implements Algorithm<DegreeCentralityResult> {
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
-        this(graph, DefaultPool.INSTANCE, concurrency, orientation, hasRelationshipWeightProperty, minBatchSize, progressTracker, terminationFlag);
-    }
-    public DegreeCentrality(
-        Graph graph,
-        ExecutorService executor,
-        Concurrency concurrency,
-        Orientation orientation,
-        boolean hasRelationshipWeightProperty,
-        int minBatchSize,
-        ProgressTracker progressTracker,
-        TerminationFlag terminationFlag
-    ) {
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
         this.graph = graph;
-        this.executor = executor;
         this.concurrency = concurrency;
         this.orientation = orientation;
         this.hasRelationshipWeightProperty = hasRelationshipWeightProperty;
@@ -173,7 +157,6 @@ public class DegreeCentrality implements Algorithm<DegreeCentralityResult> {
         RunWithConcurrency.builder()
             .concurrency(concurrency)
             .tasks(tasks)
-            .executor(executor)
             .terminationFlag(terminationFlag)
             .run();
 
@@ -191,7 +174,6 @@ public class DegreeCentrality implements Algorithm<DegreeCentralityResult> {
         RunWithConcurrency.builder()
             .concurrency(concurrency)
             .tasks(tasks)
-            .executor(executor)
             .terminationFlag(terminationFlag)
             .run();
 
