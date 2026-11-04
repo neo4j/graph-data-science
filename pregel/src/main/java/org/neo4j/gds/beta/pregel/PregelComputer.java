@@ -21,13 +21,9 @@ package org.neo4j.gds.beta.pregel;
 
 import org.immutables.builder.Builder;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.core.concurrency.ExecutorServiceUtil;
 import org.neo4j.gds.core.utils.paged.HugeAtomicBitSet;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
-
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.ForkJoinPool;
-
-import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
 abstract class PregelComputer<CONFIG extends PregelConfig> {
     final Graph graph;
@@ -78,16 +74,10 @@ abstract class PregelComputer<CONFIG extends PregelConfig> {
         NodeValue nodeValues,
         Messenger<?> messenger,
         HugeAtomicBitSet voteBits,
-        ExecutorService executorService,
         ProgressTracker progressTracker
     ) {
         if (config.useForkJoin()) {
-            if (!(executorService instanceof ForkJoinPool)) {
-                throw new IllegalArgumentException(formatWithLocale(
-                    "Required ForkJoinPool, got %s",
-                    executorService.getClass()
-                ));
-            }
+            var forkJoinPool = ExecutorServiceUtil.createForkJoinPool(config.concurrency());
 
             return new ForkJoinComputer<>(
                 graph,
@@ -96,7 +86,7 @@ abstract class PregelComputer<CONFIG extends PregelConfig> {
                 nodeValues,
                 messenger,
                 voteBits,
-                (ForkJoinPool) executorService,
+                forkJoinPool,
                 progressTracker
             );
         }
@@ -109,7 +99,6 @@ abstract class PregelComputer<CONFIG extends PregelConfig> {
             messenger,
             voteBits,
             config.concurrency(),
-            executorService,
             progressTracker
         );
     }

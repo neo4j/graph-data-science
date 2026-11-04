@@ -26,7 +26,6 @@ import org.neo4j.gds.beta.pregel.Pregel;
 import org.neo4j.gds.beta.pregel.PregelComputation;
 import org.neo4j.gds.beta.pregel.PregelConfig;
 import org.neo4j.gds.collections.ha.HugeDoubleArray;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
 import org.neo4j.gds.core.utils.partition.PartitionUtils;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
@@ -88,8 +87,7 @@ public class PageRankAlgorithm implements Algorithm<PageRankResult> {
             NodePropertyValuesAdapter.adapt(scores),
             graph.nodeCount(),
             concurrency,
-            ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE
+            ProgressTracker.NULL_TRACKER
         );
 
         var tasks = PartitionUtils.rangePartition(concurrency, graph.nodeCount(),

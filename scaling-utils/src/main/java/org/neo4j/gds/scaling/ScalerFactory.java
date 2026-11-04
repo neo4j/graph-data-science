@@ -33,7 +33,6 @@ import org.neo4j.gds.scaling.scale.Zero;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.concurrent.ExecutorService;
 
 public final class ScalerFactory {
     private static final double CLOSE_TO_ZERO = 1e-15;
@@ -116,7 +115,7 @@ public final class ScalerFactory {
             ? Zero.of()
             : ScalarTransform.of(properties, Map.of(), a -> a / computed.length());
     }
-    
+
     public static ScalarScaler StdScaler(NodePropertyValues properties, StdComputer.Result computed) {
         var statistics = Map.of(
             "avg", List.of(computed.average()),
@@ -130,8 +129,7 @@ public final class ScalerFactory {
         NodePropertyValues properties,
         long nodeCount,
         Concurrency concurrency,
-        ProgressTracker progressTracker,
-        ExecutorService executor
+        ProgressTracker progressTracker
     ) {
         return switch (type) {
             case None -> noneScaler(properties);
@@ -142,50 +140,43 @@ public final class ScalerFactory {
                     properties,
                     nodeCount,
                     concurrency,
-                    progressTracker,
-                    executor));
+                    progressTracker));
             case Mean -> meanScaler(properties,
                 MinMaxAverageComputer.compute(
                     properties,
                     nodeCount,
                     concurrency,
-                    progressTracker,
-                    executor));
+                    progressTracker));
             case Max -> maxScaler(properties,
                 MinMaxAverageComputer.compute(
                     properties,
                     nodeCount,
                     concurrency,
-                    progressTracker,
-                    executor));
+                    progressTracker));
             case MinMax -> minMaxScaler(properties,
                 MinMaxAverageComputer.compute(
                     properties,
                     nodeCount,
                     concurrency,
-                    progressTracker,
-                    executor));
+                    progressTracker));
             case L1Norm -> L1NormScaler(properties,
                 L1NormComputer.compute(
                     properties,
                     nodeCount,
                     concurrency,
-                    progressTracker,
-                    executor));
+                    progressTracker));
             case L2Norm -> L2NormScaler(properties,
                 L2NormComputer.compute(
                     properties,
                     nodeCount,
                     concurrency,
-                    progressTracker,
-                    executor));
+                    progressTracker));
             case Std -> StdScaler(properties,
                 StdComputer.compute(
                     properties,
                     nodeCount,
                     concurrency,
-                    progressTracker,
-                    executor));
+                    progressTracker));
         };
     }
 

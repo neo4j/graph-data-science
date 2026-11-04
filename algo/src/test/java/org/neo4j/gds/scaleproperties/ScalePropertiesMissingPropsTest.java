@@ -23,7 +23,6 @@ import org.junit.jupiter.api.Test;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
@@ -72,7 +71,6 @@ class ScalePropertiesMissingPropsTest {
             graphStore.nodeTranslator(graph.rootNodeMapping()),
             params,
             ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE,
             TerminationFlag.RUNNING_TRUE
         );
 
@@ -99,7 +97,6 @@ class ScalePropertiesMissingPropsTest {
             graphStore.nodeTranslator(graph.rootNodeMapping()),
             params,
             ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE,
             TerminationFlag.RUNNING_TRUE
         );
 

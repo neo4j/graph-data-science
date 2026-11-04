@@ -36,13 +36,11 @@ import org.neo4j.gds.progress.tracking.ProgressTracker;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 import java.util.function.Function;
 
 import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
 public class PartitionedComputer<CONFIG extends PregelConfig> extends PregelComputer<CONFIG> {
-    private final ExecutorService executorService;
     private final Concurrency concurrency;
 
     private List<PartitionedComputeStep<CONFIG, ?, ?, ?>> computeSteps;
@@ -55,11 +53,9 @@ public class PartitionedComputer<CONFIG extends PregelConfig> extends PregelComp
         Messenger<?> messenger,
         HugeAtomicBitSet voteBits,
         Concurrency concurrency,
-        ExecutorService executorService,
         ProgressTracker progressTracker
     ) {
         super(graph, computation, config, nodeValues, messenger, voteBits, progressTracker);
-        this.executorService = executorService;
         this.concurrency = concurrency;
     }
 
@@ -80,7 +76,6 @@ public class PartitionedComputer<CONFIG extends PregelConfig> extends PregelComp
         RunWithConcurrency.builder()
             .concurrency(concurrency)
             .tasks(computeSteps)
-            .executor(executorService)
             .run();
     }
 
