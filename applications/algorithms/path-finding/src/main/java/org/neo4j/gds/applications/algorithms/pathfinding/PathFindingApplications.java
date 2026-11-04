@@ -97,7 +97,11 @@ public final class PathFindingApplications {
             synchroniser
         );
 
-        var statsModeFacade = new PathFindingAlgorithmsStatsModeBusinessFacade(raw, synchroniser);
+        var statsModeFacade = PathFindingAlgorithmsStatsModeBusinessFacade.create(
+            configurationProductsFactory,
+            raw,
+            synchroniser
+        );
 
         var streamModeFacade = PathFindingAlgorithmsStreamModeBusinessFacade.create(
             configurationProductsFactory,

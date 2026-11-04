@@ -24,6 +24,7 @@ import org.neo4j.gds.allshortestpaths.AllShortestPathsConfig;
 import org.neo4j.gds.allshortestpaths.AllShortestPathsStreamResult;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
+import org.neo4j.gds.applications.algorithms.execution.ConfigurationProducts;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerManager;
 import org.neo4j.gds.applications.algorithms.machinery.RequestConfiguration;
@@ -47,7 +48,6 @@ import org.neo4j.gds.paths.delta.config.AllShortestPathsDeltaBaseConfig;
 import org.neo4j.gds.paths.dijkstra.DijkstraSourceTargetParameters;
 import org.neo4j.gds.paths.dijkstra.PathFindingResult;
 import org.neo4j.gds.paths.dijkstra.config.DijkstraBaseConfig;
-import org.neo4j.gds.paths.traverse.BfsBaseConfig;
 import org.neo4j.gds.paths.traverse.DfsBaseConfig;
 import org.neo4j.gds.paths.yens.config.ShortestPathYensBaseConfig;
 import org.neo4j.gds.pcst.PCSTBaseConfig;
@@ -58,6 +58,7 @@ import org.neo4j.gds.spanningtree.SpanningTreeBaseConfig;
 import org.neo4j.gds.steiner.SteinerTreeBaseConfig;
 import org.neo4j.gds.steiner.SteinerTreeResult;
 import org.neo4j.gds.traversal.RandomWalkBaseConfig;
+import org.neo4j.gds.traversal.TraversalParameters;
 
 import java.util.stream.Stream;
 
@@ -120,14 +121,20 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    HugeLongArray breadthFirstSearch(Graph graph, NodeTranslator nodeTranslator, BfsBaseConfig configuration) {
-        var task = PathFindingAlgorithmTasks.bfs(configuration.concurrency());
-        var progressTracker = progressTrackerCreator.create(task, configuration);
+    HugeLongArray breadthFirstSearch(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        ConfigurationProducts<TraversalParameters, Void> configurationProducts
+    ) {
+        var parameters = configurationProducts.parameters(nodeTranslator);
+
+        var task = PathFindingAlgorithmTasks.bfs(configurationProducts.requestConfiguration().concurrency());
+        var progressTracker = progressTrackerCreator.create(task, configurationProducts.requestConfiguration());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.breadthFirstSearch(
                 graph,
-                configuration.toParameters(nodeTranslator),
+                parameters,
                 progressTracker,
                 requestScopedDependencies.terminationFlag()
             ),
