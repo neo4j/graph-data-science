@@ -48,4 +48,5 @@ public interface IdMap extends NodeTranslator, NodeLabels, NodeIterator {
     default NodeTranslator nodeTranslator() {
         return this;
     }
+
 }

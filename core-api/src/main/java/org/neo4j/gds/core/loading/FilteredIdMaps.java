@@ -32,7 +32,8 @@ import java.util.Optional;
 
 public final class FilteredIdMaps {
 
-    private FilteredIdMaps() {}
+    private FilteredIdMaps() {
+    }
 
     public static Optional<FilteredNodes> withFilteredLabels(
         NodeLabels rootNodeLabels,

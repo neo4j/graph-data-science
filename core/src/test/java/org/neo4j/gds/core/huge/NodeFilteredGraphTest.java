@@ -50,18 +50,18 @@ class NodeFilteredGraphTest {
 
     @GdlGraph(idOffset = 1337, indexInverse = true)
     static String GDL = " (x:Ignore)," +
-                        " (a:Person)," +
-                        " (b:Ignore:Person)," +
-                        " (c:Ignore:Person)," +
-                        " (d:Person)," +
-                        " (e:Ignore)," +
-                        " (x)-->(d)," + // ignored for index inverse
-                        " (a)-->(b)," +
-                        " (a)-->(e)," +
-                        " (b)-->(c)," +
-                        " (x)-->(c)," + // ignored for index inverse
-                        " (b)-->(d)," +
-                        " (c)-->(e)";
+        " (a:Person)," +
+        " (b:Ignore:Person)," +
+        " (c:Ignore:Person)," +
+        " (d:Person)," +
+        " (e:Ignore)," +
+        " (x)-->(d)," + // ignored for index inverse
+        " (a)-->(b)," +
+        " (a)-->(e)," +
+        " (b)-->(c)," +
+        " (x)-->(c)," + // ignored for index inverse
+        " (b)-->(d)," +
+        " (c)-->(e)";
 
     @Inject
     private GraphStore graphStore;
@@ -168,16 +168,23 @@ class NodeFilteredGraphTest {
         Function<String, Long> filteredIdFunction = filteredIdFunction(graph);
 
         var expected = Map.<Long, List<String>>of(
-            filteredIdFunction.apply("a"), List.of("b"),
-            filteredIdFunction.apply("b"), List.of("c", "d"),
-            filteredIdFunction.apply("c"), List.of()
+            filteredIdFunction.apply("a"),
+            List.of("b"),
+            filteredIdFunction.apply("b"),
+            List.of("c", "d"),
+            filteredIdFunction.apply("c"),
+            List.of()
         );
 
         expected.forEach((source, targets) -> {
-            assertThat(graph.streamRelationships(source, Double.NaN)
-                .mapToLong(RelationshipCursor::targetId)).containsExactlyInAnyOrder(targets.stream()
-                .map(filteredIdFunction)
-                .toArray(Long[]::new));
+            assertThat(
+                graph.streamRelationships(source, Double.NaN)
+                    .mapToLong(RelationshipCursor::targetId)
+            ).containsExactlyInAnyOrder(
+                targets.stream()
+                    .map(filteredIdFunction)
+                    .toArray(Long[]::new)
+            );
         });
     }
 
@@ -297,13 +304,13 @@ class NodeFilteredGraphTest {
     void shouldStreamRelationshipsCorrectly() {
         var ids = new MutableLong(42);
         String gdl = " (a:A)," +
-                     " (b:B)," +
-                     " (a2:A)," +
-                     " (a)-[:REL]->(b)," +
-                     " (a)-[:REL]->(a2)," +
-                     " (a2)-[:REL]->(a)" +
-                     " (a2)-[:REL]->(b)" +
-                     " (a2)-[:REL]->(a2)";
+            " (b:B)," +
+            " (a2:A)," +
+            " (a)-[:REL]->(b)," +
+            " (a)-[:REL]->(a2)," +
+            " (a2)-[:REL]->(a)" +
+            " (a2)-[:REL]->(b)" +
+            " (a2)-[:REL]->(a2)";
 
         var graphStore = GdlFactory.builder()
             .graphName("test")

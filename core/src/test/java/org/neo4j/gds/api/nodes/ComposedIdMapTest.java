@@ -63,16 +63,24 @@ class ComposedIdMapTest {
         }
 
         @Override
-        public long toOriginalNodeId(long mappedNodeId) {return mappedToOriginal[(int) mappedNodeId];}
+        public long toOriginalNodeId(long mappedNodeId) {
+            return mappedToOriginal[(int) mappedNodeId];
+        }
 
         @Override
-        public boolean containsOriginalId(long originalNodeId) {return toMappedNodeId(originalNodeId) != NOT_FOUND;}
+        public boolean containsOriginalId(long originalNodeId) {
+            return toMappedNodeId(originalNodeId) != NOT_FOUND;
+        }
 
         @Override
-        public long nodeCount() {return mappedToOriginal.length;}
+        public long nodeCount() {
+            return mappedToOriginal.length;
+        }
 
         @Override
-        public long highestOriginalId() {return mappedToOriginal[mappedToOriginal.length - 1];}
+        public long highestOriginalId() {
+            return mappedToOriginal[mappedToOriginal.length - 1];
+        }
 
         @Override
         public NodeTranslator filteredNodeTranslator(BitSet unionBitSet, Concurrency concurrency) {
@@ -140,22 +148,34 @@ class ComposedIdMapTest {
     void shouldThrowWhenTranslatorNotFilterable() {
         var translator = new NodeTranslator() {
             @Override
-            public String typeId() {return "plain";}
+            public String typeId() {
+                return "plain";
+            }
 
             @Override
-            public long toMappedNodeId(long o) {return o;}
+            public long toMappedNodeId(long o) {
+                return o;
+            }
 
             @Override
-            public long toOriginalNodeId(long m) {return m;}
+            public long toOriginalNodeId(long m) {
+                return m;
+            }
 
             @Override
-            public boolean containsOriginalId(long o) {return o < 2;}
+            public boolean containsOriginalId(long o) {
+                return o < 2;
+            }
 
             @Override
-            public long nodeCount() {return 2;}
+            public long nodeCount() {
+                return 2;
+            }
 
             @Override
-            public long highestOriginalId() {return 1;}
+            public long highestOriginalId() {
+                return 1;
+            }
         };
         var lb = LabelInformationBuilders.multiLabelWithCapacity(2);
         lb.addNodeIdToLabel(A, 0);

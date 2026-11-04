@@ -111,7 +111,7 @@ public class SpanningGraph extends GraphAdapter {
     @Override
     public void forEachRelationship(long nodeId, double fallbackValue, RelationshipWithPropertyConsumer consumer) {
         long parent = spanningTree.parent(nodeId);
-        if (parent >=0) {
+        if (parent >= 0) {
             consumer.accept(parent, nodeId, spanningTree.costToParent(nodeId));
         }
     }

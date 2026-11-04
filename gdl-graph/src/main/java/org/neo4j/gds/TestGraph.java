@@ -69,5 +69,4 @@ public class TestGraph extends CSRGraphAdapter {
     public String toString() {
         return name;
     }
-
 }

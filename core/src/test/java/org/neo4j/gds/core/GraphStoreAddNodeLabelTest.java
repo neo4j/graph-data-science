@@ -34,8 +34,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class GraphStoreAddNodeLabelTest {
 
     @GdlGraph(graphNamePrefix = "multiLabel")
-    private static final String DB_CYPHER =
-        "CREATE" +
+    private static final String DB_CYPHER = "CREATE" +
         "  (a:A {p: 1})" +
         ", (b:A {p: 2})" +
         ", (c:A {p: 3})" +
@@ -48,8 +47,7 @@ class GraphStoreAddNodeLabelTest {
     private IdFunction multiLabelIdFunction;
 
     @GdlGraph(graphNamePrefix = "singleLabel")
-    private static final String SINGLE_LABEL_DB_CYPHER =
-        "CREATE" +
+    private static final String SINGLE_LABEL_DB_CYPHER = "CREATE" +
         "  (a:A {p: 1})" +
         ", (b:A {p: 2})" +
         ", (c:A {p: 3})";
