@@ -19,7 +19,6 @@
  */
 package org.neo4j.gds.algorithms.centrality;
 
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.pagerank.PageRankResult;
 import org.neo4j.gds.pagerank.RankConfig;
 import org.neo4j.gds.result.CentralityDistribution;
@@ -56,7 +55,6 @@ public final class PageRankDistributionComputer {
                 var centralityStatistics = CentralityStatistics.centralityStatistics(
                     result.nodeCount(),
                     result.centralityScoreProvider(),
-                    DefaultPool.INSTANCE,
                     configuration.concurrency(),
                     true
                 );

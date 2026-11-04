@@ -22,6 +22,7 @@ package org.neo4j.gds.result;
 import org.HdrHistogram.DoubleHistogram;
 import org.neo4j.gds.core.ProcedureConstants;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.utils.ProgressTimer;
 import org.neo4j.gds.core.utils.partition.PartitionUtils;
@@ -29,7 +30,6 @@ import org.neo4j.gds.core.utils.partition.PartitionUtils;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.LongToDoubleFunction;
 import java.util.function.Supplier;
@@ -38,24 +38,8 @@ public final class CentralityStatistics {
 
     static DoubleHistogram histogram(
         long nodeCount,
-        LongToDoubleFunction centralityFunction,
-        ExecutorService executorService,
-        Concurrency concurrency
-    ) {
-        return histogram(
-            nodeCount,
-            () -> new DoubleHistogram(ProcedureConstants.HISTOGRAM_PRECISION_DEFAULT),
-            centralityFunction,
-            executorService,
-            concurrency
-        );
-    }
-
-    static DoubleHistogram histogram(
-        long nodeCount,
         Supplier<DoubleHistogram> histogramSupplier,
         LongToDoubleFunction centralityFunction,
-        ExecutorService executorService,
         Concurrency concurrency
     ) {
         var histogram = histogramSupplier.get();
@@ -71,7 +55,7 @@ public final class CentralityStatistics {
                 Optional.empty()
             );
 
-            ParallelUtil.run(tasks, executorService);
+            ParallelUtil.run(tasks, DefaultPool.INSTANCE);
 
             for (var task : tasks) {
                 histogram.add(task.histogram());
@@ -85,14 +69,12 @@ public final class CentralityStatistics {
     public static CentralityStats centralityStatistics(
         long nodeCount,
         LongToDoubleFunction centralityProvider,
-        ExecutorService executorService,
         Concurrency concurrency,
         boolean shouldCompute
     ) {
         return computeCentralityStatistics(
             nodeCount,
             centralityProvider,
-            executorService,
             concurrency,
             () -> new DoubleHistogram(ProcedureConstants.HISTOGRAM_PRECISION_DEFAULT),
             shouldCompute
@@ -102,7 +84,6 @@ public final class CentralityStatistics {
     public static CentralityStats computeCentralityStatistics(
         long nodeCount,
         LongToDoubleFunction centralityProvider,
-        ExecutorService executorService,
         Concurrency concurrency,
         Supplier<DoubleHistogram> histogramSupplier,
         boolean shouldCompute
@@ -116,7 +97,6 @@ public final class CentralityStatistics {
                     nodeCount,
                     histogramSupplier,
                     centralityProvider,
-                    executorService,
                     concurrency
                 );
                 maybeHistogram = Optional.of(histogram);
@@ -143,6 +123,4 @@ public final class CentralityStatistics {
 
     public record CentralityStats(Optional<DoubleHistogram> histogram, long computeMilliseconds, boolean success) {
     }
-
-
 }

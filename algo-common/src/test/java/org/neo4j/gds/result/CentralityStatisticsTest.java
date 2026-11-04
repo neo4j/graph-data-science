@@ -24,7 +24,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mockito;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 
 import java.util.Map;
 
@@ -38,11 +37,11 @@ class CentralityStatisticsTest {
     @ValueSource(ints = {1,4})
     void shouldReturnFailMap(int concurrency){
 
-       var intermediateResult= CentralityStatistics.computeCentralityStatistics(10,
-            v->10.0,
-            DefaultPool.INSTANCE,
+        var intermediateResult = CentralityStatistics.computeCentralityStatistics(
+            10,
+            v -> 10.0,
             new Concurrency(concurrency),
-           this::histogram,
+            this::histogram,
             true
         );
 
