@@ -154,7 +154,7 @@ public final class PathFindingAlgorithmsStreamModeBusinessFacade {
         return synchroniser.synchronise(
             () -> instrumentedPathFindingAlgorithms.depthFirstSearch(
                 graphName,
-                configuration,
+                configurationConversions.depthFirstSearch(configuration),
                 Optional.empty(),
                 new StreamResultRenderer<>(resultBuilder)
             )

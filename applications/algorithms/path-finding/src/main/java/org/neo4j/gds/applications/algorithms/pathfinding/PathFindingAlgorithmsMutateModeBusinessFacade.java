@@ -199,7 +199,7 @@ public final class PathFindingAlgorithmsMutateModeBusinessFacade {
         return synchroniser.synchronise(
             () -> instrumentedPathFindingAlgorithms.depthFirstSearch(
                 graphName,
-                configuration,
+                configurationConversions.depthFirstSearch(configuration),
                 Optional.of(new MutateSideEffect<>(mutateStep)),
                 new MutateResultRenderer<>(configuration, resultBuilder)
             )

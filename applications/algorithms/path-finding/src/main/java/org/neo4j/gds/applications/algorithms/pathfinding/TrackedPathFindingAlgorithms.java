@@ -48,7 +48,6 @@ import org.neo4j.gds.paths.delta.config.AllShortestPathsDeltaBaseConfig;
 import org.neo4j.gds.paths.dijkstra.DijkstraSourceTargetParameters;
 import org.neo4j.gds.paths.dijkstra.PathFindingResult;
 import org.neo4j.gds.paths.dijkstra.config.DijkstraBaseConfig;
-import org.neo4j.gds.paths.traverse.DfsBaseConfig;
 import org.neo4j.gds.paths.yens.config.ShortestPathYensBaseConfig;
 import org.neo4j.gds.pcst.PCSTBaseConfig;
 import org.neo4j.gds.pricesteiner.PrizeCollectingSteinerTreeResult;
@@ -126,15 +125,13 @@ class TrackedPathFindingAlgorithms {
         NodeTranslator nodeTranslator,
         ConfigurationProducts<TraversalParameters, Void> configurationProducts
     ) {
-        var parameters = configurationProducts.parameters(nodeTranslator);
-
         var task = PathFindingAlgorithmTasks.bfs(configurationProducts.requestConfiguration().concurrency());
         var progressTracker = progressTrackerCreator.create(task, configurationProducts.requestConfiguration());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.breadthFirstSearch(
                 graph,
-                parameters,
+                configurationProducts.parameters(nodeTranslator),
                 progressTracker,
                 requestScopedDependencies.terminationFlag()
             ),
@@ -164,14 +161,18 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    HugeLongArray depthFirstSearch(Graph graph, NodeTranslator nodeTranslator, DfsBaseConfig configuration) {
-        var task = PathFindingAlgorithmTasks.dfs(configuration.concurrency());
-        var progressTracker = progressTrackerCreator.create(task, configuration);
+    HugeLongArray depthFirstSearch(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        ConfigurationProducts<TraversalParameters, Void> configurationProducts
+    ) {
+        var task = PathFindingAlgorithmTasks.dfs(configurationProducts.requestConfiguration().concurrency());
+        var progressTracker = progressTrackerCreator.create(task, configurationProducts.requestConfiguration());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.depthFirstSearch(
                 graph,
-                configuration.toParameters(nodeTranslator),
+                configurationProducts.parameters(nodeTranslator),
                 progressTracker,
                 requestScopedDependencies.terminationFlag()
             ),

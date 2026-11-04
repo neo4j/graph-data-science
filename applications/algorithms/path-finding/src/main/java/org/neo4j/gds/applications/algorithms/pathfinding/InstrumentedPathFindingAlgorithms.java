@@ -62,7 +62,6 @@ import org.neo4j.gds.paths.dijkstra.DijkstraMemoryEstimateParameters;
 import org.neo4j.gds.paths.dijkstra.DijkstraSourceTargetParameters;
 import org.neo4j.gds.paths.dijkstra.PathFindingResult;
 import org.neo4j.gds.paths.dijkstra.config.DijkstraBaseConfig;
-import org.neo4j.gds.paths.traverse.DfsBaseConfig;
 import org.neo4j.gds.paths.yens.config.ShortestPathYensBaseConfig;
 import org.neo4j.gds.pcst.PCSTBaseConfig;
 import org.neo4j.gds.pricesteiner.PrizeCollectingSteinerTreeResult;
@@ -217,23 +216,27 @@ public final class InstrumentedPathFindingAlgorithms {
 
     public <RESULT, METADATA> CompletableFuture<RESULT> depthFirstSearch(
         GraphName graphName,
-        DfsBaseConfig configuration,
+        ConfigurationProducts<TraversalParameters, Void> configurationProducts,
         Optional<SideEffect<HugeLongArray, METADATA>> sideEffect,
         ResultRenderer<HugeLongArray, RESULT, METADATA> resultRenderer
     ) {
-        var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
-            .withGraphStoreFilteredETL(
-                new SourceNodeTargetNodesGraphStoreValidation(configuration.sourceNode(), configuration.targetNodes())
+        configurationProducts.graphLoadETLBuilder()
+            .withGraphLoadedETL(
+                new SourceNodeTargetNodesValidation(nodeTranslator -> {
+                    var parameters = configurationProducts.parameters(nodeTranslator);
+
+                    return Pair.of(parameters.sourceNode(), parameters.targetNodes());
+                })
             );
 
         return launchConvenience.launchAlgorithm(
             graphName,
-            configuration,
-            graphLoadETLBuilder,
+            configurationProducts,
+            configurationProducts.graphLoadETLBuilder(), // remove later
             (graphResources, __) -> algorithms.depthFirstSearch(
                 graphResources.graph(),
                 graphResources.nodeTranslator(),
-                configuration
+                configurationProducts
             ),
             estimationFacade::depthFirstSearch,
             AlgorithmLabel.DFS,

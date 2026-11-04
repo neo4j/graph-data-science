@@ -25,6 +25,7 @@ import org.neo4j.gds.paths.dijkstra.DijkstraMemoryEstimateParameters;
 import org.neo4j.gds.paths.dijkstra.DijkstraSourceTargetParameters;
 import org.neo4j.gds.paths.dijkstra.config.DijkstraSourceTargetsBaseConfig;
 import org.neo4j.gds.paths.traverse.BfsBaseConfig;
+import org.neo4j.gds.paths.traverse.DfsBaseConfig;
 import org.neo4j.gds.traversal.TraversalParameters;
 
 public class PathFindingConfigurationConversions {
@@ -45,6 +46,10 @@ public class PathFindingConfigurationConversions {
     }
 
     public ConfigurationProducts<TraversalParameters, Void> breadthFirstSearch(BfsBaseConfig configuration) {
+        return configurationProductsFactory.create(configuration, configuration::toParameters, null);
+    }
+
+    public ConfigurationProducts<TraversalParameters, Void> depthFirstSearch(DfsBaseConfig configuration) {
         return configurationProductsFactory.create(configuration, configuration::toParameters, null);
     }
 }
