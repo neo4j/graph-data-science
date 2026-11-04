@@ -36,10 +36,12 @@ import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
 import org.neo4j.gds.gdl.GdlFactory;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.LongConsumer;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -205,6 +207,38 @@ class UnionGraphTest {
         );
 
         assertThat(unionGraph.rootNodeMapping().rootNodeCount()).isEqualTo(graphStore.nodeCount());
+    }
+
+    @Test
+    void shouldReturnNodeLabelsOfFilteredGraphInFilteredIdSpace() {
+        var graphStore = GdlFactory.of(
+            "CREATE " +
+                "  (a:A)" +
+                ", (b:B)" +
+                ", (c:B)" +
+                ", (a)-[:R1]->(b)" +
+                ", (b)-[:R2]->(c)"
+        ).build();
+        var labelB = NodeLabel.of("B");
+
+        var unionGraph = graphStore.getGraph(
+            List.of(labelB),
+            List.of(RelationshipType.of("R1"), RelationshipType.of("R2")),
+            Optional.empty()
+        );
+
+        assertThat(unionGraph.nodeCount()).isEqualTo(2);
+        assertThat(unionGraph.nodeCount(labelB)).isEqualTo(2);
+        assertThat(unionGraph.availableNodeLabels()).containsExactly(labelB);
+        for (long nodeId = 0; nodeId < unionGraph.nodeCount(); nodeId++) {
+            assertThat(unionGraph.nodeLabels(nodeId)).containsExactly(labelB);
+            assertThat(unionGraph.hasLabel(nodeId, labelB)).isTrue();
+            assertThat(unionGraph.labelInformation().hasLabel(nodeId, labelB)).isTrue();
+        }
+
+        var nodeIds = new ArrayList<Long>();
+        unionGraph.nodeIterator(Set.of(labelB)).forEachRemaining((LongConsumer) nodeIds::add);
+        assertThat(nodeIds).containsExactly(0L, 1L);
     }
 
     @Test

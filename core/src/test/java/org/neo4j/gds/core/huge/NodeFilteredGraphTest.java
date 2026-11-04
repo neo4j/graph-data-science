@@ -33,10 +33,13 @@ import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
 import org.neo4j.gds.gdl.GdlFactory;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
+import java.util.function.LongConsumer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -198,6 +201,79 @@ class NodeFilteredGraphTest {
 
         assertThat(personGraph.nodeCount()).isEqualTo(personGraph.nodeCount(personLabel));
         assertThat(personGraph.nodeCount(personLabel)).isEqualTo(4);
+    }
+
+    @Test
+    void shouldReturnNodeLabelsInFilteredIdSpace() {
+        var person = NodeLabel.of("Person");
+        var personGraph = graphStore.getGraph(person);
+        var toFilteredId = filteredIdFunction(personGraph);
+
+        for (var variable : List.of("a", "b", "c", "d")) {
+            long filteredId = toFilteredId.apply(variable);
+            assertThat(personGraph.nodeLabels(filteredId)).containsExactly(person);
+            assertThat(personGraph.hasLabel(filteredId, person)).isTrue();
+
+            var labels = new ArrayList<NodeLabel>();
+            personGraph.forEachNodeLabel(filteredId, label -> labels.add(label));
+            assertThat(labels).containsExactly(person);
+        }
+    }
+
+    @Test
+    void shouldOnlyExposeLabelsOfTheFilter() {
+        var person = NodeLabel.of("Person");
+        var ignore = NodeLabel.of("Ignore");
+        var personGraph = graphStore.getGraph(person);
+        long b = filteredIdFunction(personGraph).apply("b");
+
+        assertThat(graphStore.nodes().nodeLabels(graphStore.nodes().toMappedNodeId(idFunction.of("b"))))
+            .containsExactlyInAnyOrder(person, ignore);
+
+        assertThat(personGraph.availableNodeLabels()).containsExactly(person);
+        assertThat(personGraph.nodeLabels(b)).containsExactly(person);
+        assertThat(personGraph.hasLabel(b, ignore)).isFalse();
+        assertThatThrownBy(() -> personGraph.nodeCount(ignore)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void shouldReturnLabelInformationInFilteredIdSpace() {
+        var person = NodeLabel.of("Person");
+        var personGraph = graphStore.getGraph(person);
+        var toFilteredId = filteredIdFunction(personGraph);
+
+        var labelInformation = personGraph.labelInformation();
+
+        assertThat(labelInformation.nodeCountForLabel(person)).isEqualTo(4);
+        for (var variable : List.of("a", "b", "c", "d")) {
+            assertThat(labelInformation.hasLabel(toFilteredId.apply(variable), person)).isTrue();
+        }
+    }
+
+    @Test
+    void shouldIterateNodesInFilteredIdSpace() {
+        var person = NodeLabel.of("Person");
+        var personGraph = graphStore.getGraph(person);
+
+        var nodeIds = new ArrayList<Long>();
+        personGraph.nodeIterator(Set.of(person)).forEachRemaining((LongConsumer) nodeIds::add);
+
+        assertThat(nodeIds).containsExactly(0L, 1L, 2L, 3L);
+    }
+
+    @Test
+    void shouldNotSeeLabelsAddedAfterCreation() {
+        var graphStore = GdlFactory.of("(a:A)-[:R]->(b:B), (c:B)").build();
+        var newLabel = NodeLabel.of("New");
+        var unfilteredGraph = graphStore.getUnion();
+        var filteredGraph = graphStore.getGraph(NodeLabel.of("B"));
+
+        graphStore.addNodeLabel(newLabel);
+        graphStore.nodes().labelInformation().addNodeIdToLabel(0, newLabel);
+
+        assertThat(unfilteredGraph.availableNodeLabels()).contains(newLabel);
+        assertThat(unfilteredGraph.hasLabel(0, newLabel)).isTrue();
+        assertThat(filteredGraph.availableNodeLabels()).containsExactly(NodeLabel.of("B"));
     }
 
     @Test
