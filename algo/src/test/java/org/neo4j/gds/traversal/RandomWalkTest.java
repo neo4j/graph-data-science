@@ -40,7 +40,6 @@ import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -184,7 +183,6 @@ class RandomWalkTest {
             1000,
             Optional.empty(),
             ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE,
             TerminationFlag.RUNNING_TRUE
         );
 
@@ -220,7 +218,6 @@ class RandomWalkTest {
             walkBufferSize,
             randomSeed,
             ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE,
             TerminationFlag.RUNNING_TRUE
         ).compute().toList();
 
@@ -234,7 +231,6 @@ class RandomWalkTest {
             walkBufferSize,
             randomSeed,
             ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE,
             TerminationFlag.RUNNING_TRUE
         ).compute().toList();
 
@@ -262,7 +258,6 @@ class RandomWalkTest {
             1000,
             Optional.empty(),
             ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE,
             TerminationFlag.RUNNING_TRUE
         );
 
@@ -293,7 +288,6 @@ class RandomWalkTest {
             1000,
             Optional.of(42L),
             ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE,
             TerminationFlag.RUNNING_TRUE
         );
 
@@ -332,7 +326,6 @@ class RandomWalkTest {
             1000,
             Optional.of(87L),
             ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE,
             TerminationFlag.RUNNING_TRUE
         );
 
@@ -370,7 +363,6 @@ class RandomWalkTest {
             100,
             Optional.of(23L),
             ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE,
             TerminationFlag.RUNNING_TRUE
         );
 
@@ -407,7 +399,6 @@ class RandomWalkTest {
                 100,
                 Optional.of(23L),
                 ProgressTracker.NULL_TRACKER,
-                DefaultPool.INSTANCE,
                 TerminationFlag.RUNNING_TRUE
             )
         ).isInstanceOf(RuntimeException.class)
@@ -447,7 +438,6 @@ class RandomWalkTest {
             100,
             Optional.of(23L),
             ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE,
             TerminationFlag.RUNNING_TRUE
         );
         var actual = randomWalk.compute().toList();
@@ -478,7 +468,6 @@ class RandomWalkTest {
             1000,
             Optional.empty(),
             ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE,
             TerminationFlag.RUNNING_TRUE
         );
         var actual = randomWalk.compute().toList();
@@ -514,7 +503,6 @@ class RandomWalkTest {
                 1,
                 Optional.empty(),
                 ProgressTracker.NULL_TRACKER,
-                DefaultPool.INSTANCE,
                 terminationFlagWeCanControl
             );
 
@@ -608,7 +596,6 @@ class RandomWalkTest {
                         1000,
                         Optional.of(87L),
                         testTracker,
-                        DefaultPool.INSTANCE,
                         TerminationFlag.RUNNING_TRUE
                     )
                     .compute();
@@ -663,7 +650,6 @@ class RandomWalkTest {
                         1000,
                         Optional.of(87L),
                         testTracker,
-                        DefaultPool.INSTANCE,
                         TerminationFlag.RUNNING_TRUE
                     )
                     .compute();
@@ -724,7 +710,6 @@ class RandomWalkTest {
                     1000,
                     Optional.empty(),
                     testTracker,
-                    DefaultPool.INSTANCE,
                     TerminationFlag.RUNNING_TRUE
                 )
                 .compute();

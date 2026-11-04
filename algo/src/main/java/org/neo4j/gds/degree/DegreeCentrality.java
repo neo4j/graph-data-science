@@ -28,6 +28,7 @@ import org.neo4j.gds.api.properties.relationships.RelationshipWithPropertyConsum
 import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.collections.haa.HugeAtomicDoubleArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
 import org.neo4j.gds.core.utils.paged.ParallelDoublePageCreator;
 import org.neo4j.gds.core.utils.partition.Partition;
@@ -52,6 +53,17 @@ public class DegreeCentrality implements Algorithm<DegreeCentralityResult> {
     private final boolean hasRelationshipWeightProperty;
     private final int minBatchSize;
 
+    public DegreeCentrality(
+        Graph graph,
+        Concurrency concurrency,
+        Orientation orientation,
+        boolean hasRelationshipWeightProperty,
+        int minBatchSize,
+        ProgressTracker progressTracker,
+        TerminationFlag terminationFlag
+    ) {
+        this(graph, DefaultPool.INSTANCE, concurrency, orientation, hasRelationshipWeightProperty, minBatchSize, progressTracker, terminationFlag);
+    }
     public DegreeCentrality(
         Graph graph,
         ExecutorService executor,

@@ -25,7 +25,6 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeSeeder;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.logging.Log;
@@ -37,7 +36,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.AtomicLong;
 
 public final class Node2Vec implements Algorithm<Node2VecResult> {
@@ -110,8 +108,7 @@ public final class Node2Vec implements Algorithm<Node2VecResult> {
                 nodeTranslator,
                 concurrency,
                 weight -> weight >= 0,
-                "Node2Vec only supports non-negative weights.",
-                DefaultPool.INSTANCE
+                "Node2Vec only supports non-negative weights."
             );
         }
 
@@ -152,7 +149,6 @@ public final class Node2Vec implements Algorithm<Node2VecResult> {
         TranslatedInputNodes sourceNodes,
         SamplingWalkParameters samplingWalkParameters,
         int walkBufferSize,
-        ExecutorService executorService,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
@@ -162,7 +158,6 @@ public final class Node2Vec implements Algorithm<Node2VecResult> {
         var cumulativeWeightsSupplier = RandomWalkCompanion.cumulativeWeights(
             graph,
             concurrency,
-            executorService,
             progressTracker,
             terminationFlag
         );
@@ -207,7 +202,6 @@ public final class Node2Vec implements Algorithm<Node2VecResult> {
             samplingWalkParameters.sourceNodes(),
             samplingWalkParameters,
             samplingWalkParameters.walkBufferSize(),
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         );

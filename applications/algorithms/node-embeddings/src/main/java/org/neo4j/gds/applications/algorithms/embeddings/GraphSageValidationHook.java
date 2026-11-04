@@ -21,7 +21,6 @@ package org.neo4j.gds.applications.algorithms.embeddings;
 
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.loading.PostLoadValidationHook;
 import org.neo4j.gds.core.model.CustomInfo;
 import org.neo4j.gds.core.model.TypedModel;
@@ -64,8 +63,7 @@ class GraphSageValidationHook implements PostLoadValidationHook {
         EmbeddingUtils.validateRelationshipWeightPropertyValue(
             graph,
             graphStore.nodeTranslator(graph.rootNodeMapping()),
-            configuration.concurrency(),
-            DefaultPool.INSTANCE
+            configuration.concurrency()
         );
     }
 }

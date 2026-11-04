@@ -262,8 +262,7 @@ class PathFindingAlgorithms {
         NodeTranslator nodeTranslator,
         RandomWalkParameters parameters,
         ProgressTracker progressTracker,
-        TerminationFlag terminationFlag,
-        ExecutorService executorService
+        TerminationFlag terminationFlag
     ) {
         var algorithm = RandomWalk.create(
             log,
@@ -275,7 +274,6 @@ class PathFindingAlgorithms {
             parameters.walkBufferSize(),
             parameters.randomSeed(),
             progressTracker,
-            executorService,
             terminationFlag
         );
 
@@ -305,8 +303,7 @@ class PathFindingAlgorithms {
         NodeTranslator nodeTranslator,
         RandomWalkParameters parameters,
         ProgressTracker progressTracker,
-        TerminationFlag terminationFlag,
-        ExecutorService executorService
+        TerminationFlag terminationFlag
     ) {
         var algorithm = RandomWalkCountingNodeVisits.create(
             graph,
@@ -316,7 +313,6 @@ class PathFindingAlgorithms {
             parameters.sourceNodes(),
             parameters.randomSeed(),
             progressTracker,
-            executorService,
             terminationFlag
         );
 

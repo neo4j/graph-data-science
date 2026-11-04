@@ -38,7 +38,6 @@ import java.util.Random;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -52,7 +51,6 @@ public final class RandomWalk implements Algorithm<Stream<long[]>> {
     private final Log log;
     private final TerminationFlag terminationFlag;
     private final Concurrency concurrency;
-    private final ExecutorService executorService;
     private final Graph graph;
     private final long randomSeed;
     private final WalkParameters walkParameters;
@@ -70,7 +68,6 @@ public final class RandomWalk implements Algorithm<Stream<long[]>> {
         int walkBufferSize,
         Optional<Long> randomSeed,
         ProgressTracker progressTracker,
-        ExecutorService executorService,
         TerminationFlag terminationFlag
     ) {
         if (graph.hasRelationshipProperty()) {
@@ -79,8 +76,7 @@ public final class RandomWalk implements Algorithm<Stream<long[]>> {
                 nodeTranslator,
                 concurrency,
                 weight -> weight >= 0,
-                "RandomWalk only supports non-negative weights.",
-                executorService
+                "RandomWalk only supports non-negative weights."
             );
         }
 
@@ -88,7 +84,6 @@ public final class RandomWalk implements Algorithm<Stream<long[]>> {
             log,
             graph,
             concurrency,
-            executorService,
             walkParameters,
             sourceNodes,
             walkBufferSize,
@@ -102,7 +97,6 @@ public final class RandomWalk implements Algorithm<Stream<long[]>> {
         Log log,
         Graph graph,
         Concurrency concurrency,
-        ExecutorService executorService,
         WalkParameters walkParameters,
         TranslatedInputNodes sourceNodes,
         int walkBufferSize,
@@ -118,7 +112,6 @@ public final class RandomWalk implements Algorithm<Stream<long[]>> {
             log,
             graph,
             concurrency,
-            executorService,
             walkParameters,
             sourceNodes,
             progressTracker,
@@ -133,7 +126,6 @@ public final class RandomWalk implements Algorithm<Stream<long[]>> {
         Log log,
         Graph graph,
         Concurrency concurrency,
-        ExecutorService executorService,
         WalkParameters walkParameters,
         TranslatedInputNodes sourceNodes,
         ProgressTracker progressTracker,
@@ -146,7 +138,6 @@ public final class RandomWalk implements Algorithm<Stream<long[]>> {
         this.terminationFlag = terminationFlag;
         this.log = log;
         this.concurrency = concurrency;
-        this.executorService = executorService;
         this.graph = graph;
         this.randomSeed = randomSeed;
         this.walkParameters = walkParameters;
@@ -173,7 +164,6 @@ public final class RandomWalk implements Algorithm<Stream<long[]>> {
         RandomWalkSampler.CumulativeWeightSupplier cumulativeWeightSupplier = RandomWalkCompanion.cumulativeWeights(
             graph,
             concurrency,
-            executorService,
             progressTracker,
             terminationFlag
         );
@@ -214,7 +204,6 @@ public final class RandomWalk implements Algorithm<Stream<long[]>> {
         progressTracker.beginSubTask(/*create walks*/);
 
         RunWithConcurrency.builder()
-            .executor(this.executorService)
             .concurrency(this.concurrency)
             .tasks(tasks)
             .terminationFlag(this.externalTerminationFlag)

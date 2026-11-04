@@ -277,8 +277,7 @@ class TrackedPathFindingAlgorithms {
                 graphResources.nodeTranslator(),
                 configuration.toParameters(graphResources.nodeTranslator()),
                 progressTracker,
-                requestScopedDependencies.terminationFlag(),
-                DefaultPool.INSTANCE
+                requestScopedDependencies.terminationFlag()
             ),
             progressTracker,
             false
@@ -299,8 +298,7 @@ class TrackedPathFindingAlgorithms {
                 graphResources.nodeTranslator(),
                 configuration.toParameters(graphResources.nodeTranslator()),
                 progressTracker,
-                requestScopedDependencies.terminationFlag(),
-                DefaultPool.INSTANCE
+                requestScopedDependencies.terminationFlag()
             ),
             progressTracker,
             false

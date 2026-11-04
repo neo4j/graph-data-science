@@ -34,7 +34,6 @@ import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Optional;
 import java.util.Random;
-import java.util.concurrent.ExecutorService;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 
@@ -43,7 +42,6 @@ public final class RandomWalkCountingNodeVisits implements Algorithm<HugeAtomicL
     private final ProgressTracker progressTracker;
     private final TerminationFlag terminationFlag;
     private final Concurrency concurrency;
-    private final ExecutorService executorService;
     private final Graph graph;
     private final long randomSeed;
     private final WalkParameters walkParameters;
@@ -57,7 +55,6 @@ public final class RandomWalkCountingNodeVisits implements Algorithm<HugeAtomicL
         TranslatedInputNodes sourceNodes,
         Optional<Long> maybeRandomSeed,
         ProgressTracker progressTracker,
-        ExecutorService executorService,
         TerminationFlag terminationFlag
     ) {
         if (graph.hasRelationshipProperty()) {
@@ -66,15 +63,13 @@ public final class RandomWalkCountingNodeVisits implements Algorithm<HugeAtomicL
                 nodeTranslator,
                 concurrency,
                 weight -> weight >= 0,
-                "RandomWalk only supports non-negative weights.",
-                executorService
+                "RandomWalk only supports non-negative weights."
             );
         }
 
         return new RandomWalkCountingNodeVisits(
             graph,
             concurrency,
-            executorService,
             walkParameters,
             sourceNodes,
             maybeRandomSeed.orElseGet(() -> new Random().nextLong()),
@@ -86,7 +81,6 @@ public final class RandomWalkCountingNodeVisits implements Algorithm<HugeAtomicL
     private RandomWalkCountingNodeVisits(
         Graph graph,
         Concurrency concurrency,
-        ExecutorService executorService,
         WalkParameters walkParameters,
         TranslatedInputNodes sourceNodes,
         long randomSeed,
@@ -96,7 +90,6 @@ public final class RandomWalkCountingNodeVisits implements Algorithm<HugeAtomicL
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
         this.concurrency = concurrency;
-        this.executorService = executorService;
         this.graph = graph;
         this.walkParameters = walkParameters;
         this.sourceNodes = sourceNodes;
@@ -119,7 +112,6 @@ public final class RandomWalkCountingNodeVisits implements Algorithm<HugeAtomicL
             .toList();
 
         RunWithConcurrency.builder()
-            .executor(this.executorService)
             .concurrency(this.concurrency)
             .tasks(tasks)
             .terminationFlag(this.terminationFlag)
@@ -137,7 +129,6 @@ public final class RandomWalkCountingNodeVisits implements Algorithm<HugeAtomicL
         RandomWalkSampler.CumulativeWeightSupplier cumulativeWeightSupplier = RandomWalkCompanion.cumulativeWeights(
             graph,
             concurrency,
-            executorService,
             progressTracker,
             terminationFlag
         );

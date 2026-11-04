@@ -27,7 +27,6 @@ import org.neo4j.gds.core.utils.partition.Partition;
 import org.neo4j.gds.core.utils.partition.PartitionUtils;
 
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 import java.util.function.DoublePredicate;
 
 import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
@@ -92,16 +91,14 @@ public final class EmbeddingUtils {
     public static void validateRelationshipWeightPropertyValue(
         Graph graph,
         NodeTranslator nodeTranslator,
-        Concurrency concurrency,
-        ExecutorService executorService
+        Concurrency concurrency
     ) {
         validateRelationshipWeightPropertyValue(
             graph,
             nodeTranslator,
             concurrency,
             weight -> !Double.isNaN(weight),
-            "Consider using `defaultValue` when loading the graph.",
-            executorService
+            "Consider using `defaultValue` when loading the graph."
         );
     }
 
@@ -110,8 +107,7 @@ public final class EmbeddingUtils {
         NodeTranslator nodeTranslator,
         Concurrency concurrency,
         DoublePredicate validator,
-        String errorDetails,
-        ExecutorService executorService
+        String errorDetails
     ) {
         if (!graph.hasRelationshipProperty()) {
             throw new IllegalStateException("Expected a weighted graph");
@@ -127,7 +123,6 @@ public final class EmbeddingUtils {
         RunWithConcurrency.builder()
             .concurrency(concurrency)
             .tasks(tasks)
-            .executor(executorService)
             .run();
     }
 
