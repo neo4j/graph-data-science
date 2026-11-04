@@ -29,14 +29,18 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Stream;
 
 class GraphStoreMemoryContainer {
-    private final Map<String /* username */, ConcurrentHashMap<String /* graph name */, Long>> graphStoresMemory = new ConcurrentHashMap<>();
+
+    private final static ConcurrentHashMap<String,ConcurrentHashMap<String, Long>> EMPTY_USER_MAP = new ConcurrentHashMap<>();
+
+    private final Map<String /* username */, ConcurrentHashMap<String /* database name */,ConcurrentHashMap<String /* graph name */, Long>>> graphStoresMemory = new ConcurrentHashMap<>();
     private final AtomicLong graphStoreReservedMemory = new AtomicLong();
 
     long addGraph(GraphStoreAddedEvent graphStoreAddedEvent) {
         var addedGraphMemory = graphStoreAddedEvent.memoryInBytes();
         var graphsMemory = graphStoreReservedMemory.addAndGet(addedGraphMemory);
-        graphStoresMemory.putIfAbsent(graphStoreAddedEvent.user(), new ConcurrentHashMap<>());
-        graphStoresMemory.get(graphStoreAddedEvent.user()).put(
+        var userMap = graphStoresMemory.computeIfAbsent(graphStoreAddedEvent.user(), u -> new ConcurrentHashMap<>());
+        var databaseMap = userMap.computeIfAbsent(graphStoreAddedEvent.database(), db -> new ConcurrentHashMap<>());
+        databaseMap.put(
             graphStoreAddedEvent.graphName(),
             graphStoreAddedEvent.memoryInBytes()
         );
@@ -45,7 +49,15 @@ class GraphStoreMemoryContainer {
 
     long removeGraph(GraphStoreRemovedEvent graphStoreRemovedEvent) {
         var username = graphStoreRemovedEvent.user();
-        var graphMemoryToRemove = graphStoresMemory.get(username).remove(graphStoreRemovedEvent.graphName());
+        var userMap = graphStoresMemory.get(username);
+        if (userMap == null) {
+            return graphStoreReservedMemory.get();
+        }
+        var databaseMap = userMap.get(graphStoreRemovedEvent.database());
+        if (databaseMap == null) {
+            return graphStoreReservedMemory.get();
+        }
+        var graphMemoryToRemove = databaseMap.remove(graphStoreRemovedEvent.graphName());
         if (graphMemoryToRemove == null) {
             return graphStoreReservedMemory.get();
         }
@@ -57,10 +69,10 @@ class GraphStoreMemoryContainer {
     }
 
     Stream<UserEntityMemory> listGraphs(String username) {
-        return graphStoresMemory
-            .getOrDefault(username, new ConcurrentHashMap<>())
-            .entrySet()
+        return perUser(username)
+            .values()
             .stream()
+            .flatMap(databaseMap -> databaseMap.entrySet().stream())
             .map(entry -> UserEntityMemory.createGraph(username, entry.getKey(), entry.getValue()));
     }
 
@@ -69,14 +81,19 @@ class GraphStoreMemoryContainer {
     }
 
     long memoryOfGraphs(String username) {
-        return graphStoresMemory
-            .getOrDefault(username, new ConcurrentHashMap<>())
+        return perUser(username)
             .values()
             .stream()
+            .flatMap(databaseMap -> databaseMap.values().stream())
             .reduce(0L, Long::sum);
     }
 
     Set<String> graphUsers() {
         return graphStoresMemory.keySet();
+    }
+
+    private Map<String,ConcurrentHashMap<String, Long>> perUser(String username){
+       return graphStoresMemory
+            .getOrDefault(username, EMPTY_USER_MAP);
     }
 }

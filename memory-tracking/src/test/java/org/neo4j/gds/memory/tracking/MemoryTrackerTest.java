@@ -34,6 +34,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class MemoryTrackerTest {
+
     @Test
     void shouldNotAllowNegativeInitialValue() {
         assertThatIllegalArgumentException()
@@ -231,5 +232,17 @@ class MemoryTrackerTest {
         ).isInstanceOf(AvailableMemoryReservationExceededException.class)
             .hasFieldOrPropertyWithValue("bytesRequired", 30L)
             .hasFieldOrPropertyWithValue("bytesAvailable", 20L);
+    }
+
+    @Test
+    void shouldReturnTrueForFeasibleLoad(){
+        var memoryTracker = new MemoryTracker(Log.noOpLog(), 100L);
+        assertThat(memoryTracker.loadIsNotFeasible(11L)).isFalse();
+    }
+
+    @Test
+    void shouldReturnFalseForInfeasibleLoad(){
+        var memoryTracker = new MemoryTracker(Log.noOpLog(), 100L);
+        assertThat(memoryTracker.loadIsNotFeasible(150L)).isTrue();
     }
 }

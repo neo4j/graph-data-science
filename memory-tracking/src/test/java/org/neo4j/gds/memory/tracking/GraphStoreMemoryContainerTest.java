@@ -29,7 +29,7 @@ class GraphStoreMemoryContainerTest {
 
     @Test
     void shouldAddGraphs(){
-         GraphStoreMemoryContainer graphStoreMemoryContainer=new GraphStoreMemoryContainer();
+         GraphStoreMemoryContainer graphStoreMemoryContainer = new GraphStoreMemoryContainer();
          assertThat(graphStoreMemoryContainer.addGraph(new GraphStoreAddedEvent("foo","DB","buzz",10))).isEqualTo(10);
          assertThat(graphStoreMemoryContainer.addGraph(new GraphStoreAddedEvent("foo","DB","buzz2",20))).isEqualTo(30);
          assertThat(graphStoreMemoryContainer.graphStoreReservedMemory()).isEqualTo(30L);
@@ -38,7 +38,7 @@ class GraphStoreMemoryContainerTest {
 
     @Test
     void shouldRemoveGraphs(){
-        GraphStoreMemoryContainer graphStoreMemoryContainer=new GraphStoreMemoryContainer();
+        GraphStoreMemoryContainer graphStoreMemoryContainer = new GraphStoreMemoryContainer();
         graphStoreMemoryContainer.addGraph(new GraphStoreAddedEvent("foo","DB","buzz",10));
         graphStoreMemoryContainer.addGraph(new GraphStoreAddedEvent("foo","DB","buzz2",20));
         assertThat(graphStoreMemoryContainer.removeGraph(new GraphStoreRemovedEvent("foo","DB","buzz2",20))).isEqualTo(10);
@@ -46,7 +46,7 @@ class GraphStoreMemoryContainerTest {
 
     @Test
     void shouldListForUser(){
-        GraphStoreMemoryContainer graphStoreMemoryContainer=new GraphStoreMemoryContainer();
+        GraphStoreMemoryContainer graphStoreMemoryContainer = new GraphStoreMemoryContainer();
         graphStoreMemoryContainer.addGraph(new GraphStoreAddedEvent("Alice","DB","graph1",10));
         graphStoreMemoryContainer.addGraph(new GraphStoreAddedEvent("Alice","DB","graph2",15));
 
@@ -60,7 +60,7 @@ class GraphStoreMemoryContainerTest {
 
     @Test
     void shouldListAll(){
-        GraphStoreMemoryContainer graphStoreMemoryContainer=new GraphStoreMemoryContainer();
+        GraphStoreMemoryContainer graphStoreMemoryContainer = new GraphStoreMemoryContainer();
         graphStoreMemoryContainer.addGraph(new GraphStoreAddedEvent("Alice","DB","graph1",10));
         graphStoreMemoryContainer.addGraph(new GraphStoreAddedEvent("Alice","DB","graph2",15));
 
@@ -74,7 +74,7 @@ class GraphStoreMemoryContainerTest {
 
     @Test
     void shouldReturnMemoryForUser(){
-        GraphStoreMemoryContainer graphStoreMemoryContainer=new GraphStoreMemoryContainer();
+        GraphStoreMemoryContainer graphStoreMemoryContainer = new GraphStoreMemoryContainer();
         graphStoreMemoryContainer.addGraph(new GraphStoreAddedEvent("Alice","DB","graph1",10));
         graphStoreMemoryContainer.addGraph(new GraphStoreAddedEvent("Alice","DB","graph2",15));
 
@@ -82,6 +82,25 @@ class GraphStoreMemoryContainerTest {
         assertThat(graphStoreMemoryContainer.memoryOfGraphs("Alice")).isEqualTo(25L);
     }
 
+    @Test
+    void shouldHandleDifferentDatabases(){
+
+        GraphStoreMemoryContainer graphStoreMemoryContainer = new GraphStoreMemoryContainer();
+        graphStoreMemoryContainer.addGraph(new GraphStoreAddedEvent("Alice", "DB1", "graph", 10));
+        graphStoreMemoryContainer.addGraph(new GraphStoreAddedEvent("Alice", "DB2", "graph", 15));
+
+        assertThat(graphStoreMemoryContainer.memoryOfGraphs("Alice")).isEqualTo(25);
+        assertThat(graphStoreMemoryContainer.listGraphs("Alice"))
+            .containsExactlyInAnyOrder(
+                new UserEntityMemory("Alice", "graph", "graph", 10L),
+                new UserEntityMemory("Alice", "graph", "graph", 15L)
+            );
+
+        assertThat(graphStoreMemoryContainer.removeGraph(new GraphStoreRemovedEvent("Alice", "DB1", "graph", 10)))
+            .isEqualTo(15);
+
+
+    }
 
 
 }
