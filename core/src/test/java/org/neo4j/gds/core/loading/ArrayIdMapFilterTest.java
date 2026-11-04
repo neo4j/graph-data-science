@@ -41,7 +41,7 @@ class ArrayIdMapFilterTest {
     private static final Concurrency CONCURRENCY = new Concurrency(1);
 
     private IdMap rootIdMap;
-    private FilteredIdMaps.FilteredNodes filtered;
+    private NodeFiltering.FilteredNodes filtered;
     private NodeTranslator filteredTranslator;
 
     @BeforeEach
@@ -52,8 +52,8 @@ class ArrayIdMapFilterTest {
         for (long original = 100; original <= 109; original++)
             lib.addNodeIdToLabel(original % 2 == 0 ? A : B, original);
         this.rootIdMap = builder.build(lib, 109, CONCURRENCY);
-        this.filtered = FilteredIdMaps
-            .withFilteredLabels(rootIdMap, rootIdMap.nodeTranslator(), List.of(A), CONCURRENCY)
+        this.filtered = NodeFiltering
+            .filterByLabels(rootIdMap, rootIdMap.nodeTranslator(), List.of(A), CONCURRENCY)
             .orElseThrow();
         this.filteredTranslator = RootNodeMapping
             .nodeTranslator(rootIdMap.nodeTranslator(), filtered.rootNodeMapping());
@@ -101,7 +101,7 @@ class ArrayIdMapFilterTest {
 
         // keep A and B -> root id 3 (only C) is filtered out, so filtered ids shift:
         // root 0,1,2 -> 0,1,2 ; root 4 -> 3 ; root 5 -> 4
-        var filteredNodes = FilteredIdMaps.withFilteredLabels(
+        var filteredNodes = NodeFiltering.filterByLabels(
             localRootIdMap,
             localRootIdMap.nodeTranslator(),
             List.of(A, B),
@@ -130,7 +130,7 @@ class ArrayIdMapFilterTest {
         b.allocate(2).insert(new long[]{0, 1});
         var idMap = b.build(LabelInformationBuilders.allNodes(), 1, CONCURRENCY);
         assertThat(
-            FilteredIdMaps.withFilteredLabels(idMap, idMap.nodeTranslator(), List.of(NodeLabel.ALL_NODES), CONCURRENCY)
+            NodeFiltering.filterByLabels(idMap, idMap.nodeTranslator(), List.of(NodeLabel.ALL_NODES), CONCURRENCY)
         ).isEmpty();
     }
 }

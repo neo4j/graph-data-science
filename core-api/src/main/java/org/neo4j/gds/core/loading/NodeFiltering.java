@@ -30,12 +30,12 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 import java.util.Collection;
 import java.util.Optional;
 
-public final class FilteredIdMaps {
+public final class NodeFiltering {
 
-    private FilteredIdMaps() {
+    private NodeFiltering() {
     }
 
-    public static Optional<FilteredNodes> withFilteredLabels(
+    public static Optional<FilteredNodes> filterByLabels(
         NodeLabels rootNodeLabels,
         NodeTranslator rootTranslator,
         Collection<NodeLabel> nodeLabels,

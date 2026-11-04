@@ -605,7 +605,7 @@ public final class CSRGraphStore implements GraphStoreWithTopology {
     }
 
     @NotNull
-    private Optional<FilteredIdMaps.FilteredNodes> getFilteredNodes(Collection<NodeLabel> filteredLabels) {
+    private Optional<NodeFiltering.FilteredNodes> getFilteredNodes(Collection<NodeLabel> filteredLabels) {
         boolean loadAllNodes = filteredLabels.containsAll(nodeLabels());
         boolean containsOnlyAllNodes = schema()
             .nodeSchema()
@@ -613,11 +613,11 @@ public final class CSRGraphStore implements GraphStoreWithTopology {
 
         return loadAllNodes || containsOnlyAllNodes
             ? Optional.empty()
-            : FilteredIdMaps.withFilteredLabels(nodes, nodes.nodeTranslator(), filteredLabels, concurrency);
+            : NodeFiltering.filterByLabels(nodes, nodes.nodeTranslator(), filteredLabels, concurrency);
     }
 
     private CSRGraph createGraphFromRelationshipType(
-        Optional<FilteredIdMaps.FilteredNodes> filteredNodes,
+        Optional<NodeFiltering.FilteredNodes> filteredNodes,
         Map<String, NodePropertyValues> filteredNodeProperties,
         NodeSchema nodeSchema,
         RelationshipType relationshipType,

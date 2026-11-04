@@ -93,7 +93,7 @@ class ShardedIdMapTest {
         builder.addNode(3000, NodeLabelTokens.ofStrings("C"));
         var idMap = builder.build().idMap();
 
-        var filtered = FilteredIdMaps.withFilteredLabels(
+        var filtered = NodeFiltering.filterByLabels(
             idMap,
             idMap.nodeTranslator(),
             List.of(NodeLabel.of("A")),

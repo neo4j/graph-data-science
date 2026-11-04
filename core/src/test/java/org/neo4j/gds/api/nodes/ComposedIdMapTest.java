@@ -25,7 +25,7 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.loading.FilteredIdMaps;
+import org.neo4j.gds.core.loading.NodeFiltering;
 import org.neo4j.gds.core.loading.LabelInformationBuilders;
 
 import java.util.ArrayList;
@@ -128,7 +128,7 @@ class ComposedIdMapTest {
     @Test
     void shouldComposeFilteredView() {
         var idMap = idMap(10, 100);
-        var filtered = FilteredIdMaps.withFilteredLabels(idMap, idMap.nodeTranslator(), List.of(A), CONCURRENCY)
+        var filtered = NodeFiltering.filterByLabels(idMap, idMap.nodeTranslator(), List.of(A), CONCURRENCY)
             .orElseThrow();
         var rootNodeMapping = filtered.rootNodeMapping();
         var translator = RootNodeMapping.nodeTranslator(idMap.nodeTranslator(), rootNodeMapping);
@@ -181,7 +181,7 @@ class ComposedIdMapTest {
         lb.addNodeIdToLabel(A, 0);
         var idMap = ComposedIdMap.of(translator, lb.build(2, id -> id));
         Assertions
-            .assertThatThrownBy(() -> FilteredIdMaps.withFilteredLabels(idMap, translator, List.of(A), CONCURRENCY))
+            .assertThatThrownBy(() -> NodeFiltering.filterByLabels(idMap, translator, List.of(A), CONCURRENCY))
             .isInstanceOf(UnsupportedOperationException.class);
     }
 

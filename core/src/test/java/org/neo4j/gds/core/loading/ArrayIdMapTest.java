@@ -113,7 +113,7 @@ class ArrayIdMapTest {
 
         // filtering by all available labels is a no-op; callers fall back to
         // the root id map and avoid the cost of a filtered id map copy
-        var filteredIdMap = FilteredIdMaps.withFilteredLabels(
+        var filteredIdMap = NodeFiltering.filterByLabels(
             idMap,
             idMap.nodeTranslator(),
             List.of(NodeLabel.of("A"), NodeLabel.of("B")),
@@ -127,7 +127,7 @@ class ArrayIdMapTest {
     void withFilteredLabelsShouldFilterIfSubsetOfLabelsIsRequested() {
         var idMap = buildArrayIdMap();
 
-        var filteredIdMap = FilteredIdMaps.withFilteredLabels(
+        var filteredIdMap = NodeFiltering.filterByLabels(
             idMap,
             idMap.nodeTranslator(),
             List.of(NodeLabel.of("B")),
