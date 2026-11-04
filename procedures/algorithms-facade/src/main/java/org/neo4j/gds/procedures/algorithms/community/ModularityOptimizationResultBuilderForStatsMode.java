@@ -22,7 +22,6 @@ package org.neo4j.gds.procedures.algorithms.community;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmProcessingTimings;
 import org.neo4j.gds.applications.algorithms.machinery.StatsResultBuilder;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.modularityoptimization.ModularityOptimizationResult;
 import org.neo4j.gds.modularityoptimization.ModularityOptimizationStatsConfig;
 import org.neo4j.gds.result.CommunityStatistics;
@@ -59,7 +58,6 @@ class ModularityOptimizationResultBuilderForStatsMode implements StatsResultBuil
         var communityStatistics = CommunityStatistics.communityStats(
             graph.nodeCount(),
             modularityOptimizationResult::communityId,
-            DefaultPool.INSTANCE,
             configuration.concurrency(),
             statisticsComputationInstructions
         );

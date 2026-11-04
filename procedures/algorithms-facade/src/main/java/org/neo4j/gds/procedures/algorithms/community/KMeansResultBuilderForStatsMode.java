@@ -23,7 +23,6 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValuesAdapter;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmProcessingTimings;
 import org.neo4j.gds.applications.algorithms.machinery.StatsResultBuilder;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.kmeans.KmeansResult;
 import org.neo4j.gds.kmeans.KmeansStatsConfig;
 import org.neo4j.gds.result.CommunityStatistics;
@@ -62,7 +61,6 @@ class KMeansResultBuilderForStatsMode implements StatsResultBuilder<KmeansResult
         var communityStatistics = CommunityStatistics.communityStats(
             nodePropertyValues.nodeCount(),
             nodeId -> kmeansResult.communities().get(nodeId),
-            DefaultPool.INSTANCE,
             configuration.concurrency(),
             statisticsComputationInstructions
         );

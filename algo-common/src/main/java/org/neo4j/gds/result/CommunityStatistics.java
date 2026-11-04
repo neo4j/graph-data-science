@@ -22,6 +22,7 @@ package org.neo4j.gds.result;
 import org.HdrHistogram.Histogram;
 import org.neo4j.gds.collections.hsa.HugeSparseLongArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.utils.LazyBatchCollection;
 import org.neo4j.gds.core.utils.ProgressTimer;
@@ -30,7 +31,6 @@ import org.neo4j.gds.core.utils.partition.PartitionUtils;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.LongUnaryOperator;
 import java.util.function.Supplier;
@@ -42,7 +42,6 @@ public final class CommunityStatistics {
     public static HugeSparseLongArray communitySizes(
         long nodeCount,
         LongUnaryOperator communityFunction,
-        ExecutorService executorService,
         Concurrency concurrency
     ) {
         var componentSizeBuilder = HugeSparseLongArray.builder(EMPTY_COMMUNITY);
@@ -75,7 +74,7 @@ public final class CommunityStatistics {
                 (start, length) -> new CommunityAddTask(componentSizeBuilder, communityFunction, start, length)
             );
 
-            ParallelUtil.run(tasks, executorService);
+            ParallelUtil.run(tasks, DefaultPool.INSTANCE);
         }
 
         return componentSizeBuilder.build();
@@ -84,21 +83,18 @@ public final class CommunityStatistics {
     public static long communityCount(
         long nodeCount,
         LongUnaryOperator communityFunction,
-        ExecutorService executorService,
         Concurrency concurrency
     ) {
         var communitySizes = communitySizes(
             nodeCount,
             communityFunction,
-            executorService,
             concurrency
         );
-        return communityCount(communitySizes, executorService, concurrency);
+        return communityCount(communitySizes, concurrency);
     }
 
     public static long communityCount(
         HugeSparseLongArray communitySizes,
-        ExecutorService executorService,
         Concurrency concurrency
     ) {
         var capacity = communitySizes.capacity();
@@ -110,7 +106,7 @@ public final class CommunityStatistics {
             Optional.empty()
         );
 
-        ParallelUtil.run(tasks, executorService);
+        ParallelUtil.run(tasks, DefaultPool.INSTANCE);
 
         var communityCount = 0L;
         for (CommunityCountTask task : tasks) {
@@ -119,40 +115,37 @@ public final class CommunityStatistics {
 
         return communityCount;
     }
+
     public static CommunityCountAndHistogram communityCountAndHistogram(
         long nodeCount,
         LongUnaryOperator communityFunction,
-        ExecutorService executorService,
         Concurrency concurrency
     ) {
-        return communityCountAndHistogram(nodeCount, communityFunction, HistogramProvider::new, executorService, concurrency);
+        return communityCountAndHistogram(nodeCount, communityFunction, HistogramProvider::new, concurrency);
     }
 
-    static CommunityCountAndHistogram communityCountAndHistogram(
+    private static CommunityCountAndHistogram communityCountAndHistogram(
         long nodeCount,
         LongUnaryOperator communityFunction,
         Supplier<HistogramProvider> histogramSupplier,
-        ExecutorService executorService,
         Concurrency concurrency
     ) {
         var communitySizes = communitySizes(
             nodeCount,
             communityFunction,
-            executorService,
             concurrency
         );
-        return communityCountAndHistogram(communitySizes, histogramSupplier, executorService, concurrency);
+        return communityCountAndHistogram(communitySizes, histogramSupplier, concurrency);
     }
+
     public static CommunityStats communityStats(
         long nodeCount,
         LongUnaryOperator communityFunction,
-        ExecutorService executorService,
         Concurrency concurrency,
         StatisticsComputationInstructions statisticsComputationInstructions
     ) {
         return communityStats(nodeCount,communityFunction,
             HistogramProvider::new,
-            executorService,
             concurrency,
             statisticsComputationInstructions
         );
@@ -161,7 +154,6 @@ public final class CommunityStatistics {
         long nodeCount,
         LongUnaryOperator communityFunction,
         Supplier<HistogramProvider> histogramSupplier,
-        ExecutorService executorService,
         Concurrency concurrency,
         StatisticsComputationInstructions statisticsComputationInstructions
     ) {
@@ -174,7 +166,6 @@ public final class CommunityStatistics {
                     nodeCount,
                     communityFunction,
                     histogramSupplier,
-                    executorService,
                     concurrency
                 );
 
@@ -184,7 +175,6 @@ public final class CommunityStatistics {
                 componentCount = CommunityStatistics.communityCount(
                     nodeCount,
                     communityFunction,
-                    executorService,
                     concurrency
                 );
             }
@@ -211,16 +201,14 @@ public final class CommunityStatistics {
 
     public static CommunityCountAndHistogram communityCountAndHistogram(
         HugeSparseLongArray communitySizes,
-        ExecutorService executorService,
         Concurrency concurrency
     ) {
-        return communityCountAndHistogram( communitySizes, HistogramProvider::new,executorService,concurrency );
+        return communityCountAndHistogram(communitySizes, HistogramProvider::new, concurrency);
     }
 
-    static CommunityCountAndHistogram communityCountAndHistogram(
+    private static CommunityCountAndHistogram communityCountAndHistogram(
         HugeSparseLongArray communitySizes,
         Supplier<HistogramProvider> histogramSupplier,
-        ExecutorService executorService,
         Concurrency concurrency
     ) {
         Histogram histogram;
@@ -249,7 +237,7 @@ public final class CommunityStatistics {
                 Optional.empty()
             );
 
-            ParallelUtil.run(tasks, executorService);
+            ParallelUtil.run(tasks, DefaultPool.INSTANCE);
 
             // highestTrackableValue must be >= 2 * lowestDiscernibleValue (1)
             var highestTrackableValue = 2L;

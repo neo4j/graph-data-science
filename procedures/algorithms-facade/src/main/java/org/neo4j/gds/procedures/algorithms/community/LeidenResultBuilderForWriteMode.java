@@ -25,7 +25,6 @@ import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmProcessingTimings;
 import org.neo4j.gds.applications.algorithms.machinery.ResultBuilder;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.leiden.LeidenResult;
 import org.neo4j.gds.leiden.LeidenWriteConfig;
 import org.neo4j.gds.result.CommunityStatistics;
@@ -60,7 +59,6 @@ class LeidenResultBuilderForWriteMode implements ResultBuilder<LeidenWriteConfig
         var communityStatistics = CommunityStatistics.communityStats(
             nodePropertiesWrittenAndConvertedNodePropertyValues.getRight().nodeCount(),
             leidenResult.communities()::get,
-            DefaultPool.INSTANCE,
             configuration.concurrency(),
             statisticsComputationInstructions
         );

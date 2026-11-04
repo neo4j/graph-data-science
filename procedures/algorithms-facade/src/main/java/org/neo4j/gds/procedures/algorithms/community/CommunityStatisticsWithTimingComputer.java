@@ -21,7 +21,6 @@ package org.neo4j.gds.procedures.algorithms.community;
 
 import org.apache.commons.lang3.tuple.Triple;
 import org.neo4j.gds.config.ConcurrencyConfig;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.result.CommunityStatistics;
 import org.neo4j.gds.result.StatisticsComputationInstructions;
 
@@ -38,7 +37,6 @@ public class CommunityStatisticsWithTimingComputer {
         var communityStatistics = CommunityStatistics.communityStats(
             nodeCount,
             communityFunction,
-            DefaultPool.INSTANCE,
             configuration.concurrency(),
             statisticsComputationInstructions
         );

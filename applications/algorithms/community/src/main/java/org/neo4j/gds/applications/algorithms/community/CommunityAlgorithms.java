@@ -146,14 +146,14 @@ public class CommunityAlgorithms {
             terminationFlag
         );
     }
-    
+
     KCoreDecompositionResult kCoreDecomposition(
         Graph graph,
         KCoreDecompositionParameters parameters,
         ProgressTracker progressTracker
     ) {
         return new KCoreDecomposition(
-            graph, 
+            graph,
             parameters.concurrency(),
             progressTracker,
             terminationFlag
@@ -178,7 +178,6 @@ public class CommunityAlgorithms {
         return new LabelPropagation(
             graph,
             parameters,
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         ).compute();

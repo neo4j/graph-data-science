@@ -27,7 +27,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mockito;
 import org.neo4j.gds.TestSupport;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -56,7 +55,6 @@ class CommunityStatisticsTest {
         var communitySizes = CommunityStatistics.communitySizes(
             nodeCount,
             communityFunction,
-            DefaultPool.INSTANCE,
             concurrency
         );
         expectedCommunitySizes.forEach((communityId, expectedSize) -> {
@@ -79,7 +77,6 @@ class CommunityStatisticsTest {
             CommunityStatistics.communityCount(
                 nodeCount,
                 communityFunction,
-                DefaultPool.INSTANCE,
                 concurrency
             )
         );
@@ -98,7 +95,6 @@ class CommunityStatisticsTest {
         var communityCountAndHistogram = CommunityStatistics.communityCountAndHistogram(
             nodeCount,
             communityFunction,
-            DefaultPool.INSTANCE,
             concurrency
         );
 
@@ -160,7 +156,6 @@ class CommunityStatisticsTest {
         10,
         i -> i,
         this::histogramProvider,
-        DefaultPool.INSTANCE,
         new Concurrency(concurrency),
         new StatisticsComputationInstructions(){
             @Override

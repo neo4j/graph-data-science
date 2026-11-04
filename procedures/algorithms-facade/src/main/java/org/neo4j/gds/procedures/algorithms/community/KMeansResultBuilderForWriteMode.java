@@ -24,7 +24,6 @@ import org.neo4j.gds.api.properties.nodes.NodePropertyValuesAdapter;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmProcessingTimings;
 import org.neo4j.gds.applications.algorithms.machinery.ResultBuilder;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.kmeans.KmeansResult;
 import org.neo4j.gds.kmeans.KmeansWriteConfig;
 import org.neo4j.gds.result.CommunityStatistics;
@@ -62,7 +61,6 @@ class KMeansResultBuilderForWriteMode implements ResultBuilder<KmeansWriteConfig
         var communityStatistics = CommunityStatistics.communityStats(
             nodePropertyValues.nodeCount(),
             nodeId -> kmeansResult.communities().get(nodeId),
-            DefaultPool.INSTANCE,
             configuration.concurrency(),
             statisticsComputationInstructions
         );
