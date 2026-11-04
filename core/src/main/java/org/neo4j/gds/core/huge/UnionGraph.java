@@ -332,11 +332,8 @@ public final class UnionGraph implements CSRGraph {
         }
     }
 
+    @Override
     public void addNodeLabel(NodeLabel nodeLabel) {
-        first.addNodeLabel(nodeLabel);
-    }
-
-    public void addNodeIdToLabel(long internalId, NodeLabel nodeLabel) {
-        first.addNodeIdToLabel(rootNodeMapping().toRootNodeId(internalId), nodeLabel);
+        throw new UnsupportedOperationException();
     }
 }

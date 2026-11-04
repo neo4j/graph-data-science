@@ -191,11 +191,8 @@ public final class FilteredIdMaps {
         public long nodeCount(NodeLabel nodeLabel) {return filteredLabelInformation.nodeCountForLabel(nodeLabel);}
 
         @Override
-        public void addNodeLabel(NodeLabel nodeLabel) {rootIdMap.addNodeLabel(nodeLabel);}
-
-        @Override
-        public void addNodeIdToLabel(long filteredNodeId, NodeLabel nodeLabel) {
-            rootIdMap.addNodeIdToLabel(filteredTranslator.toOriginalNodeId(filteredNodeId), nodeLabel);
+        public void addNodeLabel(NodeLabel nodeLabel) {
+            throw new UnsupportedOperationException();
         }
     }
 }

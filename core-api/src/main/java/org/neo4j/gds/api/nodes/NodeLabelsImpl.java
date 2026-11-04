@@ -25,7 +25,7 @@ import java.util.List;
 
 public class NodeLabelsImpl implements NodeLabels {
 
-    private final LabelInformation labelInformation;
+    private LabelInformation labelInformation;
     private final RootNodeMapping rootNodeMapping;
 
     public NodeLabelsImpl(LabelInformation labelInformation, RootNodeMapping rootNodeMapping) {
@@ -45,7 +45,7 @@ public class NodeLabelsImpl implements NodeLabels {
 
     @Override
     public long nodeCount(NodeLabel nodeLabel) {
-        return rootNodeMapping.nodeCount();
+        return labelInformation.nodeCountForLabel(nodeLabel);
     }
 
     @Override
@@ -60,11 +60,13 @@ public class NodeLabelsImpl implements NodeLabels {
 
     @Override
     public void addNodeLabel(NodeLabel nodeLabel) {
-        labelInformation.addLabel(nodeLabel);
+        prepareForAddingNodeLabel(nodeLabel);
+        this.labelInformation.addLabel(nodeLabel);
     }
 
-    @Override
-    public void addNodeIdToLabel(long internalId, NodeLabel nodeLabel) {
-        labelInformation.addNodeIdToLabel(rootNodeMapping.toRootNodeId(internalId), nodeLabel);
+    private void prepareForAddingNodeLabel(NodeLabel nodeLabel) {
+        if (this.labelInformation.isSingleLabel()) {
+            this.labelInformation = labelInformation.toMultiLabel(nodeLabel);
+        }
     }
 }

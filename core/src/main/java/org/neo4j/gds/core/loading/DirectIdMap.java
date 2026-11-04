@@ -128,11 +128,6 @@ public class DirectIdMap implements IdMap {
 
     @Override
     public void addNodeLabel(NodeLabel nodeLabel) {
-        throw new UnsupportedOperationException("Adding Node labels is not supported");
-    }
-
-    @Override
-    public void addNodeIdToLabel(long nodeId, NodeLabel nodeLabel) {
-        throw new UnsupportedOperationException("Assigning Node labels to nodes is not supported");
+        nodeLabels.addNodeLabel(nodeLabel);
     }
 }

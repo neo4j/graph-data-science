@@ -60,11 +60,11 @@ public class NodeLabelMutatorApplication {
             var originTranslator = graphStore.nodeTranslator();
 
             LongStream.range(0, subgraphTranslator.nodeCount()).forEach(nodeId -> {
-                    var originalNodeId = subgraphTranslator.toOriginalNodeId(nodeId);
-                    var mappedNodeId = originTranslator.toMappedNodeId(originalNodeId);
-                    graphStore.nodes().addNodeIdToLabel(mappedNodeId, nodeLabelToMutate);
-                    nodeCounter.increment();
-                }
+                var originalNodeId = subgraphTranslator.toOriginalNodeId(nodeId);
+                var mappedNodeId = originTranslator.toMappedNodeId(originalNodeId);
+                graphStore.nodes().labelInformation().addNodeIdToLabel(mappedNodeId, nodeLabelToMutate);
+                nodeCounter.increment();
+            }
             );
         }
 

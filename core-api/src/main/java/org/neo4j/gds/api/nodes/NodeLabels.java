@@ -56,18 +56,5 @@ public interface NodeLabels {
         return labelInformation().nodeIterator(labels);
     }
 
-    /**
-     * Adds new node label to the available node labels.
-     * The labels is not assigned to any nodes at this point.
-     *
-     * @param nodeLabel the node label to add
-     */
     void addNodeLabel(NodeLabel nodeLabel);
-
-    /**
-     * Assigns a node to the given node label.
-     *
-     * @param nodeLabel the node label to which the node will be assigned to
-     */
-    void addNodeIdToLabel(long internalId, NodeLabel nodeLabel);
 }

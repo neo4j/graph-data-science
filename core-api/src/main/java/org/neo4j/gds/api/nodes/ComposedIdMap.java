@@ -86,12 +86,6 @@ public final class ComposedIdMap implements IdMap {
         this.labelInformation.addLabel(nodeLabel);
     }
 
-    @Override
-    public void addNodeIdToLabel(long mappedNodeId, NodeLabel nodeLabel) {
-        prepareForAddingNodeLabel(nodeLabel);
-        this.labelInformation.addNodeIdToLabel(mappedNodeId, nodeLabel);
-    }
-
     private void prepareForAddingNodeLabel(NodeLabel nodeLabel) {
         if (this.labelInformation.isSingleLabel()) {
             this.labelInformation = labelInformation.toMultiLabel(nodeLabel);

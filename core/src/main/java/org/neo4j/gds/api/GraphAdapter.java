@@ -193,11 +193,8 @@ public abstract class GraphAdapter implements Graph {
         return graph.isMultiGraph();
     }
 
+    @Override
     public void addNodeLabel(NodeLabel nodeLabel) {
-        graph.addNodeLabel(nodeLabel);
-    }
-
-    public void addNodeIdToLabel(long nodeId, NodeLabel nodeLabel) {
-        graph.addNodeIdToLabel(nodeId, nodeLabel);
+        throw new UnsupportedOperationException();
     }
 }

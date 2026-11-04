@@ -603,11 +603,8 @@ public class HugeGraph implements CSRGraph {
         }
     }
 
+    @Override
     public void addNodeLabel(NodeLabel nodeLabel) {
-        nodeLabels.addNodeLabel(nodeLabel);
-    }
-
-    public void addNodeIdToLabel(long rootNodeId, NodeLabel nodeLabel) {
-        nodeLabels.addNodeIdToLabel(rootNodeId, nodeLabel);
+        throw new UnsupportedOperationException();
     }
 }
