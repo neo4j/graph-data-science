@@ -208,27 +208,11 @@ class UnionGraphTest {
     }
 
     @Test
-    void shouldAddNodeIdToNodeLabel() {
-        var graphStore = GdlFactory.of(
-            "CREATE " +
-                "  (a:A)" +
-                ", (b:B)" +
-                ", (a)-[:R1]->(b)" +
-                ", (b)-[:R2]->(a)"
-        ).build();
+    void shouldThrowWhenAddingNodeLabel() {
+        var graphStore = GdlFactory.of("(a:A)-[:R1]->(b:B), (b)-[:R2]->(a)").build();
+        var unionGraph = graphStore.getUnion();
 
-        var unionGraph = graphStore.getGraph(
-            List.of(NodeLabel.of("B")),
-            List.of(RelationshipType.of("R1"), RelationshipType.of("R2")),
-            Optional.empty()
-        );
-
-        unionGraph.addNodeLabel(NodeLabel.of("Test"));
-        unionGraph.addNodeIdToLabel(0, NodeLabel.of("Test"));
-        assertThat(unionGraph.nodeLabels(0))
-            .containsExactlyInAnyOrder(
-                NodeLabel.of("B"),
-                NodeLabel.of("Test")
-            );
+        assertThatThrownBy(() -> unionGraph.addNodeLabel(NodeLabel.of("New")))
+            .isInstanceOf(UnsupportedOperationException.class);
     }
 }

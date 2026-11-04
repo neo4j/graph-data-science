@@ -23,7 +23,6 @@ import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.IdFunction;
@@ -80,9 +79,10 @@ class GraphStoreAddNodeLabelTest {
 
         // Act
         graphStore.addNodeLabel(newLabel);
-        IdMap nodes = graphStore.nodes();
-        nodes.addNodeIdToLabel(nodes.toMappedNodeId(b), newLabel);
-        nodes.addNodeIdToLabel(nodes.toMappedNodeId(c), newLabel);
+        var nodes = graphStore.nodes();
+        var labelInformation = nodes.labelInformation();
+        labelInformation.addNodeIdToLabel(nodes.toMappedNodeId(b), newLabel);
+        labelInformation.addNodeIdToLabel(nodes.toMappedNodeId(c), newLabel);
 
         // Assert
         // the node schema should have the node label

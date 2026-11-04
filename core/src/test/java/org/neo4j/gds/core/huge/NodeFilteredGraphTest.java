@@ -201,6 +201,14 @@ class NodeFilteredGraphTest {
     }
 
     @Test
+    void shouldThrowWhenAddingNodeLabel() {
+        var personGraph = graphStore.getGraph(NodeLabel.of("Person"));
+
+        assertThatThrownBy(() -> personGraph.addNodeLabel(NodeLabel.of("New")))
+            .isInstanceOf(UnsupportedOperationException.class);
+    }
+
+    @Test
     void shouldReturnRootNodeCount() {
         var personGraph = graphStore.getGraph(NodeLabel.of("Person"));
 

@@ -111,7 +111,7 @@ class ComposedIdMapTest {
             LabelInformationBuilders.singleLabel(A).build(3, translator::toMappedNodeId)
         );
         idMap.addNodeLabel(B);
-        idMap.addNodeIdToLabel(1, B);
+        idMap.labelInformation().addNodeIdToLabel(1, B);
         assertThat(idMap.availableNodeLabels()).contains(A, B);
         assertThat(idMap.hasLabel(1, B)).isTrue();
     }
