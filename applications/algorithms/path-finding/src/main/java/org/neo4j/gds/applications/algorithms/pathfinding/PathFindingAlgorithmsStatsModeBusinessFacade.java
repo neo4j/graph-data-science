@@ -20,6 +20,7 @@
 package org.neo4j.gds.applications.algorithms.pathfinding;
 
 import org.neo4j.gds.api.GraphName;
+import org.neo4j.gds.applications.algorithms.execution.ConfigurationProductsFactory;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.StatsResultBuilder;
 import org.neo4j.gds.applications.algorithms.machinery.StatsResultRenderer;
@@ -44,16 +45,33 @@ import org.neo4j.gds.traversal.RandomWalkBaseConfig;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-public class PathFindingAlgorithmsStatsModeBusinessFacade {
+public final class PathFindingAlgorithmsStatsModeBusinessFacade {
+    private final PathFindingConfigurationConversions configurationConversions;
     private final InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms;
     private final Synchroniser synchroniser;
 
-    PathFindingAlgorithmsStatsModeBusinessFacade(
+    private PathFindingAlgorithmsStatsModeBusinessFacade(
+        PathFindingConfigurationConversions configurationConversions,
         InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms,
         Synchroniser synchroniser
     ) {
+        this.configurationConversions = configurationConversions;
         this.instrumentedPathFindingAlgorithms = instrumentedPathFindingAlgorithms;
         this.synchroniser = synchroniser;
+    }
+
+    static PathFindingAlgorithmsStatsModeBusinessFacade create(
+        ConfigurationProductsFactory configurationProductsFactory,
+        InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms,
+        Synchroniser synchroniser
+    ) {
+        var configurationConversions = new PathFindingConfigurationConversions(configurationProductsFactory);
+
+        return new PathFindingAlgorithmsStatsModeBusinessFacade(
+            configurationConversions,
+            instrumentedPathFindingAlgorithms,
+            synchroniser
+        );
     }
 
     public <RESULT> RESULT bellmanFord(
@@ -76,7 +94,7 @@ public class PathFindingAlgorithmsStatsModeBusinessFacade {
     ) {
         return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.breadthFirstSearch(
             graphName,
-            configuration,
+            configurationConversions.breadthFirstSearch(configuration),
             Optional.empty(),
             new StatsResultRenderer<>(resultBuilder)
         ));

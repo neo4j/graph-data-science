@@ -24,11 +24,13 @@ import org.neo4j.gds.applications.algorithms.execution.ConfigurationProductsFact
 import org.neo4j.gds.paths.dijkstra.DijkstraMemoryEstimateParameters;
 import org.neo4j.gds.paths.dijkstra.DijkstraSourceTargetParameters;
 import org.neo4j.gds.paths.dijkstra.config.DijkstraSourceTargetsBaseConfig;
+import org.neo4j.gds.paths.traverse.BfsBaseConfig;
+import org.neo4j.gds.traversal.TraversalParameters;
 
-class PathFindingConfigurationConversions {
+public class PathFindingConfigurationConversions {
     private final ConfigurationProductsFactory configurationProductsFactory;
 
-    PathFindingConfigurationConversions(ConfigurationProductsFactory configurationProductsFactory) {
+    public PathFindingConfigurationConversions(ConfigurationProductsFactory configurationProductsFactory) {
         this.configurationProductsFactory = configurationProductsFactory;
     }
 
@@ -40,5 +42,9 @@ class PathFindingConfigurationConversions {
             configuration::toParameters,
             configuration.toMemoryEstimateParameters()
         );
+    }
+
+    public ConfigurationProducts<TraversalParameters, Void> breadthFirstSearch(BfsBaseConfig configuration) {
+        return configurationProductsFactory.create(configuration, configuration::toParameters, null);
     }
 }
