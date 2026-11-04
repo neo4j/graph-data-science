@@ -26,7 +26,6 @@ import org.neo4j.gds.api.AdjacencyProperties;
 import org.neo4j.gds.api.CSRGraph;
 import org.neo4j.gds.api.CompositeRelationshipIterator;
 import org.neo4j.gds.api.DatabaseInfo;
-import org.neo4j.gds.api.FilteredIdMap;
 import org.neo4j.gds.api.GraphCharacteristics;
 import org.neo4j.gds.api.GraphStoreWithTopology;
 import org.neo4j.gds.api.PropertyState;
@@ -538,7 +537,7 @@ public final class CSRGraphStore implements GraphStoreWithTopology {
         RelationshipType relationshipType,
         Optional<String> maybeRelationshipProperty
     ) {
-        var filteredNodes = getFilteredIdMap(nodeLabels);
+        var filteredNodes = getFilteredNodes(nodeLabels);
         Map<String, NodePropertyValues> filteredNodeProperties = filterNodeProperties(nodeLabels);
         var nodeSchema = schema.nodeSchema().filter(new HashSet<>(nodeLabels));
         return createGraphFromRelationshipType(
@@ -555,7 +554,7 @@ public final class CSRGraphStore implements GraphStoreWithTopology {
         Collection<RelationshipType> relationshipTypes,
         Optional<String> maybeRelationshipProperty
     ) {
-        var filteredNodes = getFilteredIdMap(filteredLabels);
+        var filteredNodes = getFilteredNodes(filteredLabels);
         Map<String, NodePropertyValues> filteredNodeProperties = filterNodeProperties(filteredLabels);
         var nodeSchema = schema.nodeSchema().filter(new HashSet<>(filteredLabels));
 
@@ -578,7 +577,7 @@ public final class CSRGraphStore implements GraphStoreWithTopology {
     }
 
     private CSRGraph createNodeOnlyGraph(Collection<NodeLabel> nodeLabels) {
-        var filteredNodes = getFilteredIdMap(nodeLabels);
+        var filteredNodes = getFilteredNodes(nodeLabels);
         var filteredNodeProperties = filterNodeProperties(nodeLabels);
         var nodeSchema = schema.nodeSchema().filter(new HashSet<>(nodeLabels));
 
@@ -593,20 +592,32 @@ public final class CSRGraphStore implements GraphStoreWithTopology {
             Topology.EMPTY
         );
 
-        return filteredNodes.isPresent() ? new NodeFilteredGraph(initialGraph, filteredNodes.get()) : initialGraph;
+        if (filteredNodes.isPresent()) {
+            return new NodeFilteredGraph(
+                initialGraph,
+                filteredNodes.get().nodeCount(),
+                filteredNodes.get().nodeLabels(),
+                filteredNodes.get().rootNodeMapping()
+            );
+        }
+
+        return initialGraph;
     }
 
     @NotNull
-    private Optional<? extends FilteredIdMap> getFilteredIdMap(Collection<NodeLabel> filteredLabels) {
+    private Optional<FilteredIdMaps.FilteredNodes> getFilteredNodes(Collection<NodeLabel> filteredLabels) {
         boolean loadAllNodes = filteredLabels.containsAll(nodeLabels());
-
-        return loadAllNodes || schema()
+        boolean containsOnlyAllNodes = schema()
             .nodeSchema()
-            .containsOnlyAllNodesLabel() ? Optional.empty() : nodes.withFilteredLabels(filteredLabels, concurrency);
+            .containsOnlyAllNodesLabel();
+
+        return loadAllNodes || containsOnlyAllNodes
+            ? Optional.empty()
+            : FilteredIdMaps.withFilteredLabels(nodes, nodes.nodeTranslator(), filteredLabels, concurrency);
     }
 
     private CSRGraph createGraphFromRelationshipType(
-        Optional<? extends FilteredIdMap> filteredNodes,
+        Optional<FilteredIdMaps.FilteredNodes> filteredNodes,
         Map<String, NodePropertyValues> filteredNodeProperties,
         NodeSchema nodeSchema,
         RelationshipType relationshipType,
@@ -649,7 +660,16 @@ public final class CSRGraphStore implements GraphStoreWithTopology {
             inverseProperties
         );
 
-        return filteredNodes.isPresent() ? new NodeFilteredGraph(initialGraph, filteredNodes.get()) : initialGraph;
+        if (filteredNodes.isPresent()) {
+            return new NodeFilteredGraph(
+                initialGraph,
+                filteredNodes.get().nodeCount(),
+                filteredNodes.get().nodeLabels(),
+                filteredNodes.get().rootNodeMapping()
+            );
+        }
+
+        return initialGraph;
     }
 
     private Map<String, NodePropertyValues> filterNodeProperties(Collection<NodeLabel> labels) {

@@ -24,6 +24,7 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.PropertyState;
 import org.neo4j.gds.api.nodes.ComposedIdMap;
 import org.neo4j.gds.api.nodes.NodeTranslator;
+import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.loading.construction.NodeLabelTokens;
 import org.neo4j.gds.core.utils.paged.ShardedLongLongMap;
@@ -92,12 +93,19 @@ class ShardedIdMapTest {
         builder.addNode(3000, NodeLabelTokens.ofStrings("C"));
         var idMap = builder.build().idMap();
 
-        var filtered = idMap.withFilteredLabels(List.of(NodeLabel.of("A")), new Concurrency(1));
+        var filtered = FilteredIdMaps.withFilteredLabels(
+            idMap,
+            idMap.nodeTranslator(),
+            List.of(NodeLabel.of("A")),
+            new Concurrency(1)
+        );
 
         assertThat(filtered).isPresent();
         assertThat(filtered.get().nodeCount()).isEqualTo(1);
         // The filtered map is rooted in the dense sharded space; toRootNodeId(0) == mapped id of 1000.
-        assertThat(filtered.get().rootNodeMapping().toRootNodeId(0)).isEqualTo(idMap.toMappedNodeId(1000));
-        assertThat(filtered.get().toOriginalNodeId(0)).isEqualTo(1000);
+        var rootNodeMapping = filtered.get().rootNodeMapping();
+        assertThat(rootNodeMapping.toRootNodeId(0)).isEqualTo(idMap.toMappedNodeId(1000));
+        assertThat(RootNodeMapping.nodeTranslator(idMap.nodeTranslator(), rootNodeMapping).toOriginalNodeId(0))
+            .isEqualTo(1000);
     }
 }

@@ -30,7 +30,6 @@ import org.neo4j.gds.api.DefaultValue;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.properties.nodes.LongNodePropertyValues;
 import org.neo4j.gds.collections.ha.HugeLongArray;
-import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.huge.FilteredNodePropertyValues.OriginalToFilteredNodePropertyValues;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -47,8 +46,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class OriginalToFilteredNodePropertiesTest {
 
     @GdlGraph
-    private static final String GDL =
-        " (a:A { doubleArray: [1.0], longArray: [1L], floatArray: [1.0F] })" +
+    private static final String GDL = " (a:A { doubleArray: [1.0], longArray: [1L], floatArray: [1.0F] })" +
         " (b:B { doubleArray: [1.0, 2.22, 1.337], longArray: [1L, 222L, 1337L], floatArray: [1.0F, 2.22F, 1.337F] })" +
         " (c:Ignore)";
 
@@ -62,10 +60,7 @@ class OriginalToFilteredNodePropertiesTest {
     void testDoubleArray() {
         var filteredNodeProperties = FilteredNodePropertyValues.OriginalToFilteredNodePropertyValues.create(
             graph.nodeProperties("doubleArray"),
-            new NodeFilteredGraph(
-                graph,
-                graphStore.nodes().withFilteredLabels(Set.of(NodeLabel.of("A"), NodeLabel.of("B")), new Concurrency(1)).orElseThrow()
-            )
+            (NodeFilteredGraph) graphStore.getGraph(Set.of(NodeLabel.of("A"), NodeLabel.of("B")))
         );
 
         assertThat(filteredNodeProperties.doubleArrayValue(graph.toMappedNodeId("a"))).containsExactly(1D);
@@ -79,10 +74,7 @@ class OriginalToFilteredNodePropertiesTest {
     void testLongArray() {
         var filteredNodeProperties = OriginalToFilteredNodePropertyValues.create(
             graph.nodeProperties("longArray"),
-            new NodeFilteredGraph(
-                graph,
-                graphStore.nodes().withFilteredLabels(Set.of(NodeLabel.of("A"), NodeLabel.of("B")), new Concurrency(1)).orElseThrow()
-            )
+            (NodeFilteredGraph) graphStore.getGraph(Set.of(NodeLabel.of("A"), NodeLabel.of("B")))
         );
 
         assertThat(filteredNodeProperties.longArrayValue(graph.toMappedNodeId("a"))).containsExactly(1L);
@@ -93,14 +85,12 @@ class OriginalToFilteredNodePropertiesTest {
     void testFloatArray() {
         var filteredNodeProperties = FilteredNodePropertyValues.OriginalToFilteredNodePropertyValues.create(
             graph.nodeProperties("floatArray"),
-            new NodeFilteredGraph(
-                graph,
-                graphStore.nodes().withFilteredLabels(Set.of(NodeLabel.of("A"), NodeLabel.of("B")), new Concurrency(1)).orElseThrow()
-            )
+            (NodeFilteredGraph) graphStore.getGraph(Set.of(NodeLabel.of("A"), NodeLabel.of("B")))
         );
 
         assertThat(filteredNodeProperties.floatArrayValue(graph.toMappedNodeId("a"))).containsExactly(1.0F);
-        assertThat(filteredNodeProperties.floatArrayValue(graph.toMappedNodeId("b"))).containsExactly(1.0F, 2.22F, 1.337F);
+        assertThat(filteredNodeProperties.floatArrayValue(graph.toMappedNodeId("b")))
+            .containsExactly(1.0F, 2.22F, 1.337F);
     }
 
     @ParameterizedTest

@@ -24,10 +24,10 @@ import org.jetbrains.annotations.Nullable;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.CSRGraph;
 import org.neo4j.gds.api.CSRGraphAdapter;
-import org.neo4j.gds.api.FilteredIdMap;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.NodeLabelConsumer;
+import org.neo4j.gds.api.nodes.NodeLabels;
 import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.properties.relationships.ModifiableRelationshipCursor;
@@ -44,51 +44,59 @@ import org.neo4j.gds.utils.CloseableThreadLocal;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.PrimitiveIterator;
 import java.util.Set;
-import java.util.function.LongPredicate;
 import java.util.stream.Stream;
 
 public class NodeFilteredGraph extends CSRGraphAdapter {
 
     private static final int NO_DEGREE = -1;
 
-    private final FilteredIdMap filteredIdMap;
+    private final long nodeCount;
+    private final NodeLabels nodeLabels;
     private final RootNodeMapping rootNodeMapping;
     private long relationshipCount;
     private final HugeIntArray degreeCache;
     private final HugeIntArray degreeInverseCache;
     private final CloseableThreadLocal<Graph> threadLocalGraph;
 
-    public NodeFilteredGraph(CSRGraph originalGraph, FilteredIdMap filteredIdMap) {
+    public NodeFilteredGraph(
+        CSRGraph originalGraph,
+        long nodeCount,
+        NodeLabels nodeLabels,
+        RootNodeMapping rootNodeMapping
+    ) {
         this(
             originalGraph,
-            filteredIdMap,
-            emptyDegreeCache(filteredIdMap),
-            originalGraph.characteristics().isInverseIndexed() ? emptyDegreeCache(filteredIdMap) : null,
+            nodeCount,
+            nodeLabels,
+            rootNodeMapping,
+            emptyDegreeCache(nodeCount),
+            originalGraph.characteristics().isInverseIndexed() ? emptyDegreeCache(nodeCount) : null,
             -1
         );
     }
 
     private NodeFilteredGraph(
         CSRGraph originalGraph,
-        FilteredIdMap filteredIdMap,
+        long nodeCount,
+        NodeLabels nodeLabels,
+        RootNodeMapping rootNodeMapping,
         HugeIntArray degreeCache,
         @Nullable HugeIntArray degreeInverseCache,
         long relationshipCount
     ) {
         super(originalGraph);
-
+        this.nodeCount = nodeCount;
+        this.nodeLabels = nodeLabels;
+        this.rootNodeMapping = rootNodeMapping;
         this.degreeCache = degreeCache;
         this.degreeInverseCache = degreeInverseCache;
-        this.filteredIdMap = filteredIdMap;
-        this.rootNodeMapping = filteredIdMap.rootNodeMapping();
         this.relationshipCount = relationshipCount;
         this.threadLocalGraph = CloseableThreadLocal.withInitial(this::concurrentCopy);
     }
 
-    private static HugeIntArray emptyDegreeCache(IdMap filteredIdMap) {
-        var degreeCache = HugeIntArray.newArray(filteredIdMap.nodeCount());
+    private static HugeIntArray emptyDegreeCache(long nodeCount) {
+        var degreeCache = HugeIntArray.newArray(nodeCount);
         degreeCache.fill(NO_DEGREE);
         return degreeCache;
     }
@@ -100,17 +108,7 @@ public class NodeFilteredGraph extends CSRGraphAdapter {
 
     @Override
     public GraphSchema schema() {
-        return csrGraph.schema().filterNodeLabels(filteredIdMap.availableNodeLabels());
-    }
-
-    @Override
-    public PrimitiveIterator.OfLong nodeIterator(Set<NodeLabel> labels) {
-        return filteredIdMap.nodeIterator(labels);
-    }
-
-    @Override
-    public void forEachNode(LongPredicate consumer) {
-        filteredIdMap.forEachNode(consumer);
+        return csrGraph.schema().filterNodeLabels(nodeLabels.availableNodeLabels());
     }
 
     @Override
@@ -162,12 +160,12 @@ public class NodeFilteredGraph extends CSRGraphAdapter {
 
     @Override
     public long nodeCount() {
-        return filteredIdMap.nodeCount();
+        return nodeCount;
     }
 
     @Override
     public long nodeCount(NodeLabel nodeLabel) {
-        return filteredIdMap.nodeCount(nodeLabel);
+        return nodeLabels.nodeCount(nodeLabel);
     }
 
     @Override
@@ -232,16 +230,16 @@ public class NodeFilteredGraph extends CSRGraphAdapter {
 
     @Override
     public Stream<RelationshipCursor> streamRelationships(long nodeId, double fallbackValue) {
-        if (!filteredIdMap.containsRootNodeId(rootNodeMapping.toRootNodeId(nodeId))) {
+        if (!rootNodeMapping.containsRootNodeId(rootNodeMapping.toRootNodeId(nodeId))) {
             return Stream.empty();
         }
 
         return super.streamRelationships(rootNodeMapping.toRootNodeId(nodeId), fallbackValue)
-            .filter(rel -> filteredIdMap.containsRootNodeId(rel.targetId()))
+            .filter(rel -> rootNodeMapping.containsRootNodeId(rel.targetId()))
             .map(
                 rel -> ((ModifiableRelationshipCursor) rel)
                     .setSourceId(nodeId)
-                    .setTargetId(filteredIdMap.toFilteredNodeId(rel.targetId()))
+                    .setTargetId(rootNodeMapping.fromRootNodeId(rel.targetId()))
             );
     }
 
@@ -276,7 +274,9 @@ public class NodeFilteredGraph extends CSRGraphAdapter {
     public CSRGraph concurrentCopy() {
         return new NodeFilteredGraph(
             csrGraph.concurrentCopy(),
-            filteredIdMap,
+            nodeCount,
+            nodeLabels,
+            rootNodeMapping,
             degreeCache,
             degreeInverseCache,
             relationshipCount
@@ -285,22 +285,22 @@ public class NodeFilteredGraph extends CSRGraphAdapter {
 
     @Override
     public Set<NodeLabel> availableNodeLabels() {
-        return filteredIdMap.availableNodeLabels();
+        return nodeLabels.availableNodeLabels();
     }
 
     @Override
     public List<NodeLabel> nodeLabels(long mappedNodeId) {
-        return filteredIdMap.nodeLabels(mappedNodeId);
+        return nodeLabels.nodeLabels(mappedNodeId);
     }
 
     @Override
     public boolean hasLabel(long mappedNodeId, NodeLabel label) {
-        return filteredIdMap.hasLabel(mappedNodeId, label);
+        return nodeLabels.hasLabel(mappedNodeId, label);
     }
 
     @Override
     public void forEachNodeLabel(long mappedNodeId, NodeLabelConsumer consumer) {
-        filteredIdMap.forEachNodeLabel(mappedNodeId, consumer);
+        nodeLabels.forEachNodeLabel(mappedNodeId, consumer);
     }
 
     @Override
@@ -312,6 +312,11 @@ public class NodeFilteredGraph extends CSRGraphAdapter {
         return new FilteredNodePropertyValues.FilteredToOriginalNodePropertyValues(properties, this);
     }
 
+    @Override
+    public LabelInformation labelInformation() {
+        return nodeLabels.labelInformation();
+    }
+
     private void validateIndexInverse() {
         if (this.degreeInverseCache == null) {
             throw new UnsupportedOperationException(
@@ -321,9 +326,9 @@ public class NodeFilteredGraph extends CSRGraphAdapter {
     }
 
     private boolean filterAndConsume(long source, long target, RelationshipConsumer consumer) {
-        if (filteredIdMap.containsRootNodeId(source) && filteredIdMap.containsRootNodeId(target)) {
-            long internalSourceId = filteredIdMap.toFilteredNodeId(source);
-            long internalTargetId = filteredIdMap.toFilteredNodeId(target);
+        if (rootNodeMapping.containsRootNodeId(source) && rootNodeMapping.containsRootNodeId(target)) {
+            long internalSourceId = rootNodeMapping.fromRootNodeId(source);
+            long internalTargetId = rootNodeMapping.fromRootNodeId(target);
             return consumer.accept(internalSourceId, internalTargetId);
         }
         return true;
@@ -335,9 +340,9 @@ public class NodeFilteredGraph extends CSRGraphAdapter {
         double propertyValue,
         RelationshipWithPropertyConsumer consumer
     ) {
-        if (filteredIdMap.containsRootNodeId(source) && filteredIdMap.containsRootNodeId(target)) {
-            long internalSourceId = filteredIdMap.toFilteredNodeId(source);
-            long internalTargetId = filteredIdMap.toFilteredNodeId(target);
+        if (rootNodeMapping.containsRootNodeId(source) && rootNodeMapping.containsRootNodeId(target)) {
+            long internalSourceId = rootNodeMapping.fromRootNodeId(source);
+            long internalTargetId = rootNodeMapping.fromRootNodeId(target);
             return consumer.accept(internalSourceId, internalTargetId, propertyValue);
         }
         return true;

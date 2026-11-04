@@ -19,13 +19,6 @@
  */
 package org.neo4j.gds.api.nodes;
 
-import org.neo4j.gds.NodeLabel;
-import org.neo4j.gds.api.FilteredIdMap;
-import org.neo4j.gds.core.concurrency.Concurrency;
-
-import java.util.Collection;
-import java.util.Optional;
-
 /**
  * Usually the IdMap is used to map between neo4j
  * node ids and consecutive mapped node ids.
@@ -50,20 +43,6 @@ public interface IdMap extends NodeTranslator, NodeLabels, NodeIterator {
      */
     default RootNodeMapping rootNodeMapping() {
         return RootNodeMapping.identity(nodeCount());
-    }
-
-    /**
-     * Returns an id map that maps between this id map's id space (the root
-     * id space) and a compact id space containing only the nodes that have
-     * at least one of the given node labels.
-     *
-     * Returns an empty Optional if no filtered id map is necessary, i.e.,
-     * if there is no label information or the given labels cover all nodes
-     * of this id map. Callers are expected to fall back to this id map in
-     * that case.
-     */
-    default Optional<FilteredIdMap> withFilteredLabels(Collection<NodeLabel> nodeLabels, Concurrency concurrency) {
-        throw new UnsupportedOperationException("This node mapping does not support label filtering");
     }
 
     default NodeTranslator nodeTranslator() {

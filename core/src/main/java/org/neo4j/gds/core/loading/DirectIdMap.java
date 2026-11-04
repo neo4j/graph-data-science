@@ -20,19 +20,14 @@
 package org.neo4j.gds.core.loading;
 
 import org.neo4j.gds.NodeLabel;
-import org.neo4j.gds.api.FilteredIdMap;
 import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.NodeLabelConsumer;
 import org.neo4j.gds.api.nodes.NodeLabels;
 import org.neo4j.gds.api.nodes.NodeLabelsImpl;
 import org.neo4j.gds.api.nodes.NodeTranslator;
-import org.neo4j.gds.api.nodes.RootNodeMapping;
-import org.neo4j.gds.core.concurrency.Concurrency;
 
-import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 public class DirectIdMap implements IdMap {
@@ -50,8 +45,7 @@ public class DirectIdMap implements IdMap {
         this(
             nodeCount,
             new NodeLabelsImpl(
-                new SingleLabelInformation(nodeCount, NodeLabel.ALL_NODES),
-                RootNodeMapping.identity(nodeCount)
+                new SingleLabelInformation(nodeCount, NodeLabel.ALL_NODES)
             )
         );
     }
@@ -119,11 +113,6 @@ public class DirectIdMap implements IdMap {
     @Override
     public boolean hasLabel(long mappedNodeId, NodeLabel label) {
         return nodeLabels.hasLabel(mappedNodeId, label);
-    }
-
-    @Override
-    public Optional<FilteredIdMap> withFilteredLabels(Collection<NodeLabel> nodeLabels, Concurrency concurrency) {
-        return FilteredIdMaps.withFilteredLabels(this, nodeTranslator(), nodeLabels, concurrency);
     }
 
     @Override

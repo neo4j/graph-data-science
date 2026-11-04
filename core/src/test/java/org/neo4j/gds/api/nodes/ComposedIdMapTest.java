@@ -25,6 +25,7 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.loading.FilteredIdMaps;
 import org.neo4j.gds.core.loading.LabelInformationBuilders;
 
 import java.util.ArrayList;
@@ -118,17 +119,21 @@ class ComposedIdMapTest {
 
     @Test
     void shouldComposeFilteredView() {
-        var filtered = idMap(10, 100).withFilteredLabels(List.of(A), CONCURRENCY).orElseThrow();
+        var idMap = idMap(10, 100);
+        var filtered = FilteredIdMaps.withFilteredLabels(idMap, idMap.nodeTranslator(), List.of(A), CONCURRENCY)
+            .orElseThrow();
+        var rootNodeMapping = filtered.rootNodeMapping();
+        var translator = RootNodeMapping.nodeTranslator(idMap.nodeTranslator(), rootNodeMapping);
         assertThat(filtered.nodeCount()).isEqualTo(5);
-        assertThat(filtered.toFilteredNodeId(4)).isEqualTo(2);   // root mapped 4 -> filtered 2
-        assertThat(filtered.rootNodeMapping().toRootNodeId(2)).isEqualTo(4);
-        assertThat(filtered.toOriginalNodeId(2)).isEqualTo(104);
-        assertThat(filtered.toMappedNodeId(104)).isEqualTo(2);
-        assertThat(filtered.containsRootNodeId(4)).isTrue();
-        assertThat(filtered.containsRootNodeId(5)).isFalse();
-        assertThat(filtered.typeId()).isEqualTo("list");
-        assertThat(filtered.hasLabel(2, A)).isTrue();            // filtered 2 -> root 4 -> A
-        assertThat(filtered.availableNodeLabels()).containsExactly(A);
+        assertThat(rootNodeMapping.fromRootNodeId(4)).isEqualTo(2);   // root mapped 4 -> filtered 2
+        assertThat(rootNodeMapping.toRootNodeId(2)).isEqualTo(4);
+        assertThat(translator.toOriginalNodeId(2)).isEqualTo(104);
+        assertThat(translator.toMappedNodeId(104)).isEqualTo(2);
+        assertThat(rootNodeMapping.containsRootNodeId(4)).isTrue();
+        assertThat(rootNodeMapping.containsRootNodeId(5)).isFalse();
+        assertThat(translator.typeId()).isEqualTo("list");
+        assertThat(filtered.nodeLabels().hasLabel(2, A)).isTrue();            // filtered 2 -> root 4 -> A
+        assertThat(filtered.nodeLabels().availableNodeLabels()).containsExactly(A);
     }
 
     @Test
@@ -155,7 +160,8 @@ class ComposedIdMapTest {
         var lb = LabelInformationBuilders.multiLabelWithCapacity(2);
         lb.addNodeIdToLabel(A, 0);
         var idMap = ComposedIdMap.of(translator, lb.build(2, id -> id));
-        Assertions.assertThatThrownBy(() -> idMap.withFilteredLabels(List.of(A), CONCURRENCY))
+        Assertions
+            .assertThatThrownBy(() -> FilteredIdMaps.withFilteredLabels(idMap, translator, List.of(A), CONCURRENCY))
             .isInstanceOf(UnsupportedOperationException.class);
     }
 

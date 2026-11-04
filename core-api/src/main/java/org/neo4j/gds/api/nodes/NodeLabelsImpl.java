@@ -26,21 +26,19 @@ import java.util.List;
 public class NodeLabelsImpl implements NodeLabels {
 
     private LabelInformation labelInformation;
-    private final RootNodeMapping rootNodeMapping;
 
-    public NodeLabelsImpl(LabelInformation labelInformation, RootNodeMapping rootNodeMapping) {
+    public NodeLabelsImpl(LabelInformation labelInformation) {
         this.labelInformation = labelInformation;
-        this.rootNodeMapping = rootNodeMapping;
     }
 
     @Override
     public List<NodeLabel> nodeLabels(long mappedNodeId) {
-        return labelInformation.nodeLabelsForNodeId(rootNodeMapping.toRootNodeId(mappedNodeId));
+        return labelInformation.nodeLabelsForNodeId(mappedNodeId);
     }
 
     @Override
     public boolean hasLabel(long mappedNodeId, NodeLabel nodeLabel) {
-        return NodeLabels.super.hasLabel(rootNodeMapping.toRootNodeId(mappedNodeId), nodeLabel);
+        return NodeLabels.super.hasLabel(mappedNodeId, nodeLabel);
     }
 
     @Override
@@ -50,7 +48,7 @@ public class NodeLabelsImpl implements NodeLabels {
 
     @Override
     public void forEachNodeLabel(long mappedNodeId, NodeLabelConsumer consumer) {
-        labelInformation.forEachNodeLabel(rootNodeMapping.toRootNodeId(mappedNodeId), consumer);
+        labelInformation.forEachNodeLabel(mappedNodeId, consumer);
     }
 
     @Override

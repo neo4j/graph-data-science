@@ -20,12 +20,7 @@
 package org.neo4j.gds.core.loading.construction;
 
 import org.junit.jupiter.api.Test;
-import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
-import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.gdl.GdlFactory;
-
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -63,29 +58,5 @@ class RelationshipsBuilderBuilderTest {
         assertThatThrownBy(() -> relBuilder.add(0, 1))
             .isInstanceOf(UnsupportedOperationException.class)
             .hasMessageContaining("addFromInternal");
-    }
-
-    @Test
-    void shouldSizeForRootNodesOfFilteredIdMap() {
-        var gdlFactory = GdlFactory.of("(a:A), (b:B), (c:B)");
-        var filteredIdMap = gdlFactory.build()
-            .nodes()
-            .withFilteredLabels(List.of(NodeLabel.of("A")), new Concurrency(1))
-            .orElseThrow();
-        assertThat(filteredIdMap.nodeCount()).isEqualTo(1);
-
-        var relBuilder = GraphFactory.initRelationshipsBuilder()
-            .nodes(filteredIdMap)
-            .relationshipType(RelationshipType.of("REL"))
-            .build();
-
-        // root node ids exceed the node count of the filtered id map
-        var b = gdlFactory.nodeId("b");
-        var c = gdlFactory.nodeId("c");
-        assertThat(relBuilder.addFromInternal(c, b)).isTrue();
-
-        var relationships = relBuilder.build();
-        assertThat(relationships.count()).isEqualTo(1);
-        assertThat(relationships.topology().adjacencyList().degree(c)).isEqualTo(1);
     }
 }

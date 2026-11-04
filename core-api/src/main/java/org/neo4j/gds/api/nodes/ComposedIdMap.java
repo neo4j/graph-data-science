@@ -20,12 +20,6 @@
 package org.neo4j.gds.api.nodes;
 
 import org.neo4j.gds.NodeLabel;
-import org.neo4j.gds.api.FilteredIdMap;
-import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.loading.FilteredIdMaps;
-
-import java.util.Collection;
-import java.util.Optional;
 
 public final class ComposedIdMap implements IdMap {
 
@@ -73,6 +67,11 @@ public final class ComposedIdMap implements IdMap {
         return this.nodeTranslator.containsOriginalId(originalNodeId);
     }
 
+    @Override
+    public NodeTranslator nodeTranslator() {
+        return nodeTranslator;
+    }
+
     // NodeLabels
 
     @Override
@@ -90,12 +89,5 @@ public final class ComposedIdMap implements IdMap {
         if (this.labelInformation.isSingleLabel()) {
             this.labelInformation = labelInformation.toMultiLabel(nodeLabel);
         }
-    }
-
-    // IdMap root / filter
-
-    @Override
-    public Optional<FilteredIdMap> withFilteredLabels(Collection<NodeLabel> nodeLabels, Concurrency concurrency) {
-        return FilteredIdMaps.withFilteredLabels(this, this.nodeTranslator, nodeLabels, concurrency);
     }
 }

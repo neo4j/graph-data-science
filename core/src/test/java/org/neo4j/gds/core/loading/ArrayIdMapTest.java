@@ -113,7 +113,9 @@ class ArrayIdMapTest {
 
         // filtering by all available labels is a no-op; callers fall back to
         // the root id map and avoid the cost of a filtered id map copy
-        var filteredIdMap = idMap.withFilteredLabels(
+        var filteredIdMap = FilteredIdMaps.withFilteredLabels(
+            idMap,
+            idMap.nodeTranslator(),
             List.of(NodeLabel.of("A"), NodeLabel.of("B")),
             new Concurrency(1)
         );
@@ -125,7 +127,12 @@ class ArrayIdMapTest {
     void withFilteredLabelsShouldFilterIfSubsetOfLabelsIsRequested() {
         var idMap = buildArrayIdMap();
 
-        var filteredIdMap = idMap.withFilteredLabels(List.of(NodeLabel.of("B")), new Concurrency(1));
+        var filteredIdMap = FilteredIdMaps.withFilteredLabels(
+            idMap,
+            idMap.nodeTranslator(),
+            List.of(NodeLabel.of("B")),
+            new Concurrency(1)
+        );
 
         assertThat(filteredIdMap).isPresent();
         assertThat(filteredIdMap.get().nodeCount()).isEqualTo(1);
