@@ -70,6 +70,7 @@ import org.neo4j.gds.procedures.algorithms.AlgorithmsProcedureFacade;
 import org.neo4j.gds.progress.registration.TaskRegistryFactory;
 import org.neo4j.gds.termination.TerminationFlag;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -630,7 +631,7 @@ public class PipelineApplications {
             Optional.empty(),
             graphName,
             configuration,
-            Optional.empty(),
+            Optional.of(List.of(new NodeClassificationTrainValidationHook(configuration))),
             label,
             DimensionTransformer.DISABLED,
             () -> nodeClassificationTrainEstimation(configuration),
@@ -733,7 +734,7 @@ public class PipelineApplications {
             Optional.empty(),
             graphName,
             configuration,
-            Optional.empty(),
+            Optional.of(List.of(new NodeRegressionTrainValidationHook(configuration))),
             label,
             DimensionTransformer.DISABLED,
             this::nodeRegressionTrainEstimation,
