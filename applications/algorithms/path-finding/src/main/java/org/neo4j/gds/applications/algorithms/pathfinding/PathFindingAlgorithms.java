@@ -115,7 +115,6 @@ class PathFindingAlgorithms {
         Graph graph,
         BellmanFordParameters parameters,
         ProgressTracker progressTracker,
-        ExecutorService executorService,
         TerminationFlag terminationFlag
     ) {
         var algorithm = new BellmanFord(
@@ -125,7 +124,6 @@ class PathFindingAlgorithms {
             parameters.trackNegativeCycles(),
             parameters.trackPaths(),
             parameters.concurrency(),
-            executorService,
             terminationFlag
 
         );

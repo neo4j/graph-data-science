@@ -42,8 +42,8 @@ class BellmanFordMemoryEstimateDefinitionTest {
 
     private static Stream<Arguments> memoryEstimationSetup() {
         return Stream.of(
-            Arguments.of("Track negative cycles", true, 1792),
-            Arguments.of("Don't track negative cycles", false, 1552)
+            Arguments.of("Track negative cycles", true, 1784),
+            Arguments.of("Don't track negative cycles", false, 1544)
         );
     }
 
