@@ -19,10 +19,12 @@
  */
 package org.neo4j.gds.api.nodes;
 
+import org.neo4j.gds.api.PartialNodeTranslator;
+
 /*
  * Bidirectional mapping between two id spaces.
  */
-public interface NodeTranslator {
+public interface NodeTranslator extends PartialNodeTranslator {
     /**
      * Defines the value for unmapped ids
      */

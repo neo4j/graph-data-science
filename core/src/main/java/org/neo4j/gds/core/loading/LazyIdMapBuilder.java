@@ -19,7 +19,7 @@
  */
 package org.neo4j.gds.core.loading;
 
-import org.neo4j.gds.api.PartialIdMap;
+import org.neo4j.gds.api.PartialNodeTranslator;
 import org.neo4j.gds.api.NodeIdMapper;
 import org.neo4j.gds.api.nodes.ComposedIdMap;
 import org.neo4j.gds.api.nodes.IdMap;
@@ -35,7 +35,7 @@ import org.neo4j.gds.core.utils.paged.ShardedLongLongMap;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
-public final class LazyIdMapBuilder implements PartialIdMap {
+public final class LazyIdMapBuilder implements PartialNodeTranslator {
     private final AtomicBoolean isEmpty = new AtomicBoolean(true);
     private final ShardedLongLongMap.Builder intermediateIdMapBuilder;
 
@@ -152,8 +152,10 @@ public final class LazyIdMapBuilder implements PartialIdMap {
         if (nodes.idMap().nodeCount() != shardedIdMap.size()) {
             throw new IllegalStateException(
                 "ShardedIdMap requires inner mapped ids to equal intermediate ids: " +
-                "inner node count = " + nodes.idMap().nodeCount() +
-                ", intermediate map size = " + shardedIdMap.size()
+                    "inner node count = " +
+                    nodes.idMap().nodeCount() +
+                    ", intermediate map size = " +
+                    shardedIdMap.size()
             );
         }
 

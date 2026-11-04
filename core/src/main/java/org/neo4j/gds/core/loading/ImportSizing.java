@@ -19,7 +19,7 @@
  */
 package org.neo4j.gds.core.loading;
 
-import org.neo4j.gds.api.PartialIdMap;
+import org.neo4j.gds.api.PartialNodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.mem.BitUtil;
 
@@ -39,8 +39,7 @@ public final class ImportSizing {
     // don't attempt to page if the page size would be less than this value
     public static final long MIN_PAGE_SIZE = 1024L;
 
-    private static final String TOO_MANY_PAGES_REQUIRED =
-        "Importing %d nodes would need %d arrays of %d-long nested arrays each, which cannot be created.";
+    private static final String TOO_MANY_PAGES_REQUIRED = "Importing %d nodes would need %d arrays of %d-long nested arrays each, which cannot be created.";
 
     private final int totalThreads;
     private final int numberOfPages;
@@ -53,12 +52,15 @@ public final class ImportSizing {
     }
 
     /**
-     * If an PartialIdMap is not yet finalized we may not be able to rely on its node count.
+     * If a PartialNodeTranslator is not yet finalized we may not be able to rely on its node count.
      * Check and decide how to compute the import sizing.
      */
-    public static ImportSizing fromPartialIdMap(Concurrency concurrency, PartialIdMap idMap) {
-        return idMap.isFinalized()
-            ? determineBestThreadSize(idMap.nodeCount(), concurrency.value())
+    public static ImportSizing fromPartialNodeTranslator(
+        Concurrency concurrency,
+        PartialNodeTranslator nodeTranslator
+    ) {
+        return nodeTranslator.isFinalized()
+            ? determineBestThreadSize(nodeTranslator.nodeCount(), concurrency.value())
             : determineBestThreadSizeWhenNodeCountIsUnknown(concurrency.value());
     }
 

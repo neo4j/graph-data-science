@@ -29,7 +29,7 @@ package org.neo4j.gds.api;
  * cases. When doing node and relationship loading at the same time, caller should check
  * whether the PartialIdMap is finalized and interpret the node count accordingly.
  */
-public interface PartialIdMap {
+public interface PartialNodeTranslator {
 
     /**
      * Maps an original node id to a mapped node id.
@@ -63,8 +63,8 @@ public interface PartialIdMap {
      *                  see {@link #toMappedNodeId(long)}
      * @param nodeCount number of nodes, see {@link #nodeCount()}
      */
-    static PartialIdMap of(NodeIdMapper mapper, long nodeCount) {
-        return new PartialIdMap() {
+    static PartialNodeTranslator of(NodeIdMapper mapper, long nodeCount) {
+        return new PartialNodeTranslator() {
             @Override
             public long toMappedNodeId(long originalNodeId) {
                 return mapper.map(originalNodeId);

@@ -22,7 +22,7 @@ package org.neo4j.gds.core.loading.construction;
 import org.neo4j.gds.Aggregation;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.RelationshipType;
-import org.neo4j.gds.api.PartialIdMap;
+import org.neo4j.gds.api.PartialNodeTranslator;
 import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
@@ -35,7 +35,7 @@ import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 
 public final class RelationshipsBuilderBuilder {
-    private PartialIdMap nodes;
+    private PartialNodeTranslator nodeTranslator;
     private RelationshipType relationshipType;
     private Orientation orientation = Orientation.NATURAL;
     private List<GraphFactory.PropertyConfig> propertyConfigs = new ArrayList<>();
@@ -47,12 +47,13 @@ public final class RelationshipsBuilderBuilder {
     private boolean usePooledBuilderProvider = false;
     private int bufferSize = RecordsBatchBuffer.DEFAULT_BUFFER_SIZE;
 
-    RelationshipsBuilderBuilder() {}
+    RelationshipsBuilderBuilder() {
+    }
 
     public RelationshipsBuilderBuilder nodes(IdMap nodes) {
         Objects.requireNonNull(nodes);
         // the id map can be filtered, relationships are sized for the root id map
-        this.nodes = PartialIdMap.of(nodes::toMappedNodeId, nodes.rootNodeMapping().rootNodeCount());
+        this.nodeTranslator = PartialNodeTranslator.of(nodes::toMappedNodeId, nodes.rootNodeMapping().rootNodeCount());
         return this;
     }
 
@@ -64,7 +65,7 @@ public final class RelationshipsBuilderBuilder {
      * @param nodeCount number of nodes in the root id space, i.e. the node count of the graph store
      */
     public RelationshipsBuilderBuilder nodeCount(long nodeCount) {
-        this.nodes = new PartialIdMap() {
+        this.nodeTranslator = new PartialNodeTranslator() {
             @Override
             public long toMappedNodeId(long originalNodeId) {
                 throw new UnsupportedOperationException(
@@ -80,8 +81,8 @@ public final class RelationshipsBuilderBuilder {
         return this;
     }
 
-    public RelationshipsBuilderBuilder nodes(PartialIdMap nodes) {
-        this.nodes = Objects.requireNonNull(nodes);
+    public RelationshipsBuilderBuilder nodes(PartialNodeTranslator nodes) {
+        this.nodeTranslator = Objects.requireNonNull(nodes);
         return this;
     }
 
@@ -171,10 +172,12 @@ public final class RelationshipsBuilderBuilder {
     }
 
     public RelationshipsBuilder build() {
-        Objects.requireNonNull(nodes, "nodes must be set");
+        Objects.requireNonNull(nodeTranslator, "nodes must be set");
         Objects.requireNonNull(relationshipType, "relationshipType must be set");
         if (globalAggregation != Aggregation.DEFAULT) {
-            var conflictingAggregations = propertyConfigs.stream().filter(it -> it.aggregation() != globalAggregation).toList();
+            var conflictingAggregations = propertyConfigs.stream()
+                .filter(it -> it.aggregation() != globalAggregation)
+                .toList();
             if (!conflictingAggregations.isEmpty()) {
                 var message = """
                     Both aggregation and propertyConfigs are set, but with conflicting aggregations:
@@ -185,7 +188,7 @@ public final class RelationshipsBuilderBuilder {
             }
         }
         return GraphFactory.relationshipsBuilder(
-            nodes,
+            nodeTranslator,
             relationshipType,
             orientation,
             List.copyOf(propertyConfigs),

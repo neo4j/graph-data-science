@@ -20,7 +20,7 @@
 package org.neo4j.gds.core.loading.construction;
 
 import org.neo4j.gds.RelationshipType;
-import org.neo4j.gds.api.PartialIdMap;
+import org.neo4j.gds.api.PartialNodeTranslator;
 import org.neo4j.gds.compression.api.AdjacencyCompressor;
 import org.neo4j.gds.core.loading.SingleTypeRelationships;
 import org.neo4j.gds.utils.StringJoining;
@@ -37,7 +37,7 @@ public class RelationshipsBuilder implements RelationshipsBuilderApi {
 
     static final int NO_PROPERTY_REF = -1;
 
-    private final PartialIdMap idMap;
+    private final PartialNodeTranslator nodeTranslator;
     private final SingleTypeRelationshipsBuilder singleTypeRelationshipsBuilder;
     private final LocalRelationshipsBuilderProvider localBuilderProvider;
     private final boolean skipDanglingRelationships;
@@ -45,11 +45,11 @@ public class RelationshipsBuilder implements RelationshipsBuilderApi {
     RelationshipsBuilder(
         SingleTypeRelationshipsBuilder singleTypeRelationshipsBuilder,
         LocalRelationshipsBuilderProvider localBuilderProvider,
-        PartialIdMap idMap,
+        PartialNodeTranslator nodeTranslator,
         boolean skipDanglingRelationships
     ) {
         this.singleTypeRelationshipsBuilder = singleTypeRelationshipsBuilder;
-        this.idMap = idMap;
+        this.nodeTranslator = nodeTranslator;
         this.localBuilderProvider = localBuilderProvider;
         this.skipDanglingRelationships = skipDanglingRelationships;
     }
@@ -65,32 +65,32 @@ public class RelationshipsBuilder implements RelationshipsBuilderApi {
     @Override
     public void add(long originalSourceId, long originalTargetId) {
         if (!addFromInternal(
-            idMap.toMappedNodeId(originalSourceId),
-            idMap.toMappedNodeId(originalTargetId)
+            nodeTranslator.toMappedNodeId(originalSourceId),
+            nodeTranslator.toMappedNodeId(originalTargetId)
         ) && !skipDanglingRelationships) {
-            throwUnmappedNodeIds(originalSourceId, originalTargetId, idMap);
+            throwUnmappedNodeIds(originalSourceId, originalTargetId, nodeTranslator);
         }
     }
 
     @Override
     public void add(long source, long target, double relationshipPropertyValue) {
         if (!addFromInternal(
-            idMap.toMappedNodeId(source),
-            idMap.toMappedNodeId(target),
+            nodeTranslator.toMappedNodeId(source),
+            nodeTranslator.toMappedNodeId(target),
             relationshipPropertyValue
         ) && !skipDanglingRelationships) {
-            throwUnmappedNodeIds(source, target, idMap);
+            throwUnmappedNodeIds(source, target, nodeTranslator);
         }
     }
 
     @Override
     public void add(long source, long target, double[] relationshipPropertyValues) {
         if (!addFromInternal(
-            idMap.toMappedNodeId(source),
-            idMap.toMappedNodeId(target),
+            nodeTranslator.toMappedNodeId(source),
+            nodeTranslator.toMappedNodeId(target),
             relationshipPropertyValues
         ) && !skipDanglingRelationships) {
-            throwUnmappedNodeIds(source, target, idMap);
+            throwUnmappedNodeIds(source, target, nodeTranslator);
         }
     }
 
@@ -163,9 +163,9 @@ public class RelationshipsBuilder implements RelationshipsBuilderApi {
         return source != NOT_FOUND && target != NOT_FOUND;
     }
 
-    private static void throwUnmappedNodeIds(long source, long target, PartialIdMap idMap) {
-        long mappedSource = idMap.toMappedNodeId(source);
-        long mappedTarget = idMap.toMappedNodeId(target);
+    private static void throwUnmappedNodeIds(long source, long target, PartialNodeTranslator nodeTranslator) {
+        long mappedSource = nodeTranslator.toMappedNodeId(source);
+        long mappedTarget = nodeTranslator.toMappedNodeId(target);
 
         var strings = new ArrayList<String>();
         if (mappedSource == NOT_FOUND) {
@@ -189,9 +189,12 @@ public class RelationshipsBuilder implements RelationshipsBuilderApi {
     }
 
     /**
-     * @param mapper             A mapper to transform values before compressing them. Implementations must be thread-safe.
-     * @param drainCountConsumer A consumer which is called once a {@link org.neo4j.gds.core.loading.ChunkedAdjacencyLists}
-     *                           has been drained and its contents are written to the adjacency list. The consumer receives the number
+     * @param mapper             A mapper to transform values before compressing them. Implementations must be
+     *                           thread-safe.
+     * @param drainCountConsumer A consumer which is called once a
+     *                           {@link org.neo4j.gds.core.loading.ChunkedAdjacencyLists}
+     *                           has been drained and its contents are written to the adjacency list. The consumer
+     *                           receives the number
      *                           of relationships that have been written. Implementations must be thread-safe.
      */
     public SingleTypeRelationships build(
@@ -227,32 +230,32 @@ public class RelationshipsBuilder implements RelationshipsBuilderApi {
         @Override
         public void add(long originalSourceId, long originalTargetId) {
             if (!addFromInternal(
-                idMap.toMappedNodeId(originalSourceId),
-                idMap.toMappedNodeId(originalTargetId)
+                nodeTranslator.toMappedNodeId(originalSourceId),
+                nodeTranslator.toMappedNodeId(originalTargetId)
             ) && !skipDanglingRelationships) {
-                throwUnmappedNodeIds(originalSourceId, originalTargetId, idMap);
+                throwUnmappedNodeIds(originalSourceId, originalTargetId, nodeTranslator);
             }
         }
 
         @Override
         public void add(long source, long target, double relationshipPropertyValue) {
             if (!addFromInternal(
-                idMap.toMappedNodeId(source),
-                idMap.toMappedNodeId(target),
+                nodeTranslator.toMappedNodeId(source),
+                nodeTranslator.toMappedNodeId(target),
                 relationshipPropertyValue
             ) && !skipDanglingRelationships) {
-                throwUnmappedNodeIds(source, target, idMap);
+                throwUnmappedNodeIds(source, target, nodeTranslator);
             }
         }
 
         @Override
         public void add(long source, long target, double[] relationshipPropertyValues) {
             if (!addFromInternal(
-                idMap.toMappedNodeId(source),
-                idMap.toMappedNodeId(target),
+                nodeTranslator.toMappedNodeId(source),
+                nodeTranslator.toMappedNodeId(target),
                 relationshipPropertyValues
             ) && !skipDanglingRelationships) {
-                throwUnmappedNodeIds(source, target, idMap);
+                throwUnmappedNodeIds(source, target, nodeTranslator);
             }
         }
 

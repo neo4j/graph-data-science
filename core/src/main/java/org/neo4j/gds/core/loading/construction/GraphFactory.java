@@ -29,7 +29,7 @@ import org.neo4j.gds.RelationshipProjection;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.DefaultValue;
 import org.neo4j.gds.api.GraphCharacteristics;
-import org.neo4j.gds.api.PartialIdMap;
+import org.neo4j.gds.api.PartialNodeTranslator;
 import org.neo4j.gds.api.PropertyState;
 import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.api.nodes.LabelInformation;
@@ -207,7 +207,7 @@ public final class GraphFactory {
     }
 
     static RelationshipsBuilder relationshipsBuilder(
-        PartialIdMap nodes,
+        PartialNodeTranslator nodeTranslator,
         RelationshipType relationshipType,
         Orientation orientation,
         List<PropertyConfig> propertyConfigs,
@@ -230,7 +230,7 @@ public final class GraphFactory {
         );
         int[] propertyKeyIds = IntStream.range(0, propertyConfigs.size()).toArray();
 
-        var importSizing = ImportSizing.fromPartialIdMap(concurrency, nodes);
+        var importSizing = ImportSizing.fromPartialNodeTranslator(concurrency, nodeTranslator);
 
         var importMetaData = SingleTypeRelationshipImporter.ImportMetaData.of(
             projection,
@@ -239,10 +239,10 @@ public final class GraphFactory {
         );
 
         int bufferSize = requestedBufferSize;
-        if (nodes.nodeCount() > 0 && nodes.nodeCount() < bufferSize) {
-            bufferSize = (int) nodes.nodeCount();
+        if (nodeTranslator.nodeCount() > 0 && nodeTranslator.nodeCount() < bufferSize) {
+            bufferSize = (int) nodeTranslator.nodeCount();
         }
-        LongSupplier nodeCountSupplier = nodes::nodeCount;
+        LongSupplier nodeCountSupplier = nodeTranslator::nodeCount;
         var singleTypeRelationshipImporter = SingleTypeRelationshipImporter
             .of(importMetaData, nodeCountSupplier, importSizing);
 
@@ -293,7 +293,7 @@ public final class GraphFactory {
         return new RelationshipsBuilder(
             singleTypeRelationshipsBuilder,
             localBuilderProvider,
-            nodes,
+            nodeTranslator,
             skipDanglingRelationships
         );
     }
