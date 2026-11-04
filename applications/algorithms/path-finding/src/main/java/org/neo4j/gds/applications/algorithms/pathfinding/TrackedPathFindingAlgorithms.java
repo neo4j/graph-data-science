@@ -152,7 +152,6 @@ class TrackedPathFindingAlgorithms {
                 graph,
                 configuration.toParameters(nodeTranslator),
                 progressTracker,
-                DefaultPool.INSTANCE,
                 requestScopedDependencies.terminationFlag()
             ),
             progressTracker,

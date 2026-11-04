@@ -288,7 +288,6 @@ public final class PeekPruning {
             new TranslatedInputNode(sourceNode),
             delta,
             concurrency,
-            executorService,
             progressTracker,
             terminationFlag
         ).compute().tentativeDistances();

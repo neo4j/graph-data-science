@@ -158,10 +158,9 @@ class PathFindingAlgorithms {
         Graph graph,
         DeltaSteppingParameters parameters,
         ProgressTracker progressTracker,
-        ExecutorService executorService,
         TerminationFlag terminationFlag
     ) {
-        var algorithm = DeltaStepping.of(graph, parameters, executorService, progressTracker, terminationFlag);
+        var algorithm = DeltaStepping.of(graph, parameters, progressTracker, terminationFlag);
 
         return algorithm.compute().pathFindingResult();
     }
