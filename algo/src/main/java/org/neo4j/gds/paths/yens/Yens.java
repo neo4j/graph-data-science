@@ -23,7 +23,6 @@ import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.paths.PathResult;
@@ -129,7 +128,6 @@ public final class Yens implements Algorithm<PathFindingResult> {
             RunWithConcurrency.builder()
                 .concurrency(concurrency)
                 .tasks(tasks)
-                .executor(DefaultPool.INSTANCE)
                 .run();
             progressTracker.onProgress();
 

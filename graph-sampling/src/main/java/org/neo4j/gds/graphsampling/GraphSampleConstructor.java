@@ -32,7 +32,6 @@ import org.neo4j.gds.beta.filter.expression.EvaluationContext;
 import org.neo4j.gds.beta.filter.expression.Expression;
 import org.neo4j.gds.config.GraphSampleAlgoConfig;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
 import org.neo4j.gds.core.loading.CSRGraphStore;
 import org.neo4j.gds.core.loading.RelationshipImportResult;
@@ -123,7 +122,6 @@ public class GraphSampleConstructor {
             idMap.nodeTranslator(),
             config.concurrency(),
             Map.of(),
-            DefaultPool.INSTANCE,
             progressTracker
         );
 

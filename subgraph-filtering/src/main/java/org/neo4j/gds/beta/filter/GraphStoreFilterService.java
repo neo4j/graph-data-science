@@ -28,8 +28,6 @@ import org.neo4j.gds.progress.tasks.Task;
 import org.neo4j.gds.logging.Log;
 import org.opencypher.v9_0.parser.javacc.ParseException;
 
-import java.util.concurrent.ExecutorService;
-
 public class GraphStoreFilterService {
     private final Log log;
 
@@ -45,11 +43,10 @@ public class GraphStoreFilterService {
     public GraphStore filter(
         GraphStore graphStore,
         GraphProjectFromGraphConfig configuration,
-        ExecutorService executorService,
         ProgressTracker progressTracker
     ) {
         try {
-            return GraphStoreFilter.filter(log, graphStore, configuration, executorService, progressTracker);
+            return GraphStoreFilter.filter(log, graphStore, configuration, progressTracker);
         } catch (ParseException | SemanticErrors e) {
             throw new IllegalArgumentException(e);
         }

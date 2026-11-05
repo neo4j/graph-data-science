@@ -24,7 +24,6 @@ import org.neo4j.exceptions.KernelException;
 import org.neo4j.gds.api.DegreeFunction;
 import org.neo4j.gds.api.properties.relationships.RelationshipIterator;
 import org.neo4j.gds.api.properties.relationships.RelationshipWithPropertyConsumer;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
 import org.neo4j.gds.core.utils.partition.Partition;
 import org.neo4j.gds.core.utils.partition.PartitionUtils;
@@ -109,7 +108,6 @@ public final class NativeRelationshipExporter extends StatementApi implements Re
                 .maxWaitRetries(Integer.MAX_VALUE)
                 .waitTime(10L, TimeUnit.MICROSECONDS)
                 .terminationFlag(terminationFlag)
-                .executor(DefaultPool.INSTANCE)
                 .mayInterruptIfRunning(false)
                 .run();
             progressTracker.endSubTask();

@@ -26,7 +26,6 @@ import org.neo4j.gds.api.nodes.NodeSeeder;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
 import org.neo4j.gds.core.utils.partition.DegreePartition;
@@ -214,7 +213,7 @@ public class FastRP implements Algorithm<FastRPResult> {
             );
 
             parallelPartitionsConsume(
-                RunWithConcurrency.builder().executor(DefaultPool.INSTANCE).concurrency(concurrency),
+                RunWithConcurrency.builder().concurrency(concurrency),
                 partitions.stream(),
                 taskSupplier
             );

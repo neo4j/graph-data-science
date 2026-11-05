@@ -61,7 +61,6 @@ class WriteNodeLabelApplication {
                 nodeFilter,
                 configuration.concurrency(),
                 Map.of(),
-                DefaultPool.INSTANCE,
                 ProgressTracker.NULL_TRACKER
             );
 

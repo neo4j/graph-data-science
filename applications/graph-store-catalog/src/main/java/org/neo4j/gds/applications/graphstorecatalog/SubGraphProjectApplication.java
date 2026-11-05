@@ -26,7 +26,6 @@ import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies
 import org.neo4j.gds.beta.filter.GraphFilterResult;
 import org.neo4j.gds.beta.filter.GraphStoreFilterService;
 import org.neo4j.gds.config.GraphProjectFromGraphConfig;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.loading.GraphStoreCatalogService;
 import org.neo4j.gds.core.utils.ProgressTimer;
 import org.neo4j.gds.core.utils.logging.GdsLoggers;
@@ -147,7 +146,6 @@ class SubGraphProjectApplication {
         var graphStore = graphStoreFilterService.filter(
             originGraphStore,
             configuration,
-            DefaultPool.INSTANCE,
             progressTracker
         );
 

@@ -40,7 +40,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -57,7 +56,6 @@ public final class RelationshipsFilter {
         NodeTranslator outputNodes,
         Concurrency concurrency,
         Map<String, Object> parameterMap,
-        ExecutorService executorService,
         ProgressTracker progressTracker
     ) {
         Map<RelationshipType, SingleTypeRelationships> relationshipImportResults = new HashMap<>();
@@ -75,7 +73,6 @@ public final class RelationshipsFilter {
                 relType,
                 concurrency,
                 parameterMap,
-                executorService,
                 progressTracker
             );
 
@@ -102,7 +99,6 @@ public final class RelationshipsFilter {
         RelationshipType relType,
         Concurrency concurrency,
         Map<String, Object> parameterMap,
-        ExecutorService executorService,
         ProgressTracker progressTracker
     ) {
         var propertyKeys = new ArrayList<>(graphStore.relationshipPropertyKeys(relType));
@@ -167,7 +163,6 @@ public final class RelationshipsFilter {
         RunWithConcurrency.builder()
             .concurrency(concurrency)
             .tasks(relationshipFilterTasks)
-            .executor(executorService)
             .run();
 
         return relationshipsBuilder.build();
