@@ -20,6 +20,7 @@
 package org.neo4j.gds.core.io;
 
 import org.neo4j.batchimport.api.InputIterator;
+import org.neo4j.batchimport.api.input.Estimates;
 import org.neo4j.batchimport.api.input.IdType;
 import org.neo4j.batchimport.api.input.Input;
 import org.neo4j.batchimport.api.input.InputChunk;
@@ -159,7 +160,7 @@ public final class GraphStoreInput {
         long numberOfNodeProperties = nodeStore.propertyCount();
         long numberOfRelationshipProperties = relationshipStore.propertyCount();
 
-        var estimate = Input.knownEstimates(
+        var estimate = Estimates.knownEstimates(
             nodeStore.nodeCount,
             relationshipStore.relationshipCount,
             numberOfNodeProperties,
