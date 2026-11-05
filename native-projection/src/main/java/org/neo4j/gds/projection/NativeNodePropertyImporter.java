@@ -27,7 +27,7 @@ import com.carrotsearch.hppc.cursors.IntObjectCursor;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.PropertyMapping;
 import org.neo4j.gds.PropertyMappings;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.config.ConcurrencyConfig;
 import org.neo4j.gds.core.GraphDimensions;
@@ -100,8 +100,8 @@ public final class NativeNodePropertyImporter {
         }
     }
 
-    public Map<PropertyMapping, NodePropertyValues> result(IdMap idMap) {
-        return buildersByLabel.build(idMap);
+    public Map<PropertyMapping, NodePropertyValues> result(NodeTranslator nodeTranslator) {
+        return buildersByLabel.build(nodeTranslator);
     }
 
     private int importProperty(long neoNodeId, NodeLabelTokenSet labelTokens, PropertyCursor propertyCursor) {
@@ -161,18 +161,13 @@ public final class NativeNodePropertyImporter {
     }
 
     private void verifyValueType(Value value) {
-        if (!(
-            value instanceof IntegralValue ||
-                value instanceof FloatingPointValue ||
-                value instanceof LongArray ||
-                value instanceof DoubleArray ||
-                value instanceof FloatArray ||
-                value instanceof VectorValue
-        )) {
-            throw new UnsupportedOperationException(formatWithLocale(
-                "Loading of values of type %s is currently not supported",
-                value.getTypeName()
-            ));
+        if (!(value instanceof IntegralValue || value instanceof FloatingPointValue || value instanceof LongArray || value instanceof DoubleArray || value instanceof FloatArray || value instanceof VectorValue)) {
+            throw new UnsupportedOperationException(
+                formatWithLocale(
+                    "Loading of values of type %s is currently not supported",
+                    value.getTypeName()
+                )
+            );
         }
     }
 
@@ -224,23 +219,26 @@ public final class NativeNodePropertyImporter {
         ) {
             var propertyBuildersByKey = new HashMap<String, NodePropertiesFromStoreBuilder>();
 
-             propertyMappingsByLabel
-                 .values()
-                 .stream()
-                 .flatMap(propertyMappings -> propertyMappings.mappings().stream())
-                 .forEach(propertyMapping -> propertyBuildersByKey.putIfAbsent(
-                     propertyMapping.internalPropertyKey(),
-                     NodePropertiesFromStoreBuilder.of(
-                         propertyMapping.defaultValue(),
-                         concurrency
-                     )
-                 ));
+            propertyMappingsByLabel
+                .values()
+                .stream()
+                .flatMap(propertyMappings -> propertyMappings.mappings().stream())
+                .forEach(
+                    propertyMapping -> propertyBuildersByKey.putIfAbsent(
+                        propertyMapping.internalPropertyKey(),
+                        NodePropertiesFromStoreBuilder.of(
+                            propertyMapping.defaultValue(),
+                            concurrency
+                        )
+                    )
+                );
 
             var instance = new BuildersByLabel();
             for (var entry : propertyMappingsByLabel.entrySet()) {
                 var label = entry.getKey();
                 for (var propertyMapping : entry.getValue()) {
-                    instance.put(label, propertyMapping, propertyBuildersByKey.get(propertyMapping.internalPropertyKey()));
+                    instance
+                        .put(label, propertyMapping, propertyBuildersByKey.get(propertyMapping.internalPropertyKey()));
                 }
             }
             return instance;
@@ -268,14 +266,16 @@ public final class NativeNodePropertyImporter {
             buildersByLabel.forEach(action);
         }
 
-        Map<PropertyMapping, NodePropertyValues> build(IdMap idMap) {
+        Map<PropertyMapping, NodePropertyValues> build(NodeTranslator nodeTranslator) {
             return buildersByPropertyKey
                 .entrySet()
                 .stream()
-                .collect(toMap(
-                    entry -> propertyMappings.get(entry.getKey()),
-                    entry -> entry.getValue().build(idMap)
-                ));
+                .collect(
+                    toMap(
+                        entry -> propertyMappings.get(entry.getKey()),
+                        entry -> entry.getValue().build(nodeTranslator)
+                    )
+                );
         }
     }
 

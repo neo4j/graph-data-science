@@ -19,10 +19,14 @@
  */
 package org.neo4j.gds.core.loading;
 
+import com.carrotsearch.hppc.BitSet;
 import org.neo4j.gds.NodeLabel;
+import org.neo4j.gds.api.nodes.FilterableNodeTranslator;
 import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.NodeTranslator;
+import org.neo4j.gds.core.IdMapBehaviorServiceProvider;
+import org.neo4j.gds.core.concurrency.Concurrency;
 
 public class DirectIdMap implements IdMap {
     public static final String ID = "direct";
@@ -44,32 +48,7 @@ public class DirectIdMap implements IdMap {
 
     @Override
     public NodeTranslator nodeTranslator() {
-        return new IdentityIdMap(nodeCount);
-    }
-
-    @Override
-    public String typeId() {
-        return ID;
-    }
-
-    @Override
-    public long toMappedNodeId(long originalNodeId) {
-        return originalNodeId;
-    }
-
-    @Override
-    public long toOriginalNodeId(long mappedNodeId) {
-        return mappedNodeId;
-    }
-
-    @Override
-    public long highestOriginalId() {
-        return nodeCount;
-    }
-
-    @Override
-    public boolean containsOriginalId(final long originalNodeId) {
-        return originalNodeId < nodeCount;
+        return new DirectNodeTranslator(nodeCount);
     }
 
     @Override
@@ -91,6 +70,40 @@ public class DirectIdMap implements IdMap {
     private void prepareForAddingNodeLabel(NodeLabel nodeLabel) {
         if (this.labelInformation.isSingleLabel()) {
             this.labelInformation = labelInformation.toMultiLabel(nodeLabel);
+        }
+    }
+
+    private record DirectNodeTranslator(long nodeCount) implements FilterableNodeTranslator {
+
+        @Override
+        public String typeId() {
+            return ID;
+        }
+
+        @Override
+        public long toMappedNodeId(long originalNodeId) {
+            return originalNodeId;
+        }
+
+        @Override
+        public long toOriginalNodeId(long mappedNodeId) {
+            return mappedNodeId;
+        }
+
+        @Override
+        public long highestOriginalId() {
+            return nodeCount;
+        }
+
+        @Override
+        public boolean containsOriginalId(long originalNodeId) {
+            return originalNodeId < nodeCount;
+        }
+
+        @Override
+        public NodeTranslator filteredNodeTranslator(BitSet unionBitSet, Concurrency concurrency) {
+            return IdMapBehaviorServiceProvider.idMapBehavior()
+                .filteredNodeTranslator(unionBitSet, nodeCount, concurrency);
         }
     }
 }

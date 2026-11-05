@@ -25,7 +25,7 @@ import org.eclipse.collections.api.map.primitive.MutableLongLongMap;
 import org.eclipse.collections.impl.SpreadFunctions;
 import org.eclipse.collections.impl.collection.mutable.AbstractMultiReaderMutableCollection;
 import org.eclipse.collections.impl.factory.primitive.LongLongMaps;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.loading.IdMapAllocator;
@@ -73,7 +73,7 @@ public final class ShardedLongLongMap {
 
     public long toMappedNodeId(long nodeId) {
         var shard = findShard(nodeId, this.originalNodeMappingShards, this.shardShift, this.shardMask);
-        return shard.getIfAbsent(nodeId, IdMap.NOT_FOUND);
+        return shard.getIfAbsent(nodeId, NodeTranslator.NOT_FOUND);
     }
 
     public boolean contains(long originalId) {
@@ -221,8 +221,9 @@ public final class ShardedLongLongMap {
 
         /**
          * Add a node to the mapping.
+         * 
          * @return {@code mappedId >= 0} if the node was added,
-         *      or {@code -(mappedId) - 1} if the node was already mapped.
+         *         or {@code -(mappedId) - 1} if the node was already mapped.
          */
         public long addNode(long nodeId) {
             var shard = findShard(nodeId, this.shards, this.shardShift, this.shardMask);
@@ -260,8 +261,8 @@ public final class ShardedLongLongMap {
 
             long addNode(long nodeId) {
                 this.assertIsUnderLock();
-                long mappedId = mapping.getIfAbsent(nodeId, IdMap.NOT_FOUND);
-                if (mappedId != IdMap.NOT_FOUND) {
+                long mappedId = mapping.getIfAbsent(nodeId, NodeTranslator.NOT_FOUND);
+                if (mappedId != NodeTranslator.NOT_FOUND) {
                     return -mappedId - 1;
                 }
                 mappedId = nextId.getAndIncrement();

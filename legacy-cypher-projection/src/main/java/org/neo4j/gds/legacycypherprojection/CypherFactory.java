@@ -126,9 +126,12 @@ public final class CypherFactory extends CSRGraphStoreFactory<GraphProjectFromCy
 
         baseDimensions.ifPresent(dimBuilder::from);
 
-        long highestPossibleNodeCount = Math.max(baseDimensions
-            .map(GraphDimensions::highestPossibleNodeCount)
-            .orElse(-1L), nodeEstimation.estimatedRows());
+        long highestPossibleNodeCount = Math.max(
+            baseDimensions
+                .map(GraphDimensions::highestPossibleNodeCount)
+                .orElse(-1L),
+            nodeEstimation.estimatedRows()
+        );
         long nodeCount = Math.max(
             baseDimensions.map(GraphDimensions::nodeCount).orElse(-1L),
             nodeEstimation.estimatedRows()
@@ -240,7 +243,7 @@ public final class CypherFactory extends CSRGraphStoreFactory<GraphProjectFromCy
 
                 var relationshipImportResult = new CypherRelationshipLoader(
                     cypherConfig.relationshipQuery(),
-                    nodes.idMap(),
+                    nodes.idMap().nodeTranslator(),
                     cypherConfig,
                     dependencyResolver,
                     progressTracker

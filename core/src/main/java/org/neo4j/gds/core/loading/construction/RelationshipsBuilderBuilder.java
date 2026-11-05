@@ -53,7 +53,7 @@ public final class RelationshipsBuilderBuilder {
     public RelationshipsBuilderBuilder nodes(IdMap nodes) {
         Objects.requireNonNull(nodes);
         // the id map can be filtered, relationships are sized for the root id map
-        this.nodeTranslator = PartialNodeTranslator.of(nodes::toMappedNodeId, nodes.rootNodeMapping().rootNodeCount());
+        this.nodeTranslator = nodes.nodeTranslator();
         return this;
     }
 

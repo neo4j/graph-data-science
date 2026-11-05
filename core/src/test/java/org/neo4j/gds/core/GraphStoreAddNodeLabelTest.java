@@ -79,8 +79,8 @@ class GraphStoreAddNodeLabelTest {
         graphStore.addNodeLabel(newLabel);
         var nodes = graphStore.nodes();
         var labelInformation = nodes.labelInformation();
-        labelInformation.addNodeIdToLabel(nodes.toMappedNodeId(b), newLabel);
-        labelInformation.addNodeIdToLabel(nodes.toMappedNodeId(c), newLabel);
+        labelInformation.addNodeIdToLabel(nodes.nodeTranslator().toMappedNodeId(b), newLabel);
+        labelInformation.addNodeIdToLabel(nodes.nodeTranslator().toMappedNodeId(c), newLabel);
 
         // Assert
         // the node schema should have the node label

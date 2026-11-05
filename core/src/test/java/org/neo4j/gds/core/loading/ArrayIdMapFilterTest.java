@@ -71,7 +71,7 @@ class ArrayIdMapFilterTest {
         assertThat(filteredTranslator.toMappedNodeId(104)).isEqualTo(2);
         assertThat(rootNodeMapping.containsRootNodeId(4)).isTrue();
         assertThat(rootNodeMapping.containsRootNodeId(5)).isFalse();
-        assertThat(filteredTranslator.highestOriginalId()).isEqualTo(rootIdMap.highestOriginalId());
+        assertThat(filteredTranslator.highestOriginalId()).isEqualTo(rootIdMap.nodeTranslator().highestOriginalId());
     }
 
     @Test

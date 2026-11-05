@@ -187,7 +187,7 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
 
         Map<PropertyMapping, NodePropertyValues> nodeProperties = nodePropertyImporter == null
             ? new HashMap<>()
-            : nodePropertyImporter.result(idMap);
+            : nodePropertyImporter.result(idMap.nodeTranslator());
 
         return Nodes.of(
             idMap,

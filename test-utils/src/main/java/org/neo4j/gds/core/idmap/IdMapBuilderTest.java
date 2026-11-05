@@ -46,7 +46,7 @@ import java.util.stream.Collectors;
 import java.util.stream.LongStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.neo4j.gds.api.nodes.IdMap.NOT_FOUND;
+import static org.neo4j.gds.api.nodes.NodeTranslator.NOT_FOUND;
 
 public abstract class IdMapBuilderTest {
 
@@ -86,9 +86,9 @@ public abstract class IdMapBuilderTest {
         var idMap = buildIdMapFrom(new long[]{42L}, new Concurrency(1));
 
         assertThat(idMap.nodeCount()).isEqualTo(1);
-        assertThat(idMap.toMappedNodeId(42)).isEqualTo(0);
-        assertThat(idMap.toOriginalNodeId(0)).isEqualTo(42);
-        assertThat(idMap.highestOriginalId()).isEqualTo(42);
+        assertThat(idMap.nodeTranslator().toMappedNodeId(42)).isEqualTo(0);
+        assertThat(idMap.nodeTranslator().toOriginalNodeId(0)).isEqualTo(42);
+        assertThat(idMap.nodeTranslator().highestOriginalId()).isEqualTo(42);
     }
 
     @Property(tries = TRIES)
@@ -118,7 +118,7 @@ public abstract class IdMapBuilderTest {
         assertThat(idMap.nodeCount()).as("node count").isEqualTo(originalIds.length);
         Arrays.stream(originalIds)
             .forEach(
-                originalId -> assertThat(idMap.containsOriginalId(originalId))
+                originalId -> assertThat(idMap.nodeTranslator().containsOriginalId(originalId))
                     .as(originalId + " is contained in IdMap")
                     .isTrue()
             );
@@ -131,7 +131,7 @@ public abstract class IdMapBuilderTest {
             .range(0, originalIds.length)
             .map(__ -> rng.nextLong(highestOriginalId + 1))
             .filter(id -> Arrays.binarySearch(originalIds, id) < 0)
-            .forEach(id -> assertThat(idMap.containsOriginalId(id)).isFalse());
+            .forEach(id -> assertThat(idMap.nodeTranslator().containsOriginalId(id)).isFalse());
     }
 
     @Property(tries = TRIES)
@@ -144,7 +144,8 @@ public abstract class IdMapBuilderTest {
         var originalIds = generateShuffledIds(idOffset, nodeCount, seed);
         var idMapAndHighestId = buildFrom(originalIds, concurrency);
 
-        assertThat(idMapAndHighestId.idMap().highestOriginalId()).isEqualTo(idMapAndHighestId.highestOriginalId());
+        assertThat(idMapAndHighestId.idMap().nodeTranslator().highestOriginalId())
+            .isEqualTo(idMapAndHighestId.highestOriginalId());
     }
 
     @Property(tries = TRIES)
@@ -162,7 +163,7 @@ public abstract class IdMapBuilderTest {
         Arrays.fill(mappedNodeIds, NOT_FOUND);
 
         for (int i = 0; i < originalIds.length; i++) {
-            var mappedNodeId = idMap.toMappedNodeId(originalIds[i]);
+            var mappedNodeId = idMap.nodeTranslator().toMappedNodeId(originalIds[i]);
             assertThat(mappedNodeId).isNotEqualTo(NOT_FOUND);
             mappedNodeIds[i] = mappedNodeId;
         }
@@ -210,7 +211,7 @@ public abstract class IdMapBuilderTest {
         Arrays.fill(actualOriginalIds, -1);
 
         for (int mappedId = 0; mappedId < idMap.nodeCount(); mappedId++) {
-            actualOriginalIds[mappedId] = idMap.toOriginalNodeId(mappedId);
+            actualOriginalIds[mappedId] = idMap.nodeTranslator().toOriginalNodeId(mappedId);
         }
 
         Arrays.sort(originalIds);
@@ -249,10 +250,11 @@ public abstract class IdMapBuilderTest {
         var idMap = idMapBuilder.build(LabelInformationBuilders.allNodes(), highestOriginalId, concurrency);
 
         assertThat(idMap.nodeCount()).as("node count").isEqualTo(nodeCount);
-        assertThat(idMap.highestOriginalId()).as("highest original id").isEqualTo(highestOriginalId);
+        assertThat(idMap.nodeTranslator().highestOriginalId()).as("highest original id").isEqualTo(highestOriginalId);
 
         for (long originalId : originalIds) {
-            assertThat(idMap.containsOriginalId(originalId)).as("contains original id " + originalId).isTrue();
+            assertThat(idMap.nodeTranslator().containsOriginalId(originalId)).as("contains original id " + originalId)
+                .isTrue();
         }
     }
 
@@ -284,7 +286,7 @@ public abstract class IdMapBuilderTest {
         }).idMap();
 
         for (int mappedNodeId = 0; mappedNodeId < idMap.nodeCount(); mappedNodeId++) {
-            var originalNodeId = idMap.toOriginalNodeId(mappedNodeId);
+            var originalNodeId = idMap.nodeTranslator().toOriginalNodeId(mappedNodeId);
             assertThat(idMap.labelInformation().nodeLabelsForNodeId(mappedNodeId))
                 .containsAll(expectedLabels.get(originalNodeId));
         }

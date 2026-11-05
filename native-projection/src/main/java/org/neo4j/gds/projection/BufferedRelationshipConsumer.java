@@ -23,7 +23,7 @@ import org.neo4j.gds.api.NodeIdMapper;
 import org.neo4j.gds.core.loading.RelationshipsBatchBuffer;
 import org.neo4j.storageengine.api.Reference;
 
-import static org.neo4j.gds.api.nodes.IdMap.NOT_FOUND;
+import static org.neo4j.gds.api.nodes.NodeTranslator.NOT_FOUND;
 import static org.neo4j.gds.core.loading.LoadingExceptions.validateSourceNodeIsLoaded;
 import static org.neo4j.gds.core.loading.LoadingExceptions.validateTargetNodeIsLoaded;
 import static org.neo4j.token.api.TokenConstants.ANY_RELATIONSHIP_TYPE;
@@ -40,7 +40,12 @@ public final class BufferedRelationshipConsumer implements StoreScanner.RecordCo
         return of(toMappedNodeId, type, capacity, true);
     }
 
-    static BufferedRelationshipConsumer of(NodeIdMapper toMappedNodeId, int type, int capacity, boolean skipDanglingRelationships) {
+    static BufferedRelationshipConsumer of(
+        NodeIdMapper toMappedNodeId,
+        int type,
+        int capacity,
+        boolean skipDanglingRelationships
+    ) {
         var buffer = RelationshipsBatchBuffer.of(capacity, Reference.class);
         return new BufferedRelationshipConsumer(buffer, toMappedNodeId, type, skipDanglingRelationships);
     }

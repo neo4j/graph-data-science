@@ -25,7 +25,7 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.relationships.RelationshipCursor;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -92,7 +92,7 @@ class NodeFilteredGraphTest {
                 assertThat(filteredNodeTranslator.toOriginalNodeId(filteredNodeId))
                     .isEqualTo(unfilteredNodeTranslator.toOriginalNodeId(nodeId));
             } else {
-                assertThat(filteredNodeId).isEqualTo(IdMap.NOT_FOUND);
+                assertThat(filteredNodeId).isEqualTo(NodeTranslator.NOT_FOUND);
             }
 
             return true;
@@ -237,7 +237,7 @@ class NodeFilteredGraphTest {
         assertThat(
             graphStore.nodes()
                 .labelInformation()
-                .nodeLabelsForNodeId(graphStore.nodes().toMappedNodeId(idFunction.of("b")))
+                .nodeLabelsForNodeId(graphStore.nodeTranslator().toMappedNodeId(idFunction.of("b")))
         )
             .containsExactlyInAnyOrder(person, ignore);
 

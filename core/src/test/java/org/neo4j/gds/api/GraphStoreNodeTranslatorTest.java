@@ -37,13 +37,13 @@ class GraphStoreNodeTranslatorTest {
 
     @GdlGraph(idOffset = 1337)
     static String GDL = " (x:Ignore)," +
-                        " (a:Person)," +
-                        " (b:Ignore:Person)," +
-                        " (c:Person)," +
-                        " (y:Ignore)," +
-                        " (a)-->(b)," +
-                        " (b)-->(c)," +
-                        " (x)-->(y)";
+        " (a:Person)," +
+        " (b:Ignore:Person)," +
+        " (c:Person)," +
+        " (y:Ignore)," +
+        " (a)-->(b)," +
+        " (b)-->(c)," +
+        " (x)-->(y)";
 
     @Inject
     private GraphStore graphStore;
@@ -84,12 +84,12 @@ class GraphStoreNodeTranslatorTest {
 
     private void assertTranslatesLike(NodeTranslator translator, Graph filteredGraph) {
         assertThat(translator.nodeCount()).isEqualTo(3L);
-        assertThat(translator.typeId()).isEqualTo(graphStore.nodes().typeId());
-        assertThat(translator.highestOriginalId()).isEqualTo(graphStore.nodes().highestOriginalId());
+        assertThat(translator.typeId()).isEqualTo(graphStore.nodeTranslator().typeId());
+        assertThat(translator.highestOriginalId()).isEqualTo(graphStore.nodeTranslator().highestOriginalId());
 
         filteredGraph.forEachNode(filteredNodeId -> {
             var rootNodeId = filteredGraph.rootNodeMapping().toRootNodeId(filteredNodeId);
-            var originalNodeId = graphStore.nodes().toOriginalNodeId(rootNodeId);
+            var originalNodeId = graphStore.nodeTranslator().toOriginalNodeId(rootNodeId);
             assertThat(translator.toOriginalNodeId(filteredNodeId)).isEqualTo(originalNodeId);
             assertThat(translator.toMappedNodeId(originalNodeId)).isEqualTo(filteredNodeId);
             assertThat(translator.containsOriginalId(originalNodeId)).isTrue();

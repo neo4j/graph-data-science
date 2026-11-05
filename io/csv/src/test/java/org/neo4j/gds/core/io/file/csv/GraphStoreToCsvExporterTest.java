@@ -182,11 +182,11 @@ class GraphStoreToCsvExporterTest extends CsvTest {
 
         // Assert label mappings
         CsvTestSupport.assertFileContent(tempDir, "label-mappings.csv", """
-                index,label
-                label1,Bar
-                label2,Baz
-                label3,Foo
-                """);
+            index,label
+            label1,Bar
+            label2,Baz
+            label3,Foo
+            """);
 
         assertHeaderFile("nodes_label1_label2_header.csv", NODE_COLUMNS, abSchema);
         assertDataContent(
@@ -486,9 +486,9 @@ class GraphStoreToCsvExporterTest extends CsvTest {
                     graphStore.databaseInfo().databaseId().databaseName(),
                     graphStore.databaseInfo().databaseLocation().name(),
                     "",
-                    graphStore.nodes().typeId(),
+                    graphStore.nodeTranslator().typeId(),
                     Long.toString(graphStore.nodeCount()),
-                    Long.toString(graphStore.nodes().highestOriginalId()),
+                    Long.toString(graphStore.nodeTranslator().highestOriginalId()),
                     CsvMapUtil.relationshipCountsToString(
                         Map.of(RelationshipType.of("REL2"), 6L, RelationshipType.of("REL1"), 6L)
                     ),

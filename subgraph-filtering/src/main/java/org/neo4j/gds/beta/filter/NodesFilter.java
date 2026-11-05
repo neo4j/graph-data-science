@@ -23,6 +23,7 @@ import com.carrotsearch.hppc.AbstractIterator;
 import org.neo4j.gds.api.DefaultValue;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodeProperty;
 import org.neo4j.gds.api.properties.nodes.NodePropertyStore;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
@@ -69,7 +70,7 @@ public final class NodesFilter {
         ExecutorService executorService,
         ProgressTracker progressTracker
     ) {
-        var inputNodes = inputGraphStore.nodes();
+        var inputNodes = inputGraphStore.nodeTranslator();
 
         var nodesBuilder = GraphFactory.initNodesBuilder()
             .idMapBuilderType(inputNodes.typeId())
@@ -107,7 +108,7 @@ public final class NodesFilter {
         progressTracker.beginSubTask();
         var filteredNodePropertyStores = filterNodeProperties(
             inputGraphStore,
-            filteredIdMap,
+            filteredIdMap.nodeTranslator(),
             concurrency,
             progressTracker
         );
@@ -118,23 +119,23 @@ public final class NodesFilter {
 
     public static NodePropertyStore filterNodeProperties(
         GraphStore inputGraphStore,
-        IdMap filteredIdMap,
+        NodeTranslator filteredNodeTranslator,
         Concurrency concurrency,
         ProgressTracker progressTracker
     ) {
         var propertyKeys = inputGraphStore.nodePropertyKeys();
 
-        progressTracker.beginSubTask(filteredIdMap.nodeCount() * propertyKeys.size());
+        progressTracker.beginSubTask(filteredNodeTranslator.nodeCount() * propertyKeys.size());
 
         var builder = NodePropertyStore.builder();
-        var filteredNodeCount = filteredIdMap.nodeCount();
-        var inputMapping = inputGraphStore.nodes();
+        var filteredNodeCount = filteredNodeTranslator.nodeCount();
+        var inputNodeTranslator = inputGraphStore.nodeTranslator();
 
         propertyKeys.forEach(propertyKey -> {
             var nodeProperty = inputGraphStore.nodeProperty(propertyKey);
 
             NodePropertiesBuilder<?> nodePropertiesBuilder = getPropertiesBuilder(
-                inputMapping,
+                inputNodeTranslator,
                 nodeProperty.values(),
                 concurrency
             );
@@ -144,7 +145,8 @@ public final class NodesFilter {
                 concurrency,
                 TerminationFlag.RUNNING_TRUE,
                 filteredNode -> {
-                    var inputNode = inputMapping.toMappedNodeId(filteredIdMap.toOriginalNodeId(filteredNode));
+                    var inputNode = inputNodeTranslator
+                        .toMappedNodeId(filteredNodeTranslator.toOriginalNodeId(filteredNode));
                     nodePropertiesBuilder.accept(inputNode, filteredNode);
                     progressTracker.onProgress();
                 }
@@ -155,7 +157,7 @@ public final class NodesFilter {
                 NodeProperty.of(
                     propertyKey,
                     nodeProperty.propertyState(),
-                    nodePropertiesBuilder.build(filteredNodeCount, filteredIdMap)
+                    nodePropertiesBuilder.build(filteredNodeCount, filteredNodeTranslator)
                 )
             );
         });
@@ -164,7 +166,7 @@ public final class NodesFilter {
     }
 
     private static NodePropertiesBuilder<?> getPropertiesBuilder(
-        IdMap idMap,
+        NodeTranslator nodeTranslator,
         NodePropertyValues inputNodePropertyValues,
         Concurrency concurrency
     ) {
@@ -178,7 +180,8 @@ public final class NodesFilter {
                     @Override
                     public void accept(long inputNode, long filteredNode) {
 
-                        propertyBuilder.set(idMap.toOriginalNodeId(inputNode), inputProperties.longValue(inputNode));
+                        propertyBuilder
+                            .set(nodeTranslator.toOriginalNodeId(inputNode), inputProperties.longValue(inputNode));
                     }
                 };
             }
@@ -190,7 +193,8 @@ public final class NodesFilter {
                 yield new NodePropertiesBuilder<>(inputNodePropertyValues, doubleNodePropertiesBuilder) {
                     @Override
                     public void accept(long inputNode, long filteredNode) {
-                        propertyBuilder.set(idMap.toOriginalNodeId(inputNode), inputProperties.doubleValue(inputNode));
+                        propertyBuilder
+                            .set(nodeTranslator.toOriginalNodeId(inputNode), inputProperties.doubleValue(inputNode));
                     }
                 };
             }
@@ -203,7 +207,7 @@ public final class NodesFilter {
                     @Override
                     public void accept(long inputNode, long filteredNode) {
                         propertyBuilder.set(
-                            idMap.toOriginalNodeId(inputNode),
+                            nodeTranslator.toOriginalNodeId(inputNode),
                             inputProperties.doubleArrayValue(inputNode)
                         );
                     }
@@ -219,7 +223,7 @@ public final class NodesFilter {
                     @Override
                     public void accept(long inputNode, long filteredNode) {
                         propertyBuilder.set(
-                            idMap.toOriginalNodeId(inputNode),
+                            nodeTranslator.toOriginalNodeId(inputNode),
                             inputProperties.floatArrayValue(inputNode)
                         );
                     }
@@ -235,7 +239,7 @@ public final class NodesFilter {
                     @Override
                     public void accept(long inputNode, long filteredNode) {
                         propertyBuilder.set(
-                            idMap.toOriginalNodeId(inputNode),
+                            nodeTranslator.toOriginalNodeId(inputNode),
                             inputProperties.longArrayValue(inputNode)
                         );
                     }
@@ -251,7 +255,7 @@ public final class NodesFilter {
                     @Override
                     public void accept(long inputNode, long filteredNode) {
                         propertyBuilder.set(
-                            idMap.toOriginalNodeId(inputNode),
+                            nodeTranslator.toOriginalNodeId(inputNode),
                             inputProperties.floatArrayValue(inputNode)
                         );
                     }
@@ -267,7 +271,7 @@ public final class NodesFilter {
                     @Override
                     public void accept(long inputNode, long filteredNode) {
                         propertyBuilder.set(
-                            idMap.toOriginalNodeId(inputNode),
+                            nodeTranslator.toOriginalNodeId(inputNode),
                             inputProperties.doubleArrayValue(inputNode)
                         );
                     }
@@ -337,12 +341,14 @@ public final class NodesFilter {
 
         @Override
         public void run() {
-            var idMap = inputGraphStore.nodes();
+            var nodeTranslator = inputGraphStore.nodeTranslator();
+            var labelInformation = inputGraphStore.nodes().labelInformation();
+
             partition.consume(node -> {
                 nodeContext.init(node);
                 if (expression.evaluate(nodeContext) == Expression.TRUE) {
-                    var originalId = idMap.toOriginalNodeId(node);
-                    var labels = NodeLabelTokens.of(idMap.labelInformation().nodeLabelsForNodeId(node));
+                    var originalId = nodeTranslator.toOriginalNodeId(node);
+                    var labels = NodeLabelTokens.of(labelInformation.nodeLabelsForNodeId(node));
                     nodesBuilder.addNode(originalId, labels);
                 }
                 progressTracker.onProgress();
@@ -361,8 +367,8 @@ public final class NodesFilter {
 
         public abstract void accept(long inputNode, long filteredNode);
 
-        public NodePropertyValues build(long size, IdMap idMap) {
-            return propertyBuilder.build(size, idMap::toMappedNodeId, idMap.highestOriginalId());
+        public NodePropertyValues build(long size, NodeTranslator nodeTranslator) {
+            return propertyBuilder.build(size, nodeTranslator::toMappedNodeId, nodeTranslator.highestOriginalId());
         }
     }
 }

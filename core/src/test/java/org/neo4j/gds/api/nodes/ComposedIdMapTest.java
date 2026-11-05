@@ -99,12 +99,12 @@ class ComposedIdMapTest {
     @Test
     void shouldDelegateTranslationAndLabels() {
         var idMap = idMap(10, 100);
-        assertThat(idMap.typeId()).isEqualTo("list");
+        assertThat(idMap.nodeTranslator().typeId()).isEqualTo("list");
         assertThat(idMap.nodeCount()).isEqualTo(10);
-        assertThat(idMap.toMappedNodeId(104)).isEqualTo(4);
-        assertThat(idMap.toOriginalNodeId(4)).isEqualTo(104);
-        assertThat(idMap.containsOriginalId(104)).isTrue();
-        assertThat(idMap.highestOriginalId()).isEqualTo(109);
+        assertThat(idMap.nodeTranslator().toMappedNodeId(104)).isEqualTo(4);
+        assertThat(idMap.nodeTranslator().toOriginalNodeId(4)).isEqualTo(104);
+        assertThat(idMap.nodeTranslator().containsOriginalId(104)).isTrue();
+        assertThat(idMap.nodeTranslator().highestOriginalId()).isEqualTo(109);
         assertThat(idMap.rootNodeMapping().rootNodeCount()).isEqualTo(10);
         assertThat(idMap.rootNodeMapping().toRootNodeId(7)).isEqualTo(7);
         assertThat(idMap.labelInformation().availableNodeLabels()).containsExactlyInAnyOrder(A, B);

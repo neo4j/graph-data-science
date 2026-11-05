@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.TestProgressTracker;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.beta.generator.PropertyProducer;
 import org.neo4j.gds.beta.generator.RandomGraphGeneratorBuilder;
 import org.neo4j.gds.beta.generator.RelationshipDistribution;
@@ -111,8 +111,9 @@ public class PeekPruningTest {
         var filtered = pruned.graph();
         var filteredNodeTranslator = pruned.nodeTranslator();
         assertThat(filtered.nodeCount()).isEqualTo(5);
-        assertThat(filteredNodeTranslator.toMappedNodeId(mappedIdFunction.of("i"))).isEqualTo(IdMap.NOT_FOUND);
-        assertThat(filteredNodeTranslator.toMappedNodeId(mappedIdFunction.of("c"))).isNotEqualTo(IdMap.NOT_FOUND);
+        assertThat(filteredNodeTranslator.toMappedNodeId(mappedIdFunction.of("i"))).isEqualTo(NodeTranslator.NOT_FOUND);
+        assertThat(filteredNodeTranslator.toMappedNodeId(mappedIdFunction.of("c")))
+            .isNotEqualTo(NodeTranslator.NOT_FOUND);
         Map<String, Set<String>> expectedGraph = Map.of(
             "c",
             Set.of("e"),

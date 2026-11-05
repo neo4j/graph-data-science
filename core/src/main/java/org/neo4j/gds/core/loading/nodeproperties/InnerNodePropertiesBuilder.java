@@ -20,7 +20,7 @@
 package org.neo4j.gds.core.loading.nodeproperties;
 
 import org.neo4j.gds.api.NodeIdMapper;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.collections.DrainingIterator;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -68,7 +68,7 @@ public interface InnerNodePropertiesBuilder {
                 for (int pageIndex = 0; pageIndex < end; pageIndex++) {
                     var neoId = offset + pageIndex;
                     var mappedId = toMappedNodeIdFn.map(neoId);
-                    if (mappedId == IdMap.NOT_FOUND) {
+                    if (mappedId == NodeTranslator.NOT_FOUND) {
                         continue;
                     }
                     var value = page[pageIndex];

@@ -153,7 +153,7 @@ public final class GraphStoreFilter {
     ) throws ParseException, SemanticErrors {
         var expressions = parseAndValidate(graphStore, config.nodeFilter(), config.relationshipFilter());
 
-        var inputNodes = graphStore.nodes();
+        var inputNodeTranslator = graphStore.nodeTranslator();
 
         progressTracker.beginSubTask();
         try {
@@ -169,8 +169,8 @@ public final class GraphStoreFilter {
             var filteredRelationships = RelationshipsFilter.filterRelationships(
                 graphStore,
                 expressions.relationshipExpression(),
-                inputNodes,
-                filteredNodes.idMap(),
+                inputNodeTranslator,
+                filteredNodes.idMap().nodeTranslator(),
                 config.typedConcurrency(),
                 config.parameters(),
                 executorService,

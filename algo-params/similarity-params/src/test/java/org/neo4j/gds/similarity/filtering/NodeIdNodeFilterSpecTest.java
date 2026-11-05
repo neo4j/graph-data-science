@@ -21,7 +21,7 @@ package org.neo4j.gds.similarity.filtering;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 
 import java.util.List;
 import java.util.Set;
@@ -40,11 +40,12 @@ class NodeIdNodeFilterSpecTest {
 
         var nodeIdNodeFilterSpec = new NodeIdNodeFilterSpec(Set.of(1L, 2L, 3L, 5L, 8L, 42L));
         var graphStoreMock = mock(GraphStore.class);
-        var nodesMock = mock(IdMap.class);
-        doReturn(true).when(nodesMock).containsOriginalId(anyLong());
-        when(graphStoreMock.nodes()).thenReturn(nodesMock);
+        var nodeTranslatorMock = mock(NodeTranslator.class);
+        doReturn(true).when(nodeTranslatorMock).containsOriginalId(anyLong());
+        when(graphStoreMock.nodeTranslator()).thenReturn(nodeTranslatorMock);
 
-        assertThatNoException().isThrownBy(() -> nodeIdNodeFilterSpec.validate(graphStoreMock, List.of(), "sourceNodeFilter"));
+        assertThatNoException()
+            .isThrownBy(() -> nodeIdNodeFilterSpec.validate(graphStoreMock, List.of(), "sourceNodeFilter"));
     }
 
     @Test
@@ -52,17 +53,18 @@ class NodeIdNodeFilterSpecTest {
 
         var nodeIdNodeFilterSpec = new NodeIdNodeFilterSpec(Set.of(1L, 2L, 3L, 5L, 8L, 42L));
         var graphStoreMock = mock(GraphStore.class);
-        var nodesMock = mock(IdMap.class);
-        doReturn(true).when(nodesMock).containsOriginalId(anyLong());
-        doReturn(false).when(nodesMock).containsOriginalId(3L);
-        doReturn(false).when(nodesMock).containsOriginalId(42L);
-        when(graphStoreMock.nodes()).thenReturn(nodesMock);
+        var nodeTranslatorMock = mock(NodeTranslator.class);
+        doReturn(true).when(nodeTranslatorMock).containsOriginalId(anyLong());
+        doReturn(false).when(nodeTranslatorMock).containsOriginalId(3L);
+        doReturn(false).when(nodeTranslatorMock).containsOriginalId(42L);
+        when(graphStoreMock.nodeTranslator()).thenReturn(nodeTranslatorMock);
 
         assertThatThrownBy(
             () -> nodeIdNodeFilterSpec.validate(graphStoreMock, List.of(), "sourceNodeFilter")
         ).isInstanceOf(IllegalArgumentException.class)
             .hasMessageStartingWith(
-                "Invalid configuration value `sourceNodeFilter`, the following nodes are missing from the graph: [")
+                "Invalid configuration value `sourceNodeFilter`, the following nodes are missing from the graph: ["
+            )
             .hasMessageContaining("3")
             .hasMessageContaining("42")
             .hasMessageEndingWith("]");

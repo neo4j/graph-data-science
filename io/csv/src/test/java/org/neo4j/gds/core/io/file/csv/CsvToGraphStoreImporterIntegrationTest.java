@@ -51,8 +51,7 @@ import static org.neo4j.gds.TestSupport.assertGraphEquals;
 
 class CsvToGraphStoreImporterIntegrationTest {
 
-    private static final String GRAPH_WITH_PROPERTIES =
-        "CREATE" +
+    private static final String GRAPH_WITH_PROPERTIES = "CREATE" +
         //                                      This triggers jackson wrapping the values in quotes
         "  (a:A:B { averylongpropertynamegreaterthantwentyfour: 0, prop2: 42, prop3: [0.30000001192092896D, 0.20000000298023224D]})" +
         ", (b:A:B { averylongpropertynamegreaterthantwentyfour: 1, prop2: 43})" +
@@ -65,19 +64,18 @@ class CsvToGraphStoreImporterIntegrationTest {
         ", (c)-[:REL2 { prop3: 4, prop4: 46 }]->(d)" +
         ", (d)-[:REL2 { prop3: 5, prop4: 47 }]->(a)";
 
-    private static final String GRAPH_WITH_UNDERSCORE_LABELS =
-        "CREATE" +
-            //                                      This triggers jackson wrapping the values in quotes
-            "  (a:A_B { averylongpropertynamegreaterthantwentyfour: 0, prop2: 42, prop3: [0.30000001192092896D, 0.20000000298023224D]})" +
-            ", (b:A:B { averylongpropertynamegreaterthantwentyfour: 1, prop2: 43})" +
-            ", (c:A:C { averylongpropertynamegreaterthantwentyfour: 2, prop2: 44, prop3: [-0.04D] })" +
-            ", (d:B { averylongpropertynamegreaterthantwentyfour: 3 })" +
-            ", (a)-[:REL1 { prop1: 0, prop2: 42 }]->(a)" +
-            ", (a)-[:REL1 { prop1: 1, prop2: 43 }]->(b)" +
-            ", (b)-[:REL1 { prop1: 2, prop2: 44 }]->(a)" +
-            ", (b)-[:REL2 { prop3: 3, prop4: 45 }]->(c)" +
-            ", (c)-[:REL2 { prop3: 4, prop4: 46 }]->(d)" +
-            ", (d)-[:REL2 { prop3: 5, prop4: 47 }]->(a)";
+    private static final String GRAPH_WITH_UNDERSCORE_LABELS = "CREATE" +
+        //                                      This triggers jackson wrapping the values in quotes
+        "  (a:A_B { averylongpropertynamegreaterthantwentyfour: 0, prop2: 42, prop3: [0.30000001192092896D, 0.20000000298023224D]})" +
+        ", (b:A:B { averylongpropertynamegreaterthantwentyfour: 1, prop2: 43})" +
+        ", (c:A:C { averylongpropertynamegreaterthantwentyfour: 2, prop2: 44, prop3: [-0.04D] })" +
+        ", (d:B { averylongpropertynamegreaterthantwentyfour: 3 })" +
+        ", (a)-[:REL1 { prop1: 0, prop2: 42 }]->(a)" +
+        ", (a)-[:REL1 { prop1: 1, prop2: 43 }]->(b)" +
+        ", (b)-[:REL1 { prop1: 2, prop2: 44 }]->(a)" +
+        ", (b)-[:REL2 { prop3: 3, prop4: 45 }]->(c)" +
+        ", (c)-[:REL2 { prop3: 4, prop4: 46 }]->(d)" +
+        ", (d)-[:REL2 { prop3: 5, prop4: 47 }]->(a)";
 
 
     @TempDir
@@ -265,15 +263,17 @@ class CsvToGraphStoreImporterIntegrationTest {
         );
         var userGraphStore = importer.run();
 
-        assertThat(userGraphStore.graphStore().nodes().typeId()).isEqualTo(expectedTypeId);
+        assertThat(userGraphStore.graphStore().nodeTranslator().typeId()).isEqualTo(expectedTypeId);
     }
 
     @Test
     void shouldImportRemoteGraphStore() {
-        var graphStore = new RemoteDatabaseGraphStoreWrapper(GdlFactory.builder()
-            .gdlGraph("()-[]->()")
-            .build()
-            .build());
+        var graphStore = new RemoteDatabaseGraphStoreWrapper(
+            GdlFactory.builder()
+                .gdlGraph("()-[]->()")
+                .build()
+                .build()
+        );
 
         var requestCorrelationId = PlainSimpleRequestCorrelationId.create();
 

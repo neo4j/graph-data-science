@@ -24,7 +24,7 @@ import com.carrotsearch.hppc.ObjectLongHashMap;
 import com.carrotsearch.hppc.ObjectLongMap;
 import com.carrotsearch.hppc.procedures.ObjectLongProcedure;
 import org.eclipse.collections.impl.collection.mutable.AbstractMultiReaderMutableCollection;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.mem.BitUtil;
@@ -60,7 +60,7 @@ public final class ShardedByteArrayLongMap {
 
     public long toMappedNodeId(byte[] nodeId) {
         var shard = findShard(nodeId, this.originalNodeMappingShards, this.shardShift);
-        return shard.getOrDefault(nodeId, IdMap.NOT_FOUND);
+        return shard.getOrDefault(nodeId, NodeTranslator.NOT_FOUND);
     }
 
     public boolean contains(byte[] originalId) {
@@ -113,7 +113,8 @@ public final class ShardedByteArrayLongMap {
 
         // ignoring concurrency limitation 🤷
         Arrays.parallelSetAll(
-            mapShards, idx -> {
+            mapShards,
+            idx -> {
                 var shard = shards[idx];
                 var mapping = shard.intoMapping();
                 mapping.forEach((ObjectLongProcedure<? super byte[]>) (originalId, mappedId) -> {
@@ -214,7 +215,7 @@ public final class ShardedByteArrayLongMap {
          * Add a node to the mapping.
          *
          * @return {@code mappedId >= 0} if the node was added,
-         *     or {@code -(mappedId) - 1} if the node was already mapped.
+         *         or {@code -(mappedId) - 1} if the node was already mapped.
          */
         public long addNode(byte[] nodeId) {
             var shard = findShard(nodeId, this.shards, this.shardShift);

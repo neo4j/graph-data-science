@@ -54,15 +54,17 @@ class FilteredKnnBaseConfigTest {
     @MethodSource("configs")
     void shouldAcceptValidSourceNodeFilter(Function<CypherMapWrapper, FilteredKnnBaseConfig> configFunction) {
         assertThatNoException().isThrownBy(
-            () ->
-                configFunction.apply(
-                    CypherMapWrapper.create(
-                        Map.of(
-                            "nodeProperties", List.of("dummy"),
-                            "sourceNodeFilter", List.of(idFunction.of("a"))
-                        )
+            () -> configFunction.apply(
+                CypherMapWrapper.create(
+                    Map.of(
+                        "nodeProperties",
+                        List.of("dummy"),
+                        "sourceNodeFilter",
+                        List.of(idFunction.of("a"))
                     )
-                ).validateSourceNodeFilter(
+                )
+            )
+                .validateSourceNodeFilter(
                     graphStore,
                     List.of(),
                     List.of()
@@ -74,15 +76,17 @@ class FilteredKnnBaseConfigTest {
     @MethodSource("configs")
     void shouldAcceptValidTargetNodeFilter(Function<CypherMapWrapper, FilteredKnnBaseConfig> configFunction) {
         assertThatNoException().isThrownBy(
-            () ->
-                configFunction.apply(
-                    CypherMapWrapper.create(
-                        Map.of(
-                            "nodeProperties", List.of("dummy"),
-                            "targetNodeFilter", List.of(idFunction.of("a"))
-                        )
+            () -> configFunction.apply(
+                CypherMapWrapper.create(
+                    Map.of(
+                        "nodeProperties",
+                        List.of("dummy"),
+                        "targetNodeFilter",
+                        List.of(idFunction.of("a"))
                     )
-                ).validateTargetNodeFilter(
+                )
+            )
+                .validateTargetNodeFilter(
                     graphStore,
                     List.of(),
                     List.of()
@@ -98,18 +102,24 @@ class FilteredKnnBaseConfigTest {
             () -> configFunction.apply(
                 CypherMapWrapper.create(
                     Map.of(
-                        "nodeProperties", List.of("dummy"),
-                        "sourceNodeFilter", List.of(idFunction.of("a"), missingNode) // one existing, one missing
+                        "nodeProperties",
+                        List.of("dummy"),
+                        "sourceNodeFilter",
+                        List.of(idFunction.of("a"), missingNode) // one existing, one missing
                     )
                 )
-            ).validateSourceNodeFilter(
-                graphStore,
-                List.of(),
-                List.of()
             )
+                .validateSourceNodeFilter(
+                    graphStore,
+                    List.of(),
+                    List.of()
+                )
         ).isInstanceOf(IllegalArgumentException.class)
             .hasMessage(
-                "Invalid configuration value `sourceNodeFilter`, the following nodes are missing from the graph: [" + missingNode + "]");
+                "Invalid configuration value `sourceNodeFilter`, the following nodes are missing from the graph: [" +
+                    missingNode +
+                    "]"
+            );
     }
 
     @ParameterizedTest
@@ -119,8 +129,10 @@ class FilteredKnnBaseConfigTest {
         var missingNode = missingNode();
         var userInput = CypherMapWrapper.create(
             Map.of(
-                "nodeProperties", List.of("dummy"),
-                "targetNodeFilter", List.of(idFunction.of("a"), missingNode) // one existing, one missing
+                "nodeProperties",
+                List.of("dummy"),
+                "targetNodeFilter",
+                List.of(idFunction.of("a"), missingNode) // one existing, one missing
             )
         );
 
@@ -133,17 +145,24 @@ class FilteredKnnBaseConfigTest {
                 )
         ).isInstanceOf(IllegalArgumentException.class)
             .hasMessage(
-                "Invalid configuration value `targetNodeFilter`, the following nodes are missing from the graph: [" + missingNode + "]");
+                "Invalid configuration value `targetNodeFilter`, the following nodes are missing from the graph: [" +
+                    missingNode +
+                    "]"
+            );
     }
 
     @ParameterizedTest
     @MethodSource("configs")
-    void shouldRejectSourceNodeFilterWithMissingNodeLabel(Function<CypherMapWrapper, FilteredKnnBaseConfig> configFunction) {
+    void shouldRejectSourceNodeFilterWithMissingNodeLabel(
+        Function<CypherMapWrapper, FilteredKnnBaseConfig> configFunction
+    ) {
 
         var userInput = CypherMapWrapper.create(
             Map.of(
-                "nodeProperties", List.of("dummy"),
-                "sourceNodeFilter", "BogusNodeLabel"
+                "nodeProperties",
+                List.of("dummy"),
+                "sourceNodeFilter",
+                "BogusNodeLabel"
             )
         );
 
@@ -156,18 +175,23 @@ class FilteredKnnBaseConfigTest {
                 )
         ).isInstanceOf(IllegalArgumentException.class)
             .hasMessage(
-                "Invalid configuration value 'sourceNodeFilter', the node label `BogusNodeLabel` is missing from the graph.");
+                "Invalid configuration value 'sourceNodeFilter', the node label `BogusNodeLabel` is missing from the graph."
+            );
     }
 
     @ParameterizedTest
     @MethodSource("configs")
-    void shouldRejectTargetNodeFilterWithMissingNodeLabel(Function<CypherMapWrapper, FilteredKnnBaseConfig> configFunction) {
+    void shouldRejectTargetNodeFilterWithMissingNodeLabel(
+        Function<CypherMapWrapper, FilteredKnnBaseConfig> configFunction
+    ) {
 
         var missingNode = missingNode();
         var userInput = CypherMapWrapper.create(
             Map.of(
-                "nodeProperties", List.of("dummy"),
-                "targetNodeFilter", "BogusNodeLabel"
+                "nodeProperties",
+                List.of("dummy"),
+                "targetNodeFilter",
+                "BogusNodeLabel"
             )
         );
 
@@ -180,7 +204,8 @@ class FilteredKnnBaseConfigTest {
                 )
         ).isInstanceOf(IllegalArgumentException.class)
             .hasMessage(
-                "Invalid configuration value 'targetNodeFilter', the node label `BogusNodeLabel` is missing from the graph.");
+                "Invalid configuration value 'targetNodeFilter', the node label `BogusNodeLabel` is missing from the graph."
+            );
     }
 
 
@@ -210,7 +235,8 @@ class FilteredKnnBaseConfigTest {
             .longs(
                 0,
                 4_294_967_295L // a large-ish number that still fits in our id maps (Math.pow(2, 32) - 1)
-            ).filter(l -> !graphStore.nodes().containsOriginalId(l))
+            )
+            .filter(l -> !graphStore.nodeTranslator().containsOriginalId(l))
             .limit(1)
             .findFirst()
             .getAsLong();

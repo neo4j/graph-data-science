@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.PropertyState;
 import org.neo4j.gds.api.nodes.ComposedIdMap;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.loading.construction.NodeLabelTokens;
 
@@ -71,7 +71,7 @@ class LazyShardedIdMapTest {
         assertThat(idMap.nodeCount()).isEqualTo(nodeCount);
 
         for (long original = 0; original < nodeCount; original++) {
-            long mapped = idMap.toMappedNodeId(original);
+            long mapped = idMap.nodeTranslator().toMappedNodeId(original);
             var expected = (original % 2 == 0) ? even : odd;
             var unexpected = (original % 2 == 0) ? odd : even;
             assertThat(idMap.labelInformation().hasLabel(mapped, expected))
@@ -95,9 +95,10 @@ class LazyShardedIdMapTest {
         var idMap = result.idMap();
 
         assertThat(idMap).isInstanceOf(ComposedIdMap.class);
-        assertThat(idMap.typeId()).isEqualTo("sharded");
+        assertThat(idMap.nodeTranslator().typeId()).isEqualTo("sharded");
         assertThat(idMap.nodeCount()).isEqualTo(3);
-        assertThat(idMap.toOriginalNodeId(idMap.toMappedNodeId(2000))).isEqualTo(2000);
+        assertThat(idMap.nodeTranslator().toOriginalNodeId(idMap.nodeTranslator().toMappedNodeId(2000)))
+            .isEqualTo(2000);
     }
 
     @Test
@@ -106,7 +107,7 @@ class LazyShardedIdMapTest {
         builder.addNode(5, NodeLabelTokens.empty());
 
         var idMap = builder.build().idMap();
-        assertThat(idMap.toMappedNodeId(1337)).isEqualTo(IdMap.NOT_FOUND);
-        assertThat(idMap.containsOriginalId(1337)).isFalse();
+        assertThat(idMap.nodeTranslator().toMappedNodeId(1337)).isEqualTo(NodeTranslator.NOT_FOUND);
+        assertThat(idMap.nodeTranslator().containsOriginalId(1337)).isFalse();
     }
 }

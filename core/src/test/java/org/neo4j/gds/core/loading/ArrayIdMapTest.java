@@ -152,7 +152,7 @@ class ArrayIdMapTest {
             new Concurrency(1)
         );
 
-        assertThat(hugeIdMap.highestOriginalId()).isEqualTo(highestNeoId);
+        assertThat(hugeIdMap.nodeTranslator().highestOriginalId()).isEqualTo(highestNeoId);
     }
 
     private static @NonNull ComposedIdMap buildArrayIdMap() {

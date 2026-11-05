@@ -25,7 +25,7 @@ import org.neo4j.gds.NodeLabel;
  * Usually the IdMap is used to map between neo4j
  * node ids and consecutive mapped node ids.
  */
-public interface IdMap extends NodeTranslator, NodeIterator {
+public interface IdMap extends NodeIterator {
 
     /**
      * Defines the lower bound of mapped ids
@@ -47,9 +47,7 @@ public interface IdMap extends NodeTranslator, NodeIterator {
         return RootNodeMapping.identity(nodeCount());
     }
 
-    default NodeTranslator nodeTranslator() {
-        return this;
-    }
+    NodeTranslator nodeTranslator();
 
     LabelInformation labelInformation();
 

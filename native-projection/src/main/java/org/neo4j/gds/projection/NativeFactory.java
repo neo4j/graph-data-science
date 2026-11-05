@@ -22,7 +22,7 @@ package org.neo4j.gds.projection;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.api.CSRGraphStoreFactory;
 import org.neo4j.gds.api.GraphLoaderContext;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
 import org.neo4j.gds.core.RequestCorrelationId;
@@ -63,7 +63,13 @@ public final class NativeFactory extends CSRGraphStoreFactory<GraphProjectFromSt
             idGeneratorFactory
         ).call();
 
-        return nativeFactory(graphProjectFromStoreConfig, loadingContext, requestCorrelationId, graphDimensions, executorService);
+        return nativeFactory(
+            graphProjectFromStoreConfig,
+            loadingContext,
+            requestCorrelationId,
+            graphDimensions,
+            executorService
+        );
     }
 
     static NativeFactory nativeFactory(
@@ -142,13 +148,16 @@ public final class NativeFactory extends CSRGraphStoreFactory<GraphProjectFromSt
                 return entry.getValue().orientation() == Orientation.UNDIRECTED
                     ? relCount * 2
                     : relCount;
-            }).mapToLong(Long::longValue).sum();
+            })
+            .mapToLong(Long::longValue)
+            .sum();
 
         var concurrency = graphProjectConfig.readConcurrency();
 
         var task = Tasks.task(
             "Loading",
-            concurrency, Tasks.task("Nodes", concurrency, Tasks.leaf("Store Scan", concurrency, dimensions.nodeCount())),
+            concurrency,
+            Tasks.task("Nodes", concurrency, Tasks.leaf("Store Scan", concurrency, dimensions.nodeCount())),
             Tasks.task("Relationships", concurrency, Tasks.leaf("Store Scan", concurrency, relationshipCount))
         );
 
@@ -185,7 +194,7 @@ public final class NativeFactory extends CSRGraphStoreFactory<GraphProjectFromSt
             validate();
             var concurrency = graphProjectConfig.readConcurrency();
             Nodes nodes = loadNodes(concurrency);
-            RelationshipImportResult relationships = loadRelationships(nodes.idMap(), concurrency);
+            RelationshipImportResult relationships = loadRelationships(nodes.idMap().nodeTranslator(), concurrency);
             CSRGraphStore graphStore = createGraphStore(nodes, relationships);
 
             logLoadingSummary(graphStore);
@@ -227,7 +236,7 @@ public final class NativeFactory extends CSRGraphStoreFactory<GraphProjectFromSt
         }
     }
 
-    private RelationshipImportResult loadRelationships(IdMap idMap, Concurrency concurrency) {
+    private RelationshipImportResult loadRelationships(NodeTranslator nodeTranslator, Concurrency concurrency) {
         var scanningRelationshipsImporter = ScanningRelationshipsImporter.of(
             graphProjectConfig,
             log,
@@ -237,7 +246,7 @@ public final class NativeFactory extends CSRGraphStoreFactory<GraphProjectFromSt
             progressTracker,
             executorService,
             concurrency,
-            idMap
+            nodeTranslator
         );
 
         try {

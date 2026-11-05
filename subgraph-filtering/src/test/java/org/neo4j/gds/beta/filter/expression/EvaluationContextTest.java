@@ -80,7 +80,7 @@ public class EvaluationContextTest {
         List<String> expectedLabels
     ) {
         var context = new EvaluationContext.NodeEvaluationContext(graphStore, Map.of());
-        context.init(graphStore.nodes().toMappedNodeId(idFunction.of(variable)));
+        context.init(graphStore.nodeTranslator().toMappedNodeId(idFunction.of(variable)));
         assertThat(context.getProperty(propertyKey, valueType)).isEqualTo(expectedValue);
         assertThat(context.hasLabelsOrTypes(expectedLabels)).isTrue();
     }
@@ -96,7 +96,7 @@ public class EvaluationContextTest {
     @MethodSource("nodesNegative")
     void nodeEvaluationContextNegative(String variable, List<String> unExpectedLabels) {
         var context = new EvaluationContext.NodeEvaluationContext(graphStore, Map.of());
-        context.init(graphStore.nodes().toMappedNodeId(idFunction.of(variable)));
+        context.init(graphStore.nodeTranslator().toMappedNodeId(idFunction.of(variable)));
         assertThat(context.hasLabelsOrTypes(unExpectedLabels)).isFalse();
     }
 
@@ -116,7 +116,7 @@ public class EvaluationContextTest {
     @MethodSource("degrees")
     void degree(String variable, Collection<RelationshipType> types, int expectedDegree) {
         var context = new EvaluationContext.NodeEvaluationContext(graphStore, Map.of());
-        context.init(graphStore.nodes().toMappedNodeId(idFunction.of(variable)));
+        context.init(graphStore.nodeTranslator().toMappedNodeId(idFunction.of(variable)));
         assertThat(context.degree(types)).isEqualTo(expectedDegree);
     }
 

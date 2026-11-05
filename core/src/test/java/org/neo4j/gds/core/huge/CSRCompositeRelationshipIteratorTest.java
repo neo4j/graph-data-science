@@ -47,8 +47,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class CSRCompositeRelationshipIteratorTest {
     @GdlGraph
     @GdlGraph(graphNamePrefix = "inverse", indexInverse = true)
-    private static final String DB =
-        "  (a), (b), (c)" +
+    private static final String DB = "  (a), (b), (c)" +
         ", (a)-[:T1 {prop1: 42.0D, prop2: 84.0D, prop3: 1337.0D}]->(b)" +
         ", (b)-[:T1 {prop1: 1.0D, prop2: 2.0D, prop3: 3.0D}]->(a)" +
         ", (b)-[:T1 {prop1: 4.0D, prop2: 5.0D, prop3: 6.0D}]->(c)" +
@@ -72,7 +71,7 @@ class CSRCompositeRelationshipIteratorTest {
 
     @Test
     void canIterateSingleProperty() {
-        IdFunction mappedId = name -> graphStore.nodes().toMappedNodeId(idFunction.of(name));
+        IdFunction mappedId = name -> graphStore.nodeTranslator().toMappedNodeId(idFunction.of(name));
 
         var iterator = graphStore.getCompositeRelationshipIterator(
             RelationshipType.of("T1"),
@@ -83,7 +82,8 @@ class CSRCompositeRelationshipIteratorTest {
             iterator,
             mappedId.of("a"),
             Map.of(
-                mappedId.of("b"), List.of(42.0D)
+                mappedId.of("b"),
+                List.of(42.0D)
             )
         );
 
@@ -91,15 +91,17 @@ class CSRCompositeRelationshipIteratorTest {
             iterator,
             mappedId.of("b"),
             Map.of(
-                mappedId.of("a"), List.of(1.0D),
-                mappedId.of("c"), List.of(4.0D)
+                mappedId.of("a"),
+                List.of(1.0D),
+                mappedId.of("c"),
+                List.of(4.0D)
             )
         );
     }
 
     @Test
     void canInverselyIterateSingleProperty() {
-        IdFunction mappedId = name -> inverseGraphStore.nodes().toMappedNodeId(inverseIdFunction.of(name));
+        IdFunction mappedId = name -> inverseGraphStore.nodeTranslator().toMappedNodeId(inverseIdFunction.of(name));
 
         var iterator = inverseGraphStore.getCompositeRelationshipIterator(
             RelationshipType.of("T1"),
@@ -110,7 +112,8 @@ class CSRCompositeRelationshipIteratorTest {
             iterator,
             mappedId.of("a"),
             Map.of(
-                mappedId.of("b"), List.of(1.0D)
+                mappedId.of("b"),
+                List.of(1.0D)
             )
         );
 
@@ -118,7 +121,8 @@ class CSRCompositeRelationshipIteratorTest {
             iterator,
             mappedId.of("b"),
             Map.of(
-                mappedId.of("a"), List.of(42.0D)
+                mappedId.of("a"),
+                List.of(42.0D)
             )
         );
 
@@ -126,14 +130,15 @@ class CSRCompositeRelationshipIteratorTest {
             iterator,
             mappedId.of("c"),
             Map.of(
-                mappedId.of("b"), List.of(4.0D)
+                mappedId.of("b"),
+                List.of(4.0D)
             )
         );
     }
 
     @Test
     void canIterateMultipleProperties() {
-        IdFunction mappedId = name -> graphStore.nodes().toMappedNodeId(idFunction.of(name));
+        IdFunction mappedId = name -> graphStore.nodeTranslator().toMappedNodeId(idFunction.of(name));
 
         var iterator = graphStore.getCompositeRelationshipIterator(
             RelationshipType.of("T1"),
@@ -144,7 +149,8 @@ class CSRCompositeRelationshipIteratorTest {
             iterator,
             mappedId.of("a"),
             Map.of(
-                mappedId.of("b"), List.of(42.0D, 84.0D, 1337.0D)
+                mappedId.of("b"),
+                List.of(42.0D, 84.0D, 1337.0D)
             )
         );
 
@@ -152,15 +158,17 @@ class CSRCompositeRelationshipIteratorTest {
             iterator,
             mappedId.of("b"),
             Map.of(
-                mappedId.of("a"), List.of(1.0D, 2.0D, 3.0D),
-                mappedId.of("c"), List.of(4.0D, 5.0D, 6.0D)
+                mappedId.of("a"),
+                List.of(1.0D, 2.0D, 3.0D),
+                mappedId.of("c"),
+                List.of(4.0D, 5.0D, 6.0D)
             )
         );
     }
 
     @Test
     void canInverselyIterateMultipleProperties() {
-        IdFunction mappedId = name -> inverseGraphStore.nodes().toMappedNodeId(inverseIdFunction.of(name));
+        IdFunction mappedId = name -> inverseGraphStore.nodeTranslator().toMappedNodeId(inverseIdFunction.of(name));
 
         var iterator = inverseGraphStore.getCompositeRelationshipIterator(
             RelationshipType.of("T1"),
@@ -171,7 +179,8 @@ class CSRCompositeRelationshipIteratorTest {
             iterator,
             mappedId.of("a"),
             Map.of(
-                mappedId.of("b"), List.of(1.0D, 2.0D, 3.0D)
+                mappedId.of("b"),
+                List.of(1.0D, 2.0D, 3.0D)
             )
         );
 
@@ -179,7 +188,8 @@ class CSRCompositeRelationshipIteratorTest {
             iterator,
             mappedId.of("b"),
             Map.of(
-                mappedId.of("a"), List.of(42.0D, 84.0D, 1337.0D)
+                mappedId.of("a"),
+                List.of(42.0D, 84.0D, 1337.0D)
             )
         );
 
@@ -187,14 +197,15 @@ class CSRCompositeRelationshipIteratorTest {
             iterator,
             mappedId.of("c"),
             Map.of(
-                mappedId.of("b"), List.of(4.0D, 5.0D, 6.0D)
+                mappedId.of("b"),
+                List.of(4.0D, 5.0D, 6.0D)
             )
         );
     }
 
     @Test
     void respectInGivenPropertyOrder() {
-        IdFunction mappedId = name -> graphStore.nodes().toMappedNodeId(idFunction.of(name));
+        IdFunction mappedId = name -> graphStore.nodeTranslator().toMappedNodeId(idFunction.of(name));
         var iterator = graphStore.getCompositeRelationshipIterator(
             RelationshipType.of("T1"),
             List.of("prop3", "prop2", "prop1")
@@ -204,7 +215,8 @@ class CSRCompositeRelationshipIteratorTest {
             iterator,
             mappedId.of("a"),
             Map.of(
-                mappedId.of("b"), List.of(1337.0D, 84.0D, 42.0D)
+                mappedId.of("b"),
+                List.of(1337.0D, 84.0D, 42.0D)
             )
         );
 
@@ -212,15 +224,17 @@ class CSRCompositeRelationshipIteratorTest {
             iterator,
             mappedId.of("b"),
             Map.of(
-                mappedId.of("a"), List.of(3.0D, 2.0D, 1.0D),
-                mappedId.of("c"), List.of(6.0D, 5.0D, 4.0D)
+                mappedId.of("a"),
+                List.of(3.0D, 2.0D, 1.0D),
+                mappedId.of("c"),
+                List.of(6.0D, 5.0D, 4.0D)
             )
         );
     }
 
     @Test
     void worksWithoutRelationshipsPresent() {
-        IdFunction mappedId = name -> graphStore.nodes().toMappedNodeId(idFunction.of(name));
+        IdFunction mappedId = name -> graphStore.nodeTranslator().toMappedNodeId(idFunction.of(name));
         var iterator = graphStore.getCompositeRelationshipIterator(
             RelationshipType.of("T2"),
             List.of("prop4")
@@ -235,7 +249,7 @@ class CSRCompositeRelationshipIteratorTest {
 
     @Test
     void worksWithoutAnyProperty() {
-        IdFunction mappedId = name -> graphStore.nodes().toMappedNodeId(idFunction.of(name));
+        IdFunction mappedId = name -> graphStore.nodeTranslator().toMappedNodeId(idFunction.of(name));
         var iterator = graphStore.getCompositeRelationshipIterator(
             RelationshipType.of("T1"),
             List.of()
@@ -245,15 +259,17 @@ class CSRCompositeRelationshipIteratorTest {
             iterator,
             mappedId.of("b"),
             Map.of(
-                mappedId.of("a"), List.of(),
-                mappedId.of("c"), List.of()
+                mappedId.of("a"),
+                List.of(),
+                mappedId.of("c"),
+                List.of()
             )
         );
     }
 
     @Test
     void abortWhenConsumerReturnsFalse() {
-        IdFunction mappedId = name -> graphStore.nodes().toMappedNodeId(idFunction.of(name));
+        IdFunction mappedId = name -> graphStore.nodeTranslator().toMappedNodeId(idFunction.of(name));
         var iterator = graphStore.getCompositeRelationshipIterator(
             RelationshipType.of("T1"),
             List.of("prop1")
@@ -270,7 +286,7 @@ class CSRCompositeRelationshipIteratorTest {
 
     @Test
     void degree() {
-        IdFunction mappedId = name -> graphStore.nodes().toMappedNodeId(idFunction.of(name));
+        IdFunction mappedId = name -> graphStore.nodeTranslator().toMappedNodeId(idFunction.of(name));
         var iterator = graphStore.getCompositeRelationshipIterator(
             RelationshipType.of("T1"),
             List.of("prop1")
@@ -298,7 +314,7 @@ class CSRCompositeRelationshipIteratorTest {
         var maybeProperties = graph.relationshipProperties();
         assertThat(maybeProperties).isPresent();
         var property = maybeProperties.get();
-        var properties = new AdjacencyProperties[] { property.propertiesList() };
+        var properties = new AdjacencyProperties[]{property.propertiesList()};
 
         String[] propertyKeys = {"prop"};
         var iterator = new CSRCompositeRelationshipIterator(
@@ -364,7 +380,7 @@ class CSRCompositeRelationshipIteratorTest {
 
     @Test
     void canIterateMultiplePropertiesWithSomeMissing() {
-        IdFunction mappedId = name -> graphStore.nodes().toMappedNodeId(idFunction.of(name));
+        IdFunction mappedId = name -> graphStore.nodeTranslator().toMappedNodeId(idFunction.of(name));
         var iterator = graphStore.getCompositeRelationshipIterator(
             RelationshipType.of("T3"),
             List.of("prop1", "prop2", "prop3")
@@ -374,9 +390,12 @@ class CSRCompositeRelationshipIteratorTest {
             iterator,
             mappedId.of("b"),
             Map.of(
-                mappedId.of("a"), List.of(Double.NaN, 5.0D, 6.0D),
-                mappedId.of("b"), List.of(4.0D, Double.NaN, 6.0D),
-                mappedId.of("c"), List.of(4.0D, 5.0D, Double.NaN)
+                mappedId.of("a"),
+                List.of(Double.NaN, 5.0D, 6.0D),
+                mappedId.of("b"),
+                List.of(4.0D, Double.NaN, 6.0D),
+                mappedId.of("c"),
+                List.of(4.0D, 5.0D, Double.NaN)
             )
         );
     }

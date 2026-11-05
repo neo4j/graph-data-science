@@ -100,7 +100,7 @@ public class GraphSampleConstructor {
 
         var nodePropertyStore = NodesFilter.filterNodeProperties(
             inputGraphStore,
-            idMap,
+            idMap.nodeTranslator(),
             config.concurrency(),
             progressTracker
         );
@@ -120,8 +120,8 @@ public class GraphSampleConstructor {
         var filteredRelationships = RelationshipsFilter.filterRelationships(
             inputGraphStore,
             relTypeFilterExpression,
-            inputGraphStore.nodes(),
-            idMap,
+            inputGraphStore.nodeTranslator(),
+            idMap.nodeTranslator(),
             config.concurrency(),
             Map.of(),
             DefaultPool.INSTANCE,

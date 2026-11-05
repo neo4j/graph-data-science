@@ -21,7 +21,7 @@ package org.neo4j.gds.projection;
 
 import org.neo4j.gds.RelationshipProjection;
 import org.neo4j.gds.RelationshipType;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.loading.ImportSizing;
@@ -38,10 +38,11 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.stream.Collectors;
 
-final class ScanningRelationshipsImporter extends ScanningRecordsImporter<RelationshipReference, RelationshipImportResult> {
+final class ScanningRelationshipsImporter extends
+    ScanningRecordsImporter<RelationshipReference, RelationshipImportResult> {
 
     private final GraphProjectFromStoreConfig graphProjectConfig;
-    private final IdMap idMap;
+    private final NodeTranslator nodeTranslator;
     private List<SingleTypeRelationshipImportContext> importContexts;
 
     static ScanningRelationshipsImporter of(
@@ -53,7 +54,7 @@ final class ScanningRelationshipsImporter extends ScanningRecordsImporter<Relati
         ProgressTracker progressTracker,
         ExecutorService executorService,
         Concurrency concurrency,
-        IdMap idMap
+        NodeTranslator nodeTranslator
     ) {
         return new ScanningRelationshipsImporter(
             graphProjectConfig,
@@ -64,7 +65,7 @@ final class ScanningRelationshipsImporter extends ScanningRecordsImporter<Relati
             progressTracker,
             executorService,
             concurrency,
-            idMap
+            nodeTranslator
         );
     }
 
@@ -77,14 +78,19 @@ final class ScanningRelationshipsImporter extends ScanningRecordsImporter<Relati
         ProgressTracker progressTracker,
         ExecutorService executorService,
         Concurrency concurrency,
-        IdMap idMap
+        NodeTranslator nodeTranslator
     ) {
         super(
-            RelationshipScanCursorBasedScanner.factory(Math.max(dimensions.relationshipCounts()
-                .values()
-                .stream()
-                .mapToLong(Long::longValue)
-                .sum(), dimensions.relCountUpperBound())),
+            RelationshipScanCursorBasedScanner.factory(
+                Math.max(
+                    dimensions.relationshipCounts()
+                        .values()
+                        .stream()
+                        .mapToLong(Long::longValue)
+                        .sum(),
+                    dimensions.relCountUpperBound()
+                )
+            ),
             log,
             transactionContext,
             terminationFlag,
@@ -94,7 +100,7 @@ final class ScanningRelationshipsImporter extends ScanningRecordsImporter<Relati
             concurrency
         );
         this.graphProjectConfig = graphProjectConfig;
-        this.idMap = idMap;
+        this.nodeTranslator = nodeTranslator;
     }
 
     @Override
@@ -132,12 +138,13 @@ final class ScanningRelationshipsImporter extends ScanningRecordsImporter<Relati
 
                     return contexts.stream();
                 }
-            ).collect(Collectors.toList());
+            )
+            .collect(Collectors.toList());
 
         return RelationshipsScannerTask.factory(
             transactionContext,
             progressTracker,
-            idMap,
+            nodeTranslator,
             storeScanner,
             this.importContexts
                 .stream()
@@ -163,7 +170,8 @@ final class ScanningRelationshipsImporter extends ScanningRecordsImporter<Relati
 
         var inverseImporter = SingleTypeRelationshipImporter.of(inverseImportMetaData, dimensions::nodeCount, sizing);
 
-        return SingleTypeRelationshipImportContext.of(relationshipType, inverseProjection, inverseImporter, relationshipType);
+        return SingleTypeRelationshipImportContext
+            .of(relationshipType, inverseProjection, inverseImporter, relationshipType);
     }
 
     @Override

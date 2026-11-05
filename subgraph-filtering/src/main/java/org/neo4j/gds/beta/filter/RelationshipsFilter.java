@@ -22,7 +22,7 @@ package org.neo4j.gds.beta.filter;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.CompositeRelationshipIterator;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.beta.filter.expression.EvaluationContext;
 import org.neo4j.gds.beta.filter.expression.Expression;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -53,8 +53,8 @@ public final class RelationshipsFilter {
     public static Map<RelationshipType, SingleTypeRelationships> filterRelationships(
         GraphStore graphStore,
         Expression expression,
-        IdMap inputNodes,
-        IdMap outputNodes,
+        NodeTranslator inputNodes,
+        NodeTranslator outputNodes,
         Concurrency concurrency,
         Map<String, Object> parameterMap,
         ExecutorService executorService,
@@ -97,8 +97,8 @@ public final class RelationshipsFilter {
     private static SingleTypeRelationships filterRelationshipType(
         GraphStore graphStore,
         Expression relationshipExpr,
-        IdMap inputNodes,
-        IdMap outputNodes,
+        NodeTranslator inputNodes,
+        NodeTranslator outputNodes,
         RelationshipType relType,
         Concurrency concurrency,
         Map<String, Object> parameterMap,
@@ -173,7 +173,8 @@ public final class RelationshipsFilter {
         return relationshipsBuilder.build();
     }
 
-    private RelationshipsFilter() {}
+    private RelationshipsFilter() {
+    }
 
     private static final class RelationshipFilterTask implements Runnable {
         private final Partition partition;
@@ -181,8 +182,8 @@ public final class RelationshipsFilter {
         private final EvaluationContext.RelationshipEvaluationContext evaluationContext;
         private final ProgressTracker progressTracker;
         private final CompositeRelationshipIterator relationshipIterator;
-        private final IdMap inputNodes;
-        private final IdMap outputNodes;
+        private final NodeTranslator inputNodes;
+        private final NodeTranslator outputNodes;
         private final RelationshipsBuilder relationshipsBuilder;
         private final RelationshipType relType;
 
@@ -190,8 +191,8 @@ public final class RelationshipsFilter {
             Partition partition,
             Expression expression,
             CompositeRelationshipIterator relationshipIterator,
-            IdMap inputNodes,
-            IdMap outputNodes,
+            NodeTranslator inputNodes,
+            NodeTranslator outputNodes,
             RelationshipsBuilder relationshipsBuilder,
             RelationshipType relType,
             Map<String, Object> parameterMap,

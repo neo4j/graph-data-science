@@ -88,9 +88,12 @@ class ParallelGraphLoadingTest extends RandomGraphTestCase {
         Graph graph = graphStore.getUnion();
         NodeTranslator nodeTranslator = graphStore.nodeTranslator();
         final Set<Long> nodeIds;
-        nodeIds = applyInFullAccessTransaction(db, tx -> tx.getAllNodes().stream()
-            .map(Node::getId)
-            .collect(Collectors.toSet())
+        nodeIds = applyInFullAccessTransaction(
+            db,
+            tx -> tx.getAllNodes()
+                .stream()
+                .map(Node::getId)
+                .collect(Collectors.toSet())
         );
 
         graph.forEachNode(nodeId -> {
@@ -149,10 +152,11 @@ class ParallelGraphLoadingTest extends RandomGraphTestCase {
         void shouldLoadSparseNodes() {
             runInFullAccessTransaction(db, tx -> {
                 tx.findNodes(Label.label("Label2"))
-                    .stream().forEach(n -> {
-                        long graphId = sparseGraph.nodes().toMappedNodeId(n.getId());
+                    .stream()
+                    .forEach(n -> {
+                        long graphId = sparseGraph.nodeTranslator().toMappedNodeId(n.getId());
                         assertNotEquals(-1, graphId, n + " not mapped");
-                        long neoId = sparseGraph.nodes().toOriginalNodeId(graphId);
+                        long neoId = sparseGraph.nodeTranslator().toOriginalNodeId(graphId);
                         assertEquals(n.getId(), neoId, n + " mapped wrongly");
                     });
             });
@@ -163,43 +167,51 @@ class ParallelGraphLoadingTest extends RandomGraphTestCase {
         final Node node = getNodeById(tx, nodeTranslator.toOriginalNodeId(nodeId));
         assertNotNull(node);
         final Map<Long, Relationship> relationships = StreamSupport
-                .stream(node.getRelationships(Direction.OUTGOING).spliterator(), false)
-                .collect(Collectors.toMap(
-                        rel -> combineIntInt((int) rel.getStartNode().getId(), (int) rel.getEndNode().getId()),
-                        Function.identity()));
+            .stream(node.getRelationships(Direction.OUTGOING).spliterator(), false)
+            .collect(
+                Collectors.toMap(
+                    rel -> combineIntInt((int) rel.getStartNode().getId(), (int) rel.getEndNode().getId()),
+                    Function.identity()
+                )
+            );
         graph.forEachRelationship(
-                nodeId,
-                (sourceId, targetId) -> {
-                    assertEquals(nodeId, sourceId);
-                    long relId = combineIntInt((int) sourceId, (int) targetId);
-                    final Relationship relationship = relationships.remove(relId);
-                    assertNotNull(
-                            relationship,
-                            formatWithLocale(
-                                    "Relationship (%d)-[%d]->(%d) that does not exist in the graph",
-                                    sourceId,
-                                    relId,
-                                    targetId));
+            nodeId,
+            (sourceId, targetId) -> {
+                assertEquals(nodeId, sourceId);
+                long relId = combineIntInt((int) sourceId, (int) targetId);
+                final Relationship relationship = relationships.remove(relId);
+                assertNotNull(
+                    relationship,
+                    formatWithLocale(
+                        "Relationship (%d)-[%d]->(%d) that does not exist in the graph",
+                        sourceId,
+                        relId,
+                        targetId
+                    )
+                );
 
-                    assertEquals(
-                        relationship.getStartNode().getId(),
-                        nodeTranslator.toOriginalNodeId(sourceId)
-                    );
-                    assertEquals(
-                        relationship.getEndNode().getId(),
-                        nodeTranslator.toOriginalNodeId(targetId));
-                    return true;
-                });
+                assertEquals(
+                    relationship.getStartNode().getId(),
+                    nodeTranslator.toOriginalNodeId(sourceId)
+                );
+                assertEquals(
+                    relationship.getEndNode().getId(),
+                    nodeTranslator.toOriginalNodeId(targetId)
+                );
+                return true;
+            }
+        );
 
         assertTrue(
-                relationships.isEmpty(),
-                "Relationships that were not traversed " + relationships);
+            relationships.isEmpty(),
+            "Relationships that were not traversed " + relationships
+        );
 
         return true;
     }
 
     private GraphStore loadEverything() {
-        return load(db, l -> { });
+        return load(db, l -> {});
     }
 
     private GraphStore load(GraphDatabaseService db, Consumer<StoreLoaderBuilder> block) {
@@ -215,18 +227,20 @@ class ParallelGraphLoadingTest extends RandomGraphTestCase {
 
     private static final class ThrowingThreadPool extends ThreadPoolExecutor {
         private static final MethodHandle setException = PrivateLookup.method(
-                FutureTask.class,
-                "setException",
-                MethodType.methodType(void.class, Throwable.class));
+            FutureTask.class,
+            "setException",
+            MethodType.methodType(void.class, Throwable.class)
+        );
         private final String message;
 
         private ThrowingThreadPool(int numberOfThreads, String message) {
             super(
-                    numberOfThreads,
-                    numberOfThreads,
-                    1,
-                    TimeUnit.MINUTES,
-                    new LinkedBlockingQueue<>());
+                numberOfThreads,
+                numberOfThreads,
+                1,
+                TimeUnit.MINUTES,
+                new LinkedBlockingQueue<>()
+            );
             this.message = message;
         }
 

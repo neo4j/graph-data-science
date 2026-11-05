@@ -21,7 +21,7 @@ package org.neo4j.gds.legacycypherprojection;
 
 import org.eclipse.collections.api.map.primitive.ObjectDoubleMap;
 import org.neo4j.gds.RelationshipType;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.loading.construction.RelationshipsBuilder;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.graphdb.QueryStatistics;
@@ -45,7 +45,7 @@ class RelationshipSubscriber extends ErrorCachingQuerySubscriber {
     static final Set<String> REQUIRED_COLUMNS = Set.of(SOURCE_COLUMN, TARGET_COLUMN);
     static final Set<String> RESERVED_COLUMNS = Set.of(SOURCE_COLUMN, TARGET_COLUMN, TYPE_COLUMN);
 
-    private final IdMap idMap;
+    private final NodeTranslator nodeTranslator;
     private final CypherRelationshipLoader.Context loaderContext;
     private final ProgressTracker progressTracker;
     private double[] propertyValueBuffer;
@@ -56,8 +56,8 @@ class RelationshipSubscriber extends ErrorCachingQuerySubscriber {
     private int targetOffset = UNINITIALIZED;
     private int typeOffset = UNINITIALIZED;
 
-    private long lastNeoSourceId = IdMap.NOT_FOUND, lastNeoTargetId = IdMap.NOT_FOUND;
-    private long sourceId = IdMap.NOT_FOUND, targetId = IdMap.NOT_FOUND;
+    private long lastNeoSourceId = NodeTranslator.NOT_FOUND, lastNeoTargetId = NodeTranslator.NOT_FOUND;
+    private long sourceId = NodeTranslator.NOT_FOUND, targetId = NodeTranslator.NOT_FOUND;
     private long rows = 0;
     private RelationshipType relationshipType = ALL_RELATIONSHIPS;
     private int propertyIndex = 0;
@@ -65,12 +65,12 @@ class RelationshipSubscriber extends ErrorCachingQuerySubscriber {
     private RelationshipsBuilder allRelationshipsBuilder;
 
     RelationshipSubscriber(
-        IdMap idMap,
+        NodeTranslator nodeTranslator,
         CypherRelationshipLoader.Context loaderContext,
         boolean throwOnUnMappedNodeIds,
         ProgressTracker progressTracker
     ) {
-        this.idMap = idMap;
+        this.nodeTranslator = nodeTranslator;
         this.progressTracker = progressTracker;
         this.loaderContext = loaderContext;
         this.throwOnUnMappedNodeIds = throwOnUnMappedNodeIds;
@@ -126,7 +126,7 @@ class RelationshipSubscriber extends ErrorCachingQuerySubscriber {
     private void onTargetNode(NumberValue value) {
         long neoTargetId = value.longValue();
         if (neoTargetId != lastNeoTargetId) {
-            targetId = idMap.toMappedNodeId(neoTargetId);
+            targetId = nodeTranslator.toMappedNodeId(neoTargetId);
             if (throwOnUnMappedNodeIds) {
                 validateTargetNodeIsLoaded(targetId, neoTargetId);
             }
@@ -137,7 +137,7 @@ class RelationshipSubscriber extends ErrorCachingQuerySubscriber {
     private void onSourceNode(NumberValue value) {
         long neoSourceId = value.longValue();
         if (neoSourceId != lastNeoSourceId) {
-            sourceId = idMap.toMappedNodeId(neoSourceId);
+            sourceId = nodeTranslator.toMappedNodeId(neoSourceId);
             if (throwOnUnMappedNodeIds) {
                 validateSourceNodeIsLoaded(sourceId, neoSourceId);
             }
@@ -149,19 +149,20 @@ class RelationshipSubscriber extends ErrorCachingQuerySubscriber {
         if (value instanceof NumberValue) {
             return ((NumberValue) value).doubleValue();
         } else {
-           return defaultValues[offset];
+            return defaultValues[offset];
         }
     }
 
     @Override
     public void onRecordCompleted() {
         rows++;
-        if (!throwOnUnMappedNodeIds && (sourceId == IdMap.NOT_FOUND || targetId == IdMap.NOT_FOUND)) {
+        if (!throwOnUnMappedNodeIds && (sourceId == NodeTranslator.NOT_FOUND || targetId == NodeTranslator.NOT_FOUND)) {
             return;
         }
 
-        var relationshipsBuilder =
-            allRelationshipsBuilder != null ? allRelationshipsBuilder : loaderContext.getOrCreateRelationshipsBuilder(relationshipType);
+        var relationshipsBuilder = allRelationshipsBuilder != null
+            ? allRelationshipsBuilder
+            : loaderContext.getOrCreateRelationshipsBuilder(relationshipType);
         if (propertyValueBuffer.length == 0) {
             relationshipsBuilder.addFromInternal(sourceId, targetId);
         } else if (propertyValueBuffer.length == 1) {

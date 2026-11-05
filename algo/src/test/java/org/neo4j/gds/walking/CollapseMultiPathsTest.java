@@ -40,8 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @GdlExtension
 class CollapseMultiPathsTest {
     @GdlGraph(orientation = Orientation.UNDIRECTED)
-    private static final String DATA =
-        "CREATE" +
+    private static final String DATA = "CREATE" +
         "  (baltimore:City          {id:  0})" +
         "  (chicago:City            {id:  1})" +
         "  (hannibal:City           {id:  2})" +
@@ -87,7 +86,7 @@ class CollapseMultiPathsTest {
     @Inject
     private IdFunction idFunction;
 
-    private final IdFunction mappedId = name -> graphStore.nodes().toMappedNodeId(idFunction.of(name));
+    private final IdFunction mappedId = name -> graphStore.nodeTranslator().toMappedNodeId(idFunction.of(name));
 
     @Test
     void shouldFollowRoutesFromMovies() {

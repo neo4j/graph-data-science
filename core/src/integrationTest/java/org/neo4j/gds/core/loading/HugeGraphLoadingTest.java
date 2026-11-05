@@ -346,7 +346,7 @@ final class HugeGraphLoadingTest extends BaseTest {
                 .map(NodeLabel::name)
                 .collect(Collectors.toSet());
 
-            var neoId = graphStore.nodes().toOriginalNodeId(node);
+            var neoId = graphStore.nodeTranslator().toOriginalNodeId(node);
 
             if (labelABits.get(neoId) && !labelBBits.get(neoId)) {
                 assertThat(nodeLabels).contains(labelA.name());

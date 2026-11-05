@@ -247,7 +247,8 @@ class TransientCsrListTest {
             });
 
             withAdjacencyCursor(3 * CHUNK_SIZE, adjacencyCursor -> {
-                assertThat(adjacencyCursor.advanceBy(2 * CHUNK_SIZE + CHUNK_SIZE / 2)).isEqualTo(2 * CHUNK_SIZE + CHUNK_SIZE / 2);
+                assertThat(adjacencyCursor.advanceBy(2 * CHUNK_SIZE + CHUNK_SIZE / 2))
+                    .isEqualTo(2 * CHUNK_SIZE + CHUNK_SIZE / 2);
             });
         });
     }
@@ -268,7 +269,8 @@ class TransientCsrListTest {
             });
 
             withAdjacencyCursor(3 * CHUNK_SIZE - 2, adjacencyCursor -> {
-                assertThat(adjacencyCursor.advanceBy(2 * CHUNK_SIZE + CHUNK_SIZE / 2)).isEqualTo(2 * CHUNK_SIZE + CHUNK_SIZE / 2);
+                assertThat(adjacencyCursor.advanceBy(2 * CHUNK_SIZE + CHUNK_SIZE / 2))
+                    .isEqualTo(2 * CHUNK_SIZE + CHUNK_SIZE / 2);
             });
         });
     }
@@ -375,7 +377,7 @@ class TransientCsrListTest {
 
     static void withAdjacencyCursor(long[] targets, Consumer<AdjacencyCursor> consumer) {
         IdMap idMap = idMap(targets);
-        long mappedNodeId = idMap.toMappedNodeId(targets[0]);
+        long mappedNodeId = idMap.nodeTranslator().toMappedNodeId(targets[0]);
 
         withAdjacencyList(idMap, targets, adjacencyList -> {
             var adjacencyCursor = adjacencyList.adjacencyCursor(mappedNodeId);

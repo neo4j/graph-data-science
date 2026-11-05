@@ -25,6 +25,7 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.api.nodes.LabelInformation;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 
 import java.util.List;
 
@@ -44,8 +45,10 @@ class SourceNodeConfigTest {
 
         var graphStore = mock(GraphStore.class);
         var idMap = mock(IdMap.class);
+        var nodeTranslator = mock(NodeTranslator.class);
         when(graphStore.nodes()).thenReturn(idMap);
-        when(idMap.containsOriginalId(anyLong())).thenReturn(false);
+        when(graphStore.nodeTranslator()).thenReturn(nodeTranslator);
+        when(nodeTranslator.containsOriginalId(anyLong())).thenReturn(false);
 
         doCallRealMethod().when(config).validateSourceNode(graphStore, List.of(NodeLabel.of("Node")), List.of());
         assertThatThrownBy(
@@ -65,9 +68,11 @@ class SourceNodeConfigTest {
 
         var graphStore = mock(GraphStore.class);
         var idMap = mock(IdMap.class);
+        var nodeTranslator = mock(NodeTranslator.class);
         when(graphStore.nodes()).thenReturn(idMap);
-        when(idMap.containsOriginalId(anyLong())).thenReturn(true);
-        when(idMap.toMappedNodeId(anyLong())).thenReturn(0L);
+        when(graphStore.nodeTranslator()).thenReturn(nodeTranslator);
+        when(nodeTranslator.containsOriginalId(anyLong())).thenReturn(true);
+        when(nodeTranslator.toMappedNodeId(anyLong())).thenReturn(0L);
         var labelInformation = mock(LabelInformation.class);
         when(idMap.labelInformation()).thenReturn(labelInformation);
         when(labelInformation.nodeLabelsForNodeId(anyLong())).thenReturn(List.of(NodeLabel.of("Node")));

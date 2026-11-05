@@ -40,10 +40,11 @@ class ShardedIdMapBuilderTest {
         var idMap = builder.build(LabelInformationBuilders.allNodes(), nodes.length - 1, concurrency);
 
         assertThat(idMap).isInstanceOf(ComposedIdMap.class);
-        assertThat(idMap.typeId()).isEqualTo("sharded");
+        assertThat(idMap.nodeTranslator().typeId()).isEqualTo("sharded");
         assertThat(idMap.nodeCount()).isEqualTo(10);
-        assertThat(idMap.toMappedNodeId(offset)).isGreaterThanOrEqualTo(0);
-        assertThat(idMap.toOriginalNodeId(idMap.toMappedNodeId(offset))).isEqualTo(offset);
+        assertThat(idMap.nodeTranslator().toMappedNodeId(offset)).isGreaterThanOrEqualTo(0);
+        assertThat(idMap.nodeTranslator().toOriginalNodeId(idMap.nodeTranslator().toMappedNodeId(offset)))
+            .isEqualTo(offset);
     }
 
     @Test

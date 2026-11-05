@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.api;
 
+
 /**
  * This interface describes the id mapping needed for relationship loading. It is separate
  * from {@link org.neo4j.gds.api.nodes.IdMap}, so implementations that are only used for
@@ -36,7 +37,8 @@ public interface PartialNodeTranslator {
      * In case of nested id maps, the mapped node id
      * is always in the space of the innermost mapping.
      *
-     * @param originalNodeId must be smaller or equal to the id returned by {@link org.neo4j.gds.api.nodes.IdMap#highestOriginalId}
+     * @param originalNodeId must be smaller or equal to the id returned by
+     *                       {@link org.neo4j.gds.api.nodes.IdMap#highestOriginalId}
      */
     long toMappedNodeId(long originalNodeId);
 

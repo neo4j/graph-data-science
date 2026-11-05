@@ -24,7 +24,7 @@ import org.neo4j.common.Validator;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
@@ -48,42 +48,44 @@ public abstract class GraphStoreExporter {
     public enum IdMappingType implements IdMapFunction {
         MAPPED {
             @Override
-            public long getId(IdMap idMap, long id) {
+            public long getId(NodeTranslator nodeTranslator, long id) {
                 return id;
             }
 
             @Override
-            public long highestId(IdMap idMap) {
-                return idMap.nodeCount() - 1;
+            public long highestId(NodeTranslator nodeTranslator) {
+                return nodeTranslator.nodeCount() - 1;
             }
 
             @Override
-            public boolean contains(IdMap idMap, long id) {
-                return highestId(idMap) >= id;
+            public boolean contains(NodeTranslator nodeTranslator, long id) {
+                return highestId(nodeTranslator) >= id;
             }
         },
         ORIGINAL {
             @Override
-            public long getId(IdMap idMap, long id) {
-                return idMap.toOriginalNodeId(id);
+            public long getId(NodeTranslator nodeTranslator, long id) {
+                return nodeTranslator.toOriginalNodeId(id);
             }
 
             @Override
-            public long highestId(IdMap idMap) {
-                return idMap.highestOriginalId();
+            public long highestId(NodeTranslator nodeTranslator) {
+                return nodeTranslator.highestOriginalId();
             }
 
             @Override
-            public boolean contains(IdMap idMap, long id) {
-                return idMap.containsOriginalId(id);
+            public boolean contains(NodeTranslator nodeTranslator, long id) {
+                return nodeTranslator.containsOriginalId(id);
             }
         }
     }
 
     interface IdMapFunction {
-        long getId(IdMap idMap, long id);
-        long highestId(IdMap idMap);
-        boolean contains(IdMap idMap, long id);
+        long getId(NodeTranslator nodeTranslator, long id);
+
+        long highestId(NodeTranslator nodeTranslator);
+
+        boolean contains(NodeTranslator nodeTranslator, long id);
     }
 
     protected GraphStoreExporter(
@@ -141,7 +143,11 @@ public abstract class GraphStoreExporter {
         return new ExportedProperties(importedNodeProperties, importedRelationshipProperties);
     }
 
-    public record ExportedProperties(long nodePropertyCount, long relationshipPropertyCount) {}
+    public record ExportedProperties(
+        long nodePropertyCount,
+        long relationshipPropertyCount
+    ) {
+    }
 
     public static final Validator<Path> DIRECTORY_IS_WRITABLE = value -> {
         try {

@@ -44,7 +44,7 @@ public record MetaDataStore(
                 )
             );
 
-        var idMapTypeId = graphStore.nodes().typeId();
+        var idMapTypeId = graphStore.nodeTranslator().typeId();
 
         if (idMapTypeId.equals(IdMap.NO_TYPE)) {
             throw new IllegalArgumentException(
@@ -61,7 +61,7 @@ public record MetaDataStore(
             .databaseInfo(graphStore.databaseInfo())
             .idMapBuilderType(idMapTypeId)
             .nodeCount(graphStore.nodeCount())
-            .maxOriginalId(graphStore.nodes().highestOriginalId())
+            .maxOriginalId(graphStore.nodeTranslator().highestOriginalId())
             .relationshipTypeCounts(relTypeCounts)
             .inverseIndexedRelationshipTypes(graphStore.inverseIndexedRelationshipTypes())
             .build();

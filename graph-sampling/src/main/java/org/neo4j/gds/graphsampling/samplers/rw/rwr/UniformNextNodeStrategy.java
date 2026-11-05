@@ -22,7 +22,7 @@ package org.neo4j.gds.graphsampling.samplers.rw.rwr;
 import org.apache.commons.lang3.mutable.MutableDouble;
 import org.apache.commons.lang3.mutable.MutableLong;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.haa.HugeAtomicDoubleArray;
 import org.neo4j.gds.graphsampling.samplers.rw.NextNodeStrategy;
 import org.neo4j.gds.graphsampling.samplers.rw.RandomWalkCompanion;
@@ -53,7 +53,9 @@ public class UniformNextNodeStrategy implements NextNodeStrategy {
         } else {
             int targetOffset = rng.nextInt(inputGraph.degree(currentNode));
             currentNode = inputGraph.nthTarget(currentNode, targetOffset);
-            assert currentNode != IdMap.NOT_FOUND : "The offset '" + targetOffset + "' is bound by the degree but no target could be found for nodeId " + currentNode;
+            assert currentNode != NodeTranslator.NOT_FOUND : "The offset '" + targetOffset +
+                "' is bound by the degree but no target could be found for nodeId " +
+                currentNode;
         }
         return currentNode;
     }

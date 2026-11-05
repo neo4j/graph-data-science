@@ -25,8 +25,8 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.TranslatedInputNodes;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.api.nodes.LabelInformation;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.utils.StringFormatting;
 import org.neo4j.gds.utils.StringJoining;
 
@@ -79,7 +79,12 @@ public final class ConfigNodesValidations {
             filteredNodeLabels,
             nodes.inputNodes(),
             parameterKey,
-            targetNode -> isMissingNode(filteredNodeLabels, graphStore.nodes(), targetNode)
+            targetNode -> isMissingNode(
+                filteredNodeLabels,
+                graphStore.nodeTranslator(),
+                graphStore.nodes().labelInformation(),
+                targetNode
+            )
         );
     }
 
@@ -141,7 +146,12 @@ public final class ConfigNodesValidations {
             graphStore,
             filteredNodeLabels,
             parameterKey,
-            () -> isMissingNode(filteredNodeLabels, graphStore.nodes(), node),
+            () -> isMissingNode(
+                filteredNodeLabels,
+                graphStore.nodeTranslator(),
+                graphStore.nodes().labelInformation(),
+                node
+            ),
             node
         );
     }
@@ -201,12 +211,13 @@ public final class ConfigNodesValidations {
 
     private static boolean isMissingNode(
         Collection<NodeLabel> filteredNodeLabels,
-        IdMap idMap,
+        NodeTranslator nodeTranslator,
+        LabelInformation labelInformation,
         long neoNodeId
     ) {
-        if (!idMap.containsOriginalId(neoNodeId)) return true;
+        if (!nodeTranslator.containsOriginalId(neoNodeId)) return true;
 
-        return isNodeMissing(filteredNodeLabels, idMap.labelInformation(), idMap.toMappedNodeId(neoNodeId));
+        return isNodeMissing(filteredNodeLabels, labelInformation, nodeTranslator.toMappedNodeId(neoNodeId));
     }
 
     private static boolean isNodeMissing(

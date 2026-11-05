@@ -48,7 +48,7 @@ class LongNodePropertiesBuilderTest {
             .build();
         Arrays.stream(originalIds).forEach(idMapBuilder::addNode);
 
-        var idMap =  idMapBuilder.build().idMap();
+        var idMap = idMapBuilder.build().idMap();
 
         var builder = LongNodePropertiesBuilder.of(
             defaultValue,
@@ -59,7 +59,8 @@ class LongNodePropertiesBuilderTest {
             builder.set(originalIds[i], i * 1337L);
         }
 
-        var longNodeProperties = builder.build(10, idMap::toMappedNodeId, idMap.highestOriginalId());
+        var longNodeProperties = builder
+            .build(10, idMap.nodeTranslator()::toMappedNodeId, idMap.nodeTranslator().highestOriginalId());
 
         for (int i = 0; i < nodeCount; i++) {
             assertThat(longNodeProperties.longValue(i)).isEqualTo(i * 1337L);

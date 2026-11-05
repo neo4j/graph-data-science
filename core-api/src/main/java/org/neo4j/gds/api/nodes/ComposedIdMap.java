@@ -38,33 +38,8 @@ public final class ComposedIdMap implements IdMap {
     // NodeTranslator
 
     @Override
-    public String typeId() {
-        return this.nodeTranslator.typeId();
-    }
-
-    @Override
     public long nodeCount() {
         return this.nodeTranslator.nodeCount();
-    }
-
-    @Override
-    public long highestOriginalId() {
-        return this.nodeTranslator.highestOriginalId();
-    }
-
-    @Override
-    public long toOriginalNodeId(long mappedNodeId) {
-        return this.nodeTranslator.toOriginalNodeId(mappedNodeId);
-    }
-
-    @Override
-    public long toMappedNodeId(long originalNodeId) {
-        return this.nodeTranslator.toMappedNodeId(originalNodeId);
-    }
-
-    @Override
-    public boolean containsOriginalId(long originalNodeId) {
-        return this.nodeTranslator.containsOriginalId(originalNodeId);
     }
 
     @Override

@@ -22,7 +22,7 @@ package org.neo4j.gds.core.loading.nodeproperties;
 import org.neo4j.gds.api.DefaultValue;
 import org.neo4j.gds.api.NodeIdMapper;
 import org.neo4j.gds.api.nodeproperties.ValueType;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.collections.hsa.HugeSparseCollections;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -83,7 +83,7 @@ public final class NodePropertiesFromStoreBuilder {
         }
     }
 
-    public NodePropertyValues build(IdMap idMap) {
+    public NodePropertyValues build(NodeTranslator nodeTranslator) {
         if (innerBuilder.get() == null) {
             if (defaultValue.getObject() != null) {
                 var gdsValue = PrimitiveValues.create(defaultValue.getObject());
@@ -93,14 +93,14 @@ public final class NodePropertiesFromStoreBuilder {
             }
         }
 
-        NodeIdMapper toMappedNodeId = idMap.typeId().equals(ShardedIdMapBuilder.ID)
+        NodeIdMapper toMappedNodeId = nodeTranslator.typeId().equals(ShardedIdMapBuilder.ID)
             // Imported property values are associated with the intermediate (dense) node ids.
             // ShardedIdMap: the dense intermediate id equals the mapped id, so resolution is
             // identity. Its own toMappedNodeId is an external->mapped lookup and must not be used.
             ? NodeIdMapper.IDENTITY
-            : idMap::toMappedNodeId;
+            : nodeTranslator::toMappedNodeId;
 
-        return innerBuilder.get().build(idMap.nodeCount(), toMappedNodeId, idMap.highestOriginalId());
+        return innerBuilder.get().build(nodeTranslator.nodeCount(), toMappedNodeId, nodeTranslator.highestOriginalId());
     }
 
     // This is synchronized as we want to prevent the creation of multiple InnerNodePropertiesBuilders of which only once survives.
@@ -120,10 +120,12 @@ public final class NodePropertiesFromStoreBuilder {
             case FLOAT_ARRAY -> new FloatArrayNodePropertiesBuilder(defaultValue, concurrency);
             case FLOAT_VECTOR -> new FloatVectorNodePropertiesBuilder(defaultValue, concurrency);
             case LONG_ARRAY -> new LongArrayNodePropertiesBuilder(defaultValue, concurrency);
-            default -> throw new UnsupportedOperationException(formatWithLocale(
-                "Loading of values of type %s is currently not supported",
-                valueType
-            ));
+            default -> throw new UnsupportedOperationException(
+                formatWithLocale(
+                    "Loading of values of type %s is currently not supported",
+                    valueType
+                )
+            );
         };
     }
 }

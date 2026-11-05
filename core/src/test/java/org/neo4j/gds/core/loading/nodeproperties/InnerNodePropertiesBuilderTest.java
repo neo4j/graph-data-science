@@ -21,7 +21,7 @@ package org.neo4j.gds.core.loading.nodeproperties;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.NodeIdMapper;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.DrainingIterator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
@@ -62,16 +62,25 @@ class InnerNodePropertiesBuilderTest {
 
         remap(pages, SKIP_NULL, neoId -> neoId + 100, 3, 1);
 
-        assertThat(remapped).containsExactlyInAnyOrderEntriesOf(Map.of(
-            100L, "a", 101L, "b", 102L, "c", 103L, "d"
-        ));
+        assertThat(remapped).containsExactlyInAnyOrderEntriesOf(
+            Map.of(
+                100L,
+                "a",
+                101L,
+                "b",
+                102L,
+                "c",
+                103L,
+                "d"
+            )
+        );
     }
 
     @Test
     void skipsNodesMissingFromTheMapping() {
         var pages = new String[][]{{"a", "b", "c", "d"}};
 
-        remap(pages, SKIP_NULL, neoId -> neoId % 2 == 0 ? neoId : IdMap.NOT_FOUND, 3, 1);
+        remap(pages, SKIP_NULL, neoId -> neoId % 2 == 0 ? neoId : NodeTranslator.NOT_FOUND, 3, 1);
 
         assertThat(remapped).containsExactlyInAnyOrderEntriesOf(Map.of(0L, "a", 2L, "c"));
     }
@@ -94,10 +103,26 @@ class InnerNodePropertiesBuilderTest {
 
         remap(pages, SKIP_NULL, NodeIdMapper.IDENTITY, 7, 1);
 
-        assertThat(remapped).containsExactlyInAnyOrderEntriesOf(Map.of(
-            0L, "a", 1L, "b", 2L, "c", 3L, "d",
-            4L, "e", 5L, "f", 6L, "g", 7L, "h"
-        ));
+        assertThat(remapped).containsExactlyInAnyOrderEntriesOf(
+            Map.of(
+                0L,
+                "a",
+                1L,
+                "b",
+                2L,
+                "c",
+                3L,
+                "d",
+                4L,
+                "e",
+                5L,
+                "f",
+                6L,
+                "g",
+                7L,
+                "h"
+            )
+        );
     }
 
     @Test
@@ -110,10 +135,26 @@ class InnerNodePropertiesBuilderTest {
 
         remap(pages, SKIP_NULL, NodeIdMapper.IDENTITY, 11, 1);
 
-        assertThat(remapped).containsExactlyInAnyOrderEntriesOf(Map.of(
-            0L, "a", 1L, "b", 2L, "c", 3L, "d",
-            8L, "i", 9L, "j", 10L, "k", 11L, "l"
-        ));
+        assertThat(remapped).containsExactlyInAnyOrderEntriesOf(
+            Map.of(
+                0L,
+                "a",
+                1L,
+                "b",
+                2L,
+                "c",
+                3L,
+                "d",
+                8L,
+                "i",
+                9L,
+                "j",
+                10L,
+                "k",
+                11L,
+                "l"
+            )
+        );
     }
 
     @Test
@@ -134,10 +175,22 @@ class InnerNodePropertiesBuilderTest {
 
         remap(pages, SKIP_NULL, NodeIdMapper.IDENTITY, 5, 1);
 
-        assertThat(remapped).containsExactlyInAnyOrderEntriesOf(Map.of(
-            0L, "a", 1L, "b", 2L, "c", 3L, "d",
-            4L, "e", 5L, "f"
-        ));
+        assertThat(remapped).containsExactlyInAnyOrderEntriesOf(
+            Map.of(
+                0L,
+                "a",
+                1L,
+                "b",
+                2L,
+                "c",
+                3L,
+                "d",
+                4L,
+                "e",
+                5L,
+                "f"
+            )
+        );
     }
 
     @Test

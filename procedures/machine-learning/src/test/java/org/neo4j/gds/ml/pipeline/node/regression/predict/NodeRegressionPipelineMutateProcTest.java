@@ -49,8 +49,7 @@ final class NodeRegressionPipelineMutateProcTest extends BaseProcTest {
     private static final String GRAPH_NAME = "g";
 
     @Neo4jGraph
-    static String GDL =
-        "CREATE " +
+    static String GDL = "CREATE " +
         "  (n0:N {a: 1.0, b: 0.8, c: 1})" +
         ", (n1:N {a: 2.0, b: 1.0, c: 1})" +
         ", (n2:N {a: 3.0, b: 1.5, c: 1})" +
@@ -85,37 +84,48 @@ final class NodeRegressionPipelineMutateProcTest extends BaseProcTest {
 
         runQuery(createQuery);
 
-        modelCatalog.set(NodeRegressionModelTestUtil.createModel(
-            getUsername(),
-            SIMPLE_MODEL_NAME,
-            NodeRegressionModelTestUtil.createModelData(new double[] {0.5, 1.0, -2.0}, 100).data(),
-            Stream.of("a", "b", "c")
-        ));
+        modelCatalog.set(
+            NodeRegressionModelTestUtil.createModel(
+                getUsername(),
+                SIMPLE_MODEL_NAME,
+                NodeRegressionModelTestUtil.createModelData(new double[]{0.5, 1.0, -2.0}, 100).data(),
+                Stream.of("a", "b", "c")
+            )
+        );
     }
 
     @Test
     void mutate() {
-        var graphStore = GraphStoreCatalog.get(getUsername(), DatabaseId.of(db.databaseName()), GRAPH_NAME).graphStore();
+        var graphStore = GraphStoreCatalog.get(getUsername(), DatabaseId.of(db.databaseName()), GRAPH_NAME)
+            .graphStore();
         assertThat(graphStore.nodePropertyKeys()).doesNotContain("p");
 
         assertCypherResult(
             "CALL gds.alpha.pipeline.nodeRegression.predict.mutate($graph, {modelName: $model, mutateProperty: 'p'})",
             Map.of("graph", GRAPH_NAME, "model", SIMPLE_MODEL_NAME),
-            List.of(Map.of(
-                "computeMillis", greaterThanOrEqualTo(0L),
-                "preProcessingMillis", greaterThanOrEqualTo(0L),
-                "postProcessingMillis", greaterThanOrEqualTo(0L),
-                "mutateMillis", greaterThanOrEqualTo(0L),
-                "configuration", isA(Map.class),
-                "nodePropertiesWritten", 5L
-            ))
+            List.of(
+                Map.of(
+                    "computeMillis",
+                    greaterThanOrEqualTo(0L),
+                    "preProcessingMillis",
+                    greaterThanOrEqualTo(0L),
+                    "postProcessingMillis",
+                    greaterThanOrEqualTo(0L),
+                    "mutateMillis",
+                    greaterThanOrEqualTo(0L),
+                    "configuration",
+                    isA(Map.class),
+                    "nodePropertiesWritten",
+                    5L
+                )
+            )
         );
 
         assertThat(graphStore.nodePropertyKeys()).contains("p");
         var propertyValues = graphStore.nodeProperty("p").values();
         assertThat(propertyValues.nodeCount()).isEqualTo(5);
 
-        IdFunction mappedId = name -> graphStore.nodes().toMappedNodeId(idFunction.of(name));
+        IdFunction mappedId = name -> graphStore.nodeTranslator().toMappedNodeId(idFunction.of(name));
 
         assertThat(propertyValues.doubleValue(mappedId.of("n0"))).isEqualTo(99.3);
         assertThat(propertyValues.doubleValue(mappedId.of("n1"))).isEqualTo(100.0);

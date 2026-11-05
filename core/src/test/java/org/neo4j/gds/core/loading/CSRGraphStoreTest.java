@@ -28,7 +28,7 @@ import org.neo4j.gds.Orientation;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.TestSupport;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.core.loading.construction.RelationshipsBuilder;
 import org.neo4j.gds.gdl.GdlFactory;
@@ -50,13 +50,15 @@ class CSRGraphStoreTest {
 
     @Test
     void addRelationshipTypeUndirected() {
-        var gdlFactory = GdlFactory.builder().graphProjectConfig(
-            GraphProjectFromGdlConfigImpl.builder()
-                .gdlGraph("(a:A)-[:T]->(b:A), (c:A)-[:T]->(d:A)")
-                .graphName("test")
-                .orientation(Orientation.UNDIRECTED)
-                .build()
-        ).build();
+        var gdlFactory = GdlFactory.builder()
+            .graphProjectConfig(
+                GraphProjectFromGdlConfigImpl.builder()
+                    .gdlGraph("(a:A)-[:T]->(b:A), (c:A)-[:T]->(d:A)")
+                    .graphName("test")
+                    .orientation(Orientation.UNDIRECTED)
+                    .build()
+            )
+            .build();
 
         var graphStore = gdlFactory.build();
 
@@ -78,13 +80,15 @@ class CSRGraphStoreTest {
 
     @Test
     void addRelationshipTypeDirected() {
-        var gdlFactory = GdlFactory.builder().graphProjectConfig(
-            GraphProjectFromGdlConfigImpl.builder()
-                .gdlGraph("(a:A)-[:T]->(b:A), (c:A)-[:T]->(d:A)")
-                .graphName("test")
-                .orientation(Orientation.NATURAL)
-                .build()
-        ).build();
+        var gdlFactory = GdlFactory.builder()
+            .graphProjectConfig(
+                GraphProjectFromGdlConfigImpl.builder()
+                    .gdlGraph("(a:A)-[:T]->(b:A), (c:A)-[:T]->(d:A)")
+                    .graphName("test")
+                    .orientation(Orientation.NATURAL)
+                    .build()
+            )
+            .build();
 
         var graphStore = gdlFactory.build();
 
@@ -113,14 +117,16 @@ class CSRGraphStoreTest {
     @ParameterizedTest(name = "indexInverse = {0}, orientation = {1}")
     @MethodSource("characteristics")
     void shouldCreateCorrectCharacteristics(boolean indexInverse, Orientation orientation) {
-        var gdlFactory = GdlFactory.builder().graphProjectConfig(
-            GraphProjectFromGdlConfigImpl.builder()
-                .gdlGraph("(a:A)-[:T]->(b:A), (c:A)-[:T]->(d:A)")
-                .graphName("test")
-                .indexInverse(indexInverse)
-                .orientation(orientation)
-                .build()
-        ).build();
+        var gdlFactory = GdlFactory.builder()
+            .graphProjectConfig(
+                GraphProjectFromGdlConfigImpl.builder()
+                    .gdlGraph("(a:A)-[:T]->(b:A), (c:A)-[:T]->(d:A)")
+                    .graphName("test")
+                    .indexInverse(indexInverse)
+                    .orientation(orientation)
+                    .build()
+            )
+            .build();
 
         var graphStore = gdlFactory.build();
 
@@ -148,14 +154,21 @@ class CSRGraphStoreTest {
 
     @ParameterizedTest
     @MethodSource("mixedOrientation")
-    void addRelationshipTypeMixed(Orientation baseOrientation, int baseRelCount, Orientation addedOrientation, int totalRelCount) {
-        var gdlFactory = GdlFactory.builder().graphProjectConfig(
-            GraphProjectFromGdlConfigImpl.builder()
-                .gdlGraph("(a:A)-[:T]->(b:A), (c:A)-[:T]->(d:A)")
-                .graphName("test")
-                .orientation(baseOrientation)
-                .build()
-        ).build();
+    void addRelationshipTypeMixed(
+        Orientation baseOrientation,
+        int baseRelCount,
+        Orientation addedOrientation,
+        int totalRelCount
+    ) {
+        var gdlFactory = GdlFactory.builder()
+            .graphProjectConfig(
+                GraphProjectFromGdlConfigImpl.builder()
+                    .gdlGraph("(a:A)-[:T]->(b:A), (c:A)-[:T]->(d:A)")
+                    .graphName("test")
+                    .orientation(baseOrientation)
+                    .build()
+            )
+            .build();
 
         var graphStore = gdlFactory.build();
 
@@ -196,11 +209,13 @@ class CSRGraphStoreTest {
         GdlFactory factory = GdlFactory.of("(a), (b)");
         var graphStore = factory.build();
 
-        assertThatThrownBy(() -> graphStore.getGraph(
-            List.of(NodeLabel.ALL_NODES),
-            List.of(RelationshipType.of("X")),
-            Optional.empty()
-        )).hasMessageContaining("No relationships have been loaded for relationship type").hasMessageContaining("X");
+        assertThatThrownBy(
+            () -> graphStore.getGraph(
+                List.of(NodeLabel.ALL_NODES),
+                List.of(RelationshipType.of("X")),
+                Optional.empty()
+            )
+        ).hasMessageContaining("No relationships have been loaded for relationship type").hasMessageContaining("X");
     }
 
     @Test
@@ -262,21 +277,21 @@ class CSRGraphStoreTest {
         return Stream.of(
             GdlFactory.of(
                 " (a)-[:T]->(b)" +
-                ", (b)-[:T]->(a)" +
-                ", (b)-[:T]->(c)" +
-                ", (a)-[:T]->(b)" +
-                ", (b)-[:T]->(a)" +
-                ", (b)-[:T]->(b)" +
-                ", (b)-[:T]->(c)"
+                    ", (b)-[:T]->(a)" +
+                    ", (b)-[:T]->(c)" +
+                    ", (a)-[:T]->(b)" +
+                    ", (b)-[:T]->(a)" +
+                    ", (b)-[:T]->(b)" +
+                    ", (b)-[:T]->(c)"
             ).build().getUnion(),
             GdlFactory.of(
                 " (a)-[:T]->(b)" +
-                ", (b)-[:A]->(a)" +
-                ", (b)-[:B]->(c)" +
-                ", (a)-[:A]->(b)" +
-                ", (b)-[:A]->(a)" +
-                ", (b)-[:B]->(b)" +
-                ", (b)-[:T]->(c)"
+                    ", (b)-[:A]->(a)" +
+                    ", (b)-[:B]->(c)" +
+                    ", (a)-[:A]->(b)" +
+                    ", (b)-[:A]->(a)" +
+                    ", (b)-[:B]->(b)" +
+                    ", (b)-[:T]->(c)"
             ).build().getUnion()
         );
     }
@@ -287,7 +302,7 @@ class CSRGraphStoreTest {
         var graphStore = factory.build();
         var graph = graphStore.getUnion();
 
-        assertThat(graph.nthTarget(0, 1)).isEqualTo(IdMap.NOT_FOUND);
-        assertThat(graph.nthTarget(1, 0)).isEqualTo(IdMap.NOT_FOUND);
+        assertThat(graph.nthTarget(0, 1)).isEqualTo(NodeTranslator.NOT_FOUND);
+        assertThat(graph.nthTarget(1, 0)).isEqualTo(NodeTranslator.NOT_FOUND);
     }
 }

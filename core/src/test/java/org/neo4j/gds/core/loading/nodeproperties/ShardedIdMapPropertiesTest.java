@@ -49,12 +49,12 @@ class ShardedIdMapPropertiesTest {
         }
 
         var idMap = idMapBuilder.build(LabelInformationBuilders.allNodes(), nodes.length - 1, concurrency);
-        var values = propsBuilder.build(idMap);
+        var values = propsBuilder.build(idMap.nodeTranslator());
 
         // node with external id `offset` must carry value 100, etc., addressed by mapped id
-        long mapped0 = idMap.toMappedNodeId(offset);
+        long mapped0 = idMap.nodeTranslator().toMappedNodeId(offset);
         assertThat(values.longValue(mapped0)).isEqualTo(100L);
-        assertThat(values.longValue(idMap.toMappedNodeId(offset - 1))).isEqualTo(101L);
-        assertThat(values.longValue(idMap.toMappedNodeId(offset - 2))).isEqualTo(102L);
+        assertThat(values.longValue(idMap.nodeTranslator().toMappedNodeId(offset - 1))).isEqualTo(101L);
+        assertThat(values.longValue(idMap.nodeTranslator().toMappedNodeId(offset - 2))).isEqualTo(102L);
     }
 }

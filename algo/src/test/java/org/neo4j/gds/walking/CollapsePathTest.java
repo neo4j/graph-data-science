@@ -45,8 +45,7 @@ import static org.neo4j.gds.TestSupport.assertGraphEquals;
 @GdlExtension
 class CollapsePathTest {
 
-    private static final String EXPECTED_WITHOUT_LOOPS =
-        "CREATE" +
+    private static final String EXPECTED_WITHOUT_LOOPS = "CREATE" +
         "  (a:Patient {id: 1})" +
         "  (b:Patient {id: 2})" +
         "  (c:Patient {id: 4})" +
@@ -60,8 +59,7 @@ class CollapsePathTest {
         ", (c)-[:SAME_DRUG]->(d)" +
         ", (d)-[:SAME_DRUG]->(c)";
 
-    private static final String EXPECTED_WITH_LOOPS =
-        "CREATE" +
+    private static final String EXPECTED_WITH_LOOPS = "CREATE" +
         "  (a:Patient {id: 1})" +
         "  (b:Patient {id: 2})" +
         "  (c:Patient {id: 4})" +
@@ -85,8 +83,7 @@ class CollapsePathTest {
     @GdlGraph(orientation = Orientation.UNDIRECTED)
     @GdlGraph(orientation = Orientation.NATURAL, graphNamePrefix = "took")
     @GdlGraph(orientation = Orientation.REVERSE, graphNamePrefix = "takenBy")
-    private static final String DB_CYPHER =
-        "CREATE" +
+    private static final String DB_CYPHER = "CREATE" +
         "  (a:Patient {id: 1})" +
         "  (b:Patient {id: 2})" +
         "  (c:Patient {id: 4})" +
@@ -114,7 +111,7 @@ class CollapsePathTest {
     @Inject
     private IdFunction idFunction;
 
-    IdFunction mappedId = name -> graphStore.nodes().toMappedNodeId(idFunction.of(name));
+    IdFunction mappedId = name -> graphStore.nodeTranslator().toMappedNodeId(idFunction.of(name));
 
     @Test
     void testCreatingRelationships() {
@@ -184,7 +181,7 @@ class CollapsePathTest {
         @Inject
         private GraphStore graphStore;
 
-        IdFunction mappedId = name -> graphStore.nodes().toMappedNodeId(idFunction.of(name));
+        IdFunction mappedId = name -> graphStore.nodeTranslator().toMappedNodeId(idFunction.of(name));
 
         @Test
         void shouldComputeForAllNodesWithoutNodeLabelsSpecified() {

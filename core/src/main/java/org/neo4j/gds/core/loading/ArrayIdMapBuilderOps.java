@@ -21,8 +21,8 @@ package org.neo4j.gds.core.loading;
 
 import org.jetbrains.annotations.NotNull;
 import org.neo4j.gds.api.nodes.ComposedIdMap;
-import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.api.nodes.LabelInformation;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.cursor.HugeCursor;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.hsa.HugeSparseLongArray;
@@ -82,7 +82,7 @@ final class ArrayIdMapBuilderOps {
         HugeLongArray graphIds
     ) {
         HugeSparseLongArray.Builder idMapBuilder = HugeSparseLongArray.builder(
-            IdMap.NOT_FOUND,
+            NodeTranslator.NOT_FOUND,
             // We need to allocate space for `highestNode + 1` since we
             // need to be able to store a node with `id = highestNodeId`.
             highestNodeId + 1

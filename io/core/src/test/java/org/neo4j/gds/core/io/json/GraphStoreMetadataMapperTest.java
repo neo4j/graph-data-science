@@ -138,7 +138,9 @@ class GraphStoreMetadataMapperTest {
             .databaseLocation(org.neo4j.gds.api.DatabaseInfo.DatabaseLocation.REMOTE)
             .remoteDatabaseId(DatabaseId.of("my_remote_db"))
             .graphCapabilities(new Capabilities(Capabilities.WriteMode.REMOTE))
-            .gdlGraph("(a:A {propertyA: 42L})-[]->(b:B {propertyB: 0.1337}), (c:C {propertyC: [1.0]})-[]->(d:D {propertyD: [42L]})")
+            .gdlGraph(
+                "(a:A {propertyA: 42L})-[]->(b:B {propertyB: 0.1337}), (c:C {propertyC: [1.0]})-[]->(d:D {propertyD: [42L]})"
+            )
             .build()
             .build();
         var config = createAllConfig(graphStore);
@@ -154,7 +156,8 @@ class GraphStoreMetadataMapperTest {
     void toNodeSchemaWithVectorProperties() {
         var graphStore = GdlFactory.builder()
             .gdlGraph(
-                "(a:A {floatEmbedding: vector([1.0f, 3.0f, 3.0f])})-[]->(b:B {doubleEmbedding: vector([1.0d, 3.0d])})")
+                "(a:A {floatEmbedding: vector([1.0f, 3.0f, 3.0f])})-[]->(b:B {doubleEmbedding: vector([1.0d, 3.0d])})"
+            )
             .build()
             .build();
         var config = createAllConfig(graphStore);
@@ -218,27 +221,33 @@ class GraphStoreMetadataMapperTest {
         return GraphInfoBuilder
             .builder()
             .databaseInfo(graphStore.databaseInfo())
-            .idMapBuilderType(graphStore.nodes().typeId())
+            .idMapBuilderType(graphStore.nodeTranslator().typeId())
             .nodeCount(graphStore.nodeCount())
-            .maxOriginalId(graphStore.nodes().highestOriginalId())
-            .relationshipTypeCounts(graphStore
-                .relationshipTypes()
-                .stream()
-                .collect(Collectors.toMap(
-                        Function.identity(),
-                        graphStore::relationshipCount
-                    ))
-                )
+            .maxOriginalId(graphStore.nodeTranslator().highestOriginalId())
+            .relationshipTypeCounts(
+                graphStore
+                    .relationshipTypes()
+                    .stream()
+                    .collect(
+                        Collectors.toMap(
+                            Function.identity(),
+                            graphStore::relationshipCount
+                        )
+                    )
+            )
             .inverseIndexedRelationshipTypes(graphStore.inverseIndexedRelationshipTypes())
             .build();
     }
 
     private GraphStoreMetadataFactory.Config createAllConfig(GraphStore graphStore) {
-        var relationships = graphStore.relationshipTypes().stream()
-            .collect(Collectors.toMap(
-                Function.identity(),
-                relationshipType -> graphStore.relationshipPropertyKeys(relationshipType)
-            ));
+        var relationships = graphStore.relationshipTypes()
+            .stream()
+            .collect(
+                Collectors.toMap(
+                    Function.identity(),
+                    relationshipType -> graphStore.relationshipPropertyKeys(relationshipType)
+                )
+            );
         return new GraphStoreMetadataFactory.Config(graphStore.nodePropertyKeys(), relationships);
     }
 }

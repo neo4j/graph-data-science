@@ -29,7 +29,7 @@ import org.neo4j.batchimport.api.input.ReadableGroups;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.CompositeRelationshipIterator;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.io.GraphStoreExporter.IdMapFunction;
@@ -103,12 +103,12 @@ public final class GraphStoreInput {
         // prepared for more reserved ids. The only other option would
         // be to scan through all original ids in the id map and
         // perform individual checks with `IdValidator#isReservedId`.
-        if (idMappingType.highestId(nodeStore.idMap) >= IdValidator.INTEGER_MINUS_ONE && idMappingType
-            .contains(nodeStore.idMap, IdValidator.INTEGER_MINUS_ONE)) {
+        if (idMappingType.highestId(nodeStore.idMap.nodeTranslator()) >= IdValidator.INTEGER_MINUS_ONE && idMappingType
+            .contains(nodeStore.idMap.nodeTranslator(), IdValidator.INTEGER_MINUS_ONE)) {
             try {
                 // We try to encode the highest mapped neo id in order to check if we
                 // exceed the limit. This is the encoder used when using IdType.INTEGER
-                new LongEncoder().encode(idMappingType.highestId(nodeStore.idMap));
+                new LongEncoder().encode(idMappingType.highestId(nodeStore.idMap.nodeTranslator()));
             } catch (IllegalArgumentException e) {
                 throw new RuntimeException("The range of original ids specified in the graph exceeds the limit", e);
             }
@@ -324,7 +324,7 @@ public final class GraphStoreInput {
         @Override
         public boolean next(InputEntityVisitor visitor) throws IOException {
             if (id < endId) {
-                inputEntityIdVisitor.visitNodeId(visitor, idMapFunction.getId(nodeStore.idMap, id));
+                inputEntityIdVisitor.visitNodeId(visitor, idMapFunction.getId(nodeStore.idMap.nodeTranslator(), id));
 
                 if (hasLabels) {
                     String[] labels = nodeStore.labels(id);
@@ -406,7 +406,7 @@ public final class GraphStoreInput {
                     Collectors.toMap(
                         Map.Entry::getKey,
                         e -> new RelationshipConsumer(
-                            relationshipStore.idMap(),
+                            relationshipStore.idMap().nodeTranslator(),
                             e.getKey().name,
                             e.getValue().propertyKeys(),
                             inputEntityIdVisitor,
@@ -443,7 +443,7 @@ public final class GraphStoreInput {
         }
 
         private static final class RelationshipConsumer implements CompositeRelationshipIterator.RelationshipConsumer {
-            private final IdMap idMap;
+            private final NodeTranslator nodeTranslator;
             private final String relationshipType;
             private final String[] propertyKeys;
             private final EntityLongIdVisitor inputEntityIdVisitor;
@@ -451,13 +451,13 @@ public final class GraphStoreInput {
             private InputEntityVisitor visitor;
 
             private RelationshipConsumer(
-                IdMap idMap,
+                NodeTranslator nodeTranslator,
                 String relationshipType,
                 String[] propertyKeys,
                 EntityLongIdVisitor inputEntityIdVisitor,
                 IdMapFunction idMapFunction
             ) {
-                this.idMap = idMap;
+                this.nodeTranslator = nodeTranslator;
                 this.relationshipType = relationshipType;
                 this.propertyKeys = propertyKeys;
                 this.inputEntityIdVisitor = inputEntityIdVisitor;
@@ -470,8 +470,8 @@ public final class GraphStoreInput {
 
             @Override
             public boolean consume(long source, long target, double[] properties) {
-                inputEntityIdVisitor.visitSourceId(visitor, idMapFunction.getId(idMap, source));
-                inputEntityIdVisitor.visitTargetId(visitor, idMapFunction.getId(idMap, target));
+                inputEntityIdVisitor.visitSourceId(visitor, idMapFunction.getId(nodeTranslator, source));
+                inputEntityIdVisitor.visitTargetId(visitor, idMapFunction.getId(nodeTranslator, target));
                 visitor.type(relationshipType);
 
                 for (int propertyIdx = 0; propertyIdx < propertyKeys.length; propertyIdx++) {

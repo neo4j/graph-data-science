@@ -20,8 +20,8 @@
 package org.neo4j.gds.core.loading.construction;
 
 import org.neo4j.gds.api.PropertyState;
-import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.api.nodes.LabelInformation;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodeProperty;
 import org.neo4j.gds.api.properties.nodes.NodePropertyStore;
 import org.neo4j.gds.api.schema.NodeSchema;
@@ -137,7 +137,7 @@ public final class NodesBuilder implements NodesBuilderApi {
         this.localNodesBuilderProvider.close();
 
         var idMap = this.idMapBuilder.build(labelInformationBuilder, highestNeoId, concurrency);
-        var nodeProperties = buildProperties(idMap);
+        var nodeProperties = buildProperties(idMap.nodeTranslator());
         var nodeSchema = buildNodeSchema(idMap.labelInformation(), nodeProperties);
         var nodePropertyStore = new NodePropertyStore(nodeProperties);
 
@@ -192,14 +192,14 @@ public final class NodesBuilder implements NodesBuilderApi {
             .build();
     }
 
-    private Map<String, NodeProperty> buildProperties(IdMap idMap) {
+    private Map<String, NodeProperty> buildProperties(NodeTranslator nodeTranslator) {
         return this.nodesBuilderContext.nodePropertyBuilders()
             .entrySet()
             .stream()
             .collect(
                 toMap(
                     Map.Entry::getKey,
-                    entry -> entryToNodeProperty(entry, propertyStates.apply(entry.getKey()), idMap)
+                    entry -> entryToNodeProperty(entry, propertyStates.apply(entry.getKey()), nodeTranslator)
                 )
             );
     }
@@ -224,9 +224,9 @@ public final class NodesBuilder implements NodesBuilderApi {
     private static NodeProperty entryToNodeProperty(
         Map.Entry<String, NodePropertiesFromStoreBuilder> entry,
         PropertyState propertyState,
-        IdMap idMap
+        NodeTranslator nodeTranslator
     ) {
-        var nodePropertyValues = entry.getValue().build(idMap);
+        var nodePropertyValues = entry.getValue().build(nodeTranslator);
         return NodeProperty.of(entry.getKey(), propertyState, nodePropertyValues);
     }
 

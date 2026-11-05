@@ -86,10 +86,10 @@ class NodePropertyApplication {
         var neoNodeId = NodeIdParser.parseToSingleNodeId(nodeId, "nodeId");
 
 
-        if (!graphStore.nodes().containsOriginalId(neoNodeId)) {
+        if (!graphStore.nodeTranslator().containsOriginalId(neoNodeId)) {
             throw new IllegalArgumentException(formatWithLocale("Node id %d does not exist.", neoNodeId));
         }
-        var internalId = graphStore.nodes().toMappedNodeId(neoNodeId);
+        var internalId = graphStore.nodeTranslator().toMappedNodeId(neoNodeId);
 
         if (!projectAll && !graphStore.nodes().labelInformation().hasLabel(internalId, nodeLabelType)) {
             return null;

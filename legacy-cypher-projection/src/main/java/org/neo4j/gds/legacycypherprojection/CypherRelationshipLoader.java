@@ -27,7 +27,7 @@ import org.neo4j.gds.PropertyMapping.Key;
 import org.neo4j.gds.PropertyMappings;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.DefaultValue;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.loading.RelationshipImportResult;
 import org.neo4j.gds.core.loading.RelationshipImportResultBuilder;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
@@ -43,7 +43,7 @@ import java.util.stream.Collectors;
 
 class CypherRelationshipLoader extends CypherRecordLoader<RelationshipImportResult> {
 
-    private final IdMap idMap;
+    private final NodeTranslator nodeTranslator;
     private final Context loaderContext;
     private final ProgressTracker progressTracker;
 
@@ -53,13 +53,13 @@ class CypherRelationshipLoader extends CypherRecordLoader<RelationshipImportResu
 
     CypherRelationshipLoader(
         String relationshipQuery,
-        IdMap idMap,
+        NodeTranslator nodeTranslator,
         GraphProjectFromCypherConfig config,
         DependencyResolver dependencyResolver,
         ProgressTracker progressTracker
     ) {
-        super(relationshipQuery, idMap.nodeCount(), config, dependencyResolver);
-        this.idMap = idMap;
+        super(relationshipQuery, nodeTranslator.nodeCount(), config, dependencyResolver);
+        this.nodeTranslator = nodeTranslator;
         this.progressTracker = progressTracker;
         this.loaderContext = new Context();
     }
@@ -68,18 +68,22 @@ class CypherRelationshipLoader extends CypherRecordLoader<RelationshipImportResu
         propertyDefaultValueByName = new ObjectDoubleHashMap<>(propertyMappings.count());
         propertyMappings
             .stream()
-            .forEach(mapping -> propertyDefaultValueByName.put(
-                mapping.externalPropertyKey(),
-                mapping.defaultValue().doubleValue()
-            ));
+            .forEach(
+                mapping -> propertyDefaultValueByName.put(
+                    mapping.externalPropertyKey(),
+                    mapping.defaultValue().doubleValue()
+                )
+            );
 
         propertyConfigs = propertyMappings
             .stream()
-            .map(mapping -> new GraphFactory.PropertyConfig(
-                mapping.externalPropertyKey(),
-                mapping.aggregation(),
-                mapping.defaultValue()
-            ))
+            .map(
+                mapping -> new GraphFactory.PropertyConfig(
+                    mapping.externalPropertyKey(),
+                    mapping.aggregation(),
+                    mapping.defaultValue()
+                )
+            )
             .collect(Collectors.toList());
     }
 
@@ -87,17 +91,24 @@ class CypherRelationshipLoader extends CypherRecordLoader<RelationshipImportResu
     BatchLoadResult loadSingleBatch(InternalTransaction tx, int bufferSize) {
         progressTracker.beginSubTask(/*Relationships*/);
 
-        var subscriber = new RelationshipSubscriber(idMap, loaderContext, cypherConfig.validateRelationships(), progressTracker);
+        var subscriber = new RelationshipSubscriber(
+            nodeTranslator,
+            loaderContext,
+            cypherConfig.validateRelationships(),
+            progressTracker
+        );
         var subscription = runLoadingQuery(tx, subscriber);
 
         if (!initializedFromResult) {
             List<PropertyMapping> propertyMappings = getPropertyColumns(subscription)
                 .stream()
-                .map(propertyColumn -> PropertyMapping.of(
-                    Key.simple(propertyColumn),
-                    DefaultValue.forDouble(),
-                    Aggregation.NONE
-                ))
+                .map(
+                    propertyColumn -> PropertyMapping.of(
+                        Key.simple(propertyColumn),
+                        DefaultValue.forDouble(),
+                        Aggregation.NONE
+                    )
+                )
                 .collect(Collectors.toList());
 
             initFromPropertyMappings(PropertyMappings.of(propertyMappings));
@@ -114,13 +125,16 @@ class CypherRelationshipLoader extends CypherRecordLoader<RelationshipImportResu
     }
 
     @Override
-    void updateCounts(BatchLoadResult result) {}
+    void updateCounts(BatchLoadResult result) {
+    }
 
     @Override
     RelationshipImportResult result() {
         var builder = RelationshipImportResultBuilder.builder();
-        loaderContext.relationshipBuildersByType.forEach(((relationshipType, relationshipsBuilder) ->
-            builder.addImportResults(relationshipType, relationshipsBuilder.build())));
+        loaderContext.relationshipBuildersByType.forEach(
+            ((relationshipType, relationshipsBuilder) -> builder
+                .addImportResults(relationshipType, relationshipsBuilder.build()))
+        );
         return builder.build();
     }
 
@@ -153,7 +167,7 @@ class CypherRelationshipLoader extends CypherRecordLoader<RelationshipImportResu
 
         private RelationshipsBuilder createRelationshipsBuilder(RelationshipType relationshipType) {
             return GraphFactory.initRelationshipsBuilder()
-                .nodes(idMap)
+                .nodes(nodeTranslator)
                 .relationshipType(relationshipType)
                 .concurrency(cypherConfig.readConcurrency())
                 .propertyConfigs(propertyConfigs)

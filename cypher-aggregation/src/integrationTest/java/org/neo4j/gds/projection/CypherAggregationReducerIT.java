@@ -98,14 +98,16 @@ class CypherAggregationReducerIT {
             long target = (1L << 50) + 1;
 
             var updater = (CypherAggregationUpdater) reducer.newUpdater();
-            updater.update(new AnyValue[]{
-                Values.stringValue(graphName),
-                Values.longValue(source),
-                Values.longValue(target),
-                MapValue.EMPTY,      // dataConfig
-                MapValue.EMPTY,      // configuration
-                NoValue.NO_VALUE     // alphaMigrationConfig
-            });
+            updater.update(
+                new AnyValue[]{
+                    Values.stringValue(graphName),
+                    Values.longValue(source),
+                    Values.longValue(target),
+                    MapValue.EMPTY,      // dataConfig
+                    MapValue.EMPTY,      // configuration
+                    NoValue.NO_VALUE     // alphaMigrationConfig
+                }
+            );
 
             var result = reducer.buildGraph();
 
@@ -126,8 +128,8 @@ class CypherAggregationReducerIT {
                 GraphName.parse(graphName)
             ).graphStore();
 
-            assertThat(graphStore.nodes().toOriginalNodeId(0)).isEqualTo(source);
-            assertThat(graphStore.nodes().toOriginalNodeId(1)).isEqualTo(target);
+            assertThat(graphStore.nodeTranslator().toOriginalNodeId(0)).isEqualTo(source);
+            assertThat(graphStore.nodeTranslator().toOriginalNodeId(1)).isEqualTo(target);
         }
     }
 
@@ -152,15 +154,16 @@ class CypherAggregationReducerIT {
         ) {
             var updater = (CypherAggregationUpdater) reducer.newUpdater();
 
-            assertThatIllegalArgumentException().isThrownBy(() ->
-                updater.projectNextRelationship(
+            assertThatIllegalArgumentException().isThrownBy(
+                () -> updater.projectNextRelationship(
                     Values.stringValue(emptyGraphName),
                     Values.longValue(1L),
                     Values.longValue(2L),
                     MapValue.EMPTY,
                     MapValue.EMPTY,
                     NoValue.NO_VALUE
-                )).withMessageContaining("`graphName` can not be null or blank");
+                )
+            ).withMessageContaining("`graphName` can not be null or blank");
         }
 
         verifyNoInteractions(taskStore);
@@ -188,15 +191,19 @@ class CypherAggregationReducerIT {
             CypherAggregationUpdater.InputValuesMapper.identity()
         );
 
-        assertThatThrownBy(() ->
-            reducer.newUpdater().update(new AnyValue[]{
-                Values.stringValue("my-graph"),
-                Values.longValue(1L),
-                Values.stringValue("invalidID"),
-                MapValue.EMPTY,
-                MapValue.EMPTY,
-                NoValue.NO_VALUE
-            }))
+        assertThatThrownBy(
+            () -> reducer.newUpdater()
+                .update(
+                    new AnyValue[]{
+                        Values.stringValue("my-graph"),
+                        Values.longValue(1L),
+                        Values.stringValue("invalidID"),
+                        MapValue.EMPTY,
+                        MapValue.EMPTY,
+                        NoValue.NO_VALUE
+                    }
+                )
+        )
             .hasCauseInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining("The node has to be either a NODE or an INTEGER, but got String");
 

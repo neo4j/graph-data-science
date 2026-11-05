@@ -110,7 +110,7 @@ class UnionGraphTest {
         Set<RelationshipType> relTypes,
         Collection<String> targetVariables
     ) {
-        IdFunction mappedIdFunction = name -> multiRelTypeGraphStore.nodes()
+        IdFunction mappedIdFunction = name -> multiRelTypeGraphStore.nodeTranslator()
             .toMappedNodeId(multiRelTypeIdFunction.of(name));
 
         Graph graph = multiRelTypeGraphStore.getUnion();

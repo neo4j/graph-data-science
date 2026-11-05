@@ -25,7 +25,6 @@ import org.junit.jupiter.api.Test;
 import org.neo4j.gds.BaseProcTest;
 import org.neo4j.gds.GdsCypher;
 import org.neo4j.gds.api.DefaultValue;
-import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.catalog.GraphProjectProc;
 import org.neo4j.gds.catalog.GraphStreamNodePropertiesProc;
 import org.neo4j.gds.core.loading.GraphStoreCatalog;
@@ -47,8 +46,7 @@ public class NodeClassificationPipelineFilteredTest extends BaseProcTest {
     private static final String GRAPH_NAME = "g";
 
     @Neo4jGraph
-    private static final String DB_QUERY =
-        "CREATE " +
+    private static final String DB_QUERY = "CREATE " +
         "  (x1:X {class: 0})" +
         ", (x2:X {class: 5})" +
         ", (x3:X {class: 0})" +
@@ -110,50 +108,57 @@ public class NodeClassificationPipelineFilteredTest extends BaseProcTest {
     void trainAndPredictWithTargetAndContextNodeLabels() {
         runQuery("CALL gds.beta.pipeline.nodeClassification.create('p')");
 
-        runQuery("CALL gds.beta.pipeline.nodeClassification.addNodeProperty('p', 'degree', {" +
-                 "mutateProperty: 'degree', " +
-                 "contextNodeLabels: ['Y']" +
-                 "})");
+        runQuery(
+            "CALL gds.beta.pipeline.nodeClassification.addNodeProperty('p', 'degree', {" +
+                "mutateProperty: 'degree', " +
+                "contextNodeLabels: ['Y']" +
+                "})"
+        );
 
         runQuery("CALL gds.beta.pipeline.nodeClassification.selectFeatures('p', 'degree')");
 
-        runQuery("CALL gds.beta.pipeline.nodeClassification.configureSplit('p', {" +
-                 "  testFraction: 0.2, " +
-                 "  validationFolds: 2" +
-                 "})");
+        runQuery(
+            "CALL gds.beta.pipeline.nodeClassification.configureSplit('p', {" +
+                "  testFraction: 0.2, " +
+                "  validationFolds: 2" +
+                "})"
+        );
 
         runQuery("CALL gds.beta.pipeline.nodeClassification.addLogisticRegression('p', {penalty: 0, maxEpochs: 100})");
 
-        assertCypherResult("CALL gds.beta.pipeline.nodeClassification.train('g', {" +
-                 " targetNodeLabels: ['X']," +
-                 " pipeline: 'p'," +
-                 " modelName: 'model'," +
-                 " targetProperty: 'class'," +
-                 " metrics: ['ACCURACY']," +
-                 " randomSeed: 2" +
-                 "}) " +
-                 "YIELD modelInfo " +
-                           "RETURN" +
-                           "  modelInfo.metrics.ACCURACY.validation.avg AS avgValidScore," +
-                           "  modelInfo.metrics.ACCURACY.train.avg AS avgTrainScore," +
-                           "  modelInfo.metrics.ACCURACY.outerTrain AS outerTrainScore," +
-                           "  modelInfo.metrics.ACCURACY.test AS testScore",
+        assertCypherResult(
+            "CALL gds.beta.pipeline.nodeClassification.train('g', {" +
+                " targetNodeLabels: ['X']," +
+                " pipeline: 'p'," +
+                " modelName: 'model'," +
+                " targetProperty: 'class'," +
+                " metrics: ['ACCURACY']," +
+                " randomSeed: 2" +
+                "}) " +
+                "YIELD modelInfo " +
+                "RETURN" +
+                "  modelInfo.metrics.ACCURACY.validation.avg AS avgValidScore," +
+                "  modelInfo.metrics.ACCURACY.train.avg AS avgTrainScore," +
+                "  modelInfo.metrics.ACCURACY.outerTrain AS outerTrainScore," +
+                "  modelInfo.metrics.ACCURACY.test AS testScore",
             List.of(Map.of("avgTrainScore", 1.0, "avgValidScore", 1.0, "outerTrainScore", 1.0, "testScore", 1.0))
         );
         //Score = 1 means the model is able to recover the perfect correlation between degree-class.
         //This implies the correct contextNodes have been used (for degree to be correct)
 
-        IdMap nodes = GraphStoreCatalog.get(getUsername(), db.databaseName(), GRAPH_NAME).graphStore().nodes();
-        IdFunction mappedId = name -> nodes.toMappedNodeId(idFunction.of(name));
+        var nodeTranslator = GraphStoreCatalog.get(getUsername(), db.databaseName(), GRAPH_NAME)
+            .graphStore()
+            .nodeTranslator();
+        IdFunction mappedId = name -> nodeTranslator.toMappedNodeId(idFunction.of(name));
 
         // this test identified a bug in the stream path.
         // we need to make sure that the graph consisting of the targetNodeLabels (taken from the train or predict config) is used to map the ids to the id space of the graph store
         assertCypherResult(
             "CALL gds.beta.pipeline.nodeClassification.predict.stream('g', {" +
-            " modelName: 'model'," +
-            " includePredictedProbabilities: true" +
-            " })" +
-            "  YIELD nodeId, predictedClass",
+                " modelName: 'model'," +
+                " includePredictedProbabilities: true" +
+                " })" +
+                "  YIELD nodeId, predictedClass",
             List.of(
                 Map.of("nodeId", idFunction.of("x1"), "predictedClass", 0L),
                 Map.of("nodeId", idFunction.of("x2"), "predictedClass", 5L),
@@ -171,14 +176,15 @@ public class NodeClassificationPipelineFilteredTest extends BaseProcTest {
         // generic code was doing computationResult.getGraph which gives incorrect graph during the updating of the graphStore
         runQuery(
             "CALL gds.beta.pipeline.nodeClassification.predict.mutate('g', {" +
-            " modelName: 'model'," +
-            " mutateProperty: 'predictedClass'" +
-            " })");
+                " modelName: 'model'," +
+                " mutateProperty: 'predictedClass'" +
+                " })"
+        );
         assertCypherResult(
             "CALL gds.graph.nodeProperties.stream(" +
-            "   'g', " +
-            "   ['predictedClass']" +
-            ") YIELD nodeId, propertyValue AS predictedClass",
+                "   'g', " +
+                "   ['predictedClass']" +
+                ") YIELD nodeId, propertyValue AS predictedClass",
             List.of(
                 Map.of("nodeId", idFunction.of("x1"), "predictedClass", 0L),
                 Map.of("nodeId", idFunction.of("x2"), "predictedClass", 5L),

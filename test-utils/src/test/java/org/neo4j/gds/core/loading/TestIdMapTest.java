@@ -24,7 +24,7 @@ import org.neo4j.gds.NodeLabel;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.neo4j.gds.api.nodes.IdMap.NOT_FOUND;
+import static org.neo4j.gds.api.nodes.NodeTranslator.NOT_FOUND;
 
 class TestIdMapTest {
 
@@ -33,9 +33,9 @@ class TestIdMapTest {
         var idMap = TestIdMap.builder().build();
 
         assertThat(idMap.nodeCount()).isEqualTo(0);
-        assertThat(idMap.toMappedNodeId(42)).isEqualTo(NOT_FOUND);
-        assertThat(idMap.toOriginalNodeId(42)).isEqualTo(NOT_FOUND);
-        assertThat(idMap.highestOriginalId()).isEqualTo(Long.MIN_VALUE);
+        assertThat(idMap.nodeTranslator().toMappedNodeId(42)).isEqualTo(NOT_FOUND);
+        assertThat(idMap.nodeTranslator().toOriginalNodeId(42)).isEqualTo(NOT_FOUND);
+        assertThat(idMap.nodeTranslator().highestOriginalId()).isEqualTo(Long.MIN_VALUE);
     }
 
     @Test
@@ -49,17 +49,17 @@ class TestIdMapTest {
 
         assertThat(idMap.nodeCount()).isEqualTo(4);
 
-        assertThat(idMap.toOriginalNodeId(0)).isEqualTo(42);
-        assertThat(idMap.toOriginalNodeId(1)).isEqualTo(43);
-        assertThat(idMap.toOriginalNodeId(2)).isEqualTo(52);
-        assertThat(idMap.toOriginalNodeId(3)).isEqualTo(53);
-        assertThat(idMap.toOriginalNodeId(4)).isEqualTo(NOT_FOUND);
+        assertThat(idMap.nodeTranslator().toOriginalNodeId(0)).isEqualTo(42);
+        assertThat(idMap.nodeTranslator().toOriginalNodeId(1)).isEqualTo(43);
+        assertThat(idMap.nodeTranslator().toOriginalNodeId(2)).isEqualTo(52);
+        assertThat(idMap.nodeTranslator().toOriginalNodeId(3)).isEqualTo(53);
+        assertThat(idMap.nodeTranslator().toOriginalNodeId(4)).isEqualTo(NOT_FOUND);
 
-        assertThat(idMap.toMappedNodeId(42)).isEqualTo(0);
-        assertThat(idMap.toMappedNodeId(43)).isEqualTo(1);
-        assertThat(idMap.toMappedNodeId(52)).isEqualTo(2);
-        assertThat(idMap.toMappedNodeId(53)).isEqualTo(3);
-        assertThat(idMap.toMappedNodeId(54)).isEqualTo(NOT_FOUND);
+        assertThat(idMap.nodeTranslator().toMappedNodeId(42)).isEqualTo(0);
+        assertThat(idMap.nodeTranslator().toMappedNodeId(43)).isEqualTo(1);
+        assertThat(idMap.nodeTranslator().toMappedNodeId(52)).isEqualTo(2);
+        assertThat(idMap.nodeTranslator().toMappedNodeId(53)).isEqualTo(3);
+        assertThat(idMap.nodeTranslator().toMappedNodeId(54)).isEqualTo(NOT_FOUND);
     }
 
     @Test
@@ -89,7 +89,7 @@ class TestIdMapTest {
             .add(53, 3)
             .build();
 
-        assertThat(idMap.highestOriginalId()).isEqualTo(53);
+        assertThat(idMap.nodeTranslator().highestOriginalId()).isEqualTo(53);
     }
 
     @Test
@@ -123,9 +123,9 @@ class TestIdMapTest {
         var idMap = builder.addAll(42, 0, 43, 1, 44, 2, 1337, 3).build();
 
         assertThat(idMap.nodeCount()).isEqualTo(4);
-        assertThat(idMap.toMappedNodeId(42)).isEqualTo(0);
-        assertThat(idMap.toMappedNodeId(43)).isEqualTo(1);
-        assertThat(idMap.toMappedNodeId(44)).isEqualTo(2);
-        assertThat(idMap.toMappedNodeId(1337)).isEqualTo(3);
+        assertThat(idMap.nodeTranslator().toMappedNodeId(42)).isEqualTo(0);
+        assertThat(idMap.nodeTranslator().toMappedNodeId(43)).isEqualTo(1);
+        assertThat(idMap.nodeTranslator().toMappedNodeId(44)).isEqualTo(2);
+        assertThat(idMap.nodeTranslator().toMappedNodeId(1337)).isEqualTo(3);
     }
 }

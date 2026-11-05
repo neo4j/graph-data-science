@@ -44,9 +44,9 @@ class IdentityIdMapTest {
         var nodeCount = 10;
         var idMap = create(nodeCount);
         for (long i = 0; i < nodeCount; i++) {
-            assertEquals(i, idMap.toOriginalNodeId(i));
+            assertEquals(i, idMap.nodeTranslator().toOriginalNodeId(i));
             assertEquals(i, idMap.rootNodeMapping().toRootNodeId(i));
-            assertEquals(i, idMap.toMappedNodeId(i));
+            assertEquals(i, idMap.nodeTranslator().toMappedNodeId(i));
         }
     }
 
@@ -54,7 +54,7 @@ class IdentityIdMapTest {
     void highestOriginalId() {
         var nodeCount = 10;
         var idMap = create(nodeCount);
-        assertEquals(nodeCount - 1, idMap.highestOriginalId());
+        assertEquals(nodeCount - 1, idMap.nodeTranslator().highestOriginalId());
     }
 
     @Test
@@ -62,9 +62,9 @@ class IdentityIdMapTest {
         var nodeCount = 10;
         var idMap = create(nodeCount);
         for (long i = 0; i < nodeCount; i++) {
-            assertTrue(idMap.containsOriginalId(i));
+            assertTrue(idMap.nodeTranslator().containsOriginalId(i));
         }
-        assertFalse(idMap.containsOriginalId(nodeCount));
+        assertFalse(idMap.nodeTranslator().containsOriginalId(nodeCount));
     }
 
     @Test
@@ -80,7 +80,7 @@ class IdentityIdMapTest {
         assertThat(idMap.nodeCount()).isEqualTo(nodeCount);
 
         for (var nodeId : nodeIds) {
-            assertThat(idMap.toOriginalNodeId(nodeId)).isEqualTo(nodeId);
+            assertThat(idMap.nodeTranslator().toOriginalNodeId(nodeId)).isEqualTo(nodeId);
         }
     }
 

@@ -104,7 +104,7 @@ class ShardedIdMapTest {
         assertThat(filtered.get().nodeCount()).isEqualTo(1);
         // The filtered map is rooted in the dense sharded space; toRootNodeId(0) == mapped id of 1000.
         var rootNodeMapping = filtered.get().rootNodeMapping();
-        assertThat(rootNodeMapping.toRootNodeId(0)).isEqualTo(idMap.toMappedNodeId(1000));
+        assertThat(rootNodeMapping.toRootNodeId(0)).isEqualTo(idMap.nodeTranslator().toMappedNodeId(1000));
         assertThat(RootNodeMapping.nodeTranslator(idMap.nodeTranslator(), rootNodeMapping).toOriginalNodeId(0))
             .isEqualTo(1000);
     }

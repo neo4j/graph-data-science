@@ -22,7 +22,7 @@ package org.neo4j.gds.api;
 
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.nodes.GraphNodes;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.api.properties.relationships.RelationshipConsumer;
 import org.neo4j.gds.api.properties.relationships.RelationshipIterator;
@@ -75,14 +75,15 @@ public interface Graph extends GraphNodes, Degrees, RelationshipIterator, Relati
      *
      * The {@code sourceNodeId} must be a node id existing in the graph.
      * The {@code offset} parameter is 0-indexed and must be positive.
-     * If {@code offset} is greater than the number of targets for {@code sourceNodeId}, {@link IdMap#NOT_FOUND -1} is
+     * If {@code offset} is greater than the number of targets for {@code sourceNodeId}, {@link NodeTranslator#NOT_FOUND
+     * -1} is
      * returned.
      *
      * It is undefined behavior if the {@code sourceNodeId} does not exist in the graph or the {@code offset} is
      * negative.
      *
      * @param offset the {@code n}-th target to return. Must be positive.
-     * @return the target at the {@code offset} or {@link IdMap#NOT_FOUND -1} if there is no such target.
+     * @return the target at the {@code offset} or {@link NodeTranslator#NOT_FOUND -1} if there is no such target.
      */
     default long nthTarget(long sourceNodeId, int offset) {
         return Graph.nthTarget(this, sourceNodeId, offset);
@@ -94,7 +95,7 @@ public interface Graph extends GraphNodes, Degrees, RelationshipIterator, Relati
     static long nthTarget(Graph graph, long sourceNodeId, int offset) {
         class FindNth implements RelationshipConsumer {
             private int remaining = offset;
-            private long target = IdMap.NOT_FOUND;
+            private long target = NodeTranslator.NOT_FOUND;
 
             @Override
             public boolean accept(long sourceNodeId, long targetNodeId) {
@@ -107,7 +108,7 @@ public interface Graph extends GraphNodes, Degrees, RelationshipIterator, Relati
         }
 
         if (offset >= graph.degree(sourceNodeId)) {
-            return IdMap.NOT_FOUND;
+            return NodeTranslator.NOT_FOUND;
         }
 
         assert offset >= 0 : "offset must be positive, got " + offset;

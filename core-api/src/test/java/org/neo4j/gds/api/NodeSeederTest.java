@@ -50,7 +50,7 @@ class NodeSeederTest {
         Graph graph1 = graphStore.getUnion();
         NodeSeeder nodeSeeder1 = graphStore.nodeSeeder(graph1.rootNodeMapping());
 
-        long n0_root = graphStore.nodes().toMappedNodeId(idFunction.of("n0"));
+        long n0_root = graphStore.nodeTranslator().toMappedNodeId(idFunction.of("n0"));
         long n0_g0_intern = graph0.rootNodeMapping().fromRootNodeId(n0_root);
         long n0_g1_intern = graph1.rootNodeMapping().fromRootNodeId(n0_root);
 
@@ -67,7 +67,7 @@ class NodeSeederTest {
         Graph graph1 = graphStore.getUnion();
         NodeSeeder nodeSeeder1 = graphStore.nodeSeeder(graph1.rootNodeMapping());
 
-        long n1_root = graphStore.nodes().toMappedNodeId(idFunction.of("n1"));
+        long n1_root = graphStore.nodeTranslator().toMappedNodeId(idFunction.of("n1"));
         long n1_g0_intern = graph0.rootNodeMapping().fromRootNodeId(n1_root);
         long n1_g1_intern = graph1.rootNodeMapping().fromRootNodeId(n1_root);
         assertNotEquals(n1_g0_intern, n1_g1_intern);

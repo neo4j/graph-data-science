@@ -22,7 +22,7 @@ package org.neo4j.gds.core.loading.nodeproperties;
 import org.jspecify.annotations.NonNull;
 import org.neo4j.gds.api.DefaultValue;
 import org.neo4j.gds.api.NodeIdMapper;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.LongNodePropertyValues;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.collections.hsa.HugeSparseLongArray;
@@ -130,7 +130,7 @@ public final class LongNodePropertiesBuilder implements InnerNodePropertiesBuild
                 for (int pageIndex = 0; pageIndex < end; pageIndex++) {
                     var neoId = offset + pageIndex;
                     var mappedId = toMappedNodeIdFn.map(neoId);
-                    if (mappedId == IdMap.NOT_FOUND) {
+                    if (mappedId == NodeTranslator.NOT_FOUND) {
                         continue;
                     }
                     var value = page[pageIndex];

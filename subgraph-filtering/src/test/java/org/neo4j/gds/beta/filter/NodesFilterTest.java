@@ -86,7 +86,7 @@ class NodesFilterTest {
             .containsExactly(NodeLabel.of("A"));
 
         idMap.forEachNode(n -> {
-            filteredNodeIds.add(idMap.toOriginalNodeId(n));
+            filteredNodeIds.add(idMap.nodeTranslator().toOriginalNodeId(n));
             return true;
         });
 
@@ -120,7 +120,7 @@ class NodesFilterTest {
         assertThat(embValues.dimension()).contains(3);
 
         idMap.forEachNode(node -> {
-            var originalId = idMap.toOriginalNodeId(node);
+            var originalId = idMap.nodeTranslator().toOriginalNodeId(node);
             var embedding = embValues.doubleArrayValue(node);
 
             if (originalId == vectorIdFunction.of("b")) {
@@ -153,7 +153,7 @@ class NodesFilterTest {
         assertThat(embValues.dimension()).contains(3);
 
         idMap.forEachNode(node -> {
-            var originalId = idMap.toOriginalNodeId(node);
+            var originalId = idMap.nodeTranslator().toOriginalNodeId(node);
             var embedding = embValues.floatArrayValue(node);
 
             if (originalId == vectorIdFunction.of("b")) {
@@ -178,6 +178,6 @@ class NodesFilterTest {
 
         var idMap = filteredNodes.idMap();
         assertThat(idMap.nodeCount()).isEqualTo(1L);
-        assertThat(idMap.containsOriginalId(vectorIdFunction.of("c"))).isTrue();
+        assertThat(idMap.nodeTranslator().containsOriginalId(vectorIdFunction.of("c"))).isTrue();
     }
 }

@@ -57,7 +57,7 @@ public class NodeIdNodeFilterSpec implements NodeFilterSpec {
         Collection<NodeLabel> selectedLabels,
         String nodeFilterType
     ) throws IllegalArgumentException {
-        var existingNodeIds = graphStore.nodes();
+        var existingNodeIds = graphStore.nodeTranslator();
 
         var missingNodes = originalNodeIds
             .stream()

@@ -75,7 +75,7 @@ class LazyIdMapBuilderTest {
 
         for (int internalNodeId = 0; internalNodeId < highLimitIdMap.nodeCount(); internalNodeId++) {
             Assertions
-                .assertThat(highLimitIdMap.toOriginalNodeId(internalNodeId))
+                .assertThat(highLimitIdMap.nodeTranslator().toOriginalNodeId(internalNodeId))
                 .as("Internal node id %s is not mapped", internalNodeId)
                 .isNotEqualTo(0);
         }

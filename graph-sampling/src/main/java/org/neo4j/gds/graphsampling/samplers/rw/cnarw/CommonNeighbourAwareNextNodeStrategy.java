@@ -21,7 +21,7 @@ package org.neo4j.gds.graphsampling.samplers.rw.cnarw;
 
 import org.apache.commons.lang3.mutable.MutableInt;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.compression.common.LongArrayBuffer;
 import org.neo4j.gds.functions.similarity.OverlapSimilarity;
 import org.neo4j.gds.graphsampling.samplers.rw.NextNodeStrategy;
@@ -70,8 +70,10 @@ public class CommonNeighbourAwareNextNodeStrategy implements NextNodeStrategy {
         }
         double similarityCutoff = 0.0d;
         double similarity = OverlapSimilarity.computeSimilarity(
-            neighsU.buffer, neighsU.length,
-            neighsV.buffer, neighsV.length,
+            neighsU.buffer,
+            neighsU.length,
+            neighsV.buffer,
+            neighsV.length,
             similarityCutoff
         );
         if (Double.isNaN(similarity)) {
@@ -85,8 +87,9 @@ public class CommonNeighbourAwareNextNodeStrategy implements NextNodeStrategy {
 
         int targetOffsetCandidate = rng.nextInt(sortedNeighs.length);
         candidateNode = sortedNeighs.buffer[targetOffsetCandidate];
-        assert candidateNode != IdMap.NOT_FOUND : "The offset '" + targetOffsetCandidate +
-                                                  "' is bound by the degree but no target could be found for nodeId " + candidateNode;
+        assert candidateNode != NodeTranslator.NOT_FOUND : "The offset '" + targetOffsetCandidate +
+            "' is bound by the degree but no target could be found for nodeId " +
+            candidateNode;
         return candidateNode;
     }
 

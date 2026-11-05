@@ -19,17 +19,12 @@
  */
 package org.neo4j.gds.core.utils;
 
-import org.neo4j.gds.api.nodes.IdMap;
 import org.neo4j.gds.api.properties.nodes.LongNodePropertyValues;
 
 import java.util.OptionalLong;
 
 public class MappedIdNodePropertyValues implements LongNodePropertyValues {
     private final long nodeCount;
-
-    public MappedIdNodePropertyValues(IdMap idMap) {
-        this(idMap.nodeCount());
-    }
 
     public MappedIdNodePropertyValues(long nodeCount) {
         this.nodeCount = nodeCount;

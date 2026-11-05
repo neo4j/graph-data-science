@@ -27,12 +27,12 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.TestSupport;
 import org.neo4j.gds.api.DefaultValue;
 import org.neo4j.gds.api.nodeproperties.ValueType;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.IdentityNodeTranslator;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.LongArrayNodePropertyValues;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.properties.nodes.VectorNodePropertyValues;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.core.loading.nodeproperties.NodePropertiesFromStoreBuilder;
 import org.neo4j.gds.values.GdsNoValue;
 import org.neo4j.gds.values.GdsValue;
@@ -62,7 +62,7 @@ final class NodePropertiesFromStoreBuilderTest {
         var properties = NodePropertiesFromStoreBuilder.of(
             DefaultValue.of(42.0D),
             new Concurrency(1)
-        ).build(idMap(nodeCount));
+        ).build(nodeTranslator(nodeCount));
 
         assertEquals(nodeCount, properties.nodeCount());
         assertEquals(OptionalDouble.empty(), properties.getMaxDoublePropertyValue());
@@ -75,7 +75,7 @@ final class NodePropertiesFromStoreBuilderTest {
         var properties = NodePropertiesFromStoreBuilder.of(
             DefaultValue.of(42L),
             new Concurrency(1)
-        ).build(idMap(nodeCount));
+        ).build(nodeTranslator(nodeCount));
 
         assertEquals(nodeCount, properties.nodeCount());
         assertEquals(OptionalLong.empty(), properties.getMaxLongPropertyValue());
@@ -171,8 +171,16 @@ final class NodePropertiesFromStoreBuilderTest {
     void dimensions() {
         var longs = createNodeProperties(2, -6L, b -> b.set(1, PrimitiveValues.create(69L)));
         var doubles = createNodeProperties(2, 420D, b -> b.set(1, PrimitiveValues.create(13.37D)));
-        var floatArray = createNodeProperties(2, new float[2], b -> b.set(1, PrimitiveValues.create(new float[]{42.2F, 1337.1F})));
-        var doubleArray = createNodeProperties(2, new double[3], b -> b.set(1, PrimitiveValues.create(new double[]{1D, 1D, 0D})));
+        var floatArray = createNodeProperties(
+            2,
+            new float[2],
+            b -> b.set(1, PrimitiveValues.create(new float[]{42.2F, 1337.1F}))
+        );
+        var doubleArray = createNodeProperties(
+            2,
+            new double[3],
+            b -> b.set(1, PrimitiveValues.create(new double[]{1D, 1D, 0D}))
+        );
         var longArray = createNodeProperties(2, new long[0], b -> b.set(1, PrimitiveValues.create(new long[0])));
 
         assertThat(longs.dimension()).contains(1);
@@ -184,7 +192,11 @@ final class NodePropertiesFromStoreBuilderTest {
 
     @Test
     void dimensionsWithNulls() {
-        var floatArray = createNodeProperties(3, DefaultValue.of(null), b -> b.set(1, PrimitiveValues.create(new float[]{42.2F, 1337.1F})));
+        var floatArray = createNodeProperties(
+            3,
+            DefaultValue.of(null),
+            b -> b.set(1, PrimitiveValues.create(new float[]{42.2F, 1337.1F}))
+        );
         var doubleArray = createNodeProperties(3, new double[3], b -> b.set(1, PrimitiveValues.create(null)));
         var longArray = createNodeProperties(3, new long[0], b -> b.set(0, PrimitiveValues.create(null)));
 
@@ -236,8 +248,11 @@ final class NodePropertiesFromStoreBuilderTest {
     void failOnInvalidDefaultType(Object defaultValue, Object propertyValue) {
         Assertions.assertThatThrownBy(() -> createNodeProperties(1L, defaultValue, b -> {
             b.set(0, PrimitiveValues.create(propertyValue));
-        })).isInstanceOf(IllegalArgumentException.class)
-            .hasMessageContaining(formatWithLocale("Expected type of default value to be `%s`.", propertyValue.getClass().getSimpleName()));
+        }))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining(
+                formatWithLocale("Expected type of default value to be `%s`.", propertyValue.getClass().getSimpleName())
+            );
     }
 
     @Test
@@ -289,7 +304,7 @@ final class NodePropertiesFromStoreBuilderTest {
         builder.set(0, value);
         builder.set(1, PrimitiveValues.longValue(42L));
 
-        var properties = builder.build(idMap(nodeCount));
+        var properties = builder.build(nodeTranslator(nodeCount));
 
         assertEquals(ValueType.LONG, properties.valueType());
         assertEquals(DefaultValue.LONG_DEFAULT_FALLBACK, properties.longValue(0L));
@@ -332,7 +347,7 @@ final class NodePropertiesFromStoreBuilderTest {
         pool.shutdown();
         pool.awaitTermination(10, TimeUnit.SECONDS);
 
-        var properties = builder.build(idMap(nodeSize));
+        var properties = builder.build(nodeTranslator(nodeSize));
         for (int i = 0; i < nodeSize; i++) {
             var expected = i == 1338 ? 0x1p41 : i == 1337 ? 0x1p42 : i % 2 == 0 ? 2.0 : 1.0;
             assertEquals(expected, properties.doubleValue(i), "" + i);
@@ -348,27 +363,26 @@ final class NodePropertiesFromStoreBuilderTest {
         assertEquals(1L << 42, maxPropertyValue.getAsDouble());
     }
 
-    private static IdMap idMap(long nodeCount) {
-        var builder = GraphFactory
-            .initNodesBuilder()
-            .nodeCount(nodeCount)
-            .maxOriginalId(nodeCount - 1)
-            .build();
-
-        for (long i = 0; i < nodeCount; i++) {
-            builder.addNode(i);
-        }
-
-        return builder.build().idMap();
+    private static NodeTranslator nodeTranslator(long nodeCount) {
+        return new IdentityNodeTranslator(nodeCount);
     }
 
-    static NodePropertyValues createNodeProperties(long nodeCount, Object defaultValue, Consumer<NodePropertiesFromStoreBuilder> buildBlock) {
+    static NodePropertyValues createNodeProperties(
+        long nodeCount,
+        Object defaultValue,
+        Consumer<NodePropertiesFromStoreBuilder> buildBlock
+    ) {
         return createNodeProperties(nodeCount, DefaultValue.of(defaultValue), buildBlock);
     }
-    static NodePropertyValues createNodeProperties(long nodeCount, DefaultValue defaultValue, Consumer<NodePropertiesFromStoreBuilder> buildBlock) {
+
+    static NodePropertyValues createNodeProperties(
+        long nodeCount,
+        DefaultValue defaultValue,
+        Consumer<NodePropertiesFromStoreBuilder> buildBlock
+    ) {
         var builder = NodePropertiesFromStoreBuilder.of(defaultValue, new Concurrency(1));
         buildBlock.accept(builder);
-        return builder.build(idMap(nodeCount));
+        return builder.build(nodeTranslator(nodeCount));
     }
 
     @Test
@@ -387,8 +401,9 @@ final class NodePropertiesFromStoreBuilderTest {
 
     @Test
     void rebuildsADoubleVector() {
-        var properties = buildProperties(DefaultValue.forDoubleArray(), builder ->
-            builder.set(0, PrimitiveValues.doubleVector(new double[]{1.0D, 2.0D}))
+        var properties = buildProperties(
+            DefaultValue.forDoubleArray(),
+            builder -> builder.set(0, PrimitiveValues.doubleVector(new double[]{1.0D, 2.0D}))
         );
 
         assertThat(properties.valueType()).isEqualTo(ValueType.DOUBLE_VECTOR);
@@ -398,8 +413,9 @@ final class NodePropertiesFromStoreBuilderTest {
 
     @Test
     void aVectorWithOnlyEmptyValuesStaysAVector() {
-        var properties = buildProperties(DefaultValue.forFloatArray(), builder ->
-            builder.set(0, PrimitiveValues.floatVector(new float[0]))
+        var properties = buildProperties(
+            DefaultValue.forFloatArray(),
+            builder -> builder.set(0, PrimitiveValues.floatVector(new float[0]))
         );
 
         assertThat(properties.valueType()).isEqualTo(ValueType.FLOAT_VECTOR);
@@ -551,6 +567,6 @@ final class NodePropertiesFromStoreBuilderTest {
     ) {
         var builder = NodePropertiesFromStoreBuilder.of(defaultValue, new Concurrency(1));
         buildBlock.accept(builder);
-        return builder.build(idMap(2));
+        return builder.build(nodeTranslator(2));
     }
 }

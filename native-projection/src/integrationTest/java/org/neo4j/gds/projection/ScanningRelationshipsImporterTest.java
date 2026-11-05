@@ -96,7 +96,7 @@ class ScanningRelationshipsImporterTest extends BaseTest {
             ProgressTracker.NULL_TRACKER,
             DefaultPool.INSTANCE,
             new Concurrency(1),
-            new DirectIdMap(graphDimensions.nodeCount())
+            new DirectIdMap(graphDimensions.nodeCount()).nodeTranslator()
         );
 
         var relationshipsAndProperties = importer.call();

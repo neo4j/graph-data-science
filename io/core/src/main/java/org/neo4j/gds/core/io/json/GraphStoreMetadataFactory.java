@@ -83,9 +83,9 @@ public final class GraphStoreMetadataFactory {
 
     static IdMapInfo toIdMapInfo(IdMap idMap) {
         return new IdMapInfo(
-            idMap.typeId(),
+            idMap.nodeTranslator().typeId(),
             idMap.nodeCount(),
-            idMap.highestOriginalId(),
+            idMap.nodeTranslator().highestOriginalId(),
             idMap.labelInformation()
                 .availableNodeLabels()
                 .stream()

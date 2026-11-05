@@ -21,7 +21,7 @@ package org.neo4j.gds.projection;
 
 import org.apache.commons.lang3.mutable.MutableInt;
 import org.jetbrains.annotations.NotNull;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.loading.AdjacencyBuffer;
 import org.neo4j.gds.core.loading.PropertyReader;
 import org.neo4j.gds.core.loading.RecordScannerTask;
@@ -44,7 +44,7 @@ final class RelationshipsScannerTask extends StatementAction implements RecordSc
     public static RecordScannerTaskRunner.RecordScannerTaskFactory factory(
         TransactionContext transactionContext,
         ProgressTracker progressTracker,
-        IdMap idMap,
+        NodeTranslator nodeTranslator,
         StoreScanner<RelationshipReference> scanner,
         Collection<SingleTypeRelationshipImporter> singleTypeRelationshipImporters,
         TerminationFlag terminationFlag
@@ -52,7 +52,7 @@ final class RelationshipsScannerTask extends StatementAction implements RecordSc
         return new Factory(
             transactionContext,
             progressTracker,
-            idMap,
+            nodeTranslator,
             scanner,
             singleTypeRelationshipImporters,
             terminationFlag
@@ -62,7 +62,7 @@ final class RelationshipsScannerTask extends StatementAction implements RecordSc
     static final class Factory implements RecordScannerTaskRunner.RecordScannerTaskFactory {
         private final TransactionContext tx;
         private final ProgressTracker progressTracker;
-        private final IdMap idMap;
+        private final NodeTranslator nodeTranslator;
         private final StoreScanner<RelationshipReference> scanner;
         private final Collection<SingleTypeRelationshipImporter> singleTypeRelationshipImporters;
         private final TerminationFlag terminationFlag;
@@ -70,14 +70,14 @@ final class RelationshipsScannerTask extends StatementAction implements RecordSc
         Factory(
             TransactionContext tx,
             ProgressTracker progressTracker,
-            IdMap idMap,
+            NodeTranslator nodeTranslator,
             StoreScanner<RelationshipReference> scanner,
             Collection<SingleTypeRelationshipImporter> singleTypeRelationshipImporters,
             TerminationFlag terminationFlag
         ) {
             this.tx = tx;
             this.progressTracker = progressTracker;
-            this.idMap = idMap;
+            this.nodeTranslator = nodeTranslator;
             this.scanner = scanner;
             this.singleTypeRelationshipImporters = singleTypeRelationshipImporters;
             this.terminationFlag = terminationFlag;
@@ -89,7 +89,7 @@ final class RelationshipsScannerTask extends StatementAction implements RecordSc
                 tx,
                 terminationFlag,
                 progressTracker,
-                idMap,
+                nodeTranslator,
                 scanner,
                 taskIndex,
                 singleTypeRelationshipImporters
@@ -106,7 +106,7 @@ final class RelationshipsScannerTask extends StatementAction implements RecordSc
 
     private final TerminationFlag terminationFlag;
     private final ProgressTracker progressTracker;
-    private final IdMap idMap;
+    private final NodeTranslator nodeTranslator;
     private final StoreScanner<RelationshipReference> scanner;
     private final int taskIndex;
     private final Collection<SingleTypeRelationshipImporter> singleTypeRelationshipImporters;
@@ -118,7 +118,7 @@ final class RelationshipsScannerTask extends StatementAction implements RecordSc
         TransactionContext tx,
         TerminationFlag terminationFlag,
         ProgressTracker progressTracker,
-        IdMap idMap,
+        NodeTranslator nodeTranslator,
         StoreScanner<RelationshipReference> scanner,
         int taskIndex,
         Collection<SingleTypeRelationshipImporter> singleTypeRelationshipImporters
@@ -126,7 +126,7 @@ final class RelationshipsScannerTask extends StatementAction implements RecordSc
         super(tx);
         this.terminationFlag = terminationFlag;
         this.progressTracker = progressTracker;
-        this.idMap = idMap;
+        this.nodeTranslator = nodeTranslator;
         this.scanner = scanner;
         this.taskIndex = taskIndex;
         this.singleTypeRelationshipImporters = singleTypeRelationshipImporters;
@@ -146,7 +146,7 @@ final class RelationshipsScannerTask extends StatementAction implements RecordSc
             var importers = this.singleTypeRelationshipImporters.stream()
                 .map(importer -> {
                     var buffer = BufferedRelationshipConsumer.of(
-                        idMap::toMappedNodeId,
+                        nodeTranslator::toMappedNodeId,
                         importer.typeId(),
                         scanner.bufferSize(),
                         importer.skipDanglingRelationships()
@@ -161,9 +161,10 @@ final class RelationshipsScannerTask extends StatementAction implements RecordSc
                         buffer.relationshipsBatchBuffer(),
                         propertyReader
                     );
-                }).toList();
+                })
+                .toList();
 
-            var compositeBuffer =  BufferedCompositeRelationshipConsumer.of(buffers);
+            var compositeBuffer = BufferedCompositeRelationshipConsumer.of(buffers);
 
             long allImportedRels = 0L;
             long allImportedWeights = 0L;
@@ -199,11 +200,20 @@ final class RelationshipsScannerTask extends StatementAction implements RecordSc
 
     @NotNull
     private static PropertyReader<Reference> emptyPropertyReader() {
-        return (producer, propertyKeyIds, defaultValues, aggregations, atLeastOnePropertyToLoad) -> new long[propertyKeyIds.length][0];
+        return (
+            producer,
+            propertyKeyIds,
+            defaultValues,
+            aggregations,
+            atLeastOnePropertyToLoad
+        ) -> new long[propertyKeyIds.length][0];
     }
 
     @NotNull
-    private static PropertyReader<Reference> storeBackedPropertyReader(KernelTransaction kernelTransaction, int relationshipTypeId) {
+    private static PropertyReader<Reference> storeBackedPropertyReader(
+        KernelTransaction kernelTransaction,
+        int relationshipTypeId
+    ) {
         return (producer, propertyKeyIds, defaultPropertyValues, aggregations, atLeastOnePropertyToLoad) -> {
             long[][] properties = new long[propertyKeyIds.length][producer.numberOfElements()];
             if (atLeastOnePropertyToLoad) {
