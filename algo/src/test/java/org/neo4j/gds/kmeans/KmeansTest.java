@@ -70,13 +70,11 @@ class KmeansTest {
                 .randomSeed(19L)
                 .k(2)
                 .build();
-            var kmeansContext = KmeansContext.defaults();
 
             var kmeans = Kmeans.createKmeans(
                 Log.noOpLog(),
                 graph,
                 kmeansConfig.toParameters(),
-                kmeansContext,
                 TerminationFlag.RUNNING_TRUE
             );
             var result = kmeans.compute();
@@ -113,13 +111,11 @@ class KmeansTest {
                 .k(2)
                 .computeSilhouette(true)
                 .build();
-            var kmeansContext = KmeansContext.defaults();
 
             var kmeans = Kmeans.createKmeans(
                 Log.noOpLog(),
                 graph,
                 kmeansConfig.toParameters(),
-                kmeansContext,
                 TerminationFlag.RUNNING_TRUE
             );
             var result = kmeans.compute();
@@ -160,14 +156,12 @@ class KmeansTest {
                 .randomSeed(19L)
                 .k(2)
                 .build();
-            var kmeansContext = KmeansContext.defaults();
 
             assertThatThrownBy(
                 () -> Kmeans.createKmeans(
                     Log.noOpLog(),
                     graph,
                     kmeansConfig.toParameters(),
-                    kmeansContext,
                     TerminationFlag.RUNNING_TRUE
                 ).compute()
             ).hasMessageContaining(property);
@@ -199,13 +193,11 @@ class KmeansTest {
                 .randomSeed(19L)
                 .k(2)
                 .build();
-            var kmeansContext = KmeansContext.defaults();
 
             var kmeans = Kmeans.createKmeans(
                 Log.noOpLog(),
                 graph,
                 kmeansConfig.toParameters(),
-                kmeansContext,
                 TerminationFlag.RUNNING_TRUE
             );
             var result = kmeans.compute();
@@ -249,13 +241,11 @@ class KmeansTest {
                 .k(2)
                 .maxIterations(1)
                 .build();
-            var kmeansContext = KmeansContext.defaults();
 
             var kmeans = Kmeans.createKmeans(
                 Log.noOpLog(),
                 graph,
                 kmeansConfig.toParameters(),
-                kmeansContext,
                 TerminationFlag.RUNNING_TRUE
             );
             var result = kmeans.compute();
@@ -275,13 +265,11 @@ class KmeansTest {
                 .k(2)
                 .maxIterations(2)
                 .build();
-            var kmeansContext = KmeansContext.defaults();
 
             var kmeans = Kmeans.createKmeans(
                 Log.noOpLog(),
                 graph,
                 kmeansConfig.toParameters(),
-                kmeansContext,
                 TerminationFlag.RUNNING_TRUE
             );
             var result = kmeans.compute();
@@ -304,12 +292,10 @@ class KmeansTest {
                 .k(2)
                 .build();
 
-            var kmeansContext = KmeansContext.defaults();
             var kmeans = Kmeans.createKmeans(
                 Log.noOpLog(),
                 graph,
                 kmeansConfig.toParameters(),
-                kmeansContext,
                 TerminationFlag.RUNNING_TRUE
             );
             var result = kmeans.compute();
@@ -328,12 +314,10 @@ class KmeansTest {
                 .k(2)
                 .build();
 
-            var kmeansContext = KmeansContext.defaults();
             var kmeans = Kmeans.createKmeans(
                 Log.noOpLog(),
                 graph,
                 kmeansConfig.toParameters(),
-                kmeansContext,
                 TerminationFlag.RUNNING_TRUE
             );
             var result = kmeans.compute();
@@ -376,12 +360,10 @@ class KmeansTest {
                 .randomSeed(19L)
                 .k(2)
                 .build();
-            var kmeansContext = KmeansContext.defaults();
             var kmeans = Kmeans.createKmeans(
                 Log.noOpLog(),
                 nanGraph,
                 kmeansConfig.toParameters(),
-                kmeansContext,
                 TerminationFlag.RUNNING_TRUE
             );
             assertThatThrownBy(kmeans::compute).hasMessageContaining(
@@ -397,12 +379,10 @@ class KmeansTest {
                 .randomSeed(19L)
                 .k(2)
                 .build();
-            var kmeansContext = KmeansContext.defaults();
             var kmeans = Kmeans.createKmeans(
                 Log.noOpLog(),
                 missGraph,
                 kmeansConfig.toParameters(),
-                kmeansContext,
                 TerminationFlag.RUNNING_TRUE
             );
             assertThatThrownBy(kmeans::compute).hasMessageContaining(
@@ -450,12 +430,10 @@ class KmeansTest {
                 .k(1)
                 .build();
 
-            var kmeansContext = KmeansContext.defaults();
             var kmeans = Kmeans.createKmeans(
                 Log.noOpLog(),
                 missGraph,
                 kmeansConfig.toParameters(),
-                kmeansContext,
                 TerminationFlag.RUNNING_TRUE
             );
             assertThatThrownBy(kmeans::compute).hasMessageContaining("same");
@@ -471,12 +449,10 @@ class KmeansTest {
                 .k(1)
                 .build();
 
-            var kmeansContext = KmeansContext.defaults();
             var kmeans = Kmeans.createKmeans(
                 Log.noOpLog(),
                 missGraph,
                 kmeansConfig.toParameters(),
-                kmeansContext,
                 TerminationFlag.RUNNING_TRUE
             );
             assertThatThrownBy(kmeans::compute).hasMessageContaining("NaN");
@@ -524,9 +500,10 @@ class KmeansTest {
 
             var progressTracker = progressTrackerWithLog.progressTracker();
             var kmeans = Kmeans.createKmeans(
-                Log.noOpLog(),graph,
+                Log.noOpLog(),
+                graph,
                 parameters,
-                KmeansContext.progressTrackerWithDefaultExecutor(progressTracker),
+                progressTracker,
                 TerminationFlag.RUNNING_TRUE
             );
 
@@ -584,7 +561,7 @@ class KmeansTest {
                 Log.noOpLog(),
                 graph,
                 parameters,
-                KmeansContext.progressTrackerWithDefaultExecutor(progressTracker),
+                progressTracker,
                 TerminationFlag.RUNNING_TRUE
             );
 
@@ -660,7 +637,7 @@ class KmeansTest {
                 Log.noOpLog(),
                 graph,
                 parameters,
-                KmeansContext.progressTrackerWithDefaultExecutor(progressTracker),
+                progressTracker,
                 TerminationFlag.RUNNING_TRUE
             );
 
@@ -725,7 +702,7 @@ class KmeansTest {
                 Log.noOpLog(),
                 graph,
                 parameters,
-                KmeansContext.progressTrackerWithDefaultExecutor(progressTracker),
+                progressTracker,
                 TerminationFlag.RUNNING_TRUE
             );
 

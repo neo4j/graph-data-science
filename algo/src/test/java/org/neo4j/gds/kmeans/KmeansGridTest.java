@@ -91,8 +91,6 @@ class KmeansGridTest {
       //  System.out.println(splittableRandom.nextDouble()) * 204  gives appx. 23.3xx
         //thus it should select (3,3) as the second center.
 
-        var kmeansContext = KmeansContext.defaults();
-
         var nodePropertyValues = graph.nodeProperties("kmeans");
         var coordinateSuppler = new CoordinatesSupplier(nodePropertyValues,2);
         ClusterManager clusterManager = ClusterManager.create(
@@ -124,7 +122,6 @@ class KmeansGridTest {
             2,
             new Concurrency(2),
             distanceFromCentroid,
-            kmeansContext.executor(),
             tasks,
             TestProgressTracker.NULL_TRACKER
         );
@@ -146,9 +143,8 @@ class KmeansGridTest {
             .maxIterations(3)
             .initialSampler(SamplerType.KMEANSPP)
             .build();
-        var kmeansContext = KmeansContext.defaults();
 
-        var kmeans = Kmeans.createKmeans(Log.noOpLog(), graph, kmeansConfig.toParameters(), kmeansContext, TerminationFlag.RUNNING_TRUE);
+        var kmeans = Kmeans.createKmeans(Log.noOpLog(), graph, kmeansConfig.toParameters(), TerminationFlag.RUNNING_TRUE);
         var result = kmeans.compute();
 
         var centroids = result.centers();

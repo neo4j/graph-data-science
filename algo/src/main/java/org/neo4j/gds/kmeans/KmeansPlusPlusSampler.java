@@ -28,7 +28,6 @@ import org.neo4j.gds.progress.tracking.ProgressTracker;
 
 import java.util.List;
 import java.util.SplittableRandom;
-import java.util.concurrent.ExecutorService;
 
 class KmeansPlusPlusSampler extends KmeansSampler {
 
@@ -36,7 +35,6 @@ class KmeansPlusPlusSampler extends KmeansSampler {
     private final Concurrency concurrency;
     private final ProgressTracker progressTracker;
     private final HugeDoubleArray distanceFromClosestCentroid;
-    private final ExecutorService executorService;
 
 
     KmeansPlusPlusSampler(
@@ -46,13 +44,11 @@ class KmeansPlusPlusSampler extends KmeansSampler {
         int k,
         HugeDoubleArray distanceFromClosestCentroid,
         Concurrency concurrency,
-        ExecutorService executorService,
         List<KmeansTask> tasks,
         ProgressTracker progressTracker
     ) {
         super(random, clusterManager, nodeCount, k);
         this.distanceFromClosestCentroid = distanceFromClosestCentroid;
-        this.executorService = executorService;
         this.tasks = tasks;
         this.concurrency = concurrency;
         this.progressTracker = progressTracker;
@@ -71,7 +67,6 @@ class KmeansPlusPlusSampler extends KmeansSampler {
             RunWithConcurrency.builder()
                 .concurrency(concurrency)
                 .tasks(tasks)
-                .executor(executorService)
                 .run();
 
             double squaredDistance = 0;
@@ -112,7 +107,6 @@ class KmeansPlusPlusSampler extends KmeansSampler {
         RunWithConcurrency.builder()  //now run one last time just to save  have the vest community in 0...k-1
             .concurrency(concurrency)
             .tasks(tasks)
-            .executor(executorService)
             .run();
 
         for (KmeansTask task : tasks) {

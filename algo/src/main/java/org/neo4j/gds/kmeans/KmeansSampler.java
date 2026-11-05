@@ -25,7 +25,6 @@ import org.neo4j.gds.progress.tracking.ProgressTracker;
 
 import java.util.List;
 import java.util.SplittableRandom;
-import java.util.concurrent.ExecutorService;
 
 
 public abstract class KmeansSampler {
@@ -58,7 +57,6 @@ public abstract class KmeansSampler {
         int k,
         Concurrency concurrency,
         HugeDoubleArray distanceFromCenter,
-        ExecutorService executorService,
         List<KmeansTask> tasks,
         ProgressTracker progressTracker
     ) {
@@ -72,7 +70,6 @@ public abstract class KmeansSampler {
                 k,
                 distanceFromCenter,
                 concurrency,
-                executorService,
                 tasks,
                 progressTracker
             );

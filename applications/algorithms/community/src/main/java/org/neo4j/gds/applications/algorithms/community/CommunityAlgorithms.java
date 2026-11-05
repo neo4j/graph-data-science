@@ -44,7 +44,6 @@ import org.neo4j.gds.kcore.KCoreDecomposition;
 import org.neo4j.gds.kcore.KCoreDecompositionParameters;
 import org.neo4j.gds.kcore.KCoreDecompositionResult;
 import org.neo4j.gds.kmeans.Kmeans;
-import org.neo4j.gds.kmeans.KmeansContext;
 import org.neo4j.gds.kmeans.KmeansParameters;
 import org.neo4j.gds.kmeans.KmeansResult;
 import org.neo4j.gds.labelpropagation.LabelPropagation;
@@ -162,7 +161,7 @@ public class CommunityAlgorithms {
             log,
             graph,
             parameters,
-            new KmeansContext(DefaultPool.INSTANCE, progressTracker),
+            progressTracker,
             terminationFlag
         ).compute();
     }
