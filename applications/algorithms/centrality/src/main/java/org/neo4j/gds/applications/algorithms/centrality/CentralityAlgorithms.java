@@ -124,13 +124,7 @@ public class CentralityAlgorithms {
     }
 
     CELFResult celf(Graph graph, CELFParameters parameters, ProgressTracker progressTracker) {
-        return new CELF(
-            graph,
-            parameters,
-            DefaultPool.INSTANCE,
-            progressTracker,
-            terminationFlag
-        ).compute();
+        return new CELF(graph, parameters, progressTracker, terminationFlag).compute();
     }
 
     public ClosenessCentralityResult closenessCentrality(

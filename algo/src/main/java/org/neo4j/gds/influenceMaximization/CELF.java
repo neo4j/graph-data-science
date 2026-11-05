@@ -32,7 +32,6 @@ import org.neo4j.gds.core.utils.queue.HugeLongPriorityQueue;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 
 public class CELF implements Algorithm<CELFResult> {
 
@@ -44,7 +43,6 @@ public class CELF implements Algorithm<CELFResult> {
     private final Concurrency concurrency;
     private final LongDoubleScatterMap seedSetNodes;
     private final HugeLongPriorityQueue spreads;
-    private final ExecutorService executorService;
 
     private double gain;
 
@@ -57,7 +55,6 @@ public class CELF implements Algorithm<CELFResult> {
     public CELF(
         Graph graph,
         CELFParameters parameters,
-        ExecutorService executorService,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
@@ -69,7 +66,6 @@ public class CELF implements Algorithm<CELFResult> {
         this.seedSetCount = (parameters.seedSetSize() <= graph.nodeCount())
             ? parameters.seedSetSize()
             : (int) graph.nodeCount(); // k <= nodeCount
-        this.executorService = executorService;
         this.seedSetNodes = new LongDoubleScatterMap(seedSetCount);
         this.spreads = new HugeLongPriorityQueue(graph.nodeCount()) {
             @Override
@@ -116,7 +112,6 @@ public class CELF implements Algorithm<CELFResult> {
         RunWithConcurrency.builder()
             .concurrency(this.concurrency)
             .tasks(tasks)
-            .executor(executorService)
             .terminationFlag(terminationFlag)
             .run();
 
@@ -142,7 +137,6 @@ public class CELF implements Algorithm<CELFResult> {
             firstSeedNode,
             seedSetCount,
             this.concurrency,
-            executorService,
             parameters.randomSeed(),
             parameters.batchSize()
         );
