@@ -491,7 +491,7 @@ YIELD nodeCount, bytesMin, bytesMax, requiredMemory
 [opts="header", cols="1,1,1,1"]
 |===
 | nodeCount | bytesMin | bytesMax | requiredMemory
-| 5         | 2224     | 3280     | "[2224 Bytes \... 3280 Bytes]"
+| 5         | 2216     | 3272     | "[2216 Bytes \... 3272 Bytes]"
 |===
 --
 

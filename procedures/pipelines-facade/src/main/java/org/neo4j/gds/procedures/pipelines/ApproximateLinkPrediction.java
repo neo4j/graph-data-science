@@ -27,13 +27,12 @@ import org.neo4j.gds.ml.linkmodels.PredictedLink;
 import org.neo4j.gds.ml.models.Classifier;
 import org.neo4j.gds.ml.pipeline.linkPipeline.LinkFeatureExtractor;
 import org.neo4j.gds.similarity.knn.Knn;
-import org.neo4j.gds.similarity.knn.KnnContext;
 import org.neo4j.gds.similarity.knn.KnnParameters;
 import org.neo4j.gds.similarity.knn.KnnResult;
+import org.neo4j.gds.similarity.knn.SimilarityFunction;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Stream;
 
 public class ApproximateLinkPrediction extends LinkPrediction {
@@ -74,16 +73,13 @@ public class ApproximateLinkPrediction extends LinkPrediction {
         var knn = Knn.create(
             graph,
             knnParameters,
-            linkPredictionSimilarityComputer,
+            new SimilarityFunction(linkPredictionSimilarityComputer),
             new LinkPredictionSimilarityComputer.LinkFilterFactory(
                 graph,
                 sourceNodeFilter,
                 targetNodeFilter
             ),
-            Optional.empty(),
-            new KnnContext(
-                progressTracker
-            ),
+            progressTracker,
             terminationFlag
         );
 

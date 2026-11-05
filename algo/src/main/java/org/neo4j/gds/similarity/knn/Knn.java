@@ -20,11 +20,13 @@
 package org.neo4j.gds.similarity.knn;
 
 import com.carrotsearch.hppc.LongArrayList;
+import org.jetbrains.annotations.TestOnly;
 import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
 import org.neo4j.gds.core.utils.partition.PartitionUtils;
@@ -34,7 +36,6 @@ import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Optional;
 import java.util.SplittableRandom;
-import java.util.concurrent.ExecutorService;
 
 public final class Knn implements Algorithm<KnnResult> {
     private final ProgressTracker progressTracker;
@@ -45,7 +46,6 @@ public final class Knn implements Algorithm<KnnResult> {
     private final double similarityCutoff;
     private final int minBatchSize;
     private final NeighborFilterFactory neighborFilterFactory;
-    private final ExecutorService executorService;
     private final KnnSampler.Factory samplerFactory;
     private final JoinNeighbors.Factory joinNeighborsFactory;
     private final GenerateRandomNeighbors.Factory generateRandomNeighborsFactory;
@@ -55,7 +55,6 @@ public final class Knn implements Algorithm<KnnResult> {
     private Knn(
         Graph graph,
         ProgressTracker progressTracker,
-        ExecutorService executorService,
         K k,
         Concurrency concurrency,
         int minBatchSize,
@@ -78,7 +77,6 @@ public final class Knn implements Algorithm<KnnResult> {
         this.similarityCutoff = similarityCutoff;
         this.minBatchSize = minBatchSize;
         this.neighborFilterFactory = neighborFilterFactory;
-        this.executorService = executorService;
 
         this.updateThreshold = k.updateThreshold();
 
@@ -114,65 +112,68 @@ public final class Knn implements Algorithm<KnnResult> {
         );
     }
 
+    public static Knn create(Graph graph, NodeTranslator nodeTranslator, KnnParameters parameters) {
+        return create(graph, nodeTranslator, parameters, ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE);
+    }
+
     public static Knn create(
         Graph graph,
         NodeTranslator nodeTranslator,
         KnnParameters parameters,
-        NeighborFilterFactory neighborFilterFactory,
-        KnnContext context,
-        Optional<NeighbourConsumers> neighbourConsumers,
+        ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
-        var similarityComputer = SimilarityComputer.ofProperties(
-            graph,
-            nodeTranslator,
-            parameters.nodePropertySpecs()
-        );
+        var similarityComputer = SimilarityComputer.ofProperties(graph, nodeTranslator, parameters.nodePropertySpecs());
         var similarityFunction = new SimilarityFunction(similarityComputer);
 
-        return create(
-            graph,
-            parameters,
-            similarityFunction,
-            neighborFilterFactory,
-            neighbourConsumers,
-            context,
-            terminationFlag
-        );
+        var neighborFilterFactory = new KnnNeighborFilterFactory(graph.nodeCount());
+        return create(graph, parameters, similarityFunction, neighborFilterFactory, Optional.empty(), progressTracker, terminationFlag);
     }
+
+    @TestOnly
     public static Knn create(
         Graph graph,
         KnnParameters parameters,
-        SimilarityComputer similarityComputer,
+        SimilarityFunction similarityFunction
+    ) {
+        var neighborFilterFactory = new KnnNeighborFilterFactory(graph.nodeCount());
+        return create(graph, parameters, similarityFunction, neighborFilterFactory, ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE);
+    }
+
+    public static Knn create(
+        Graph graph,
+        KnnParameters parameters,
+        SimilarityFunction similarityFunction,
         NeighborFilterFactory neighborFilterFactory,
-        Optional<NeighbourConsumers> neighbourConsumers,
-        KnnContext context,
+        ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
-        return create(
-            graph,
-            parameters,
-            new SimilarityFunction(similarityComputer),
-            neighborFilterFactory,
-            neighbourConsumers,
-            context,
-            terminationFlag
-        );
+        return create(graph, parameters, similarityFunction, neighborFilterFactory, Optional.empty(), progressTracker, terminationFlag);
     }
+
     public static Knn create(
         Graph graph,
         KnnParameters parameters,
         SimilarityFunction similarityFunction,
         NeighborFilterFactory neighborFilterFactory,
         Optional<NeighbourConsumers> neighbourConsumers,
-        KnnContext context,
         TerminationFlag terminationFlag
     ) {
+        return create(graph, parameters, similarityFunction, neighborFilterFactory, neighbourConsumers, ProgressTracker.NULL_TRACKER, terminationFlag);
+    }
 
+    public static Knn create(
+        Graph graph,
+        KnnParameters parameters,
+        SimilarityFunction similarityFunction,
+        NeighborFilterFactory neighborFilterFactory,
+        Optional<NeighbourConsumers> neighbourConsumers,
+        ProgressTracker progressTracker,
+        TerminationFlag terminationFlag
+    ) {
         return new Knn(
             graph,
-            context.progressTracker(),
-            context.executor(),
+            progressTracker,
             parameters.kHolder(),
             parameters.concurrency(),
             parameters.minBatchSize(),
@@ -225,7 +226,6 @@ public final class Knn implements Algorithm<KnnResult> {
                 .concurrency(concurrency)
                 .tasks(neighborFilterTasks)
                 .terminationFlag(terminationFlag)
-                .executor(executorService)
                 .run();
         }
         progressTracker.endSubTask();
@@ -259,7 +259,6 @@ public final class Knn implements Algorithm<KnnResult> {
             .concurrency(concurrency)
             .tasks(randomNeighborGenerators)
             .terminationFlag(terminationFlag)
-            .executor(executorService)
             .run();
 
         return neighbors;
@@ -273,7 +272,7 @@ public final class Knn implements Algorithm<KnnResult> {
         var allNewNeighbors = HugeObjectArray.newArray(LongArrayList.class, nodeCount);
 
         progressTracker.beginSubTask();
-        ParallelUtil.readParallel(concurrency, nodeCount, executorService, splitOldAndNewNeighborsFactory.create(
+        ParallelUtil.readParallel(concurrency, nodeCount, DefaultPool.INSTANCE, splitOldAndNewNeighborsFactory.create(
             neighbors,
             allOldNeighbors,
             allNewNeighbors
@@ -316,7 +315,6 @@ public final class Knn implements Algorithm<KnnResult> {
             .concurrency(concurrency)
             .tasks(neighborsJoiners)
             .terminationFlag(terminationFlag)
-            .executor(executorService)
             .run();
         progressTracker.endSubTask();
 

@@ -23,9 +23,9 @@ import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.similarity.filtering.NodeFilter;
 import org.neo4j.gds.similarity.knn.Knn;
-import org.neo4j.gds.similarity.knn.KnnContext;
 import org.neo4j.gds.similarity.knn.KnnNeighborFilterFactory;
 import org.neo4j.gds.similarity.knn.KnnResult;
 import org.neo4j.gds.similarity.knn.NeighborList;
@@ -56,10 +56,10 @@ public class FilteredKnn implements Algorithm<FilteredKnnResult> {
         Graph graph,
         NodeTranslator nodeTranslator,
         FilteredKnnParameters parameters,
-        KnnContext context,
+        ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
-        return create(graph, nodeTranslator, parameters, context, Optional.empty(), terminationFlag);
+        return create(graph, nodeTranslator, parameters, progressTracker, Optional.empty(), terminationFlag);
     }
 
     // a bit speculative, but we imagine this being used as entrypoint for seeding
@@ -67,14 +67,14 @@ public class FilteredKnn implements Algorithm<FilteredKnnResult> {
         Graph graph,
         NodeTranslator nodeTranslator,
         FilteredKnnParameters parameters,
-        KnnContext context,
+        ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
         var similarityFunction = new SimilarityFunction(
             SimilarityComputer.ofProperties(graph, nodeTranslator, parameters.knnParameters().nodePropertySpecs())
         );
 
-        return create(graph, nodeTranslator, parameters, context, Optional.of(similarityFunction), terminationFlag);
+        return create(graph, nodeTranslator, parameters, progressTracker, Optional.of(similarityFunction), terminationFlag);
     }
 
     /**
@@ -88,7 +88,7 @@ public class FilteredKnn implements Algorithm<FilteredKnnResult> {
         Graph graph,
         NodeTranslator nodeTranslator,
         FilteredKnnParameters parameters,
-        KnnContext context,
+        ProgressTracker progressTracker,
         Optional<SimilarityFunction> optionalSimilarityFunction,
         TerminationFlag terminationFlag
     ) {
@@ -118,7 +118,6 @@ public class FilteredKnn implements Algorithm<FilteredKnnResult> {
             similarityFunction,
             new KnnNeighborFilterFactory(graph.nodeCount()),
             Optional.of(targetNodeFiltering),
-            context,
             terminationFlag
         );
 

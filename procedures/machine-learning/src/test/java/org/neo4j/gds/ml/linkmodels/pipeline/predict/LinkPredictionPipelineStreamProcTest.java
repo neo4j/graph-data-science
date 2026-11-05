@@ -132,7 +132,7 @@ class LinkPredictionPipelineStreamProcTest extends BaseProcTest {
     }
 
     @ParameterizedTest
-    @CsvSource(value = {"N, [2448 Bytes ... 3792 Bytes]", "M, [3008 Bytes ... 5472 Bytes]"})
+    @CsvSource(value = {"N, [2440 Bytes ... 3784 Bytes]", "M, [3000 Bytes ... 5464 Bytes]"})
     void estimate(String targetNodeLabel, String expectedMemoryRange) {
         assertCypherResult(
             "CALL gds.beta.pipeline.linkPrediction.predict.stream.estimate('g', {" +
