@@ -26,7 +26,7 @@ import org.neo4j.gds.core.utils.paged.ShardedLongLongMap;
 
 import java.util.Locale;
 
-public final class ShardedIdMapBuilder implements IdMapBuilder {
+public final class ShardedNodeTranslatorBuilder implements NodeTranslatorBuilder {
 
     public static final String ID = "sharded";
 
@@ -36,18 +36,18 @@ public final class ShardedIdMapBuilder implements IdMapBuilder {
 
     private final ShardedLongLongMap.BatchedBuilder builder;
 
-    public static ShardedIdMapBuilder of(Concurrency concurrency) {
-        return new ShardedIdMapBuilder(concurrency);
+    public static ShardedNodeTranslatorBuilder of(Concurrency concurrency) {
+        return new ShardedNodeTranslatorBuilder(concurrency);
     }
 
-    private ShardedIdMapBuilder(Concurrency concurrency) {
+    private ShardedNodeTranslatorBuilder(Concurrency concurrency) {
         // overrideIds = true: the input batch is overwritten in place with the generated
         // dense ids so downstream label and property processing keys off the dense id.
         this.builder = ShardedLongLongMap.batchedBuilder(concurrency, true);
     }
 
     @Override
-    public IdMapAllocator allocate(int batchLength) {
+    public NodeTranslatorAllocator allocate(int batchLength) {
         return this.builder.prepareBatch(batchLength);
     }
 

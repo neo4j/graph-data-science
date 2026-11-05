@@ -29,7 +29,7 @@ import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.IdMapBehaviorServiceProvider;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.loading.IdMapBuilder;
+import org.neo4j.gds.core.loading.NodeTranslatorBuilder;
 import org.neo4j.gds.core.loading.ImportSizing;
 import org.neo4j.gds.core.loading.LabelInformationBuilders;
 import org.neo4j.gds.core.loading.NodeImporter;
@@ -47,7 +47,7 @@ import java.util.concurrent.ExecutorService;
 
 final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference, Nodes> {
     private final Map<NodeLabel, PropertyMappings> propertyMappingsByLabel;
-    private final IdMapBuilder nodeTranslatorBuilder;
+    private final NodeTranslatorBuilder nodeTranslatorBuilder;
     private final LabelInformation.Builder labelInformationBuilder;
     private final NativeNodePropertyImporter nodePropertyImporter;
 
@@ -120,7 +120,7 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
         Concurrency concurrency,
         LoadablePropertyMappings loadablePropertyMappings,
         NativeNodePropertyImporter nodePropertyImporter,
-        IdMapBuilder nodeTranslatorBuilder,
+        NodeTranslatorBuilder nodeTranslatorBuilder,
         LabelInformation.Builder labelInformationBuilder
     ) {
         super(

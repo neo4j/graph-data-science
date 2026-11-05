@@ -22,7 +22,7 @@ package org.neo4j.gds.core.loading.nodeproperties;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.DefaultValue;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.loading.ShardedIdMapBuilder;
+import org.neo4j.gds.core.loading.ShardedNodeTranslatorBuilder;
 import org.neo4j.gds.values.primitive.PrimitiveValues;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -35,7 +35,7 @@ class ShardedIdMapPropertiesTest {
         long offset = Long.MAX_VALUE - 100;
         long[] nodes = {offset, offset - 1, offset - 2};
 
-        var nodeTranslatorBuilder = ShardedIdMapBuilder.of(concurrency);
+        var nodeTranslatorBuilder = ShardedNodeTranslatorBuilder.of(concurrency);
         var allocator = nodeTranslatorBuilder.allocate(nodes.length);
         // overrideIds=true rewrites the array in place with the dense ids
         var batch = nodes.clone();

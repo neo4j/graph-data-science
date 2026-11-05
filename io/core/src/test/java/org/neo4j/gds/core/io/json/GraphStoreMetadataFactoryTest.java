@@ -29,7 +29,7 @@ import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.schema.NodeSchema;
 import org.neo4j.gds.api.schema.NodePropertySchema;
-import org.neo4j.gds.core.loading.ArrayIdMapBuilder;
+import org.neo4j.gds.core.loading.ArrayNodeTranslatorBuilder;
 import org.neo4j.gds.core.loading.Capabilities;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -78,7 +78,7 @@ class GraphStoreMetadataFactoryTest {
                     new DatabaseInfo("gdl", DatabaseInfo.DatabaseLocation.LOCAL, Optional.empty()),
                     WriteMode.LOCAL,
                     new IdMapInfo(
-                        ArrayIdMapBuilder.ID,
+                        ArrayNodeTranslatorBuilder.ID,
                         2,
                         1,
                         Map.of(NodeLabel.ALL_NODES.name(), 2L)
@@ -98,7 +98,7 @@ class GraphStoreMetadataFactoryTest {
                     .databaseId(DatabaseId.of("custom_db_id"))
                     .databaseLocation(org.neo4j.gds.api.DatabaseInfo.DatabaseLocation.LOCAL)
                     .graphCapabilities(new Capabilities(Capabilities.WriteMode.LOCAL))
-                    .idMapBuilderType(ArrayIdMapBuilder.ID)
+                    .idMapBuilderType(ArrayNodeTranslatorBuilder.ID)
                     .gdlGraph("()-->()")
                     .build()
                     .build(),
@@ -106,7 +106,7 @@ class GraphStoreMetadataFactoryTest {
                     new DatabaseInfo("custom_db_id", DatabaseInfo.DatabaseLocation.LOCAL, Optional.empty()),
                     WriteMode.LOCAL,
                     new IdMapInfo(
-                        ArrayIdMapBuilder.ID,
+                        ArrayNodeTranslatorBuilder.ID,
                         2,
                         1,
                         Map.of(NodeLabel.ALL_NODES.name(), 2L)
@@ -138,7 +138,7 @@ class GraphStoreMetadataFactoryTest {
                     ),
                     WriteMode.REMOTE,
                     new IdMapInfo(
-                        ArrayIdMapBuilder.ID,
+                        ArrayNodeTranslatorBuilder.ID,
                         2,
                         1,
                         Map.of(NodeLabel.ALL_NODES.name(), 2L)
@@ -162,7 +162,7 @@ class GraphStoreMetadataFactoryTest {
                     new DatabaseInfo("gdl", DatabaseInfo.DatabaseLocation.LOCAL, Optional.empty()),
                     WriteMode.LOCAL,
                     new IdMapInfo(
-                        ArrayIdMapBuilder.ID,
+                        ArrayNodeTranslatorBuilder.ID,
                         3,
                         2,
                         Map.of("A", 1L, "B", 1L, "C", 1L)
@@ -221,7 +221,7 @@ class GraphStoreMetadataFactoryTest {
                     new DatabaseInfo("gdl", DatabaseInfo.DatabaseLocation.LOCAL, Optional.empty()),
                     WriteMode.LOCAL,
                     new IdMapInfo(
-                        ArrayIdMapBuilder.ID,
+                        ArrayNodeTranslatorBuilder.ID,
                         2,
                         1,
                         Map.of("A", 1L, "B", 1L)
@@ -274,7 +274,7 @@ class GraphStoreMetadataFactoryTest {
                     new DatabaseInfo("gdl", DatabaseInfo.DatabaseLocation.LOCAL, Optional.empty()),
                     WriteMode.LOCAL,
                     new IdMapInfo(
-                        ArrayIdMapBuilder.ID,
+                        ArrayNodeTranslatorBuilder.ID,
                         2,
                         1,
                         Map.of("A", 1L, "B", 1L)
@@ -321,7 +321,7 @@ class GraphStoreMetadataFactoryTest {
                     new DatabaseInfo("gdl", DatabaseInfo.DatabaseLocation.LOCAL, Optional.empty()),
                     WriteMode.LOCAL,
                     new IdMapInfo(
-                        ArrayIdMapBuilder.ID,
+                        ArrayNodeTranslatorBuilder.ID,
                         4,
                         3,
                         Map.of(NodeLabel.ALL_NODES.name(), 4L)

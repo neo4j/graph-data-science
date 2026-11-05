@@ -21,7 +21,7 @@ package org.neo4j.gds.core.utils.paged;
 
 import org.neo4j.gds.collections.cursor.HugeCursor;
 import org.neo4j.gds.collections.ha.HugeLongArray;
-import org.neo4j.gds.core.loading.IdMapAllocator;
+import org.neo4j.gds.core.loading.NodeTranslatorAllocator;
 import org.neo4j.gds.mem.HugeArrays;
 
 import java.lang.invoke.MethodHandles;
@@ -102,7 +102,7 @@ public class HugeLongArrayBuilder {
         allocator.reset(start, start + batchLength, pages);
     }
 
-    public static final class Allocator implements IdMapAllocator, AutoCloseable {
+    public static final class Allocator implements NodeTranslatorAllocator, AutoCloseable {
         private long[] buffer;
         private int allocationSize;
         private int offset;

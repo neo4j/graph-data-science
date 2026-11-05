@@ -47,7 +47,7 @@ class ArrayIdMapFilterTest {
 
     @BeforeEach
     void setUp() {
-        var builder = ArrayIdMapBuilder.of(10);
+        var builder = ArrayNodeTranslatorBuilder.of(10);
         builder.allocate(10).insert(new long[]{100, 101, 102, 103, 104, 105, 106, 107, 108, 109});
         var lib = LabelInformationBuilders.multiLabelWithCapacity(10);
         for (long original = 100; original <= 109; original++)
@@ -64,7 +64,7 @@ class ArrayIdMapFilterTest {
     @Test
     void shouldFilterAndTranslate() {
         var rootNodeMapping = filtered.rootNodeMapping();
-        assertThat(filteredTranslator.typeId()).isEqualTo(ArrayIdMapBuilder.ID);
+        assertThat(filteredTranslator.typeId()).isEqualTo(ArrayNodeTranslatorBuilder.ID);
         assertThat(filtered.nodeCount()).isEqualTo(5);
         assertThat(rootNodeMapping.rootNodeCount()).isSameAs(rootIdMap.nodeCount());
         assertThat(rootNodeMapping.fromRootNodeId(4)).isEqualTo(2);
@@ -90,7 +90,7 @@ class ArrayIdMapFilterTest {
     @Test
     void shouldIterateLabelsInFilteredIdSpace() {
         // root mapped ids 0..5 (original == mapped here)
-        var builder = ArrayIdMapBuilder.of(6);
+        var builder = ArrayNodeTranslatorBuilder.of(6);
         builder.allocate(6).insert(new long[]{0, 1, 2, 3, 4, 5});
         var lib = LabelInformationBuilders.multiLabelWithCapacity(6);
         lib.addNodeIdToLabel(A, 0);
@@ -129,7 +129,7 @@ class ArrayIdMapFilterTest {
 
     @Test
     void shouldReturnEmptyForEmptyLabelInformation() {
-        var b = ArrayIdMapBuilder.of(2);
+        var b = ArrayNodeTranslatorBuilder.of(2);
         b.allocate(2).insert(new long[]{0, 1});
         var nodeTranslator = b.build(1, CONCURRENCY);
         var labelInformation = LabelInformationBuilders.allNodes().build(nodeTranslator);

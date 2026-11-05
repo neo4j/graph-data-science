@@ -21,11 +21,11 @@ package org.neo4j.gds.core;
 
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.loading.ArrayIdMap;
-import org.neo4j.gds.core.loading.ArrayIdMapBuilder;
-import org.neo4j.gds.core.loading.GrowingArrayIdMapBuilder;
+import org.neo4j.gds.core.loading.ArrayNodeTranslatorBuilder;
+import org.neo4j.gds.core.loading.GrowingArrayNodeTranslatorBuilder;
 import org.neo4j.gds.core.loading.IdentityIdMapBuilder;
-import org.neo4j.gds.core.loading.IdMapBuilder;
-import org.neo4j.gds.core.loading.ShardedIdMapBuilder;
+import org.neo4j.gds.core.loading.NodeTranslatorBuilder;
+import org.neo4j.gds.core.loading.ShardedNodeTranslatorBuilder;
 import org.neo4j.gds.mem.MemoryEstimation;
 
 import java.util.Locale;
@@ -34,32 +34,32 @@ import java.util.Optional;
 public class OpenGdsIdMapBehavior implements IdMapBehavior {
 
     @Override
-    public IdMapBuilder create(
+    public NodeTranslatorBuilder create(
         Concurrency concurrency,
         Optional<Long> maxOriginalId,
         Optional<Long> nodeCount
     ) {
         return nodeCount.or(() -> maxOriginalId.map(maxId -> maxId + 1))
-            .map(capacity -> (IdMapBuilder) ArrayIdMapBuilder.of(capacity))
-            .orElseGet(GrowingArrayIdMapBuilder::of);
+            .map(capacity -> (NodeTranslatorBuilder) ArrayNodeTranslatorBuilder.of(capacity))
+            .orElseGet(GrowingArrayNodeTranslatorBuilder::of);
     }
 
     @Override
-    public IdMapBuilder create(
+    public NodeTranslatorBuilder create(
         String id,
         Concurrency concurrency,
         Optional<Long> maxOriginalId,
         Optional<Long> nodeCount
     ) {
         var idLowerCase = id.toLowerCase(Locale.US);
-        if (idLowerCase.equals(ArrayIdMapBuilder.ID)) {
+        if (idLowerCase.equals(ArrayNodeTranslatorBuilder.ID)) {
             return create(concurrency, maxOriginalId, nodeCount);
         }
         if (idLowerCase.equals(IdentityIdMapBuilder.ID)) {
             return new IdentityIdMapBuilder();
         }
-        if (ShardedIdMapBuilder.isShardedIdMapType(idLowerCase)) {
-            return ShardedIdMapBuilder.of(concurrency);
+        if (ShardedNodeTranslatorBuilder.isShardedIdMapType(idLowerCase)) {
+            return ShardedNodeTranslatorBuilder.of(concurrency);
         }
         return create(concurrency, maxOriginalId, nodeCount);
     }

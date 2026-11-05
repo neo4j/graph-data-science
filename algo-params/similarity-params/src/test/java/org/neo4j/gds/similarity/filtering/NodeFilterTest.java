@@ -22,7 +22,7 @@ package org.neo4j.gds.similarity.filtering;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.nodes.LabelInformation;
-import org.neo4j.gds.core.loading.ArrayIdMapBuilder;
+import org.neo4j.gds.core.loading.ArrayNodeTranslatorBuilder;
 import org.neo4j.gds.core.loading.LabelInformationBuilders;
 
 import java.util.Collections;
@@ -46,7 +46,7 @@ class NodeFilterTest {
         labelInformationBuilder.addNodeIdToLabel(labelOne, 2);
         labelInformationBuilder.addNodeIdToLabel(labelTwo, 3);
 
-        var arrayIdMapBuilder = ArrayIdMapBuilder.of(4);
+        var arrayIdMapBuilder = ArrayNodeTranslatorBuilder.of(4);
         var graphIds = arrayIdMapBuilder.array();
         graphIds.set(0, 0);
         graphIds.set(1, 1);

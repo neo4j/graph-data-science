@@ -33,7 +33,7 @@ import java.util.Random;
 import java.util.stream.Collectors;
 import java.util.stream.LongStream;
 
-class LazyIdMapBuilderTest {
+class LazyNodeTranslatorBuilderTest {
 
     @Test
     void parallelAddDuplicateNodes() {

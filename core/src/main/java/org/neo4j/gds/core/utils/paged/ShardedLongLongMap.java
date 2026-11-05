@@ -28,7 +28,7 @@ import org.eclipse.collections.impl.factory.primitive.LongLongMaps;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.loading.IdMapAllocator;
+import org.neo4j.gds.core.loading.NodeTranslatorAllocator;
 import org.neo4j.gds.mem.BitUtil;
 import org.neo4j.gds.utils.CloseableThreadLocal;
 
@@ -328,7 +328,7 @@ public final class ShardedLongLongMap {
             );
         }
 
-        public static class Batch implements IdMapAllocator {
+        public static class Batch implements NodeTranslatorAllocator {
 
             private final Shard[] shards;
             private final int shardShift;

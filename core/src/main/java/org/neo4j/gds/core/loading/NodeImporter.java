@@ -48,13 +48,13 @@ public class NodeImporter {
         return batchImportedProperties;
     }
 
-    private final IdMapBuilder nodeTranslatorBuilder;
+    private final NodeTranslatorBuilder nodeTranslatorBuilder;
     private final LabelInformation.Builder labelInformationBuilder;
     private final Optional<IntObjectMap<List<NodeLabel>>> labelTokenNodeLabelMapping;
     private final boolean importProperties;
 
     public NodeImporter(
-        IdMapBuilder nodeTranslatorBuilder,
+        NodeTranslatorBuilder nodeTranslatorBuilder,
         LabelInformation.Builder labelInformationBuilder,
         Optional<IntObjectMap<List<NodeLabel>>> labelTokenNodeLabelMapping,
         boolean importProperties
@@ -66,7 +66,7 @@ public class NodeImporter {
     }
 
     public NodeImporter(
-        IdMapBuilder nodeTranslatorBuilder,
+        NodeTranslatorBuilder nodeTranslatorBuilder,
         LabelInformation.Builder labelInformationBuilder,
         boolean importProperties
     ) {
@@ -90,7 +90,7 @@ public class NodeImporter {
             return 0;
         }
 
-        IdMapAllocator nodeTranslatorAllocator = nodeTranslatorBuilder.allocate(batchLength);
+        NodeTranslatorAllocator nodeTranslatorAllocator = nodeTranslatorBuilder.allocate(batchLength);
 
         //  Since we read the graph size in one transaction and load in multiple
         //  different transactions, any new data that is being added during loading

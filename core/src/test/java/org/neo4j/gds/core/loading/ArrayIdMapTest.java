@@ -140,9 +140,9 @@ class ArrayIdMapTest {
     void shouldStoreCorrectHighestNeoId() {
         int length = 1337;
         int highestNeoId = length - 1;
-        var arrayIdMapBuilder = ArrayIdMapBuilder.of(length);
+        var arrayIdMapBuilder = ArrayNodeTranslatorBuilder.of(length);
         var emptyLabelInformationBuilder = LabelInformationBuilders.allNodes();
-        var nodeTranslator = ArrayIdMapBuilderOps.build(
+        var nodeTranslator = ArrayNodeTranslatorBuilderOps.build(
             arrayIdMapBuilder.array(),
             length,
             highestNeoId,
@@ -156,8 +156,8 @@ class ArrayIdMapTest {
         int length = 2;
         int highestNeoId = length - 1;
 
-        var arrayIdMapBuilder = ArrayIdMapBuilder.of(length);
-        ArrayIdMapBuilder.BulkAdder batch = arrayIdMapBuilder.allocate(2);
+        var arrayIdMapBuilder = ArrayNodeTranslatorBuilder.of(length);
+        ArrayNodeTranslatorBuilder.BulkAdder batch = arrayIdMapBuilder.allocate(2);
         batch.insert(new long[]{0, 1});
         batch.nextBuffer();
 
@@ -166,7 +166,7 @@ class ArrayIdMapTest {
         labelBuilder.addNodeIdToLabel(NodeLabel.of("B"), 1);
 
 
-        var nodeTranslator = ArrayIdMapBuilderOps.build(
+        var nodeTranslator = ArrayNodeTranslatorBuilderOps.build(
             arrayIdMapBuilder.array(),
             length,
             highestNeoId,

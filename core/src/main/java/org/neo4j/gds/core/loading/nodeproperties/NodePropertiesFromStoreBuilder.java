@@ -26,7 +26,7 @@ import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.collections.hsa.HugeSparseCollections;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.loading.ShardedIdMapBuilder;
+import org.neo4j.gds.core.loading.ShardedNodeTranslatorBuilder;
 import org.neo4j.gds.mem.MemoryEstimation;
 import org.neo4j.gds.mem.MemoryEstimations;
 import org.neo4j.gds.values.GdsNoValue;
@@ -93,7 +93,7 @@ public final class NodePropertiesFromStoreBuilder {
             }
         }
 
-        NodeIdMapper toMappedNodeId = nodeTranslator.typeId().equals(ShardedIdMapBuilder.ID)
+        NodeIdMapper toMappedNodeId = nodeTranslator.typeId().equals(ShardedNodeTranslatorBuilder.ID)
             // Imported property values are associated with the intermediate (dense) node ids.
             // ShardedIdMap: the dense intermediate id equals the mapped id, so resolution is
             // identity. Its own toMappedNodeId is an external->mapped lookup and must not be used.

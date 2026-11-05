@@ -159,10 +159,10 @@ public final class LazyIdMapBuilder implements PartialNodeTranslator {
         }
 
         var identityIdMap = nodes.idMap();
-        var composedIdMap = NodeStore.of(new ShardedIdMap(shardedIdMap), identityIdMap.labelInformation());
+        var nodeStore = NodeStore.of(new ShardedIdMap(shardedIdMap), identityIdMap.labelInformation());
 
         return new ShardedIdMapAndProperties(
-            composedIdMap,
+            nodeStore,
             nodes.schema(),
             nodes.properties()
         );

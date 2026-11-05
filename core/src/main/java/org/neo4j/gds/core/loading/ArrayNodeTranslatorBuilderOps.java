@@ -32,7 +32,7 @@ import org.neo4j.gds.core.loading.construction.NodesBuilder;
 import java.util.OptionalLong;
 import java.util.stream.LongStream;
 
-final class ArrayIdMapBuilderOps {
+final class ArrayNodeTranslatorBuilderOps {
 
     static NodeTranslator build(
         HugeLongArray internalToOriginalIds,
@@ -109,6 +109,6 @@ final class ArrayIdMapBuilderOps {
         }
     }
 
-    private ArrayIdMapBuilderOps() {
+    private ArrayNodeTranslatorBuilderOps() {
     }
 }

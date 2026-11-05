@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.neo4j.gds.core.loading.ArrayIdMapBuilder;
+import org.neo4j.gds.core.loading.ArrayNodeTranslatorBuilder;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.util.Map;
@@ -90,7 +90,7 @@ class GraphStoreMetadataSerializerTest {
 
     @Test
     void serializeIdMapInfo() {
-        var idMapType = ArrayIdMapBuilder.ID;
+        var idMapType = ArrayNodeTranslatorBuilder.ID;
         long nodeCount = 1337L;
         long maxOriginalId = 1984L;
         var nodeLabelCounts = new TreeMap<String, Long>();
@@ -120,7 +120,7 @@ class GraphStoreMetadataSerializerTest {
 
     @Test
     void roundTripIdMapInfo() {
-        var idMapType = ArrayIdMapBuilder.ID;
+        var idMapType = ArrayNodeTranslatorBuilder.ID;
         long nodeCount = 1337L;
         long maxOriginalId = 1984L;
         var nodeLabelCounts = new TreeMap<String, Long>();
@@ -404,7 +404,7 @@ class GraphStoreMetadataSerializerTest {
         return new GraphStoreMetadata(
             new DatabaseInfo("neo", DatabaseInfo.DatabaseLocation.LOCAL, Optional.empty()),
             WriteMode.LOCAL,
-            new IdMapInfo(ArrayIdMapBuilder.ID, 42, 42, Map.of("A", 42L)),
+            new IdMapInfo(ArrayNodeTranslatorBuilder.ID, 42, 42, Map.of("A", 42L)),
             Map.of(),
             nodeSchema,
             Map.of()
@@ -415,7 +415,7 @@ class GraphStoreMetadataSerializerTest {
         var databaseLocation = DatabaseInfo.DatabaseLocation.LOCAL;
         var databaseInfo = new DatabaseInfo("neo", databaseLocation, Optional.empty());
         var writeMode = WriteMode.LOCAL;
-        var idMapInfo = new IdMapInfo(ArrayIdMapBuilder.ID, 42, 42, Map.of("A", 42L));
+        var idMapInfo = new IdMapInfo(ArrayNodeTranslatorBuilder.ID, 42, 42, Map.of("A", 42L));
         var relationshipInfo = Map.of(
             "REL", new RelationshipInfo(1337L, false, 1)
         );

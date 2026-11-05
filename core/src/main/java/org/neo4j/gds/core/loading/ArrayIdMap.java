@@ -87,7 +87,7 @@ public class ArrayIdMap implements FilterableNodeTranslator {
 
     @Override
     public String typeId() {
-        return ArrayIdMapBuilder.ID;
+        return ArrayNodeTranslatorBuilder.ID;
     }
 
     @Override
@@ -126,7 +126,7 @@ public class ArrayIdMap implements FilterableNodeTranslator {
         // so its highest original id is the highest root mapped id.
         long highestRootMappedId = nodeCount - 1;
 
-        HugeSparseLongArray rootToFiltered = ArrayIdMapBuilderOps.buildSparseIdMap(
+        HugeSparseLongArray rootToFiltered = ArrayNodeTranslatorBuilderOps.buildSparseIdMap(
             filteredNodeCount,
             highestRootMappedId,
             concurrency,

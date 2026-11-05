@@ -26,7 +26,7 @@ import org.neo4j.gds.api.properties.nodes.NodeProperty;
 import org.neo4j.gds.api.properties.nodes.NodePropertyStore;
 import org.neo4j.gds.api.schema.NodeSchema;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.loading.IdMapBuilder;
+import org.neo4j.gds.core.loading.NodeTranslatorBuilder;
 import org.neo4j.gds.core.loading.NodeImporter;
 import org.neo4j.gds.core.loading.Nodes;
 import org.neo4j.gds.core.loading.nodeproperties.NodePropertiesFromStoreBuilder;
@@ -51,7 +51,7 @@ public final class NodesBuilder implements NodesBuilderApi {
     private final long maxOriginalId;
     private final Concurrency concurrency;
 
-    private final IdMapBuilder nodeTranslatorBuilder;
+    private final NodeTranslatorBuilder nodeTranslatorBuilder;
     private final Function<String, PropertyState> propertyStates;
     private final LabelInformation.Builder labelInformationBuilder;
 
@@ -64,7 +64,7 @@ public final class NodesBuilder implements NodesBuilderApi {
         long maxOriginalId,
         LabelInformation.Builder labelInformationBuilder,
         Concurrency concurrency,
-        IdMapBuilder nodeTranslatorBuilder,
+        NodeTranslatorBuilder nodeTranslatorBuilder,
         boolean hasLabelInformation,
         boolean deduplicateIds,
         boolean usePooledBuilderProvider,

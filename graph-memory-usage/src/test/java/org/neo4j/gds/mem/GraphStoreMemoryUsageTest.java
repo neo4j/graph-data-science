@@ -27,7 +27,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.GdlGraphStoreBuilder;
 import org.neo4j.gds.GdlSupport;
 import org.neo4j.gds.core.TestMethodRunner;
-import org.neo4j.gds.core.loading.ArrayIdMapBuilder;
+import org.neo4j.gds.core.loading.ArrayNodeTranslatorBuilder;
 import org.neo4j.gds.utils.GdsFeatureToggles;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -38,7 +38,7 @@ class GraphStoreMemoryUsageTest {
     void shouldContainArrayIdMapInformation() {
         var graphStore = new GdlGraphStoreBuilder()
             .gdl("(a)-[r]->(b)")
-            .idMapBuilderType(ArrayIdMapBuilder.ID)
+            .idMapBuilderType(ArrayNodeTranslatorBuilder.ID)
             .build();
 
         var graphMemoryUsage = GraphStoreMemoryUsageFactory.of(graphStore);

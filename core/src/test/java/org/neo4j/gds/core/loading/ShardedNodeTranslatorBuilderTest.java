@@ -27,7 +27,7 @@ import java.util.stream.LongStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class ShardedIdMapBuilderTest {
+class ShardedNodeTranslatorBuilderTest {
 
     @Test
     void buildsShardedIdMapFromBatches() {
@@ -35,7 +35,7 @@ class ShardedIdMapBuilderTest {
         long offset = Long.MAX_VALUE - 100;
         long[] nodes = LongStream.range(0, 10).map(i -> offset - i).toArray();
 
-        var builder = ShardedIdMapBuilder.of(concurrency);
+        var builder = ShardedNodeTranslatorBuilder.of(concurrency);
         builder.allocate(nodes.length).insert(nodes.clone());
         var nodeTranslator = builder.build(nodes.length - 1, concurrency);
 
@@ -54,7 +54,7 @@ class ShardedIdMapBuilderTest {
         var labelA = NodeLabel.of("A");
         var labelB = NodeLabel.of("B");
 
-        var builder = ShardedIdMapBuilder.of(concurrency);
+        var builder = ShardedNodeTranslatorBuilder.of(concurrency);
         builder.allocate(batch.length).insert(batch);
         var labelInformationBuilder = LabelInformationBuilders.multiLabelWithCapacity(batch.length);
         labelInformationBuilder.addNodeIdToLabel(labelA, batch[0]);
@@ -74,11 +74,11 @@ class ShardedIdMapBuilderTest {
 
     @Test
     void recognizesShardedAndLegacyHighLimitTypes() {
-        assertThat(ShardedIdMapBuilder.isShardedIdMapType("sharded")).isTrue();
-        assertThat(ShardedIdMapBuilder.isShardedIdMapType("highlimit")).isTrue();
-        assertThat(ShardedIdMapBuilder.isShardedIdMapType("highlimit-array")).isTrue();
-        assertThat(ShardedIdMapBuilder.isShardedIdMapType("highlimit-bit")).isTrue();
-        assertThat(ShardedIdMapBuilder.isShardedIdMapType("array")).isFalse();
-        assertThat(ShardedIdMapBuilder.isShardedIdMapType("bit")).isFalse();
+        assertThat(ShardedNodeTranslatorBuilder.isShardedIdMapType("sharded")).isTrue();
+        assertThat(ShardedNodeTranslatorBuilder.isShardedIdMapType("highlimit")).isTrue();
+        assertThat(ShardedNodeTranslatorBuilder.isShardedIdMapType("highlimit-array")).isTrue();
+        assertThat(ShardedNodeTranslatorBuilder.isShardedIdMapType("highlimit-bit")).isTrue();
+        assertThat(ShardedNodeTranslatorBuilder.isShardedIdMapType("array")).isFalse();
+        assertThat(ShardedNodeTranslatorBuilder.isShardedIdMapType("bit")).isFalse();
     }
 }

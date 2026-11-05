@@ -27,7 +27,7 @@ import org.neo4j.gds.utils.CloseableThreadLocal;
 
 import java.util.concurrent.atomic.AtomicLong;
 
-public final class ArrayIdMapBuilder implements IdMapBuilder {
+public final class ArrayNodeTranslatorBuilder implements NodeTranslatorBuilder {
 
     public static final String ID = "array";
 
@@ -36,12 +36,12 @@ public final class ArrayIdMapBuilder implements IdMapBuilder {
     private final AtomicLong allocationIndex;
     private final CloseableThreadLocal<BulkAdder> adders;
 
-    public static ArrayIdMapBuilder of(long capacity) {
+    public static ArrayNodeTranslatorBuilder of(long capacity) {
         HugeLongArray array = HugeLongArray.newArray(capacity);
-        return new ArrayIdMapBuilder(array, capacity);
+        return new ArrayNodeTranslatorBuilder(array, capacity);
     }
 
-    private ArrayIdMapBuilder(HugeLongArray array, final long capacity) {
+    private ArrayNodeTranslatorBuilder(HugeLongArray array, final long capacity) {
         this.array = array;
         this.capacity = capacity;
         this.allocationIndex = new AtomicLong();
@@ -72,7 +72,7 @@ public final class ArrayIdMapBuilder implements IdMapBuilder {
         adders.close();
         long nodeCount = this.size();
         HugeLongArray internalToOriginalIds = this.array();
-        return ArrayIdMapBuilderOps
+        return ArrayNodeTranslatorBuilderOps
             .build(internalToOriginalIds, nodeCount, highestNodeId, concurrency);
     }
 
@@ -84,7 +84,7 @@ public final class ArrayIdMapBuilder implements IdMapBuilder {
         return allocationIndex.get();
     }
 
-    public static final class BulkAdder implements IdMapAllocator {
+    public static final class BulkAdder implements NodeTranslatorAllocator {
         private long[] buffer;
         private int allocationSize;
         private int offset;

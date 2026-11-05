@@ -23,19 +23,19 @@ import org.neo4j.gds.api.NodeIdMapper;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
-public interface IdMapBuilder {
+public interface NodeTranslatorBuilder {
 
     /**
      * Instantiate an allocator that accepts exactly {@code batchLength} many original ids.
      * <p>
-     * Calling {@link IdMapAllocator#insert(long[])} on the
+     * Calling {@link NodeTranslatorAllocator#insert(long[])} on the
      * returned allocator requires an array of length {@code batchLength}.
      * <p>
      * This method is thread-safe and intended to be called by multiple node importer threads.
      *
      * @return a non-thread-safe allocator for writing ids to the IdMap
      */
-    IdMapAllocator allocate(int batchLength);
+    NodeTranslatorAllocator allocate(int batchLength);
 
     NodeTranslator build(
         long highestNodeId,

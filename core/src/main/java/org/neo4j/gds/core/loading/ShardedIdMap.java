@@ -41,7 +41,7 @@ public final class ShardedIdMap implements FilterableNodeTranslator {
 
     @Override
     public String typeId() {
-        return ShardedIdMapBuilder.ID;
+        return ShardedNodeTranslatorBuilder.ID;
     }
 
     @Override

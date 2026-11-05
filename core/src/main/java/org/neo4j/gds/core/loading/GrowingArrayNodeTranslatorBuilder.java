@@ -28,18 +28,18 @@ import org.neo4j.gds.utils.AutoCloseableThreadLocal;
 
 import java.util.concurrent.atomic.AtomicLong;
 
-public final class GrowingArrayIdMapBuilder implements IdMapBuilder {
+public final class GrowingArrayNodeTranslatorBuilder implements NodeTranslatorBuilder {
 
     private final HugeLongArrayBuilder arrayBuilder;
     private final AtomicLong allocationIndex;
     private final AutoCloseableThreadLocal<HugeLongArrayBuilder.Allocator> allocators;
 
-    public static GrowingArrayIdMapBuilder of() {
+    public static GrowingArrayNodeTranslatorBuilder of() {
         HugeLongArrayBuilder array = HugeLongArrayBuilder.newBuilder();
-        return new GrowingArrayIdMapBuilder(array);
+        return new GrowingArrayNodeTranslatorBuilder(array);
     }
 
-    private GrowingArrayIdMapBuilder(HugeLongArrayBuilder arrayBuilder) {
+    private GrowingArrayNodeTranslatorBuilder(HugeLongArrayBuilder arrayBuilder) {
         this.arrayBuilder = arrayBuilder;
         this.allocationIndex = new AtomicLong();
         this.allocators = AutoCloseableThreadLocal.withInitial(HugeLongArrayBuilder.Allocator::new);
@@ -63,7 +63,7 @@ public final class GrowingArrayIdMapBuilder implements IdMapBuilder {
         allocators.close();
         long nodeCount = size();
         var graphIds = this.arrayBuilder.build(nodeCount);
-        return ArrayIdMapBuilderOps.build(graphIds, nodeCount, highestNodeId, concurrency);
+        return ArrayNodeTranslatorBuilderOps.build(graphIds, nodeCount, highestNodeId, concurrency);
     }
 
     public HugeLongArray array() {

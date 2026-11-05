@@ -29,7 +29,7 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
-import org.neo4j.gds.core.loading.IdMapBuilder;
+import org.neo4j.gds.core.loading.NodeTranslatorBuilder;
 import org.neo4j.gds.core.loading.LabelInformationBuilders;
 import org.neo4j.gds.core.utils.IdMaps;
 import org.neo4j.gds.core.utils.partition.PartitionUtils;
@@ -48,12 +48,12 @@ import java.util.stream.LongStream;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.neo4j.gds.api.nodes.NodeTranslator.NOT_FOUND;
 
-public abstract class IdMapBuilderTest {
+public abstract class NodeTranslatorBuilderTest {
 
     // Runs per property test
     private static final int TRIES = 42;
 
-    protected abstract IdMapBuilder builder(long capacity, Concurrency concurrency);
+    protected abstract NodeTranslatorBuilder builder(long capacity, Concurrency concurrency);
 
     @Provide
     Arbitrary<Concurrency> concurrencies() {
@@ -267,7 +267,7 @@ public abstract class IdMapBuilderTest {
         }
     }
 
-    private IdMapBuilder builderFromHighestOriginalId(long highestOriginalId, Concurrency concurrency) {
+    private NodeTranslatorBuilder builderFromHighestOriginalId(long highestOriginalId, Concurrency concurrency) {
         return builder(highestOriginalId + 1, concurrency);
     }
 

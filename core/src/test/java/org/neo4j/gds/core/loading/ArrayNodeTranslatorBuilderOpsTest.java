@@ -19,14 +19,24 @@
  */
 package org.neo4j.gds.core.loading;
 
+import org.junit.jupiter.api.Test;
+import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.idmap.IdMapBuilderTest;
 
-public class ArrayIdMapBuilderTest extends IdMapBuilderTest {
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-    @Override
-    protected IdMapBuilder builder(long capacity, Concurrency concurrency) {
-        return ArrayIdMapBuilder.of(capacity);
+class ArrayNodeTranslatorBuilderOpsTest {
 
+    @Test
+    void buildSparseIdMapWithPageSizeEntries() {
+        long nodeId = 4096; // equals the PAGE_SIZE in a HugeSparseLongArray
+        var hugeSparseLongArray = ArrayNodeTranslatorBuilderOps.buildSparseIdMap(
+            1,
+            nodeId,
+            new Concurrency(1),
+            HugeLongArray.of(nodeId)
+        );
+
+        assertTrue(hugeSparseLongArray.contains(nodeId));
     }
 }

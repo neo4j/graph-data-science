@@ -42,10 +42,10 @@ import org.neo4j.gds.api.schema.NodeSchema;
 import org.neo4j.gds.core.IdMapBehaviorServiceProvider;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.huge.HugeGraph;
-import org.neo4j.gds.core.loading.IdMapBuilder;
+import org.neo4j.gds.core.loading.NodeTranslatorBuilder;
 import org.neo4j.gds.core.loading.ImportSizing;
 import org.neo4j.gds.core.loading.LabelInformationBuilders;
-import org.neo4j.gds.core.loading.ShardedIdMapBuilder;
+import org.neo4j.gds.core.loading.ShardedNodeTranslatorBuilder;
 import org.neo4j.gds.core.loading.SingleTypeRelationshipImporter;
 import org.neo4j.gds.core.loading.SingleTypeRelationships;
 
@@ -66,14 +66,14 @@ public final class GraphFactory {
         return new NodesBuilderBuilder();
     }
 
-    private static IdMapBuilder initIdMapBuilder(
+    private static NodeTranslatorBuilder initIdMapBuilder(
         String idMapBuilderType,
         Concurrency concurrency,
         Optional<Long> maxOriginalId,
         Optional<Long> nodeCount,
         boolean deduplicateIds
     ) {
-        if (ShardedIdMapBuilder.isShardedIdMapType(idMapBuilderType) && deduplicateIds) {
+        if (ShardedNodeTranslatorBuilder.isShardedIdMapType(idMapBuilderType) && deduplicateIds) {
             // We internally use HABS for deduplication, which is being initialized
             // with max original id. This is fine for all id maps except high limit,
             // where original ids can exceed the supported HABS range.
@@ -89,7 +89,7 @@ public final class GraphFactory {
         String idMapBuilderType
     ) {
         long maxIntermediateId = maxOriginalNodeId;
-        if (ShardedIdMapBuilder.isShardedIdMapType(idMapBuilderType)) {
+        if (ShardedNodeTranslatorBuilder.isShardedIdMapType(idMapBuilderType)) {
             // If the requested id map is high limit, we need to make sure that
             // internal data structures are sized accordingly. Using the highest
             // original id will potentially fail due to size limitations.

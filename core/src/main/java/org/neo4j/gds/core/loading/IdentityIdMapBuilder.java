@@ -30,7 +30,7 @@ import java.util.concurrent.atomic.LongAdder;
  * Builds a {@link NodeStore} backed by an {@link IdentityNodeTranslator}. Only counts the
  * inserted nodes, so the inserted ids must already form the dense id space {@code 0..n-1}.
  */
-public final class IdentityIdMapBuilder implements IdMapBuilder {
+public final class IdentityIdMapBuilder implements NodeTranslatorBuilder {
 
     public static final String ID = "identity";
 
@@ -41,8 +41,8 @@ public final class IdentityIdMapBuilder implements IdMapBuilder {
     }
 
     @Override
-    public IdMapAllocator allocate(int batchLength) {
-        return new IdMapAllocator() {
+    public NodeTranslatorAllocator allocate(int batchLength) {
+        return new NodeTranslatorAllocator() {
             @Override
             public int allocatedSize() {
                 return batchLength;
