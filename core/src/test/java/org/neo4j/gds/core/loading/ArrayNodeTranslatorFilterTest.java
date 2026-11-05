@@ -73,7 +73,8 @@ class ArrayNodeTranslatorFilterTest {
         assertThat(filteredTranslator.toMappedNodeId(104)).isEqualTo(2);
         assertThat(rootNodeMapping.containsRootNodeId(4)).isTrue();
         assertThat(rootNodeMapping.containsRootNodeId(5)).isFalse();
-        assertThat(filteredTranslator.highestOriginalId()).isEqualTo(rootNodeStore.nodeTranslator().highestOriginalId());
+        assertThat(filteredTranslator.highestOriginalId())
+            .isEqualTo(rootNodeStore.nodeTranslator().highestOriginalId());
     }
 
     @Test

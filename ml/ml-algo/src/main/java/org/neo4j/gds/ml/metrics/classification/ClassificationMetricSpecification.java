@@ -103,33 +103,46 @@ public final class ClassificationMetricSpecification {
     public static final class Parser {
 
         private static final List<String> MODEL_SPECIFIC_METRICS = List.of(OUT_OF_BAG_ERROR.name());
-        private static final Map<String, LongIntToObjectFunction<ClassificationMetric>> SINGLE_CLASS_METRIC_FACTORIES = Map.of(
-                F1Score.NAME, F1Score::new,
-                Precision.NAME, Precision::new,
-                Recall.NAME, Recall::new,
-                Accuracy.NAME, Accuracy::new
+        private static final Map<String, LongIntToObjectFunction<ClassificationMetric>> SINGLE_CLASS_METRIC_FACTORIES = Map
+            .of(
+                F1Score.NAME,
+                F1Score::new,
+                Precision.NAME,
+                Precision::new,
+                Recall.NAME,
+                Recall::new,
+                Accuracy.NAME,
+                Accuracy::new
             );
 
-        private static final Map<String, BiFunction<LocalIdMap, LongMultiSet, ClassificationMetric>> ALL_CLASS_METRIC_FACTORIES = Map.of(
-            F1Weighted.NAME, F1Weighted::new,
-            F1Macro.NAME, (classIdMap, ignore) -> new F1Macro(classIdMap),
-            GlobalAccuracy.NAME, (ignored1, ignored2) -> new GlobalAccuracy()
-        );
+        private static final Map<String, BiFunction<LocalIdMap, LongMultiSet, ClassificationMetric>> ALL_CLASS_METRIC_FACTORIES = Map
+            .of(
+                F1Weighted.NAME,
+                F1Weighted::new,
+                F1Macro.NAME,
+                (classIdMap, ignore) -> new F1Macro(classIdMap),
+                GlobalAccuracy.NAME,
+                (ignored1, ignored2) -> new GlobalAccuracy()
+            );
 
         @RegExp
         private static final String NUMBER_OR_STAR = "(-?[\\d]+|\\*)";
         @RegExp
         private static final String CLASS_NAME_PATTERN = "(.+)";
         private static final Pattern SINGLE_CLASS_METRIC_PATTERN = Pattern.compile(
-            CLASS_NAME_PATTERN + "\\(\\s*CLASS\\s*=\\s*" + NUMBER_OR_STAR + "\\s*\\)");
+            CLASS_NAME_PATTERN + "\\(\\s*CLASS\\s*=\\s*" + NUMBER_OR_STAR + "\\s*\\)"
+        );
 
-        private Parser() {}
+        private Parser() {
+        }
 
         public static Iterable<String> singleClassMetrics() {
             return SINGLE_CLASS_METRIC_FACTORIES.keySet();
         }
 
-        public static Iterable<String> allClassMetrics() { return ALL_CLASS_METRIC_FACTORIES.keySet(); }
+        public static Iterable<String> allClassMetrics() {
+            return ALL_CLASS_METRIC_FACTORIES.keySet();
+        }
 
         public static List<ClassificationMetricSpecification> parseList(List<?> userSpecifications) {
             if (userSpecifications.isEmpty()) {
@@ -145,10 +158,12 @@ public final class ClassificationMetricSpecification {
             var mainMetric = stringInput.get(0).toUpperCase(Locale.ENGLISH);
             var errors = new ArrayList<String>();
             if (mainMetric.contains("*")) {
-                errors.add(formatWithLocale(
-                    "The primary (first) metric provided must be one of %s.",
-                    String.join(", ", validPrimaryMetricExpressions())
-                ));
+                errors.add(
+                    formatWithLocale(
+                        "The primary (first) metric provided must be one of %s.",
+                        String.join(", ", validPrimaryMetricExpressions())
+                    )
+                );
             }
             List<String> badSpecifications = stringInput
                 .stream()
@@ -176,7 +191,10 @@ public final class ClassificationMetricSpecification {
 
                 var upperCaseSpecification = toUpperCaseWithLocale(input);
                 if (upperCaseSpecification.equals(OUT_OF_BAG_ERROR.name())) {
-                    return createSpecification((ignored, ignored2) -> Stream.of(OUT_OF_BAG_ERROR), upperCaseSpecification);
+                    return createSpecification(
+                        (ignored, ignored2) -> Stream.of(OUT_OF_BAG_ERROR),
+                        upperCaseSpecification
+                    );
                 }
 
                 var matcher = SINGLE_CLASS_METRIC_PATTERN.matcher(upperCaseSpecification);
@@ -200,8 +218,11 @@ public final class ClassificationMetricSpecification {
                 }
 
                 Function<LocalIdMap, Stream<Metric>> metricsFactory = classId.equals("*")
-                    ? classIdMap -> classIdMap.getMappings().map(nodeStore -> metricGenerator.value(nodeStore.key,nodeStore.value))
-                    : classIdMap -> Stream.of(metricGenerator.value(Long.parseLong(classId), classIdMap.toMapped(Long.parseLong(classId))));
+                    ? classIdMap -> classIdMap.getMappings()
+                        .map(nodeStore -> metricGenerator.value(nodeStore.key, nodeStore.value))
+                    : classIdMap -> Stream.of(
+                        metricGenerator.value(Long.parseLong(classId), classIdMap.toMapped(Long.parseLong(classId)))
+                    );
 
                 return createSpecification(
                     (classIdMap, ignored) -> metricsFactory.apply(classIdMap),
@@ -209,11 +230,14 @@ public final class ClassificationMetricSpecification {
                 );
             }
 
-            throw new IllegalArgumentException(formatWithLocale(
-                "Expected MetricSpecification or String. Got %s.",
-                userSpecification.getClass().getSimpleName()
-            ));
+            throw new IllegalArgumentException(
+                formatWithLocale(
+                    "Expected MetricSpecification or String. Got %s.",
+                    userSpecification.getClass().getSimpleName()
+                )
+            );
         }
+
         private static List<String> allValidMetricExpressions() {
             return validMetricExpressions(true);
         }

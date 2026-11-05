@@ -153,7 +153,13 @@ public final class GraphFactory {
 
         // Make sure that we do not pass on negative values to the id map builders.
         maxOriginalId = maxOriginalId.filter(id -> id > 0);
-        var nodeTranslatorBuilder = initNodeTranslatorBuilder(idMapBuilderType, concurrency, maxOriginalId, nodeCount, deduplicateIds);
+        var nodeTranslatorBuilder = initNodeTranslatorBuilder(
+            idMapBuilderType,
+            concurrency,
+            maxOriginalId,
+            nodeCount,
+            deduplicateIds
+        );
 
         long maxOriginalNodeId = maxOriginalId.orElse(NodesBuilder.UNKNOWN_MAX_ID);
         long maxIntermediateId = computeMaxIntermediateId(maxOriginalNodeId, nodeCount, idMapBuilderType);

@@ -161,7 +161,11 @@ public class GraphSampleConstructor {
         return outputGraphStore;
     }
 
-    private NodeStore computeNodeStore(Graph inputGraph, NodeTranslator nodeTranslator, HugeAtomicBitSet sampledNodesBitSet) {
+    private NodeStore computeNodeStore(
+        Graph inputGraph,
+        NodeTranslator nodeTranslator,
+        HugeAtomicBitSet sampledNodesBitSet
+    ) {
         progressTracker.beginSubTaskWithSteps(/*Construct node id map*/inputGraph.nodeCount());
 
         boolean hasLabelInformation = !inputGraphStore.nodeLabels().isEmpty();

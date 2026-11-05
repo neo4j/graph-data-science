@@ -103,8 +103,9 @@ public final class GraphStoreInput {
         // prepared for more reserved ids. The only other option would
         // be to scan through all original ids in the id map and
         // perform individual checks with `IdValidator#isReservedId`.
-        if (idMappingType.highestId(nodeExportStore.nodeStore.nodeTranslator()) >= IdValidator.INTEGER_MINUS_ONE && idMappingType
-            .contains(nodeExportStore.nodeStore.nodeTranslator(), IdValidator.INTEGER_MINUS_ONE)) {
+        if (idMappingType
+            .highestId(nodeExportStore.nodeStore.nodeTranslator()) >= IdValidator.INTEGER_MINUS_ONE && idMappingType
+                .contains(nodeExportStore.nodeStore.nodeTranslator(), IdValidator.INTEGER_MINUS_ONE)) {
             try {
                 // We try to encode the highest mapped neo id in order to check if we
                 // exceed the limit. This is the encoder used when using IdType.INTEGER
@@ -324,7 +325,8 @@ public final class GraphStoreInput {
         @Override
         public boolean next(InputEntityVisitor visitor) throws IOException {
             if (id < endId) {
-                inputEntityIdVisitor.visitNodeId(visitor, idMapFunction.getId(nodeExportStore.nodeStore.nodeTranslator(), id));
+                inputEntityIdVisitor
+                    .visitNodeId(visitor, idMapFunction.getId(nodeExportStore.nodeStore.nodeTranslator(), id));
 
                 if (hasLabels) {
                     String[] labels = nodeExportStore.labels(id);

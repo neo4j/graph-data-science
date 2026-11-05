@@ -60,10 +60,12 @@ class GraphWithIdMapTest {
         Set<List<Long>> relationships = new HashSet<>();
         graph.forEachNode(nodeId -> {
             graph.forEachRelationship(nodeId, (source, target) -> {
-                relationships.add(List.of(
-                    nodeTranslator.toOriginalNodeId(source),
-                    nodeTranslator.toOriginalNodeId(target)
-                ));
+                relationships.add(
+                    List.of(
+                        nodeTranslator.toOriginalNodeId(source),
+                        nodeTranslator.toOriginalNodeId(target)
+                    )
+                );
                 return true;
             });
             return true;

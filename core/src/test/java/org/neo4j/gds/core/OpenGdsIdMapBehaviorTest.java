@@ -36,9 +36,20 @@ class OpenGdsIdMapBehaviorTest {
 
     static Stream<Arguments> idMapBuildersById() {
         return Stream.of(
-            Arguments.of(ArrayNodeTranslatorBuilder.ID, Optional.empty(), Optional.empty(), GrowingArrayNodeTranslatorBuilder.class),
-            Arguments.of(ArrayNodeTranslatorBuilder.ID, Optional.empty(), Optional.of(42L), ArrayNodeTranslatorBuilder.class),
-            Arguments.of(NodeTranslator.NO_TYPE, Optional.empty(), Optional.empty(), GrowingArrayNodeTranslatorBuilder.class),
+            Arguments.of(
+                ArrayNodeTranslatorBuilder.ID,
+                Optional.empty(),
+                Optional.empty(),
+                GrowingArrayNodeTranslatorBuilder.class
+            ),
+            Arguments.of(
+                ArrayNodeTranslatorBuilder.ID,
+                Optional.empty(),
+                Optional.of(42L),
+                ArrayNodeTranslatorBuilder.class
+            ),
+            Arguments
+                .of(NodeTranslator.NO_TYPE, Optional.empty(), Optional.empty(), GrowingArrayNodeTranslatorBuilder.class),
             Arguments.of(NodeTranslator.NO_TYPE, Optional.empty(), Optional.of(42L), ArrayNodeTranslatorBuilder.class)
         );
     }

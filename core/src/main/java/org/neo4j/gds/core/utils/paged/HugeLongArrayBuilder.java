@@ -80,8 +80,7 @@ public class HugeLongArrayBuilder {
                     PAGES.setRelease(this, newPages);
                     pages = newPages;
                 }
-            }
-            finally {
+            } finally {
                 lock.unlock();
             }
         }

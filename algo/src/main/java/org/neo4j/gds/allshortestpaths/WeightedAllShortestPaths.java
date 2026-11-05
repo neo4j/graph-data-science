@@ -130,7 +130,8 @@ public class WeightedAllShortestPaths extends MSBFSASPAlgorithm {
         @Override
         public void run() {
             int startNode;
-            while (outputStreamOpen && terminationFlag.running() && (startNode = counter.getAndIncrement()) < nodeCount) {
+            while (outputStreamOpen && terminationFlag
+                .running() && (startNode = counter.getAndIncrement()) < nodeCount) {
                 compute(startNode);
                 for (int i = 0; i < nodeCount; i++) {
                     var result = new AllShortestPathsStreamResult(
@@ -157,17 +158,18 @@ public class WeightedAllShortestPaths extends MSBFSASPAlgorithm {
                 final int node = queue.pop();
                 final double sourceDistance = distance[node];
                 threadLocalGraph.forEachRelationship(
-                        node,
-                        Double.NaN,
-                        longToIntConsumer((source, target, weight) -> {
-                            // relax
-                            final double targetDistance = weight + sourceDistance;
-                            if (targetDistance < distance[target]) {
-                                distance[target] = targetDistance;
-                                queue.set(target, targetDistance);
-                            }
-                            return true;
-                        }));
+                    node,
+                    Double.NaN,
+                    longToIntConsumer((source, target, weight) -> {
+                        // relax
+                        final double targetDistance = weight + sourceDistance;
+                        if (targetDistance < distance[target]) {
+                            distance[target] = targetDistance;
+                            queue.set(target, targetDistance);
+                        }
+                        return true;
+                    })
+                );
             }
         }
     }

@@ -138,7 +138,8 @@ public abstract class GraphStoreExporter {
 
         export(graphStoreInput);
 
-        long importedNodeProperties = (nodeExportStore.propertyCount() + neoNodeProperties.size()) * graphStore.nodeCount();
+        long importedNodeProperties = (nodeExportStore.propertyCount() + neoNodeProperties.size()) * graphStore
+            .nodeCount();
         long importedRelationshipProperties = relationshipStore.propertyCount();
         return new ExportedProperties(importedNodeProperties, importedRelationshipProperties);
     }

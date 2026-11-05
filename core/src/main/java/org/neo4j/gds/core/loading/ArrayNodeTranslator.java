@@ -50,8 +50,8 @@ public class ArrayNodeTranslator implements FilterableNodeTranslator {
         )
         .perGraphDimension(
             "Node Label BitSets",
-            (dimensions, concurrency) ->
-                MemoryRange.of(dimensions.estimationNodeLabelCount() * Estimate.sizeOfBitset(dimensions.nodeCount()))
+            (dimensions, concurrency) -> MemoryRange
+                .of(dimensions.estimationNodeLabelCount() * Estimate.sizeOfBitset(dimensions.nodeCount()))
         )
         .build();
 

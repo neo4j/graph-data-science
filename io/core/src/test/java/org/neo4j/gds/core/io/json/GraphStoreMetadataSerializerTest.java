@@ -51,7 +51,9 @@ class GraphStoreMetadataSerializerTest {
                      "databaseLocation":"%s",
                      "remoteDatabaseId":null
                 }
-                """, databaseName, databaseLocation
+                """,
+            databaseName,
+            databaseLocation
         );
         assertThat(result).isEqualTo(expected);
     }
@@ -72,7 +74,10 @@ class GraphStoreMetadataSerializerTest {
                      "databaseLocation":"%s",
                      "remoteDatabaseId":"%s"
                 }
-                """, databaseName, databaseLocation, remoteDatabaseId
+                """,
+            databaseName,
+            databaseLocation,
+            remoteDatabaseId
         );
         assertThat(result).isEqualTo(expected);
     }
@@ -112,7 +117,10 @@ class GraphStoreMetadataSerializerTest {
                         "B": 1984
                     }
                 }
-                """, idMapType, nodeCount, maxOriginalId
+                """,
+            idMapType,
+            nodeCount,
+            maxOriginalId
         );
 
         assertThat(result).isEqualTo(expected);
@@ -159,7 +167,7 @@ class GraphStoreMetadataSerializerTest {
                     """
             ),
             Arguments.of(
-                org.neo4j.gds.api.DefaultValue.of(new long[] {1, 3, 3, 7}, false),
+                org.neo4j.gds.api.DefaultValue.of(new long[]{1, 3, 3, 7}, false),
                 """
                     {
                       "value": {
@@ -170,7 +178,7 @@ class GraphStoreMetadataSerializerTest {
                     """
             ),
             Arguments.of(
-                org.neo4j.gds.api.DefaultValue.of(new float[] {1.0f, 3.0f, 3.0f}, true),
+                org.neo4j.gds.api.DefaultValue.of(new float[]{1.0f, 3.0f, 3.0f}, true),
                 """
                     {
                       "value": {
@@ -181,7 +189,7 @@ class GraphStoreMetadataSerializerTest {
                     """
             ),
             Arguments.of(
-                org.neo4j.gds.api.DefaultValue.of(new double[] {1.0, 3.0}, true),
+                org.neo4j.gds.api.DefaultValue.of(new double[]{1.0, 3.0}, true),
                 """
                     {
                       "value": {
@@ -378,28 +386,33 @@ class GraphStoreMetadataSerializerTest {
 
     private static @NonNull GraphStoreMetadata getGraphStoreMetadataWithVectorProperties() {
         var nodeSchema = Map.of(
-            "A", new NodeSchema(new TreeMap<>(Map.of(
-                "floatEmbedding",
-                new NodePropertySchema(
-                    ValueType.FLOAT_VECTOR,
-                    new DefaultValue(org.neo4j.gds.api.DefaultValue.forFloatArray().getObject(), false),
-                    PropertyState.PERSISTENT,
-                    3
-                ),
-                "doubleEmbedding",
-                new NodePropertySchema(
-                    ValueType.DOUBLE_VECTOR,
-                    new DefaultValue(org.neo4j.gds.api.DefaultValue.forDoubleArray().getObject(), false),
-                    PropertyState.PERSISTENT,
-                    256
-                ),
-                "weights",
-                new NodePropertySchema(
-                    ValueType.FLOAT_ARRAY,
-                    new DefaultValue(org.neo4j.gds.api.DefaultValue.forFloatArray().getObject(), false),
-                    PropertyState.PERSISTENT
+            "A",
+            new NodeSchema(
+                new TreeMap<>(
+                    Map.of(
+                        "floatEmbedding",
+                        new NodePropertySchema(
+                            ValueType.FLOAT_VECTOR,
+                            new DefaultValue(org.neo4j.gds.api.DefaultValue.forFloatArray().getObject(), false),
+                            PropertyState.PERSISTENT,
+                            3
+                        ),
+                        "doubleEmbedding",
+                        new NodePropertySchema(
+                            ValueType.DOUBLE_VECTOR,
+                            new DefaultValue(org.neo4j.gds.api.DefaultValue.forDoubleArray().getObject(), false),
+                            PropertyState.PERSISTENT,
+                            256
+                        ),
+                        "weights",
+                        new NodePropertySchema(
+                            ValueType.FLOAT_ARRAY,
+                            new DefaultValue(org.neo4j.gds.api.DefaultValue.forFloatArray().getObject(), false),
+                            PropertyState.PERSISTENT
+                        )
+                    )
                 )
-            )))
+            )
         );
         return new GraphStoreMetadata(
             new DatabaseInfo("neo", DatabaseInfo.DatabaseLocation.LOCAL, Optional.empty()),
@@ -417,16 +430,22 @@ class GraphStoreMetadataSerializerTest {
         var writeMode = WriteMode.LOCAL;
         var idMapInfo = new IdMapInfo(ArrayNodeTranslatorBuilder.ID, 42, 42, Map.of("A", 42L));
         var relationshipInfo = Map.of(
-            "REL", new RelationshipInfo(1337L, false, 1)
+            "REL",
+            new RelationshipInfo(1337L, false, 1)
         );
         var nodeSchema = Map.of(
-            "A", new NodeSchema(Map.of(
-                "foo", new NodePropertySchema(ValueType.LONG, new DefaultValue(42L, false), PropertyState.PERSISTENT)
+            "A",
+            new NodeSchema(
+                Map.of(
+                    "foo",
+                    new NodePropertySchema(ValueType.LONG, new DefaultValue(42L, false), PropertyState.PERSISTENT)
 
-            ))
+                )
+            )
         );
         var relationshipSchema = Map.of(
-            "REL", new RelationshipSchema(
+            "REL",
+            new RelationshipSchema(
                 Direction.DIRECTED,
                 Map.of(
                     "bar",

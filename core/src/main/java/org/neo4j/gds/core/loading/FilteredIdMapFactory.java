@@ -33,7 +33,8 @@ import org.neo4j.gds.core.concurrency.Concurrency;
  */
 public final class FilteredIdMapFactory {
 
-    private FilteredIdMapFactory() {}
+    private FilteredIdMapFactory() {
+    }
 
     public static NodeTranslator arrayBasedTranslator(
         BitSet unionBitSet,
