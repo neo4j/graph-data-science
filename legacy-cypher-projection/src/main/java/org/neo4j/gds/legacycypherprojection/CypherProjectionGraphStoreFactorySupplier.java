@@ -46,7 +46,7 @@ public final class CypherProjectionGraphStoreFactorySupplier implements GraphSto
         GraphLoaderContext loaderContext,
         DependencyResolver dependencyResolver,
         RequestCorrelationId requestCorrelationId,
-        ExecutorService executorService
+        ExecutorService executor
     ) {
         return CypherFactory.createWithDerivedDimensions(
             graphProjectFromCypherConfig,
