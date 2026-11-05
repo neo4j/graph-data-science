@@ -35,7 +35,6 @@ import org.neo4j.gds.closeness.ClosenessCentrality;
 import org.neo4j.gds.closeness.ClosenessCentralityParameters;
 import org.neo4j.gds.closeness.ClosenessCentralityResult;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.degree.DegreeCentrality;
 import org.neo4j.gds.degree.DegreeCentralityParameters;
 import org.neo4j.gds.degree.DegreeCentralityResult;
@@ -174,7 +173,6 @@ public class CentralityAlgorithms {
         return eigenvector.compute();
     }
 
-
     public HarmonicResult harmonicCentrality(
         Graph graph,
         HarmonicCentralityParameters parameters,
@@ -183,7 +181,6 @@ public class CentralityAlgorithms {
         var algorithm = new HarmonicCentrality(
             graph,
             parameters.concurrency(),
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         );
