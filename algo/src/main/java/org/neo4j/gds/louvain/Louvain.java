@@ -232,7 +232,6 @@ public final class Louvain implements Algorithm<LouvainResult> {
             seed,
             concurrency,
             DEFAULT_BATCH_SIZE,
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         );

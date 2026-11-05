@@ -32,7 +32,6 @@ import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.conductance.Conductance;
 import org.neo4j.gds.conductance.ConductanceParameters;
 import org.neo4j.gds.conductance.ConductanceResult;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.utils.paged.dss.DisjointSetStruct;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.hdbscan.HDBScan;
@@ -242,7 +241,6 @@ public class CommunityAlgorithms {
             seedPropertyValues,
             parameters.concurrency(),
             parameters.batchSize(),
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         ).compute();
