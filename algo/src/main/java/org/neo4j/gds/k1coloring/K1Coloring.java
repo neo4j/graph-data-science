@@ -32,7 +32,6 @@ import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.List;
-import java.util.concurrent.ExecutorService;
 import java.util.stream.Collectors;
 
 import static org.neo4j.gds.mem.BitUtil.ceilDiv;
@@ -69,7 +68,6 @@ public class K1Coloring implements Algorithm<K1ColoringResult> {
     private final TerminationFlag terminationFlag;
     private final Graph graph;
     private final long nodeCount;
-    private final ExecutorService executor;
     private final int minBatchSize;
     private final Concurrency concurrency;
 
@@ -87,7 +85,6 @@ public class K1Coloring implements Algorithm<K1ColoringResult> {
         long maxIterations,
         int minBatchSize,
         Concurrency concurrency,
-        ExecutorService executor,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
@@ -96,7 +93,6 @@ public class K1Coloring implements Algorithm<K1ColoringResult> {
         this.graph = graph;
         this.minBatchSize = minBatchSize;
         this.concurrency = concurrency;
-        this.executor = executor;
 
         this.nodeCount = graph.nodeCount();
         this.maxIterations = maxIterations;
@@ -109,13 +105,12 @@ public class K1Coloring implements Algorithm<K1ColoringResult> {
         }
     }
 
-    public K1Coloring(Graph graph, K1ColoringParameters parameters, ExecutorService executorService, ProgressTracker progressTracker, TerminationFlag terminationFlag) {
+    public K1Coloring(Graph graph, K1ColoringParameters parameters, ProgressTracker progressTracker, TerminationFlag terminationFlag) {
         this(
             graph,
             parameters.maxIterations(),
             parameters.batchSize(),
             parameters.concurrency(),
-            executorService,
             progressTracker,
             terminationFlag
         );
@@ -206,7 +201,6 @@ public class K1Coloring implements Algorithm<K1ColoringResult> {
         RunWithConcurrency.builder()
             .concurrency(concurrency)
             .tasks(steps)
-            .executor(executor)
             .run();
         progressTracker.endSubTask();
     }
@@ -233,7 +227,6 @@ public class K1Coloring implements Algorithm<K1ColoringResult> {
         RunWithConcurrency.builder()
             .concurrency(concurrency)
             .tasks(steps)
-            .executor(executor)
             .run();
 
         progressTracker.endSubTask();

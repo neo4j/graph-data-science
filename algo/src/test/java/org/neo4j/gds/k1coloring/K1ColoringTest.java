@@ -31,7 +31,6 @@ import org.neo4j.gds.beta.generator.RelationshipDistribution;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.config.RandomGraphGeneratorConfig.AllowSelfLoops;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -62,7 +61,6 @@ class K1ColoringTest {
             1000,
             DEFAULT_BATCH_SIZE,
             new Concurrency(1),
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -109,7 +107,6 @@ class K1ColoringTest {
             100,
             DEFAULT_BATCH_SIZE,
             new Concurrency(8),
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -152,7 +149,6 @@ class K1ColoringTest {
             100,
             DEFAULT_BATCH_SIZE,
             new Concurrency(8),
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -191,7 +187,6 @@ class K1ColoringTest {
                 10,
                 10_000,
                 concurrency,
-                DefaultPool.INSTANCE,
                 progressTrackerWithLog.progressTracker(),
                 TerminationFlag.RUNNING_TRUE
             ).compute();
