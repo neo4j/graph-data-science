@@ -39,7 +39,7 @@ import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.TestProgressTrackerHelper;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.nodes.NodeSeeder;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeLongArray;
@@ -427,7 +427,7 @@ class Node2VecTest {
         }
         // We create an IdMap explicitly instead of using a NodesBuilder in order to be sure that the id maps of the
         // graphs we produce are very different.
-        var firstIdMap = Nodes.of(
+        var firstIdMap = NodeStore.of(
             new ArrayIdMap(
                 firstMappedToOriginal,
                 firstOriginalToMappedBuilder.build(),
@@ -450,7 +450,7 @@ class Node2VecTest {
         for (long nodeId = 0; nodeId < nodeCount; nodeId++) {
             secondOriginalToMappedBuilder.set(secondMappedToOriginal.get(nodeId), nodeId);
         }
-        var secondIdMap = Nodes.of(
+        var secondIdMap = NodeStore.of(
             new ArrayIdMap(
                 secondMappedToOriginal,
                 secondOriginalToMappedBuilder.build(),

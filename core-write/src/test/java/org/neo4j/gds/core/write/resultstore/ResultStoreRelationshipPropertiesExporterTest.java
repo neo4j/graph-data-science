@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.CompositeRelationshipIterator;
 import org.neo4j.gds.api.EphemeralResultStore;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.ResultStoreEntry;
 import org.neo4j.gds.core.JobId;
 
@@ -41,7 +41,7 @@ class ResultStoreRelationshipPropertiesExporterTest {
         var jobId = new JobId("test");
         var resultStore = new EphemeralResultStore();
         var graphStore = mock(GraphStore.class);
-        var idMap = mock(Nodes.class);
+        var idMap = mock(NodeStore.class);
         when(graphStore.nodes()).thenReturn(idMap);
         var relationshipIterator = mock(CompositeRelationshipIterator.class);
         when(graphStore.getCompositeRelationshipIterator(any(), any())).thenReturn(relationshipIterator);

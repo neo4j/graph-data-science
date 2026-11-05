@@ -30,7 +30,7 @@ import org.neo4j.gds.api.DatabaseInfo;
 import org.neo4j.gds.api.DatabaseInfo.DatabaseLocation;
 import org.neo4j.gds.api.DefaultValue;
 import org.neo4j.gds.api.nodeproperties.ValueType;
-import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.schema.Direction;
 import org.neo4j.gds.api.schema.MutableGraphSchema;
 import org.neo4j.gds.api.schema.MutableRelationshipSchema;
@@ -143,7 +143,7 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
             graphDimensions,
             databaseInfo,
             capabilities,
-            idMapBuilderType.orElse(Nodes.NO_TYPE)
+            idMapBuilderType.orElse(NodeStore.NO_TYPE)
         );
     }
 
@@ -318,7 +318,7 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
         return array;
     }
 
-    private RelationshipImportResult loadRelationships(Nodes idMap) {
+    private RelationshipImportResult loadRelationships(NodeStore idMap) {
         var propertyKeysByRelType = propertyKeysByRelType();
         var relationshipBuilders = createRelationshipBuilders(idMap, propertyKeysByRelType);
 
@@ -392,7 +392,7 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
 
     @NotNull
     private Map<RelationshipType, RelationshipsBuilder> createRelationshipBuilders(
-        Nodes idMap,
+        NodeStore idMap,
         Map<RelationshipType, List<String>> propertyKeysByRelType
     ) {
         return propertyKeysByRelType.entrySet()

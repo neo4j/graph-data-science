@@ -259,7 +259,7 @@ public final class Louvain implements Algorithm<LouvainResult> {
 
         terminationFlag.assertRunning();
 
-        Nodes idMap = nodesBuilder.build().idMap();
+        NodeStore idMap = nodesBuilder.build().idMap();
         RelationshipsBuilder relationshipsBuilder = GraphFactory.initRelationshipsBuilder()
             .nodes(idMap)
             .relationshipType(RelationshipType.of("IGNORED"))

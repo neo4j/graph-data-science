@@ -22,7 +22,7 @@ package org.neo4j.gds.core.loading;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.NodeLabel;
-import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -40,7 +40,7 @@ class ArrayIdMapFilterTest {
     private static final NodeLabel C = NodeLabel.of("C");
     private static final Concurrency CONCURRENCY = new Concurrency(1);
 
-    private Nodes rootIdMap;
+    private NodeStore rootIdMap;
     private NodeFiltering.FilteredNodes filtered;
     private NodeTranslator filteredTranslator;
 

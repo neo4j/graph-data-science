@@ -21,18 +21,16 @@ package org.neo4j.gds.core.loading;
 
 import com.carrotsearch.hppc.LongLongHashMap;
 import org.neo4j.gds.NodeLabel;
-import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 
 import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
 /**
- * A {@link NodeTranslator} for tests. Use {@link Builder#build()} to obtain an
- * {@link org.neo4j.gds.api.nodes.IdMap} by composing this translator with the
- * built {@link LabelInformation} into a {@link org.neo4j.gds.api.nodes.Nodes}.
+ * A {@link NodeTranslator} for tests.
  */
-public final class TestIdMap implements NodeTranslator {
+public final class TestNodeTranslator implements NodeTranslator {
 
     private final LongLongHashMap forwardMap;
     private final LongLongHashMap reverseMap;
@@ -42,7 +40,7 @@ public final class TestIdMap implements NodeTranslator {
         return new Builder();
     }
 
-    private TestIdMap(
+    private TestNodeTranslator(
         LongLongHashMap forwardMap,
         LongLongHashMap reverseMap,
         long highestOriginalId
@@ -54,7 +52,7 @@ public final class TestIdMap implements NodeTranslator {
 
     @Override
     public String typeId() {
-        return Nodes.NO_TYPE;
+        return NodeStore.NO_TYPE;
     }
 
     @Override
@@ -133,14 +131,14 @@ public final class TestIdMap implements NodeTranslator {
             return this;
         }
 
-        public Nodes build() {
-            var translator = new TestIdMap(
+        public NodeStore build() {
+            var translator = new TestNodeTranslator(
                 this.forwardMap,
                 this.reverseMap,
                 this.highestOriginalId
             );
             var labelInformation = labelInformationBuilder.build(this.forwardMap.size(), operand -> operand);
-            return Nodes.of(translator, labelInformation);
+            return NodeStore.of(translator, labelInformation);
         }
     }
 }

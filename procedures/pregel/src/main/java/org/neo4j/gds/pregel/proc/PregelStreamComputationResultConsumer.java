@@ -20,7 +20,7 @@
 package org.neo4j.gds.pregel.proc;
 
 import org.neo4j.gds.Algorithm;
-import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.beta.pregel.Element;
 import org.neo4j.gds.beta.pregel.PregelProcedureConfig;
 import org.neo4j.gds.beta.pregel.PregelResult;
@@ -55,7 +55,7 @@ public class PregelStreamComputationResultConsumer<ALGO extends Algorithm<Pregel
                     // TODO: reduce the inner iteration to what's visible upfront
                     // TODO: map the element to a property lookup function upfront
                     // for every node
-                    return LongStream.range(Nodes.START_NODE_ID, graph.nodeCount())
+                    return LongStream.range(NodeStore.START_NODE_ID, graph.nodeCount())
                         .mapToObj(nodeId -> {
                             // for every schema element
                             Map<String, Object> values = nodeValues.schema()

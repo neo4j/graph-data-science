@@ -22,7 +22,7 @@ package org.neo4j.gds.api;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.nodeproperties.ValueType;
-import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.nodes.NodeSeeder;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.nodes.RootNodeMapping;
@@ -63,7 +63,7 @@ public interface GraphStore {
 
     long nodeCount();
 
-    Nodes nodes();
+    NodeStore nodes();
 
     /**
      * Translates between original node ids and root node ids, i.e. the mapped node ids of {@link #nodes()}.

@@ -20,7 +20,7 @@
 package org.neo4j.gds.procedures.algorithms.community;
 
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.machinery.StreamResultBuilder;
 import org.neo4j.gds.beta.pregel.PregelResult;
@@ -45,7 +45,7 @@ class SpeakerListenerLPAResultBuilderForStreamMode implements
         if (result.isEmpty()) return Stream.empty();
         var labels = result.get().nodeValues().longArrayProperties(LABELS_PROPERTY);
 
-        return LongStream.range(Nodes.START_NODE_ID, nodeTranslator.nodeCount())
+        return LongStream.range(NodeStore.START_NODE_ID, nodeTranslator.nodeCount())
             .mapToObj(nodeId -> {
                 // for every schema element
                 var values = labels.get(nodeId);

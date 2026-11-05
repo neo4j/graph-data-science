@@ -28,7 +28,7 @@ import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.TestSupport;
 import org.neo4j.gds.api.AdjacencyCursor;
 import org.neo4j.gds.api.AdjacencyList;
-import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.core.TestMethodRunner;
 import org.neo4j.gds.compression.packed.PackedAdjacencyList;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
@@ -376,7 +376,7 @@ class TransientCsrListTest {
     }
 
     static void withAdjacencyCursor(long[] targets, Consumer<AdjacencyCursor> consumer) {
-        Nodes idMap = idMap(targets);
+        NodeStore idMap = idMap(targets);
         long mappedNodeId = idMap.nodeTranslator().toMappedNodeId(targets[0]);
 
         withAdjacencyList(idMap, targets, adjacencyList -> {
@@ -390,7 +390,7 @@ class TransientCsrListTest {
         withAdjacencyList(idMap(targets), targets, consumer);
     }
 
-    static void withAdjacencyList(Nodes idMap, long[] targets, Consumer<AdjacencyList> consumer) {
+    static void withAdjacencyList(NodeStore idMap, long[] targets, Consumer<AdjacencyList> consumer) {
         var adjacencyList = adjacencyListFromTargets(idMap, targets);
         consumer.accept(adjacencyList);
         if (adjacencyList instanceof PackedAdjacencyList) {
@@ -398,7 +398,7 @@ class TransientCsrListTest {
         }
     }
 
-    static AdjacencyList adjacencyListFromTargets(Nodes idMap, long[] targets) {
+    static AdjacencyList adjacencyListFromTargets(NodeStore idMap, long[] targets) {
         long sourceNodeId = targets[0];
 
         var relationshipsBuilder = GraphFactory.initRelationshipsBuilder()
@@ -411,7 +411,7 @@ class TransientCsrListTest {
         return relationshipsBuilder.build().adjacencyList();
     }
 
-    private static Nodes idMap(long[] targets) {
+    private static NodeStore idMap(long[] targets) {
         var nodesBuilder = GraphFactory.initNodesBuilder()
             .maxOriginalId(targets[targets.length - 1])
             .build();

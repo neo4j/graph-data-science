@@ -22,7 +22,7 @@ package org.neo4j.gds.beta.generator;
 import org.neo4j.gds.Aggregation;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
-import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.schema.Direction;
 import org.neo4j.gds.config.RandomGraphGeneratorConfig;
 
@@ -46,7 +46,7 @@ public class RandomGraphGeneratorBuilder {
     private Direction direction = Direction.DIRECTED;
     private RandomGraphGeneratorConfig.AllowSelfLoops allowSelfLoops = RandomGraphGeneratorConfig.AllowSelfLoops.NO;
     private RelationshipType relationshipType = RelationshipType.of("REL");
-    private String idMapBuilderType = Nodes.NO_TYPE;
+    private String idMapBuilderType = NodeStore.NO_TYPE;
     private boolean forceDag = false;
     private boolean inverseIndex = false;
 

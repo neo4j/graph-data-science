@@ -22,7 +22,7 @@ package org.neo4j.gds.api;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.nodeproperties.ValueType;
-import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.properties.nodes.NodeProperty;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.properties.relationships.RelationshipProperty;
@@ -76,7 +76,7 @@ public abstract class GraphStoreAdapter implements GraphStoreWithTopology {
     }
 
     @Override
-    public Nodes nodes() {
+    public NodeStore nodes() {
         return graphStore.nodes();
     }
 

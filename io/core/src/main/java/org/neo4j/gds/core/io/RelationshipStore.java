@@ -23,7 +23,7 @@ import org.apache.commons.lang3.mutable.MutableLong;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.CompositeRelationshipIterator;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.NodeStore;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -38,10 +38,10 @@ public final class RelationshipStore {
 
     final Map<RelationshipType, CompositeRelationshipIterator> relationshipIterators;
     private final IdentifierMapper<RelationshipType> relationshipTypeMapping;
-    private final Nodes idMap;
+    private final NodeStore idMap;
 
     private RelationshipStore(
-        Nodes idMap,
+        NodeStore idMap,
         long relationshipCount,
         long propertyCount,
         Map<RelationshipType, CompositeRelationshipIterator> relationshipIterators,
@@ -59,7 +59,7 @@ public final class RelationshipStore {
         return propertyCount;
     }
 
-    public Nodes idMap() {
+    public NodeStore idMap() {
         return idMap;
     }
 

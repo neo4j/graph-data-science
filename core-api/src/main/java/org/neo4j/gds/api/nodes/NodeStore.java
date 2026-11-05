@@ -21,7 +21,7 @@ package org.neo4j.gds.api.nodes;
 
 import org.neo4j.gds.NodeLabel;
 
-public final class Nodes implements NodeIterator {
+public final class NodeStore implements NodeIterator {
 
     /**
      * Defines the lower bound of mapped ids
@@ -37,11 +37,11 @@ public final class Nodes implements NodeIterator {
     private final NodeTranslator nodeTranslator;
     private LabelInformation labelInformation;
 
-    public static Nodes of(NodeTranslator nodeTranslator, LabelInformation labelInformation) {
-        return new Nodes(nodeTranslator, labelInformation);
+    public static NodeStore of(NodeTranslator nodeTranslator, LabelInformation labelInformation) {
+        return new NodeStore(nodeTranslator, labelInformation);
     }
 
-    private Nodes(NodeTranslator nodeTranslator, LabelInformation labelInformation) {
+    private NodeStore(NodeTranslator nodeTranslator, LabelInformation labelInformation) {
         this.nodeTranslator = nodeTranslator;
         this.labelInformation = labelInformation;
     }

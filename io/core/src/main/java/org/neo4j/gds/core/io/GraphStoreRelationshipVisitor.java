@@ -20,7 +20,7 @@
 package org.neo4j.gds.core.io;
 
 import org.neo4j.gds.RelationshipType;
-import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.schema.RelationshipSchema;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.io.file.RelationshipBuilderFromVisitor;
@@ -93,7 +93,7 @@ public class GraphStoreRelationshipVisitor extends RelationshipVisitor {
 
         Map<String, RelationshipsBuilder> relationshipBuildersByType;
         Concurrency concurrency;
-        Nodes nodes;
+        NodeStore nodes;
         List<RelationshipType> inverseIndexedRelationshipTypes;
 
         public Builder withRelationshipBuildersToTypeResultMap(
@@ -108,7 +108,7 @@ public class GraphStoreRelationshipVisitor extends RelationshipVisitor {
             return this;
         }
 
-        public Builder withNodes(Nodes nodes) {
+        public Builder withNodes(NodeStore nodes) {
             this.nodes = nodes;
             return this;
         }

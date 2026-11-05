@@ -22,7 +22,7 @@ package org.neo4j.gds.core.loading;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.PropertyState;
-import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.loading.construction.NodeLabelTokens;
@@ -94,7 +94,7 @@ class LazyShardedIdMapTest {
         var result = builder.build();
         var idMap = result.idMap();
 
-        assertThat(idMap).isInstanceOf(Nodes.class);
+        assertThat(idMap).isInstanceOf(NodeStore.class);
         assertThat(idMap.nodeTranslator().typeId()).isEqualTo("sharded");
         assertThat(idMap.nodeCount()).isEqualTo(3);
         assertThat(idMap.nodeTranslator().toOriginalNodeId(idMap.nodeTranslator().toMappedNodeId(2000)))

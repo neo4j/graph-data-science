@@ -20,7 +20,7 @@
 package org.neo4j.gds.core.loading;
 
 import org.junit.jupiter.api.Test;
-import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
 import java.util.stream.LongStream;
@@ -39,7 +39,7 @@ class ShardedIdMapBuilderTest {
         builder.allocate(nodes.length).insert(nodes.clone());
         var idMap = builder.build(LabelInformationBuilders.allNodes(), nodes.length - 1, concurrency);
 
-        assertThat(idMap).isInstanceOf(Nodes.class);
+        assertThat(idMap).isInstanceOf(NodeStore.class);
         assertThat(idMap.nodeTranslator().typeId()).isEqualTo("sharded");
         assertThat(idMap.nodeCount()).isEqualTo(10);
         assertThat(idMap.nodeTranslator().toMappedNodeId(offset)).isGreaterThanOrEqualTo(0);

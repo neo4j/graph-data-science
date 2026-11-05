@@ -22,7 +22,7 @@ package org.neo4j.gds.graphsampling;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.beta.filter.GraphStoreFilter;
@@ -163,7 +163,7 @@ public class GraphSampleConstructor {
         return outputGraphStore;
     }
 
-    private Nodes computeIdMap(Graph inputGraph, NodeTranslator nodeTranslator, HugeAtomicBitSet sampledNodesBitSet) {
+    private NodeStore computeIdMap(Graph inputGraph, NodeTranslator nodeTranslator, HugeAtomicBitSet sampledNodesBitSet) {
         progressTracker.beginSubTaskWithSteps(/*Construct node id map*/inputGraph.nodeCount());
 
         boolean hasLabelInformation = !inputGraphStore.nodeLabels().isEmpty();

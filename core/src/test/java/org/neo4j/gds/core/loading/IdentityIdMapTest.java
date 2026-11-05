@@ -20,7 +20,7 @@
 package org.neo4j.gds.core.loading;
 
 import org.junit.jupiter.api.Test;
-import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
 import java.util.stream.LongStream;
@@ -83,8 +83,8 @@ class IdentityIdMapTest {
         }
     }
 
-    private static Nodes create(int nodeCount) {
-        return Nodes.of(
+    private static NodeStore create(int nodeCount) {
+        return NodeStore.of(
             new IdentityIdMap(nodeCount),
             LabelInformationBuilders.allNodes().build(nodeCount, id -> id)
         );

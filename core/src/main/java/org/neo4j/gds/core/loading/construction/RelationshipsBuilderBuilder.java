@@ -23,7 +23,7 @@ import org.neo4j.gds.Aggregation;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.PartialNodeTranslator;
-import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.loading.RecordsBatchBuffer;
@@ -50,7 +50,7 @@ public final class RelationshipsBuilderBuilder {
     RelationshipsBuilderBuilder() {
     }
 
-    public RelationshipsBuilderBuilder nodes(Nodes nodes) {
+    public RelationshipsBuilderBuilder nodes(NodeStore nodes) {
         Objects.requireNonNull(nodes);
         // the id map can be filtered, relationships are sized for the root id map
         this.nodeTranslator = nodes.nodeTranslator();

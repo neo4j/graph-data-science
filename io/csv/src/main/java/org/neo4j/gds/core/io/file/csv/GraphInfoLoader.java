@@ -26,7 +26,7 @@ import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.DatabaseInfo;
 import org.neo4j.gds.api.DatabaseInfo.DatabaseLocation;
-import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.core.io.file.GraphInfo;
 import tools.jackson.core.JsonParser;
 import tools.jackson.databind.DeserializationContext;
@@ -108,7 +108,7 @@ public class GraphInfoLoader {
         String remoteDatabaseId = null;
 
         @JsonProperty
-        String idMapBuilderType = Nodes.NO_TYPE;
+        String idMapBuilderType = NodeStore.NO_TYPE;
 
         @JsonProperty
         long nodeCount;

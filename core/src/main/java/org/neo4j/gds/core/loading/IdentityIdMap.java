@@ -21,7 +21,7 @@ package org.neo4j.gds.core.loading;
 
 import com.carrotsearch.hppc.BitSet;
 import org.neo4j.gds.api.NodeIdMapper;
-import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.nodes.FilterableNodeTranslator;
 import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.NodeTranslator;
@@ -34,7 +34,7 @@ import java.util.concurrent.atomic.LongAdder;
  * A {@link NodeTranslator} whose mapped id space equals its original id space
  * ({@code toMappedNodeId(x) == x}). Useful when nodes are already keyed by a dense
  * id space and no remapping is required. Exposed as the node translator of a
- * {@link org.neo4j.gds.api.nodes.Nodes}.
+ * {@link org.neo4j.gds.api.nodes.NodeStore}.
  */
 public final class IdentityIdMap implements FilterableNodeTranslator {
 
@@ -108,7 +108,7 @@ public final class IdentityIdMap implements FilterableNodeTranslator {
         }
 
         @Override
-        public Nodes build(
+        public NodeStore build(
             LabelInformation.Builder labelInformationBuilder,
             long highestNodeId,
             Concurrency concurrency
@@ -117,7 +117,7 @@ public final class IdentityIdMap implements FilterableNodeTranslator {
             // The id map is identity, so label bit sets are already keyed by the mapped id and can
             // be built without remapping (see LabelInformation.Builder.IDENTITY).
             var labelInformation = labelInformationBuilder.build(nodeCount, NodeIdMapper.IDENTITY);
-            return Nodes.of(new IdentityIdMap(nodeCount), labelInformation);
+            return NodeStore.of(new IdentityIdMap(nodeCount), labelInformation);
         }
     }
 }

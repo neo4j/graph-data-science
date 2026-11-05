@@ -25,7 +25,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.DatabaseInfo.DatabaseLocation;
-import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.core.loading.ArrayIdMapBuilder;
 import tools.jackson.dataformat.csv.CsvMapper;
 
@@ -141,7 +141,7 @@ class GraphInfoLoaderTest {
         assertThat(graphInfo.databaseInfo().databaseId()).isEqualTo(databaseId);
         assertThat(graphInfo.databaseInfo().databaseId().databaseName()).isEqualTo("my-database");
 
-        assertThat(graphInfo.idMapBuilderType()).isEqualTo(Nodes.NO_TYPE);
+        assertThat(graphInfo.idMapBuilderType()).isEqualTo(NodeStore.NO_TYPE);
 
         assertThat(graphInfo.nodeCount()).isEqualTo(19L);
         assertThat(graphInfo.maxOriginalId()).isEqualTo(1337L);

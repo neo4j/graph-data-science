@@ -23,6 +23,7 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.PropertyMapping;
 import org.neo4j.gds.PropertyMappings;
 import org.neo4j.gds.api.PropertyState;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.properties.nodes.NodeProperty;
 import org.neo4j.gds.api.properties.nodes.NodePropertyStore;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
@@ -32,12 +33,12 @@ import java.util.Map;
 
 public record Nodes(
     NodeSchema schema,
-    org.neo4j.gds.api.nodes.Nodes idMap,
+    NodeStore idMap,
     NodePropertyStore properties
 ) {
 
     public static Nodes of(
-        org.neo4j.gds.api.nodes.Nodes idMap,
+        NodeStore idMap,
         Map<NodeLabel, PropertyMappings> propertyMappings,
         Map<PropertyMapping, NodePropertyValues> propertyValues,
         PropertyState propertyState

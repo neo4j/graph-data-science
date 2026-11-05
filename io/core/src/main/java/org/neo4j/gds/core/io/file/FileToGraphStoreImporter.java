@@ -23,7 +23,7 @@ import org.neo4j.common.Validator;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.DatabaseInfo;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.schema.MutableGraphSchemaBuilder;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.RequestCorrelationId;
@@ -217,7 +217,7 @@ public abstract class FileToGraphStoreImporter {
         return nodes;
     }
 
-    private RelationshipImportResult importRelationships(FileInput fileInput, Nodes nodes) {
+    private RelationshipImportResult importRelationships(FileInput fileInput, NodeStore nodes) {
         progressTracker.beginSubTask();
         var relationshipBuildersByType = new ConcurrentHashMap<String, RelationshipsBuilder>();
         var relationshipSchema = fileInput.relationshipSchema();

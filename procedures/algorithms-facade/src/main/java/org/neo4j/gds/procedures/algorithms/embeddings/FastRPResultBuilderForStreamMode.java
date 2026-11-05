@@ -20,7 +20,7 @@
 package org.neo4j.gds.procedures.algorithms.embeddings;
 
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValuesAdapter;
 import org.neo4j.gds.applications.algorithms.machinery.StreamResultBuilder;
@@ -56,7 +56,7 @@ class FastRPResultBuilderForStreamMode implements StreamResultBuilder<FastRPResu
         );
 
         return LongStream
-            .range(Nodes.START_NODE_ID, nodePropertyValues.nodeCount())
+            .range(NodeStore.START_NODE_ID, nodePropertyValues.nodeCount())
             .filter(nodePropertyValues::hasValue)
             .mapToObj(
                 nodeId -> new DefaultNodeEmbeddingsStreamResult(

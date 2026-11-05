@@ -22,7 +22,7 @@ package org.neo4j.gds.mem;
 import org.apache.commons.lang3.mutable.MutableLong;
 import org.neo4j.gds.api.AdjacencyList;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.core.loading.CSRGraphStore;
 import org.openjdk.jol.info.RecordlessGraphWalker;
 
@@ -96,7 +96,7 @@ public final class GraphStoreMemoryUsageFactory {
             var path = gpr.path();
             var klass = gpr.klass();
 
-            if (Nodes.class.isAssignableFrom(klass)) {
+            if (NodeStore.class.isAssignableFrom(klass)) {
                 nodesTotal.add(size);
             } else if (AdjacencyList.class.isAssignableFrom(klass)) {
                 relationshipsTotal.add(size);

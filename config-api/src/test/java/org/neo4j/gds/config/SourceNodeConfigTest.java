@@ -23,7 +23,7 @@ import org.neo4j.gds.InputNode;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 
@@ -44,7 +44,7 @@ class SourceNodeConfigTest {
         when(config.sourceNode()).thenReturn(new InputNode(100L));
 
         var graphStore = mock(GraphStore.class);
-        var idMap = mock(Nodes.class);
+        var idMap = mock(NodeStore.class);
         var nodeTranslator = mock(NodeTranslator.class);
         when(graphStore.nodes()).thenReturn(idMap);
         when(graphStore.nodeTranslator()).thenReturn(nodeTranslator);
@@ -67,7 +67,7 @@ class SourceNodeConfigTest {
         when(config.sourceNode()).thenReturn(new InputNode(100L));
 
         var graphStore = mock(GraphStore.class);
-        var idMap = mock(Nodes.class);
+        var idMap = mock(NodeStore.class);
         var nodeTranslator = mock(NodeTranslator.class);
         when(graphStore.nodes()).thenReturn(idMap);
         when(graphStore.nodeTranslator()).thenReturn(nodeTranslator);

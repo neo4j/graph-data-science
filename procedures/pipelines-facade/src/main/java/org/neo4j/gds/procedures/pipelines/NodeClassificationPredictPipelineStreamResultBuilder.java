@@ -20,7 +20,7 @@
 package org.neo4j.gds.procedures.pipelines;
 
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.machinery.StreamResultBuilder;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
@@ -61,7 +61,7 @@ class NodeClassificationPredictPipelineStreamResultBuilder implements
         var predictedClasses = nodeClassificationPipelineResult.predictedClasses();
         var predictedProbabilities = nodeClassificationPipelineResult.predictedProbabilities();
 
-        return LongStream.range(Nodes.START_NODE_ID, graph.nodeCount())
+        return LongStream.range(NodeStore.START_NODE_ID, graph.nodeCount())
             .mapToObj(
                 nodeId -> new NodeClassificationStreamResult(
                     nodeTranslator.toOriginalNodeId(nodeId),
