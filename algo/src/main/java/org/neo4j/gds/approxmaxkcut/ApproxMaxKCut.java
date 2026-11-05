@@ -29,7 +29,6 @@ import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.List;
 import java.util.SplittableRandom;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.AtomicLongArray;
 
 /*
@@ -67,7 +66,6 @@ public final class ApproxMaxKCut implements Algorithm<ApproxMaxKCutResult> {
     public static ApproxMaxKCut create(
         Graph graph,
         ApproxMaxKCutParameters parameters,
-        ExecutorService executor,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
@@ -96,7 +94,6 @@ public final class ApproxMaxKCut implements Algorithm<ApproxMaxKCutResult> {
             parameters.minBatchSize(),
             random,
             graph,
-            executor,
             progressTracker
         );
         var localSearch = new LocalSearch(
@@ -107,7 +104,6 @@ public final class ApproxMaxKCut implements Algorithm<ApproxMaxKCutResult> {
             parameters.minCommunitySizes(),
             parameters.minBatchSize(),
             parameters.hasRelationshipWeightProperty(),
-            executor,
             progressTracker
         );
 

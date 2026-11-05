@@ -99,7 +99,6 @@ public class CommunityAlgorithms {
         return ApproxMaxKCut.create(
             graph,
             parameters,
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         ).compute();
@@ -109,7 +108,6 @@ public class CommunityAlgorithms {
         return CliqueCounting.create(
             graph,
             parameters,
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         ).compute();
@@ -122,8 +120,7 @@ public class CommunityAlgorithms {
             parameters.concurrency(),
             parameters.minBatchSize(),
             parameters.hasRelationshipWeightProperty(),
-            parameters.communityProperty(),
-            DefaultPool.INSTANCE
+            parameters.communityProperty()
         ).compute();
     }
 

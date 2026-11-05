@@ -30,7 +30,6 @@ import org.neo4j.gds.TestProgressTrackerHelper;
 import org.neo4j.gds.approxmaxkcut.config.ApproxMaxKCutBaseConfigImpl;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -178,7 +177,6 @@ final class ApproxMaxKCutTest {
                 testParameters.weighted,
                 testParameters.minimize
             ),
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -227,7 +225,6 @@ final class ApproxMaxKCutTest {
                 false,
                 false
             ),
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -262,7 +259,6 @@ final class ApproxMaxKCutTest {
         var approxMaxKCut = ApproxMaxKCut.create(
             maxGraph,
             params,
-            DefaultPool.INSTANCE,
             progressTracker,
             TerminationFlag.RUNNING_TRUE
         );

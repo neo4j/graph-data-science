@@ -33,7 +33,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.SplittableRandom;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLongArray;
 import java.util.stream.Collectors;
@@ -45,7 +44,6 @@ class PlaceNodesRandomly {
     private final SplittableRandom random;
     private final Graph graph;
     private final List<Long> rangePartitionActualBatchSizes;
-    private final ExecutorService executor;
     private final ProgressTracker progressTracker;
     private final List<Long> minCommunitySizes;
     private final byte k;
@@ -58,7 +56,6 @@ class PlaceNodesRandomly {
         int minBatchSize,
         SplittableRandom random,
         Graph graph,
-        ExecutorService executor,
         ProgressTracker progressTracker
     ) {
         this.concurrency = concurrency;
@@ -67,7 +64,6 @@ class PlaceNodesRandomly {
         this.minBatchSize = minBatchSize;
         this.random = random;
         this.graph = graph;
-        this.executor = executor;
         this.progressTracker = progressTracker;
 
         this.rangePartitionActualBatchSizes = PartitionUtils.rangePartitionActualBatchSizes(
@@ -103,7 +99,6 @@ class PlaceNodesRandomly {
         RunWithConcurrency.builder()
             .concurrency(concurrency)
             .tasks(tasks)
-            .executor(executor)
             .run();
         progressTracker.endSubTask();
     }
