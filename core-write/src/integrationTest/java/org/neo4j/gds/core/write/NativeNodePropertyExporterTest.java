@@ -38,7 +38,7 @@ import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
-import org.neo4j.gds.core.loading.DirectIdMap;
+import org.neo4j.gds.core.utils.IdMaps;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
 import org.neo4j.gds.logging.GdsTestLog;
 import org.neo4j.gds.logging.Log;
@@ -245,7 +245,7 @@ class NativeNodePropertyExporterTest extends BaseTest {
 
     @Test
     void rejectsAVectorWhenTheStoreFormatDoesNotSupportIt() {
-        var idMap = new DirectIdMap(3);
+        var idMap = IdMaps.identity(3);
         var exporter = new NativeNodePropertiesExporterBuilder(
             TestSupport.fullAccessTransaction(db),
             () -> false
@@ -267,7 +267,7 @@ class NativeNodePropertyExporterTest extends BaseTest {
 
     @Test
     void rejectsAVectorWithTooManyDimensions() {
-        var idMap = new DirectIdMap(3);
+        var idMap = IdMaps.identity(3);
         var exporter = new NativeNodePropertiesExporterBuilder(
             TestSupport.fullAccessTransaction(db),
             () -> true
@@ -292,7 +292,7 @@ class NativeNodePropertyExporterTest extends BaseTest {
 
     @Test
     void aPlainArrayIsNotSubjectToTheVectorGuard() {
-        var idMap = new DirectIdMap(3);
+        var idMap = IdMaps.identity(3);
         var exporter = new NativeNodePropertiesExporterBuilder(
             TestSupport.fullAccessTransaction(db),
             () -> false
@@ -350,7 +350,7 @@ class NativeNodePropertyExporterTest extends BaseTest {
 
     private void transactionTerminationTest(ExecutorService executorService) {
         TerminationFlag terminationFlag = () -> false;
-        var idMap = new DirectIdMap(3);
+        var idMap = IdMaps.identity(3);
         var exporter = new NativeNodePropertiesExporterBuilder(TestSupport.fullAccessTransaction(db), () -> true)
             .withNodeTranslator(idMap.nodeTranslator())
             .withNodeLabels(idMap.labelInformation().availableNodeLabels())

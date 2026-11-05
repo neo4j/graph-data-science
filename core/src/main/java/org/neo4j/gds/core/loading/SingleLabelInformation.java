@@ -36,13 +36,13 @@ import java.util.stream.Collectors;
 
 import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
-final class SingleLabelInformation implements LabelInformation {
+public final class SingleLabelInformation implements LabelInformation {
 
     private final long nodeCount;
     private final NodeLabel label;
     private final Set<NodeLabel> labelSet;
 
-    SingleLabelInformation(long nodeCount, NodeLabel label) {
+    public SingleLabelInformation(long nodeCount, NodeLabel label) {
         this.nodeCount = nodeCount;
         this.label = label;
         labelSet = Set.of(label);

@@ -20,6 +20,8 @@
 package org.neo4j.gds.api.nodes;
 
 public class IdentityNodeTranslator implements NodeTranslator {
+    public static final String ID = "direct";
+
     private final long nodeCount;
 
     public IdentityNodeTranslator(long nodeCount) {
@@ -53,6 +55,6 @@ public class IdentityNodeTranslator implements NodeTranslator {
 
     @Override
     public String typeId() {
-        return "IDENTITY";
+        return ID;
     }
 }

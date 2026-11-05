@@ -32,11 +32,11 @@ import org.neo4j.gds.api.schema.GraphSchema;
 import org.neo4j.gds.api.schema.NodeSchema;
 import org.neo4j.gds.core.CypherMapWrapper;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.loading.DirectIdMap;
 import org.neo4j.gds.core.loading.CSRGraphStore;
 import org.neo4j.gds.core.loading.Capabilities;
 import org.neo4j.gds.core.loading.Nodes;
 import org.neo4j.gds.core.loading.RelationshipImportResult;
+import org.neo4j.gds.core.utils.IdMaps;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -68,7 +68,7 @@ class WriteConfigTest {
         var config = CypherMapWrapper.empty();
         var testConfig = new TestWriteConfigImpl(config);
 
-        var nodes = new Nodes(NodeSchema.empty(), new DirectIdMap(0), NodePropertyStore.empty());
+        var nodes = new Nodes(NodeSchema.empty(), IdMaps.identity(0), NodePropertyStore.empty());
 
         var testGraphStore = CSRGraphStore.of(
             DatabaseInfo.create(DatabaseId.of("neo4j"), DatabaseLocation.LOCAL),
@@ -104,7 +104,7 @@ class WriteConfigTest {
             .writeToResultStore(true)
             .build();
 
-        var nodes = new Nodes(NodeSchema.empty(), new DirectIdMap(0), NodePropertyStore.empty());
+        var nodes = new Nodes(NodeSchema.empty(), IdMaps.identity(0), NodePropertyStore.empty());
 
         var testGraphStore = CSRGraphStore.of(
             DatabaseInfo.create(DatabaseId.of("neo4j"), DatabaseLocation.LOCAL),

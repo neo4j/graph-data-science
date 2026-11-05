@@ -20,7 +20,7 @@
 package org.neo4j.gds.projection;
 
 import org.junit.jupiter.api.Test;
-import org.neo4j.gds.core.loading.DirectIdMap;
+import org.neo4j.gds.core.utils.IdMaps;
 
 import java.util.stream.IntStream;
 
@@ -59,7 +59,7 @@ class BufferedCompositeRelationshipConsumerTest {
         var buffers = IntStream.range(0, typeCount)
             .mapToObj(
                 type -> BufferedRelationshipConsumer
-                    .of(new DirectIdMap(2).nodeTranslator()::toMappedNodeId, type, capacity)
+                    .of(IdMaps.identity(2).nodeTranslator()::toMappedNodeId, type, capacity)
             )
             .toArray(BufferedRelationshipConsumer[]::new);
 

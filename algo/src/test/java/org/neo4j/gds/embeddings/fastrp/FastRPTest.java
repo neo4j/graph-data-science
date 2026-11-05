@@ -37,11 +37,11 @@ import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.collections.hsa.HugeSparseLongArray;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.loading.DirectIdMap;
 import org.neo4j.gds.core.loading.ArrayIdMap;
 import org.neo4j.gds.core.loading.LabelInformationBuilders;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.core.loading.construction.RelationshipsBuilder;
+import org.neo4j.gds.core.utils.IdMaps;
 import org.neo4j.gds.core.utils.Intersections;
 import org.neo4j.gds.core.utils.shuffle.ShuffleUtil;
 import org.neo4j.gds.extension.GdlExtension;
@@ -1175,7 +1175,7 @@ class FastRPTest {
         int embeddingDimension = 32;
         long degree = 4;
 
-        var firstIdMap = new DirectIdMap(nodeCount);
+        var firstIdMap = IdMaps.identity(nodeCount);
         RelationshipsBuilder firstRelationshipsBuilder = GraphFactory.initRelationshipsBuilder()
             .nodes(firstIdMap)
             .relationshipType(RelationshipType.of("REL"))

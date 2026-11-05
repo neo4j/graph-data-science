@@ -21,6 +21,7 @@ package org.neo4j.gds.core.loading;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.NodeLabel;
+import org.neo4j.gds.core.utils.IdMaps;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -28,7 +29,7 @@ class DirectIdMapTest {
 
     @Test
     void shouldConvertToMultiLabelWhenAddingNodeLabel() {
-        var idMap = new DirectIdMap(3);
+        var idMap = IdMaps.identity(3);
         var newLabel = NodeLabel.of("New");
 
         idMap.addNodeLabel(newLabel);
