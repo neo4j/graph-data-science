@@ -29,7 +29,7 @@ import org.neo4j.gds.core.utils.paged.ShardedLongLongMap;
 /**
  * A {@link NodeTranslator} backed directly by a {@link ShardedLongLongMap}. The dense
  * mapped id space it produces is the same space its labels and properties are keyed by,
- * so it is exposed as the node translator of a {@link org.neo4j.gds.api.nodes.ComposedIdMap}.
+ * so it is exposed as the node translator of a {@link org.neo4j.gds.api.nodes.Nodes}.
  */
 public final class ShardedIdMap implements FilterableNodeTranslator {
 

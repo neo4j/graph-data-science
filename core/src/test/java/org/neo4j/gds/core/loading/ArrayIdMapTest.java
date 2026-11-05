@@ -24,7 +24,7 @@ import com.carrotsearch.hppc.IntObjectMap;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.NodeLabel;
-import org.neo4j.gds.api.nodes.ComposedIdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.ImmutableGraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -155,7 +155,7 @@ class ArrayIdMapTest {
         assertThat(hugeIdMap.nodeTranslator().highestOriginalId()).isEqualTo(highestNeoId);
     }
 
-    private static @NonNull ComposedIdMap buildArrayIdMap() {
+    private static @NonNull Nodes buildArrayIdMap() {
         int length = 2;
         int highestNeoId = length - 1;
 

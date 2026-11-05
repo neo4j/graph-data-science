@@ -24,7 +24,7 @@ import org.neo4j.gds.GdlSupport;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.core.huge.HugeGraph;
 import org.neo4j.gds.core.huge.UnionGraph;
 import org.neo4j.gds.extension.GdlExtension;
@@ -150,7 +150,7 @@ class SimilarityGraphBuilderTest {
             false
         );
 
-        IdMap nodes = graphStore.nodes();
+        Nodes nodes = graphStore.nodes();
 
         Graph simGraph = asGraph(
             similarityGraphBuilder.build(

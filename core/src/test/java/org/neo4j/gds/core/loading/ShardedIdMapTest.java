@@ -22,7 +22,7 @@ package org.neo4j.gds.core.loading;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.PropertyState;
-import org.neo4j.gds.api.nodes.ComposedIdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -74,7 +74,7 @@ class ShardedIdMapTest {
     void composedShardedIdMapIsItsOwnRoot() {
         var translator = buildTranslator(10, 20, 30);
         var labels = LabelInformationBuilders.allNodes().build(translator.nodeCount(), id -> id);
-        var idMap = ComposedIdMap.of(translator, labels);
+        var idMap = Nodes.of(translator, labels);
 
         idMap.forEachNode(mappedId -> {
             assertThat(idMap.rootNodeMapping().toRootNodeId(mappedId)).isEqualTo(mappedId);

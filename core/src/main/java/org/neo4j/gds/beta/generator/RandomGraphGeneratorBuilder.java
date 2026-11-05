@@ -22,7 +22,7 @@ package org.neo4j.gds.beta.generator;
 import org.neo4j.gds.Aggregation;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.schema.Direction;
 import org.neo4j.gds.config.RandomGraphGeneratorConfig;
 
@@ -46,7 +46,7 @@ public class RandomGraphGeneratorBuilder {
     private Direction direction = Direction.DIRECTED;
     private RandomGraphGeneratorConfig.AllowSelfLoops allowSelfLoops = RandomGraphGeneratorConfig.AllowSelfLoops.NO;
     private RelationshipType relationshipType = RelationshipType.of("REL");
-    private String idMapBuilderType = IdMap.NO_TYPE;
+    private String idMapBuilderType = Nodes.NO_TYPE;
     private boolean forceDag = false;
     private boolean inverseIndex = false;
 
@@ -84,7 +84,10 @@ public class RandomGraphGeneratorBuilder {
         return addNodePropertyProducer(NodeLabel.ALL_NODES, nodePropertyProducer);
     }
 
-    public RandomGraphGeneratorBuilder addNodePropertyProducer(NodeLabel nodeLabel, PropertyProducer<?> nodePropertyProducer) {
+    public RandomGraphGeneratorBuilder addNodePropertyProducer(
+        NodeLabel nodeLabel,
+        PropertyProducer<?> nodePropertyProducer
+    ) {
         // only add if the producer is not empty
         if (nodePropertyProducer.getPropertyName() != null) {
             this.nodePropertyProducers.computeIfAbsent(nodeLabel, ignore -> new HashSet<>()).add(nodePropertyProducer);
@@ -92,7 +95,9 @@ public class RandomGraphGeneratorBuilder {
         return this;
     }
 
-    public RandomGraphGeneratorBuilder relationshipPropertyProducer(PropertyProducer<double[]> relationshipPropertyProducer) {
+    public RandomGraphGeneratorBuilder relationshipPropertyProducer(
+        PropertyProducer<double[]> relationshipPropertyProducer
+    ) {
         this.listRelationshipPropertyProducers.add(relationshipPropertyProducer);
         return this;
     }
@@ -162,7 +167,8 @@ public class RandomGraphGeneratorBuilder {
         }
         if (relationshipDistribution == RelationshipDistribution.POWER_LAW && forceDag) {
             throw new IllegalArgumentException(
-                "Forcing DAG with power law distributions is not supported in current implementation (this limitation might be removed in the future)");
+                "Forcing DAG with power law distributions is not supported in current implementation (this limitation might be removed in the future)"
+            );
         }
         if (inverseIndex && direction == Direction.UNDIRECTED) {
             throw new IllegalArgumentException("Cannot use the inverse index feature with undirected graphs");

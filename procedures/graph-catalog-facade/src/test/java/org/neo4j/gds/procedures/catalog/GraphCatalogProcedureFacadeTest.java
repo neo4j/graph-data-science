@@ -31,7 +31,7 @@ import org.neo4j.gds.api.DatabaseInfo;
 import org.neo4j.gds.api.DatabaseInfo.DatabaseLocation;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.ProcedureReturnColumns;
 import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.api.Topology;
@@ -118,11 +118,14 @@ class GraphCatalogProcedureFacadeTest {
         when(businessFacade.listGraphs(requestScopedDependencies, "foo", false))
             .thenReturn(
                 List.of(
-                    Pair.of(new GraphStoreCatalogEntry(
-                        new StubGraphStore(),
-                        mock(GraphProjectConfig.class),
-                        ResultStore.EMPTY
-                    ), null)
+                    Pair.of(
+                        new GraphStoreCatalogEntry(
+                            new StubGraphStore(),
+                            mock(GraphProjectConfig.class),
+                            ResultStore.EMPTY
+                        ),
+                        null
+                    )
                 )
             );
         var graphs = catalogFacade.listGraphs("foo");
@@ -206,11 +209,14 @@ class GraphCatalogProcedureFacadeTest {
         when(businessFacade.listGraphs(requestScopedDependencies, "foo", false))
             .thenReturn(
                 List.of(
-                    Pair.of(new GraphStoreCatalogEntry(
-                        new StubGraphStore(),
-                        mock(GraphProjectConfig.class),
-                        ResultStore.EMPTY
-                    ), null)
+                    Pair.of(
+                        new GraphStoreCatalogEntry(
+                            new StubGraphStore(),
+                            mock(GraphProjectConfig.class),
+                            ResultStore.EMPTY
+                        ),
+                        null
+                    )
                 )
             );
         var graphs = catalogFacade.listGraphs("foo");
@@ -247,11 +253,14 @@ class GraphCatalogProcedureFacadeTest {
         when(businessFacade.listGraphs(requestScopedDependencies, "foo", false))
             .thenReturn(
                 List.of(
-                    Pair.of(new GraphStoreCatalogEntry(
-                        new StubGraphStore(),
-                        mock(GraphProjectConfig.class),
-                        ResultStore.EMPTY
-                    ), null)
+                    Pair.of(
+                        new GraphStoreCatalogEntry(
+                            new StubGraphStore(),
+                            mock(GraphProjectConfig.class),
+                            ResultStore.EMPTY
+                        ),
+                        null
+                    )
                 )
             );
         var graphs = catalogFacade.listGraphs("foo");
@@ -294,7 +303,7 @@ class GraphCatalogProcedureFacadeTest {
         }
 
         @Override
-        public IdMap nodes() {
+        public Nodes nodes() {
             throw new UnsupportedOperationException("TODO");
         }
 

@@ -23,7 +23,7 @@ import org.neo4j.common.Validator;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.DatabaseInfo;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.schema.MutableGraphSchemaBuilder;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.RequestCorrelationId;
@@ -33,7 +33,6 @@ import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.io.GraphStoreRelationshipVisitor;
 import org.neo4j.gds.core.loading.CSRGraphStore;
 import org.neo4j.gds.core.loading.Capabilities;
-import org.neo4j.gds.core.loading.Nodes;
 import org.neo4j.gds.core.loading.RelationshipImportResult;
 import org.neo4j.gds.core.loading.RelationshipImportResultBuilder;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
@@ -92,9 +91,20 @@ public abstract class FileToGraphStoreImporter {
 
     protected abstract String rootTaskName();
 
-    private record PartialGraphStoreInputs(DatabaseInfo databaseInfo, Capabilities capabilities, Nodes nodes, RelationshipImportResult relationshipImportResult) {}
+    private record PartialGraphStoreInputs(
+        DatabaseInfo databaseInfo,
+        Capabilities capabilities,
+        org.neo4j.gds.core.loading.Nodes nodes,
+        RelationshipImportResult relationshipImportResult
+    ) {
+    }
 
-    public record UserGraphStore(String userName, GraphStore graphStore) {}
+    public record UserGraphStore(
+        String userName,
+        GraphStore graphStore
+    ) {
+    }
+
     public UserGraphStore run() {
         var fileInput = fileInput(importPath);
         this.progressTracker = createProgressTracker(fileInput);
@@ -126,8 +136,10 @@ public abstract class FileToGraphStoreImporter {
         Map<String, RelationshipsBuilder> relationshipBuildersByType
     ) {
         var builder = RelationshipImportResultBuilder.builder();
-        relationshipBuildersByType.forEach((type, relationshipBuilder) ->
-            builder.addImportResults(RelationshipType.of(type), relationshipBuilder.build()));
+        relationshipBuildersByType.forEach(
+            (type, relationshipBuilder) -> builder
+                .addImportResults(RelationshipType.of(type), relationshipBuilder.build())
+        );
         return builder.build();
     }
 
@@ -137,7 +149,7 @@ public abstract class FileToGraphStoreImporter {
 
         var nodes = importNodes(fileInput);
         var relationshipImportResults = importRelationships(fileInput, nodes.idMap());
-        return  new PartialGraphStoreInputs(databaseInfo, capabilities, nodes, relationshipImportResults);
+        return new PartialGraphStoreInputs(databaseInfo, capabilities, nodes, relationshipImportResults);
     }
 
     private ProgressTracker createProgressTracker(FileInput fileInput) {
@@ -164,10 +176,11 @@ public abstract class FileToGraphStoreImporter {
         );
     }
 
-    private Nodes importNodes(FileInput fileInput) {
+    private org.neo4j.gds.core.loading.Nodes importNodes(FileInput fileInput) {
         progressTracker.beginSubTask();
         var nodeSchema = fileInput.nodeSchema();
-        nodeSchema.entries().keySet()
+        nodeSchema.entries()
+            .keySet()
             .forEach(nodeLabel -> log.info("Imported node label schema: %s", nodeLabel.name()));
         graphSchemaBuilder.nodeSchema(nodeSchema);
         var labelMapping = fileInput.labelMapping();
@@ -204,7 +217,7 @@ public abstract class FileToGraphStoreImporter {
         return nodes;
     }
 
-    private RelationshipImportResult importRelationships(FileInput fileInput, IdMap nodes) {
+    private RelationshipImportResult importRelationships(FileInput fileInput, Nodes nodes) {
         progressTracker.beginSubTask();
         var relationshipBuildersByType = new ConcurrentHashMap<String, RelationshipsBuilder>();
         var relationshipSchema = fileInput.relationshipSchema();
@@ -221,7 +234,9 @@ public abstract class FileToGraphStoreImporter {
         var relationshipsIterator = fileInput.relationships().iterator();
         Collection<Runnable> tasks = ParallelUtil.tasks(
             concurrency,
-            (index) -> new ElementImportRunner<>(relationshipVisitorBuilder.build(), relationshipsIterator, progressTracker)
+            (
+                index
+            ) -> new ElementImportRunner<>(relationshipVisitorBuilder.build(), relationshipsIterator, progressTracker)
         );
 
         ParallelUtil.run(tasks, DefaultPool.INSTANCE);

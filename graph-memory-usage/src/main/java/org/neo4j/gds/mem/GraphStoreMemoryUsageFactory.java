@@ -22,7 +22,7 @@ package org.neo4j.gds.mem;
 import org.apache.commons.lang3.mutable.MutableLong;
 import org.neo4j.gds.api.AdjacencyList;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.core.loading.CSRGraphStore;
 import org.openjdk.jol.info.RecordlessGraphWalker;
 
@@ -33,7 +33,8 @@ import java.util.regex.Pattern;
 
 public final class GraphStoreMemoryUsageFactory {
 
-    private GraphStoreMemoryUsageFactory() {}
+    private GraphStoreMemoryUsageFactory() {
+    }
 
     public static GraphStoreMemoryUsage of(GraphStore graphStore) {
         var totalSize = new MutableLong();
@@ -95,7 +96,7 @@ public final class GraphStoreMemoryUsageFactory {
             var path = gpr.path();
             var klass = gpr.klass();
 
-            if (IdMap.class.isAssignableFrom(klass)) {
+            if (Nodes.class.isAssignableFrom(klass)) {
                 nodesTotal.add(size);
             } else if (AdjacencyList.class.isAssignableFrom(klass)) {
                 relationshipsTotal.add(size);
@@ -128,25 +129,42 @@ public final class GraphStoreMemoryUsageFactory {
         } catch (PackedUnsupported ignore) {
         }
 
-        var mappingTotal = mappingSparseLongArray.longValue() + mappingForward.longValue() + mappingBackward.longValue();
+        var mappingTotal = mappingSparseLongArray.longValue() + mappingForward.longValue() + mappingBackward
+            .longValue();
         var adjacencyTotal = adjacencyDegrees.longValue() + adjacencyOffsets.longValue() + adjacencyLists.longValue();
 
         var details = new HashMap<String, Object>();
         details.put("total", totalSize.longValue());
-        details.put("nodes", Map.of(
-            "sparseLongArray", mappingSparseLongArray.longValue(),
-            "forwardMapping", mappingForward.longValue(),
-            "backwardMapping", mappingBackward.longValue(),
-            "mapping", mappingTotal,
-            "total", nodesTotal.longValue()
-        ));
-        details.put("relationships", Map.of(
-            "degrees", adjacencyDegrees.longValue(),
-            "offsets", adjacencyOffsets.longValue(),
-            "targetIds", adjacencyLists.longValue(),
-            "adjacencyLists", adjacencyTotal,
-            "total", relationshipsTotal.longValue()
-        ));
+        details.put(
+            "nodes",
+            Map.of(
+                "sparseLongArray",
+                mappingSparseLongArray.longValue(),
+                "forwardMapping",
+                mappingForward.longValue(),
+                "backwardMapping",
+                mappingBackward.longValue(),
+                "mapping",
+                mappingTotal,
+                "total",
+                nodesTotal.longValue()
+            )
+        );
+        details.put(
+            "relationships",
+            Map.of(
+                "degrees",
+                adjacencyDegrees.longValue(),
+                "offsets",
+                adjacencyOffsets.longValue(),
+                "targetIds",
+                adjacencyLists.longValue(),
+                "adjacencyLists",
+                adjacencyTotal,
+                "total",
+                relationshipsTotal.longValue()
+            )
+        );
 
         if (graphStore instanceof CSRGraphStore csrGraphStore) {
             var adjacencyListDetails = new HashMap<String, Object>();
@@ -172,7 +190,8 @@ public final class GraphStoreMemoryUsageFactory {
                 mi.meanBits().ifPresent(meanBits -> out.put("meanBits", meanBits.toMap()));
                 mi.medianBits().ifPresent(medianBits -> out.put("medianBits", medianBits.toMap()));
                 mi.stdDevBits().ifPresent(stdDevBits -> out.put("stdDevBits", stdDevBits.toMap()));
-                mi.headTailDiffBits().ifPresent(headTailDiffBits -> out.put("headTailDiffBits", headTailDiffBits.toMap()));
+                mi.headTailDiffBits()
+                    .ifPresent(headTailDiffBits -> out.put("headTailDiffBits", headTailDiffBits.toMap()));
                 mi.bestMaxDiffBits().ifPresent(bestMaxDiffBits -> out.put("bestMaxDiffBits", bestMaxDiffBits.toMap()));
                 mi.pforExceptions().ifPresent(pforExceptions -> out.put("exceptions", pforExceptions.toMap()));
                 adjacencyListDetails.put(relationshipType.name(), out);

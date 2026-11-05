@@ -20,7 +20,7 @@
 package org.neo4j.gds.procedures.algorithms.pathfinding;
 
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.machinery.StreamResultBuilder;
 import org.neo4j.gds.pricesteiner.PrizeCollectingSteinerTreeResult;
@@ -29,7 +29,8 @@ import java.util.Optional;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
-class PrizeCollectingSteinerTreeResultBuilderForStreamMode implements StreamResultBuilder<PrizeCollectingSteinerTreeResult, SpanningTreeStreamResult> {
+class PrizeCollectingSteinerTreeResultBuilderForStreamMode implements
+    StreamResultBuilder<PrizeCollectingSteinerTreeResult, SpanningTreeStreamResult> {
 
     @Override
     public Stream<SpanningTreeStreamResult> build(
@@ -44,14 +45,17 @@ class PrizeCollectingSteinerTreeResultBuilderForStreamMode implements StreamResu
         var parents = steinerTreeResult.parentArray();
         var costs = steinerTreeResult.relationshipToParentCost();
 
-        return LongStream.range(IdMap.START_NODE_ID, nodeTranslator.nodeCount())
-            .filter(nodeId -> parents.get(nodeId) != PrizeCollectingSteinerTreeResult.PRUNED && parents.get(nodeId) != PrizeCollectingSteinerTreeResult.ROOT )
+        return LongStream.range(Nodes.START_NODE_ID, nodeTranslator.nodeCount())
+            .filter(
+                nodeId -> parents.get(nodeId) != PrizeCollectingSteinerTreeResult.PRUNED && parents
+                    .get(nodeId) != PrizeCollectingSteinerTreeResult.ROOT
+            )
             .mapToObj(nodeId -> {
-                    var originalNodeId = nodeTranslator.toOriginalNodeId(nodeId);
-                    var parentNodeId = nodeTranslator.toOriginalNodeId(parents.get(nodeId));
-                    var cost = costs.get(nodeId);
-                    return new SpanningTreeStreamResult(originalNodeId, parentNodeId, cost);
-                }
+                var originalNodeId = nodeTranslator.toOriginalNodeId(nodeId);
+                var parentNodeId = nodeTranslator.toOriginalNodeId(parents.get(nodeId));
+                var cost = costs.get(nodeId);
+                return new SpanningTreeStreamResult(originalNodeId, parentNodeId, cost);
+            }
             );
     }
 }

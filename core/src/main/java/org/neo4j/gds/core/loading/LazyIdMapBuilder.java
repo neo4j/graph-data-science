@@ -21,8 +21,7 @@ package org.neo4j.gds.core.loading;
 
 import org.neo4j.gds.api.PartialNodeTranslator;
 import org.neo4j.gds.api.NodeIdMapper;
-import org.neo4j.gds.api.nodes.ComposedIdMap;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.PropertyState;
 import org.neo4j.gds.api.properties.nodes.NodePropertyStore;
 import org.neo4j.gds.api.schema.NodeSchema;
@@ -130,7 +129,7 @@ public final class LazyIdMapBuilder implements PartialNodeTranslator {
     }
 
     public record ShardedIdMapAndProperties(
-        IdMap idMap,
+        Nodes idMap,
         NodeSchema schema,
         NodePropertyStore propertyStore
     ) {
@@ -160,7 +159,7 @@ public final class LazyIdMapBuilder implements PartialNodeTranslator {
         }
 
         var identityIdMap = nodes.idMap();
-        var composedIdMap = ComposedIdMap.of(new ShardedIdMap(shardedIdMap), identityIdMap.labelInformation());
+        var composedIdMap = Nodes.of(new ShardedIdMap(shardedIdMap), identityIdMap.labelInformation());
 
         return new ShardedIdMapAndProperties(
             composedIdMap,

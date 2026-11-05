@@ -20,7 +20,7 @@
 package org.neo4j.gds.core.loading;
 
 import org.jetbrains.annotations.NotNull;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -57,7 +57,7 @@ public final class GrowingArrayIdMapBuilder implements IdMapBuilder {
     }
 
     @Override
-    public IdMap build(
+    public Nodes build(
         LabelInformation.Builder labelInformationBuilder,
         long highestNodeId,
         Concurrency concurrency

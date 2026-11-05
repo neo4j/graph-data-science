@@ -20,7 +20,7 @@
 package org.neo4j.gds.pregel.proc;
 
 import org.neo4j.gds.Algorithm;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.beta.pregel.Element;
 import org.neo4j.gds.beta.pregel.PregelProcedureConfig;
 import org.neo4j.gds.beta.pregel.PregelResult;
@@ -35,10 +35,9 @@ import java.util.stream.Stream;
 
 import static org.neo4j.gds.LoggingUtil.runWithExceptionLogging;
 
-public class PregelStreamComputationResultConsumer<
-    ALGO extends Algorithm<PregelResult>,
-    CONFIG extends PregelProcedureConfig
-  > implements ComputationResultConsumer<ALGO, PregelResult, CONFIG, Stream<PregelStreamResult>> {
+public class PregelStreamComputationResultConsumer<ALGO extends Algorithm<PregelResult>, CONFIG extends PregelProcedureConfig>
+    implements
+    ComputationResultConsumer<ALGO, PregelResult, CONFIG, Stream<PregelStreamResult>> {
 
     @Override
     public Stream<PregelStreamResult> consume(
@@ -56,38 +55,46 @@ public class PregelStreamComputationResultConsumer<
                     // TODO: reduce the inner iteration to what's visible upfront
                     // TODO: map the element to a property lookup function upfront
                     // for every node
-                    return LongStream.range(IdMap.START_NODE_ID, graph.nodeCount())
+                    return LongStream.range(Nodes.START_NODE_ID, graph.nodeCount())
                         .mapToObj(nodeId -> {
                             // for every schema element
-                            Map<String, Object> values = nodeValues.schema().elements()
+                            Map<String, Object> values = nodeValues.schema()
+                                .elements()
                                 .stream()
                                 // if its visible
                                 .filter(element -> element.visibility() == Element.Visibility.PUBLIC)
                                 // collect a String->Object map
-                                .collect(Collectors.toMap(
-                                    // of the element's property key
-                                    Element::propertyKey,
-                                    // to a value
-                                    element -> {
-                                        // retrieved based on the elements property type
-                                        return switch (element.propertyType()) {
-                                            case LONG -> nodeValues.longProperties(element.propertyKey()).get(nodeId);
-                                            case DOUBLE ->
-                                                nodeValues.doubleProperties(element.propertyKey()).get(nodeId);
-                                            case DOUBLE_ARRAY ->
-                                                nodeValues.doubleArrayProperties(element.propertyKey()).get(
-                                                    nodeId);
-                                            case LONG_ARRAY -> nodeValues.longArrayProperties(element.propertyKey())
-                                                .get(nodeId);
-                                            default ->
-                                                throw new IllegalArgumentException("Unsupported property type: " + element.propertyType());
-                                        };
-                                    }
-                                ));
+                                .collect(
+                                    Collectors.toMap(
+                                        // of the element's property key
+                                        Element::propertyKey,
+                                        // to a value
+                                        element -> {
+                                            // retrieved based on the elements property type
+                                            return switch (element.propertyType()) {
+                                                case LONG -> nodeValues.longProperties(element.propertyKey())
+                                                    .get(nodeId);
+                                                case DOUBLE -> nodeValues.doubleProperties(element.propertyKey())
+                                                    .get(nodeId);
+                                                case DOUBLE_ARRAY -> nodeValues
+                                                    .doubleArrayProperties(element.propertyKey())
+                                                    .get(
+                                                        nodeId
+                                                    );
+                                                case LONG_ARRAY -> nodeValues.longArrayProperties(element.propertyKey())
+                                                    .get(nodeId);
+                                                default -> throw new IllegalArgumentException(
+                                                    "Unsupported property type: " + element.propertyType()
+                                                );
+                                            };
+                                        }
+                                    )
+                                );
                             return new PregelStreamResult(nodeTranslator.toOriginalNodeId(nodeId), values);
                         });
 
-                }).orElseGet(Stream::empty)
+                })
+                .orElseGet(Stream::empty)
         );
     }
 }

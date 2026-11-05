@@ -22,7 +22,7 @@ package org.neo4j.gds.graphsampling;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.beta.filter.GraphStoreFilter;
@@ -35,7 +35,6 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
 import org.neo4j.gds.core.loading.CSRGraphStore;
-import org.neo4j.gds.core.loading.Nodes;
 import org.neo4j.gds.core.loading.RelationshipImportResult;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.core.loading.construction.NodeLabelTokens;
@@ -140,7 +139,7 @@ public class GraphSampleConstructor {
             inputGraphStore.databaseInfo(),
             inputGraphStore.capabilities(),
             filteredSchema,
-            new Nodes(filteredSchema.nodeSchema(), idMap, nodePropertyStore),
+            new org.neo4j.gds.core.loading.Nodes(filteredSchema.nodeSchema(), idMap, nodePropertyStore),
             relationshipImportResult,
             concurrency
         );
@@ -164,7 +163,7 @@ public class GraphSampleConstructor {
         return outputGraphStore;
     }
 
-    private IdMap computeIdMap(Graph inputGraph, NodeTranslator nodeTranslator, HugeAtomicBitSet sampledNodesBitSet) {
+    private Nodes computeIdMap(Graph inputGraph, NodeTranslator nodeTranslator, HugeAtomicBitSet sampledNodesBitSet) {
         progressTracker.beginSubTaskWithSteps(/*Construct node id map*/inputGraph.nodeCount());
 
         boolean hasLabelInformation = !inputGraphStore.nodeLabels().isEmpty();

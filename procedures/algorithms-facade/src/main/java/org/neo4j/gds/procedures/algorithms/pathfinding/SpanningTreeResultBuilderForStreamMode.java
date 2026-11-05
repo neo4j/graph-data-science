@@ -20,7 +20,7 @@
 package org.neo4j.gds.procedures.algorithms.pathfinding;
 
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.machinery.StreamResultBuilder;
 import org.neo4j.gds.spanningtree.SpanningTree;
@@ -49,7 +49,7 @@ class SpanningTreeResultBuilderForStreamMode implements StreamResultBuilder<Span
         var spanningTree = result.get();
 
         var sourceNode = configuration.sourceNode().node();
-        return LongStream.range(IdMap.START_NODE_ID, nodeTranslator.nodeCount())
+        return LongStream.range(Nodes.START_NODE_ID, nodeTranslator.nodeCount())
             .filter(nodeId -> spanningTree.parent(nodeId) >= 0 || sourceNode == nodeTranslator.toOriginalNodeId(nodeId))
             .mapToObj(nodeId -> {
                 var originalId = nodeTranslator.toOriginalNodeId(nodeId);

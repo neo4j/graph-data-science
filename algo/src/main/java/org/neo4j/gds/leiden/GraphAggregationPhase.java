@@ -31,7 +31,7 @@ import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.CSRGraphStoreFactory;
 import org.neo4j.gds.api.DefaultValue;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.schema.Direction;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.haa.HugeAtomicLongArray;
@@ -87,7 +87,8 @@ class GraphAggregationPhase {
                             Aggregation.SUM,
                             PropertyMappings.of(
                                 PropertyMapping.of(
-                                    Key.simple("prop"), DefaultValue.of(1.0)
+                                    Key.simple("prop"),
+                                    DefaultValue.of(1.0)
                                 )
                             )
                         )
@@ -103,9 +104,10 @@ class GraphAggregationPhase {
                 var max = memoryEstimation.estimate(rootDimensions, concurrency).memoryUsage().max;
 
                 return MemoryRange.of(min, max);
-            }).perNode("sorted communities", HugeLongArray::memoryEstimation)
-            .perNode("atomic coordination array", HugeAtomicLongArray::memoryEstimation).
-            build();
+            })
+            .perNode("sorted communities", HugeLongArray::memoryEstimation)
+            .perNode("atomic coordination array", HugeAtomicLongArray::memoryEstimation)
+            .build();
     }
 
     private final Graph workingGraph;
@@ -155,7 +157,7 @@ class GraphAggregationPhase {
 
         terminationFlag.assertRunning();
 
-        IdMap idMap = nodesBuilder.build().idMap();
+        Nodes idMap = nodesBuilder.build().idMap();
         RelationshipsBuilder relationshipsBuilder = GraphFactory.initRelationshipsBuilder()
             .nodes(idMap)
             .relationshipType(RelationshipType.of("_IGNORED_"))
@@ -174,16 +176,15 @@ class GraphAggregationPhase {
             workingGraph,
             concurrency,
             customDegree,
-            partition ->
-                new RelationshipCreator(
-                    sortedNodesByCommunity,
-                    communities,
-                    partition,
-                    relationshipsBuilder,
-                    workingGraph.concurrentCopy(),
-                    direction,
-                    progressTracker
-                ),
+            partition -> new RelationshipCreator(
+                sortedNodesByCommunity,
+                communities,
+                partition,
+                relationshipsBuilder,
+                workingGraph.concurrentCopy(),
+                direction,
+                progressTracker
+            ),
             Optional.empty(),
             Optional.of(workingGraph.relationshipCount())
         );
@@ -197,7 +198,8 @@ class GraphAggregationPhase {
         long nodeCount = communities.size();
 
         var sortedNodesByCommunity = HugeLongArray.newArray(nodeCount);
-        var communityCoordinateArray = HugeAtomicLongArray.of(nodeCount, ParalleLongPageCreator.passThrough(concurrency));
+        var communityCoordinateArray = HugeAtomicLongArray
+            .of(nodeCount, ParalleLongPageCreator.passThrough(concurrency));
 
 
         ParallelUtil.parallelForEachNode(nodeCount, concurrency, TerminationFlag.RUNNING_TRUE, nodeId -> {
@@ -207,16 +209,14 @@ class GraphAggregationPhase {
             }
         });
         AtomicLong atomicNodeSum = new AtomicLong();
-        ParallelUtil.parallelForEachNode(nodeCount, concurrency, TerminationFlag.RUNNING_TRUE, indexId ->
-        {
+        ParallelUtil.parallelForEachNode(nodeCount, concurrency, TerminationFlag.RUNNING_TRUE, indexId -> {
             if (communityCoordinateArray.get(indexId) > 0) {
                 var nodeSum = atomicNodeSum.addAndGet(communityCoordinateArray.get(indexId));
                 communityCoordinateArray.set(indexId, nodeSum);
             }
         });
 
-        ParallelUtil.parallelForEachNode(nodeCount, concurrency, TerminationFlag.RUNNING_TRUE, indexId ->
-        {
+        ParallelUtil.parallelForEachNode(nodeCount, concurrency, TerminationFlag.RUNNING_TRUE, indexId -> {
 
             long nodeId = nodeCount - indexId - 1;
             long communityId = communities.get(nodeId);

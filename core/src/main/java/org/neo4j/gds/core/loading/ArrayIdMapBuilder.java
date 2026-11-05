@@ -19,7 +19,7 @@
  */
 package org.neo4j.gds.core.loading;
 
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.collections.cursor.HugeCursor;
 import org.neo4j.gds.collections.ha.HugeLongArray;
@@ -66,7 +66,7 @@ public final class ArrayIdMapBuilder implements IdMapBuilder {
     }
 
     @Override
-    public IdMap build(
+    public Nodes build(
         LabelInformation.Builder labelInformationBuilder,
         long highestNodeId,
         Concurrency concurrency
@@ -74,7 +74,8 @@ public final class ArrayIdMapBuilder implements IdMapBuilder {
         adders.close();
         long nodeCount = this.size();
         HugeLongArray internalToOriginalIds = this.array();
-        return ArrayIdMapBuilderOps.build(internalToOriginalIds, nodeCount, labelInformationBuilder, highestNodeId, concurrency);
+        return ArrayIdMapBuilderOps
+            .build(internalToOriginalIds, nodeCount, labelInformationBuilder, highestNodeId, concurrency);
     }
 
     public HugeLongArray array() {

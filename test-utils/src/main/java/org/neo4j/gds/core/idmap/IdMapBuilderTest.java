@@ -26,7 +26,7 @@ import net.jqwik.api.Property;
 import net.jqwik.api.Provide;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.NodeLabel;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
@@ -297,12 +297,12 @@ public abstract class IdMapBuilderTest {
     }
 
     record IdMapAndHighestId(
-        IdMap idMap,
+        Nodes idMap,
         long highestOriginalId
     ) {
     }
 
-    private IdMap buildIdMapFrom(long[] originalIds, Concurrency concurrency) {
+    private Nodes buildIdMapFrom(long[] originalIds, Concurrency concurrency) {
         return buildFrom(originalIds, concurrency).idMap();
     }
 

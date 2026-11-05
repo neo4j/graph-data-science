@@ -30,7 +30,7 @@ import org.neo4j.gds.api.DatabaseInfo;
 import org.neo4j.gds.api.DatabaseInfo.DatabaseLocation;
 import org.neo4j.gds.api.DefaultValue;
 import org.neo4j.gds.api.nodeproperties.ValueType;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.schema.Direction;
 import org.neo4j.gds.api.schema.MutableGraphSchema;
 import org.neo4j.gds.api.schema.MutableRelationshipSchema;
@@ -43,7 +43,6 @@ import org.neo4j.gds.core.Username;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.loading.CSRGraphStore;
 import org.neo4j.gds.core.loading.Capabilities;
-import org.neo4j.gds.core.loading.Nodes;
 import org.neo4j.gds.core.loading.RelationshipImportResult;
 import org.neo4j.gds.core.loading.RelationshipImportResultBuilder;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
@@ -144,7 +143,7 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
             graphDimensions,
             databaseInfo,
             capabilities,
-            idMapBuilderType.orElse(IdMap.NO_TYPE)
+            idMapBuilderType.orElse(Nodes.NO_TYPE)
         );
     }
 
@@ -206,7 +205,7 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
         );
     }
 
-    private Nodes loadNodes() {
+    private org.neo4j.gds.core.loading.Nodes loadNodes() {
         var nodesBuilder = GraphFactory.initNodesBuilder()
             .maxOriginalId(dimensions.highestPossibleNodeCount() - 1)
             .nodeCount(gdlHandler.getVertices().size())
@@ -226,9 +225,10 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
             }
 
             Map<String, GdsValue> propertyValues = new HashMap<>();
-            vertex.getProperties().forEach((propertyKey, propertyValue) ->
-                propertyValues.put(propertyKey, convertProperty(propertyValue))
-            );
+            vertex.getProperties()
+                .forEach(
+                    (propertyKey, propertyValue) -> propertyValues.put(propertyKey, convertProperty(propertyValue))
+                );
 
             nodesBuilder.addNode(
                 vertex.getId(),
@@ -286,7 +286,8 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
     private static GdsValue convertVectorProperty(VectorLiteral vectorLiteral) {
         return switch (vectorLiteral) {
             case FloatVectorLiteral floatVector -> PrimitiveValues.floatVector(toFloatArray(floatVector.getValue()));
-            case DoubleVectorLiteral doubleVector -> PrimitiveValues.doubleVector(toDoubleArray(doubleVector.getValue()));
+            case DoubleVectorLiteral doubleVector -> PrimitiveValues
+                .doubleVector(toDoubleArray(doubleVector.getValue()));
             default -> throw incompatibleTypeException("Vector", vectorLiteral.getElementType());
         };
     }
@@ -317,15 +318,17 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
         return array;
     }
 
-    private RelationshipImportResult loadRelationships(IdMap idMap) {
+    private RelationshipImportResult loadRelationships(Nodes idMap) {
         var propertyKeysByRelType = propertyKeysByRelType();
         var relationshipBuilders = createRelationshipBuilders(idMap, propertyKeysByRelType);
 
         importRelationships(propertyKeysByRelType, relationshipBuilders);
 
         var builder = RelationshipImportResultBuilder.builder();
-        relationshipBuilders.forEach((relationshipType, relationshipsBuilder) ->
-            builder.addImportResults(relationshipType, relationshipsBuilder.build()));
+        relationshipBuilders.forEach(
+            (relationshipType, relationshipsBuilder) -> builder
+                .addImportResults(relationshipType, relationshipsBuilder.build())
+        );
 
         return builder.build();
     }
@@ -389,7 +392,7 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
 
     @NotNull
     private Map<RelationshipType, RelationshipsBuilder> createRelationshipBuilders(
-        IdMap idMap,
+        Nodes idMap,
         Map<RelationshipType, List<String>> propertyKeysByRelType
     ) {
         return propertyKeysByRelType.entrySet()
@@ -401,12 +404,14 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
                         var propertyKeys = relTypeAndProperty.getValue();
                         var propertyConfigs = propertyKeys
                             .stream()
-                            .map(propertyKey -> new GraphFactory.PropertyConfig(
-                                propertyKey,
-                                graphProjectConfig.aggregation(),
-                                DefaultValue.forDouble(),
-                                graphProjectConfig.propertyState()
-                            ))
+                            .map(
+                                propertyKey -> new GraphFactory.PropertyConfig(
+                                    propertyKey,
+                                    graphProjectConfig.aggregation(),
+                                    DefaultValue.forDouble(),
+                                    graphProjectConfig.propertyState()
+                                )
+                            )
                             .toList();
 
                         return GraphFactory.initRelationshipsBuilder()

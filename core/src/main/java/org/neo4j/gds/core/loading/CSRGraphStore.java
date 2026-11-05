@@ -31,7 +31,7 @@ import org.neo4j.gds.api.GraphStoreWithTopology;
 import org.neo4j.gds.api.PropertyState;
 import org.neo4j.gds.api.Topology;
 import org.neo4j.gds.api.nodeproperties.ValueType;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.properties.nodes.NodeProperty;
 import org.neo4j.gds.api.properties.nodes.NodePropertyStore;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
@@ -76,7 +76,7 @@ public final class CSRGraphStore implements GraphStoreWithTopology {
 
     private final Capabilities capabilities;
 
-    private final IdMap nodes;
+    private final Nodes nodes;
 
     private final Map<RelationshipType, SingleTypeRelationships> relationships;
 
@@ -91,7 +91,7 @@ public final class CSRGraphStore implements GraphStoreWithTopology {
         DatabaseInfo databaseInfo,
         Capabilities capabilities,
         MutableGraphSchema schema,
-        IdMap nodes,
+        Nodes nodes,
         NodePropertyStore nodeProperties,
         Map<RelationshipType, SingleTypeRelationships> relationships,
         Concurrency concurrency
@@ -116,7 +116,7 @@ public final class CSRGraphStore implements GraphStoreWithTopology {
         DatabaseInfo databaseInfo,
         Capabilities capabilities,
         MutableGraphSchema schema,
-        Nodes nodes,
+        org.neo4j.gds.core.loading.Nodes nodes,
         RelationshipImportResult relationshipImportResult,
         Concurrency concurrency
     ) {
@@ -157,7 +157,7 @@ public final class CSRGraphStore implements GraphStoreWithTopology {
     }
 
     @Override
-    public IdMap nodes() {
+    public Nodes nodes() {
         return this.nodes;
     }
 

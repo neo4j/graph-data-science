@@ -21,7 +21,7 @@ package org.neo4j.gds.procedures.algorithms.embeddings;
 
 import org.neo4j.gds.algorithms.embeddings.FloatEmbeddingNodePropertyValues;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.machinery.StreamResultBuilder;
 import org.neo4j.gds.embeddings.node2vec.Node2VecResult;
@@ -57,7 +57,7 @@ class Node2VecResultBuilderForStreamMode implements
         );
 
         return LongStream
-            .range(IdMap.START_NODE_ID, nodeTranslator.nodeCount())
+            .range(Nodes.START_NODE_ID, nodeTranslator.nodeCount())
             .filter(nodePropertyValues::hasValue)
             .mapToObj(
                 nodeId -> new DefaultNodeEmbeddingsStreamResult(

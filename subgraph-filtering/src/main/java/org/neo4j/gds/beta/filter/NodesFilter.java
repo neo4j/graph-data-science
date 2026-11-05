@@ -22,7 +22,7 @@ package org.neo4j.gds.beta.filter;
 import com.carrotsearch.hppc.AbstractIterator;
 import org.neo4j.gds.api.DefaultValue;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodeProperty;
 import org.neo4j.gds.api.properties.nodes.NodePropertyStore;
@@ -57,7 +57,7 @@ import java.util.function.Function;
 public final class NodesFilter {
 
     public record FilteredNodes(
-        IdMap idMap,
+        Nodes idMap,
         NodePropertyStore propertyStores
     ) {
     }

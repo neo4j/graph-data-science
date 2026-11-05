@@ -33,7 +33,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class ComposedIdMapTest {
+class NodesTest {
 
     private static final NodeLabel A = NodeLabel.of("A");
     private static final NodeLabel B = NodeLabel.of("B");
@@ -115,7 +115,7 @@ class ComposedIdMapTest {
     @Test
     void shouldUpgradeSingleLabelOnMutation() {
         var translator = new ListTranslator(new long[]{100, 101, 102});
-        var idMap = ComposedIdMap.of(
+        var idMap = Nodes.of(
             translator,
             LabelInformationBuilders.singleLabel(A).build(3, translator::toMappedNodeId)
         );
@@ -180,7 +180,7 @@ class ComposedIdMapTest {
         };
         var lb = LabelInformationBuilders.multiLabelWithCapacity(2);
         lb.addNodeIdToLabel(A, 0);
-        var idMap = ComposedIdMap.of(translator, lb.build(2, id -> id));
+        var idMap = Nodes.of(translator, lb.build(2, id -> id));
         Assertions
             .assertThatThrownBy(
                 () -> NodeFiltering.filterByLabels(idMap.labelInformation(), translator, List.of(A), CONCURRENCY)
@@ -188,7 +188,7 @@ class ComposedIdMapTest {
             .isInstanceOf(UnsupportedOperationException.class);
     }
 
-    private static ComposedIdMap idMap(long nodeCount, long originalIdOffset) {
+    private static Nodes idMap(long nodeCount, long originalIdOffset) {
         var mappedToOriginal = new long[(int) nodeCount];
         var labelBuilder = LabelInformationBuilders.multiLabelWithCapacity(nodeCount);
         for (int mapped = 0; mapped < nodeCount; mapped++) {
@@ -197,6 +197,6 @@ class ComposedIdMapTest {
             labelBuilder.addNodeIdToLabel(mapped % 2 == 0 ? A : B, originalId);
         }
         var translator = new ListTranslator(mappedToOriginal);
-        return ComposedIdMap.of(translator, labelBuilder.build(nodeCount, translator::toMappedNodeId));
+        return Nodes.of(translator, labelBuilder.build(nodeCount, translator::toMappedNodeId));
     }
 }

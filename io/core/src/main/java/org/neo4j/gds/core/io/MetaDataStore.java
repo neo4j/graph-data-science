@@ -20,7 +20,7 @@
 package org.neo4j.gds.core.io;
 
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.schema.NodeSchema;
 import org.neo4j.gds.api.schema.RelationshipSchema;
 import org.neo4j.gds.core.io.file.GraphInfo;
@@ -46,7 +46,7 @@ public record MetaDataStore(
 
         var idMapTypeId = graphStore.nodeTranslator().typeId();
 
-        if (idMapTypeId.equals(IdMap.NO_TYPE)) {
+        if (idMapTypeId.equals(Nodes.NO_TYPE)) {
             throw new IllegalArgumentException(
                 String.format(
                     Locale.US,

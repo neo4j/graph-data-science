@@ -20,7 +20,7 @@
 package org.neo4j.gds.procedures.algorithms.pathfinding;
 
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.machinery.StreamResultBuilder;
 import org.neo4j.gds.dag.topologicalsort.TopologicalSortResult;
@@ -30,7 +30,8 @@ import java.util.function.LongFunction;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
-class TopologicalSortResultBuilderForStreamMode implements StreamResultBuilder<TopologicalSortResult, TopologicalSortStreamResult> {
+class TopologicalSortResultBuilderForStreamMode implements
+    StreamResultBuilder<TopologicalSortResult, TopologicalSortStreamResult> {
 
     @Override
     public Stream<TopologicalSortStreamResult> build(
@@ -48,7 +49,7 @@ class TopologicalSortResultBuilderForStreamMode implements StreamResultBuilder<T
             : (nodeId) -> null;
         var topologicallySortedNodes = topologicalSortResult.sortedNodes();
 
-        return LongStream.range(IdMap.START_NODE_ID, nodeTranslator.nodeCount())
+        return LongStream.range(Nodes.START_NODE_ID, nodeTranslator.nodeCount())
             .mapToObj(index -> {
                 var mappedNodeId = topologicallySortedNodes.get(index);
                 return new TopologicalSortStreamResult(

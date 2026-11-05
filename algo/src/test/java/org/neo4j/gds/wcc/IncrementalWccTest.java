@@ -22,7 +22,7 @@ package org.neo4j.gds.wcc;
 import com.carrotsearch.hppc.BitSet;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.config.ConcurrencyConfig;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.utils.paged.dss.DisjointSetStruct;
@@ -54,20 +54,30 @@ class IncrementalWccTest {
         for (int i = 0; i < COMMUNITY_COUNT; i = i + 2) {
             gdl.append(createCommunity(i));
             gdl.append(createCommunity(i + 1));
-            gdl.append(formatWithLocale(
-                "(n_%d_%d)-[:REL]->(n_%d_%d)",
-                COMMUNITY_SIZE - 1, i,
-                COMMUNITY_SIZE - 1, i + 1
-            ));
+            gdl.append(
+                formatWithLocale(
+                    "(n_%d_%d)-[:REL]->(n_%d_%d)",
+                    COMMUNITY_SIZE - 1,
+                    i,
+                    COMMUNITY_SIZE - 1,
+                    i + 1
+                )
+            );
         }
         return fromGdl(gdl.toString());
     }
 
     static String createCommunity(int communityId) {
         return IntStream.range(0, COMMUNITY_SIZE)
-            .mapToObj(nodeId -> formatWithLocale(
-                "(n_%d_%d {%s: %d})",
-                nodeId, communityId, SEED_PROPERTY, communityId))
+            .mapToObj(
+                nodeId -> formatWithLocale(
+                    "(n_%d_%d {%s: %d})",
+                    nodeId,
+                    communityId,
+                    SEED_PROPERTY,
+                    communityId
+                )
+            )
             .collect(Collectors.joining("-[:REL]->"));
     }
 
@@ -75,7 +85,7 @@ class IncrementalWccTest {
     void shouldComputeComponentsFromSeedProperty() {
         Graph graph = createGraph();
 
-        var parameters = new WccParameters( 0D, Optional.of(SEED_PROPERTY), ConcurrencyConfig.TYPED_DEFAULT_CONCURRENCY);
+        var parameters = new WccParameters(0D, Optional.of(SEED_PROPERTY), ConcurrencyConfig.TYPED_DEFAULT_CONCURRENCY);
 
         // We expect that UF connects pairs of communities
         DisjointSetStruct result = run(graph, parameters);
@@ -102,10 +112,10 @@ class IncrementalWccTest {
         // Simulates new node (a) created with lower ID and no seed
         Graph graph = fromGdl(
             "  (a {id: 1, seed: 43})" +
-            ", (b {id: 2, seed: 42})" +
-            ", (c {id: 3, seed: 42})" +
-            ", (a)-->(b)" +
-            ", (b)-->(c)"
+                ", (b {id: 2, seed: 42})" +
+                ", (c {id: 3, seed: 42})" +
+                ", (a)-->(b)" +
+                ", (b)-->(c)"
         );
 
         // When
@@ -114,7 +124,7 @@ class IncrementalWccTest {
         DisjointSetStruct result = run(graph, parameters);
 
         // Then
-        LongStream.range(IdMap.START_NODE_ID, graph.nodeCount())
+        LongStream.range(Nodes.START_NODE_ID, graph.nodeCount())
             .forEach(node -> assertEquals(42, result.setIdOf(node)));
     }
 

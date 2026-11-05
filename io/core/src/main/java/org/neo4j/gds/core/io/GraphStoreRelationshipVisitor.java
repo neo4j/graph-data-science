@@ -20,7 +20,7 @@
 package org.neo4j.gds.core.io;
 
 import org.neo4j.gds.RelationshipType;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.schema.RelationshipSchema;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.io.file.RelationshipBuilderFromVisitor;
@@ -59,27 +59,33 @@ public class GraphStoreRelationshipVisitor extends RelationshipVisitor {
     protected void exportElement() {
         // TODO: this logic should move to the RelationshipsBuilder
         var relationshipsBuilder = relationshipFromVisitorBuilders.computeIfAbsent(
-                relationshipType(),
-                (relationshipTypeString) -> {
-                    var propertyConfigs = getPropertySchema()
-                        .stream()
-                        .map(schema -> new GraphFactory.PropertyConfig(schema.key(), schema.aggregation(), schema.defaultValue()))
-                        .collect(Collectors.toList());
-                    RelationshipType relationshipType = RelationshipType.of(relationshipTypeString);
+            relationshipType(),
+            (relationshipTypeString) -> {
+                var propertyConfigs = getPropertySchema()
+                    .stream()
+                    .map(
+                        schema -> new GraphFactory.PropertyConfig(
+                            schema.key(),
+                            schema.aggregation(),
+                            schema.defaultValue()
+                        )
+                    )
+                    .collect(Collectors.toList());
+                RelationshipType relationshipType = RelationshipType.of(relationshipTypeString);
 
-                    var relBuilder = relationshipBuilderSupplier.get()
-                        .relationshipType(relationshipType)
-                        .propertyConfigs(propertyConfigs)
-                        .indexInverse(inverseIndexedRelationshipTypes.contains(relationshipType))
-                        .build();
-                    relationshipBuilders.put(relationshipTypeString, relBuilder);
-                    return RelationshipBuilderFromVisitor.of(
-                        propertyConfigs.size(),
-                        relBuilder,
-                        GraphStoreRelationshipVisitor.this
-                    );
-                }
-            );
+                var relBuilder = relationshipBuilderSupplier.get()
+                    .relationshipType(relationshipType)
+                    .propertyConfigs(propertyConfigs)
+                    .indexInverse(inverseIndexedRelationshipTypes.contains(relationshipType))
+                    .build();
+                relationshipBuilders.put(relationshipTypeString, relBuilder);
+                return RelationshipBuilderFromVisitor.of(
+                    propertyConfigs.size(),
+                    relBuilder,
+                    GraphStoreRelationshipVisitor.this
+                );
+            }
+        );
         relationshipsBuilder.addFromVisitor();
     }
 
@@ -87,10 +93,12 @@ public class GraphStoreRelationshipVisitor extends RelationshipVisitor {
 
         Map<String, RelationshipsBuilder> relationshipBuildersByType;
         Concurrency concurrency;
-        IdMap nodes;
+        Nodes nodes;
         List<RelationshipType> inverseIndexedRelationshipTypes;
 
-        public Builder withRelationshipBuildersToTypeResultMap(Map<String, RelationshipsBuilder> relationshipBuildersByType) {
+        public Builder withRelationshipBuildersToTypeResultMap(
+            Map<String, RelationshipsBuilder> relationshipBuildersByType
+        ) {
             this.relationshipBuildersByType = relationshipBuildersByType;
             return this;
         }
@@ -100,7 +108,7 @@ public class GraphStoreRelationshipVisitor extends RelationshipVisitor {
             return this;
         }
 
-        public Builder withNodes(IdMap nodes) {
+        public Builder withNodes(Nodes nodes) {
             this.nodes = nodes;
             return this;
         }

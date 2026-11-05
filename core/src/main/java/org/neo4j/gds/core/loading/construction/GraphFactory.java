@@ -31,7 +31,7 @@ import org.neo4j.gds.api.DefaultValue;
 import org.neo4j.gds.api.GraphCharacteristics;
 import org.neo4j.gds.api.PartialNodeTranslator;
 import org.neo4j.gds.api.PropertyState;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.schema.Direction;
@@ -330,7 +330,7 @@ public final class GraphFactory {
      * will be used.
      */
     @Deprecated
-    public static HugeGraph create(IdMap idMap, SingleTypeRelationships relationships) {
+    public static HugeGraph create(Nodes idMap, SingleTypeRelationships relationships) {
         var nodeSchema = idMap.labelInformation()
             .availableNodeLabels()
             .stream()

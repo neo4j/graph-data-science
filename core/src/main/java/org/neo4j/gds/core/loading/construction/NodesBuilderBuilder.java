@@ -19,7 +19,7 @@
  */
 package org.neo4j.gds.core.loading.construction;
 
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.schema.NodeSchema;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
@@ -33,11 +33,12 @@ public final class NodesBuilderBuilder {
     private boolean hasLabelInformation = false;
     private boolean deduplicateIds = true;
     private Concurrency concurrency = new Concurrency(1);
-    private String idMapBuilderType = IdMap.NO_TYPE;
+    private String idMapBuilderType = Nodes.NO_TYPE;
     private boolean usePooledBuilderProvider = false;
     private Optional<GraphFactory.PropertyInfo> propertyInfo = Optional.empty();
 
-    NodesBuilderBuilder() {}
+    NodesBuilderBuilder() {
+    }
 
     public NodesBuilderBuilder maxOriginalId(long maxOriginalId) {
         this.maxOriginalId = Optional.of(maxOriginalId);

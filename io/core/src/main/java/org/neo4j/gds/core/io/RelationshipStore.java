@@ -23,7 +23,7 @@ import org.apache.commons.lang3.mutable.MutableLong;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.CompositeRelationshipIterator;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -38,10 +38,10 @@ public final class RelationshipStore {
 
     final Map<RelationshipType, CompositeRelationshipIterator> relationshipIterators;
     private final IdentifierMapper<RelationshipType> relationshipTypeMapping;
-    private final IdMap idMap;
+    private final Nodes idMap;
 
     private RelationshipStore(
-        IdMap idMap,
+        Nodes idMap,
         long relationshipCount,
         long propertyCount,
         Map<RelationshipType, CompositeRelationshipIterator> relationshipIterators,
@@ -59,7 +59,7 @@ public final class RelationshipStore {
         return propertyCount;
     }
 
-    public IdMap idMap() {
+    public Nodes idMap() {
         return idMap;
     }
 
@@ -68,10 +68,14 @@ public final class RelationshipStore {
     }
 
     RelationshipStore concurrentCopy() {
-        var copyIterators = relationshipIterators.entrySet().stream().collect(Collectors.toMap(
-            Map.Entry::getKey,
-            entry -> entry.getValue().concurrentCopy()
-        ));
+        var copyIterators = relationshipIterators.entrySet()
+            .stream()
+            .collect(
+                Collectors.toMap(
+                    Map.Entry::getKey,
+                    entry -> entry.getValue().concurrentCopy()
+                )
+            );
 
         return new RelationshipStore(
             idMap,

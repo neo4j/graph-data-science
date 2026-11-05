@@ -20,7 +20,7 @@
 package org.neo4j.gds.core.loading.construction;
 
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.loading.SingleTypeRelationships;
 
@@ -29,9 +29,12 @@ import org.neo4j.gds.core.loading.SingleTypeRelationships;
  * Use {@link #nodeTranslator()} to translate between the graph's node ids and
  * the original ids the nodes were added with.
  */
-public record GraphWithIdMap(Graph graph, IdMap idMap) {
+public record GraphWithIdMap(
+    Graph graph,
+    Nodes idMap
+) {
 
-    public static GraphWithIdMap create(IdMap idMap, SingleTypeRelationships relationships) {
+    public static GraphWithIdMap create(Nodes idMap, SingleTypeRelationships relationships) {
         return new GraphWithIdMap(GraphFactory.create(idMap, relationships), idMap);
     }
 

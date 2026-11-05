@@ -20,7 +20,7 @@
 package org.neo4j.gds.core.loading;
 
 import org.jetbrains.annotations.NotNull;
-import org.neo4j.gds.api.nodes.ComposedIdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.cursor.HugeCursor;
@@ -36,7 +36,7 @@ import java.util.stream.LongStream;
 
 final class ArrayIdMapBuilderOps {
 
-    static ComposedIdMap build(
+    static Nodes build(
         HugeLongArray internalToOriginalIds,
         long nodeCount,
         LabelInformation.Builder labelInformationBuilder,
@@ -62,7 +62,7 @@ final class ArrayIdMapBuilderOps {
         );
         var labelInformation = labelInformationBuilder.build(nodeCount, originalToInternalIds::get);
 
-        return ComposedIdMap.of(nodeTranslator, labelInformation);
+        return Nodes.of(nodeTranslator, labelInformation);
     }
 
     private static OptionalLong findMaxNodeId(HugeLongArray nodeIds) {

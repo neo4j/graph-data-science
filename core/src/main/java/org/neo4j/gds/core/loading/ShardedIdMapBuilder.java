@@ -20,8 +20,7 @@
 package org.neo4j.gds.core.loading;
 
 import org.neo4j.gds.api.NodeIdMapper;
-import org.neo4j.gds.api.nodes.ComposedIdMap;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.paged.ShardedLongLongMap;
@@ -54,12 +53,12 @@ public final class ShardedIdMapBuilder implements IdMapBuilder {
     }
 
     @Override
-    public IdMap build(LabelInformation.Builder labelInformationBuilder, long highestNodeId, Concurrency concurrency) {
+    public Nodes build(LabelInformation.Builder labelInformationBuilder, long highestNodeId, Concurrency concurrency) {
         var shardedMap = this.builder.build();
         // Dense ids: the label keys (already dense intermediate ids) map to themselves, so the
         // label bit sets can be built without remapping (see LabelInformation.Builder.IDENTITY).
         var labelInformation = labelInformationBuilder.build(shardedMap.size(), NodeIdMapper.IDENTITY);
-        return ComposedIdMap.of(new ShardedIdMap(shardedMap), labelInformation);
+        return Nodes.of(new ShardedIdMap(shardedMap), labelInformation);
     }
 
     public static boolean isShardedIdMapType(String typeId) {

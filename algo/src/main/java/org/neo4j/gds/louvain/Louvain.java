@@ -25,8 +25,8 @@ import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.algorithms.community.CommunityCompanion;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.nodes.IdMap;
-import org.neo4j.gds.core.IdentityNodeTranslator;
+import org.neo4j.gds.api.nodes.IdentityNodeTranslator;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.properties.relationships.RelationshipIterator;
@@ -259,7 +259,7 @@ public final class Louvain implements Algorithm<LouvainResult> {
 
         terminationFlag.assertRunning();
 
-        IdMap idMap = nodesBuilder.build().idMap();
+        Nodes idMap = nodesBuilder.build().idMap();
         RelationshipsBuilder relationshipsBuilder = GraphFactory.initRelationshipsBuilder()
             .nodes(idMap)
             .relationshipType(RelationshipType.of("IGNORED"))

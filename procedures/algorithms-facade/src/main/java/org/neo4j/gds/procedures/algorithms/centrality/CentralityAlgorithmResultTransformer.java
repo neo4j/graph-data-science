@@ -20,7 +20,7 @@
 package org.neo4j.gds.procedures.algorithms.centrality;
 
 import org.neo4j.gds.algorithms.centrality.CentralityAlgorithmResult;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 
 import java.util.Optional;
@@ -28,17 +28,22 @@ import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
 class CentralityAlgorithmResultTransformer {
-    Stream<CentralityStreamResult> transform(NodeTranslator nodeTranslator, Optional<? extends CentralityAlgorithmResult> result) {
+    Stream<CentralityStreamResult> transform(
+        NodeTranslator nodeTranslator,
+        Optional<? extends CentralityAlgorithmResult> result
+    ) {
         if (result.isEmpty()) return Stream.empty();
 
         var centralityAlgorithmResult = result.get();
         var nodePropertyValues = centralityAlgorithmResult.nodePropertyValues();
 
-        return LongStream.range(IdMap.START_NODE_ID, nodeTranslator.nodeCount())
+        return LongStream.range(Nodes.START_NODE_ID, nodeTranslator.nodeCount())
             .filter(nodePropertyValues::hasValue)
-            .mapToObj(nodeId -> new CentralityStreamResult(
-                nodeTranslator.toOriginalNodeId(nodeId),
-                nodePropertyValues.doubleValue(nodeId)
-            ));
+            .mapToObj(
+                nodeId -> new CentralityStreamResult(
+                    nodeTranslator.toOriginalNodeId(nodeId),
+                    nodePropertyValues.doubleValue(nodeId)
+                )
+            );
     }
 }

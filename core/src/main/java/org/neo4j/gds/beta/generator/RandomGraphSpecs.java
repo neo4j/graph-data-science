@@ -19,13 +19,18 @@
  */
 package org.neo4j.gds.beta.generator;
 
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.schema.MutableGraphSchema;
 import org.neo4j.gds.core.loading.SingleTypeRelationships;
 
 import java.util.Map;
 
-record RandomGraphSpecs(MutableGraphSchema graphSchema, IdMap idMap, Map<String, NodePropertyValues> nodePropertyValues, SingleTypeRelationships relationships) {
+record RandomGraphSpecs(
+    MutableGraphSchema graphSchema,
+    Nodes idMap,
+    Map<String, NodePropertyValues> nodePropertyValues,
+    SingleTypeRelationships relationships
+) {
 
 }

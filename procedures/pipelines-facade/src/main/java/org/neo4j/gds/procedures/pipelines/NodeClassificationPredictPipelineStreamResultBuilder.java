@@ -20,7 +20,7 @@
 package org.neo4j.gds.procedures.pipelines;
 
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.machinery.StreamResultBuilder;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
@@ -33,10 +33,13 @@ import java.util.stream.Collectors;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
-class NodeClassificationPredictPipelineStreamResultBuilder implements StreamResultBuilder<NodeClassificationPipelineResult, NodeClassificationStreamResult> {
+class NodeClassificationPredictPipelineStreamResultBuilder implements
+    StreamResultBuilder<NodeClassificationPipelineResult, NodeClassificationStreamResult> {
     private final NodeClassificationPredictPipelineStreamConfig configuration;
 
-    NodeClassificationPredictPipelineStreamResultBuilder(NodeClassificationPredictPipelineStreamConfig configuration) {this.configuration = configuration;}
+    NodeClassificationPredictPipelineStreamResultBuilder(NodeClassificationPredictPipelineStreamConfig configuration) {
+        this.configuration = configuration;
+    }
 
     @Override
     public Stream<NodeClassificationStreamResult> build(
@@ -46,7 +49,10 @@ class NodeClassificationPredictPipelineStreamResultBuilder implements StreamResu
     ) {
         if (result.isEmpty()) return Stream.empty();
 
-        var pipelineGraphFilter = new PipelineGraphFilter(configuration.nodeLabelIdentifiers(graphStore), configuration.internalRelationshipTypes(graphStore));
+        var pipelineGraphFilter = new PipelineGraphFilter(
+            configuration.nodeLabelIdentifiers(graphStore),
+            configuration.internalRelationshipTypes(graphStore)
+        );
 
         var graph = graphStore.getGraph(pipelineGraphFilter.nodeLabels());
         var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
@@ -55,12 +61,14 @@ class NodeClassificationPredictPipelineStreamResultBuilder implements StreamResu
         var predictedClasses = nodeClassificationPipelineResult.predictedClasses();
         var predictedProbabilities = nodeClassificationPipelineResult.predictedProbabilities();
 
-        return LongStream.range(IdMap.START_NODE_ID, graph.nodeCount())
-            .mapToObj(nodeId -> new NodeClassificationStreamResult(
-                nodeTranslator.toOriginalNodeId(nodeId),
-                predictedClasses.get(nodeId),
-                nodePropertiesAsList(predictedProbabilities, nodeId)
-            ));
+        return LongStream.range(Nodes.START_NODE_ID, graph.nodeCount())
+            .mapToObj(
+                nodeId -> new NodeClassificationStreamResult(
+                    nodeTranslator.toOriginalNodeId(nodeId),
+                    predictedClasses.get(nodeId),
+                    nodePropertiesAsList(predictedProbabilities, nodeId)
+                )
+            );
     }
 
     private static List<Double> nodePropertiesAsList(

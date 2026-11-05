@@ -21,8 +21,7 @@ package org.neo4j.gds.core.loading;
 
 import com.carrotsearch.hppc.LongLongHashMap;
 import org.neo4j.gds.NodeLabel;
-import org.neo4j.gds.api.nodes.ComposedIdMap;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 
@@ -31,7 +30,7 @@ import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 /**
  * A {@link NodeTranslator} for tests. Use {@link Builder#build()} to obtain an
  * {@link org.neo4j.gds.api.nodes.IdMap} by composing this translator with the
- * built {@link LabelInformation} into a {@link ComposedIdMap}.
+ * built {@link LabelInformation} into a {@link org.neo4j.gds.api.nodes.Nodes}.
  */
 public final class TestIdMap implements NodeTranslator {
 
@@ -55,7 +54,7 @@ public final class TestIdMap implements NodeTranslator {
 
     @Override
     public String typeId() {
-        return IdMap.NO_TYPE;
+        return Nodes.NO_TYPE;
     }
 
     @Override
@@ -134,14 +133,14 @@ public final class TestIdMap implements NodeTranslator {
             return this;
         }
 
-        public ComposedIdMap build() {
+        public Nodes build() {
             var translator = new TestIdMap(
                 this.forwardMap,
                 this.reverseMap,
                 this.highestOriginalId
             );
             var labelInformation = labelInformationBuilder.build(this.forwardMap.size(), operand -> operand);
-            return ComposedIdMap.of(translator, labelInformation);
+            return Nodes.of(translator, labelInformation);
         }
     }
 }

@@ -21,16 +21,27 @@ package org.neo4j.gds.api.nodes;
 
 import org.neo4j.gds.NodeLabel;
 
-public final class ComposedIdMap implements IdMap {
+public final class Nodes implements NodeIterator {
+
+    /**
+     * Defines the lower bound of mapped ids
+     */
+    public static final long START_NODE_ID = 0;
+
+
+    /**
+     * Used for IdMap implementations that do not require a type definition.
+     */
+    public static final String NO_TYPE = "unsupported";
 
     private final NodeTranslator nodeTranslator;
     private LabelInformation labelInformation;
 
-    public static ComposedIdMap of(NodeTranslator nodeTranslator, LabelInformation labelInformation) {
-        return new ComposedIdMap(nodeTranslator, labelInformation);
+    public static Nodes of(NodeTranslator nodeTranslator, LabelInformation labelInformation) {
+        return new Nodes(nodeTranslator, labelInformation);
     }
 
-    private ComposedIdMap(NodeTranslator nodeTranslator, LabelInformation labelInformation) {
+    private Nodes(NodeTranslator nodeTranslator, LabelInformation labelInformation) {
         this.nodeTranslator = nodeTranslator;
         this.labelInformation = labelInformation;
     }
@@ -42,7 +53,10 @@ public final class ComposedIdMap implements IdMap {
         return this.nodeTranslator.nodeCount();
     }
 
-    @Override
+    public RootNodeMapping rootNodeMapping() {
+        return RootNodeMapping.identity(nodeCount());
+    }
+
     public NodeTranslator nodeTranslator() {
         return nodeTranslator;
     }
@@ -51,7 +65,6 @@ public final class ComposedIdMap implements IdMap {
         return this.labelInformation;
     }
 
-    @Override
     public void addNodeLabel(NodeLabel nodeLabel) {
         prepareForAddingNodeLabel(nodeLabel);
         this.labelInformation.addLabel(nodeLabel);

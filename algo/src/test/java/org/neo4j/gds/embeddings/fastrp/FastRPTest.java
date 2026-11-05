@@ -29,7 +29,7 @@ import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.TestProgressTrackerHelper;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.ComposedIdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.nodes.NodeSeeder;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeLongArray;
@@ -1192,7 +1192,7 @@ class FastRPTest {
             secondOriginalToMappedBuilder.set(secondMappedToOriginal.get(nodeId), nodeId);
         }
 
-        ComposedIdMap secondIdMap = ComposedIdMap.of(
+        Nodes secondIdMap = Nodes.of(
             new ArrayIdMap(
                 secondMappedToOriginal,
                 secondOriginalToMappedBuilder.build(),

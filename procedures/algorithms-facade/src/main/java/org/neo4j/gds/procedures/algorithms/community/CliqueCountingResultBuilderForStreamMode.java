@@ -20,7 +20,7 @@
 package org.neo4j.gds.procedures.algorithms.community;
 
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.IdMap;
+import org.neo4j.gds.api.nodes.Nodes;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.machinery.StreamResultBuilder;
 import org.neo4j.gds.cliqueCounting.CliqueCountingResult;
@@ -29,9 +29,11 @@ import java.util.Optional;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
-class CliqueCountingResultBuilderForStreamMode implements StreamResultBuilder<CliqueCountingResult, CliqueCountingStreamResult> {
+class CliqueCountingResultBuilderForStreamMode implements
+    StreamResultBuilder<CliqueCountingResult, CliqueCountingStreamResult> {
 
-    CliqueCountingResultBuilderForStreamMode() {}
+    CliqueCountingResultBuilderForStreamMode() {
+    }
 
     @Override
     public Stream<CliqueCountingStreamResult> build(
@@ -45,8 +47,9 @@ class CliqueCountingResultBuilderForStreamMode implements StreamResultBuilder<Cl
         var perNodeCount = cliqueCountingResult.perNodeCount();
 
         return LongStream
-            .range(IdMap.START_NODE_ID, nodeTranslator.nodeCount())
-            .mapToObj(nodeId -> CliqueCountingStreamResult.create(
+            .range(Nodes.START_NODE_ID, nodeTranslator.nodeCount())
+            .mapToObj(
+                nodeId -> CliqueCountingStreamResult.create(
                     nodeTranslator.toOriginalNodeId(nodeId),
                     perNodeCount.get(nodeId)
                 )

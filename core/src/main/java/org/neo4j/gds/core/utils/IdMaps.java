@@ -20,18 +20,18 @@
 package org.neo4j.gds.core.utils;
 
 import org.neo4j.gds.NodeLabel;
-import org.neo4j.gds.api.nodes.ComposedIdMap;
-import org.neo4j.gds.core.IdentityNodeTranslator;
+import org.neo4j.gds.api.nodes.Nodes;
+import org.neo4j.gds.api.nodes.IdentityNodeTranslator;
 import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.core.loading.SingleLabelInformation;
 
 public class IdMaps {
-    public static ComposedIdMap identity(long nodeCount, LabelInformation labelInformation) {
-        return ComposedIdMap.of(new IdentityNodeTranslator(nodeCount), labelInformation);
+    public static Nodes identity(long nodeCount, LabelInformation labelInformation) {
+        return Nodes.of(new IdentityNodeTranslator(nodeCount), labelInformation);
     }
 
-    public static ComposedIdMap identity(long nodeCount) {
-        return ComposedIdMap
+    public static Nodes identity(long nodeCount) {
+        return Nodes
             .of(new IdentityNodeTranslator(nodeCount), new SingleLabelInformation(nodeCount, NodeLabel.ALL_NODES));
     }
 
