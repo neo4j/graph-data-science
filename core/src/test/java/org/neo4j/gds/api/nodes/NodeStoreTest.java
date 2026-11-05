@@ -98,39 +98,39 @@ class NodeStoreTest {
 
     @Test
     void shouldDelegateTranslationAndLabels() {
-        var idMap = idMap(10, 100);
-        assertThat(idMap.nodeTranslator().typeId()).isEqualTo("list");
-        assertThat(idMap.nodeCount()).isEqualTo(10);
-        assertThat(idMap.nodeTranslator().toMappedNodeId(104)).isEqualTo(4);
-        assertThat(idMap.nodeTranslator().toOriginalNodeId(4)).isEqualTo(104);
-        assertThat(idMap.nodeTranslator().containsOriginalId(104)).isTrue();
-        assertThat(idMap.nodeTranslator().highestOriginalId()).isEqualTo(109);
-        assertThat(idMap.labelInformation().availableNodeLabels()).containsExactlyInAnyOrder(A, B);
-        assertThat(idMap.labelInformation().hasLabel(4, A)).isTrue();
-        assertThat(idMap.labelInformation().nodeCountForLabel(A)).isEqualTo(5);
+        var nodeStore = nodeStore(10, 100);
+        assertThat(nodeStore.nodeTranslator().typeId()).isEqualTo("list");
+        assertThat(nodeStore.nodeCount()).isEqualTo(10);
+        assertThat(nodeStore.nodeTranslator().toMappedNodeId(104)).isEqualTo(4);
+        assertThat(nodeStore.nodeTranslator().toOriginalNodeId(4)).isEqualTo(104);
+        assertThat(nodeStore.nodeTranslator().containsOriginalId(104)).isTrue();
+        assertThat(nodeStore.nodeTranslator().highestOriginalId()).isEqualTo(109);
+        assertThat(nodeStore.labelInformation().availableNodeLabels()).containsExactlyInAnyOrder(A, B);
+        assertThat(nodeStore.labelInformation().hasLabel(4, A)).isTrue();
+        assertThat(nodeStore.labelInformation().nodeCountForLabel(A)).isEqualTo(5);
     }
 
     @Test
     void shouldUpgradeSingleLabelOnMutation() {
         var translator = new ListTranslator(new long[]{100, 101, 102});
-        var idMap = NodeStore.of(
+        var nodeStore = NodeStore.of(
             translator,
             LabelInformationBuilders.singleLabel(A).build(3, translator::toMappedNodeId)
         );
-        idMap.addNodeLabel(B);
-        idMap.labelInformation().addNodeIdToLabel(1, B);
-        assertThat(idMap.labelInformation().availableNodeLabels()).contains(A, B);
-        assertThat(idMap.labelInformation().hasLabel(1, B)).isTrue();
+        nodeStore.addNodeLabel(B);
+        nodeStore.labelInformation().addNodeIdToLabel(1, B);
+        assertThat(nodeStore.labelInformation().availableNodeLabels()).contains(A, B);
+        assertThat(nodeStore.labelInformation().hasLabel(1, B)).isTrue();
     }
 
     @Test
     void shouldComposeFilteredView() {
-        var idMap = idMap(10, 100);
+        var nodeStore = nodeStore(10, 100);
         var filtered = NodeFiltering
-            .filterByLabels(idMap, List.of(A), CONCURRENCY)
+            .filterByLabels(nodeStore, List.of(A), CONCURRENCY)
             .orElseThrow();
         var rootNodeMapping = filtered.rootNodeMapping();
-        var translator = RootNodeMapping.nodeTranslator(idMap.nodeTranslator(), rootNodeMapping);
+        var translator = RootNodeMapping.nodeTranslator(nodeStore.nodeTranslator(), rootNodeMapping);
         assertThat(filtered.nodeCount()).isEqualTo(5);
         assertThat(rootNodeMapping.fromRootNodeId(4)).isEqualTo(2);   // root mapped 4 -> filtered 2
         assertThat(rootNodeMapping.toRootNodeId(2)).isEqualTo(4);
@@ -178,15 +178,15 @@ class NodeStoreTest {
         };
         var lb = LabelInformationBuilders.multiLabelWithCapacity(2);
         lb.addNodeIdToLabel(A, 0);
-        var idMap = NodeStore.of(translator, lb.build(2, id -> id));
+        var nodeStore = NodeStore.of(translator, lb.build(2, id -> id));
         Assertions
             .assertThatThrownBy(
-                () -> NodeFiltering.filterByLabels(idMap, List.of(A), CONCURRENCY)
+                () -> NodeFiltering.filterByLabels(nodeStore, List.of(A), CONCURRENCY)
             )
             .isInstanceOf(UnsupportedOperationException.class);
     }
 
-    private static NodeStore idMap(long nodeCount, long originalIdOffset) {
+    private static NodeStore nodeStore(long nodeCount, long originalIdOffset) {
         var mappedToOriginal = new long[(int) nodeCount];
         var labelBuilder = LabelInformationBuilders.multiLabelWithCapacity(nodeCount);
         for (int mapped = 0; mapped < nodeCount; mapped++) {

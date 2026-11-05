@@ -167,7 +167,7 @@ public final class GraphStoreFilter {
                 graphStore,
                 expressions.relationshipExpression(),
                 inputNodeTranslator,
-                filteredNodes.idMap().nodeTranslator(),
+                filteredNodes.nodeStore().nodeTranslator(),
                 config.typedConcurrency(),
                 config.parameters(),
                 progressTracker
@@ -179,7 +179,7 @@ public final class GraphStoreFilter {
                 graphStore.databaseInfo(),
                 graphStore.capabilities(),
                 filteredSchema,
-                new Nodes(filteredSchema.nodeSchema(), filteredNodes.idMap(), filteredNodes.propertyStores()),
+                new Nodes(filteredSchema.nodeSchema(), filteredNodes.nodeStore(), filteredNodes.propertyStores()),
                 new RelationshipImportResult(filteredRelationships),
                 config.readConcurrency()
             );
@@ -211,7 +211,7 @@ public final class GraphStoreFilter {
         Set<RelationshipType> filteredRelationshipTypes
     ) {
         var nodeSchema = inputGraphSchema.nodeSchema()
-            .filter(filteredNodes.idMap().labelInformation().availableNodeLabels());
+            .filter(filteredNodes.nodeStore().labelInformation().availableNodeLabels());
         if (nodeSchema.availableLabels().isEmpty()) {
             nodeSchema = NodeSchema.builder().addLabel(NodeLabel.ALL_LABEL).build();
         }

@@ -243,7 +243,7 @@ public final class CypherFactory extends CSRGraphStoreFactory<GraphProjectFromCy
 
                 var relationshipImportResult = new CypherRelationshipLoader(
                     cypherConfig.relationshipQuery(),
-                    nodes.idMap().nodeTranslator(),
+                    nodes.nodeStore().nodeTranslator(),
                     cypherConfig,
                     dependencyResolver,
                     progressTracker

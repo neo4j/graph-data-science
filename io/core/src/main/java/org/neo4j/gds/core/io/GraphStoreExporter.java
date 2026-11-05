@@ -118,7 +118,7 @@ public abstract class GraphStoreExporter {
 
     public ExportedProperties run() {
         var metaDataStore = MetaDataStore.of(graphStore);
-        var nodeStore = NodeStore.of(
+        var nodeExportStore = NodeExportStore.of(
             graphStore,
             neoNodeProperties,
             nodeLabelMapping,
@@ -128,7 +128,7 @@ public abstract class GraphStoreExporter {
 
         var graphStoreInput = GraphStoreInput.of(
             metaDataStore,
-            nodeStore,
+            nodeExportStore,
             relationshipStore,
             graphStore.capabilities(),
             batchSize,
@@ -138,7 +138,7 @@ public abstract class GraphStoreExporter {
 
         export(graphStoreInput);
 
-        long importedNodeProperties = (nodeStore.propertyCount() + neoNodeProperties.size()) * graphStore.nodeCount();
+        long importedNodeProperties = (nodeExportStore.propertyCount() + neoNodeProperties.size()) * graphStore.nodeCount();
         long importedRelationshipProperties = relationshipStore.propertyCount();
         return new ExportedProperties(importedNodeProperties, importedRelationshipProperties);
     }

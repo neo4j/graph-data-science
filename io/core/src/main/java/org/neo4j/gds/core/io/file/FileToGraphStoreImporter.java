@@ -147,7 +147,7 @@ public abstract class FileToGraphStoreImporter {
         var capabilities = fileInput.capabilities();
 
         var nodes = importNodes(fileInput);
-        var relationshipImportResults = importRelationships(fileInput, nodes.idMap());
+        var relationshipImportResults = importRelationships(fileInput, nodes.nodeStore());
         return new PartialGraphStoreInputs(databaseInfo, capabilities, nodes, relationshipImportResults);
     }
 

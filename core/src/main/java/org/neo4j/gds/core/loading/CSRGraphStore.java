@@ -124,7 +124,7 @@ public final class CSRGraphStore implements GraphStoreWithTopology {
             databaseInfo,
             capabilities,
             schema,
-            nodes.idMap(),
+            nodes.nodeStore(),
             nodes.properties(),
             relationshipImportResult.importResults(),
             concurrency

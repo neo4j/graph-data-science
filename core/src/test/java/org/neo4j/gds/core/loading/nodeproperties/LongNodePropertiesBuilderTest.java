@@ -41,14 +41,14 @@ class LongNodePropertiesBuilderTest {
             originalIds[i] = i * 42L;
         }
 
-        var idMapBuilder = GraphFactory
+        var nodesBuilder = GraphFactory
             .initNodesBuilder()
             .nodeCount(originalIds.length)
             .maxOriginalId(originalIds[nodeCount - 1])
             .build();
-        Arrays.stream(originalIds).forEach(idMapBuilder::addNode);
+        Arrays.stream(originalIds).forEach(nodesBuilder::addNode);
 
-        var idMap = idMapBuilder.build().idMap();
+        var nodeStore = nodesBuilder.build().nodeStore();
 
         var builder = LongNodePropertiesBuilder.of(
             defaultValue,
@@ -60,7 +60,7 @@ class LongNodePropertiesBuilderTest {
         }
 
         var longNodeProperties = builder
-            .build(10, idMap.nodeTranslator()::toMappedNodeId, idMap.nodeTranslator().highestOriginalId());
+            .build(10, nodeStore.nodeTranslator()::toMappedNodeId, nodeStore.nodeTranslator().highestOriginalId());
 
         for (int i = 0; i < nodeCount; i++) {
             assertThat(longNodeProperties.longValue(i)).isEqualTo(i * 1337L);

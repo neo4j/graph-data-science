@@ -35,7 +35,7 @@ class NodeFilterTest {
 
     @Test
     void shouldFilterBasedOnLabel() {
-        // set up an idMap with four nodes and two labels
+        // set up an nodeStore with four nodes and two labels
         var labelOne = NodeLabel.of("one");
         var labelTwo = NodeLabel.of("two");
 
@@ -46,8 +46,8 @@ class NodeFilterTest {
         labelInformationBuilder.addNodeIdToLabel(labelOne, 2);
         labelInformationBuilder.addNodeIdToLabel(labelTwo, 3);
 
-        var arrayIdMapBuilder = ArrayNodeTranslatorBuilder.of(4);
-        var graphIds = arrayIdMapBuilder.array();
+        var arrayNodeTranslatorBuilder = ArrayNodeTranslatorBuilder.of(4);
+        var graphIds = arrayNodeTranslatorBuilder.array();
         graphIds.set(0, 0);
         graphIds.set(1, 1);
         graphIds.set(2, 2);
@@ -55,7 +55,7 @@ class NodeFilterTest {
 
         LabelInformation labelInformation = labelInformationBuilder.build(4, i -> i);
 
-        // test that the idMap is as expected
+        // test that the nodeStore is as expected
         assertThat(labelInformation.hasLabel(0, labelOne)).isTrue();
         assertThat(labelInformation.hasLabel(1, labelTwo)).isTrue();
         assertThat(labelInformation.hasLabel(2, labelOne)).isTrue();

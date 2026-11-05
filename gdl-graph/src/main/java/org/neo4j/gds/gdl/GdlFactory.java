@@ -190,7 +190,7 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
     @Override
     public CSRGraphStore build() {
         var nodes = loadNodes();
-        var relationshipImportResult = loadRelationships(nodes.idMap());
+        var relationshipImportResult = loadRelationships(nodes.nodeStore());
         var schema = MutableGraphSchema.of(
             nodes.schema(),
             relationshipImportResult.relationshipSchema()
@@ -319,9 +319,9 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
         return array;
     }
 
-    private RelationshipImportResult loadRelationships(NodeStore idMap) {
+    private RelationshipImportResult loadRelationships(NodeStore nodeStore) {
         var propertyKeysByRelType = propertyKeysByRelType();
-        var relationshipBuilders = createRelationshipBuilders(idMap, propertyKeysByRelType);
+        var relationshipBuilders = createRelationshipBuilders(nodeStore, propertyKeysByRelType);
 
         importRelationships(propertyKeysByRelType, relationshipBuilders);
 
@@ -393,7 +393,7 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
 
     @NotNull
     private Map<RelationshipType, RelationshipsBuilder> createRelationshipBuilders(
-        NodeStore idMap,
+        NodeStore nodeStore,
         Map<RelationshipType, List<String>> propertyKeysByRelType
     ) {
         return propertyKeysByRelType.entrySet()
@@ -416,7 +416,7 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
                             .toList();
 
                         return GraphFactory.initRelationshipsBuilder()
-                            .nodes(idMap)
+                            .nodes(nodeStore)
                             .relationshipType(relTypeAndProperty.getKey())
                             .orientation(graphProjectConfig.orientation())
                             .globalAggregation(graphProjectConfig.aggregation())

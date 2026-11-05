@@ -200,7 +200,7 @@ public final class ClassificationMetricSpecification {
                 }
 
                 Function<LocalIdMap, Stream<Metric>> metricsFactory = classId.equals("*")
-                    ? classIdMap -> classIdMap.getMappings().map(idMap -> metricGenerator.value(idMap.key,idMap.value))
+                    ? classIdMap -> classIdMap.getMappings().map(nodeStore -> metricGenerator.value(nodeStore.key,nodeStore.value))
                     : classIdMap -> Stream.of(metricGenerator.value(Long.parseLong(classId), classIdMap.toMapped(Long.parseLong(classId))));
 
                 return createSpecification(

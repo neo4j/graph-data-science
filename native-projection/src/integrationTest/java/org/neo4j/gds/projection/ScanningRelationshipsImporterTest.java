@@ -36,7 +36,7 @@ import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.loading.AdjacencyTestUtils;
-import org.neo4j.gds.core.utils.IdMaps;
+import org.neo4j.gds.core.utils.NodeStores;
 import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
 import org.neo4j.gds.extension.Neo4jGraph;
@@ -96,7 +96,7 @@ class ScanningRelationshipsImporterTest extends BaseTest {
             ProgressTracker.NULL_TRACKER,
             DefaultPool.INSTANCE,
             new Concurrency(1),
-            IdMaps.identity(graphDimensions.nodeCount()).nodeTranslator()
+            NodeStores.identity(graphDimensions.nodeCount()).nodeTranslator()
         );
 
         var relationshipsAndProperties = importer.call();

@@ -501,7 +501,7 @@ class HashGNNTest {
         for (long nodeId = 0; nodeId < nodeCount; nodeId++) {
             firstOriginalToMappedBuilder.set(nodeId, nodeId);
         }
-        var firstIdMap = NodeStore.of(
+        var firstNodeStore = NodeStore.of(
             new ArrayNodeTranslator(
                 firstMappedToOriginal,
                 firstOriginalToMappedBuilder.build(),
@@ -511,7 +511,7 @@ class HashGNNTest {
             LabelInformationBuilders.singleLabel(NodeLabel.of("hello")).build(nodeCount, firstMappedToOriginal::get)
         );
         RelationshipsBuilder firstRelationshipsBuilder = GraphFactory.initRelationshipsBuilder()
-            .nodes(firstIdMap)
+            .nodes(firstNodeStore)
             .relationshipType(RelationshipType.of("REL"))
             .orientation(Orientation.UNDIRECTED)
             .build();
@@ -526,7 +526,7 @@ class HashGNNTest {
             secondOriginalToMappedBuilder.set(secondMappedToOriginal.get(nodeId), nodeId);
         }
 
-        var secondIdMap = NodeStore.of(
+        var secondNodeStore = NodeStore.of(
             new ArrayNodeTranslator(
                 secondMappedToOriginal,
                 secondOriginalToMappedBuilder.build(),
@@ -536,7 +536,7 @@ class HashGNNTest {
             LabelInformationBuilders.singleLabel(NodeLabel.of("hello")).build(nodeCount, secondMappedToOriginal::get)
         );
         RelationshipsBuilder secondRelationshipsBuilder = GraphFactory.initRelationshipsBuilder()
-            .nodes(secondIdMap)
+            .nodes(secondNodeStore)
             .relationshipType(RelationshipType.of("REL"))
             .orientation(Orientation.UNDIRECTED)
             .build();
@@ -553,12 +553,12 @@ class HashGNNTest {
         var firstRelationships = firstRelationshipsBuilder.build();
         var secondRelationships = secondRelationshipsBuilder.build();
 
-        var firstGraph = GraphFactory.create(firstIdMap, firstRelationships);
-        NodeSeeder firstNodeSeeder = firstIdMap.nodeTranslator()::toOriginalNodeId;
-        var firstNodeTranslator = firstIdMap.nodeTranslator();
-        var secondGraph = GraphFactory.create(secondIdMap, secondRelationships);
-        NodeSeeder secondNodeSeeder = secondIdMap.nodeTranslator()::toOriginalNodeId;
-        var secondNodeTranslator = secondIdMap.nodeTranslator();
+        var firstGraph = GraphFactory.create(firstNodeStore, firstRelationships);
+        NodeSeeder firstNodeSeeder = firstNodeStore.nodeTranslator()::toOriginalNodeId;
+        var firstNodeTranslator = firstNodeStore.nodeTranslator();
+        var secondGraph = GraphFactory.create(secondNodeStore, secondRelationships);
+        NodeSeeder secondNodeSeeder = secondNodeStore.nodeTranslator()::toOriginalNodeId;
+        var secondNodeTranslator = secondNodeStore.nodeTranslator();
 
         var config = HashGNNStreamConfigImpl
             .builder()

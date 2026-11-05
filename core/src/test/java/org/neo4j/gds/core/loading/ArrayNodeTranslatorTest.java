@@ -109,41 +109,41 @@ class ArrayNodeTranslatorTest {
 
     @Test
     void withFilteredLabelsShouldReturnEmptyIfAllLabelsAreRequested() {
-        var idMap = buildArrayIdMap();
+        var nodeStore = buildArrayNodeStore();
 
         // filtering by all available labels is a no-op; callers fall back to
         // the root id map and avoid the cost of a filtered id map copy
-        var filteredIdMap = NodeFiltering.filterByLabels(
-            idMap,
+        var filteredNodes = NodeFiltering.filterByLabels(
+            nodeStore,
             List.of(NodeLabel.of("A"), NodeLabel.of("B")),
             new Concurrency(1)
         );
 
-        assertThat(filteredIdMap).isEmpty();
+        assertThat(filteredNodes).isEmpty();
     }
 
     @Test
     void withFilteredLabelsShouldFilterIfSubsetOfLabelsIsRequested() {
-        var idMap = buildArrayIdMap();
+        var nodeStore = buildArrayNodeStore();
 
-        var filteredIdMap = NodeFiltering.filterByLabels(
-            idMap,
+        var filteredNodes = NodeFiltering.filterByLabels(
+            nodeStore,
             List.of(NodeLabel.of("B")),
             new Concurrency(1)
         );
 
-        assertThat(filteredIdMap).isPresent();
-        assertThat(filteredIdMap.get().nodeCount()).isEqualTo(1);
+        assertThat(filteredNodes).isPresent();
+        assertThat(filteredNodes.get().nodeCount()).isEqualTo(1);
     }
 
     @Test
     void shouldStoreCorrectHighestNeoId() {
         int length = 1337;
         int highestNeoId = length - 1;
-        var arrayIdMapBuilder = ArrayNodeTranslatorBuilder.of(length);
+        var arrayNodeTranslatorBuilder = ArrayNodeTranslatorBuilder.of(length);
         var emptyLabelInformationBuilder = LabelInformationBuilders.allNodes();
         var nodeTranslator = ArrayNodeTranslatorBuilderOps.build(
-            arrayIdMapBuilder.array(),
+            arrayNodeTranslatorBuilder.array(),
             length,
             highestNeoId,
             new Concurrency(1)
@@ -152,12 +152,12 @@ class ArrayNodeTranslatorTest {
         assertThat(nodeTranslator.highestOriginalId()).isEqualTo(highestNeoId);
     }
 
-    private static @NonNull NodeStore buildArrayIdMap() {
+    private static @NonNull NodeStore buildArrayNodeStore() {
         int length = 2;
         int highestNeoId = length - 1;
 
-        var arrayIdMapBuilder = ArrayNodeTranslatorBuilder.of(length);
-        ArrayNodeTranslatorBuilder.BulkAdder batch = arrayIdMapBuilder.allocate(2);
+        var arrayNodeTranslatorBuilder = ArrayNodeTranslatorBuilder.of(length);
+        ArrayNodeTranslatorBuilder.BulkAdder batch = arrayNodeTranslatorBuilder.allocate(2);
         batch.insert(new long[]{0, 1});
         batch.nextBuffer();
 
@@ -167,7 +167,7 @@ class ArrayNodeTranslatorTest {
 
 
         var nodeTranslator = ArrayNodeTranslatorBuilderOps.build(
-            arrayIdMapBuilder.array(),
+            arrayNodeTranslatorBuilder.array(),
             length,
             highestNeoId,
             new Concurrency(1)

@@ -24,7 +24,7 @@ import net.jqwik.api.From;
 import net.jqwik.api.Property;
 import org.eclipse.collections.api.tuple.primitive.IntIntPair;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
-import org.neo4j.gds.core.utils.IdMaps;
+import org.neo4j.gds.core.utils.NodeStores;
 import org.neo4j.gds.core.utils.partition.Partition;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.nodeproperties.IdentityPropertyValues;
@@ -44,7 +44,7 @@ class GenerateRandomNeighborsTest extends RandomNodeCountAndKValues {
     ) {
         int nodeCount = nAndK.getOne();
         int k = nAndK.getTwo();
-        var idMap = IdMaps.identity(nodeCount);
+        var nodeStore = NodeStores.identity(nodeCount);
 
         var allNeighbors = HugeObjectArray.newArray(
             NeighborList.class,
@@ -54,7 +54,7 @@ class GenerateRandomNeighborsTest extends RandomNodeCountAndKValues {
         var nodeProperties = new IdentityPropertyValues(nodeCount);
 
         var similarityComputer = SimilarityComputer.ofProperty(
-            idMap.nodeTranslator(),
+            nodeStore.nodeTranslator(),
             "myProperty",
             nodeProperties,
             SimilarityMetric.LONG_PROPERTY_METRIC

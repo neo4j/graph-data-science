@@ -31,7 +31,7 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.loading.NodeTranslatorBuilder;
 import org.neo4j.gds.core.loading.LabelInformationBuilders;
-import org.neo4j.gds.core.utils.IdMaps;
+import org.neo4j.gds.core.utils.NodeStores;
 import org.neo4j.gds.core.utils.partition.PartitionUtils;
 import org.neo4j.gds.mem.HugeArrays;
 
@@ -76,19 +76,19 @@ public abstract class NodeTranslatorBuilderTest {
         int allocation = 1337;
 
         var builder = builder(capacity, new Concurrency(1));
-        var idMapAllocator = builder.allocate(allocation);
+        var nodeTranslatorAllocator = builder.allocate(allocation);
 
-        assertThat(idMapAllocator.allocatedSize()).as("allocated size").isEqualTo(allocation);
+        assertThat(nodeTranslatorAllocator.allocatedSize()).as("allocated size").isEqualTo(allocation);
     }
 
     @Test
     void testSingleElement() {
-        var idMap = buildIdMapFrom(new long[]{42L}, new Concurrency(1));
+        var nodeStore = buildNodeStoreFrom(new long[]{42L}, new Concurrency(1));
 
-        assertThat(idMap.nodeCount()).isEqualTo(1);
-        assertThat(idMap.nodeTranslator().toMappedNodeId(42)).isEqualTo(0);
-        assertThat(idMap.nodeTranslator().toOriginalNodeId(0)).isEqualTo(42);
-        assertThat(idMap.nodeTranslator().highestOriginalId()).isEqualTo(42);
+        assertThat(nodeStore.nodeCount()).isEqualTo(1);
+        assertThat(nodeStore.nodeTranslator().toMappedNodeId(42)).isEqualTo(0);
+        assertThat(nodeStore.nodeTranslator().toOriginalNodeId(0)).isEqualTo(42);
+        assertThat(nodeStore.nodeTranslator().highestOriginalId()).isEqualTo(42);
     }
 
     @Property(tries = TRIES)
@@ -99,8 +99,8 @@ public abstract class NodeTranslatorBuilderTest {
         @ForAll long seed
     ) {
         var originalIds = generateShuffledIds(idOffset, nodeCount, seed);
-        var idMap = buildIdMapFrom(originalIds, concurrency);
-        assertThat(idMap.nodeCount()).as("node count").isEqualTo(originalIds.length);
+        var nodeStore = buildNodeStoreFrom(originalIds, concurrency);
+        assertThat(nodeStore.nodeCount()).as("node count").isEqualTo(originalIds.length);
     }
 
     @Property(tries = TRIES)
@@ -111,14 +111,14 @@ public abstract class NodeTranslatorBuilderTest {
         @ForAll long seed
     ) {
         var originalIds = generateShuffledIds(idOffset, nodeCount, seed);
-        var idMapAndHighestId = buildFrom(originalIds.clone(), concurrency);
-        var idMap = idMapAndHighestId.idMap();
-        var highestOriginalId = idMapAndHighestId.highestOriginalId();
+        var nodeStoreAndHighestId = buildFrom(originalIds.clone(), concurrency);
+        var nodeStore = nodeStoreAndHighestId.nodeStore();
+        var highestOriginalId = nodeStoreAndHighestId.highestOriginalId();
 
-        assertThat(idMap.nodeCount()).as("node count").isEqualTo(originalIds.length);
+        assertThat(nodeStore.nodeCount()).as("node count").isEqualTo(originalIds.length);
         Arrays.stream(originalIds)
             .forEach(
-                originalId -> assertThat(idMap.nodeTranslator().containsOriginalId(originalId))
+                originalId -> assertThat(nodeStore.nodeTranslator().containsOriginalId(originalId))
                     .as(originalId + " is contained in IdMap")
                     .isTrue()
             );
@@ -131,7 +131,7 @@ public abstract class NodeTranslatorBuilderTest {
             .range(0, originalIds.length)
             .map(__ -> rng.nextLong(highestOriginalId + 1))
             .filter(id -> Arrays.binarySearch(originalIds, id) < 0)
-            .forEach(id -> assertThat(idMap.nodeTranslator().containsOriginalId(id)).isFalse());
+            .forEach(id -> assertThat(nodeStore.nodeTranslator().containsOriginalId(id)).isFalse());
     }
 
     @Property(tries = TRIES)
@@ -142,10 +142,10 @@ public abstract class NodeTranslatorBuilderTest {
         @ForAll long seed
     ) {
         var originalIds = generateShuffledIds(idOffset, nodeCount, seed);
-        var idMapAndHighestId = buildFrom(originalIds, concurrency);
+        var nodeStoreAndHighestId = buildFrom(originalIds, concurrency);
 
-        assertThat(idMapAndHighestId.idMap().nodeTranslator().highestOriginalId())
-            .isEqualTo(idMapAndHighestId.highestOriginalId());
+        assertThat(nodeStoreAndHighestId.nodeStore().nodeTranslator().highestOriginalId())
+            .isEqualTo(nodeStoreAndHighestId.highestOriginalId());
     }
 
     @Property(tries = TRIES)
@@ -156,14 +156,14 @@ public abstract class NodeTranslatorBuilderTest {
         @ForAll long seed
     ) {
         var originalIds = generateShuffledIds(idOffset, nodeCount, seed);
-        var idMap = buildIdMapFrom(originalIds.clone(), concurrency);
+        var nodeStore = buildNodeStoreFrom(originalIds.clone(), concurrency);
         var mappedNodeIds = new long[originalIds.length];
-        var actualNodeCount = idMap.nodeCount();
+        var actualNodeCount = nodeStore.nodeCount();
 
         Arrays.fill(mappedNodeIds, NOT_FOUND);
 
         for (int i = 0; i < originalIds.length; i++) {
-            var mappedNodeId = idMap.nodeTranslator().toMappedNodeId(originalIds[i]);
+            var mappedNodeId = nodeStore.nodeTranslator().toMappedNodeId(originalIds[i]);
             assertThat(mappedNodeId).isNotEqualTo(NOT_FOUND);
             mappedNodeIds[i] = mappedNodeId;
         }
@@ -181,12 +181,12 @@ public abstract class NodeTranslatorBuilderTest {
         @ForAll long seed
     ) {
         var originalIds = generateShuffledIds(idOffset, nodeCount, seed);
-        var idMap = buildIdMapFrom(originalIds.clone(), concurrency);
+        var nodeStore = buildNodeStoreFrom(originalIds.clone(), concurrency);
         var actualOriginalIds = new long[originalIds.length];
         Arrays.fill(actualOriginalIds, -1);
 
-        for (int mappedId = 0; mappedId < idMap.nodeCount(); mappedId++) {
-            actualOriginalIds[mappedId] = idMap.nodeTranslator().toOriginalNodeId(mappedId);
+        for (int mappedId = 0; mappedId < nodeStore.nodeCount(); mappedId++) {
+            actualOriginalIds[mappedId] = nodeStore.nodeTranslator().toOriginalNodeId(mappedId);
         }
 
         Arrays.sort(originalIds);
@@ -204,7 +204,7 @@ public abstract class NodeTranslatorBuilderTest {
         var originalIds = generateShuffledIds(idOffset, nodeCount, seed);
         var bufferSize = 1000;
         var highestOriginalId = max(originalIds);
-        var idMapBuilder = builderFromHighestOriginalId(highestOriginalId, concurrency);
+        var nodeTranslatorBuilder = builderFromHighestOriginalId(highestOriginalId, concurrency);
 
         var tasks = PartitionUtils.rangePartition(concurrency, nodeCount, partition -> (Runnable) () -> {
             long nodesProcessed = 0;
@@ -213,7 +213,7 @@ public abstract class NodeTranslatorBuilderTest {
             while (nodesProcessed < partition.nodeCount()) {
                 int batchLength = Math.min(bufferSize, (int) (partition.nodeCount() - nodesProcessed));
                 System.arraycopy(originalIds, offset, buffer, 0, batchLength);
-                var allocator = idMapBuilder.allocate(batchLength);
+                var allocator = nodeTranslatorBuilder.allocate(batchLength);
                 allocator.insert(Arrays.copyOfRange(buffer, 0, batchLength));
                 nodesProcessed += batchLength;
                 offset += batchLength;
@@ -222,7 +222,7 @@ public abstract class NodeTranslatorBuilderTest {
 
         ParallelUtil.run(tasks);
 
-        var nodeTranslator = idMapBuilder.build(highestOriginalId, concurrency);
+        var nodeTranslator = nodeTranslatorBuilder.build(highestOriginalId, concurrency);
 
         assertThat(nodeTranslator.nodeCount()).as("node count").isEqualTo(nodeCount);
         assertThat(nodeTranslator.highestOriginalId()).as("highest original id").isEqualTo(highestOriginalId);
@@ -251,18 +251,18 @@ public abstract class NodeTranslatorBuilderTest {
         var expectedLabels = new HashMap<Long, List<NodeLabel>>();
         var noLabel = List.of(NodeLabel.ALL_NODES);
 
-        var idMap = buildFromWithLabels(originalIds.clone(), concurrency, index -> {
+        var nodeStore = buildFromWithLabels(originalIds.clone(), concurrency, index -> {
             var labelCount = rng.nextInt(allLabels.length);
             var labels = labelCount > 0
                 ? Arrays.stream(allLabels).limit(labelCount).collect(Collectors.toList())
                 : noLabel;
             expectedLabels.put(originalIds[index], labels);
             return labels;
-        }).idMap();
+        }).nodeStore();
 
-        for (int mappedNodeId = 0; mappedNodeId < idMap.nodeCount(); mappedNodeId++) {
-            var originalNodeId = idMap.nodeTranslator().toOriginalNodeId(mappedNodeId);
-            assertThat(idMap.labelInformation().nodeLabelsForNodeId(mappedNodeId))
+        for (int mappedNodeId = 0; mappedNodeId < nodeStore.nodeCount(); mappedNodeId++) {
+            var originalNodeId = nodeStore.nodeTranslator().toOriginalNodeId(mappedNodeId);
+            assertThat(nodeStore.labelInformation().nodeLabelsForNodeId(mappedNodeId))
                 .containsAll(expectedLabels.get(originalNodeId));
         }
     }
@@ -272,13 +272,13 @@ public abstract class NodeTranslatorBuilderTest {
     }
 
     record NodeStoreAndHighestId(
-        NodeStore idMap,
+        NodeStore nodeStore,
         long highestOriginalId
     ) {
     }
 
-    private NodeStore buildIdMapFrom(long[] originalIds, Concurrency concurrency) {
-        return buildFrom(originalIds, concurrency).idMap();
+    private NodeStore buildNodeStoreFrom(long[] originalIds, Concurrency concurrency) {
+        return buildFrom(originalIds, concurrency).nodeStore();
     }
 
     private NodeStoreAndHighestId buildFrom(long[] originalIds, Concurrency concurrency) {
@@ -304,9 +304,9 @@ public abstract class NodeTranslatorBuilderTest {
         long highestOriginalId = max(originalIds);
 
         var builder = builderFromHighestOriginalId(highestOriginalId, new Concurrency(1));
-        var idMapAllocator = builder.allocate(batchLength);
+        var nodeTranslatorAllocator = builder.allocate(batchLength);
 
-        idMapAllocator.insert(originalIds);
+        nodeTranslatorAllocator.insert(originalIds);
 
         var labelInformationBuilder = labelFn.map(lFn -> {
             var multiLabelBuilder = LabelInformationBuilders.multiLabelWithCapacity(originalIds.length);
@@ -318,7 +318,7 @@ public abstract class NodeTranslatorBuilderTest {
         }).orElseGet(LabelInformationBuilders::allNodes);
 
         return new NodeStoreAndHighestId(
-            IdMaps.build(builder, labelInformationBuilder, highestOriginalId, concurrency),
+            NodeStores.build(builder, labelInformationBuilder, highestOriginalId, concurrency),
             highestOriginalId
         );
     }

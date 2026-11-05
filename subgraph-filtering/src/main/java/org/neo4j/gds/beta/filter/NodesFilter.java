@@ -56,7 +56,7 @@ import java.util.function.Function;
 public final class NodesFilter {
 
     public record FilteredNodes(
-        NodeStore idMap,
+        NodeStore nodeStore,
         NodePropertyStore propertyStores
     ) {
     }
@@ -99,19 +99,19 @@ public final class NodesFilter {
             .run();
         progressTracker.endSubTask();
 
-        var idMapAndProperties = nodesBuilder.build();
-        var filteredIdMap = idMapAndProperties.idMap();
+        var filteredNodes = nodesBuilder.build();
+        var filteredNodeStore = filteredNodes.nodeStore();
 
         progressTracker.beginSubTask();
         var filteredNodePropertyStores = filterNodeProperties(
             inputGraphStore,
-            filteredIdMap.nodeTranslator(),
+            filteredNodeStore.nodeTranslator(),
             concurrency,
             progressTracker
         );
         progressTracker.endSubTask();
 
-        return new FilteredNodes(filteredIdMap, filteredNodePropertyStores);
+        return new FilteredNodes(filteredNodeStore, filteredNodePropertyStores);
     }
 
     public static NodePropertyStore filterNodeProperties(

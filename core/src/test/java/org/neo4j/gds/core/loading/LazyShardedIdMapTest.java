@@ -67,17 +67,17 @@ class LazyShardedIdMapTest {
             executor.shutdown();
         }
 
-        var idMap = builder.build().idMap();
-        assertThat(idMap.nodeCount()).isEqualTo(nodeCount);
+        var nodeStore = builder.build().nodeStore();
+        assertThat(nodeStore.nodeCount()).isEqualTo(nodeCount);
 
         for (long original = 0; original < nodeCount; original++) {
-            long mapped = idMap.nodeTranslator().toMappedNodeId(original);
+            long mapped = nodeStore.nodeTranslator().toMappedNodeId(original);
             var expected = (original % 2 == 0) ? even : odd;
             var unexpected = (original % 2 == 0) ? odd : even;
-            assertThat(idMap.labelInformation().hasLabel(mapped, expected))
+            assertThat(nodeStore.labelInformation().hasLabel(mapped, expected))
                 .as("original node %d (mapped %d) should have label %s", original, mapped, expected.name())
                 .isTrue();
-            assertThat(idMap.labelInformation().hasLabel(mapped, unexpected))
+            assertThat(nodeStore.labelInformation().hasLabel(mapped, unexpected))
                 .as("original node %d (mapped %d) should not have label %s", original, mapped, unexpected.name())
                 .isFalse();
         }
@@ -92,12 +92,12 @@ class LazyShardedIdMapTest {
         builder.addNode(3000, NodeLabelTokens.ofStrings("C"));
 
         var result = builder.build();
-        var idMap = result.idMap();
+        var nodeStore = result.nodeStore();
 
-        assertThat(idMap).isInstanceOf(NodeStore.class);
-        assertThat(idMap.nodeTranslator().typeId()).isEqualTo("sharded");
-        assertThat(idMap.nodeCount()).isEqualTo(3);
-        assertThat(idMap.nodeTranslator().toOriginalNodeId(idMap.nodeTranslator().toMappedNodeId(2000)))
+        assertThat(nodeStore).isInstanceOf(NodeStore.class);
+        assertThat(nodeStore.nodeTranslator().typeId()).isEqualTo("sharded");
+        assertThat(nodeStore.nodeCount()).isEqualTo(3);
+        assertThat(nodeStore.nodeTranslator().toOriginalNodeId(nodeStore.nodeTranslator().toMappedNodeId(2000)))
             .isEqualTo(2000);
     }
 
@@ -106,8 +106,8 @@ class LazyShardedIdMapTest {
         var builder = new LazyIdMapBuilder(new Concurrency(1), true, PropertyState.PERSISTENT);
         builder.addNode(5, NodeLabelTokens.empty());
 
-        var idMap = builder.build().idMap();
-        assertThat(idMap.nodeTranslator().toMappedNodeId(1337)).isEqualTo(NodeTranslator.NOT_FOUND);
-        assertThat(idMap.nodeTranslator().containsOriginalId(1337)).isFalse();
+        var nodeStore = builder.build().nodeStore();
+        assertThat(nodeStore.nodeTranslator().toMappedNodeId(1337)).isEqualTo(NodeTranslator.NOT_FOUND);
+        assertThat(nodeStore.nodeTranslator().containsOriginalId(1337)).isFalse();
     }
 }

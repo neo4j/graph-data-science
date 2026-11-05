@@ -427,7 +427,7 @@ class Node2VecTest {
         }
         // We create an IdMap explicitly instead of using a NodesBuilder in order to be sure that the id maps of the
         // graphs we produce are very different.
-        var firstIdMap = NodeStore.of(
+        var firstNodeStore = NodeStore.of(
             new ArrayNodeTranslator(
                 firstMappedToOriginal,
                 firstOriginalToMappedBuilder.build(),
@@ -437,7 +437,7 @@ class Node2VecTest {
             LabelInformationBuilders.singleLabel(NodeLabel.of("hello")).build(nodeCount, firstMappedToOriginal::get)
         );
         RelationshipsBuilder firstRelationshipsBuilder = GraphFactory.initRelationshipsBuilder()
-            .nodes(firstIdMap)
+            .nodes(firstNodeStore)
             .relationshipType(RelationshipType.of("REL"))
             .orientation(Orientation.UNDIRECTED)
             .build();
@@ -450,7 +450,7 @@ class Node2VecTest {
         for (long nodeId = 0; nodeId < nodeCount; nodeId++) {
             secondOriginalToMappedBuilder.set(secondMappedToOriginal.get(nodeId), nodeId);
         }
-        var secondIdMap = NodeStore.of(
+        var secondNodeStore = NodeStore.of(
             new ArrayNodeTranslator(
                 secondMappedToOriginal,
                 secondOriginalToMappedBuilder.build(),
@@ -460,7 +460,7 @@ class Node2VecTest {
             LabelInformationBuilders.singleLabel(NodeLabel.of("hello")).build(nodeCount, secondMappedToOriginal::get)
         );
         RelationshipsBuilder secondRelationshipsBuilder = GraphFactory.initRelationshipsBuilder()
-            .nodes(secondIdMap)
+            .nodes(secondNodeStore)
             .relationshipType(RelationshipType.of("REL"))
             .orientation(Orientation.UNDIRECTED)
             .build();
@@ -476,11 +476,11 @@ class Node2VecTest {
         var firstRelationships = firstRelationshipsBuilder.build();
         var secondRelationships = secondRelationshipsBuilder.build();
 
-        var firstGraph = GraphFactory.create(firstIdMap, firstRelationships);
-        var firstNodeTranslator = firstIdMap.nodeTranslator();
+        var firstGraph = GraphFactory.create(firstNodeStore, firstRelationships);
+        var firstNodeTranslator = firstNodeStore.nodeTranslator();
 
-        var secondGraph = GraphFactory.create(secondIdMap, secondRelationships);
-        var secondNodeTranslator = secondIdMap.nodeTranslator();
+        var secondGraph = GraphFactory.create(secondNodeStore, secondRelationships);
+        var secondNodeTranslator = secondNodeStore.nodeTranslator();
 
         var walkParameters = new SamplingWalkParameters(
             TranslatedInputNodes.EMPTY,

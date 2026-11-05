@@ -91,9 +91,9 @@ final class HugeIntersectionTest {
             nodesBuilder.addNode(i);
         }
 
-        var idMap = nodesBuilder.build().idMap();
+        var nodeStore = nodesBuilder.build().nodeStore();
         RelationshipsBuilder relationshipsBuilder = GraphFactory.initRelationshipsBuilder()
-            .nodes(idMap)
+            .nodes(nodeStore)
             .relationshipType(RelationshipType.of("FOO"))
             .orientation(Orientation.UNDIRECTED)
             .build();
@@ -114,6 +114,6 @@ final class HugeIntersectionTest {
 
         var relationships = relationshipsBuilder.build();
 
-        return GraphFactory.create(idMap, relationships);
+        return GraphFactory.create(nodeStore, relationships);
     }
 }

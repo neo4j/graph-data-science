@@ -31,14 +31,14 @@ import org.neo4j.gds.core.loading.SingleTypeRelationships;
  */
 public record GraphWithIdMap(
     Graph graph,
-    NodeStore idMap
+    NodeStore nodeStore
 ) {
 
-    public static GraphWithIdMap create(NodeStore idMap, SingleTypeRelationships relationships) {
-        return new GraphWithIdMap(GraphFactory.create(idMap, relationships), idMap);
+    public static GraphWithIdMap create(NodeStore nodeStore, SingleTypeRelationships relationships) {
+        return new GraphWithIdMap(GraphFactory.create(nodeStore, relationships), nodeStore);
     }
 
     public NodeTranslator nodeTranslator() {
-        return idMap.nodeTranslator();
+        return nodeStore.nodeTranslator();
     }
 }

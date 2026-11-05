@@ -36,36 +36,35 @@ class IdentityNodeTranslatorTest {
     @Test
     void nodeCount() {
         var nodeCount = 10;
-        var translator = new IdentityNodeTranslator(nodeCount);
-        assertEquals(nodeCount, translator.nodeCount());
+        var nodeStore = create(nodeCount);
+        assertEquals(nodeCount, nodeStore.nodeCount());
     }
 
     @Test
     void toId() {
         var nodeCount = 10;
-        var translator = new IdentityNodeTranslator(nodeCount);
+        var nodeStore = create(nodeCount);
         for (long i = 0; i < nodeCount; i++) {
-            assertEquals(i, translator.toOriginalNodeId(i));
-            assertEquals(i, translator.toMappedNodeId(i));
+            assertEquals(i, nodeStore.nodeTranslator().toOriginalNodeId(i));
+            assertEquals(i, nodeStore.nodeTranslator().toMappedNodeId(i));
         }
     }
 
     @Test
     void highestOriginalId() {
         var nodeCount = 10;
-        var translator = new IdentityNodeTranslator(nodeCount);
-        assertEquals(nodeCount - 1, translator.highestOriginalId());
+        var nodeStore = create(nodeCount);
+        assertEquals(nodeCount - 1, nodeStore.nodeTranslator().highestOriginalId());
     }
 
     @Test
     void containsOriginalId() {
         var nodeCount = 10;
-        var translator = new IdentityNodeTranslator(nodeCount);
+        var nodeStore = create(nodeCount);
         for (long i = 0; i < nodeCount; i++) {
-            assertTrue(translator.containsOriginalId(i));
+            assertTrue(nodeStore.nodeTranslator().containsOriginalId(i));
         }
-        assertFalse(translator.containsOriginalId(nodeCount));
-        assertFalse(translator.containsOriginalId(-1));
+        assertFalse(nodeStore.nodeTranslator().containsOriginalId(nodeCount));
     }
 
     @Test

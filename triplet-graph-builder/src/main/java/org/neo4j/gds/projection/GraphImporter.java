@@ -466,12 +466,12 @@ public final class GraphImporter {
     private Nodes buildNodesWithProperties() {
         var idMapAndProperties = this.idMapBuilder.build();
 
-        var idMap = idMapAndProperties.idMap();
+        var nodeStore = idMapAndProperties.nodeStore();
         var nodeSchema = idMapAndProperties.schema();
 
         this.graphSchemaBuilder.nodeSchema(nodeSchema);
 
-        return new Nodes(nodeSchema, idMap, idMapAndProperties.propertyStore());
+        return new Nodes(nodeSchema, nodeStore, idMapAndProperties.propertyStore());
     }
 
     private RelationshipImportResult buildRelationshipsWithProperties() {

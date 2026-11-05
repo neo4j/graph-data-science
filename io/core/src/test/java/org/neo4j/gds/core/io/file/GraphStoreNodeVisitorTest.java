@@ -73,7 +73,7 @@ class GraphStoreNodeVisitorTest {
         });
 
         var nodes = nodesBuilder.build();
-        var idMap = nodes.idMap();
+        var nodeStore = nodes.nodeStore();
         var nodeProperties = nodes.properties().propertyValues();
 
         var relationshipSchema = MutableRelationshipSchema.empty();
@@ -86,8 +86,8 @@ class GraphStoreNodeVisitorTest {
 
         HugeGraph actualGraph = GraphFactory.create(
             graphSchema,
-            idMap.nodeCount(),
-            idMap.labelInformation(),
+            nodeStore.nodeCount(),
+            nodeStore.labelInformation(),
             nodeProperties,
             SingleTypeRelationships.EMPTY
         );

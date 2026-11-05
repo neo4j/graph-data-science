@@ -48,7 +48,7 @@ public class F1Macro implements ClassificationMetric{
     @Override
     public double compute(HugeIntArray targets, HugeIntArray predictions) {
         var metrics = classIdMap.getMappings()
-            .map(idMap -> new F1Score(idMap.key, idMap.value))
+            .map(nodeStore -> new F1Score(nodeStore.key, nodeStore.value))
             .toList();
 
         return metrics

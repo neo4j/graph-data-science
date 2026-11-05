@@ -194,7 +194,7 @@ public final class NativeFactory extends CSRGraphStoreFactory<GraphProjectFromSt
             validate();
             var concurrency = graphProjectConfig.readConcurrency();
             Nodes nodes = loadNodes(concurrency);
-            RelationshipImportResult relationships = loadRelationships(nodes.idMap().nodeTranslator(), concurrency);
+            RelationshipImportResult relationships = loadRelationships(nodes.nodeStore().nodeTranslator(), concurrency);
             CSRGraphStore graphStore = createGraphStore(nodes, relationships);
 
             logLoadingSummary(graphStore);

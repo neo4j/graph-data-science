@@ -129,7 +129,7 @@ public final class LazyIdMapBuilder implements PartialNodeTranslator {
     }
 
     public record ShardedIdMapAndProperties(
-        NodeStore idMap,
+        NodeStore nodeStore,
         NodeSchema schema,
         NodePropertyStore propertyStore
     ) {
@@ -148,18 +148,18 @@ public final class LazyIdMapBuilder implements PartialNodeTranslator {
         // The inner builder is forced to identity (see constructor), so its mapped ids equal the
         // intermediate ids that ShardedIdMap exposes and label/property keying lines up. Guard the
         // invariant defensively in case that ever changes.
-        if (nodes.idMap().nodeCount() != shardedIdMap.size()) {
+        if (nodes.nodeStore().nodeCount() != shardedIdMap.size()) {
             throw new IllegalStateException(
                 "ShardedIdMap requires inner mapped ids to equal intermediate ids: " +
                     "inner node count = " +
-                    nodes.idMap().nodeCount() +
+                    nodes.nodeStore().nodeCount() +
                     ", intermediate map size = " +
                     shardedIdMap.size()
             );
         }
 
-        var identityIdMap = nodes.idMap();
-        var nodeStore = NodeStore.of(new ShardedIdMap(shardedIdMap), identityIdMap.labelInformation());
+        var identityNodeStore = nodes.nodeStore();
+        var nodeStore = NodeStore.of(new ShardedIdMap(shardedIdMap), identityNodeStore.labelInformation());
 
         return new ShardedIdMapAndProperties(
             nodeStore,

@@ -77,14 +77,14 @@ class NodesFilterTest {
             ProgressTracker.NULL_TRACKER
         );
 
-        var idMap = filteredNodes.idMap();
+        var nodeStore = filteredNodes.nodeStore();
         var filteredNodeIds = new ArrayList<Long>();
 
-        assertThat(idMap.labelInformation().availableNodeLabels())
+        assertThat(nodeStore.labelInformation().availableNodeLabels())
             .containsExactly(NodeLabel.of("A"));
 
-        idMap.forEachNode(n -> {
-            filteredNodeIds.add(idMap.nodeTranslator().toOriginalNodeId(n));
+        nodeStore.forEachNode(n -> {
+            filteredNodeIds.add(nodeStore.nodeTranslator().toOriginalNodeId(n));
             return true;
         });
 
@@ -105,19 +105,19 @@ class NodesFilterTest {
             ProgressTracker.NULL_TRACKER
         );
 
-        var idMap = filteredNodes.idMap();
+        var nodeStore = filteredNodes.nodeStore();
 
-        assertThat(idMap.labelInformation().availableNodeLabels())
+        assertThat(nodeStore.labelInformation().availableNodeLabels())
             .containsExactly(NodeLabel.of("A"));
-        assertThat(idMap.nodeCount()).isEqualTo(2L);
+        assertThat(nodeStore.nodeCount()).isEqualTo(2L);
 
         var embValues = filteredNodes.propertyStores().get("emb").values();
 
         assertThat(embValues.valueType()).isEqualTo(ValueType.DOUBLE_VECTOR);
         assertThat(embValues.dimension()).contains(3);
 
-        idMap.forEachNode(node -> {
-            var originalId = idMap.nodeTranslator().toOriginalNodeId(node);
+        nodeStore.forEachNode(node -> {
+            var originalId = nodeStore.nodeTranslator().toOriginalNodeId(node);
             var embedding = embValues.doubleArrayValue(node);
 
             if (originalId == vectorIdFunction.of("b")) {
@@ -139,17 +139,17 @@ class NodesFilterTest {
             ProgressTracker.NULL_TRACKER
         );
 
-        var idMap = filteredNodes.idMap();
+        var nodeStore = filteredNodes.nodeStore();
 
-        assertThat(idMap.nodeCount()).isEqualTo(2L);
+        assertThat(nodeStore.nodeCount()).isEqualTo(2L);
 
         var embValues = filteredNodes.propertyStores().get("embF").values();
 
         assertThat(embValues.valueType()).isEqualTo(ValueType.FLOAT_VECTOR);
         assertThat(embValues.dimension()).contains(3);
 
-        idMap.forEachNode(node -> {
-            var originalId = idMap.nodeTranslator().toOriginalNodeId(node);
+        nodeStore.forEachNode(node -> {
+            var originalId = nodeStore.nodeTranslator().toOriginalNodeId(node);
             var embedding = embValues.floatArrayValue(node);
 
             if (originalId == vectorIdFunction.of("b")) {
@@ -171,8 +171,8 @@ class NodesFilterTest {
             ProgressTracker.NULL_TRACKER
         );
 
-        var idMap = filteredNodes.idMap();
-        assertThat(idMap.nodeCount()).isEqualTo(1L);
-        assertThat(idMap.nodeTranslator().containsOriginalId(vectorIdFunction.of("c"))).isTrue();
+        var nodeStore = filteredNodes.nodeStore();
+        assertThat(nodeStore.nodeCount()).isEqualTo(1L);
+        assertThat(nodeStore.nodeTranslator().containsOriginalId(vectorIdFunction.of("c"))).isTrue();
     }
 }

@@ -41,7 +41,7 @@ class ArrayNodeTranslatorFilterTest {
     private static final NodeLabel C = NodeLabel.of("C");
     private static final Concurrency CONCURRENCY = new Concurrency(1);
 
-    private NodeStore rootIdMap;
+    private NodeStore rootNodeStore;
     private NodeFiltering.FilteredNodes filtered;
     private NodeTranslator filteredTranslator;
 
@@ -53,12 +53,12 @@ class ArrayNodeTranslatorFilterTest {
         for (long original = 100; original <= 109; original++)
             lib.addNodeIdToLabel(original % 2 == 0 ? A : B, original);
         var rootTranslator = builder.build(109, CONCURRENCY);
-        this.rootIdMap = NodeStore.of(rootTranslator, lib.build(rootTranslator));
+        this.rootNodeStore = NodeStore.of(rootTranslator, lib.build(rootTranslator));
         this.filtered = NodeFiltering
-            .filterByLabels(rootIdMap, List.of(A), CONCURRENCY)
+            .filterByLabels(rootNodeStore, List.of(A), CONCURRENCY)
             .orElseThrow();
         this.filteredTranslator = RootNodeMapping
-            .nodeTranslator(rootIdMap.nodeTranslator(), filtered.rootNodeMapping());
+            .nodeTranslator(rootNodeStore.nodeTranslator(), filtered.rootNodeMapping());
     }
 
     @Test
@@ -66,14 +66,14 @@ class ArrayNodeTranslatorFilterTest {
         var rootNodeMapping = filtered.rootNodeMapping();
         assertThat(filteredTranslator.typeId()).isEqualTo(ArrayNodeTranslatorBuilder.ID);
         assertThat(filtered.nodeCount()).isEqualTo(5);
-        assertThat(rootNodeMapping.rootNodeCount()).isSameAs(rootIdMap.nodeCount());
+        assertThat(rootNodeMapping.rootNodeCount()).isSameAs(rootNodeStore.nodeCount());
         assertThat(rootNodeMapping.fromRootNodeId(4)).isEqualTo(2);
         assertThat(rootNodeMapping.toRootNodeId(2)).isEqualTo(4);
         assertThat(filteredTranslator.toOriginalNodeId(2)).isEqualTo(104);
         assertThat(filteredTranslator.toMappedNodeId(104)).isEqualTo(2);
         assertThat(rootNodeMapping.containsRootNodeId(4)).isTrue();
         assertThat(rootNodeMapping.containsRootNodeId(5)).isFalse();
-        assertThat(filteredTranslator.highestOriginalId()).isEqualTo(rootIdMap.nodeTranslator().highestOriginalId());
+        assertThat(filteredTranslator.highestOriginalId()).isEqualTo(rootNodeStore.nodeTranslator().highestOriginalId());
     }
 
     @Test

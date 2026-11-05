@@ -51,8 +51,8 @@ class OpenGdsIdMapBehaviorTest {
         Optional<Long> nodeCount,
         Class<?> idMapBuilderClazz
     ) {
-        var idMapBuilder = new OpenGdsIdMapBehavior().create(id, new Concurrency(1), maxOriginalId, nodeCount);
-        assertThat(idMapBuilder).isInstanceOf(idMapBuilderClazz);
+        var nodeTranslatorBuilder = new OpenGdsIdMapBehavior().create(id, new Concurrency(1), maxOriginalId, nodeCount);
+        assertThat(nodeTranslatorBuilder).isInstanceOf(idMapBuilderClazz);
     }
 
 }

@@ -27,7 +27,9 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.loading.NodeTranslatorBuilder;
 import org.neo4j.gds.core.loading.SingleLabelInformation;
 
-public class IdMaps {
+public final class NodeStores {
+    private NodeStores() {}
+
     public static NodeStore identity(long nodeCount, LabelInformation labelInformation) {
         return NodeStore.of(new IdentityNodeTranslator(nodeCount), labelInformation);
     }

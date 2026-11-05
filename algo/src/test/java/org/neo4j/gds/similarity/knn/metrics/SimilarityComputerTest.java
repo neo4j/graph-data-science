@@ -35,7 +35,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.api.nodeproperties.ValueType;
 import org.neo4j.gds.api.properties.nodes.LongArrayNodePropertyValues;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
-import org.neo4j.gds.core.utils.IdMaps;
+import org.neo4j.gds.core.utils.NodeStores;
 import org.neo4j.gds.nodeproperties.DoubleArrayTestPropertyValues;
 import org.neo4j.gds.nodeproperties.DoubleTestPropertyValues;
 import org.neo4j.gds.nodeproperties.FloatArrayTestPropertyValues;
@@ -247,7 +247,7 @@ class SimilarityComputerTest {
     void doubleArraySimilarityComputerHandlesNullProperties() {
         NodePropertyValues props = new DoubleArrayTestPropertyValues(nodeId -> null);
         var sim = SimilarityComputer.ofProperty(
-            IdMaps.identity(2).nodeTranslator(),
+            NodeStores.identity(2).nodeTranslator(),
             "doubleArrayProperty",
             props,
             SimilarityMetric.defaultMetricForType(ValueType.DOUBLE_ARRAY)
@@ -261,7 +261,7 @@ class SimilarityComputerTest {
     void floatArraySimilarityComputerHandlesNullProperties() {
         NodePropertyValues props = new FloatArrayTestPropertyValues(nodeId -> null);
         var sim = SimilarityComputer.ofProperty(
-            IdMaps.identity(2).nodeTranslator(),
+            NodeStores.identity(2).nodeTranslator(),
             "floatArrayProperty",
             props,
             SimilarityMetric.defaultMetricForType(ValueType.FLOAT_ARRAY)
@@ -285,10 +285,10 @@ class SimilarityComputerTest {
                 return nodeCount;
             }
         };
-        var idMap = IdMaps.identity(nodeCount);
+        var nodeStore = NodeStores.identity(nodeCount);
         assertThatThrownBy(
             () -> SimilarityComputer.ofProperty(
-                idMap.nodeTranslator(),
+                nodeStore.nodeTranslator(),
                 "longArrayProperty",
                 props,
                 SimilarityMetric.defaultMetricForType(ValueType.LONG_ARRAY)

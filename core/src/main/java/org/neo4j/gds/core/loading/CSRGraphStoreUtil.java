@@ -38,7 +38,7 @@ import org.neo4j.gds.api.schema.RelationshipPropertySchema;
 import org.neo4j.gds.api.schema.RelationshipSchema;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.huge.HugeGraph;
-import org.neo4j.gds.core.utils.IdMaps;
+import org.neo4j.gds.core.utils.NodeStores;
 import org.neo4j.gds.utils.StringJoining;
 
 import java.util.Map;
@@ -109,13 +109,13 @@ public final class CSRGraphStoreUtil {
         }
 
         var databaseInfo = DatabaseInfo.create(databaseId, DatabaseInfo.DatabaseLocation.LOCAL);
-        var idMap = IdMaps.identity(nodeCount, labelInformation);
+        var nodeStore = NodeStores.identity(nodeCount, labelInformation);
 
         return CSRGraphStore.of(
             databaseInfo,
             new Capabilities(Capabilities.WriteMode.NONE),
             mutableGraphSchema,
-            new Nodes(nodeSchema, idMap, nodeProperties),
+            new Nodes(nodeSchema, nodeStore, nodeProperties),
             builder.build(),
             concurrency
         );

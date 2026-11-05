@@ -28,7 +28,7 @@ import java.util.Map;
 
 record RandomGraphSpecs(
     MutableGraphSchema graphSchema,
-    NodeStore idMap,
+    NodeStore nodeStore,
     Map<String, NodePropertyValues> nodePropertyValues,
     SingleTypeRelationships relationships
 ) {

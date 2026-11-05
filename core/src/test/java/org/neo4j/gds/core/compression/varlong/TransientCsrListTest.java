@@ -317,7 +317,7 @@ class TransientCsrListTest {
             var nodes = nodesBuilder.build();
 
             var relsBuilder = GraphFactory.initRelationshipsBuilder()
-                .nodes(nodes.idMap())
+                .nodes(nodes.nodeStore())
                 .relationshipType(RelationshipType.of("REL"))
                 .orientation(Orientation.UNDIRECTED)
                 .build();
@@ -336,7 +336,7 @@ class TransientCsrListTest {
 
             var rels = relsBuilder.build();
 
-            var graph = GraphFactory.create(nodes.idMap(), rels);
+            var graph = GraphFactory.create(nodes.nodeStore(), rels);
 
             assertThat(graph.nodeCount()).isEqualTo(nodeCount);
 
@@ -376,10 +376,10 @@ class TransientCsrListTest {
     }
 
     static void withAdjacencyCursor(long[] targets, Consumer<AdjacencyCursor> consumer) {
-        NodeStore idMap = idMap(targets);
-        long mappedNodeId = idMap.nodeTranslator().toMappedNodeId(targets[0]);
+        NodeStore nodeStore = nodeStore(targets);
+        long mappedNodeId = nodeStore.nodeTranslator().toMappedNodeId(targets[0]);
 
-        withAdjacencyList(idMap, targets, adjacencyList -> {
+        withAdjacencyList(nodeStore, targets, adjacencyList -> {
             var adjacencyCursor = adjacencyList.adjacencyCursor(mappedNodeId);
             consumer.accept(adjacencyCursor);
         });
@@ -387,22 +387,22 @@ class TransientCsrListTest {
 
     static void withAdjacencyList(int length, Consumer<AdjacencyList> consumer) {
         var targets = IntStream.range(0, length).mapToLong(i -> i).toArray();
-        withAdjacencyList(idMap(targets), targets, consumer);
+        withAdjacencyList(nodeStore(targets), targets, consumer);
     }
 
-    static void withAdjacencyList(NodeStore idMap, long[] targets, Consumer<AdjacencyList> consumer) {
-        var adjacencyList = adjacencyListFromTargets(idMap, targets);
+    static void withAdjacencyList(NodeStore nodeStore, long[] targets, Consumer<AdjacencyList> consumer) {
+        var adjacencyList = adjacencyListFromTargets(nodeStore, targets);
         consumer.accept(adjacencyList);
         if (adjacencyList instanceof PackedAdjacencyList) {
             ((PackedAdjacencyList) adjacencyList).free();
         }
     }
 
-    static AdjacencyList adjacencyListFromTargets(NodeStore idMap, long[] targets) {
+    static AdjacencyList adjacencyListFromTargets(NodeStore nodeStore, long[] targets) {
         long sourceNodeId = targets[0];
 
         var relationshipsBuilder = GraphFactory.initRelationshipsBuilder()
-            .nodes(idMap)
+            .nodes(nodeStore)
             .relationshipType(RelationshipType.of("REL"))
             .build();
 
@@ -411,13 +411,13 @@ class TransientCsrListTest {
         return relationshipsBuilder.build().adjacencyList();
     }
 
-    private static NodeStore idMap(long[] targets) {
+    private static NodeStore nodeStore(long[] targets) {
         var nodesBuilder = GraphFactory.initNodesBuilder()
             .maxOriginalId(targets[targets.length - 1])
             .build();
 
         Arrays.stream(targets).forEach(nodesBuilder::addNode);
 
-        return nodesBuilder.build().idMap();
+        return nodesBuilder.build().nodeStore();
     }
 }

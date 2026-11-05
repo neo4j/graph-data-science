@@ -34,7 +34,7 @@ import org.neo4j.gds.core.loading.ImportSizing;
 import org.neo4j.gds.core.loading.LabelInformationBuilders;
 import org.neo4j.gds.core.loading.NodeImporter;
 import org.neo4j.gds.core.loading.Nodes;
-import org.neo4j.gds.core.utils.IdMaps;
+import org.neo4j.gds.core.utils.NodeStores;
 import org.neo4j.gds.logging.Log;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
@@ -65,7 +65,7 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
 
         var scannerFactory = scannerFactory(transactionContext, dimensions, log);
 
-        var idMapBuilder = IdMapBehaviorServiceProvider
+        var nodeTranslatorBuilder = IdMapBehaviorServiceProvider
             .idMapBehavior()
             .create(
                 concurrency,
@@ -104,7 +104,7 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
             concurrency,
             loadablePropertyMappings,
             nodePropertyImporter,
-            idMapBuilder,
+            nodeTranslatorBuilder,
             labelInformationBuilder
         );
     }
@@ -180,7 +180,7 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
 
     @Override
     public Nodes build() {
-        var nodeStore = IdMaps.build(
+        var nodeStore = NodeStores.build(
             nodeTranslatorBuilder,
             labelInformationBuilder,
             Math.max(dimensions.highestPossibleNodeCount() - 1, 0),

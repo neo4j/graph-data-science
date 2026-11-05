@@ -21,7 +21,7 @@ package org.neo4j.gds.core.loading;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.NodeLabel;
-import org.neo4j.gds.core.utils.IdMaps;
+import org.neo4j.gds.core.utils.NodeStores;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -29,19 +29,19 @@ class DirectIdMapTest {
 
     @Test
     void shouldConvertToMultiLabelWhenAddingNodeLabel() {
-        var idMap = IdMaps.identity(3);
+        var nodeStore = NodeStores.identity(3);
         var newLabel = NodeLabel.of("New");
 
-        idMap.addNodeLabel(newLabel);
-        idMap.labelInformation().addNodeIdToLabel(1, newLabel);
+        nodeStore.addNodeLabel(newLabel);
+        nodeStore.labelInformation().addNodeIdToLabel(1, newLabel);
 
-        assertThat(idMap.labelInformation().isSingleLabel()).isFalse();
-        assertThat(idMap.labelInformation().availableNodeLabels())
+        assertThat(nodeStore.labelInformation().isSingleLabel()).isFalse();
+        assertThat(nodeStore.labelInformation().availableNodeLabels())
             .containsExactlyInAnyOrder(NodeLabel.ALL_NODES, newLabel);
-        assertThat(idMap.labelInformation().nodeLabelsForNodeId(0)).containsExactly(NodeLabel.ALL_NODES);
-        assertThat(idMap.labelInformation().nodeLabelsForNodeId(1))
+        assertThat(nodeStore.labelInformation().nodeLabelsForNodeId(0)).containsExactly(NodeLabel.ALL_NODES);
+        assertThat(nodeStore.labelInformation().nodeLabelsForNodeId(1))
             .containsExactlyInAnyOrder(NodeLabel.ALL_NODES, newLabel);
-        assertThat(idMap.labelInformation().hasLabel(1, newLabel)).isTrue();
-        assertThat(idMap.labelInformation().nodeCountForLabel(newLabel)).isEqualTo(1);
+        assertThat(nodeStore.labelInformation().hasLabel(1, newLabel)).isTrue();
+        assertThat(nodeStore.labelInformation().nodeCountForLabel(newLabel)).isEqualTo(1);
     }
 }

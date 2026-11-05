@@ -81,18 +81,18 @@ public final class GraphStoreMetadataFactory {
         };
     }
 
-    static IdMapInfo toIdMapInfo(NodeStore idMap) {
+    static IdMapInfo toIdMapInfo(NodeStore nodeStore) {
         return new IdMapInfo(
-            idMap.nodeTranslator().typeId(),
-            idMap.nodeCount(),
-            idMap.nodeTranslator().highestOriginalId(),
-            idMap.labelInformation()
+            nodeStore.nodeTranslator().typeId(),
+            nodeStore.nodeCount(),
+            nodeStore.nodeTranslator().highestOriginalId(),
+            nodeStore.labelInformation()
                 .availableNodeLabels()
                 .stream()
                 .collect(
                     Collectors.toMap(
                         ElementIdentifier::name,
-                        idMap.labelInformation()::nodeCountForLabel
+                        nodeStore.labelInformation()::nodeCountForLabel
                     )
                 )
         );

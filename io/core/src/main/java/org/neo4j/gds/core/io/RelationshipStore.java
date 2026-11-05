@@ -38,17 +38,17 @@ public final class RelationshipStore {
 
     final Map<RelationshipType, CompositeRelationshipIterator> relationshipIterators;
     private final IdentifierMapper<RelationshipType> relationshipTypeMapping;
-    private final NodeStore idMap;
+    private final NodeStore nodeStore;
 
     private RelationshipStore(
-        NodeStore idMap,
+        NodeStore nodeStore,
         long relationshipCount,
         long propertyCount,
         Map<RelationshipType, CompositeRelationshipIterator> relationshipIterators,
         IdentifierMapper<RelationshipType> relationshipTypeMapping
     ) {
-        this.idMap = idMap;
-        this.nodeCount = idMap.nodeCount();
+        this.nodeStore = nodeStore;
+        this.nodeCount = nodeStore.nodeCount();
         this.relationshipCount = relationshipCount;
         this.propertyCount = propertyCount;
         this.relationshipIterators = relationshipIterators;
@@ -59,8 +59,8 @@ public final class RelationshipStore {
         return propertyCount;
     }
 
-    public NodeStore idMap() {
-        return idMap;
+    public NodeStore nodeStore() {
+        return nodeStore;
     }
 
     IdentifierMapper<RelationshipType> typeMapping() {
@@ -78,7 +78,7 @@ public final class RelationshipStore {
             );
 
         return new RelationshipStore(
-            idMap,
+            nodeStore,
             relationshipCount,
             propertyCount,
             copyIterators,

@@ -170,9 +170,9 @@ class GraphAggregationPhase {
 
         terminationFlag.assertRunning();
 
-        NodeStore idMap = nodesBuilder.build().idMap();
+        NodeStore nodeStore = nodesBuilder.build().nodeStore();
         RelationshipsBuilder relationshipsBuilder = GraphFactory.initRelationshipsBuilder()
-            .nodes(idMap)
+            .nodes(nodeStore)
             .relationshipType(RelationshipType.of("_IGNORED_"))
             .orientation(direction.toOrientation())
             .propertyConfigs(List.of(new GraphFactory.PropertyConfig("property", Aggregation.SUM)))
@@ -204,7 +204,7 @@ class GraphAggregationPhase {
 
         ParallelUtil.run(relationshipCreators, executorService);
 
-        return GraphWithIdMap.create(idMap, relationshipsBuilder.build());
+        return GraphWithIdMap.create(nodeStore, relationshipsBuilder.build());
     }
 
     static HugeLongArray getNodesSortedByCommunity(HugeLongArray communities, Concurrency concurrency) {

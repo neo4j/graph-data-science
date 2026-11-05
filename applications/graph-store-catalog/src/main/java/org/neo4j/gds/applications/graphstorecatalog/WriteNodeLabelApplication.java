@@ -64,7 +64,7 @@ class WriteNodeLabelApplication {
             );
 
             var nodeLabelExporter = nodeLabelExporterBuilder
-                .withNodeTranslator(filteredNodes.idMap().nodeTranslator())
+                .withNodeTranslator(filteredNodes.nodeStore().nodeTranslator())
                 .withTerminationFlag(terminationFlag)
                 .withResultStore(configuration.resolveResultStore(resultStore))
                 .withJobId(configuration.jobId())

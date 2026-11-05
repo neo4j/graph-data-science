@@ -21,7 +21,7 @@ package org.neo4j.gds.projection;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.annotation.GenerateBuilder;
-import org.neo4j.gds.core.utils.IdMaps;
+import org.neo4j.gds.core.utils.NodeStores;
 import org.neo4j.storageengine.api.LongReference;
 import org.neo4j.storageengine.api.Reference;
 
@@ -32,7 +32,7 @@ class BufferedRelationshipConsumerTest {
 
     @Test
     void flushBufferWhenFull() {
-        var buffer = BufferedRelationshipConsumer.of(IdMaps.identity(2).nodeTranslator()::toMappedNodeId, -1, 1);
+        var buffer = BufferedRelationshipConsumer.of(NodeStores.identity(2).nodeTranslator()::toMappedNodeId, -1, 1);
         buffer.relationshipsBatchBuffer().add(0, 1, -1, LongReference.NULL_REFERENCE);
         assertTrue(buffer.relationshipsBatchBuffer().isFull());
     }
@@ -40,7 +40,7 @@ class BufferedRelationshipConsumerTest {
     @Test
     void shouldNotThrowWhenFull() {
         var relationshipsBatchBuffer = BufferedRelationshipConsumer
-            .of(IdMaps.identity(2).nodeTranslator()::toMappedNodeId, -1, 2);
+            .of(NodeStores.identity(2).nodeTranslator()::toMappedNodeId, -1, 2);
 
         var testRelationship = TestRelationshipBuilder.builder()
             .typeTokenId(0)

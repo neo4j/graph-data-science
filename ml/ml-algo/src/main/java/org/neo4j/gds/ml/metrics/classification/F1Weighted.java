@@ -54,9 +54,9 @@ public class F1Weighted implements ClassificationMetric {
             return 0.0;
         }
 
-        var weightedScores = classIdMap.getMappings().mapToDouble(idMap -> {
-            var weight = globalClassCounts.count(idMap.key);
-            return weight * new F1Score(idMap.key, idMap.value).compute(targets, predictions);
+        var weightedScores = classIdMap.getMappings().mapToDouble(nodeStore -> {
+            var weight = globalClassCounts.count(nodeStore.key);
+            return weight * new F1Score(nodeStore.key, nodeStore.value).compute(targets, predictions);
         });
         return weightedScores.sum() / globalClassCounts.sum();
     }
