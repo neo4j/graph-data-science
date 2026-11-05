@@ -270,7 +270,6 @@ public class CommunityAlgorithms {
             parameters.concurrency(),
             parameters.maxDegree(),
             parameters.labelFilter(),
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         ).compute();
@@ -280,7 +279,6 @@ public class CommunityAlgorithms {
         return TriangleStream.create(
             terminationFlag,
             graph,
-            DefaultPool.INSTANCE,
             parameters.concurrency(),
             parameters.labelFilter()
         ).compute();

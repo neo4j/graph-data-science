@@ -28,7 +28,6 @@ import org.neo4j.gds.GdlSupport;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -682,7 +681,6 @@ class IntersectingTriangleCountTest {
             concurrency,
             maxDegree,
             Collections.emptyList(),
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute();
@@ -699,7 +697,6 @@ class IntersectingTriangleCountTest {
             concurrency,
             maxDegree,
             labelFilter,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute();

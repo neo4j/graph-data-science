@@ -25,6 +25,7 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.IntersectionConsumer;
 import org.neo4j.gds.api.RelationshipIntersect;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.termination.TerminationFlag;
 import org.neo4j.gds.triangle.intersect.RelationshipIntersectFactory;
@@ -37,7 +38,6 @@ import java.util.Objects;
 import java.util.Spliterators;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
@@ -53,7 +53,6 @@ public final class TriangleStream implements Algorithm<Stream<TriangleResult>> {
     private final TerminationFlag terminationFlag;
     private final Graph graph;
     private final RelationshipIntersectFactory intersectFactory;
-    private final ExecutorService executorService;
     private final AtomicInteger queue;
     private final Concurrency concurrency;
     private final int nodeCount;
@@ -64,7 +63,6 @@ public final class TriangleStream implements Algorithm<Stream<TriangleResult>> {
     public static TriangleStream create(
         TerminationFlag terminationFlag,
         Graph graph,
-        ExecutorService executorService,
         Concurrency concurrency,
         List<String> labelFilter
     ) {
@@ -80,7 +78,6 @@ public final class TriangleStream implements Algorithm<Stream<TriangleResult>> {
             terminationFlag,
             graph,
             factory,
-            executorService,
             concurrency,
             labelFilter
         );
@@ -90,14 +87,12 @@ public final class TriangleStream implements Algorithm<Stream<TriangleResult>> {
         TerminationFlag terminationFlag,
         Graph graph,
         RelationshipIntersectFactory intersectFactory,
-        ExecutorService executorService,
         Concurrency concurrency,
         List<String> labelFilter
     ) {
         this.terminationFlag = terminationFlag;
         this.graph = graph;
         this.intersectFactory = intersectFactory;
-        this.executorService = executorService;
         this.concurrency = concurrency;
         this.nodeCount = Math.toIntExact(graph.nodeCount());
         this.resultQueue = new ArrayBlockingQueue<>(concurrency.value() << 10);
@@ -135,7 +130,7 @@ public final class TriangleStream implements Algorithm<Stream<TriangleResult>> {
             concurrency,
             () -> new IntersectTask(intersectFactory.load(graph, Long.MAX_VALUE, labelFilterChecker))
         );
-        ParallelUtil.run(tasks, false, executorService, null);
+        ParallelUtil.run(tasks, false, DefaultPool.INSTANCE, null);
     }
 
     private abstract class BaseTask implements Runnable {
