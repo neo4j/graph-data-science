@@ -358,7 +358,7 @@ class NodeEmbeddingAlgorithmsEstimationModeBusinessFacadeTest {
         var expectedResidentMemory = MemoryRange.of(layersMemory);
         var expectedPeakMemory = trainMemory
             .add(expectedResidentMemory)
-            .add(MemoryRange.of(48L)); // For GraphSage.class
+            .add(MemoryRange.of(40L)); // For GraphSage.class
 
         var estimationFacade = new NodeEmbeddingAlgorithmsEstimationModeBusinessFacade(null, null);
 

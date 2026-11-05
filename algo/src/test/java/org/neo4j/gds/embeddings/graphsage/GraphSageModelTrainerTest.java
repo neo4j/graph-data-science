@@ -38,7 +38,6 @@ import org.neo4j.gds.beta.generator.RandomGraphGenerator;
 import org.neo4j.gds.beta.generator.RelationshipDistribution;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.loading.CSRGraphStoreUtil;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.embeddings.graphsage.algo.ActivationFunctionType;
@@ -158,7 +157,6 @@ class GraphSageModelTrainerTest {
             Log.noOpLog(),
             parameters,
             featureDimension,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -202,7 +200,6 @@ class GraphSageModelTrainerTest {
             Log.noOpLog(),
             parameters,
             featureDimension,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -254,7 +251,6 @@ class GraphSageModelTrainerTest {
             Log.noOpLog(),
             parameters,
             featureDimension,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -317,7 +313,6 @@ class GraphSageModelTrainerTest {
             Log.noOpLog(),
             parameters,
             featureDimension,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -354,7 +349,6 @@ class GraphSageModelTrainerTest {
             Log.noOpLog(),
             parameters,
             featureDimension,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -397,7 +391,6 @@ class GraphSageModelTrainerTest {
             Log.noOpLog(),
             parameters,
             featureDimension,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -427,7 +420,6 @@ class GraphSageModelTrainerTest {
             Log.noOpLog(),
             parameters,
             featureDimension,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -463,7 +455,6 @@ class GraphSageModelTrainerTest {
                 nodeTranslator,
                 parameters1.featureProperties()
             ),
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).train(unweightedGraph, features);
@@ -477,7 +468,6 @@ class GraphSageModelTrainerTest {
                 nodeTranslator,
                 parameters2.featureProperties()
             ),
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).train(unweightedGraph, features);
@@ -511,7 +501,6 @@ class GraphSageModelTrainerTest {
             Log.noOpLog(),
             parameters,
             featureDimension,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).train(unweightedGraph, features);
@@ -540,7 +529,6 @@ class GraphSageModelTrainerTest {
             Log.noOpLog(),
             parameters,
             featureDimension,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -548,7 +536,6 @@ class GraphSageModelTrainerTest {
             Log.noOpLog(),
             parameters,
             featureDimension,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -580,7 +567,6 @@ class GraphSageModelTrainerTest {
             Log.noOpLog(),
             parameters,
             featureDimension,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -588,7 +574,6 @@ class GraphSageModelTrainerTest {
             Log.noOpLog(),
             parameters,
             featureDimension,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );

@@ -26,7 +26,6 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.compat.GdsVersionInfoProvider;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.embeddings.graphsage.algo.AggregatorType;
 import org.neo4j.gds.embeddings.graphsage.algo.GraphSageTrain;
@@ -161,7 +160,6 @@ class GraphSageTrainProgressLoggingTest {
             nodeTranslator,
             parameters,
             configuration.projectedFeatureDimension().orElseThrow(),
-            DefaultPool.INSTANCE,
             gdsVersion,
             configuration
         );
@@ -173,7 +171,6 @@ class GraphSageTrainProgressLoggingTest {
             graph,
             nodeTranslator,
             parameters,
-            DefaultPool.INSTANCE,
             gdsVersion,
             configuration
         );

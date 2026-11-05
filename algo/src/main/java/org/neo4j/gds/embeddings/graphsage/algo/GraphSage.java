@@ -34,8 +34,6 @@ import org.neo4j.gds.embeddings.graphsage.Layer;
 import org.neo4j.gds.embeddings.graphsage.ModelData;
 import org.neo4j.gds.termination.TerminationFlag;
 
-import java.util.concurrent.ExecutorService;
-
 import static org.neo4j.gds.embeddings.graphsage.GraphSageHelper.initializeMultiLabelFeatures;
 import static org.neo4j.gds.embeddings.graphsage.GraphSageHelper.initializeSingleLabelFeatures;
 
@@ -48,7 +46,6 @@ public class GraphSage implements Algorithm<GraphSageResult> {
     private final Graph graph;
     private final NodeTranslator nodeTranslator;
     private final TypedModel<ModelData, GraphSageTrainConfig, CustomInfo> model;
-    private final ExecutorService executor;
     private final Concurrency concurrency;
     private final int batchSize;
 
@@ -58,7 +55,6 @@ public class GraphSage implements Algorithm<GraphSageResult> {
         TypedModel<ModelData, GraphSageTrainConfig, CustomInfo> model,
         Concurrency concurrency,
         int batchSize,
-        ExecutorService executor,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
@@ -69,7 +65,6 @@ public class GraphSage implements Algorithm<GraphSageResult> {
         this.concurrency = concurrency;
         this.batchSize = batchSize;
         this.model = model;
-        this.executor = executor;
     }
 
     @Override
@@ -82,7 +77,6 @@ public class GraphSage implements Algorithm<GraphSageResult> {
             concurrency,
             model.data().featureFunction(),
             model.trainConfig().randomSeed(),
-            executor,
             progressTracker,
             terminationFlag
         );

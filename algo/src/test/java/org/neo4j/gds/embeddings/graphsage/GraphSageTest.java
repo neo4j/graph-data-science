@@ -39,7 +39,6 @@ import org.neo4j.gds.beta.generator.RelationshipDistribution;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.config.RandomGraphGeneratorConfig;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.huge.HugeGraph;
 import org.neo4j.gds.core.loading.CSRGraphStoreUtil;
 import org.neo4j.gds.core.loading.construction.NodeLabelTokens;
@@ -158,7 +157,6 @@ class GraphSageTest {
             orphanGraph,
             orphanNodeTranslator,
             TrainConfigTransformer.toParameters(trainConfig),
-            DefaultPool.INSTANCE,
             testGdsVersion,
             trainConfig
         );
@@ -179,7 +177,6 @@ class GraphSageTest {
             model,
             parameters.algorithmParameters().concurrency(),
             parameters.algorithmParameters().batchSize(),
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -208,7 +205,6 @@ class GraphSageTest {
             graph,
             graphStore.nodeTranslator(graph.rootNodeMapping()),
             TrainConfigTransformer.toParameters(trainConfig),
-            DefaultPool.INSTANCE,
             testGdsVersion,
             trainConfig
         );
@@ -240,7 +236,6 @@ class GraphSageTest {
             model,
             new Concurrency(4),
             2,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -265,7 +260,6 @@ class GraphSageTest {
             graph,
             nodeTranslator,
             TrainConfigTransformer.toParameters(trainConfig),
-            DefaultPool.INSTANCE,
             testGdsVersion,
             trainConfig
         );
@@ -289,7 +283,6 @@ class GraphSageTest {
             resultModel,
             new Concurrency(4),
             1,
-            DefaultPool.INSTANCE,
             progressTracker,
             TerminationFlag.RUNNING_TRUE
         );
@@ -346,7 +339,6 @@ class GraphSageTest {
             graph,
             nodeTranslator,
             TrainConfigTransformer.toParameters(trainConfig),
-            DefaultPool.INSTANCE,
             testGdsVersion,
             trainConfig
         ).compute();
@@ -360,7 +352,6 @@ class GraphSageTest {
             resultModel,
             new Concurrency(4),
             1,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             terminationFlag
         );

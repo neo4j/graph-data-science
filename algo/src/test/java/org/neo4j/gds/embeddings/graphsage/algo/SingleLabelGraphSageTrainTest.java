@@ -27,7 +27,6 @@ import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.embeddings.graphsage.SingleLabelFeatureFunction;
 import org.neo4j.gds.embeddings.graphsage.TrainConfigTransformer;
 import org.neo4j.gds.extension.GdlExtension;
@@ -135,7 +134,6 @@ class SingleLabelGraphSageTrainTest {
             weightedGraph,
             graphStore.nodeTranslator(weightedGraph.rootNodeMapping()),
             TrainConfigTransformer.toParameters(config),
-            DefaultPool.INSTANCE,
             testGdsVersion,
             config
         );
@@ -170,7 +168,6 @@ class SingleLabelGraphSageTrainTest {
             weightedGraph,
             graphStore.nodeTranslator(weightedGraph.rootNodeMapping()),
             TrainConfigTransformer.toParameters(graphSageTrainConfig),
-            DefaultPool.INSTANCE,
             testGdsVersion,
             graphSageTrainConfig
         );
@@ -227,7 +224,6 @@ class SingleLabelGraphSageTrainTest {
             unequalGraph,
             unequalNodeTranslator,
             TrainConfigTransformer.toParameters(config),
-            DefaultPool.INSTANCE,
             testGdsVersion,
             config
         );
@@ -260,7 +256,6 @@ class SingleLabelGraphSageTrainTest {
             graph,
             nodeTranslator,
             TrainConfigTransformer.toParameters(config),
-            DefaultPool.INSTANCE,
             testGdsVersion,
             config
         );
@@ -324,7 +319,6 @@ class SingleLabelGraphSageTrainTest {
             weightedGraph,
             graphStore.nodeTranslator(weightedGraph.rootNodeMapping()),
             TrainConfigTransformer.toParameters(graphSageTrainConfig),
-            DefaultPool.INSTANCE,
             testGdsVersion,
             graphSageTrainConfig
         );

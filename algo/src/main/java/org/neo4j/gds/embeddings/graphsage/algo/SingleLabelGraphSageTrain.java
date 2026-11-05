@@ -31,8 +31,6 @@ import org.neo4j.gds.logging.Log;
 import org.neo4j.gds.ml.core.features.FeatureExtraction;
 import org.neo4j.gds.termination.TerminationFlag;
 
-import java.util.concurrent.ExecutorService;
-
 import static org.neo4j.gds.embeddings.graphsage.GraphSageHelper.initializeSingleLabelFeatures;
 
 public class SingleLabelGraphSageTrain extends GraphSageTrain {
@@ -40,7 +38,6 @@ public class SingleLabelGraphSageTrain extends GraphSageTrain {
     private final ProgressTracker progressTracker;
     private final Graph graph;
     private final NodeTranslator nodeTranslator;
-    private final ExecutorService executor;
     private final TerminationFlag terminationFlag;
     private final String gdsVersion;
     private final GraphSageTrainParameters parameters;
@@ -53,7 +50,6 @@ public class SingleLabelGraphSageTrain extends GraphSageTrain {
         Graph graph,
         NodeTranslator nodeTranslator,
         GraphSageTrainParameters parameters,
-        ExecutorService executor,
         String gdsVersion,
         GraphSageTrainConfig config
     ) {
@@ -63,7 +59,6 @@ public class SingleLabelGraphSageTrain extends GraphSageTrain {
         this.graph = graph;
         this.nodeTranslator = nodeTranslator;
         this.parameters = parameters;
-        this.executor = executor;
         this.gdsVersion = gdsVersion;
         this.config = config;
     }
@@ -77,7 +72,6 @@ public class SingleLabelGraphSageTrain extends GraphSageTrain {
             log,
             parameters,
             featureDimension,
-            executor,
             progressTracker,
             terminationFlag
         );

@@ -34,7 +34,6 @@ import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class GraphSageEmbeddingsGenerator {
@@ -43,7 +42,6 @@ public class GraphSageEmbeddingsGenerator {
     private final Concurrency concurrency;
     private final FeatureFunction featureFunction;
     private final long randomSeed;
-    private final ExecutorService executor;
     private final ProgressTracker progressTracker;
     private final TerminationFlag terminationFlag;
 
@@ -53,7 +51,6 @@ public class GraphSageEmbeddingsGenerator {
         Concurrency concurrency,
         FeatureFunction featureFunction,
         Optional<Long> randomSeed,
-        ExecutorService executor,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
@@ -62,7 +59,6 @@ public class GraphSageEmbeddingsGenerator {
         this.concurrency = concurrency;
         this.featureFunction = featureFunction;
         this.randomSeed = randomSeed.orElseGet(() -> ThreadLocalRandom.current().nextLong());
-        this.executor = executor;
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
     }
@@ -87,7 +83,6 @@ public class GraphSageEmbeddingsGenerator {
         RunWithConcurrency.builder()
             .concurrency(concurrency)
             .tasks(tasks)
-            .executor(executor)
             .run();
 
         progressTracker.endSubTask();

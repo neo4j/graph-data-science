@@ -22,7 +22,6 @@ package org.neo4j.gds.applications.algorithms.embeddings;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.compat.GdsVersionInfoProvider;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.embeddings.graphsage.algo.GraphSageTrain;
 import org.neo4j.gds.embeddings.graphsage.algo.GraphSageTrainConfig;
@@ -55,7 +54,6 @@ public class GraphSageTrainAlgorithmFactory {
             nodeTranslator,
             parameters,
             configuration.projectedFeatureDimension().orElseThrow(),
-            DefaultPool.INSTANCE,
             gdsVersion,
             configuration
         );
@@ -67,7 +65,6 @@ public class GraphSageTrainAlgorithmFactory {
             graph,
             nodeTranslator,
             parameters,
-            DefaultPool.INSTANCE,
             gdsVersion,
             configuration
         );

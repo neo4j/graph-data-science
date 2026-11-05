@@ -26,7 +26,6 @@ import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.loading.CSRGraphStore;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.embeddings.graphsage.algo.AggregatorType;
@@ -92,7 +91,6 @@ class GraphSageEmbeddingsGeneratorTest {
             Log.noOpLog(),
             parameters,
             featureDimension,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -107,7 +105,6 @@ class GraphSageEmbeddingsGeneratorTest {
             parameters.concurrency(),
             new SingleLabelFeatureFunction(),
             parameters.randomSeed(),
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -141,7 +138,6 @@ class GraphSageEmbeddingsGeneratorTest {
             weightedNodeTranslator,
             TrainConfigTransformer.toParameters(config),
             5,
-            DefaultPool.INSTANCE,
             testGdsVersion,
             config
         );
@@ -154,7 +150,6 @@ class GraphSageEmbeddingsGeneratorTest {
             config.concurrency(),
             model.data().featureFunction(),
             model.trainConfig().randomSeed(),
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -202,7 +197,6 @@ class GraphSageEmbeddingsGeneratorTest {
             filteredGraph,
             nodeTranslator,
             TrainConfigTransformer.toParameters(config),
-            DefaultPool.INSTANCE,
             testGdsVersion,
             config
         );
@@ -215,7 +209,6 @@ class GraphSageEmbeddingsGeneratorTest {
             config.concurrency(),
             model.data().featureFunction(),
             model.trainConfig().randomSeed(),
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
