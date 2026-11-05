@@ -27,7 +27,6 @@ import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.beta.generator.RandomGraphGenerator;
 import org.neo4j.gds.beta.generator.RelationshipDistribution;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
@@ -84,7 +83,7 @@ class SelectionStrategyTest {
     @Test
     void selectAll() {
         SelectionStrategy selectionStrategy = new FullSelectionStrategy();
-        selectionStrategy.init(graph, DefaultPool.INSTANCE, new Concurrency(1));
+        selectionStrategy.init(graph, new Concurrency(1));
         assertEquals(graph.nodeCount(), samplingSize(selectionStrategy));
     }
 
@@ -92,7 +91,7 @@ class SelectionStrategyTest {
     @ValueSource(longs = {0, 1, 2, 10, 11})
     void selectSamplingSize(long samplingSize) {
         SelectionStrategy selectionStrategy = new RandomDegreeSelectionStrategy(samplingSize);
-        selectionStrategy.init(graph, DefaultPool.INSTANCE, new Concurrency(1));
+        selectionStrategy.init(graph, new Concurrency(1));
         assertEquals(samplingSize, samplingSize(selectionStrategy));
     }
 
@@ -106,16 +105,16 @@ class SelectionStrategyTest {
             .build()
             .generate();
         SelectionStrategy selectionStrategy = new RandomDegreeSelectionStrategy(samplingSize, Optional.of(42L));
-        selectionStrategy.init(graph, DefaultPool.INSTANCE, new Concurrency(4));
+        selectionStrategy.init(graph, new Concurrency(4));
         assertEquals(samplingSize, samplingSize(selectionStrategy));
     }
 
     @Test
     void selectSamplingSizeWithSeed() {
         SelectionStrategy selectionStrategy = new RandomDegreeSelectionStrategy(3, Optional.of(42L));
-        selectionStrategy.init(graph, DefaultPool.INSTANCE, new Concurrency(1));
+        selectionStrategy.init(graph, new Concurrency(1));
         assertEquals(3, samplingSize(selectionStrategy));
-        selectionStrategy.init(graph, DefaultPool.INSTANCE, new Concurrency(1));
+        selectionStrategy.init(graph, new Concurrency(1));
 
         Assertions.assertThat(LongStream.range(0, 3).map(__ -> selectionStrategy.next())).containsExactly(
             mappedIdFunction.of("k"),
@@ -127,27 +126,27 @@ class SelectionStrategyTest {
     @Test
     void neverIncludeZeroDegNodesIfBetterChoicesExist() {
         SelectionStrategy selectionStrategy = new RandomDegreeSelectionStrategy(1);
-        selectionStrategy.init(zeroDegreeGraph, DefaultPool.INSTANCE, new Concurrency(1));
+        selectionStrategy.init(zeroDegreeGraph, new Concurrency(1));
         assertEquals(1, samplingSize(selectionStrategy));
-        selectionStrategy.init(zeroDegreeGraph, DefaultPool.INSTANCE, new Concurrency(1));
+        selectionStrategy.init(zeroDegreeGraph, new Concurrency(1));
         assertEquals(zeroDegreeMappedIdFunction.of("a"), selectionStrategy.next());
     }
 
     @Test
     void not100PercentLikelyUnlessMaxDegNode() {
         SelectionStrategy selectionStrategy = new RandomDegreeSelectionStrategy(1, Optional.of(42L));
-        selectionStrategy.init(maxDegreeGraph, DefaultPool.INSTANCE, new Concurrency(1));
+        selectionStrategy.init(maxDegreeGraph, new Concurrency(1));
         assertEquals(1, samplingSize(selectionStrategy));
-        selectionStrategy.init(maxDegreeGraph, DefaultPool.INSTANCE, new Concurrency(1));
+        selectionStrategy.init(maxDegreeGraph, new Concurrency(1));
         assertEquals(maxDegreeMappedIdFunction.of("b"), selectionStrategy.next());
     }
 
     @Test
     void selectHighDegreeNode() {
         SelectionStrategy selectionStrategy = new RandomDegreeSelectionStrategy(1);
-        selectionStrategy.init(graph, DefaultPool.INSTANCE, new Concurrency(1));
+        selectionStrategy.init(graph, new Concurrency(1));
         assertEquals(1, samplingSize(selectionStrategy));
-        selectionStrategy.init(graph, DefaultPool.INSTANCE, new Concurrency(1));
+        selectionStrategy.init(graph, new Concurrency(1));
         var isA = selectionStrategy.next();
         var isB = selectionStrategy.next();
         assertTrue(isA != SelectionStrategy.NONE_SELECTED || isB != SelectionStrategy.NONE_SELECTED);

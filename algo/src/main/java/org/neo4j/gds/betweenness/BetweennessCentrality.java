@@ -87,7 +87,7 @@ public class BetweennessCentrality implements Algorithm<BetwennessCentralityResu
         this.nodeCount = graph.nodeCount();
         this.centrality = HugeAtomicDoubleArray.of(nodeCount, ParallelDoublePageCreator.passThrough(concurrency));
         this.selectionStrategy = selectionStrategy;
-        this.selectionStrategy.init(graph, DefaultPool.INSTANCE, concurrency);
+        this.selectionStrategy.init(graph, concurrency);
         this.divisor = graph.schema().isUndirected() ? 2.0 : 1.0;
         this.traverserFactory = traverserFactory;
     }
