@@ -51,7 +51,7 @@ final class ArrayNodeTranslatorBuilderOps {
             internalToOriginalIds
         );
 
-        return new ArrayIdMap(
+        return new ArrayNodeTranslator(
             internalToOriginalIds,
             originalToInternalIds,
             nodeCount,

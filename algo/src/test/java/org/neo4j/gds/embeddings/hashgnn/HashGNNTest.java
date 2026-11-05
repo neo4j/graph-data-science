@@ -37,7 +37,7 @@ import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.hsa.HugeSparseLongArray;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.loading.ArrayIdMap;
+import org.neo4j.gds.core.loading.ArrayNodeTranslator;
 import org.neo4j.gds.core.loading.LabelInformationBuilders;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.core.loading.construction.RelationshipsBuilder;
@@ -502,7 +502,7 @@ class HashGNNTest {
             firstOriginalToMappedBuilder.set(nodeId, nodeId);
         }
         var firstIdMap = NodeStore.of(
-            new ArrayIdMap(
+            new ArrayNodeTranslator(
                 firstMappedToOriginal,
                 firstOriginalToMappedBuilder.build(),
                 nodeCount,
@@ -527,7 +527,7 @@ class HashGNNTest {
         }
 
         var secondIdMap = NodeStore.of(
-            new ArrayIdMap(
+            new ArrayNodeTranslator(
                 secondMappedToOriginal,
                 secondOriginalToMappedBuilder.build(),
                 nodeCount,

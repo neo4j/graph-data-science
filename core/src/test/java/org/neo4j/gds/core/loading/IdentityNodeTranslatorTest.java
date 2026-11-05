@@ -20,6 +20,7 @@
 package org.neo4j.gds.core.loading;
 
 import org.junit.jupiter.api.Test;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.core.IdentityNodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
@@ -71,7 +72,7 @@ class IdentityNodeTranslatorTest {
     void builder() {
         var nodeCount = 10;
         var nodeIds = LongStream.range(0, nodeCount).toArray();
-        var builder = new IdentityIdMapBuilder();
+        var builder = new IdentityNodeTranslatorBuilder();
 
         builder.allocate(nodeIds.length).insert(nodeIds);
 
@@ -82,5 +83,12 @@ class IdentityNodeTranslatorTest {
         for (var nodeId : nodeIds) {
             assertThat(nodeTranslator.toOriginalNodeId(nodeId)).isEqualTo(nodeId);
         }
+    }
+
+    private static NodeStore create(int nodeCount) {
+        return NodeStore.of(
+            new IdentityNodeTranslator(nodeCount),
+            LabelInformationBuilders.allNodes().build(nodeCount, id -> id)
+        );
     }
 }

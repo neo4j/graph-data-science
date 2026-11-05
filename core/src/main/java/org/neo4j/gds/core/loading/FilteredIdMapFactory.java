@@ -59,6 +59,6 @@ public final class FilteredIdMapFactory {
             filteredToRoot
         );
 
-        return new ArrayIdMap(filteredToRoot, rootToFiltered, filteredNodeCount, highestRootMappedId);
+        return new ArrayNodeTranslator(filteredToRoot, rootToFiltered, filteredNodeCount, highestRootMappedId);
     }
 }

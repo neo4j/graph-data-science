@@ -35,7 +35,7 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class ArrayIdMapFilterTest {
+class ArrayNodeTranslatorFilterTest {
     private static final NodeLabel A = NodeLabel.of("A");
     private static final NodeLabel B = NodeLabel.of("B");
     private static final NodeLabel C = NodeLabel.of("C");

@@ -36,10 +36,10 @@ import org.neo4j.gds.mem.MemoryRange;
  * This is basically a long to int mapper. It sorts the id's in ascending order so its
  * guaranteed that there is no ID greater then nextGraphId / capacity
  */
-public class ArrayIdMap implements FilterableNodeTranslator {
+public class ArrayNodeTranslator implements FilterableNodeTranslator {
 
     private static final MemoryEstimation ESTIMATION = MemoryEstimations
-        .builder(ArrayIdMap.class)
+        .builder(ArrayNodeTranslator.class)
         .perNode("Neo4j identifiers", HugeLongArray::memoryEstimation)
         .rangePerGraphDimension(
             "Mapping from Neo4j identifiers to internal identifiers",
@@ -68,7 +68,7 @@ public class ArrayIdMap implements FilterableNodeTranslator {
     /**
      * initialize the map with pre-built sub arrays
      */
-    public ArrayIdMap(
+    public ArrayNodeTranslator(
         HugeLongArray internalToOriginalIds,
         HugeSparseLongArray originalToInternalIds,
         long nodeCount,
@@ -133,7 +133,7 @@ public class ArrayIdMap implements FilterableNodeTranslator {
             filteredToRoot
         );
 
-        return new ArrayIdMap(
+        return new ArrayNodeTranslator(
             filteredToRoot,
             rootToFiltered,
             filteredNodeCount,

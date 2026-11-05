@@ -37,7 +37,7 @@ import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.collections.hsa.HugeSparseLongArray;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.loading.ArrayIdMap;
+import org.neo4j.gds.core.loading.ArrayNodeTranslator;
 import org.neo4j.gds.core.loading.LabelInformationBuilders;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.core.loading.construction.RelationshipsBuilder;
@@ -1193,7 +1193,7 @@ class FastRPTest {
         }
 
         NodeStore secondIdMap = NodeStore.of(
-            new ArrayIdMap(
+            new ArrayNodeTranslator(
                 secondMappedToOriginal,
                 secondOriginalToMappedBuilder.build(),
                 nodeCount,

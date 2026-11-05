@@ -30,13 +30,13 @@ import java.util.concurrent.atomic.LongAdder;
  * Builds a {@link NodeStore} backed by an {@link IdentityNodeTranslator}. Only counts the
  * inserted nodes, so the inserted ids must already form the dense id space {@code 0..n-1}.
  */
-public final class IdentityIdMapBuilder implements NodeTranslatorBuilder {
+public final class IdentityNodeTranslatorBuilder implements NodeTranslatorBuilder {
 
     public static final String ID = "identity";
 
     private final LongAdder nodeCount;
 
-    public IdentityIdMapBuilder() {
+    public IdentityNodeTranslatorBuilder() {
         this.nodeCount = new LongAdder();
     }
 

@@ -61,7 +61,7 @@ public final class LazyIdMapBuilder implements PartialNodeTranslator {
             // identity inner builder keeps those two id spaces aligned; a reordering builder
             // (e.g. the array-based default under concurrency) would mis-attribute labels and
             // properties to the wrong nodes.
-            .idMapBuilderType(IdentityIdMapBuilder.ID)
+            .idMapBuilderType(IdentityNodeTranslatorBuilder.ID)
             .concurrency(concurrency)
             .hasLabelInformation(hasLabelInformation)
             .deduplicateIds(false)
