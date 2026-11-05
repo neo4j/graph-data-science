@@ -27,6 +27,7 @@ import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.api.properties.relationships.PropertyCursor;
 import org.neo4j.gds.api.schema.Direction;
 import org.neo4j.gds.beta.generator.RandomGraphGenerator;
@@ -96,9 +97,9 @@ class UndirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
         double negativeSamplingRatio = 1.0;
         var splitter = new UndirectedEdgeSplitter(
             Optional.of(1337L),
-            graphStore.nodeCount(),
-            graphStore.nodes().rootNodeMapping(),
-            graphStore.nodes().rootNodeMapping(),
+            graph.nodeCount(),
+            RootNodeMapping.identity(graph.nodeCount()),
+            RootNodeMapping.identity(graph.nodeCount()),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)
@@ -127,9 +128,9 @@ class UndirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
     void splitMultiGraph() {
         var splitter = new DirectedEdgeSplitter(
             Optional.of(-1L),
-            multiGraphStore.nodeCount(),
-            multiGraphStore.nodes().rootNodeMapping(),
-            multiGraphStore.nodes().rootNodeMapping(),
+            multiGraph.nodeCount(),
+            RootNodeMapping.identity(multiGraph.nodeCount()),
+            RootNodeMapping.identity(multiGraph.nodeCount()),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)
@@ -284,9 +285,9 @@ class UndirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
     void negativeEdgeSampling() {
         var splitter = new UndirectedEdgeSplitter(
             Optional.of(42L),
-            graphStore.nodeCount(),
-            graphStore.nodes().rootNodeMapping(),
-            graphStore.nodes().rootNodeMapping(),
+            graph.nodeCount(),
+            RootNodeMapping.identity(graph.nodeCount()),
+            RootNodeMapping.identity(graph.nodeCount()),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)
@@ -378,9 +379,9 @@ class UndirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
     void samplesWithinBounds() {
         var splitter = new UndirectedEdgeSplitter(
             Optional.of(42L),
-            graphStore.nodeCount(),
-            graphStore.nodes().rootNodeMapping(),
-            graphStore.nodes().rootNodeMapping(),
+            graph.nodeCount(),
+            RootNodeMapping.identity(graph.nodeCount()),
+            RootNodeMapping.identity(graph.nodeCount()),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)
@@ -394,9 +395,9 @@ class UndirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
     void shouldPreserveRelationshipWeights() {
         var splitter = new UndirectedEdgeSplitter(
             Optional.of(42L),
-            graphStore.nodeCount(),
-            graphStore.nodes().rootNodeMapping(),
-            graphStore.nodes().rootNodeMapping(),
+            graph.nodeCount(),
+            RootNodeMapping.identity(graph.nodeCount()),
+            RootNodeMapping.identity(graph.nodeCount()),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)
@@ -424,9 +425,9 @@ class UndirectedEdgeSplitterTest extends EdgeSplitterBaseTest {
     void zeroNegativeSamples() {
         var splitter = new UndirectedEdgeSplitter(
             Optional.of(1337L),
-            graphStore.nodeCount(),
-            graphStore.nodes().rootNodeMapping(),
-            graphStore.nodes().rootNodeMapping(),
+            graph.nodeCount(),
+            RootNodeMapping.identity(graph.nodeCount()),
+            RootNodeMapping.identity(graph.nodeCount()),
             RelationshipType.of("SELECTED"),
             RelationshipType.of("REMAINING"),
             new Concurrency(4)

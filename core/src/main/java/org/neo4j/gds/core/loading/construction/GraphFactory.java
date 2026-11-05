@@ -330,8 +330,8 @@ public final class GraphFactory {
      * will be used.
      */
     @Deprecated
-    public static HugeGraph create(Nodes idMap, SingleTypeRelationships relationships) {
-        var nodeSchema = idMap.labelInformation()
+    public static HugeGraph create(Nodes nodes, SingleTypeRelationships relationships) {
+        var nodeSchema = nodes.labelInformation()
             .availableNodeLabels()
             .stream()
             .map(NodeLabel::name)
@@ -352,8 +352,8 @@ public final class GraphFactory {
 
         return create(
             MutableGraphSchema.of(nodeSchema, relationshipSchema),
-            idMap.rootNodeMapping().rootNodeCount(),
-            idMap.labelInformation(),
+            nodes.nodeCount(),
+            nodes.labelInformation(),
             Map.of(),
             relationships
         );

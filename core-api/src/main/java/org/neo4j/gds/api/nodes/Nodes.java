@@ -53,10 +53,6 @@ public final class Nodes implements NodeIterator {
         return this.nodeTranslator.nodeCount();
     }
 
-    public RootNodeMapping rootNodeMapping() {
-        return RootNodeMapping.identity(nodeCount());
-    }
-
     public NodeTranslator nodeTranslator() {
         return nodeTranslator;
     }

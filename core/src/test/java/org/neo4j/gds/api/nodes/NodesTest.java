@@ -105,8 +105,6 @@ class NodesTest {
         assertThat(idMap.nodeTranslator().toOriginalNodeId(4)).isEqualTo(104);
         assertThat(idMap.nodeTranslator().containsOriginalId(104)).isTrue();
         assertThat(idMap.nodeTranslator().highestOriginalId()).isEqualTo(109);
-        assertThat(idMap.rootNodeMapping().rootNodeCount()).isEqualTo(10);
-        assertThat(idMap.rootNodeMapping().toRootNodeId(7)).isEqualTo(7);
         assertThat(idMap.labelInformation().availableNodeLabels()).containsExactlyInAnyOrder(A, B);
         assertThat(idMap.labelInformation().hasLabel(4, A)).isTrue();
         assertThat(idMap.labelInformation().nodeCountForLabel(A)).isEqualTo(5);

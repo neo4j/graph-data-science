@@ -174,31 +174,6 @@ public abstract class IdMapBuilderTest {
     }
 
     @Property(tries = TRIES)
-    void testToRootNodeId(
-        @ForAll("nodeCounts") int nodeCount,
-        @ForAll("idOffsets") int idOffset,
-        @ForAll("concurrencies") Concurrency concurrency,
-        @ForAll long seed
-    ) {
-        var originalIds = generateShuffledIds(idOffset, nodeCount, seed);
-        var idMap = buildIdMapFrom(originalIds, concurrency);
-        var rootNodeIds = new long[originalIds.length];
-        var actualNodeCount = idMap.nodeCount();
-
-        Arrays.fill(rootNodeIds, NOT_FOUND);
-
-        for (int mappedId = 0; mappedId < originalIds.length; mappedId++) {
-            var rootNodeId = idMap.rootNodeMapping().toRootNodeId(mappedId);
-            assertThat(rootNodeId).isNotEqualTo(NOT_FOUND);
-            rootNodeIds[mappedId] = rootNodeId;
-        }
-
-        Arrays.sort(rootNodeIds);
-        assertThat(rootNodeIds).doesNotHaveDuplicates();
-        assertThat(rootNodeIds[rootNodeIds.length - 1]).isEqualTo(actualNodeCount - 1);
-    }
-
-    @Property(tries = TRIES)
     void testToOriginalNodeId(
         @ForAll("nodeCounts") int nodeCount,
         @ForAll("idOffsets") int idOffset,

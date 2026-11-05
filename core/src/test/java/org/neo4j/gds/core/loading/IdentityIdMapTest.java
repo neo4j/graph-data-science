@@ -45,7 +45,6 @@ class IdentityIdMapTest {
         var idMap = create(nodeCount);
         for (long i = 0; i < nodeCount; i++) {
             assertEquals(i, idMap.nodeTranslator().toOriginalNodeId(i));
-            assertEquals(i, idMap.rootNodeMapping().toRootNodeId(i));
             assertEquals(i, idMap.nodeTranslator().toMappedNodeId(i));
         }
     }
