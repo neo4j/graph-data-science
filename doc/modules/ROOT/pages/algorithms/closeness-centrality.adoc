@@ -315,7 +315,7 @@ YIELD nodeCount, relationshipCount, bytesMin, bytesMax, requiredMemory
 [opts="header"]
 |===
 | nodeCount | relationshipCount | bytesMin | bytesMax | requiredMemory
-| 5        | 8                 | 1504       | 1504       | "1504 Bytes"
+| 5        | 8                 | 1496       | 1496       | "1496 Bytes"
 |===
 --
 

@@ -132,9 +132,7 @@ public class CentralityAlgorithms {
         ClosenessCentralityParameters parameters,
         ProgressTracker progressTracker
     ) {
-        return ClosenessCentrality
-            .create(graph, parameters, DefaultPool.INSTANCE, progressTracker, terminationFlag)
-            .compute();
+        return ClosenessCentrality.create(graph, parameters, progressTracker, terminationFlag).compute();
     }
 
     DegreeCentralityResult degreeCentrality(
