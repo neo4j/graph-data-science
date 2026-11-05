@@ -29,7 +29,6 @@ import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 
 import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
@@ -56,14 +55,12 @@ public class Wcc implements Algorithm<DisjointSetStruct> {
     private final ProgressTracker progressTracker;
     private final TerminationFlag terminationFlag;
     private final WccParameters parameters;
-    private final ExecutorService executorService;
     private final long batchSize;
 
     private final Graph graph;
 
     public Wcc(
         Graph graph,
-        ExecutorService executor,
         int minBatchSize,
         WccParameters parameters,
         ProgressTracker progressTracker,
@@ -73,8 +70,6 @@ public class Wcc implements Algorithm<DisjointSetStruct> {
         this.terminationFlag = terminationFlag;
         this.graph = graph;
         this.parameters = parameters;
-
-        this.executorService = executor;
 
         this.batchSize = ParallelUtil.adjustedBatchSize(
             graph.nodeCount(),
@@ -112,8 +107,7 @@ public class Wcc implements Algorithm<DisjointSetStruct> {
                 parameters.concurrency(),
                 threshold(),
                 terminationFlag,
-                progressTracker,
-                executorService
+                progressTracker
             ).compute();
         } else {
             new UnsampledStrategy(
@@ -122,8 +116,7 @@ public class Wcc implements Algorithm<DisjointSetStruct> {
                 batchSize,
                 threshold(),
                 terminationFlag,
-                progressTracker,
-                executorService
+                progressTracker
             ).compute();
         }
 

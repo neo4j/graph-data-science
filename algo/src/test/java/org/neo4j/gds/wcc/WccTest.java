@@ -38,7 +38,6 @@ import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.TestProgressTrackerHelper;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.utils.paged.dss.DisjointSetStruct;
 import org.neo4j.gds.extension.GdlExtension;
@@ -244,7 +243,6 @@ class WccTest {
     DisjointSetStruct run(Graph graph, WccParameters parameters, int concurrency) {
         return new Wcc(
             graph,
-            DefaultPool.INSTANCE,
             communitySize() / concurrency,
             parameters,
             ProgressTracker.NULL_TRACKER,
@@ -378,7 +376,6 @@ class WccTest {
 
         var wcc = new Wcc(
             graph,
-            DefaultPool.INSTANCE,
             ParallelUtil.DEFAULT_BATCH_SIZE,
             parameters,
             progressTracker,

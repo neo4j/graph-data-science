@@ -25,6 +25,7 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.properties.relationships.RelationshipConsumer;
 import org.neo4j.gds.api.properties.relationships.RelationshipWithPropertyConsumer;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.utils.paged.dss.DisjointSetStruct;
 import org.neo4j.gds.core.utils.partition.Partition;
@@ -35,7 +36,6 @@ import org.neo4j.gds.termination.TerminationFlag;
 import java.util.List;
 import java.util.Optional;
 import java.util.SplittableRandom;
-import java.util.concurrent.ExecutorService;
 import java.util.function.Function;
 import java.util.function.LongConsumer;
 import java.util.stream.Collectors;
@@ -61,7 +61,6 @@ final class SampledStrategy {
 
     private final TerminationFlag terminationFlag;
     private final ProgressTracker progressTracker;
-    private final ExecutorService executorService;
 
     SampledStrategy(
         Graph graph,
@@ -69,8 +68,7 @@ final class SampledStrategy {
         Concurrency concurrency,
         Optional<Double> threshold,
         TerminationFlag terminationFlag,
-        ProgressTracker progressTracker,
-        ExecutorService executorService
+        ProgressTracker progressTracker
     ) {
         this.graph = graph;
         this.disjointSetStruct = disjointSetStruct;
@@ -78,7 +76,6 @@ final class SampledStrategy {
         this.threshold = threshold;
         this.terminationFlag = terminationFlag;
         this.progressTracker = progressTracker;
-        this.executorService = executorService;
     }
 
     void compute() {
@@ -118,7 +115,7 @@ final class SampledStrategy {
             ))
             .collect(Collectors.toList());
 
-        ParallelUtil.run(tasks, executorService);
+        ParallelUtil.run(tasks, DefaultPool.INSTANCE);
     }
 
     /**
@@ -174,7 +171,7 @@ final class SampledStrategy {
                 terminationFlag
             ))
             .collect(Collectors.toList());
-        ParallelUtil.run(tasks, executorService);
+        ParallelUtil.run(tasks, DefaultPool.INSTANCE);
     }
 
     static class SamplingTask implements Runnable, RelationshipConsumer {

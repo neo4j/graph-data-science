@@ -22,6 +22,7 @@ package org.neo4j.gds.wcc;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.properties.relationships.RelationshipConsumer;
 import org.neo4j.gds.api.properties.relationships.RelationshipWithPropertyConsumer;
+import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.utils.paged.dss.DisjointSetStruct;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
@@ -29,7 +30,6 @@ import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.ArrayList;
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 
 import static org.neo4j.gds.termination.TerminationFlag.RUN_CHECK_NODE_COUNT;
 
@@ -44,7 +44,6 @@ final class UnsampledStrategy {
 
     private final TerminationFlag terminationFlag;
     private final ProgressTracker progressTracker;
-    private final ExecutorService executorService;
 
     UnsampledStrategy(
         Graph graph,
@@ -52,8 +51,7 @@ final class UnsampledStrategy {
         long batchSize,
         Optional<Double> threshold,
         TerminationFlag terminationFlag,
-        ProgressTracker progressTracker,
-        ExecutorService executorService
+        ProgressTracker progressTracker
     ) {
         this.graph = graph;
         this.disjointSetStruct = disjointSetStruct;
@@ -62,7 +60,6 @@ final class UnsampledStrategy {
         this.threshold = threshold;
         this.terminationFlag = terminationFlag;
         this.progressTracker = progressTracker;
-        this.executorService = executorService;
     }
 
     void compute() {
@@ -82,7 +79,7 @@ final class UnsampledStrategy {
 
             tasks.add(unionTask);
         }
-        ParallelUtil.run(tasks, executorService);
+        ParallelUtil.run(tasks, DefaultPool.INSTANCE);
     }
 
     static class UnionTask implements Runnable, RelationshipConsumer {
