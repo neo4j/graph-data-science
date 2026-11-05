@@ -22,6 +22,7 @@ package org.neo4j.gds.core.loading;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.NodeLabel;
+import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.nodes.RootNodeMapping;
@@ -51,7 +52,8 @@ class ArrayIdMapFilterTest {
         var lib = LabelInformationBuilders.multiLabelWithCapacity(10);
         for (long original = 100; original <= 109; original++)
             lib.addNodeIdToLabel(original % 2 == 0 ? A : B, original);
-        this.rootIdMap = builder.build(lib, 109, CONCURRENCY);
+        var rootTranslator = builder.build( 109, CONCURRENCY);
+        this.rootIdMap = NodeStore.of(rootTranslator, lib.build(rootTranslator));
         this.filtered = NodeFiltering
             .filterByLabels(rootIdMap, List.of(A), CONCURRENCY)
             .orElseThrow();
@@ -97,12 +99,14 @@ class ArrayIdMapFilterTest {
         lib.addNodeIdToLabel(B, 1);
         lib.addNodeIdToLabel(B, 5);
         lib.addNodeIdToLabel(C, 3);
-        var localRootIdMap = builder.build(lib, 5, CONCURRENCY);
+        var localNodeTranslator = builder.build( 5, CONCURRENCY);
+        var localLabelInformation = lib.build(localNodeTranslator);
+
 
         // keep A and B -> root id 3 (only C) is filtered out, so filtered ids shift:
         // root 0,1,2 -> 0,1,2 ; root 4 -> 3 ; root 5 -> 4
         var filteredNodes = NodeFiltering.filterByLabels(
-            localRootIdMap,
+            NodeStore.of(localNodeTranslator, localLabelInformation),
             List.of(A, B),
             CONCURRENCY
         ).orElseThrow();
@@ -127,10 +131,11 @@ class ArrayIdMapFilterTest {
     void shouldReturnEmptyForEmptyLabelInformation() {
         var b = ArrayIdMapBuilder.of(2);
         b.allocate(2).insert(new long[]{0, 1});
-        var idMap = b.build(LabelInformationBuilders.allNodes(), 1, CONCURRENCY);
+        var nodeTranslator = b.build( 1, CONCURRENCY);
+        var labelInformation = LabelInformationBuilders.allNodes().build(nodeTranslator);
         assertThat(
             NodeFiltering.filterByLabels(
-                idMap,
+                NodeStore.of(nodeTranslator, labelInformation),
                 List.of(NodeLabel.ALL_NODES),
                 CONCURRENCY
             )

@@ -75,14 +75,12 @@ class IdentityNodeTranslatorTest {
 
         builder.allocate(nodeIds.length).insert(nodeIds);
 
-        var nodes = builder.build(LabelInformationBuilders.allNodes(), nodeCount - 1, new Concurrency(1));
+        var nodeTranslator = builder.build(nodeCount - 1, new Concurrency(1));
 
-        assertThat(nodes.nodeCount()).isEqualTo(nodeCount);
-        // The builder id selects the builder; the persisted id map type is the translator's.
-        assertThat(nodes.nodeTranslator().typeId()).isEqualTo(IdentityNodeTranslator.ID);
+        assertThat(nodeTranslator.nodeCount()).isEqualTo(nodeCount);
 
         for (var nodeId : nodeIds) {
-            assertThat(nodes.nodeTranslator().toOriginalNodeId(nodeId)).isEqualTo(nodeId);
+            assertThat(nodeTranslator.toOriginalNodeId(nodeId)).isEqualTo(nodeId);
         }
     }
 }

@@ -19,9 +19,8 @@
  */
 package org.neo4j.gds.core.loading;
 
-import org.neo4j.gds.api.NodeIdMapper;
-import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.NodeStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.IdentityNodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
@@ -57,15 +56,8 @@ public final class IdentityIdMapBuilder implements IdMapBuilder {
     }
 
     @Override
-    public NodeStore build(
-        LabelInformation.Builder labelInformationBuilder,
-        long highestNodeId,
-        Concurrency concurrency
-    ) {
+    public NodeTranslator build(long highestNodeId, Concurrency concurrency) {
         var nodeCount = this.nodeCount.longValue();
-        // The id map is identity, so label bit sets are already keyed by the mapped id and can
-        // be built without remapping (see LabelInformation.Builder.IDENTITY).
-        var labelInformation = labelInformationBuilder.build(nodeCount, NodeIdMapper.IDENTITY);
-        return NodeStore.of(new IdentityNodeTranslator(nodeCount), labelInformation);
+        return new IdentityNodeTranslator(nodeCount);
     }
 }

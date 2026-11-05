@@ -77,5 +77,9 @@ public interface LabelInformation {
         void addNodeIdToLabel(NodeLabel nodeLabel, long nodeId);
 
         LabelInformation build(long nodeCount, NodeIdMapper mappedIdFn);
+
+        default LabelInformation build(NodeTranslator nodeTranslator) {
+            return build(nodeTranslator.nodeCount(), nodeTranslator::toMappedNodeId);
+        }
     }
 }

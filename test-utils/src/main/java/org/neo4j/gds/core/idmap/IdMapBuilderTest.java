@@ -221,13 +221,13 @@ public abstract class IdMapBuilderTest {
 
         ParallelUtil.run(tasks);
 
-        var idMap = idMapBuilder.build(LabelInformationBuilders.allNodes(), highestOriginalId, concurrency);
+        var nodeTranslator = idMapBuilder.build(highestOriginalId, concurrency);
 
-        assertThat(idMap.nodeCount()).as("node count").isEqualTo(nodeCount);
-        assertThat(idMap.nodeTranslator().highestOriginalId()).as("highest original id").isEqualTo(highestOriginalId);
+        assertThat(nodeTranslator.nodeCount()).as("node count").isEqualTo(nodeCount);
+        assertThat(nodeTranslator.highestOriginalId()).as("highest original id").isEqualTo(highestOriginalId);
 
         for (long originalId : originalIds) {
-            assertThat(idMap.nodeTranslator().containsOriginalId(originalId)).as("contains original id " + originalId)
+            assertThat(nodeTranslator.containsOriginalId(originalId)).as("contains original id " + originalId)
                 .isTrue();
         }
     }
@@ -270,7 +270,7 @@ public abstract class IdMapBuilderTest {
         return builder(highestOriginalId + 1, concurrency);
     }
 
-    record IdMapAndHighestId(
+    record NodeStoreAndHighestId(
         NodeStore idMap,
         long highestOriginalId
     ) {
@@ -280,11 +280,11 @@ public abstract class IdMapBuilderTest {
         return buildFrom(originalIds, concurrency).idMap();
     }
 
-    private IdMapAndHighestId buildFrom(long[] originalIds, Concurrency concurrency) {
+    private NodeStoreAndHighestId buildFrom(long[] originalIds, Concurrency concurrency) {
         return buildFromWithLabels(originalIds, concurrency, Optional.empty());
     }
 
-    private IdMapAndHighestId buildFromWithLabels(
+    private NodeStoreAndHighestId buildFromWithLabels(
         long[] originalIds,
         Concurrency concurrency,
         IntFunction<List<NodeLabel>> labelFn
@@ -292,7 +292,7 @@ public abstract class IdMapBuilderTest {
         return buildFromWithLabels(originalIds, concurrency, Optional.ofNullable(labelFn));
     }
 
-    private IdMapAndHighestId buildFromWithLabels(
+    private NodeStoreAndHighestId buildFromWithLabels(
         long[] originalIds,
         Concurrency concurrency,
         Optional<IntFunction<List<NodeLabel>>> labelFn
@@ -316,8 +316,12 @@ public abstract class IdMapBuilderTest {
             return multiLabelBuilder;
         }).orElseGet(LabelInformationBuilders::allNodes);
 
-        return new IdMapAndHighestId(
-            builder.build(labelInformationBuilder, highestOriginalId, concurrency),
+        var nodeTranslator = builder.build(highestOriginalId, concurrency);
+        var labelInformation = labelInformationBuilder.build(nodeTranslator.nodeCount(), nodeTranslator::toMappedNodeId);
+
+
+        return new NodeStoreAndHighestId(
+            NodeStore.of(nodeTranslator, labelInformation),
             highestOriginalId
         );
     }

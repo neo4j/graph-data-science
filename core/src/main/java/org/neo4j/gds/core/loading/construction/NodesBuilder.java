@@ -21,6 +21,7 @@ package org.neo4j.gds.core.loading.construction;
 
 import org.neo4j.gds.api.PropertyState;
 import org.neo4j.gds.api.nodes.LabelInformation;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodeProperty;
 import org.neo4j.gds.api.properties.nodes.NodePropertyStore;
@@ -50,7 +51,7 @@ public final class NodesBuilder implements NodesBuilderApi {
     private final long maxOriginalId;
     private final Concurrency concurrency;
 
-    private final IdMapBuilder idMapBuilder;
+    private final IdMapBuilder nodeTranslatorBuilder;
     private final Function<String, PropertyState> propertyStates;
     private final LabelInformation.Builder labelInformationBuilder;
 
@@ -63,7 +64,7 @@ public final class NodesBuilder implements NodesBuilderApi {
         long maxOriginalId,
         LabelInformation.Builder labelInformationBuilder,
         Concurrency concurrency,
-        IdMapBuilder idMapBuilder,
+        IdMapBuilder nodeTranslatorBuilder,
         boolean hasLabelInformation,
         boolean deduplicateIds,
         boolean usePooledBuilderProvider,
@@ -73,14 +74,14 @@ public final class NodesBuilder implements NodesBuilderApi {
         this.maxOriginalId = maxOriginalId;
         this.concurrency = concurrency;
         this.nodesBuilderContext = nodesBuilderContext;
-        this.idMapBuilder = idMapBuilder;
+        this.nodeTranslatorBuilder = nodeTranslatorBuilder;
         this.propertyStates = propertyInfo.propertyStateFunction();
         this.labelInformationBuilder = labelInformationBuilder;
 
         boolean hasProperties = propertyInfo.hasProperties();
         this.importedNodes = new LongAdder();
         var nodeImporter = new NodeImporter(
-            idMapBuilder,
+            nodeTranslatorBuilder,
             labelInformationBuilder,
             hasProperties
         );
@@ -136,12 +137,15 @@ public final class NodesBuilder implements NodesBuilderApi {
         // Flush remaining buffer contents
         this.localNodesBuilderProvider.close();
 
-        var idMap = this.idMapBuilder.build(labelInformationBuilder, highestNeoId, concurrency);
-        var nodeProperties = buildProperties(idMap.nodeTranslator());
-        var nodeSchema = buildNodeSchema(idMap.labelInformation(), nodeProperties);
+        var nodeTranslator = this.nodeTranslatorBuilder.build(highestNeoId, concurrency);
+        var labelInformation = labelInformationBuilder.build(nodeTranslator.nodeCount(), nodeTranslator::toMappedNodeId);
+        var nodeStore = NodeStore.of(nodeTranslator, labelInformation);
+
+        var nodeProperties = buildProperties(nodeTranslator);
+        var nodeSchema = buildNodeSchema(labelInformation, nodeProperties);
         var nodePropertyStore = new NodePropertyStore(nodeProperties);
 
-        return new Nodes(nodeSchema, idMap, nodePropertyStore);
+        return new Nodes(nodeSchema, nodeStore, nodePropertyStore);
     }
 
     private NodeSchema buildNodeSchema(

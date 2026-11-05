@@ -19,8 +19,7 @@
  */
 package org.neo4j.gds.core.loading;
 
-import org.neo4j.gds.api.nodes.NodeStore;
-import org.neo4j.gds.api.nodes.LabelInformation;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
 public interface IdMapBuilder {
@@ -28,7 +27,7 @@ public interface IdMapBuilder {
     /**
      * Instantiate an allocator that accepts exactly {@code batchLength} many original ids.
      * <p>
-     * Calling {@link org.neo4j.gds.core.loading.IdMapAllocator#insert(long[])} on the
+     * Calling {@link IdMapAllocator#insert(long[])} on the
      * returned allocator requires an array of length {@code batchLength}.
      * <p>
      * This method is thread-safe and intended to be called by multiple node importer threads.
@@ -37,8 +36,7 @@ public interface IdMapBuilder {
      */
     IdMapAllocator allocate(int batchLength);
 
-    NodeStore build(
-        LabelInformation.Builder labelInformationBuilder,
+    NodeTranslator build(
         long highestNodeId,
         Concurrency concurrency
     );

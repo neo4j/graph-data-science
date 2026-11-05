@@ -22,6 +22,7 @@ package org.neo4j.gds.core.loading;
 import org.jetbrains.annotations.NotNull;
 import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.nodes.LabelInformation;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.paged.HugeLongArrayBuilder;
@@ -57,15 +58,14 @@ public final class GrowingArrayIdMapBuilder implements IdMapBuilder {
     }
 
     @Override
-    public NodeStore build(
-        LabelInformation.Builder labelInformationBuilder,
+    public NodeTranslator build(
         long highestNodeId,
         Concurrency concurrency
     ) {
         allocators.close();
         long nodeCount = size();
         var graphIds = this.arrayBuilder.build(nodeCount);
-        return ArrayIdMapBuilderOps.build(graphIds, nodeCount, labelInformationBuilder, highestNodeId, concurrency);
+        return ArrayIdMapBuilderOps.build(graphIds, nodeCount, highestNodeId, concurrency);
     }
 
     public HugeLongArray array() {

@@ -36,10 +36,9 @@ import java.util.stream.LongStream;
 
 final class ArrayIdMapBuilderOps {
 
-    static NodeStore build(
+    static NodeTranslator build(
         HugeLongArray internalToOriginalIds,
         long nodeCount,
-        LabelInformation.Builder labelInformationBuilder,
         long highestNodeId,
         Concurrency concurrency
     ) {
@@ -54,15 +53,12 @@ final class ArrayIdMapBuilderOps {
             internalToOriginalIds
         );
 
-        var nodeTranslator = new ArrayIdMap(
+        return new ArrayIdMap(
             internalToOriginalIds,
             originalToInternalIds,
             nodeCount,
             highestNodeId
         );
-        var labelInformation = labelInformationBuilder.build(nodeCount, originalToInternalIds::get);
-
-        return NodeStore.of(nodeTranslator, labelInformation);
     }
 
     private static OptionalLong findMaxNodeId(HugeLongArray nodeIds) {

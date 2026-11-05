@@ -25,6 +25,7 @@ import org.neo4j.gds.PropertyMapping;
 import org.neo4j.gds.PropertyMappings;
 import org.neo4j.gds.api.PropertyState;
 import org.neo4j.gds.api.nodes.LabelInformation;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.IdMapBehaviorServiceProvider;
@@ -46,7 +47,7 @@ import java.util.concurrent.ExecutorService;
 
 final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference, Nodes> {
     private final Map<NodeLabel, PropertyMappings> propertyMappingsByLabel;
-    private final IdMapBuilder idMapBuilder;
+    private final IdMapBuilder nodeTranslatorBuilder;
     private final LabelInformation.Builder labelInformationBuilder;
     private final NativeNodePropertyImporter nodePropertyImporter;
 
@@ -119,7 +120,7 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
         Concurrency concurrency,
         LoadablePropertyMappings loadablePropertyMappings,
         NativeNodePropertyImporter nodePropertyImporter,
-        IdMapBuilder idMapBuilder,
+        IdMapBuilder nodeTranslatorBuilder,
         LabelInformation.Builder labelInformationBuilder
     ) {
         super(
@@ -135,7 +136,7 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
 
         this.propertyMappingsByLabel = loadablePropertyMappings.storedProperties();
         this.nodePropertyImporter = nodePropertyImporter;
-        this.idMapBuilder = idMapBuilder;
+        this.nodeTranslatorBuilder = nodeTranslatorBuilder;
         this.labelInformationBuilder = labelInformationBuilder;
     }
 
@@ -159,7 +160,7 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
         StoreScanner<NodeReference> storeScanner
     ) {
         var nodeImporter = new NodeImporter(
-            idMapBuilder,
+            nodeTranslatorBuilder,
             labelInformationBuilder,
             Optional.of(dimensions.tokenNodeLabelMapping()),
             nodePropertyImporter != null
@@ -179,18 +180,24 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
 
     @Override
     public Nodes build() {
-        var idMap = idMapBuilder.build(
-            labelInformationBuilder,
+        var nodeTranslator = nodeTranslatorBuilder.build(
             Math.max(dimensions.highestPossibleNodeCount() - 1, 0),
             concurrency
         );
 
         Map<PropertyMapping, NodePropertyValues> nodeProperties = nodePropertyImporter == null
             ? new HashMap<>()
-            : nodePropertyImporter.result(idMap.nodeTranslator());
+            : nodePropertyImporter.result(nodeTranslator);
+
+        LabelInformation labelInformation = labelInformationBuilder.build(
+            nodeTranslator.nodeCount(),
+            nodeTranslator::toMappedNodeId
+        );
+
+        var nodeStore = NodeStore.of(nodeTranslator, labelInformation);
 
         return Nodes.of(
-            idMap,
+            nodeStore,
             this.propertyMappingsByLabel,
             nodeProperties,
             PropertyState.PERSISTENT

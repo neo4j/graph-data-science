@@ -142,15 +142,14 @@ class ArrayIdMapTest {
         int highestNeoId = length - 1;
         var arrayIdMapBuilder = ArrayIdMapBuilder.of(length);
         var emptyLabelInformationBuilder = LabelInformationBuilders.allNodes();
-        var hugeIdMap = ArrayIdMapBuilderOps.build(
+        var nodeTranslator = ArrayIdMapBuilderOps.build(
             arrayIdMapBuilder.array(),
             length,
-            emptyLabelInformationBuilder,
             highestNeoId,
             new Concurrency(1)
         );
 
-        assertThat(hugeIdMap.nodeTranslator().highestOriginalId()).isEqualTo(highestNeoId);
+        assertThat(nodeTranslator.highestOriginalId()).isEqualTo(highestNeoId);
     }
 
     private static @NonNull NodeStore buildArrayIdMap() {
@@ -167,13 +166,13 @@ class ArrayIdMapTest {
         labelBuilder.addNodeIdToLabel(NodeLabel.of("B"), 1);
 
 
-        var hugeIdMap = ArrayIdMapBuilderOps.build(
+        var nodeTranslator = ArrayIdMapBuilderOps.build(
             arrayIdMapBuilder.array(),
             length,
-            labelBuilder,
             highestNeoId,
             new Concurrency(1)
         );
-        return hugeIdMap;
+
+        return NodeStore.of(nodeTranslator, labelBuilder.build(nodeTranslator));
     }
 }

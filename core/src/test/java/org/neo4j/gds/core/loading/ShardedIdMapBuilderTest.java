@@ -37,13 +37,13 @@ class ShardedIdMapBuilderTest {
 
         var builder = ShardedIdMapBuilder.of(concurrency);
         builder.allocate(nodes.length).insert(nodes.clone());
-        var idMap = builder.build(LabelInformationBuilders.allNodes(), nodes.length - 1, concurrency);
+        var nodeTranslator = builder.build(nodes.length - 1, concurrency);
 
-        assertThat(idMap).isInstanceOf(NodeStore.class);
-        assertThat(idMap.nodeTranslator().typeId()).isEqualTo("sharded");
-        assertThat(idMap.nodeCount()).isEqualTo(10);
-        assertThat(idMap.nodeTranslator().toMappedNodeId(offset)).isGreaterThanOrEqualTo(0);
-        assertThat(idMap.nodeTranslator().toOriginalNodeId(idMap.nodeTranslator().toMappedNodeId(offset)))
+        assertThat(nodeTranslator).isInstanceOf(NodeStore.class);
+        assertThat(nodeTranslator.typeId()).isEqualTo("sharded");
+        assertThat(nodeTranslator.nodeCount()).isEqualTo(10);
+        assertThat(nodeTranslator.toMappedNodeId(offset)).isGreaterThanOrEqualTo(0);
+        assertThat(nodeTranslator.toOriginalNodeId(nodeTranslator.toMappedNodeId(offset)))
             .isEqualTo(offset);
     }
 
