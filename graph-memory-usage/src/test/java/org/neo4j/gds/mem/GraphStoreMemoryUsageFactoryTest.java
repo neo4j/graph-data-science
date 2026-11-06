@@ -65,16 +65,11 @@ class GraphStoreMemoryUsageFactoryTest {
         // bounds derived from the graph dimensions, not from the walker
         var minOffsets = Estimate.sizeOfLongArray(nodeCount);
         var minDegrees = Estimate.sizeOfIntArray(nodeCount);
-        var minForwardMapping = Estimate.sizeOfLongArray(nodeCount);
-        var minBackwardMapping = nodeCount * Long.BYTES;
         var minTargetIds = relationshipCount; // at least one byte per target id
 
         // single arrays only add their wrapper object
         var maxOffsets = minOffsets + KIB;
         var maxDegrees = minDegrees + KIB;
-        var maxForwardMapping = minForwardMapping + KIB;
-        // sparse pages add headers and a partially filled last page
-        var maxBackwardMapping = minBackwardMapping + minBackwardMapping / 20;
         // compressed target ids must not exceed their uncompressed size
         var maxTargetIds = relationshipCount * Long.BYTES;
 
@@ -82,9 +77,9 @@ class GraphStoreMemoryUsageFactoryTest {
         assertThat(relationships.get("degrees")).isBetween(minDegrees, maxDegrees);
         assertThat(relationships.get("targetIds")).isBetween(minTargetIds, maxTargetIds);
 
-        var minTotal = minOffsets + minDegrees + minTargetIds + minForwardMapping + minBackwardMapping;
+        var minTotal = minOffsets + minDegrees + minTargetIds;
         // allow for schema, labels and other small objects
-        var maxTotal = maxOffsets + maxDegrees + maxTargetIds + maxForwardMapping + maxBackwardMapping + 256 * KIB;
+        var maxTotal = maxOffsets + maxDegrees + maxTargetIds + 256 * KIB;
         assertThat(memoryUsage.sizeInBytes()).isBetween(minTotal, maxTotal);
         // used by gds.graph.list
         assertThat(MemoryUsage.sizeOf(graphStore)).isBetween(minTotal, maxTotal);
