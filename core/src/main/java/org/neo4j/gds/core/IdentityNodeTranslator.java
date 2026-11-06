@@ -17,9 +17,14 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package org.neo4j.gds.api.nodes;
+package org.neo4j.gds.core;
 
-public class IdentityNodeTranslator implements NodeTranslator {
+import com.carrotsearch.hppc.BitSet;
+import org.neo4j.gds.api.nodes.FilterableNodeTranslator;
+import org.neo4j.gds.api.nodes.NodeTranslator;
+import org.neo4j.gds.core.concurrency.Concurrency;
+
+public class IdentityNodeTranslator implements FilterableNodeTranslator {
     public static final String ID = "direct";
 
     private final long nodeCount;
@@ -56,5 +61,13 @@ public class IdentityNodeTranslator implements NodeTranslator {
     @Override
     public String typeId() {
         return ID;
+    }
+
+    @Override
+    public NodeTranslator filteredNodeTranslator(BitSet unionBitSet, Concurrency concurrency) {
+        // The filtered representation (ArrayIdMap on community, BitIdMap on enterprise) is
+        // chosen by the IdMapBehavior, so it is not built directly here.
+        return IdMapBehaviorServiceProvider.idMapBehavior()
+            .filteredNodeTranslator(unionBitSet, nodeCount(), concurrency);
     }
 }
