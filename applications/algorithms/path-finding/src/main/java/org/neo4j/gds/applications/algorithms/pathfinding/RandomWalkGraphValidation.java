@@ -31,15 +31,12 @@ import org.neo4j.gds.core.utils.partition.PartitionUtils;
 
 import java.util.Collection;
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 
 public class RandomWalkGraphValidation implements GraphLoadedETL {
     private final Concurrency concurrency;
-    private final ExecutorService executorService;
 
-    public RandomWalkGraphValidation(Concurrency concurrency, ExecutorService executorService) {
+    public RandomWalkGraphValidation(Concurrency concurrency) {
         this.concurrency = concurrency;
-        this.executorService = executorService;
     }
 
     @Override
@@ -66,7 +63,6 @@ public class RandomWalkGraphValidation implements GraphLoadedETL {
             RunWithConcurrency.builder()
                 .concurrency(concurrency)
                 .tasks(tasks)
-                .executor(executorService)
                 .run();
         }
     }

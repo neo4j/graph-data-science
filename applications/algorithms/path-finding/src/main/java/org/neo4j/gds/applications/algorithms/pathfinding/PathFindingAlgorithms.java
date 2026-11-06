@@ -72,7 +72,6 @@ import org.neo4j.gds.traversal.RandomWalkParameters;
 import org.neo4j.gds.traversal.TraversalParameters;
 
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 import java.util.stream.Stream;
 
 /**
@@ -96,14 +95,12 @@ class PathFindingAlgorithms {
         NodeTranslator nodeTranslator,
         AllShortestPathsParameters parameters,
         ProgressTracker progressTracker,
-        TerminationFlag terminationFlag,
-        ExecutorService executorService
+        TerminationFlag terminationFlag
     ) {
         var algorithm = MSBFSASPAlgorithmFactory.create(
             graph,
             nodeTranslator,
             parameters,
-            executorService,
             progressTracker,
             terminationFlag
         );

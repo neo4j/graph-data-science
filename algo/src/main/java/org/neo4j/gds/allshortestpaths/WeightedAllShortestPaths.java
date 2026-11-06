@@ -23,6 +23,7 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.relationships.RelationshipIterator;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -61,10 +62,10 @@ public class WeightedAllShortestPaths extends MSBFSASPAlgorithm {
     private final TerminationFlag terminationFlag;
     private final int nodeCount;
     private final Concurrency concurrency; // maximum number of workers
-    private final ExecutorService executorService;
     private final Graph graph;
     private final NodeTranslator nodeTranslator;
     private final AtomicInteger counter; // nodeId counter (init with nodeCount, counts down for each node)
+    private final ExecutorService executorService;
 
     private volatile boolean outputStreamOpen;
 
@@ -73,7 +74,6 @@ public class WeightedAllShortestPaths extends MSBFSASPAlgorithm {
         TerminationFlag terminationFlag,
         Graph graph,
         NodeTranslator nodeTranslator,
-        ExecutorService executorService,
         Concurrency concurrency
     ) {
         this.progressTracker = progressTracker;
@@ -81,9 +81,9 @@ public class WeightedAllShortestPaths extends MSBFSASPAlgorithm {
         this.graph = graph;
         this.nodeTranslator = nodeTranslator;
         this.nodeCount = Math.toIntExact(graph.nodeCount());
-        this.executorService = executorService;
         this.concurrency = concurrency;
         this.counter = new AtomicInteger();
+        this.executorService = DefaultPool.INSTANCE;
     }
 
     /**
