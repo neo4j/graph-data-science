@@ -26,7 +26,6 @@ import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.haa.HugeAtomicLongArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.utils.paged.HugeAtomicBitSet;
 import org.neo4j.gds.core.utils.paged.ParalleLongPageCreator;
@@ -210,7 +209,7 @@ public final class BFS implements Algorithm<HugeLongArray> {
             if (currentDepth == maximumDepth) {
                 break;
             }
-            ParallelUtil.run(bfsTaskList, DefaultPool.INSTANCE);
+            ParallelUtil.run(bfsTaskList);
 
             if (targetFoundIndex.get() != Long.MAX_VALUE) {
                 break;

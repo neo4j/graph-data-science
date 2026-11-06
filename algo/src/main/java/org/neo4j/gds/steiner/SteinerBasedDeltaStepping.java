@@ -28,7 +28,6 @@ import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.haa.HugeAtomicDoubleArray;
 import org.neo4j.gds.collections.haa.HugeAtomicLongArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.core.utils.queue.HugeLongPriorityQueue;
@@ -158,7 +157,7 @@ public final class SteinerBasedDeltaStepping implements Algorithm<PathFindingRes
             task.setBinIndex(currentBin);
             task.setFrontierLength(frontierSize.longValue());
         }
-        ParallelUtil.run(tasks, DefaultPool.INSTANCE);
+        ParallelUtil.run(tasks);
     }
 
     private void syncPhase(List<SteinerBasedDeltaTask> tasks, int currentBin, AtomicLong frontierIndex) {
@@ -169,7 +168,7 @@ public final class SteinerBasedDeltaStepping implements Algorithm<PathFindingRes
             task.setPhase(Phase.SYNC);
             task.setBinIndex(currentBin);
         }
-        ParallelUtil.run(tasks, DefaultPool.INSTANCE);
+        ParallelUtil.run(tasks);
     }
 
     private long nextTerminal(HugeLongPriorityQueue terminalQueue) {

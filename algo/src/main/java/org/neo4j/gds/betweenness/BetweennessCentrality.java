@@ -29,7 +29,6 @@ import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.collections.haa.HugeAtomicDoubleArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.utils.paged.HugeLongArrayStack;
 import org.neo4j.gds.core.utils.paged.ParallelDoublePageCreator;
@@ -95,7 +94,7 @@ public class BetweennessCentrality implements Algorithm<BetwennessCentralityResu
     @Override
     public BetwennessCentralityResult compute() {
         progressTracker.beginSubTask();
-        ParallelUtil.run(ParallelUtil.tasks(concurrency, BCTask::new), DefaultPool.INSTANCE);
+        ParallelUtil.run(ParallelUtil.tasks(concurrency, BCTask::new));
         progressTracker.endSubTask();
         return new BetwennessCentralityResult(centrality);
     }

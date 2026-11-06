@@ -135,7 +135,7 @@ public final class ClosenessCentrality implements Algorithm<ClosenessCentralityR
             Optional.empty()
         );
 
-        ParallelUtil.run(tasks, DefaultPool.INSTANCE);
+        ParallelUtil.run(tasks);
 
         progressTracker.endSubTask();
 

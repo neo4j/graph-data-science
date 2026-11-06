@@ -32,7 +32,6 @@ import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.haa.HugeAtomicDoubleArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
 import org.neo4j.gds.core.utils.paged.HugeLongLongMap;
@@ -268,7 +267,7 @@ public final class ModularityOptimization implements Algorithm<ModularityOptimiz
             Optional.of(minBatchSize)
         );
 
-        ParallelUtil.run(initTasks, DefaultPool.INSTANCE);
+        ParallelUtil.run(initTasks);
 
         totalNodeWeight = initTasks.stream().mapToDouble(InitTask::localSum).sum();
         currentCommunities.copyTo(nextCommunities, nodeCount);

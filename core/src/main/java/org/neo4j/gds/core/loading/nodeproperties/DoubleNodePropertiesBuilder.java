@@ -25,7 +25,6 @@ import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.DoubleNodePropertyValues;
 import org.neo4j.gds.collections.hsa.HugeSparseDoubleArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.utils.GdsNeo4jValueConversion;
 import org.neo4j.gds.values.GdsValue;
@@ -131,7 +130,7 @@ public class DoubleNodePropertiesBuilder implements InnerNodePropertiesBuilder {
             }
         }).collect(Collectors.toList());
 
-        ParallelUtil.run(tasks, DefaultPool.INSTANCE);
+        ParallelUtil.run(tasks);
 
         var propertyValues = propertiesByMappedIdsBuilder.build();
         var maybeMaxValue = getMaxValue(propertyValues.capacity());

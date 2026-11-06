@@ -22,7 +22,6 @@ package org.neo4j.gds.wcc;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.properties.relationships.RelationshipConsumer;
 import org.neo4j.gds.api.properties.relationships.RelationshipWithPropertyConsumer;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.utils.paged.dss.DisjointSetStruct;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
@@ -79,7 +78,7 @@ final class UnsampledStrategy {
 
             tasks.add(unionTask);
         }
-        ParallelUtil.run(tasks, DefaultPool.INSTANCE);
+        ParallelUtil.run(tasks);
     }
 
     static class UnionTask implements Runnable, RelationshipConsumer {

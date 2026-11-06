@@ -21,7 +21,6 @@ package org.neo4j.gds;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.graphdb.TransactionFailureException;
 import org.neo4j.kernel.api.exceptions.Status;
@@ -102,7 +101,7 @@ class TerminationTest extends BaseProcTest {
         });
 
         // submit
-        ParallelUtil.run(runnables, DefaultPool.INSTANCE);
+        ParallelUtil.run(runnables);
     }
 
     @Test

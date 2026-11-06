@@ -22,7 +22,6 @@ package org.neo4j.gds.result;
 import org.HdrHistogram.DoubleHistogram;
 import org.neo4j.gds.core.ProcedureConstants;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.utils.ProgressTimer;
 import org.neo4j.gds.core.utils.partition.PartitionUtils;
@@ -55,7 +54,7 @@ public final class CentralityStatistics {
                 Optional.empty()
             );
 
-            ParallelUtil.run(tasks, DefaultPool.INSTANCE);
+            ParallelUtil.run(tasks);
 
             for (var task : tasks) {
                 histogram.add(task.histogram());

@@ -22,7 +22,6 @@ package org.neo4j.gds.result;
 import org.HdrHistogram.Histogram;
 import org.neo4j.gds.collections.hsa.HugeSparseLongArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.utils.LazyBatchCollection;
 import org.neo4j.gds.core.utils.ProgressTimer;
@@ -74,7 +73,7 @@ public final class CommunityStatistics {
                 (start, length) -> new CommunityAddTask(componentSizeBuilder, communityFunction, start, length)
             );
 
-            ParallelUtil.run(tasks, DefaultPool.INSTANCE);
+            ParallelUtil.run(tasks);
         }
 
         return componentSizeBuilder.build();
@@ -106,7 +105,7 @@ public final class CommunityStatistics {
             Optional.empty()
         );
 
-        ParallelUtil.run(tasks, DefaultPool.INSTANCE);
+        ParallelUtil.run(tasks);
 
         var communityCount = 0L;
         for (CommunityCountTask task : tasks) {
@@ -237,7 +236,7 @@ public final class CommunityStatistics {
                 Optional.empty()
             );
 
-            ParallelUtil.run(tasks, DefaultPool.INSTANCE);
+            ParallelUtil.run(tasks);
 
             // highestTrackableValue must be >= 2 * lowestDiscernibleValue (1)
             var highestTrackableValue = 2L;

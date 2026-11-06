@@ -25,7 +25,6 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.properties.relationships.RelationshipConsumer;
 import org.neo4j.gds.api.properties.relationships.RelationshipWithPropertyConsumer;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.utils.paged.dss.DisjointSetStruct;
 import org.neo4j.gds.core.utils.partition.Partition;
@@ -115,7 +114,7 @@ final class SampledStrategy {
             ))
             .collect(Collectors.toList());
 
-        ParallelUtil.run(tasks, DefaultPool.INSTANCE);
+        ParallelUtil.run(tasks);
     }
 
     /**
@@ -171,7 +170,7 @@ final class SampledStrategy {
                 terminationFlag
             ))
             .collect(Collectors.toList());
-        ParallelUtil.run(tasks, DefaultPool.INSTANCE);
+        ParallelUtil.run(tasks);
     }
 
     static class SamplingTask implements Runnable, RelationshipConsumer {

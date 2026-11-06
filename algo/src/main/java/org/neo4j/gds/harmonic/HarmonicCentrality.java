@@ -82,7 +82,7 @@ public class HarmonicCentrality implements Algorithm<HarmonicResult> {
             Optional.empty()
         );
 
-        ParallelUtil.run(tasks, DefaultPool.INSTANCE);
+        ParallelUtil.run(tasks);
 
         progressTracker.endSubTask();
 

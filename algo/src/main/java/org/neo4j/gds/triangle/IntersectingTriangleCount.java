@@ -25,7 +25,6 @@ import org.neo4j.gds.api.IntersectionConsumer;
 import org.neo4j.gds.api.RelationshipIntersect;
 import org.neo4j.gds.collections.haa.HugeAtomicLongArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.utils.paged.ParalleLongPageCreator;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
@@ -133,7 +132,7 @@ public final class IntersectingTriangleCount implements Algorithm<TriangleCountR
             () -> new IntersectTask(intersectFactory.load(graph, maxDegree, labelFilterChecker))
         );
         // run
-        ParallelUtil.run(tasks, DefaultPool.INSTANCE);
+        ParallelUtil.run(tasks);
 
         globalTriangleCount = globalTriangleCounter.longValue();
 

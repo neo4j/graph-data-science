@@ -27,7 +27,6 @@ import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
@@ -115,7 +114,7 @@ public final class DeltaStepping implements Algorithm<DeltaSteppingResult> {
                 task.setBinIndex(currentBin);
                 task.setFrontierLength(frontierSize.longValue());
             }
-            ParallelUtil.run(relaxTasks, DefaultPool.INSTANCE);
+            ParallelUtil.run(relaxTasks);
             progressTracker.endSubTask();
 
             // Sync barrier
@@ -131,7 +130,7 @@ public final class DeltaStepping implements Algorithm<DeltaSteppingResult> {
                 task.setPhase(Phase.SYNC);
                 task.setBinIndex(currentBin);
             }
-            ParallelUtil.run(relaxTasks, DefaultPool.INSTANCE);
+            ParallelUtil.run(relaxTasks);
             progressTracker.endSubTask();
 
             frontierSize.set(frontierIndex.longValue());

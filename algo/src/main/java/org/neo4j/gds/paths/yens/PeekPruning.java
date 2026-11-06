@@ -29,7 +29,6 @@ import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.collections.haa.ValueTransformers;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.core.loading.construction.GraphWithIdMap;
@@ -255,7 +254,7 @@ public final class PeekPruning {
             Optional.empty()
         );
 
-        ParallelUtil.run(relationshipCreators, DefaultPool.INSTANCE);
+        ParallelUtil.run(relationshipCreators);
 
         return GraphWithIdMap.create(idMap, relationshipsBuilder.build());
     }
