@@ -37,7 +37,6 @@ import org.neo4j.gds.termination.TerminationFlag;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static org.neo4j.gds.api.AdjacencyCursor.NOT_FOUND;
@@ -63,7 +62,6 @@ public final class CliqueCounting implements Algorithm<CliqueCountingResult> {
     private final ProgressTracker progressTracker;
     private final TerminationFlag terminationFlag;
     private final Graph graph;
-    private final ExecutorService executorService;
     private final Concurrency concurrency;
     private final AtomicLong rootQueue;
 
@@ -77,7 +75,6 @@ public final class CliqueCounting implements Algorithm<CliqueCountingResult> {
     private CliqueCounting(
         Graph graph,
         CliqueCountingParameters parameters,
-        ExecutorService executorService,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag,
         long[][] subcliques,
@@ -89,7 +86,6 @@ public final class CliqueCounting implements Algorithm<CliqueCountingResult> {
         this.terminationFlag = terminationFlag;
         this.graph = graph;
         this.concurrency = parameters.concurrency();
-        this.executorService = executorService;
         this.rootQueue = rootQueue;
         this.countingMode = parameters.countingMode();
         this.subcliques = subcliques;
@@ -100,7 +96,6 @@ public final class CliqueCounting implements Algorithm<CliqueCountingResult> {
     public static CliqueCounting create(
         Graph graph,
         CliqueCountingParameters parameters,
-        ExecutorService executorService,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
@@ -115,7 +110,6 @@ public final class CliqueCounting implements Algorithm<CliqueCountingResult> {
         return new CliqueCounting(
             graph,
             parameters,
-            executorService,
             progressTracker,
             terminationFlag,
             subcliques,
@@ -135,7 +129,6 @@ public final class CliqueCounting implements Algorithm<CliqueCountingResult> {
             .builder()
             .tasks(tasks)
             .concurrency(concurrency)
-            .executor(executorService)
             .run();
 
         progressTracker.endSubTask();

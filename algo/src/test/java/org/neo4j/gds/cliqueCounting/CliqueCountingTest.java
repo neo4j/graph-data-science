@@ -34,7 +34,6 @@ import org.neo4j.gds.cliquecounting.CliqueCountingParameters;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -101,7 +100,6 @@ class CliqueCountingTest {
                 Arrays.stream(subcliques.toArray()).toList(),
                 new Concurrency(concurrency)
             ),
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute();
@@ -210,7 +208,7 @@ class CliqueCountingTest {
         var progressTracker = progressTrackerWithLog.progressTracker();
         var log = progressTrackerWithLog.log();
 
-        var cliques = CliqueCounting.create(graph, params, DefaultPool.INSTANCE, progressTracker, TerminationFlag.RUNNING_TRUE);
+        var cliques = CliqueCounting.create(graph, params, progressTracker, TerminationFlag.RUNNING_TRUE);
         cliques.compute();
 
         Assertions.assertThat(log.getMessages(TestLog.INFO))
@@ -239,7 +237,7 @@ class CliqueCountingTest {
         var progressTracker = progressTrackerWithLog.progressTracker();
         var log = progressTrackerWithLog.log();
 
-        var cliques = CliqueCounting.create(graph, params, DefaultPool.INSTANCE, progressTracker, TerminationFlag.RUNNING_TRUE);
+        var cliques = CliqueCounting.create(graph, params, progressTracker, TerminationFlag.RUNNING_TRUE);
         cliques.compute();
 
         Assertions.assertThat(log.getMessages(TestLog.INFO))

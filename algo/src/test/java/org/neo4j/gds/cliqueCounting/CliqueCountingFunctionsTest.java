@@ -26,7 +26,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.GdlSupport;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.cliquecounting.CliqueCountingParameters;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -54,7 +53,6 @@ class CliqueCountingFunctionsTest {
         var cliqueCounting = CliqueCounting.create(
             graph,
             params,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -130,7 +128,6 @@ class CliqueCountingFunctionsTest {
         var cliqueCounting = CliqueCounting.create(
             graph,
             params,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
