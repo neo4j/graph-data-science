@@ -27,7 +27,6 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.properties.relationships.RelationshipConsumer;
 import org.neo4j.gds.config.ConcurrencyConfig;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
@@ -93,7 +92,7 @@ final class MultiSourceBFSAccessMethodsTest {
                 TerminationFlag.RUNNING_TRUE
             );
 
-            msbfs.run(ConcurrencyConfig.TYPED_DEFAULT_CONCURRENCY, DefaultPool.INSTANCE);
+            msbfs.run(ConcurrencyConfig.TYPED_DEFAULT_CONCURRENCY);
 
             verify(bfsConsumerMock).accept(1, 0, toList(1));
             verify(bfsConsumerMock).accept(2, 0, toList(2));
@@ -133,7 +132,7 @@ final class MultiSourceBFSAccessMethodsTest {
                 TerminationFlag.RUNNING_TRUE
             );
 
-            msbfs.run(ConcurrencyConfig.TYPED_DEFAULT_CONCURRENCY, DefaultPool.INSTANCE);
+            msbfs.run(ConcurrencyConfig.TYPED_DEFAULT_CONCURRENCY);
 
             verify(mock).accept(3, 1, toList(1, 2));
             verify(mock).accept(4, 1, toList(1, 2));
@@ -156,7 +155,7 @@ final class MultiSourceBFSAccessMethodsTest {
                 TerminationFlag.RUNNING_TRUE
             );
 
-            msbfs.run(ConcurrencyConfig.TYPED_DEFAULT_CONCURRENCY, DefaultPool.INSTANCE);
+            msbfs.run(ConcurrencyConfig.TYPED_DEFAULT_CONCURRENCY);
 
             verify(mock).accept(1, 3, 1, toList(3));
             verify(mock).accept(1, 4, 1, toList(4));
@@ -209,7 +208,7 @@ final class MultiSourceBFSAccessMethodsTest {
                 TerminationFlag.RUNNING_TRUE
             );
 
-            msbfs.run(ConcurrencyConfig.TYPED_DEFAULT_CONCURRENCY, DefaultPool.INSTANCE);
+            msbfs.run(ConcurrencyConfig.TYPED_DEFAULT_CONCURRENCY);
 
             verify(mock).accept(1, 1, toList(3, 4));
             verify(mock).accept(2, 1, toList(3, 4));
@@ -351,7 +350,7 @@ final class MultiSourceBFSAccessMethodsTest {
                 Optional.empty(),
                 TerminationFlag.RUNNING_TRUE
             );
-            msbfs.run(ConcurrencyConfig.TYPED_DEFAULT_CONCURRENCY, DefaultPool.INSTANCE);
+            msbfs.run(ConcurrencyConfig.TYPED_DEFAULT_CONCURRENCY);
 
 
             for (int i = 0; i < maxNodes; i++) {
@@ -433,7 +432,7 @@ final class MultiSourceBFSAccessMethodsTest {
                 Optional.of(sources),
                 TerminationFlag.RUNNING_TRUE
             );
-            msbfs.run(ConcurrencyConfig.TYPED_DEFAULT_CONCURRENCY, DefaultPool.INSTANCE);
+            msbfs.run(ConcurrencyConfig.TYPED_DEFAULT_CONCURRENCY);
 
             for (int i = 0; i < seen.length; i++) {
                 final int[] nodeSeen = seen[i];

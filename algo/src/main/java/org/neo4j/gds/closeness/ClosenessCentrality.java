@@ -24,7 +24,6 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.collections.haa.HugeAtomicIntArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.utils.paged.ParallelIntPageCreator;
 import org.neo4j.gds.core.utils.partition.PartitionUtils;
@@ -113,7 +112,7 @@ public final class ClosenessCentrality implements Algorithm<ClosenessCentralityR
                 Optional.empty(),
                 terminationFlag
             )
-            .run(concurrency, DefaultPool.INSTANCE);
+            .run(concurrency);
         progressTracker.endSubTask();
     }
 

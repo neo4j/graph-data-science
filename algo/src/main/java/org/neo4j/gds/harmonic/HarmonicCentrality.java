@@ -23,7 +23,6 @@ import org.neo4j.gds.Algorithm;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.collections.haa.HugeAtomicDoubleArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.utils.paged.ParallelDoublePageCreator;
 import org.neo4j.gds.core.utils.partition.PartitionUtils;
@@ -73,7 +72,7 @@ public class HarmonicCentrality implements Algorithm<HarmonicResult> {
             consumer,
             Optional.empty(),
             terminationFlag
-        ).run(concurrency, DefaultPool.INSTANCE);
+        ).run(concurrency);
 
         var tasks = PartitionUtils.rangePartition(
             concurrency,
