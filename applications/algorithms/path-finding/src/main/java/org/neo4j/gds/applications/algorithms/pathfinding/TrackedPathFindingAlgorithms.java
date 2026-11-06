@@ -414,8 +414,7 @@ class TrackedPathFindingAlgorithms {
                 graph,
                 parameters,
                 progressTracker,
-                requestScopedDependencies.terminationFlag(),
-                DefaultPool.INSTANCE
+                requestScopedDependencies.terminationFlag()
             ),
             progressTracker,
             true

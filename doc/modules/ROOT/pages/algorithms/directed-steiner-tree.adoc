@@ -281,7 +281,7 @@ RETURN nodeCount, relationshipCount, requiredMemory
 [opts="header"]
 |===
 | nodeCount | relationshipCount | requiredMemory
-| 6         | 7              | "[672 Bytes \... 864 Bytes]"
+| 6         | 7              | "[664 Bytes \... 856 Bytes]"
 |===
 --
 

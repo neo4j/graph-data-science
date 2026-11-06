@@ -28,6 +28,7 @@ import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.haa.HugeAtomicDoubleArray;
 import org.neo4j.gds.collections.haa.HugeAtomicLongArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.core.utils.queue.HugeLongPriorityQueue;
@@ -42,7 +43,6 @@ import org.neo4j.gds.paths.dijkstra.PathFindingResult;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.LongAdder;
 import java.util.concurrent.locks.ReentrantLock;
@@ -72,7 +72,6 @@ public final class SteinerBasedDeltaStepping implements Algorithm<PathFindingRes
     private final Concurrency concurrency;
     private final HugeLongArray frontier;
     private final DistanceAndPredecessors distances;
-    private final ExecutorService executorService;
     private long pathIndex;
     private final long numOfTerminals;
     private final BitSet unvisitedTerminal;
@@ -87,15 +86,13 @@ public final class SteinerBasedDeltaStepping implements Algorithm<PathFindingRes
         double delta,
         BitSet isTerminal,
         Concurrency concurrency,
-        int binSizeThreshold,
-        ExecutorService executorService
+        int binSizeThreshold
     ) {
         this.progressTracker = progressTracker;
         this.graph = graph;
         this.startNode = startNode;
         this.delta = delta;
         this.concurrency = concurrency;
-        this.executorService = executorService;
         this.frontier = HugeLongArray.newArray(graph.relationshipCount());
         this.distances = new DistanceAndPredecessors(
             graph.nodeCount(),
@@ -161,7 +158,7 @@ public final class SteinerBasedDeltaStepping implements Algorithm<PathFindingRes
             task.setBinIndex(currentBin);
             task.setFrontierLength(frontierSize.longValue());
         }
-        ParallelUtil.run(tasks, executorService);
+        ParallelUtil.run(tasks, DefaultPool.INSTANCE);
     }
 
     private void syncPhase(List<SteinerBasedDeltaTask> tasks, int currentBin, AtomicLong frontierIndex) {
@@ -172,7 +169,7 @@ public final class SteinerBasedDeltaStepping implements Algorithm<PathFindingRes
             task.setPhase(Phase.SYNC);
             task.setBinIndex(currentBin);
         }
-        ParallelUtil.run(tasks, executorService);
+        ParallelUtil.run(tasks, DefaultPool.INSTANCE);
     }
 
     private long nextTerminal(HugeLongPriorityQueue terminalQueue) {

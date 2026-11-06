@@ -25,7 +25,6 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.haa.HugeAtomicLongArray;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.dag.longestPath.DagLongestPath;
 import org.neo4j.gds.dag.longestPath.DagLongestPathParameters;
 import org.neo4j.gds.dag.topologicalsort.TopologicalSort;
@@ -407,8 +406,7 @@ class PathFindingAlgorithms {
         Graph graph,
         SteinerTreeParameters parameters,
         ProgressTracker progressTracker,
-        TerminationFlag terminationFlag,
-        ExecutorService executorService
+        TerminationFlag terminationFlag
     ) {
         var algorithm = new ShortestPathsSteinerAlgorithm(
             graph,
@@ -417,7 +415,6 @@ class PathFindingAlgorithms {
             parameters.delta(),
             parameters.concurrency(),
             parameters.applyRerouting(),
-            executorService,
             progressTracker,
             terminationFlag
         );

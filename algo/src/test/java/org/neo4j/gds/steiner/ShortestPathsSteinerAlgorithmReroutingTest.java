@@ -28,7 +28,6 @@ import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.TestProgressTracker;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -215,7 +214,6 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
             2.0,
             new Concurrency(1),
             false,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute();
@@ -230,7 +228,6 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
             2.0,
             new Concurrency(1),
             true,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute();
@@ -249,7 +246,6 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
             2.0,
             new Concurrency(1),
             true,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute();
@@ -267,7 +263,6 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
             2.0,
             new Concurrency(1),
             true,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute();
@@ -291,7 +286,6 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
             2.0,
             new Concurrency(1),
             true,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute();
@@ -317,7 +311,6 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
                 2.0,
                 new Concurrency(1),
                 true,
-                DefaultPool.INSTANCE,
                 ProgressTracker.NULL_TRACKER,
                 TerminationFlag.RUNNING_TRUE
             ).compute();
@@ -337,7 +330,6 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
                 2.0,
                 new Concurrency(1),
                 true,
-                DefaultPool.INSTANCE,
                 ProgressTracker.NULL_TRACKER,
                 TerminationFlag.RUNNING_TRUE
             ).compute();
@@ -376,7 +368,6 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
             parameters.delta(),
             parameters.concurrency(),
             parameters.applyRerouting(),
-            DefaultPool.INSTANCE,
             testTracker,
             TerminationFlag.RUNNING_TRUE
         ).compute();
@@ -424,7 +415,6 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
             parameters.delta(),
             parameters.concurrency(),
             parameters.applyRerouting(),
-            DefaultPool.INSTANCE,
             testTracker,
             TerminationFlag.RUNNING_TRUE
         ).compute();
@@ -479,7 +469,6 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
             parameters.delta(),
             parameters.concurrency(),
             parameters.applyRerouting(),
-            DefaultPool.INSTANCE,
             testTracker,
             TerminationFlag.RUNNING_TRUE
         ).compute();
@@ -518,7 +507,6 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
             2.0,
             new Concurrency(1),
             true,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute();
@@ -541,7 +529,6 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
             2.0,
             new Concurrency(1),
             true,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute();
@@ -564,7 +551,6 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
             2.0,
             new Concurrency(1),
             true,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute();
@@ -587,7 +573,6 @@ class ShortestPathsSteinerAlgorithmReroutingTest {
             2.0,
             new Concurrency(1),
             true,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute();

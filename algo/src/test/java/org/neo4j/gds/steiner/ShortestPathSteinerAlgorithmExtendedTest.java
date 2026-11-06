@@ -29,7 +29,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
@@ -165,9 +164,8 @@ class ShortestPathSteinerAlgorithmExtendedTest {
             delta,
             new Concurrency(1),
             false,
-            binSizeThreshold,
+            binSizeThreshold
             //setting custom threshold for such a small graph allows to not examine everything in a single iteration
-            DefaultPool.INSTANCE
         ).compute();
 
         long[] parentArray = new long[]{ShortestPathsSteinerAlgorithm.ROOT_NODE, a[0], a[1], a[2], a[3], a[4]};
@@ -192,11 +190,9 @@ class ShortestPathSteinerAlgorithmExtendedTest {
             2.0,
             new Concurrency(1),
             false,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
-        )
-            .compute();
+        ).compute();
 
         long[] parentArray = new long[]{ShortestPathsSteinerAlgorithm.ROOT_NODE, a[0], a[1], a[2], a[3]};
 
@@ -225,8 +221,7 @@ class ShortestPathSteinerAlgorithmExtendedTest {
             2.0,
             isTerminal,
             new Concurrency(1),
-            SteinerBasedDeltaStepping.BIN_SIZE_THRESHOLD,
-            DefaultPool.INSTANCE
+            SteinerBasedDeltaStepping.BIN_SIZE_THRESHOLD
         );
         var result = deltaSteiner.compute().pathSet();
         assertThat(result.size()).isEqualTo(2);
@@ -251,7 +246,6 @@ class ShortestPathSteinerAlgorithmExtendedTest {
             2.0,
             new Concurrency(1),
             false,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute();
@@ -287,7 +281,6 @@ class ShortestPathSteinerAlgorithmExtendedTest {
             2.0,
             new Concurrency(1),
             false,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         ).compute();
