@@ -145,7 +145,6 @@ class PathFindingAlgorithms {
             exitAndAggregationConditions.exitFunction(),
             exitAndAggregationConditions.aggregatorFunction(),
             parameters.maxDepth(),
-            DefaultPool.INSTANCE,
             parameters.concurrency(),
             progressTracker,
             terminationFlag
