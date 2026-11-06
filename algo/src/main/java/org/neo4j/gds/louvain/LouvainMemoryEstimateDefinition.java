@@ -32,7 +32,6 @@ import org.neo4j.gds.api.CSRGraphStoreFactory;
 import org.neo4j.gds.api.DefaultValue;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.core.GraphDimensions;
-import org.neo4j.gds.core.ImmutableGraphDimensions;
 import org.neo4j.gds.mem.MemoryEstimateDefinition;
 import org.neo4j.gds.mem.MemoryEstimation;
 import org.neo4j.gds.mem.MemoryEstimations;
@@ -58,7 +57,7 @@ public class LouvainMemoryEstimateDefinition implements MemoryEstimateDefinition
                 new ModularityOptimizationMemoryEstimateDefinition().memoryEstimation()
             )
             .rangePerGraphDimension("subGraph", (graphDimensions, concurrency) -> {
-                ImmutableGraphDimensions.Builder dimensionsBuilder = ImmutableGraphDimensions
+                GraphDimensions.Builder dimensionsBuilder = GraphDimensions
                     .builder()
                     .from(graphDimensions);
 

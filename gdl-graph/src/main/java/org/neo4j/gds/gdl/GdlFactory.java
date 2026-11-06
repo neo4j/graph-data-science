@@ -37,7 +37,6 @@ import org.neo4j.gds.api.schema.MutableGraphSchema;
 import org.neo4j.gds.api.schema.MutableRelationshipSchema;
 import org.neo4j.gds.core.DimensionsMap;
 import org.neo4j.gds.core.GraphDimensions;
-import org.neo4j.gds.core.ImmutableGraphDimensions;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
 import org.neo4j.gds.core.RequestCorrelationId;
 import org.neo4j.gds.core.Username;
@@ -568,7 +567,7 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
                 }
             }));
 
-            return ImmutableGraphDimensions.builder()
+            return GraphDimensions.builder()
                 .nodeCount(nodeCount)
                 .highestNodeId(highestId)
                 .relCountUpperBound(relCount)

@@ -24,7 +24,6 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.neo4j.gds.assertions.MemoryEstimationAssert;
 import org.neo4j.gds.core.GraphDimensions;
-import org.neo4j.gds.core.ImmutableGraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.mem.MemoryEstimation;
 
@@ -36,7 +35,7 @@ class IntersectingTriangleCountMemoryEstimateDefinitionTest {
         MemoryEstimation memoryEstimation =
             new IntersectingTriangleCountMemoryEstimateDefinition().memoryEstimation();
 
-        GraphDimensions graphDimensions = ImmutableGraphDimensions.builder().nodeCount(nodeCount).build();
+        GraphDimensions graphDimensions = GraphDimensions.builder().nodeCount(nodeCount).build();
 
         long hugeAtomicLongArray = 24 + nodeCount * 8 + 16;
         long expected = 64 + hugeAtomicLongArray;
@@ -52,7 +51,7 @@ class IntersectingTriangleCountMemoryEstimateDefinitionTest {
         MemoryEstimation memoryEstimation =
             new IntersectingTriangleCountMemoryEstimateDefinition().memoryEstimation();
 
-        GraphDimensions graphDimensions = ImmutableGraphDimensions.builder().nodeCount(nodeCount).build();
+        GraphDimensions graphDimensions = GraphDimensions.builder().nodeCount(nodeCount).build();
 
         long hugeAtomicLongArray = 32 + sizeOfHugeArray;
         long expected = 64 + hugeAtomicLongArray;

@@ -26,15 +26,13 @@ import com.carrotsearch.hppc.LongSet;
 import com.carrotsearch.hppc.ObjectIntHashMap;
 import com.carrotsearch.hppc.ObjectIntMap;
 import com.carrotsearch.hppc.cursors.IntObjectCursor;
-import org.immutables.value.Value;
 import org.jetbrains.annotations.Nullable;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
-import org.neo4j.gds.annotation.ValueClass;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -43,146 +41,175 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
-@ValueClass
-public interface GraphDimensions {
+public record GraphDimensions(
+    long nodeCount,
+    Optional<Long> highestNodeId,
+    Optional<Long> nodeIdCapacityEstimate,
+    long relCountUpperBound,
+    Map<RelationshipType, Long> relationshipCounts,
+    long highestRelationshipId,           // upper bound: the kernel API may count relationships we don't load
+    @Nullable LongSet nodeLabelTokens,
+    @Nullable LongSet relationshipTypeTokens,
+    @Nullable IntObjectMap<List<NodeLabel>> tokenNodeLabelMapping,
+    @Nullable IntObjectMap<List<RelationshipType>> tokenRelationshipTypeMapping,
+    Map<String, Integer> nodePropertyTokens,
+    DimensionsMap nodePropertyDimensions,
+    Map<String, Integer> relationshipPropertyTokens,
+    int estimationNodeLabelCount
+) {
 
-    int ANY_LABEL = -1;
-    int ANY_RELATIONSHIP_TYPE = -1;
-    int NO_SUCH_LABEL = -2;
-    int NO_SUCH_RELATIONSHIP_TYPE = -2;
-    int IGNORE = -4;
+    public static final int ANY_LABEL = -1;
+    public static final int ANY_RELATIONSHIP_TYPE = -1;
+    public static final int NO_SUCH_LABEL = -2;
+    public static final int NO_SUCH_RELATIONSHIP_TYPE = -2;
+    public static final int IGNORE = -4;
 
-    long nodeCount();
-    Optional<Long> nodeIdCapacityEstimate();
-    Optional<Long> highestNodeId();
-
-    static ImmutableGraphDimensions.Builder builder() {
-        return ImmutableGraphDimensions.builder();
-    }
-
-    @Value.Default
-    default long relCountUpperBound() {
-        return 0L;
-    }
-
-    @Value.Default
-    default Map<RelationshipType, Long> relationshipCounts() {
-        return Collections.emptyMap();
-    }
-
-    @Value.Default
-    //Upper bound because due to limitations in the kernel API we might count relationships we end up not loading.
-    default long highestRelationshipId() {
-        return relCountUpperBound();
-    }
-
-    @Nullable
-    LongSet nodeLabelTokens();
-
-    @Nullable
-    LongSet relationshipTypeTokens();
-
-    @Nullable
-    IntObjectMap<List<NodeLabel>> tokenNodeLabelMapping();
-
-    @Value.Derived
-    default Collection<NodeLabel> availableNodeLabels() {
+    public Collection<NodeLabel> availableNodeLabels() {
         var nodeLabelsIterator = Optional.ofNullable(tokenNodeLabelMapping())
             .map(IntObjectAssociativeContainer::values)
             .map(Iterable::spliterator)
             .orElseGet(Spliterators::emptySpliterator);
-
-        return StreamSupport.stream(
-                nodeLabelsIterator,
-                false
-            )
+        return StreamSupport.stream(nodeLabelsIterator, false)
             .flatMap(cursor -> cursor.value.stream())
             .collect(Collectors.toSet());
     }
 
-    @Value.Derived
-    default Collection<NodeLabel> starNodeLabelMappings() {
+    public Collection<NodeLabel> starNodeLabelMappings() {
         return Optional.ofNullable(tokenNodeLabelMapping())
             .orElseGet(IntObjectHashMap::new)
             .getOrDefault(ANY_LABEL, List.of());
     }
 
-    @Nullable
-    IntObjectMap<List<RelationshipType>> tokenRelationshipTypeMapping();
-
-    @Value.Derived
-    default long averageDegree() {
-        return nodeCount() == 0 ? 0 : relCountUpperBound() / nodeCount();
+    public long averageDegree() {
+        return nodeCount == 0 ? 0 : relCountUpperBound / nodeCount;
     }
 
-    @Value.Derived
-    @Nullable
-    default ObjectIntMap<RelationshipType> relationshipTypeTokenMapping() {
+    public @Nullable ObjectIntMap<RelationshipType> relationshipTypeTokenMapping() {
         if (tokenRelationshipTypeMapping() == null) {
             return null;
         }
-
         ObjectIntMap<RelationshipType> relationshipTypeTypeTokenMapping = new ObjectIntHashMap<>();
         tokenRelationshipTypeMapping().forEach((Consumer<? super IntObjectCursor<List<RelationshipType>>>) cursor -> {
             var typeToken = cursor.key;
             var relationshipTypes = cursor.value;
             relationshipTypes.forEach(relationshipType -> relationshipTypeTypeTokenMapping.put(relationshipType, typeToken));
         });
-
         return relationshipTypeTypeTokenMapping;
     }
 
-    @Value.Default
-    default Map<String, Integer> nodePropertyTokens() {
-        return Collections.emptyMap();
-    }
-
-    @Value.Default
-    default DimensionsMap nodePropertyDimensions() {
-        return new DimensionsMap(Map.of());
-    }
-
-    @Value.Default
-    default Map<String, Integer> relationshipPropertyTokens() {
-        return Collections.emptyMap();
-    }
-
-    @Value.Default
-    default int estimationNodeLabelCount() {
-        var nodeLabels = new HashSet<NodeLabel>();
-        var tokenNodeLabelMapping = tokenNodeLabelMapping();
-        if (tokenNodeLabelMapping != null) {
-            for (var tokenToLabels : tokenNodeLabelMapping) {
-                nodeLabels.addAll(tokenToLabels.value);
+    public long estimatedRelCount(Collection<RelationshipType> relationshipTypes) {
+        if (!(relationshipTypes.contains(RelationshipType.ALL_RELATIONSHIPS))) {
+            Map<RelationshipType, Long> relCounts = relationshipCounts();
+            if (relCounts.keySet().containsAll(relationshipTypes)) {
+                return relationshipTypes.stream().mapToLong(relCounts::get).sum();
             }
         }
-
-        return nodeLabels.stream().allMatch(l -> l.equals(NodeLabel.ALL_NODES))
-            ? 0
-            : nodeLabels.size();
+        return relCountUpperBound();
     }
 
-    static GraphDimensions of(long nodeCount) {
+    public static GraphDimensions of(long nodeCount) {
         return of(nodeCount, 0);
     }
 
-    static GraphDimensions of(long nodeCount, long relationshipCount) {
-        return ImmutableGraphDimensions.builder()
+    public static GraphDimensions of(long nodeCount, long relationshipCount) {
+        return builder()
             .nodeCount(nodeCount)
             .relationshipCounts(Map.of(RelationshipType.ALL_RELATIONSHIPS, relationshipCount))
             .relCountUpperBound(relationshipCount)
             .build();
     }
 
-    default long estimatedRelCount(Collection<RelationshipType> relationshipTypes) {
-        if (!(relationshipTypes.contains(RelationshipType.ALL_RELATIONSHIPS))) {
-            Map<RelationshipType, Long> relCounts = relationshipCounts();
+    public static Builder builder() {
+        return new Builder();
+    }
 
-            if (relCounts.keySet().containsAll(relationshipTypes)) {
-                return relationshipTypes.stream().mapToLong(relCounts::get).sum();
+    private static int computeEstimationNodeLabelCount(@Nullable IntObjectMap<List<NodeLabel>> mapping) {
+        var nodeLabels = new HashSet<NodeLabel>();
+        if (mapping != null) {
+            for (var tokenToLabels : mapping) {
+                nodeLabels.addAll(tokenToLabels.value);
             }
         }
+        return nodeLabels.stream().allMatch(l -> l.equals(NodeLabel.ALL_NODES)) ? 0 : nodeLabels.size();
+    }
 
-        return relCountUpperBound();
+    public static final class Builder {
+        private @Nullable Long nodeCount;
+        private @Nullable Long highestNodeId;
+        private @Nullable Long nodeIdCapacityEstimate;
+        private long relCountUpperBound = 0L;
+        private Map<RelationshipType, Long> relationshipCounts = new LinkedHashMap<>();
+        private @Nullable Long highestRelationshipId;           // default: relCountUpperBound
+        private @Nullable LongSet nodeLabelTokens;
+        private @Nullable LongSet relationshipTypeTokens;
+        private @Nullable IntObjectMap<List<NodeLabel>> tokenNodeLabelMapping;
+        private @Nullable IntObjectMap<List<RelationshipType>> tokenRelationshipTypeMapping;
+        private Map<String, Integer> nodePropertyTokens = new LinkedHashMap<>();
+        private DimensionsMap nodePropertyDimensions = new DimensionsMap(Map.of());
+        private Map<String, Integer> relationshipPropertyTokens = new LinkedHashMap<>();
+        private @Nullable Integer estimationNodeLabelCount;     // default: computed from tokenNodeLabelMapping
+
+        private Builder() {}
+
+        public Builder from(GraphDimensions other) {
+            this.nodeCount = other.nodeCount();
+            this.highestNodeId = other.highestNodeId().orElse(null);
+            this.nodeIdCapacityEstimate = other.nodeIdCapacityEstimate().orElse(null);
+            this.relCountUpperBound = other.relCountUpperBound();
+            this.relationshipCounts = other.relationshipCounts();
+            this.highestRelationshipId = other.highestRelationshipId();
+            this.nodeLabelTokens = other.nodeLabelTokens();
+            this.relationshipTypeTokens = other.relationshipTypeTokens();
+            this.tokenNodeLabelMapping = other.tokenNodeLabelMapping();
+            this.tokenRelationshipTypeMapping = other.tokenRelationshipTypeMapping();
+            this.nodePropertyTokens = other.nodePropertyTokens();
+            this.nodePropertyDimensions = other.nodePropertyDimensions();
+            this.relationshipPropertyTokens = other.relationshipPropertyTokens();
+            this.estimationNodeLabelCount = other.estimationNodeLabelCount();
+            return this;
+        }
+
+        public Builder nodeCount(long v) { this.nodeCount = v; return this; }
+        public Builder highestNodeId(long v) { this.highestNodeId = v; return this; }
+        public Builder nodeIdCapacityEstimate(long v) { this.nodeIdCapacityEstimate = v; return this; }
+        public Builder nodeIdCapacityEstimate(Optional<Long> v) { this.nodeIdCapacityEstimate = v.orElse(null); return this; }
+        public Builder relCountUpperBound(long v) { this.relCountUpperBound = v; return this; }
+        public Builder relationshipCounts(Map<RelationshipType, Long> v) { this.relationshipCounts = v; return this; }
+        public Builder highestRelationshipId(long v) { this.highestRelationshipId = v; return this; }
+        public Builder nodeLabelTokens(@Nullable LongSet v) { this.nodeLabelTokens = v; return this; }
+        public Builder relationshipTypeTokens(@Nullable LongSet v) { this.relationshipTypeTokens = v; return this; }
+        public Builder tokenNodeLabelMapping(@Nullable IntObjectMap<List<NodeLabel>> v) { this.tokenNodeLabelMapping = v; return this; }
+        public Builder tokenRelationshipTypeMapping(@Nullable IntObjectMap<List<RelationshipType>> v) { this.tokenRelationshipTypeMapping = v; return this; }
+        public Builder nodePropertyTokens(Map<String, Integer> v) { this.nodePropertyTokens = v; return this; }
+        public Builder nodePropertyDimensions(DimensionsMap v) { this.nodePropertyDimensions = v; return this; }
+        public Builder relationshipPropertyTokens(Map<String, Integer> v) { this.relationshipPropertyTokens = v; return this; }
+        public Builder putRelationshipPropertyToken(String k, Integer v) { this.relationshipPropertyTokens.put(k, v); return this; }
+        public Builder estimationNodeLabelCount(int v) { this.estimationNodeLabelCount = v; return this; }
+        public Builder putRelationshipCount(RelationshipType k, long v) { this.relationshipCounts.put(k, v); return this; }
+        public Builder putAllRelationshipCounts(Map<RelationshipType, Long> v) { this.relationshipCounts.putAll(v); return this; }
+
+        public GraphDimensions build() {
+            if (nodeCount == null) {
+                throw new IllegalStateException("Cannot build GraphDimensions, attribute 'nodeCount' is not set");
+            }
+            return new GraphDimensions(
+                nodeCount,
+                Optional.ofNullable(highestNodeId),
+                Optional.ofNullable(nodeIdCapacityEstimate),
+                relCountUpperBound,
+                relationshipCounts,
+                highestRelationshipId != null ? highestRelationshipId : relCountUpperBound,
+                nodeLabelTokens,
+                relationshipTypeTokens,
+                tokenNodeLabelMapping,
+                tokenRelationshipTypeMapping,
+                nodePropertyTokens,
+                nodePropertyDimensions,
+                relationshipPropertyTokens,
+                estimationNodeLabelCount != null
+                    ? estimationNodeLabelCount
+                    : computeEstimationNodeLabelCount(tokenNodeLabelMapping)
+            );
+        }
     }
 }

@@ -27,7 +27,6 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.core.GraphDimensions;
-import org.neo4j.gds.core.ImmutableGraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.mem.MemoryRange;
 import org.neo4j.gds.mem.MemoryTree;
@@ -44,7 +43,7 @@ class ArrayNodeTranslatorTest {
 
     @Test
     void shouldComputeMemoryEstimation() {
-        GraphDimensions dimensions = ImmutableGraphDimensions
+        GraphDimensions dimensions = GraphDimensions
             .builder()
             .nodeCount(0)
             .nodeIdCapacityEstimate(0L)
@@ -53,11 +52,11 @@ class ArrayNodeTranslatorTest {
         MemoryTree memRec = ArrayNodeTranslator.memoryEstimation().estimate(dimensions, concurrency);
         assertEquals(MemoryRange.of(48L + 40L + 40L), memRec.memoryUsage());
 
-        dimensions = ImmutableGraphDimensions.builder().nodeCount(100L).nodeIdCapacityEstimate(100L).build();
+        dimensions = GraphDimensions.builder().nodeCount(100L).nodeIdCapacityEstimate(100L).build();
         memRec = ArrayNodeTranslator.memoryEstimation().estimate(dimensions, concurrency);
         assertEquals(MemoryRange.of(48L + 840L + 32832L), memRec.memoryUsage());
 
-        dimensions = ImmutableGraphDimensions
+        dimensions = GraphDimensions
             .builder()
             .nodeCount(1L)
             .nodeIdCapacityEstimate(100_000_000_000L)
@@ -65,7 +64,7 @@ class ArrayNodeTranslatorTest {
         memRec = ArrayNodeTranslator.memoryEstimation().estimate(dimensions, concurrency);
         assertEquals(MemoryRange.of(48L + 48L + 97_689_080L), memRec.memoryUsage());
 
-        dimensions = ImmutableGraphDimensions
+        dimensions = GraphDimensions
             .builder()
             .nodeCount(10_000_000L)
             .nodeIdCapacityEstimate(100_000_000_000L)
@@ -76,7 +75,7 @@ class ArrayNodeTranslatorTest {
             memRec.memoryUsage()
         );
 
-        dimensions = ImmutableGraphDimensions
+        dimensions = GraphDimensions
             .builder()
             .nodeCount(100_000_000L)
             .nodeIdCapacityEstimate(100_000_000_000L)
@@ -91,7 +90,7 @@ class ArrayNodeTranslatorTest {
         IntObjectMap<List<NodeLabel>> labelTokenNodeLabelMappings = new IntObjectHashMap<>();
         labelTokenNodeLabelMappings.put(1, singletonList(NodeLabel.of("A")));
 
-        dimensions = ImmutableGraphDimensions.builder()
+        dimensions = GraphDimensions.builder()
             .nodeCount(100L)
             .nodeIdCapacityEstimate(100L)
             .tokenNodeLabelMapping(labelTokenNodeLabelMappings)
@@ -100,7 +99,7 @@ class ArrayNodeTranslatorTest {
         assertEquals(MemoryRange.of(48L + 840L + 32832L + 56L), memRec.memoryUsage());
 
         labelTokenNodeLabelMappings.put(2, Arrays.asList(NodeLabel.of("A"), NodeLabel.of("B")));
-        dimensions = ImmutableGraphDimensions.builder()
+        dimensions = GraphDimensions.builder()
             .nodeCount(100L)
             .nodeIdCapacityEstimate(100L)
             .tokenNodeLabelMapping(labelTokenNodeLabelMappings)

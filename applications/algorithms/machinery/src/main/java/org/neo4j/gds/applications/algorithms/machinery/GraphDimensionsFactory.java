@@ -25,7 +25,6 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.core.DimensionsMap;
 import org.neo4j.gds.core.GraphDimensions;
-import org.neo4j.gds.core.ImmutableGraphDimensions;
 import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.core.loading.GraphStoreCatalogService;
 
@@ -79,7 +78,7 @@ public final class GraphDimensionsFactory {
                     .dimension()
             ));
 
-        return ImmutableGraphDimensions.builder()
+        return GraphDimensions.builder()
             .nodeCount(graph.nodeCount())
             .relationshipCounts(filteredGraphRelationshipCounts(relationshipTypesFilter.stream(), graph))
             .relCountUpperBound(relCount)

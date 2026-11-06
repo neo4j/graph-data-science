@@ -29,7 +29,6 @@ import org.neo4j.gds.PropertyMapping;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.compat.InternalReadOps;
 import org.neo4j.gds.core.GraphDimensions;
-import org.neo4j.gds.core.ImmutableGraphDimensions;
 import org.neo4j.gds.transaction.TransactionContext;
 import org.neo4j.internal.id.IdGeneratorFactory;
 import org.neo4j.internal.kernel.api.Read;
@@ -156,7 +155,7 @@ public final class GraphDimensionsReader extends StatementFunction<GraphDimensio
         long relCountUpperBound = relationshipCounts.values().stream().mapToLong(Long::longValue).sum();
         long allRelationshipsCount = dataRead.relationshipsGetCount();
 
-        return ImmutableGraphDimensions.builder()
+        return GraphDimensions.builder()
             .nodeCount(finalNodeCount)
             .nodeIdCapacityEstimate(allNodesCount)
             .highestNodeId(highestNodeId)

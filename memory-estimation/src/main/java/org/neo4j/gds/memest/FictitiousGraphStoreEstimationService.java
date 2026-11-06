@@ -23,7 +23,6 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.GraphLoaderContext;
 import org.neo4j.gds.config.GraphProjectConfig;
 import org.neo4j.gds.core.GraphDimensions;
-import org.neo4j.gds.core.ImmutableGraphDimensions;
 import org.neo4j.gds.core.RequestCorrelationId;
 import org.neo4j.gds.mem.MemoryEstimation;
 import org.neo4j.gds.projection.GraphProjectFromStoreConfig;
@@ -61,7 +60,7 @@ public class FictitiousGraphStoreEstimationService implements GraphStoreEstimati
             labelCount = nodeLabels.stream().allMatch(isEqual(NodeLabel.ALL_NODES)) ? 0 : nodeLabels.size();
         }
 
-        return ImmutableGraphDimensions.builder()
+        return GraphDimensions.builder()
             .nodeCount(graphProjectConfig.nodeCount())
             .nodeIdCapacityEstimate(graphProjectConfig.nodeCount())
             .estimationNodeLabelCount(labelCount)

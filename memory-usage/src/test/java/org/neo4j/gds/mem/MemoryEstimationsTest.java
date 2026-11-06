@@ -22,7 +22,6 @@ package org.neo4j.gds.mem;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.core.GraphDimensions;
-import org.neo4j.gds.core.ImmutableGraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
 import java.util.List;
@@ -32,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MemoryEstimationsTest {
-    private static final GraphDimensions DIMENSIONS_100_NODES = ImmutableGraphDimensions.builder().nodeCount(100).build();
+    private static final GraphDimensions DIMENSIONS_100_NODES = GraphDimensions.builder().nodeCount(100).build();
 
     @Test
     void testEmptyBuilder() {

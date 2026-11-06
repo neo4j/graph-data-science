@@ -28,7 +28,6 @@ import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.CSRGraphStoreFactory;
 import org.neo4j.gds.api.GraphLoaderContext;
 import org.neo4j.gds.core.GraphDimensions;
-import org.neo4j.gds.core.ImmutableGraphDimensions;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
@@ -54,7 +53,7 @@ class NativeFactoryTest {
     void memoryEstimationBitMapDisabled() {
         var expectedMinUsage = 3400612768L;
         var expectedMaxUsage = 4600799560L;
-        GraphDimensions dimensions = ImmutableGraphDimensions.builder()
+        GraphDimensions dimensions = GraphDimensions.builder()
             .nodeCount(100_000_000L)
             .relCountUpperBound(500_000_000L)
             .build();
@@ -76,7 +75,7 @@ class NativeFactoryTest {
 
     @Test
     void memoryEstimationForSingleProjection() {
-        GraphDimensions dimensions = ImmutableGraphDimensions.builder()
+        GraphDimensions dimensions = GraphDimensions.builder()
             .nodeCount(100_000_000L)
             .putRelationshipCount(RelationshipType.of("TYPE1"), 250_000_000L)
             .build();
@@ -102,7 +101,7 @@ class NativeFactoryTest {
 
     @Test
     void memoryEstimationForIndexedProjection() {
-        GraphDimensions dimensions = ImmutableGraphDimensions.builder()
+        GraphDimensions dimensions = GraphDimensions.builder()
             .nodeCount(100_000_000L)
             .putRelationshipCount(RelationshipType.of("TYPE1"), 250_000_000L)
             .build();
@@ -129,7 +128,7 @@ class NativeFactoryTest {
 
     @Test
     void memoryEstimationForMultipleProjections() {
-        GraphDimensions dimensions = ImmutableGraphDimensions.builder()
+        GraphDimensions dimensions = GraphDimensions.builder()
             .nodeCount(100_000_000L)
             .putRelationshipCount(RelationshipType.of("TYPE1"), 250_000_000L)
             .putRelationshipCount(RelationshipType.of("TYPE2"), 250_000_000L)
@@ -162,7 +161,7 @@ class NativeFactoryTest {
                 mock(GraphProjectFromStoreConfig.class),
                 mock(GraphLoaderContext.class),
                 PlainSimpleRequestCorrelationId.create(),
-                mock(GraphDimensions.class),
+                GraphDimensions.of(1),
                 progressTrackerMock,
                 mock(ExecutorService.class)
             )

@@ -33,7 +33,6 @@ import org.neo4j.gds.assertj.Extractors;
 import org.neo4j.gds.assertj.MemoryRangeRepresentation;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.GraphDimensions;
-import org.neo4j.gds.core.ImmutableGraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
 import org.neo4j.gds.core.JobId;
@@ -323,7 +322,7 @@ class LinkPredictionRelationshipSamplerTest {
             .negativeRelationshipType("NEG")
             .build();
 
-        var graphDimensionBuilder = ImmutableGraphDimensions.builder()
+        var graphDimensionBuilder = GraphDimensions.builder()
             .nodeCount(100)
             .relationshipCounts(Map.of(RelationshipType.of("REL"), 1000L))
             .relCountUpperBound(3000L);

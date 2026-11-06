@@ -25,7 +25,6 @@ import org.neo4j.gds.compression.varlong.CompressedAdjacencyList;
 import org.neo4j.gds.collections.ha.HugeIntArray;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.core.GraphDimensions;
-import org.neo4j.gds.core.ImmutableGraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.mem.MemoryRange;
 import org.neo4j.gds.mem.MemoryTree;
@@ -43,7 +42,7 @@ class CompressedAdjacencyListTest {
     @Test
     void shouldComputeCompressedMemoryEstimationForSinglePage() {
         var nodeCount = 100;
-        GraphDimensions dimensions = ImmutableGraphDimensions.builder()
+        GraphDimensions dimensions = GraphDimensions.builder()
             .nodeCount(nodeCount)
             .relCountUpperBound(100)
             .build();
@@ -76,7 +75,7 @@ class CompressedAdjacencyListTest {
     @Test
     void shouldComputeCompressedMemoryEstimationForMultiplePage() {
         var nodeCount = 100_000_000L;
-        GraphDimensions dimensions = ImmutableGraphDimensions.builder()
+        GraphDimensions dimensions = GraphDimensions.builder()
             .nodeCount(nodeCount)
             .relCountUpperBound(100_000_000_000L)
             .build();

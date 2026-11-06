@@ -24,7 +24,6 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.neo4j.gds.assertions.MemoryEstimationAssert;
 import org.neo4j.gds.core.GraphDimensions;
-import org.neo4j.gds.core.ImmutableGraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
 class LocalClusteringCoefficientMemoryEstimateDefinitionTest {
@@ -32,7 +31,7 @@ class LocalClusteringCoefficientMemoryEstimateDefinitionTest {
     @ValueSource(longs = {1L, 10L, 100L, 10_000L})
     @ParameterizedTest
     void memoryEstimation(long nodeCount) {
-        GraphDimensions graphDimensions = ImmutableGraphDimensions.builder().nodeCount(nodeCount).build();
+        GraphDimensions graphDimensions = GraphDimensions.builder().nodeCount(nodeCount).build();
         var memoryEstimation = new LocalClusteringCoefficientMemoryEstimateDefinition(null)
             .memoryEstimation();
 
@@ -48,7 +47,7 @@ class LocalClusteringCoefficientMemoryEstimateDefinitionTest {
     @ValueSource(longs = {1L, 10L, 100L, 10_000L})
     @ParameterizedTest
     void memoryEstimationWithSeedProperty(long nodeCount) {
-        GraphDimensions graphDimensions = ImmutableGraphDimensions.builder().nodeCount(nodeCount).build();
+        GraphDimensions graphDimensions = GraphDimensions.builder().nodeCount(nodeCount).build();
         var memoryEstimation = new LocalClusteringCoefficientMemoryEstimateDefinition("foo")
             .memoryEstimation();
 
@@ -63,7 +62,7 @@ class LocalClusteringCoefficientMemoryEstimateDefinitionTest {
     @CsvSource({"1000000000, 8001220736", "100000000000, 800122070336"})
     @ParameterizedTest
     void memoryEstimationLargePages(long nodeCount, long sizeOfHugeArray) {
-        GraphDimensions graphDimensions = ImmutableGraphDimensions.builder().nodeCount(nodeCount).build();
+        GraphDimensions graphDimensions = GraphDimensions.builder().nodeCount(nodeCount).build();
 
         var memoryEstimation = new LocalClusteringCoefficientMemoryEstimateDefinition(null)
             .memoryEstimation();
@@ -80,7 +79,7 @@ class LocalClusteringCoefficientMemoryEstimateDefinitionTest {
     @CsvSource({"1000000000, 8001220736", "100000000000, 800122070336"})
     @ParameterizedTest
     void memoryEstimationLargePagesWithSeed(long nodeCount, long sizeOfHugeArray) {
-        GraphDimensions graphDimensions = ImmutableGraphDimensions.builder().nodeCount(nodeCount).build();
+        GraphDimensions graphDimensions = GraphDimensions.builder().nodeCount(nodeCount).build();
         var memoryEstimation = new LocalClusteringCoefficientMemoryEstimateDefinition("foo")
             .memoryEstimation();
 

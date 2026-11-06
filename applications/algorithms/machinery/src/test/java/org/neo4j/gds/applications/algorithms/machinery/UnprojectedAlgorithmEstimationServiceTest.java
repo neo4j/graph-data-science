@@ -21,7 +21,7 @@ package org.neo4j.gds.applications.algorithms.machinery;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.config.GraphProjectConfig;
-import org.neo4j.gds.core.ImmutableGraphDimensions;
+import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
 import org.neo4j.gds.core.RequestCorrelationId;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -44,7 +44,7 @@ class UnprojectedAlgorithmEstimationServiceTest {
 
         var graphStoreEstimationService = mock(GraphStoreEstimationService.class);
 
-        var dimensions =  ImmutableGraphDimensions.builder().nodeCount(100).relCountUpperBound(200).build();
+        var dimensions =  GraphDimensions.builder().nodeCount(100).relCountUpperBound(200).build();
 
         var graphEstimation =  MemoryEstimations.builder("Graph Estimation").fixed("a",1000).build();
 

@@ -26,7 +26,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.GraphDimensions;
-import org.neo4j.gds.core.ImmutableGraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.embeddings.graphsage.GraphSageHelper;
 import org.neo4j.gds.embeddings.graphsage.algo.ActivationFunctionType;
@@ -495,7 +494,7 @@ class NodeEmbeddingAlgorithmsEstimationModeBusinessFacadeTest {
         }
 
         GraphDimensions dimensions() {
-            return ImmutableGraphDimensions
+            return GraphDimensions
                 .builder()
                 .nodeCount(nodeCount)
                 .estimationNodeLabelCount(labelCount)

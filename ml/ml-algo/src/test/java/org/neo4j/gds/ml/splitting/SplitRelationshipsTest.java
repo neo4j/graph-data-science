@@ -31,7 +31,6 @@ import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.assertj.MemoryRangeRepresentation;
 import org.neo4j.gds.core.GraphDimensions;
-import org.neo4j.gds.core.ImmutableGraphDimensions;
 import org.neo4j.gds.mem.MemoryRange;
 import org.neo4j.gds.mem.MemoryTree;
 import org.neo4j.gds.extension.GdlExtension;
@@ -117,7 +116,7 @@ class SplitRelationshipsTest {
             30L
         );
 
-        var graphDimensions = ImmutableGraphDimensions.builder().nodeCount(nodeCount).relationshipCounts(
+        var graphDimensions = GraphDimensions.builder().nodeCount(nodeCount).relationshipCounts(
             relationshipCounts).relCountUpperBound(relationshipCounts.values()
             .stream()
             .mapToLong(Long::longValue)

@@ -29,7 +29,6 @@ import org.neo4j.gds.api.User;
 import org.neo4j.gds.config.AlgoBaseConfig;
 import org.neo4j.gds.core.CypherMapWrapper;
 import org.neo4j.gds.core.GraphDimensions;
-import org.neo4j.gds.core.ImmutableGraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.logging.Log;
@@ -127,7 +126,7 @@ class MemoryUsageValidatorTest extends BaseTest {
         verify(log).info("Procedure was blocked since minimum estimated memory (42 Bytes) exceeds current free memory (21 Bytes).");
     }
 
-    private static final GraphDimensions TEST_DIMENSIONS = ImmutableGraphDimensions
+    private static final GraphDimensions TEST_DIMENSIONS = GraphDimensions
         .builder()
         .nodeCount(100)
         .relCountUpperBound(1000)

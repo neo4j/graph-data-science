@@ -24,7 +24,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.neo4j.gds.core.GraphDimensions;
-import org.neo4j.gds.core.ImmutableGraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.mem.MemoryEstimations;
 import org.neo4j.gds.mem.MemoryRange;
@@ -35,7 +34,7 @@ class NodeSimilarityMemoryEstimateDefinitionTest {
     @ParameterizedTest
     @CsvSource({"10, 248000016", "100, 1688000016"})
     void shouldComputeMemrec(int topK, long expectedTopKMemory) {
-        GraphDimensions dimensions = ImmutableGraphDimensions.builder()
+        GraphDimensions dimensions = GraphDimensions.builder()
             .nodeCount(1_000_000)
             .relCountUpperBound(5_000_000)
             .build();
@@ -77,7 +76,7 @@ class NodeSimilarityMemoryEstimateDefinitionTest {
     @ParameterizedTest
     @CsvSource({"10, 248000016", "100, 1688000016"})
     void shouldComputeMemrecWithTop(int topK, long expectedTopKMemory) {
-        GraphDimensions dimensions = ImmutableGraphDimensions.builder()
+        GraphDimensions dimensions = GraphDimensions.builder()
             .nodeCount(1_000_000)
             .relCountUpperBound(5_000_000)
             .build();
@@ -122,7 +121,7 @@ class NodeSimilarityMemoryEstimateDefinitionTest {
 
     @Test
     void shouldComputeMemrecWithTopKAndTopNGreaterThanNodeCount() {
-        GraphDimensions dimensions = ImmutableGraphDimensions.builder()
+        GraphDimensions dimensions = GraphDimensions.builder()
             .nodeCount(100)
             .relCountUpperBound(20_000)
             .build();
@@ -147,7 +146,7 @@ class NodeSimilarityMemoryEstimateDefinitionTest {
     @ParameterizedTest(name = "componentProperty = {0}")
     @CsvSource({"true, 8000040", "false, 8000064 "})
     void shouldComputeMemrecWithOrWithoutComponentMapping(boolean componentPropertySet, long extraMemory) {
-        GraphDimensions dimensions = ImmutableGraphDimensions.builder()
+        GraphDimensions dimensions = GraphDimensions.builder()
             .nodeCount(1_000_000)
             .relCountUpperBound(5_000_000)
             .build();

@@ -32,7 +32,7 @@ import org.neo4j.gds.api.DefaultValue;
 import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
-import org.neo4j.gds.core.ImmutableGraphDimensions;
+import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.utils.queue.HugeLongPriorityQueue;
 import org.neo4j.gds.mem.Estimate;
 import org.neo4j.gds.mem.MemoryEstimateDefinition;
@@ -112,7 +112,7 @@ public class PrizeSteinerTreeMemoryEstimateDefinition implements MemoryEstimateD
         return MemoryEstimations.builder(TreeProducer.class)
             .perNode("degree",HugeLongArray::memoryEstimation)
             .rangePerGraphDimension("tree", (graphDimensions, concurrency) -> {
-                 var  treeDimensions =  ImmutableGraphDimensions
+                 var  treeDimensions =  GraphDimensions
                     .builder()
                     .nodeCount(graphDimensions.nodeCount())
                     .relCountUpperBound(graphDimensions.nodeCount()-1)

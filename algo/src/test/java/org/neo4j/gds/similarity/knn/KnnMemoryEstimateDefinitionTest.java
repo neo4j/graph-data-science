@@ -26,7 +26,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.TestSupport;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.GraphDimensions;
-import org.neo4j.gds.core.ImmutableGraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.mem.Estimate;
 import org.neo4j.gds.mem.MemoryRange;
@@ -56,7 +55,7 @@ class KnnMemoryEstimateDefinitionTest {
     void memoryEstimationWithNodeProperty(long nodeCount, KnnSampler.SamplerType initialSampler) {
         var parameters = new KnnMemoryEstimationParametersBuilder(0.5, 10, initialSampler);
         var estimation = new KnnMemoryEstimateDefinition(parameters).memoryEstimation();
-        GraphDimensions dimensions = ImmutableGraphDimensions.builder().nodeCount(nodeCount).build();
+        GraphDimensions dimensions = GraphDimensions.builder().nodeCount(nodeCount).build();
         var concurrency = new Concurrency(1);
         MemoryTree estimate = estimation.estimate(dimensions, concurrency);
         MemoryRange actual = estimate.memoryUsage();
@@ -84,7 +83,7 @@ class KnnMemoryEstimateDefinitionTest {
     void memoryEstimationLargePagesWithProperty(long nodeCount, KnnSampler.SamplerType initialSampler) {
         var parameters = new KnnMemoryEstimationParametersBuilder(0.5, 10, initialSampler);
         var estimation = new KnnMemoryEstimateDefinition(parameters).memoryEstimation();
-        GraphDimensions dimensions = ImmutableGraphDimensions.builder().nodeCount(nodeCount).build();
+        GraphDimensions dimensions = GraphDimensions.builder().nodeCount(nodeCount).build();
         var concurrency = new Concurrency(1);
         MemoryTree estimate = estimation.estimate(dimensions, concurrency);
         MemoryRange actual = estimate.memoryUsage();
