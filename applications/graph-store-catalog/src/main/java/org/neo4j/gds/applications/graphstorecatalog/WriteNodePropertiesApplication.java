@@ -27,7 +27,6 @@ import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyRecord;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies;
 import org.neo4j.gds.core.JobId;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.utils.ProgressTimer;
 import org.neo4j.gds.core.utils.logging.GdsLoggers;
 import org.neo4j.gds.core.write.NodePropertyExporter;
@@ -135,7 +134,7 @@ public class WriteNodePropertiesApplication {
                 .withNodeTranslator(nodeTranslator)
                 .withNodeLabels(subGraph.labelInformation().availableNodeLabels())
                 .withTerminationFlag(terminationFlag)
-                .parallel(DefaultPool.INSTANCE, config.writeConcurrency())
+                .parallel(config.writeConcurrency())
                 .withProgressTracker(progressTracker)
                 .withResultStore(config.resolveResultStore(resultStore))
                 .withJobId(config.jobId())

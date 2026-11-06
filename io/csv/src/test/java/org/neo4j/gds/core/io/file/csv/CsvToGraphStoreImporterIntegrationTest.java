@@ -33,7 +33,6 @@ import org.neo4j.gds.api.GraphStoreAdapter;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.io.file.GraphStoreToFileExporterParameters;
 import org.neo4j.gds.core.loading.ArrayIdMapBuilder;
 import org.neo4j.gds.core.loading.Capabilities;
@@ -97,8 +96,7 @@ class CsvToGraphStoreImporterIntegrationTest {
             Optional.empty(),
             requestCorrelationId,
             new JobId(),
-            TaskRegistryFactory.empty(),
-            DefaultPool.INSTANCE
+            TaskRegistryFactory.empty()
         ).run();
 
         var importer = new CsvToGraphStoreImporter(
@@ -132,8 +130,7 @@ class CsvToGraphStoreImporterIntegrationTest {
             Optional.empty(),
             requestCorrelationId,
             new JobId(),
-            TaskRegistryFactory.empty(),
-            DefaultPool.INSTANCE
+            TaskRegistryFactory.empty()
         ).run();
 
         var importer = new CsvToGraphStoreImporter(
@@ -166,8 +163,7 @@ class CsvToGraphStoreImporterIntegrationTest {
             Optional.empty(),
             requestCorrelationId,
             new JobId(),
-            TaskRegistryFactory.empty(),
-            DefaultPool.INSTANCE
+            TaskRegistryFactory.empty()
         ).run();
 
         var importer = new CsvToGraphStoreImporter(
@@ -205,8 +201,7 @@ class CsvToGraphStoreImporterIntegrationTest {
             Optional.empty(),
             requestCorrelationId,
             new JobId(),
-            TaskRegistryFactory.empty(),
-            DefaultPool.INSTANCE
+            TaskRegistryFactory.empty()
         ).run();
 
         var importer = new CsvToGraphStoreImporter(
@@ -249,8 +244,7 @@ class CsvToGraphStoreImporterIntegrationTest {
             Optional.empty(),
             requestCorrelationId,
             new JobId(),
-            TaskRegistryFactory.empty(),
-            DefaultPool.INSTANCE
+            TaskRegistryFactory.empty()
         ).run();
 
         var importer = new CsvToGraphStoreImporter(
@@ -286,8 +280,7 @@ class CsvToGraphStoreImporterIntegrationTest {
             Optional.empty(),
             requestCorrelationId,
             new JobId(),
-            TaskRegistryFactory.empty(),
-            DefaultPool.INSTANCE
+            TaskRegistryFactory.empty()
         ).run();
 
         var importer = new CsvToGraphStoreImporter(

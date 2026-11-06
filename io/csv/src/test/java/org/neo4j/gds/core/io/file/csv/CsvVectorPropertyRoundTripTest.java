@@ -31,7 +31,6 @@ import org.neo4j.gds.api.properties.nodes.VectorNodePropertyValues;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.io.file.GraphStoreToFileExporterParameters;
 import org.neo4j.gds.gdl.GdlFactory;
 import org.neo4j.gds.logging.Log;
@@ -186,8 +185,7 @@ class CsvVectorPropertyRoundTripTest {
             Optional.empty(),
             requestCorrelationId,
             new JobId(),
-            TaskRegistryFactory.empty(),
-            DefaultPool.INSTANCE
+            TaskRegistryFactory.empty()
         ).run();
 
         return new CsvToGraphStoreImporter(

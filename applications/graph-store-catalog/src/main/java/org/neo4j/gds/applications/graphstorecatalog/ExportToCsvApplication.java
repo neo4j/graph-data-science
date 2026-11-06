@@ -25,7 +25,6 @@ import org.neo4j.gds.api.GraphName;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies;
 import org.neo4j.gds.core.JobId;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.io.NeoNodeProperties;
 import org.neo4j.gds.core.io.file.GraphStoreExporterUtil;
 import org.neo4j.gds.core.io.file.GraphStoreToFileExporterConfig;
@@ -89,8 +88,7 @@ class ExportToCsvApplication {
             requestScopedDependencies.correlationId(),
             jobId,
             requestScopedDependencies.taskRegistryFactory(),
-            loggers,
-            DefaultPool.INSTANCE
+            loggers
         );
 
         return new FileExportResult(

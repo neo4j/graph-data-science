@@ -39,7 +39,6 @@ import java.util.Comparator;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutorService;
 
 public final class GraphStoreToCsvExporter {
 
@@ -52,8 +51,7 @@ public final class GraphStoreToCsvExporter {
         Optional<NeoNodeProperties> neoNodeProperties,
         RequestCorrelationId requestCorrelationId,
         JobId jobId,
-        TaskRegistryFactory taskRegistryFactory,
-        ExecutorService executorService
+        TaskRegistryFactory taskRegistryFactory
     ) {
         Set<String> headerFiles = ConcurrentHashMap.newKeySet();
 
@@ -111,8 +109,7 @@ public final class GraphStoreToCsvExporter {
             requestCorrelationId,
             jobId,
             taskRegistryFactory,
-            "Csv",
-            executorService
+            "Csv"
         );
     }
 

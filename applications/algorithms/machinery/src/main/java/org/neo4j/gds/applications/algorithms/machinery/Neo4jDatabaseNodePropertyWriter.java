@@ -30,7 +30,6 @@ import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.RequestCorrelationId;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.loading.Capabilities;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
 import org.neo4j.gds.progress.registration.TaskRegistryFactory;
@@ -97,7 +96,7 @@ final class Neo4jDatabaseNodePropertyWriter {
             .withProgressTracker(progressTracker)
             .withResultStore(resultStore)
             .withJobId(jobId)
-            .parallel(DefaultPool.INSTANCE, writeConcurrency)
+            .parallel(writeConcurrency)
             .build();
 
         try {

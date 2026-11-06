@@ -31,7 +31,6 @@ import org.neo4j.gds.api.nodeproperties.ValueType;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.io.file.GraphStoreToFileExporterParameters;
 import org.neo4j.gds.core.loading.Capabilities;
 import org.neo4j.gds.progress.registration.TaskRegistryFactory;
@@ -146,8 +145,7 @@ class GraphStoreToCsvExporterTest extends CsvTest {
             Optional.empty(),
             PlainSimpleRequestCorrelationId.create(),
             new JobId(),
-            TaskRegistryFactory.empty(),
-            DefaultPool.INSTANCE
+            TaskRegistryFactory.empty()
         );
         exporter.run();
 
@@ -264,8 +262,7 @@ class GraphStoreToCsvExporterTest extends CsvTest {
             Optional.empty(),
             PlainSimpleRequestCorrelationId.create(),
             new JobId(),
-            TaskRegistryFactory.empty(),
-            DefaultPool.INSTANCE
+            TaskRegistryFactory.empty()
         );
         exporter.run();
 
@@ -343,8 +340,7 @@ class GraphStoreToCsvExporterTest extends CsvTest {
             Optional.empty(),
             PlainSimpleRequestCorrelationId.create(),
             new JobId(),
-            TaskRegistryFactory.empty(),
-            DefaultPool.INSTANCE
+            TaskRegistryFactory.empty()
         );
         exporter.run();
 
@@ -517,8 +513,7 @@ class GraphStoreToCsvExporterTest extends CsvTest {
             Optional.empty(),
             PlainSimpleRequestCorrelationId.create(),
             new JobId(),
-            TaskRegistryFactory.empty(),
-            DefaultPool.INSTANCE
+            TaskRegistryFactory.empty()
         );
         exporter.run();
 
@@ -548,8 +543,7 @@ class GraphStoreToCsvExporterTest extends CsvTest {
             Optional.empty(),
             PlainSimpleRequestCorrelationId.create(),
             new JobId(),
-            TaskRegistryFactory.empty(),
-            DefaultPool.INSTANCE
+            TaskRegistryFactory.empty()
         );
         exporter.run();
 
@@ -604,8 +598,7 @@ class GraphStoreToCsvExporterTest extends CsvTest {
             Optional.empty(),
             PlainSimpleRequestCorrelationId.create(),
             new JobId(),
-            TaskRegistryFactory.empty(),
-            DefaultPool.INSTANCE
+            TaskRegistryFactory.empty()
         );
         exporter.run();
 
@@ -653,8 +646,7 @@ class GraphStoreToCsvExporterTest extends CsvTest {
             Optional.empty(),
             PlainSimpleRequestCorrelationId.create(),
             new JobId(),
-            TaskRegistryFactory.empty(),
-            DefaultPool.INSTANCE
+            TaskRegistryFactory.empty()
         );
         exporter.run();
 
