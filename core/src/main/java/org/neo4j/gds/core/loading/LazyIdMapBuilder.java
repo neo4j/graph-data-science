@@ -142,7 +142,7 @@ public final class LazyIdMapBuilder implements PartialNodeTranslator {
         }
     }
 
-    public ShardedIdMapAndProperties build() {
+    public NodeStoreAndProperties build() {
         var nodes = this.nodesBuilder.build();
         var shardedIdMap = this.intermediateIdMapBuilder.build();
 
