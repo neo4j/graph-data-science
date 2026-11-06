@@ -20,14 +20,20 @@
 package org.neo4j.gds.core;
 
 import com.carrotsearch.hppc.BitSet;
+import org.neo4j.gds.api.NodeIdMapper;
 import org.neo4j.gds.api.nodes.FilterableNodeTranslator;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.loading.NodeTranslatorAllocator;
+import org.neo4j.gds.core.loading.NodeTranslatorBuilder;
+
+import java.util.concurrent.atomic.LongAdder;
 
 /**
  * A {@link NodeTranslator} whose mapped id space equals its original id space
  * ({@code toMappedNodeId(x) == x}). Useful when nodes are already keyed by a dense
- * id space and no remapping is required.
+ * id space and no remapping is required. Exposed as the node translator of a
+ * {@link org.neo4j.gds.api.nodes.NodeStore}.
  */
 public final class IdentityNodeTranslator implements FilterableNodeTranslator {
     /**
@@ -43,13 +49,8 @@ public final class IdentityNodeTranslator implements FilterableNodeTranslator {
     }
 
     @Override
-    public long nodeCount() {
-        return nodeCount;
-    }
-
-    @Override
-    public long highestOriginalId() {
-        return nodeCount - 1;
+    public String typeId() {
+        return Builder.ID;
     }
 
     @Override
@@ -58,18 +59,23 @@ public final class IdentityNodeTranslator implements FilterableNodeTranslator {
     }
 
     @Override
+    public boolean containsOriginalId(long originalNodeId) {
+        return originalNodeId < nodeCount();
+    }
+
+    @Override
+    public long nodeCount() {
+        return this.nodeCount;
+    }
+
+    @Override
+    public long highestOriginalId() {
+        return this.nodeCount - 1;
+    }
+
+    @Override
     public long toMappedNodeId(long originalNodeId) {
         return originalNodeId;
-    }
-
-    @Override
-    public boolean containsOriginalId(long originalNodeId) {
-        return originalNodeId < nodeCount && originalNodeId >= 0;
-    }
-
-    @Override
-    public String typeId() {
-        return ID;
     }
 
     @Override
@@ -78,5 +84,45 @@ public final class IdentityNodeTranslator implements FilterableNodeTranslator {
         // chosen by the IdMapBehavior, so it is not built directly here.
         return IdMapBehaviorServiceProvider.idMapBehavior()
             .filteredNodeTranslator(unionBitSet, nodeCount(), concurrency);
+    }
+
+    public static class Builder implements NodeTranslatorBuilder {
+
+        public static final String ID = "identity";
+
+        private final LongAdder nodeCount;
+
+        public Builder() {
+            this.nodeCount = new LongAdder();
+        }
+
+        @Override
+        public NodeTranslatorAllocator allocate(int batchLength) {
+            return new NodeTranslatorAllocator() {
+                @Override
+                public int allocatedSize() {
+                    return batchLength;
+                }
+
+                @Override
+                public void insert(long[] nodeIds) {
+                    nodeCount.add(batchLength);
+                }
+            };
+        }
+
+        @Override
+        public NodeTranslator build(
+            long highestNodeId,
+            Concurrency concurrency
+        ) {
+            var nodeCount = this.nodeCount.longValue();
+            return new IdentityNodeTranslator(nodeCount);
+        }
+
+        @Override
+        public NodeIdMapper labelKeyMapper(NodeTranslator nodeTranslator) {
+            return NodeIdMapper.IDENTITY;
+        }
     }
 }

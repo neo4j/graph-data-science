@@ -23,7 +23,6 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.loading.ArrayNodeTranslator;
 import org.neo4j.gds.core.loading.ArrayNodeTranslatorBuilder;
 import org.neo4j.gds.core.loading.GrowingArrayNodeTranslatorBuilder;
-import org.neo4j.gds.core.loading.IdentityNodeTranslatorBuilder;
 import org.neo4j.gds.core.loading.NodeTranslatorBuilder;
 import org.neo4j.gds.core.loading.ShardedNodeTranslatorBuilder;
 import org.neo4j.gds.mem.MemoryEstimation;
@@ -55,8 +54,8 @@ public class OpenGdsIdMapBehavior implements IdMapBehavior {
         if (idLowerCase.equals(ArrayNodeTranslatorBuilder.ID)) {
             return create(concurrency, maxOriginalId, nodeCount);
         }
-        if (idLowerCase.equals(IdentityNodeTranslatorBuilder.ID)) {
-            return new IdentityNodeTranslatorBuilder();
+        if (idLowerCase.equals(IdentityNodeTranslator.Builder.ID)) {
+            return new IdentityNodeTranslator.Builder();
         }
         if (ShardedNodeTranslatorBuilder.isShardedIdMapType(idLowerCase)) {
             return ShardedNodeTranslatorBuilder.of(concurrency);

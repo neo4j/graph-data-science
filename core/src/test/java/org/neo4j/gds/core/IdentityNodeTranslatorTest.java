@@ -17,12 +17,13 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package org.neo4j.gds.core.loading;
+package org.neo4j.gds.core;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.nodes.NodeStore;
-import org.neo4j.gds.core.IdentityNodeTranslator;
+import org.neo4j.gds.core.IdentityNodeTranslator.Builder;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.loading.LabelInformationBuilders;
 
 import java.util.stream.LongStream;
 
@@ -71,7 +72,7 @@ class IdentityNodeTranslatorTest {
     void builder() {
         var nodeCount = 10;
         var nodeIds = LongStream.range(0, nodeCount).toArray();
-        var builder = new IdentityNodeTranslatorBuilder();
+        var builder = new Builder();
 
         builder.allocate(nodeIds.length).insert(nodeIds);
 
