@@ -22,7 +22,6 @@ package org.neo4j.gds.core.loading.nodeproperties;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.DefaultValue;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.loading.LabelInformationBuilders;
 import org.neo4j.gds.core.loading.ShardedIdMapBuilder;
 import org.neo4j.gds.values.primitive.PrimitiveValues;
 

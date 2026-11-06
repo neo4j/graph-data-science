@@ -52,7 +52,7 @@ class ArrayIdMapFilterTest {
         var lib = LabelInformationBuilders.multiLabelWithCapacity(10);
         for (long original = 100; original <= 109; original++)
             lib.addNodeIdToLabel(original % 2 == 0 ? A : B, original);
-        var rootTranslator = builder.build( 109, CONCURRENCY);
+        var rootTranslator = builder.build(109, CONCURRENCY);
         this.rootIdMap = NodeStore.of(rootTranslator, lib.build(rootTranslator));
         this.filtered = NodeFiltering
             .filterByLabels(rootIdMap, List.of(A), CONCURRENCY)
@@ -99,7 +99,7 @@ class ArrayIdMapFilterTest {
         lib.addNodeIdToLabel(B, 1);
         lib.addNodeIdToLabel(B, 5);
         lib.addNodeIdToLabel(C, 3);
-        var localNodeTranslator = builder.build( 5, CONCURRENCY);
+        var localNodeTranslator = builder.build(5, CONCURRENCY);
         var localLabelInformation = lib.build(localNodeTranslator);
 
 
@@ -131,7 +131,7 @@ class ArrayIdMapFilterTest {
     void shouldReturnEmptyForEmptyLabelInformation() {
         var b = ArrayIdMapBuilder.of(2);
         b.allocate(2).insert(new long[]{0, 1});
-        var nodeTranslator = b.build( 1, CONCURRENCY);
+        var nodeTranslator = b.build(1, CONCURRENCY);
         var labelInformation = LabelInformationBuilders.allNodes().build(nodeTranslator);
         assertThat(
             NodeFiltering.filterByLabels(
