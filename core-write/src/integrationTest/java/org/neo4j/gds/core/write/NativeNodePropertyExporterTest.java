@@ -207,7 +207,7 @@ class NativeNodePropertyExporterTest extends BaseTest {
             .withTerminationFlag(TerminationFlag.RUNNING_TRUE)
             .withProgressTracker(progressTracker);
         if (parallel) {
-            exporterBuilder = exporterBuilder.parallel(DefaultPool.INSTANCE, writeConcurrency);
+            exporterBuilder = exporterBuilder.parallel(writeConcurrency);
         }
         var exporter = exporterBuilder.build();
 

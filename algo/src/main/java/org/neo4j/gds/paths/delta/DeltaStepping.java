@@ -32,7 +32,6 @@ import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Arrays;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -53,12 +52,9 @@ public final class DeltaStepping implements Algorithm<DeltaSteppingResult> {
     private final HugeLongArray frontier;
     private final DistanceAndPredecessors distances;
 
-    private final ExecutorService executorService;
-
     public static DeltaStepping of(
         Graph graph,
         DeltaSteppingParameters parameters,
-        ExecutorService executorService,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
@@ -67,19 +63,16 @@ public final class DeltaStepping implements Algorithm<DeltaSteppingResult> {
             parameters.sourceNode(),
             parameters.delta(),
             parameters.concurrency(),
-            executorService,
             progressTracker,
             terminationFlag
         );
     }
-
 
     public DeltaStepping(
         Graph graph,
         TranslatedInputNode startNode,
         double delta,
         Concurrency concurrency,
-        ExecutorService executorService,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
@@ -89,7 +82,6 @@ public final class DeltaStepping implements Algorithm<DeltaSteppingResult> {
         this.startNode = startNode.node();
         this.delta = delta;
         this.concurrency = concurrency;
-        this.executorService = executorService;
         this.frontier = HugeLongArray.newArray(graph.relationshipCount());
         this.distances = new DistanceAndPredecessors(
             graph.nodeCount(),
@@ -122,7 +114,7 @@ public final class DeltaStepping implements Algorithm<DeltaSteppingResult> {
                 task.setBinIndex(currentBin);
                 task.setFrontierLength(frontierSize.longValue());
             }
-            ParallelUtil.run(relaxTasks, executorService);
+            ParallelUtil.run(relaxTasks);
             progressTracker.endSubTask();
 
             // Sync barrier
@@ -138,7 +130,7 @@ public final class DeltaStepping implements Algorithm<DeltaSteppingResult> {
                 task.setPhase(Phase.SYNC);
                 task.setBinIndex(currentBin);
             }
-            ParallelUtil.run(relaxTasks, executorService);
+            ParallelUtil.run(relaxTasks);
             progressTracker.endSubTask();
 
             frontierSize.set(frontierIndex.longValue());

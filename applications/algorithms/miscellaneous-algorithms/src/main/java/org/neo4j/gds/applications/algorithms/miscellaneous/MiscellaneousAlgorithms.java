@@ -24,7 +24,6 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.collapsepath.CollapsePathParameters;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.loading.SingleTypeRelationships;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.indexInverse.InverseRelationships;
@@ -81,7 +80,6 @@ public class MiscellaneousAlgorithms {
             nodeTranslator,
             params,
             progressTracker,
-            DefaultPool.INSTANCE,
             terminationFlag
         );
 

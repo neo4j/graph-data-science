@@ -51,7 +51,6 @@ import org.neo4j.gds.termination.TerminationFlag;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 import java.util.function.Function;
 
 public final class NodesFilter {
@@ -67,7 +66,6 @@ public final class NodesFilter {
         Expression expression,
         Concurrency concurrency,
         Map<String, Object> parameterMap,
-        ExecutorService executorService,
         ProgressTracker progressTracker
     ) {
         var inputNodes = inputGraphStore.nodeTranslator();
@@ -98,7 +96,6 @@ public final class NodesFilter {
         RunWithConcurrency.builder()
             .concurrency(concurrency)
             .tasks(tasks)
-            .executor(executorService)
             .run();
         progressTracker.endSubTask();
 

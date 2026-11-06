@@ -31,7 +31,6 @@ import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.api.properties.relationships.RelationshipIterator;
 import org.neo4j.gds.core.IdentityNodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.core.loading.construction.GraphWithIdMap;
@@ -232,7 +231,6 @@ public final class Louvain implements Algorithm<LouvainResult> {
             seed,
             concurrency,
             DEFAULT_BATCH_SIZE,
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         );
@@ -280,7 +278,7 @@ public final class Louvain implements Algorithm<LouvainResult> {
             Optional.empty()
         );
 
-        ParallelUtil.run(relationshipCreators, DefaultPool.INSTANCE);
+        ParallelUtil.run(relationshipCreators);
 
         return GraphWithIdMap.create(idMap, relationshipsBuilder.build());
     }

@@ -26,7 +26,6 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.nodeproperties.DoubleTestPropertyValues;
 import org.neo4j.gds.scaling.compute.StdComputer;
@@ -56,8 +55,7 @@ class StdScoreTest {
             properties,
             10,
             new Concurrency(1),
-            ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE
+            ProgressTracker.NULL_TRACKER
         );
 
         assertThat(computed.average()).isEqualTo(avg);
@@ -81,8 +79,7 @@ class StdScoreTest {
             properties,
             10,
             new Concurrency(1),
-            ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE
+            ProgressTracker.NULL_TRACKER
         );
 
         var avg = 4.444;
@@ -103,8 +100,7 @@ class StdScoreTest {
             properties,
             10,
             new Concurrency(1),
-            ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE
+            ProgressTracker.NULL_TRACKER
         );
 
         for (int i = 0; i < 10; i++) {

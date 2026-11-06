@@ -31,7 +31,6 @@ import org.neo4j.gds.applications.algorithms.machinery.RequestConfiguration;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.haa.HugeAtomicLongArray;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.dag.longestPath.DagLongestPathBaseConfig;
 import org.neo4j.gds.dag.topologicalsort.TopologicalSortBaseConfig;
@@ -91,8 +90,7 @@ class TrackedPathFindingAlgorithms {
                 nodeTranslator,
                 configuration.toParameters(),
                 progressTracker,
-                requestScopedDependencies.terminationFlag(),
-                DefaultPool.INSTANCE
+                requestScopedDependencies.terminationFlag()
             ),
             progressTracker,
             true
@@ -112,7 +110,6 @@ class TrackedPathFindingAlgorithms {
                 graph,
                 configuration.toParameters(nodeTranslator),
                 progressTracker,
-                DefaultPool.INSTANCE,
                 requestScopedDependencies.terminationFlag()
             ),
             progressTracker,
@@ -153,7 +150,6 @@ class TrackedPathFindingAlgorithms {
                 graph,
                 configuration.toParameters(nodeTranslator),
                 progressTracker,
-                DefaultPool.INSTANCE,
                 requestScopedDependencies.terminationFlag()
             ),
             progressTracker,
@@ -277,8 +273,7 @@ class TrackedPathFindingAlgorithms {
                 graphResources.nodeTranslator(),
                 configuration.toParameters(graphResources.nodeTranslator()),
                 progressTracker,
-                requestScopedDependencies.terminationFlag(),
-                DefaultPool.INSTANCE
+                requestScopedDependencies.terminationFlag()
             ),
             progressTracker,
             false
@@ -299,8 +294,7 @@ class TrackedPathFindingAlgorithms {
                 graphResources.nodeTranslator(),
                 configuration.toParameters(graphResources.nodeTranslator()),
                 progressTracker,
-                requestScopedDependencies.terminationFlag(),
-                DefaultPool.INSTANCE
+                requestScopedDependencies.terminationFlag()
             ),
             progressTracker,
             false
@@ -418,8 +412,7 @@ class TrackedPathFindingAlgorithms {
                 graph,
                 parameters,
                 progressTracker,
-                requestScopedDependencies.terminationFlag(),
-                DefaultPool.INSTANCE
+                requestScopedDependencies.terminationFlag()
             ),
             progressTracker,
             true

@@ -37,7 +37,6 @@ import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 import java.util.function.DoubleSupplier;
 import java.util.function.IntSupplier;
 import java.util.function.LongConsumer;
@@ -59,7 +58,6 @@ public class ScaleProperties implements Algorithm<ScalePropertiesResult> {
     private final Graph graph;
     private final NodeTranslator nodeTranslator;
     private final ScalePropertiesParameters params;
-    private final ExecutorService executor;
     private final Concurrency concurrency;
 
     public ScaleProperties(
@@ -67,7 +65,6 @@ public class ScaleProperties implements Algorithm<ScalePropertiesResult> {
         NodeTranslator nodeTranslator,
         ScalePropertiesParameters params,
         ProgressTracker progressTracker,
-        ExecutorService executor,
         TerminationFlag terminationFlag
     ) {
         this.progressTracker = progressTracker;
@@ -75,7 +72,6 @@ public class ScaleProperties implements Algorithm<ScalePropertiesResult> {
         this.graph = graph;
         this.nodeTranslator = nodeTranslator;
         this.params = params;
-        this.executor = executor;
         this.concurrency = params.concurrency();
     }
 
@@ -126,7 +122,6 @@ public class ScaleProperties implements Algorithm<ScalePropertiesResult> {
         RunWithConcurrency.builder()
             .concurrency(concurrency)
             .tasks(tasks)
-            .executor(executor)
             .terminationFlag(terminationFlag)
             .run();
     }
@@ -145,7 +140,6 @@ public class ScaleProperties implements Algorithm<ScalePropertiesResult> {
         RunWithConcurrency.builder()
             .concurrency(concurrency)
             .tasks(tasks)
-            .executor(executor)
             .terminationFlag(terminationFlag)
             .run();
     }
@@ -186,8 +180,7 @@ public class ScaleProperties implements Algorithm<ScalePropertiesResult> {
                     nodeProperties,
                     graph.nodeCount(),
                     concurrency,
-                    progressTracker,
-                    executor
+                    progressTracker
                 );
             }
             case LONG_ARRAY -> {
@@ -196,8 +189,7 @@ public class ScaleProperties implements Algorithm<ScalePropertiesResult> {
                         transformLongArrayEntryToDoubleProperty(propertyName, nodeProperties, dimension, idx),
                         graph.nodeCount(),
                         concurrency,
-                        progressTracker,
-                        executor
+                        progressTracker
                     )).collect(Collectors.toList());
                 return new ArrayScaler(elementScalers, progressTracker);
             }
@@ -207,8 +199,7 @@ public class ScaleProperties implements Algorithm<ScalePropertiesResult> {
                         transformFloatArrayEntryToDoubleProperty(propertyName, nodeProperties, dimension, idx),
                         graph.nodeCount(),
                         concurrency,
-                        progressTracker,
-                        executor
+                        progressTracker
                     )).collect(Collectors.toList());
                 return new ArrayScaler(elementScalers, progressTracker);
             }
@@ -218,8 +209,7 @@ public class ScaleProperties implements Algorithm<ScalePropertiesResult> {
                         transformDoubleArrayEntryToDoubleProperty(propertyName, nodeProperties, dimension, idx),
                         graph.nodeCount(),
                         concurrency,
-                        progressTracker,
-                        executor
+                        progressTracker
                     )).collect(Collectors.toList());
                 return new ArrayScaler(elementScalers, progressTracker);
             }

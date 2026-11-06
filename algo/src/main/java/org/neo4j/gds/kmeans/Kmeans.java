@@ -37,7 +37,6 @@ import org.neo4j.gds.termination.TerminationFlag;
 import java.util.List;
 import java.util.Optional;
 import java.util.SplittableRandom;
-import java.util.concurrent.ExecutorService;
 
 public final class Kmeans implements Algorithm<KmeansResult> {
     private static final int UNASSIGNED = -1;
@@ -49,7 +48,6 @@ public final class Kmeans implements Algorithm<KmeansResult> {
     private final Graph graph;
     private final KmeansParameters parameters;
     private final Concurrency concurrency;
-    private final ExecutorService executorService;
     private final SplittableRandom random;
     private final NodePropertyValues nodePropertyValues;
     private final int dimensions;
@@ -63,12 +61,26 @@ public final class Kmeans implements Algorithm<KmeansResult> {
     private double bestDistance;
     private long[] nodesInCluster;
 
+    public static Kmeans createKmeans(
+        Log log,
+        Graph graph,
+        KmeansParameters parameters,
+        TerminationFlag terminationFlag
+    ) {
+        return createKmeans(
+            log,
+            graph,
+            parameters,
+            ProgressTracker.NULL_TRACKER,
+            terminationFlag
+        );
+    }
 
     public static Kmeans createKmeans(
         Log log,
         Graph graph,
         KmeansParameters parameters,
-        KmeansContext context,
+        ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
         String nodeWeightProperty = parameters.nodeProperty();
@@ -78,8 +90,7 @@ public final class Kmeans implements Algorithm<KmeansResult> {
         }
         return new Kmeans(
             log,
-            context.progressTracker(),
-            context.executor(),
+            progressTracker,
             graph,
             parameters,
             getSplittableRandom(parameters.randomSeed()),
@@ -91,7 +102,6 @@ public final class Kmeans implements Algorithm<KmeansResult> {
     private Kmeans(
         Log log,
         ProgressTracker progressTracker,
-        ExecutorService executorService,
         Graph graph,
         KmeansParameters parameters,
         SplittableRandom random,
@@ -101,7 +111,6 @@ public final class Kmeans implements Algorithm<KmeansResult> {
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
         this.log = log;
-        this.executorService = executorService;
         this.graph = graph;
 
         this.random = random;
@@ -219,7 +228,6 @@ public final class Kmeans implements Algorithm<KmeansResult> {
             parameters.k(),
             concurrency,
             currentDistanceFromCentroid,
-            executorService,
             tasks,
             progressTracker
         );
@@ -242,7 +250,6 @@ public final class Kmeans implements Algorithm<KmeansResult> {
                 RunWithConcurrency.builder()
                     .concurrency(concurrency)
                     .tasks(tasks)
-                    .executor(executorService)
                     .run();
 
                 for (KmeansTask task : tasks) {
@@ -377,7 +384,6 @@ public final class Kmeans implements Algorithm<KmeansResult> {
         RunWithConcurrency.builder()
             .concurrency(concurrency)
             .tasks(tasks)
-            .executor(executorService)
             .run();
 
         for (var task : tasks) {
@@ -394,7 +400,6 @@ public final class Kmeans implements Algorithm<KmeansResult> {
         RunWithConcurrency.builder()
             .concurrency(concurrency)
             .tasks(tasks)
-            .executor(executorService)
             .run();
         double averageDistanceFromCentroid = 0;
         for (KmeansTask task : tasks) {

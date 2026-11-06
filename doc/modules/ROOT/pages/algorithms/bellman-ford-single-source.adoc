@@ -122,7 +122,7 @@ RETURN nodeCount, relationshipCount, bytesMin, bytesMax, requiredMemory
 [opts="header"]
 |===
 | nodeCount | relationshipCount | bytesMin | bytesMax | requiredMemory
-| 9         | 12                | 1424     | 1424      | "1424 Bytes"
+| 9         | 12                | 1416     | 1416      | "1416 Bytes"
 |===
 --
 
@@ -149,7 +149,7 @@ RETURN nodeCount, relationshipCount, bytesMin, bytesMax, requiredMemory
 [opts="header"]
 |===
 | nodeCount | relationshipCount | bytesMin | bytesMax | requiredMemory
-| 9         | 12                | 1648     | 1648     | "1648 Bytes"
+| 9         | 12                | 1640     | 1640     | "1640 Bytes"
 |===
 --
 

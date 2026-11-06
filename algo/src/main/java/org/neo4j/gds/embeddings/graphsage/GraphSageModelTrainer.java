@@ -49,7 +49,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.SplittableRandom;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -65,7 +64,6 @@ public class GraphSageModelTrainer {
     private final GraphSageTrainParameters parameters;
     private final FeatureFunction featureFunction;
     private final Collection<Weights<Matrix>> labelProjectionWeights;
-    private final ExecutorService executor;
     private final ProgressTracker progressTracker;
     private final Layer[] layers;
     private final TerminationFlag terminationFlag;
@@ -74,14 +72,12 @@ public class GraphSageModelTrainer {
         Log log,
         GraphSageTrainParameters parameters,
         int featureDimension,
-        ExecutorService executor,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
         this(
             log,
             parameters,
-            executor,
             progressTracker,
             terminationFlag,
             new SingleLabelFeatureFunction(),
@@ -93,7 +89,6 @@ public class GraphSageModelTrainer {
     public GraphSageModelTrainer(
         Log log,
         GraphSageTrainParameters parameters,
-        ExecutorService executor,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag,
         FeatureFunction featureFunction,
@@ -104,7 +99,6 @@ public class GraphSageModelTrainer {
         this.parameters = parameters;
         this.featureFunction = featureFunction;
         this.labelProjectionWeights = labelProjectionWeights;
-        this.executor = executor;
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
         this.randomSeed = parameters.randomSeed().orElseGet(() -> ThreadLocalRandom.current().nextLong());
@@ -303,7 +297,6 @@ public class GraphSageModelTrainer {
             RunWithConcurrency.builder()
                 .concurrency(parameters.concurrency())
                 .tasks(sampledBatchTasks)
-                .executor(executor)
                 .run();
             var avgLossPerNode = sampledBatchTasks.stream().mapToDouble(BatchTask::loss).sum() / sampledBatchTasks
                 .size();

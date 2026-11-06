@@ -29,7 +29,6 @@ import org.neo4j.gds.beta.generator.RandomGraphGeneratorBuilder;
 import org.neo4j.gds.beta.generator.RelationshipDistribution;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -143,14 +142,13 @@ public class PeekPruningTest {
     @Test
     void testReachability() {
         var concurrency = new Concurrency(1);
-        var executorService = DefaultPool.INSTANCE;
         var terminationFlag = TerminationFlag.RUNNING_TRUE;
 
         BiFunction<String, String, Long> reachableFrom = (source, target) -> PeekPruning.pathsAndReachability(
             graph,
             mappedIdFunction.of(source),
             mappedIdFunction.of(target),
-            PeekPruning.deltaStep(concurrency, executorService, ProgressTracker.NULL_TRACKER, terminationFlag)
+            PeekPruning.deltaStep(concurrency, ProgressTracker.NULL_TRACKER, terminationFlag)
         )
             .reachable()
             .cardinality();
@@ -201,7 +199,6 @@ public class PeekPruningTest {
         long sourceNode = 1;
         long targetNode = nodeCount - 1;
         var concurrency = new Concurrency(1);
-        var executorService = DefaultPool.INSTANCE;
         var terminationFlag = TerminationFlag.RUNNING_TRUE;
 
         var yen = Yens.sourceTarget(
@@ -222,7 +219,6 @@ public class PeekPruningTest {
             new TranslatedInputNode(targetNode),
             k,
             concurrency,
-            executorService,
             ProgressTracker.NULL_TRACKER,
             terminationFlag
         ).compute();
@@ -259,7 +255,7 @@ public class PeekPruningTest {
             EmptyTaskRegistryFactory.INSTANCE
         );
 
-        PeekPruningYens.sourceTarget(graph, parameters, DefaultPool.INSTANCE, testTracker, TerminationFlag.RUNNING_TRUE)
+        PeekPruningYens.sourceTarget(graph, parameters, testTracker, TerminationFlag.RUNNING_TRUE)
             .compute()
             .pathSet();
 
@@ -332,7 +328,7 @@ public class PeekPruningTest {
             EmptyTaskRegistryFactory.INSTANCE
         );
 
-        PeekPruningYens.sourceTarget(graph, parameters, DefaultPool.INSTANCE, testTracker, TerminationFlag.RUNNING_TRUE)
+        PeekPruningYens.sourceTarget(graph, parameters, testTracker, TerminationFlag.RUNNING_TRUE)
             .compute()
             .pathSet();
 

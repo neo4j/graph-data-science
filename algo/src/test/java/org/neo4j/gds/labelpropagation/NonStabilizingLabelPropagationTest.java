@@ -22,7 +22,6 @@ package org.neo4j.gds.labelpropagation;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -64,7 +63,6 @@ class NonStabilizingLabelPropagationTest {
         LabelPropagation labelPropagation = new LabelPropagation(
             graph,
             new LabelPropagationParameters(new Concurrency(4), 10, null, null),
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );

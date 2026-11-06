@@ -44,7 +44,6 @@ import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Collection;
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 import java.util.function.LongUnaryOperator;
 import java.util.stream.LongStream;
 
@@ -70,7 +69,6 @@ public final class ModularityOptimization implements Algorithm<ModularityOptimiz
     private final double tolerance;
     private final Graph graph;
     private final NodePropertyValues seedProperty;
-    private final ExecutorService executor;
 
     private final ModularityManager modularityManager;
 
@@ -94,7 +92,6 @@ public final class ModularityOptimization implements Algorithm<ModularityOptimiz
         @Nullable NodePropertyValues seedProperty,
         Concurrency concurrency,
         int minBatchSize,
-        ExecutorService executor,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
@@ -105,7 +102,6 @@ public final class ModularityOptimization implements Algorithm<ModularityOptimiz
         this.maxIterations = maxIterations;
         this.tolerance = tolerance;
         this.seedProperty = seedProperty;
-        this.executor = executor;
         this.concurrency = concurrency;
         this.minBatchSize = minBatchSize;
         if (maxIterations < 1) {
@@ -121,7 +117,6 @@ public final class ModularityOptimization implements Algorithm<ModularityOptimiz
     public ModularityOptimization(
         final Graph graph,
         ModularityOptimizationParameters parameters,
-        ExecutorService executor,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
@@ -139,7 +134,6 @@ public final class ModularityOptimization implements Algorithm<ModularityOptimiz
                 .orElse(null),
             parameters.concurrency(),
             parameters.batchSize(),
-            executor,
             progressTracker,
             terminationFlag
         );
@@ -273,7 +267,7 @@ public final class ModularityOptimization implements Algorithm<ModularityOptimiz
             Optional.of(minBatchSize)
         );
 
-        ParallelUtil.run(initTasks, executor);
+        ParallelUtil.run(initTasks);
 
         totalNodeWeight = initTasks.stream().mapToDouble(InitTask::localSum).sum();
         currentCommunities.copyTo(nextCommunities, nodeCount);
@@ -354,7 +348,6 @@ public final class ModularityOptimization implements Algorithm<ModularityOptimiz
         RunWithConcurrency.builder()
             .concurrency(concurrency)
             .tasks(createModularityOptimizationTasks(currentStandingPosition, colorCount))
-            .executor(executor)
             .run();
 
 

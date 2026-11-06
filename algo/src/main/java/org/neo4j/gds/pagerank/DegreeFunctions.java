@@ -23,7 +23,6 @@ import org.jetbrains.annotations.NotNull;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.degree.DegreeCentrality;
@@ -44,7 +43,6 @@ public final class DegreeFunctions {
     ) {
         var degreeCentrality = new DegreeCentrality(
             graph,
-            DefaultPool.INSTANCE,
             concurrency,
             Orientation.NATURAL,
             hasRelationshipWeightProperty,
@@ -66,7 +64,6 @@ public final class DegreeFunctions {
         if (hasRelationshipWeightProperty) {
             var degreeCentrality = new DegreeCentrality(
                 graph,
-                DefaultPool.INSTANCE,
                 concurrency,
                 Orientation.NATURAL,
                 true,

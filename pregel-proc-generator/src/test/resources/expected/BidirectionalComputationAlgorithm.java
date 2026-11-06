@@ -26,7 +26,6 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.beta.pregel.Pregel;
 import org.neo4j.gds.beta.pregel.PregelProcedureConfig;
 import org.neo4j.gds.beta.pregel.PregelResult;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -37,7 +36,7 @@ public final class BidirectionalComputationAlgorithm implements Algorithm<Pregel
     BidirectionalComputationAlgorithm(Graph graph, PregelProcedureConfig configuration,
                                       ProgressTracker progressTracker, TerminationFlag terminationFlag) {
         var computation = new BidirectionalComputation();
-        this.pregelJob = Pregel.create(graph, configuration, computation, DefaultPool.INSTANCE, progressTracker, terminationFlag);
+        this.pregelJob = Pregel.create(graph, configuration, computation, progressTracker, terminationFlag);
     }
 
     @Override

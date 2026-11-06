@@ -24,6 +24,7 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.properties.relationships.RelationshipIterator;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
 import org.neo4j.gds.termination.TerminationFlag;
@@ -182,6 +183,13 @@ public final class MultiSourceBFSAccessMethods {
         this.allowStartNodeTraversal = allowStartNodeTraversal;
         this.sourceNodes = sourceNodes;
         this.terminationFlag = terminationFlag;
+    }
+
+    /**
+     * Runs MS-BFS, possibly in parallel.
+     */
+    public void run(Concurrency concurrency) {
+        run(concurrency, DefaultPool.INSTANCE);
     }
 
     /**

@@ -34,7 +34,6 @@ import org.neo4j.gds.paths.PathResult;
 import org.neo4j.gds.paths.dijkstra.PathFindingResult;
 import org.neo4j.gds.termination.TerminationFlag;
 
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.DoubleAdder;
 import java.util.concurrent.atomic.LongAdder;
 
@@ -51,7 +50,6 @@ public class ShortestPathsSteinerAlgorithm implements Algorithm<SteinerTreeResul
     private final BitSet isTerminal;
     private final boolean applyRerouting;
     private final double delta;
-    private final ExecutorService executorService;
     private final int binSizeThreshold;
     private final HugeLongArray examinationQueue;
     private final LongAdder indexQueue;
@@ -63,7 +61,6 @@ public class ShortestPathsSteinerAlgorithm implements Algorithm<SteinerTreeResul
         double delta,
         Concurrency concurrency,
         boolean applyRerouting,
-        ExecutorService executorService,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
@@ -76,7 +73,6 @@ public class ShortestPathsSteinerAlgorithm implements Algorithm<SteinerTreeResul
         this.delta = delta;
         this.isTerminal = createTerminals();
         this.applyRerouting = applyRerouting;
-        this.executorService = executorService;
         this.binSizeThreshold = SteinerBasedDeltaStepping.BIN_SIZE_THRESHOLD;
         this.examinationQueue = createExaminationQueue(graph, applyRerouting, terminals.size());
         this.indexQueue = new LongAdder();
@@ -92,8 +88,7 @@ public class ShortestPathsSteinerAlgorithm implements Algorithm<SteinerTreeResul
         double delta,
         Concurrency concurrency,
         boolean applyRerouting,
-        int binSizeThreshold,
-        ExecutorService executorService
+        int binSizeThreshold
     ) {
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
@@ -104,7 +99,6 @@ public class ShortestPathsSteinerAlgorithm implements Algorithm<SteinerTreeResul
         this.delta = delta;
         this.isTerminal = createTerminals();
         this.applyRerouting = applyRerouting;
-        this.executorService = executorService;
         this.binSizeThreshold = binSizeThreshold;
         this.examinationQueue = createExaminationQueue(graph, applyRerouting, terminals.size());
         this.indexQueue = new LongAdder();
@@ -221,8 +215,7 @@ public class ShortestPathsSteinerAlgorithm implements Algorithm<SteinerTreeResul
             delta,
             isTerminal,
             concurrency,
-            binSizeThreshold,
-            executorService
+            binSizeThreshold
         );
 
         return steinerBasedDelta.compute();

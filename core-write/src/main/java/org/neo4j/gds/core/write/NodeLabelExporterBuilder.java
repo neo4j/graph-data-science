@@ -24,6 +24,7 @@ import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.config.ConcurrencyConfig;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.JobId;
+import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -69,6 +70,10 @@ public abstract class NodeLabelExporterBuilder {
     public NodeLabelExporterBuilder withProgressTracker(ProgressTracker progressTracker) {
         this.progressTracker = progressTracker;
         return this;
+    }
+
+    public NodeLabelExporterBuilder parallel(Concurrency writeConcurrency) {
+        return parallel(DefaultPool.INSTANCE, writeConcurrency);
     }
 
     public NodeLabelExporterBuilder parallel(ExecutorService es, Concurrency writeConcurrency) {

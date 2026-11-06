@@ -27,7 +27,6 @@ import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.TestProgressTracker;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -124,7 +123,6 @@ class BFSTest {
             (s, t, w) -> t == target ? Result.BREAK : Result.FOLLOW,
             (s, t, w) -> 1.,
             TraversalParameters.NO_MAX_DEPTH,
-            DefaultPool.INSTANCE,
             new Concurrency(concurrency),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -154,7 +152,6 @@ class BFSTest {
             (s, t, w) -> t == target ? Result.BREAK : Result.FOLLOW,
             Aggregator.NO_AGGREGATION,
             TraversalParameters.NO_MAX_DEPTH,
-            DefaultPool.INSTANCE,
             new Concurrency(concurrency),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -179,7 +176,6 @@ class BFSTest {
             (s, t, w) -> w >= maxHops ? Result.CONTINUE : Result.FOLLOW,
             (s, t, w) -> w + 1.,
             maxHops - 1,
-            DefaultPool.INSTANCE,
             new Concurrency(concurrency),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -201,7 +197,6 @@ class BFSTest {
             (s, t, w) -> Result.FOLLOW,
             Aggregator.NO_AGGREGATION,
             TraversalParameters.NO_MAX_DEPTH,
-            DefaultPool.INSTANCE,
             new Concurrency(concurrency),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -226,7 +221,6 @@ class BFSTest {
             (s, t, w) -> Result.FOLLOW,
             Aggregator.NO_AGGREGATION,
             TraversalParameters.NO_MAX_DEPTH,
-            DefaultPool.INSTANCE,
             new Concurrency(concurrency),
             progressTracker,
             TerminationFlag.RUNNING_TRUE

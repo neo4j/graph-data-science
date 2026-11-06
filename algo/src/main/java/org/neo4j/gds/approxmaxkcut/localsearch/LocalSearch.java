@@ -35,7 +35,6 @@ import org.neo4j.gds.progress.tracking.ProgressTracker;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLongArray;
 import java.util.function.BooleanSupplier;
@@ -47,7 +46,6 @@ public class LocalSearch {
 
     private final Graph graph;
     private final ApproxMaxKCut.Comparator comparator;
-    private final ExecutorService executor;
     private final WeightTransformer weightTransformer;
     private final HugeAtomicDoubleArray nodeToCommunityWeights;
     private final HugeAtomicByteArray swapStatus;
@@ -65,7 +63,6 @@ public class LocalSearch {
         List<Long> minCommunitySizes,
         int minBatchSize,
         boolean hasRelationshipWeightProperty,
-        ExecutorService executor,
         ProgressTracker progressTracker
     ) {
         this.graph = graph;
@@ -73,7 +70,6 @@ public class LocalSearch {
         this.concurrency = concurrency;
         this.k = k;
         this.minCommunitySizes = minCommunitySizes;
-        this.executor = executor;
         this.progressTracker = progressTracker;
 
         this.degreePartition = PartitionUtils.degreePartition(
@@ -138,7 +134,6 @@ public class LocalSearch {
             RunWithConcurrency.builder()
                 .concurrency(concurrency)
                 .tasks(nodeToCommunityWeightTasks)
-                .executor(executor)
                 .run();
             progressTracker.endSubTask();
 
@@ -164,7 +159,6 @@ public class LocalSearch {
             RunWithConcurrency.builder()
                 .concurrency(concurrency)
                 .tasks(swapTasks)
-                .executor(executor)
                 .run();
             progressTracker.endSubTask();
         }
@@ -187,7 +181,6 @@ public class LocalSearch {
         RunWithConcurrency.builder()
             .concurrency(concurrency)
             .tasks(costTasks)
-            .executor(executor)
             .run();
         progressTracker.endSubTask();
 

@@ -26,10 +26,10 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.similarity.FilteringParameters;
 import org.neo4j.gds.similarity.filtering.NodeFilter;
 import org.neo4j.gds.similarity.filtering.NodeIdNodeFilter;
-import org.neo4j.gds.similarity.knn.KnnContext;
 import org.neo4j.gds.similarity.knn.KnnNodePropertySpec;
 import org.neo4j.gds.similarity.knn.KnnParametersSansNodeCount;
 import org.neo4j.gds.similarity.knn.KnnSampler;
@@ -86,7 +86,7 @@ import static org.assertj.core.api.Assertions.assertThat;
         );
 
         var params = filteredSans.finalize(graph.nodeCount());
-        var knn = FilteredKnn.createWithoutSeeding(graph, graphStore.nodeTranslator(graph.rootNodeMapping()), params, KnnContext.empty(), TerminationFlag.RUNNING_TRUE);
+        var knn = FilteredKnn.createWithoutSeeding(graph, graphStore.nodeTranslator(graph.rootNodeMapping()), params, ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE);
 
         var result = knn.compute();
 
@@ -97,6 +97,6 @@ import static org.assertj.core.api.Assertions.assertThat;
             .collect(Collectors.<Long>toSet());
 
         assertThat(sourceNodesInResult).containsExactly(0L);
-        
+
     }
 }

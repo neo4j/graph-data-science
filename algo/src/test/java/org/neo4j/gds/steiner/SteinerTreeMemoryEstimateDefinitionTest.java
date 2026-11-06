@@ -41,8 +41,8 @@ class SteinerTreeMemoryEstimateDefinitionTest {
 
     static Stream<Arguments> memoryEstimationSetup() {
         return Stream.of(
-            Arguments.of(true, 2_280, 2_688),
-            Arguments.of(false, 840, 1_248)
+            Arguments.of(true, 2_272, 2_680),
+            Arguments.of(false, 832, 1_240)
         );
     }
 }

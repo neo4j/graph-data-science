@@ -26,7 +26,6 @@ import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.collections.haa.HugeAtomicLongArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
@@ -139,7 +138,6 @@ public class LocalClusteringCoefficient implements Algorithm<LocalClusteringCoef
             concurrency,
             maxDegree,
             Collections.emptyList(),
-            DefaultPool.INSTANCE,
             progressTracker,
             TerminationFlag.RUNNING_TRUE
         );

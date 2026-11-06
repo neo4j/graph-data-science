@@ -27,7 +27,6 @@ import org.junitpioneer.jupiter.cartesian.CartesianTest;
 import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.GdlGraphs;
@@ -103,7 +102,6 @@ final class BellmanFordCopiedDeltaSteppingTests {
                 true,
                 true,
                 new Concurrency(concurrency),
-                DefaultPool.INSTANCE,
                 TerminationFlag.RUNNING_TRUE
             )
                 .compute()
@@ -135,7 +133,6 @@ final class BellmanFordCopiedDeltaSteppingTests {
                 true,
                 true,
                 new Concurrency(concurrency),
-                DefaultPool.INSTANCE,
                 TerminationFlag.RUNNING_TRUE
             )
                 .compute()
@@ -211,7 +208,6 @@ final class BellmanFordCopiedDeltaSteppingTests {
                 true,
                 true,
                 new Concurrency(concurrency),
-                DefaultPool.INSTANCE,
                 TerminationFlag.RUNNING_TRUE
             )
                 .compute()
@@ -268,7 +264,6 @@ final class BellmanFordCopiedDeltaSteppingTests {
                 true,
                 true,
                 new Concurrency(concurrency),
-                DefaultPool.INSTANCE,
                 TerminationFlag.RUNNING_TRUE
             )
                 .compute()

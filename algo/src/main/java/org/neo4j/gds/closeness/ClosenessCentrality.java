@@ -33,7 +33,6 @@ import org.neo4j.gds.msbfs.MultiSourceBFSAccessMethods;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 
 /**
  * Normalized Closeness Centrality
@@ -48,7 +47,6 @@ public final class ClosenessCentrality implements Algorithm<ClosenessCentralityR
     private final Graph graph;
     private final long nodeCount;
     private final Concurrency concurrency;
-    private final ExecutorService executorService;
     private final HugeAtomicIntArray farness;
     private final HugeAtomicIntArray component;
     private final CentralityComputer centralityComputer;
@@ -56,20 +54,17 @@ public final class ClosenessCentrality implements Algorithm<ClosenessCentralityR
     public static ClosenessCentrality create(
         Graph graph,
         ClosenessCentralityParameters  parameters,
-        ExecutorService executorService,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ){
-
         var centralityComputer = parameters.useWassermanFaust()
             ? new WassermanFaustCentralityComputer(graph.nodeCount())
             : new DefaultCentralityComputer();
 
-        return  new ClosenessCentrality(
+        return new ClosenessCentrality(
             graph,
             parameters.concurrency(),
             centralityComputer,
-            executorService,
             progressTracker,
             terminationFlag
         );
@@ -78,7 +73,6 @@ public final class ClosenessCentrality implements Algorithm<ClosenessCentralityR
         Graph graph,
         Concurrency concurrency,
         CentralityComputer centralityComputer,
-        ExecutorService executorService,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
@@ -87,7 +81,6 @@ public final class ClosenessCentrality implements Algorithm<ClosenessCentralityR
         this.graph = graph;
         this.nodeCount = graph.nodeCount();
         this.concurrency = concurrency;
-        this.executorService = executorService;
         this.centralityComputer = centralityComputer;
         this.farness = HugeAtomicIntArray.of(nodeCount, ParallelIntPageCreator.of(concurrency));
         this.component = HugeAtomicIntArray.of(nodeCount, ParallelIntPageCreator.of(concurrency));
@@ -119,7 +112,7 @@ public final class ClosenessCentrality implements Algorithm<ClosenessCentralityR
                 Optional.empty(),
                 terminationFlag
             )
-            .run(concurrency, executorService);
+            .run(concurrency);
         progressTracker.endSubTask();
     }
 
@@ -141,7 +134,7 @@ public final class ClosenessCentrality implements Algorithm<ClosenessCentralityR
             Optional.empty()
         );
 
-        ParallelUtil.run(tasks, executorService);
+        ParallelUtil.run(tasks);
 
         progressTracker.endSubTask();
 

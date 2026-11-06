@@ -25,7 +25,6 @@ import org.neo4j.gds.CentralityAlgorithmTasks;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.TestProgressTrackerHelper;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
@@ -43,14 +42,10 @@ import static org.neo4j.gds.compat.TestLog.INFO;
 
 /**
  * Graph:
- *
  * (A)<-->(B)<-->(C)<-->(D)<-->(E)
- *
  * Calculation:
- *
  * N = 5        // number of nodes
  * k = N-1 = 4  // used for normalization
- *
  * A     B     C     D     E
  * --|-----------------------------
  * A | 0     1     2     3     4       // farness between each pair of nodes
@@ -96,7 +91,6 @@ class ClosenessCentralityTest {
             graph,
             new Concurrency(4),
             new DefaultCentralityComputer(),
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -126,7 +120,6 @@ class ClosenessCentralityTest {
             graph,
             new Concurrency(4),
             new DefaultCentralityComputer(),
-            DefaultPool.INSTANCE,
             progressTracker,
             TerminationFlag.RUNNING_TRUE
         );

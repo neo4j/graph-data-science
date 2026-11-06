@@ -61,7 +61,7 @@ class AlgorithmGeneratorTest {
             "    org.neo4j.gds.progress.tracking.ProgressTracker progressTracker," + NL +
             "    org.neo4j.gds.termination.TerminationFlag terminationFlag) {" + NL +
             "  var computation = new a.b.C();" + NL +
-            "  this.pregelJob = org.neo4j.gds.beta.pregel.Pregel.create(graph, configuration, computation, org.neo4j.gds.core.concurrency.DefaultPool.INSTANCE, progressTracker, terminationFlag);" + NL +
+            "  this.pregelJob = org.neo4j.gds.beta.pregel.Pregel.create(graph, configuration, computation, progressTracker, terminationFlag);" + NL +
             "}" + NL
         );
     }

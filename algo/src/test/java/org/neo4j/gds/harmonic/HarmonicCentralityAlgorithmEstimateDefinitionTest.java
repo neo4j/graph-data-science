@@ -29,12 +29,12 @@ class HarmonicCentralityAlgorithmEstimateDefinitionTest {
 
     @ParameterizedTest
     @CsvSource({
-        "10_000, 1, 320_320",
-        "10_000, 4, 1_040_848",
-        "500_000, 4, 52_000_848",
-        "10_000_000, 4, 1_040_000_848",
-        "10_000, 2, 560_496",
-        "10_000, 128, 30_822_672"
+        "10_000, 1, 320_312",
+        "10_000, 4, 1_040_840",
+        "500_000, 4, 52_000_840",
+        "10_000_000, 4, 1_040_000_840",
+        "10_000, 2, 560_488",
+        "10_000, 128, 30_822_664"
     })
     void testMemoryEstimation(long nodeCount, int concurrency, long expectedMemory) {
         var memoryEstimation = new HarmonicCentralityAlgorithmEstimateDefinition().memoryEstimation();

@@ -38,7 +38,6 @@ import org.neo4j.gds.termination.TerminationFlag;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
 
 import static java.util.concurrent.TimeUnit.MICROSECONDS;
 
@@ -51,7 +50,6 @@ public class LabelPropagation implements Algorithm<LabelPropagationResult> {
     private final long nodeCount;
     private final NodePropertyValues nodePropertyValues;
     private final NodePropertyValues nodeWeights;
-    private final ExecutorService executor;
 
     private final Graph graph;
     private final LabelPropagationParameters parameters;
@@ -62,7 +60,6 @@ public class LabelPropagation implements Algorithm<LabelPropagationResult> {
     public LabelPropagation(
         Graph graph,
         LabelPropagationParameters parameters,
-        ExecutorService executor,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
@@ -71,7 +68,6 @@ public class LabelPropagation implements Algorithm<LabelPropagationResult> {
         this.graph = graph;
         this.nodeCount = graph.nodeCount();
         this.parameters = parameters;
-        this.executor = executor;
         this.batchSize = ParallelUtil.DEFAULT_BATCH_SIZE;
 
         NodePropertyValues seedProperty;
@@ -120,7 +116,6 @@ public class LabelPropagation implements Algorithm<LabelPropagationResult> {
                 .tasks(stepRunners)
                 .waitTime(1L, MICROSECONDS)
                 .terminationFlag(terminationFlag)
-                .executor(executor)
                 .run();
             ++ranIterations;
             didConverge = stepRunners.stream().allMatch(StepRunner::didConverge);
@@ -168,7 +163,6 @@ public class LabelPropagation implements Algorithm<LabelPropagationResult> {
             .tasks(tasks)
             .waitTime(1, MICROSECONDS)
             .terminationFlag(terminationFlag)
-            .executor(executor)
             .run();
         progressTracker.endSubTask();
         return tasks;

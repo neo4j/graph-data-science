@@ -26,7 +26,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.embeddings.graphsage.GraphSageTestGraph;
 import org.neo4j.gds.embeddings.graphsage.MultiLabelFeatureFunction;
 import org.neo4j.gds.embeddings.graphsage.TrainConfigTransformer;
@@ -123,7 +122,6 @@ class MultiLabelGraphSageTrainTest {
             weightedNodeTranslator,
             TrainConfigTransformer.toParameters(config),
             config.projectedFeatureDimension().get(),
-            DefaultPool.INSTANCE,
             testGdsVersion,
             config
         );
@@ -149,7 +147,6 @@ class MultiLabelGraphSageTrainTest {
             weightedNodeTranslator,
             TrainConfigTransformer.toParameters(config),
             PROJECTED_FEATURE_SIZE,
-            DefaultPool.INSTANCE,
             testGdsVersion,
             config
         );
@@ -184,7 +181,6 @@ class MultiLabelGraphSageTrainTest {
             weightedNodeTranslator,
             TrainConfigTransformer.toParameters(graphSageTrainConfig),
             featureDimension,
-            DefaultPool.INSTANCE,
             testGdsVersion,
             graphSageTrainConfig
         );
@@ -246,7 +242,6 @@ class MultiLabelGraphSageTrainTest {
             unequalNodeTranslator,
             TrainConfigTransformer.toParameters(config),
             featureDimension,
-            DefaultPool.INSTANCE,
             testGdsVersion,
             config
         );
@@ -281,7 +276,6 @@ class MultiLabelGraphSageTrainTest {
             nodeTranslator,
             TrainConfigTransformer.toParameters(config),
             PROJECTED_FEATURE_SIZE,
-            DefaultPool.INSTANCE,
             testGdsVersion,
             config
         );
@@ -345,7 +339,6 @@ class MultiLabelGraphSageTrainTest {
             weightedNodeTranslator,
             TrainConfigTransformer.toParameters(graphSageTrainConfig),
             PROJECTED_FEATURE_SIZE,
-            DefaultPool.INSTANCE,
             testGdsVersion,
             graphSageTrainConfig
         );

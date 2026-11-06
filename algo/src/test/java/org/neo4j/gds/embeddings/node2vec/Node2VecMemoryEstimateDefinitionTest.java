@@ -42,7 +42,7 @@ class Node2VecMemoryEstimateDefinitionTest {
 
         MemoryEstimationAssert.assertThat(memoryEstimation)
             .memoryRange(1000, new Concurrency(1))
-            .hasSameMinAndMaxEqualTo(2_937_928L);
+            .hasSameMinAndMaxEqualTo(2_937_920L);
     }
 
     @Test

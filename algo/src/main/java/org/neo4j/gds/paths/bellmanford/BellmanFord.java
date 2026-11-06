@@ -41,7 +41,6 @@ import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.ArrayList;
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
@@ -56,7 +55,6 @@ public class BellmanFord implements Algorithm<BellmanFordResult> {
     private final boolean trackNegativeCycles;
     private final boolean trackPaths;
     private final Concurrency concurrency;
-    private final ExecutorService executorService;
 
     public BellmanFord(
         Graph graph,
@@ -65,7 +63,6 @@ public class BellmanFord implements Algorithm<BellmanFordResult> {
         boolean trackNegativeCycles,
         boolean trackPaths,
         Concurrency concurrency,
-        ExecutorService executorService,
         TerminationFlag terminationFlag
     ) {
         this.progressTracker = progressTracker;
@@ -75,14 +72,12 @@ public class BellmanFord implements Algorithm<BellmanFordResult> {
         this.trackNegativeCycles = trackNegativeCycles;
         this.trackPaths = trackPaths;
         this.concurrency = concurrency;
-        this.executorService = executorService;
     }
 
     BellmanFord(
         Graph graph,
         ProgressTracker progressTracker,
         BellmanFordParameters parameters,
-        ExecutorService executorService,
         TerminationFlag terminationFlag
     ) {
         this(
@@ -92,7 +87,6 @@ public class BellmanFord implements Algorithm<BellmanFordResult> {
             parameters.trackNegativeCycles(),
             parameters.trackPaths(),
             parameters.concurrency(),
-            executorService,
             terminationFlag
         );
     }
@@ -137,7 +131,6 @@ public class BellmanFord implements Algorithm<BellmanFordResult> {
             RunWithConcurrency.builder()
                 .tasks(tasks)
                 .concurrency(concurrency)
-                .executor(executorService)
                 .terminationFlag(terminationFlag)
                 .run();
 
@@ -147,7 +140,6 @@ public class BellmanFord implements Algorithm<BellmanFordResult> {
             RunWithConcurrency.builder()
                 .tasks(tasks)
                 .concurrency(concurrency)
-                .executor(executorService)
                 .terminationFlag(terminationFlag)
                 .run();
             progressTracker.endSubTask();

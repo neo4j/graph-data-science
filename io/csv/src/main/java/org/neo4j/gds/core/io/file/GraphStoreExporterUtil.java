@@ -34,7 +34,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
 
 import static org.neo4j.gds.core.io.GraphStoreExporter.DIRECTORY_IS_WRITABLE;
@@ -52,8 +51,7 @@ public final class GraphStoreExporterUtil {
         RequestCorrelationId requestCorrelationId,
         JobId jobId,
         TaskRegistryFactory taskRegistryFactory,
-        GdsLoggers loggers,
-        ExecutorService executorService
+        GdsLoggers loggers
     ) {
         try {
             var exporter = GraphStoreToCsvExporter.create(
@@ -65,8 +63,7 @@ public final class GraphStoreExporterUtil {
                 neoNodeProperties,
                 requestCorrelationId,
                 jobId,
-                taskRegistryFactory,
-                executorService
+                taskRegistryFactory
             );
 
             var start = System.nanoTime();

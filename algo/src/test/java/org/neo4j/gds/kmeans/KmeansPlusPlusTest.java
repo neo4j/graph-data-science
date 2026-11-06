@@ -68,8 +68,6 @@ class KmeansPlusPlusTest {
         // 9/45  : 0.2  (0.31 total not selected)
         // 16/45 : 0.35 (0.66 total) and 0.3636 <=0.66 so last center should be [5]
 
-        var kmeansContext = KmeansContext.defaults();
-
         var nodePropertyValues = graph.nodeProperties("kmeans");
 
         var coordinateSuppler = new CoordinatesSupplier(nodePropertyValues,1);
@@ -109,7 +107,6 @@ class KmeansPlusPlusTest {
             3,
             new Concurrency(2),
             distanceFromCentroid,
-            kmeansContext.executor(),
             tasks,
             TestProgressTracker.NULL_TRACKER
         );

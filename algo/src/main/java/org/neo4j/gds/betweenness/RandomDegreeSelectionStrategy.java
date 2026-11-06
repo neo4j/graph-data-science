@@ -30,7 +30,6 @@ import org.neo4j.gds.core.utils.partition.PartitionUtils;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.SplittableRandom;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
@@ -57,14 +56,14 @@ public class RandomDegreeSelectionStrategy implements SelectionStrategy {
     }
 
     @Override
-    public void init(Graph graph, ExecutorService executorService, Concurrency concurrency) {
+    public void init(Graph graph, Concurrency concurrency) {
         assert samplingSize <= graph.nodeCount();
         this.sampleSet = new BitSet(graph.nodeCount());
         this.graphSize = graph.nodeCount();
         nodeQueue.set(0);
         var partitions = PartitionUtils.numberAlignedPartitioning(concurrency, graph.nodeCount(), Long.SIZE);
-        var maxDegree = maxDegree(graph, partitions, executorService, concurrency);
-        selectNodes(graph, partitions, maxDegree, executorService, concurrency);
+        var maxDegree = maxDegree(graph, partitions, concurrency);
+        selectNodes(graph, partitions, maxDegree, concurrency);
     }
 
     @Override
@@ -81,7 +80,6 @@ public class RandomDegreeSelectionStrategy implements SelectionStrategy {
     private static int maxDegree(
         Graph graph,
         Collection<Partition> partitions,
-        ExecutorService executorService,
         Concurrency concurrency
     ) {
         AtomicInteger maxDegree = new AtomicInteger(0);
@@ -102,7 +100,6 @@ public class RandomDegreeSelectionStrategy implements SelectionStrategy {
         RunWithConcurrency.builder()
             .concurrency(concurrency)
             .tasks(tasks)
-            .executor(executorService)
             .run();
 
         return maxDegree.get();
@@ -112,7 +109,6 @@ public class RandomDegreeSelectionStrategy implements SelectionStrategy {
         Graph graph,
         Collection<Partition> partitions,
         int maxDegree,
-        ExecutorService executorService,
         Concurrency concurrency
     ) {
         var random = maybeRandomSeed.map(SplittableRandom::new).orElseGet(SplittableRandom::new);
@@ -154,7 +150,6 @@ public class RandomDegreeSelectionStrategy implements SelectionStrategy {
         RunWithConcurrency.builder()
             .concurrency(concurrency)
             .tasks(tasks)
-            .executor(executorService)
             .run();
 
         long actualSelectedNodes = selectionSize.get();

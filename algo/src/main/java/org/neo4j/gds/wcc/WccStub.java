@@ -20,7 +20,6 @@
 package org.neo4j.gds.wcc;
 
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.utils.paged.dss.DisjointSetStruct;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
@@ -43,7 +42,6 @@ public class WccStub {
     ) {
         var algorithm = new Wcc(
             graph,
-            DefaultPool.INSTANCE,
             ParallelUtil.DEFAULT_BATCH_SIZE,
             parameters,
             progressTracker,

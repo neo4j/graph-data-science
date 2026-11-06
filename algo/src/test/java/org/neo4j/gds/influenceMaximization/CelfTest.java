@@ -25,7 +25,6 @@ import org.neo4j.gds.api.schema.Direction;
 import org.neo4j.gds.beta.generator.RandomGraphGenerator;
 import org.neo4j.gds.beta.generator.RelationshipDistribution;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -55,15 +54,10 @@ import static org.assertj.core.api.Assertions.assertThat;
              5
          );
 
-         var celf = new CELF(
-             graph,
-             parameters,
-             DefaultPool.INSTANCE,
-             ProgressTracker.NULL_TRACKER,
-             TerminationFlag.RUNNING_TRUE
-         ).compute().seedSetNodes();
+         var celf = new CELF(graph, parameters, ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE);
+         var result = celf.compute().seedSetNodes();
 
-         for (var a : celf) {
+         for (var a : result) {
              assertThat(a.value).isNotNegative();
          }
      }

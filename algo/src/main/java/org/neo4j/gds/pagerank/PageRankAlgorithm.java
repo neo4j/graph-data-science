@@ -32,7 +32,6 @@ import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 
 public class PageRankAlgorithm implements Algorithm<PageRankResult> {
 
@@ -40,20 +39,23 @@ public class PageRankAlgorithm implements Algorithm<PageRankResult> {
     private final Graph graph;
     private final PageRankVariant mode;
     private final RankConfig config;
-    private final ExecutorService executorService;
 
     public PageRankAlgorithm(
         Graph graph,
         RankConfig config,
         PregelComputation<PregelConfig> pregelComputation,
         PageRankVariant mode,
-        ExecutorService executorService,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
-        this.pregelJob = Pregel.create(graph, config, pregelComputation, executorService, progressTracker, terminationFlag);
+        this.pregelJob = Pregel.create(
+            graph,
+            config,
+            pregelComputation,
+            progressTracker,
+            terminationFlag
+        );
         this.mode = mode;
-        this.executorService = executorService;
         this.config = config;
         this.graph = graph;
     }
@@ -85,8 +87,7 @@ public class PageRankAlgorithm implements Algorithm<PageRankResult> {
             NodePropertyValuesAdapter.adapt(scores),
             graph.nodeCount(),
             concurrency,
-            ProgressTracker.NULL_TRACKER,
-            executorService
+            ProgressTracker.NULL_TRACKER
         );
 
         var tasks = PartitionUtils.rangePartition(concurrency, graph.nodeCount(),
@@ -97,7 +98,6 @@ public class PageRankAlgorithm implements Algorithm<PageRankResult> {
         RunWithConcurrency.builder()
             .concurrency(concurrency)
             .tasks(tasks)
-            .executor(executorService)
             .run();
     }
 

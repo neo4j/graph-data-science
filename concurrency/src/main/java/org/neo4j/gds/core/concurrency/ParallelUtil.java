@@ -246,6 +246,10 @@ public final class ParallelUtil {
         awaitTermination(Collections.singleton(executor.submit(task)));
     }
 
+    public static void run(final Collection<? extends Runnable> tasks) {
+        run(tasks, DefaultPool.INSTANCE);
+    }
+
     /**
      * Runs a collection of {@link Runnable}s in parallel for their side-effects.
      * The level of parallelism is defined by the given executor.

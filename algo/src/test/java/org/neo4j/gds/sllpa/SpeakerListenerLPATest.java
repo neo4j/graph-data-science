@@ -26,7 +26,6 @@ import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.TestProgressTrackerHelper;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -74,10 +73,9 @@ class SpeakerListenerLPATest {
     void testWithoutPruning() {
         var config = SpeakerListenerLPAStreamConfigImpl.builder().concurrency(1).minAssociationStrength(0.00).maxIterations(10).build();
 
-        var sllp =new SpeakerListenerLPA(
+        var sllp = new SpeakerListenerLPA(
             graph,
             config,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             Optional.of(42L),
             TerminationFlag.RUNNING_TRUE
@@ -122,10 +120,9 @@ class SpeakerListenerLPATest {
     void prunesAwayAfterManyIterations() {
         var config = SpeakerListenerLPAStreamConfigImpl.builder().concurrency(1).maxIterations(30).build();
 
-        var sllp =new SpeakerListenerLPA(
+        var sllp = new SpeakerListenerLPA(
             graph,
             config,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             Optional.of(42L),
             TerminationFlag.RUNNING_TRUE
@@ -172,10 +169,9 @@ class SpeakerListenerLPATest {
         var progressTracker = progressTrackerWithLog.progressTracker();
         var log = progressTrackerWithLog.log();
 
-        var sllpa =new SpeakerListenerLPA(
+        var sllpa = new SpeakerListenerLPA(
             graph,
             config,
-            DefaultPool.INSTANCE,
             progressTracker,
             Optional.empty(),
             TerminationFlag.RUNNING_TRUE

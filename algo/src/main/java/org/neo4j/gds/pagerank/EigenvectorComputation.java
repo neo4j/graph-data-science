@@ -135,8 +135,7 @@ public final class EigenvectorComputation implements PregelComputation<PregelCon
             properties,
             context.nodeCount(),
             concurrency,
-            ProgressTracker.NULL_TRACKER,
-            context.executorService()
+            ProgressTracker.NULL_TRACKER
         );
 
         // We use a mutable boolean instead of an AtomicBoolean
@@ -165,7 +164,6 @@ public final class EigenvectorComputation implements PregelComputation<PregelCon
         RunWithConcurrency.builder()
             .concurrency(concurrency)
             .tasks(tasks)
-            .executor(context.executorService())
             .run();
 
         return !context.isInitialSuperstep() && didConverge.booleanValue();

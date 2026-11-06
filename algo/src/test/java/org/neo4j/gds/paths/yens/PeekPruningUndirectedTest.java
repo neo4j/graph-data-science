@@ -24,7 +24,6 @@ import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
@@ -68,14 +67,13 @@ public class PeekPruningUndirectedTest {
         long sourceNode = mappedIdFunction.of("a");
         long targetNode = mappedIdFunction.of("b");
         var concurrency = new Concurrency(1);
-        var executorService = DefaultPool.INSTANCE;
         var terminationFlag = TerminationFlag.RUNNING_TRUE;
 
         var paths = PeekPruning.pathsAndReachability(
             graph,
             sourceNode,
             targetNode,
-            PeekPruning.deltaStep(concurrency, executorService, ProgressTracker.NULL_TRACKER, terminationFlag)
+            PeekPruning.deltaStep(concurrency, ProgressTracker.NULL_TRACKER, terminationFlag)
         );
 
         assertThat(paths.reachable().get(mappedIdFunction.of("z"))).isEqualTo(false);
@@ -92,7 +90,6 @@ public class PeekPruningUndirectedTest {
         var prunedYen = YensFactory.create(
             graph,
             yensParameters,
-            executorService,
             ProgressTracker.NULL_TRACKER,
             terminationFlag
         );

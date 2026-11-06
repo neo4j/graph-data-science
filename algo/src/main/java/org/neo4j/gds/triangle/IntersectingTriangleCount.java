@@ -34,7 +34,6 @@ import org.neo4j.gds.triangle.intersect.RelationshipIntersectFactoryLocator;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.LongAdder;
 
@@ -59,7 +58,6 @@ public final class IntersectingTriangleCount implements Algorithm<TriangleCountR
 
     private final Graph graph;
     private final RelationshipIntersectFactory intersectFactory;
-    private final ExecutorService executorService;
     private final AtomicLong queue;
 
     // results
@@ -76,7 +74,6 @@ public final class IntersectingTriangleCount implements Algorithm<TriangleCountR
         Concurrency concurrency,
         long maxDegree,
         List<String> labelFilter,
-        ExecutorService executorService,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
@@ -93,7 +90,6 @@ public final class IntersectingTriangleCount implements Algorithm<TriangleCountR
             concurrency,
             maxDegree,
             labelFilter,
-            executorService,
             progressTracker,
             terminationFlag
         );
@@ -105,7 +101,6 @@ public final class IntersectingTriangleCount implements Algorithm<TriangleCountR
         Concurrency concurrency,
         long maxDegree,
         List<String> labelFilter,
-        ExecutorService executorService,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
@@ -119,7 +114,6 @@ public final class IntersectingTriangleCount implements Algorithm<TriangleCountR
             graph.nodeCount(),
             ParalleLongPageCreator.passThrough(concurrency)
         );
-        this.executorService = executorService;
         this.globalTriangleCounter = new LongAdder();
         this.queue = new AtomicLong();
 
@@ -138,7 +132,7 @@ public final class IntersectingTriangleCount implements Algorithm<TriangleCountR
             () -> new IntersectTask(intersectFactory.load(graph, maxDegree, labelFilterChecker))
         );
         // run
-        ParallelUtil.run(tasks, executorService);
+        ParallelUtil.run(tasks);
 
         globalTriangleCount = globalTriangleCounter.longValue();
 

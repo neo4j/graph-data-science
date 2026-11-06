@@ -24,7 +24,6 @@ import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.beta.filter.NodesFilter;
 import org.neo4j.gds.beta.filter.expression.Expression;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.utils.ProgressTimer;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.core.write.NodeLabelExporterBuilder;
@@ -61,7 +60,6 @@ class WriteNodeLabelApplication {
                 nodeFilter,
                 configuration.concurrency(),
                 Map.of(),
-                DefaultPool.INSTANCE,
                 ProgressTracker.NULL_TRACKER
             );
 
@@ -70,7 +68,7 @@ class WriteNodeLabelApplication {
                 .withTerminationFlag(terminationFlag)
                 .withResultStore(configuration.resolveResultStore(resultStore))
                 .withJobId(configuration.jobId())
-                .parallel(DefaultPool.INSTANCE, configuration.writeConcurrency())
+                .parallel(configuration.writeConcurrency())
                 .build();
 
             try {

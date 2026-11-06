@@ -20,7 +20,6 @@
 package org.neo4j.gds.modularityoptimization;
 
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.k1coloring.K1Coloring;
 import org.neo4j.gds.k1coloring.K1ColoringParameters;
@@ -41,7 +40,6 @@ public class K1ColoringStub {
         var algorithm = new K1Coloring(
             graph,
             parameters,
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         );

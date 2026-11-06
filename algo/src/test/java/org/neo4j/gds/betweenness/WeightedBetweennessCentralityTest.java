@@ -24,7 +24,6 @@ import org.junit.jupiter.api.Test;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
@@ -82,7 +81,6 @@ class WeightedBetweennessCentralityTest {
             equallyWeightedGraph,
             new RandomDegreeSelectionStrategy(7, Optional.of(42L)),
             ForwardTraverser.Factory.weighted(),
-            DefaultPool.INSTANCE,
             new Concurrency(8),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
@@ -91,7 +89,6 @@ class WeightedBetweennessCentralityTest {
             equallyWeightedGraph,
             new RandomDegreeSelectionStrategy(7, Optional.of(42L)),
             ForwardTraverser.Factory.unweighted(),
-            DefaultPool.INSTANCE,
             new Concurrency(8),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE

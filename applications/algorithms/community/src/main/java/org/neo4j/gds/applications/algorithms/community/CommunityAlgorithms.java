@@ -32,7 +32,6 @@ import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.conductance.Conductance;
 import org.neo4j.gds.conductance.ConductanceParameters;
 import org.neo4j.gds.conductance.ConductanceResult;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.utils.paged.dss.DisjointSetStruct;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.hdbscan.HDBScan;
@@ -44,7 +43,6 @@ import org.neo4j.gds.kcore.KCoreDecomposition;
 import org.neo4j.gds.kcore.KCoreDecompositionParameters;
 import org.neo4j.gds.kcore.KCoreDecompositionResult;
 import org.neo4j.gds.kmeans.Kmeans;
-import org.neo4j.gds.kmeans.KmeansContext;
 import org.neo4j.gds.kmeans.KmeansParameters;
 import org.neo4j.gds.kmeans.KmeansResult;
 import org.neo4j.gds.labelpropagation.LabelPropagation;
@@ -99,7 +97,6 @@ public class CommunityAlgorithms {
         return ApproxMaxKCut.create(
             graph,
             parameters,
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         ).compute();
@@ -109,7 +106,6 @@ public class CommunityAlgorithms {
         return CliqueCounting.create(
             graph,
             parameters,
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         ).compute();
@@ -122,8 +118,7 @@ public class CommunityAlgorithms {
             parameters.concurrency(),
             parameters.minBatchSize(),
             parameters.hasRelationshipWeightProperty(),
-            parameters.communityProperty(),
-            DefaultPool.INSTANCE
+            parameters.communityProperty()
         ).compute();
     }
 
@@ -146,14 +141,14 @@ public class CommunityAlgorithms {
             terminationFlag
         );
     }
-    
+
     KCoreDecompositionResult kCoreDecomposition(
         Graph graph,
         KCoreDecompositionParameters parameters,
         ProgressTracker progressTracker
     ) {
         return new KCoreDecomposition(
-            graph, 
+            graph,
             parameters.concurrency(),
             progressTracker,
             terminationFlag
@@ -165,7 +160,7 @@ public class CommunityAlgorithms {
             log,
             graph,
             parameters,
-            new KmeansContext(DefaultPool.INSTANCE, progressTracker),
+            progressTracker,
             terminationFlag
         ).compute();
     }
@@ -178,7 +173,6 @@ public class CommunityAlgorithms {
         return new LabelPropagation(
             graph,
             parameters,
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         ).compute();
@@ -247,7 +241,6 @@ public class CommunityAlgorithms {
             seedPropertyValues,
             parameters.concurrency(),
             parameters.batchSize(),
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         ).compute();
@@ -271,7 +264,6 @@ public class CommunityAlgorithms {
             parameters.concurrency(),
             parameters.maxDegree(),
             parameters.labelFilter(),
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         ).compute();
@@ -281,7 +273,6 @@ public class CommunityAlgorithms {
         return TriangleStream.create(
             terminationFlag,
             graph,
-            DefaultPool.INSTANCE,
             parameters.concurrency(),
             parameters.labelFilter()
         ).compute();
@@ -300,7 +291,6 @@ public class CommunityAlgorithms {
         return new SpeakerListenerLPA(
             graph,
             configuration,
-            DefaultPool.INSTANCE,
             progressTracker,
             Optional.empty(),
             terminationFlag

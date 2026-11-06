@@ -28,7 +28,6 @@ import org.neo4j.gds.ListInputNodes;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
@@ -78,7 +77,6 @@ class RandomWalkCountingNodeVisitsTest {
             new ListInputNodes(List.of()).translate(nodeTranslator),
             Optional.of(19L),
             ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE,
             TerminationFlag.RUNNING_TRUE
         );
 

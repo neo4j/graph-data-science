@@ -25,7 +25,6 @@ import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.IdFunction;
@@ -108,7 +107,6 @@ class WeightedAllShortestPathsTest {
             TerminationFlag.RUNNING_TRUE,
             graph,
             nodeTranslator,
-            DefaultPool.INSTANCE,
             new Concurrency(4)
         )
                 .compute()

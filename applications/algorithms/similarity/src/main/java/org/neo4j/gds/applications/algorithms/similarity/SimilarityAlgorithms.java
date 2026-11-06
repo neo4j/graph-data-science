@@ -28,7 +28,6 @@ import org.neo4j.gds.similarity.filteredknn.FilteredKnnResult;
 import org.neo4j.gds.similarity.filterednodesim.FilteredNodeSimilarityParameters;
 import org.neo4j.gds.similarity.filtering.NodeFilter;
 import org.neo4j.gds.similarity.knn.Knn;
-import org.neo4j.gds.similarity.knn.KnnContext;
 import org.neo4j.gds.similarity.knn.KnnNeighborFilterFactory;
 import org.neo4j.gds.similarity.knn.KnnParameters;
 import org.neo4j.gds.similarity.knn.KnnResult;
@@ -38,8 +37,6 @@ import org.neo4j.gds.similarity.nodesim.NodeSimilarity;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityParameters;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityResult;
 import org.neo4j.gds.termination.TerminationFlag;
-
-import java.util.Optional;
 
 public class SimilarityAlgorithms {
 
@@ -55,10 +52,7 @@ public class SimilarityAlgorithms {
         FilteredKnnParameters parameters,
         ProgressTracker progressTracker
     ) {
-        var knnContext = new KnnContext(progressTracker);
-
-        var algorithm = FilteredKNNFactory.create(graph, nodeTranslator, parameters, knnContext, terminationFlag);
-
+        var algorithm = FilteredKNNFactory.create(graph, nodeTranslator, parameters, progressTracker, terminationFlag);
         return algorithm.compute();
     }
 
@@ -89,8 +83,7 @@ public class SimilarityAlgorithms {
             parameters,
             new SimilarityFunction(SimilarityComputer.ofProperties(graph, nodeTranslator, parameters.nodePropertySpecs())),
             new KnnNeighborFilterFactory(graph.nodeCount()),
-            Optional.empty(),
-            new KnnContext(progressTracker),
+            progressTracker,
             terminationFlag
         );
 

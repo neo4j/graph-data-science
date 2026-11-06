@@ -25,7 +25,6 @@ import org.junit.jupiter.api.Test;
 import org.neo4j.gds.Orientation;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
@@ -139,15 +138,7 @@ class CELFOnTreeGraphTest {
             10
         );
 
-        var celf = new CELF(
-            graph,
-            parameters,
-            DefaultPool.INSTANCE,
-            ProgressTracker.NULL_TRACKER,
-            TerminationFlag.RUNNING_TRUE
-        );
-
-
+        var celf = new CELF(graph, parameters, ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE);
         var celfResult = celf.compute().seedSetNodes();
         var softAssertions = new SoftAssertions();
 

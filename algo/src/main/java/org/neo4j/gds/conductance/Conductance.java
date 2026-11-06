@@ -34,7 +34,6 @@ import org.neo4j.gds.progress.tracking.ProgressTracker;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class Conductance implements Algorithm<ConductanceResult> {
@@ -43,7 +42,6 @@ public class Conductance implements Algorithm<ConductanceResult> {
 
     private final Graph graph;
     private final Concurrency concurrency;
-    private final ExecutorService executor;
     private final int minBatchSize;
     private final WeightTransformer weightTransformer;
     private final NodePropertyValues communityProperties;
@@ -54,13 +52,11 @@ public class Conductance implements Algorithm<ConductanceResult> {
         Concurrency concurrency,
         int minBatchSize,
         boolean hasRelationshipWeightProperty,
-        String communityProperty,
-        ExecutorService executor
+        String communityProperty
     ) {
         this.progressTracker = progressTracker;
         this.graph = graph;
         this.concurrency = concurrency;
-        this.executor = executor;
         this.minBatchSize = minBatchSize;
         this.weightTransformer = hasRelationshipWeightProperty ? weight -> weight : unused -> 1.0D;
         this.communityProperties = graph.nodeProperties(communityProperty);
@@ -108,7 +104,6 @@ public class Conductance implements Algorithm<ConductanceResult> {
         RunWithConcurrency.builder()
             .concurrency(concurrency)
             .tasks(tasks)
-            .executor(executor)
             .run();
 
         progressTracker.endSubTask();

@@ -28,8 +28,6 @@ import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
-import java.util.concurrent.ExecutorService;
-
 public final class MSBFSASPAlgorithmFactory {
     private MSBFSASPAlgorithmFactory() {}
 
@@ -37,7 +35,6 @@ public final class MSBFSASPAlgorithmFactory {
         Graph graph,
         NodeTranslator nodeTranslator,
         AllShortestPathsParameters parameters,
-        ExecutorService executorService,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
@@ -55,7 +52,6 @@ public final class MSBFSASPAlgorithmFactory {
                 terminationFlag,
                 graph,
                 nodeTranslator,
-                executorService,
                 parameters.concurrency()
             );
         } else {
@@ -63,7 +59,6 @@ public final class MSBFSASPAlgorithmFactory {
                 graph,
                 nodeTranslator,
                 parameters.concurrency(),
-                executorService,
                 progressTracker,
                 terminationFlag
             );

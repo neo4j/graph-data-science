@@ -26,17 +26,11 @@ import org.neo4j.gds.core.utils.partition.PartitionUtils;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 
 final class ICLazyForwardMC {
 
     private final Concurrency concurrency;
-
     private final List<ICLazyForwardTask> tasks;
-
-    private final ExecutorService executorService;
-
-
     private final double[] spread;
 
     static ICLazyForwardMC create(
@@ -46,7 +40,6 @@ final class ICLazyForwardMC {
         long firstNodeInSeedSet,
         int seedSetCount,
         Concurrency concurrency,
-        ExecutorService executorService,
         long initialRandomSeed,
         int batchSize
     ) {
@@ -66,19 +59,17 @@ final class ICLazyForwardMC {
             ),
             Optional.of(monteCarloSimulations / concurrency.value())
         );
-        return new ICLazyForwardMC(tasks, concurrency, executorService, spread);
+        return new ICLazyForwardMC(tasks, concurrency, spread);
     }
 
     private ICLazyForwardMC(
         List<ICLazyForwardTask> tasks,
         Concurrency concurrency,
-        ExecutorService executorService,
         double[] spread
     ) {
         this.tasks = tasks;
         this.spread = spread;
         this.concurrency = concurrency;
-        this.executorService = executorService;
     }
 
     void runForCandidate(long[] candidateIdNodes, int candidateSize) {
@@ -93,7 +84,6 @@ final class ICLazyForwardMC {
         RunWithConcurrency.builder()
             .concurrency(concurrency)
             .tasks(tasks)
-            .executor(executorService)
             .run();
 
         for (var task : tasks) {

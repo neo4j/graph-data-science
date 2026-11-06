@@ -30,8 +30,6 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
-import java.util.concurrent.ExecutorService;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.mockito.Mockito.mock;
@@ -51,7 +49,6 @@ class MSBFSASPAlgorithmFactoryTest {
             graphMock,
             mock(NodeTranslator.class),
             parameters,
-            mock(ExecutorService.class),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -72,7 +69,6 @@ class MSBFSASPAlgorithmFactoryTest {
                 graphMock,
                 mock(NodeTranslator.class),
                 parameters,
-                mock(ExecutorService.class),
                 ProgressTracker.NULL_TRACKER,
                 TerminationFlag.RUNNING_TRUE
             ))
@@ -88,7 +84,6 @@ class MSBFSASPAlgorithmFactoryTest {
             mock(Graph.class),
             mock(NodeTranslator.class),
             parameters,
-            mock(ExecutorService.class),
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );

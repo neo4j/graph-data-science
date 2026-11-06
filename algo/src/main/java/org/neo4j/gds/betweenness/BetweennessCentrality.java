@@ -29,14 +29,12 @@ import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.collections.haa.HugeAtomicDoubleArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.utils.paged.HugeLongArrayStack;
 import org.neo4j.gds.core.utils.paged.ParallelDoublePageCreator;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
-import java.util.concurrent.ExecutorService;
 import java.util.function.Consumer;
 
 public class BetweennessCentrality implements Algorithm<BetwennessCentralityResult> {
@@ -47,13 +45,9 @@ public class BetweennessCentrality implements Algorithm<BetwennessCentralityResu
     private final long nodeCount;
     private final double divisor;
     private final ForwardTraverser.Factory traverserFactory;
-
     private final HugeAtomicDoubleArray centrality;
     private final SelectionStrategy selectionStrategy;
-
-    private final ExecutorService executorService;
     private final Concurrency concurrency;
-
 
     public static  BetweennessCentrality create(
         Graph graph,
@@ -61,8 +55,6 @@ public class BetweennessCentrality implements Algorithm<BetwennessCentralityResu
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ){
-
-
         var selectionStrategy = SelectionStrategyFactory.createStrategy(graph.nodeCount(), parameters.samplingParameters());
 
         var traverserFactory = parameters.hasRelationshipWeightProperty()
@@ -73,7 +65,6 @@ public class BetweennessCentrality implements Algorithm<BetwennessCentralityResu
             graph,
             selectionStrategy,
             traverserFactory,
-            DefaultPool.INSTANCE,
             parameters.concurrency(),
             progressTracker,
             terminationFlag
@@ -84,7 +75,6 @@ public class BetweennessCentrality implements Algorithm<BetwennessCentralityResu
         Graph graph,
         SelectionStrategy selectionStrategy,
         ForwardTraverser.Factory traverserFactory,
-        ExecutorService executorService,
         Concurrency concurrency,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
@@ -92,12 +82,11 @@ public class BetweennessCentrality implements Algorithm<BetwennessCentralityResu
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
         this.graph = graph;
-        this.executorService = executorService;
         this.concurrency = concurrency;
         this.nodeCount = graph.nodeCount();
         this.centrality = HugeAtomicDoubleArray.of(nodeCount, ParallelDoublePageCreator.passThrough(concurrency));
         this.selectionStrategy = selectionStrategy;
-        this.selectionStrategy.init(graph, executorService, concurrency);
+        this.selectionStrategy.init(graph, concurrency);
         this.divisor = graph.schema().isUndirected() ? 2.0 : 1.0;
         this.traverserFactory = traverserFactory;
     }
@@ -105,7 +94,7 @@ public class BetweennessCentrality implements Algorithm<BetwennessCentralityResu
     @Override
     public BetwennessCentralityResult compute() {
         progressTracker.beginSubTask();
-        ParallelUtil.run(ParallelUtil.tasks(concurrency, BCTask::new), executorService);
+        ParallelUtil.run(ParallelUtil.tasks(concurrency, BCTask::new));
         progressTracker.endSubTask();
         return new BetwennessCentralityResult(centrality);
     }

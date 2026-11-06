@@ -20,7 +20,6 @@
 package org.neo4j.gds.procedures.algorithms.centrality;
 
 import org.neo4j.gds.config.ConcurrencyConfig;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.result.CentralityDistribution;
 import org.neo4j.gds.result.CentralityStatistics;
 
@@ -39,7 +38,6 @@ public class CentralityDistributionComputer {
         var centralityStatistics = CentralityStatistics.centralityStatistics(
             nodeCount,
             centralityFunction,
-            DefaultPool.INSTANCE,
             configuration.concurrency(),
             shouldComputeCentralityDistribution
         );

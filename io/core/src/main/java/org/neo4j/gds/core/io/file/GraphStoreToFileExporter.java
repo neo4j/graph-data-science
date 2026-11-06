@@ -49,7 +49,6 @@ import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 import java.util.function.Supplier;
 
 public class GraphStoreToFileExporter extends GraphStoreExporter {
@@ -72,7 +71,6 @@ public class GraphStoreToFileExporter extends GraphStoreExporter {
     private final JobId jobId;
     private final TaskRegistryFactory taskRegistryFactory;
     private final String rootTaskName;
-    private final ExecutorService executorService;
 
     public GraphStoreToFileExporter(
         Log log,
@@ -94,8 +92,7 @@ public class GraphStoreToFileExporter extends GraphStoreExporter {
         RequestCorrelationId requestCorrelationId,
         JobId jobId,
         TaskRegistryFactory taskRegistryFactory,
-        String rootTaskName,
-        ExecutorService executorService
+        String rootTaskName
     ) {
         super(
             graphStore,
@@ -122,7 +119,6 @@ public class GraphStoreToFileExporter extends GraphStoreExporter {
         this.jobId = jobId;
         this.taskRegistryFactory = taskRegistryFactory;
         this.rootTaskName = rootTaskName;
-        this.executorService = executorService;
     }
 
     @Override
@@ -193,7 +189,6 @@ public class GraphStoreToFileExporter extends GraphStoreExporter {
         RunWithConcurrency.builder()
             .concurrency(concurrency)
             .tasks(tasks)
-            .executor(executorService)
             .run();
         progressTracker.endSubTask();
     }
@@ -218,7 +213,6 @@ public class GraphStoreToFileExporter extends GraphStoreExporter {
         RunWithConcurrency.builder()
             .concurrency(concurrency)
             .tasks(tasks)
-            .executor(executorService)
             .mayInterruptIfRunning(false)
             .run();
         progressTracker.endSubTask();

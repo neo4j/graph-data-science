@@ -32,7 +32,6 @@ import org.neo4j.gds.msbfs.MultiSourceBFSAccessMethods;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 
 public class HarmonicCentrality implements Algorithm<HarmonicResult> {
 
@@ -40,7 +39,6 @@ public class HarmonicCentrality implements Algorithm<HarmonicResult> {
     private final TerminationFlag terminationFlag;
     private final Concurrency concurrency;
     private final long nodeCount;
-    private final ExecutorService executorService;
     private final HugeAtomicDoubleArray inverseFarness;
 
     private final Graph graph;
@@ -48,7 +46,6 @@ public class HarmonicCentrality implements Algorithm<HarmonicResult> {
     public HarmonicCentrality(
         Graph graph,
         Concurrency concurrency,
-        ExecutorService executorService,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
@@ -56,7 +53,6 @@ public class HarmonicCentrality implements Algorithm<HarmonicResult> {
         this.terminationFlag = terminationFlag;
         this.graph = graph;
         this.concurrency = concurrency;
-        this.executorService = executorService;
         this.inverseFarness = HugeAtomicDoubleArray.of(graph.nodeCount(), ParallelDoublePageCreator.passThrough(concurrency));
         this.nodeCount = graph.nodeCount();
     }
@@ -76,7 +72,7 @@ public class HarmonicCentrality implements Algorithm<HarmonicResult> {
             consumer,
             Optional.empty(),
             terminationFlag
-        ).run(concurrency, executorService);
+        ).run(concurrency);
 
         var tasks = PartitionUtils.rangePartition(
             concurrency,
@@ -85,7 +81,7 @@ public class HarmonicCentrality implements Algorithm<HarmonicResult> {
             Optional.empty()
         );
 
-        ParallelUtil.run(tasks, executorService);
+        ParallelUtil.run(tasks);
 
         progressTracker.endSubTask();
 

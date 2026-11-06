@@ -35,7 +35,6 @@ import org.neo4j.gds.closeness.ClosenessCentrality;
 import org.neo4j.gds.closeness.ClosenessCentralityParameters;
 import org.neo4j.gds.closeness.ClosenessCentralityResult;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.degree.DegreeCentrality;
 import org.neo4j.gds.degree.DegreeCentralityParameters;
 import org.neo4j.gds.degree.DegreeCentralityResult;
@@ -89,7 +88,6 @@ public class CentralityAlgorithms {
             configuration,
             articleRankComputation,
             ARTICLE_RANK,
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         );
@@ -125,13 +123,7 @@ public class CentralityAlgorithms {
     }
 
     CELFResult celf(Graph graph, CELFParameters parameters, ProgressTracker progressTracker) {
-        return new CELF(
-            graph,
-            parameters,
-            DefaultPool.INSTANCE,
-            progressTracker,
-            terminationFlag
-        ).compute();
+        return new CELF(graph, parameters, progressTracker, terminationFlag).compute();
     }
 
     public ClosenessCentralityResult closenessCentrality(
@@ -139,9 +131,7 @@ public class CentralityAlgorithms {
         ClosenessCentralityParameters parameters,
         ProgressTracker progressTracker
     ) {
-        return ClosenessCentrality
-            .create(graph, parameters, DefaultPool.INSTANCE, progressTracker, terminationFlag)
-            .compute();
+        return ClosenessCentrality.create(graph, parameters, progressTracker, terminationFlag).compute();
     }
 
     DegreeCentralityResult degreeCentrality(
@@ -152,7 +142,6 @@ public class CentralityAlgorithms {
 
         var algorithm = new DegreeCentrality(
             graph,
-            DefaultPool.INSTANCE,
             parameters.concurrency(),
             parameters.orientation(),
             parameters.hasRelationshipWeightProperty(),
@@ -177,14 +166,12 @@ public class CentralityAlgorithms {
             configuration,
             eigenvectorComputation,
             EIGENVECTOR,
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         );
 
         return eigenvector.compute();
     }
-
 
     public HarmonicResult harmonicCentrality(
         Graph graph,
@@ -194,7 +181,6 @@ public class CentralityAlgorithms {
         var algorithm = new HarmonicCentrality(
             graph,
             parameters.concurrency(),
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         );
@@ -207,7 +193,6 @@ public class CentralityAlgorithms {
         var algorithm = new Hits(
             graph,
             configuration,
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         );
@@ -224,7 +209,6 @@ public class CentralityAlgorithms {
         var algorithm = new IndirectExposure(
             graph,
             configuration,
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         );
@@ -246,7 +230,6 @@ public class CentralityAlgorithms {
             configuration,
             pageRankComputation,
             PAGE_RANK,
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         );

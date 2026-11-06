@@ -44,7 +44,6 @@ import org.neo4j.gds.beta.pregel.PregelSchema;
 import org.neo4j.gds.beta.pregel.context.ComputeContext;
 import org.neo4j.gds.catalog.GraphProjectProc;
 import org.neo4j.gds.core.JobId;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.loading.GraphStoreCatalog;
 import org.neo4j.gds.progress.registration.TaskRegistry;
 import org.neo4j.gds.progress.registration.TaskRegistryFactory;
@@ -530,7 +529,7 @@ public class PregelProcTest extends BaseProcTest {
                     context.setNodeValue(LONG_ARRAY_KEY, new long[]{1, 3, 3, 7});
                     context.setNodeValue(DOUBLE_ARRAY_KEY, new double[]{1, 9, 8, 4});
                 }
-            }, DefaultPool.INSTANCE, progressTracker, terminationFlag);
+            }, progressTracker, terminationFlag);
         }
 
         @Override

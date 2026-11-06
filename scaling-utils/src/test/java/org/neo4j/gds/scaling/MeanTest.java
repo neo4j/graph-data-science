@@ -26,7 +26,6 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.nodeproperties.DoubleTestPropertyValues;
 import org.neo4j.gds.scaling.compute.MinMaxAverageComputer;
@@ -57,8 +56,8 @@ class MeanTest {
             properties,
             10,
             new Concurrency(1),
-            ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE);
+            ProgressTracker.NULL_TRACKER
+        );
 
         assertThat(computed.average()).isEqualTo(avg);
         assertThat(computed.max() - computed.min()).isEqualTo(max - min);
@@ -83,8 +82,7 @@ class MeanTest {
             properties,
             10,
             new Concurrency(1),
-            ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE
+            ProgressTracker.NULL_TRACKER
         );
 
         assertThat(scaler.statistics()).containsExactlyInAnyOrderEntriesOf(Map.of(
@@ -105,8 +103,7 @@ class MeanTest {
             properties,
             10,
             new Concurrency(1),
-            ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE
+            ProgressTracker.NULL_TRACKER
         );
 
         var avg = 4.444;

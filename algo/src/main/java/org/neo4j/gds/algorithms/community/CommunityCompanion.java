@@ -30,7 +30,6 @@ import org.neo4j.gds.api.properties.nodes.NodePropertyContainer;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.collections.hsa.HugeSparseLongArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.result.CommunityStatistics;
 
 import java.util.Optional;
@@ -138,7 +137,6 @@ public final class CommunityCompanion {
         var communitySizes = CommunityStatistics.communitySizes(
             nodeProperties.nodeCount(),
             nodeProperties::longValue,
-            DefaultPool.INSTANCE,
             concurrency
         );
         return new CommunitySizeFilter(nodeProperties, communitySizes, size);

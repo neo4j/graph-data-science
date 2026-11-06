@@ -21,7 +21,7 @@ package org.neo4j.gds.similarity.filteredknn;
 
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
-import org.neo4j.gds.similarity.knn.KnnContext;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 public final class FilteredKNNFactory {
@@ -32,7 +32,7 @@ public final class FilteredKNNFactory {
         Graph graph,
         NodeTranslator nodeTranslator,
         FilteredKnnParameters knnParameters,
-        KnnContext knnContext,
+        ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
         if (knnParameters.seedTargetNodes()) {
@@ -40,7 +40,7 @@ public final class FilteredKNNFactory {
                 graph,
                 nodeTranslator,
                 knnParameters,
-                knnContext,
+                progressTracker,
                 terminationFlag
             );
         }
@@ -49,7 +49,7 @@ public final class FilteredKNNFactory {
             graph,
             nodeTranslator,
             knnParameters,
-            knnContext,
+            progressTracker,
             terminationFlag
         );
     }

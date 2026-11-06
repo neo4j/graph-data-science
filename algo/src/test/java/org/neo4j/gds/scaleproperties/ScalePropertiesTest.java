@@ -34,7 +34,6 @@ import org.neo4j.gds.beta.generator.RandomGraphGenerator;
 import org.neo4j.gds.beta.generator.RelationshipDistribution;
 import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
@@ -96,7 +95,6 @@ class ScalePropertiesTest {
             graphStore.nodeTranslator(graph.rootNodeMapping()),
             params,
             ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE,
             TerminationFlag.RUNNING_TRUE
         );
 
@@ -124,7 +122,6 @@ class ScalePropertiesTest {
             graphStore.nodeTranslator(graph.rootNodeMapping()),
             params,
             ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE,
             TerminationFlag.RUNNING_TRUE
         );
 
@@ -169,7 +166,6 @@ class ScalePropertiesTest {
             bigGraphStore.nodeTranslator(bigGraph.rootNodeMapping()),
             paramsParallel,
             ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE,
             TerminationFlag.RUNNING_TRUE
         ).compute().scaledProperties();
 
@@ -178,7 +174,6 @@ class ScalePropertiesTest {
             bigGraphStore.nodeTranslator(bigGraph.rootNodeMapping()),
             paramsSingle,
             ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE,
             TerminationFlag.RUNNING_TRUE
         ).compute().scaledProperties();
 
@@ -199,7 +194,6 @@ class ScalePropertiesTest {
             graphStore.nodeTranslator(graph.rootNodeMapping()),
             params,
             ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE,
             TerminationFlag.RUNNING_TRUE
         )
             .compute()
@@ -215,7 +209,6 @@ class ScalePropertiesTest {
             graphStore.nodeTranslator(graph.rootNodeMapping()),
             paramsSingleProp,
             ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE,
             TerminationFlag.RUNNING_TRUE
         )
             .compute()
@@ -243,7 +236,6 @@ class ScalePropertiesTest {
             graphStore.nodeTranslator(graph.rootNodeMapping()),
             bParams,
             ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE,
             TerminationFlag.RUNNING_TRUE
         )
             .compute()
@@ -254,7 +246,6 @@ class ScalePropertiesTest {
             graphStore.nodeTranslator(graph.rootNodeMapping()),
             longArrayBParams,
             ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE,
             TerminationFlag.RUNNING_TRUE
         )
             .compute()
@@ -265,7 +256,6 @@ class ScalePropertiesTest {
             graphStore.nodeTranslator(graph.rootNodeMapping()),
             doubleArrayBParams,
             ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE,
             TerminationFlag.RUNNING_TRUE
         )
             .compute()
@@ -296,7 +286,6 @@ class ScalePropertiesTest {
             graphStore.nodeTranslator(graph.rootNodeMapping()),
             params,
             ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE,
             TerminationFlag.RUNNING_TRUE
         )
             .compute()
@@ -319,7 +308,6 @@ class ScalePropertiesTest {
             graphStore.nodeTranslator(graph.rootNodeMapping()),
             params,
             ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE,
             TerminationFlag.RUNNING_TRUE
         );
         var error = assertThrows(IllegalArgumentException.class, algo::compute);
@@ -345,7 +333,6 @@ class ScalePropertiesTest {
             graphStore.nodeTranslator(graph.rootNodeMapping()),
             params,
             ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE,
             TerminationFlag.RUNNING_TRUE
         );
         var error = assertThrows(IllegalArgumentException.class, algo::compute);
@@ -388,7 +375,6 @@ class ScalePropertiesTest {
             graphStore.nodeTranslator(graph.rootNodeMapping()),
             params,
             progressTracker,
-            DefaultPool.INSTANCE,
             TerminationFlag.RUNNING_TRUE
         );
 

@@ -25,7 +25,6 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.haa.HugeAtomicLongArray;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.dag.longestPath.DagLongestPath;
 import org.neo4j.gds.dag.longestPath.DagLongestPathParameters;
 import org.neo4j.gds.dag.topologicalsort.TopologicalSort;
@@ -73,7 +72,6 @@ import org.neo4j.gds.traversal.RandomWalkParameters;
 import org.neo4j.gds.traversal.TraversalParameters;
 
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 import java.util.stream.Stream;
 
 /**
@@ -97,14 +95,12 @@ class PathFindingAlgorithms {
         NodeTranslator nodeTranslator,
         AllShortestPathsParameters parameters,
         ProgressTracker progressTracker,
-        TerminationFlag terminationFlag,
-        ExecutorService executorService
+        TerminationFlag terminationFlag
     ) {
         var algorithm = MSBFSASPAlgorithmFactory.create(
             graph,
             nodeTranslator,
             parameters,
-            executorService,
             progressTracker,
             terminationFlag
         );
@@ -115,7 +111,6 @@ class PathFindingAlgorithms {
         Graph graph,
         BellmanFordParameters parameters,
         ProgressTracker progressTracker,
-        ExecutorService executorService,
         TerminationFlag terminationFlag
     ) {
         var algorithm = new BellmanFord(
@@ -125,7 +120,6 @@ class PathFindingAlgorithms {
             parameters.trackNegativeCycles(),
             parameters.trackPaths(),
             parameters.concurrency(),
-            executorService,
             terminationFlag
 
         );
@@ -147,7 +141,6 @@ class PathFindingAlgorithms {
             exitAndAggregationConditions.exitFunction(),
             exitAndAggregationConditions.aggregatorFunction(),
             parameters.maxDepth(),
-            DefaultPool.INSTANCE,
             parameters.concurrency(),
             progressTracker,
             terminationFlag
@@ -160,10 +153,9 @@ class PathFindingAlgorithms {
         Graph graph,
         DeltaSteppingParameters parameters,
         ProgressTracker progressTracker,
-        ExecutorService executorService,
         TerminationFlag terminationFlag
     ) {
-        var algorithm = DeltaStepping.of(graph, parameters, executorService, progressTracker, terminationFlag);
+        var algorithm = DeltaStepping.of(graph, parameters, progressTracker, terminationFlag);
 
         return algorithm.compute().pathFindingResult();
     }
@@ -262,8 +254,7 @@ class PathFindingAlgorithms {
         NodeTranslator nodeTranslator,
         RandomWalkParameters parameters,
         ProgressTracker progressTracker,
-        TerminationFlag terminationFlag,
-        ExecutorService executorService
+        TerminationFlag terminationFlag
     ) {
         var algorithm = RandomWalk.create(
             log,
@@ -275,7 +266,6 @@ class PathFindingAlgorithms {
             parameters.walkBufferSize(),
             parameters.randomSeed(),
             progressTracker,
-            executorService,
             terminationFlag
         );
 
@@ -305,8 +295,7 @@ class PathFindingAlgorithms {
         NodeTranslator nodeTranslator,
         RandomWalkParameters parameters,
         ProgressTracker progressTracker,
-        TerminationFlag terminationFlag,
-        ExecutorService executorService
+        TerminationFlag terminationFlag
     ) {
         var algorithm = RandomWalkCountingNodeVisits.create(
             graph,
@@ -316,7 +305,6 @@ class PathFindingAlgorithms {
             parameters.sourceNodes(),
             parameters.randomSeed(),
             progressTracker,
-            executorService,
             terminationFlag
         );
 
@@ -369,7 +357,6 @@ class PathFindingAlgorithms {
         var algorithm = YensFactory.create(
             graph,
             parameters,
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         );
@@ -416,8 +403,7 @@ class PathFindingAlgorithms {
         Graph graph,
         SteinerTreeParameters parameters,
         ProgressTracker progressTracker,
-        TerminationFlag terminationFlag,
-        ExecutorService executorService
+        TerminationFlag terminationFlag
     ) {
         var algorithm = new ShortestPathsSteinerAlgorithm(
             graph,
@@ -426,7 +412,6 @@ class PathFindingAlgorithms {
             parameters.delta(),
             parameters.concurrency(),
             parameters.applyRerouting(),
-            executorService,
             progressTracker,
             terminationFlag
         );

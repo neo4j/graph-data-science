@@ -27,7 +27,6 @@ import org.neo4j.gds.api.properties.nodes.LongNodePropertyValues;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.collections.hsa.HugeSparseLongArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.utils.GdsNeo4jValueConversion;
 import org.neo4j.gds.values.GdsValue;
@@ -142,7 +141,7 @@ public final class LongNodePropertiesBuilder implements InnerNodePropertiesBuild
             }
         }).collect(Collectors.toList());
 
-        ParallelUtil.run(tasks, DefaultPool.INSTANCE);
+        ParallelUtil.run(tasks);
 
         var propertyValues = propertiesByMappedIdsBuilder.build();
 

@@ -40,7 +40,6 @@ import org.neo4j.gds.beta.generator.RelationshipDistribution;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -898,7 +897,6 @@ class PageRankTest {
             config,
             pageRankComputation,
             PAGE_RANK,
-            DefaultPool.INSTANCE,
             progressTracker,
             terminationFlag
         );
@@ -929,7 +927,6 @@ class PageRankTest {
             config,
             pageRankComputation,
             PAGE_RANK,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -966,7 +963,6 @@ class PageRankTest {
             config,
             computation,
             PAGE_RANK,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );

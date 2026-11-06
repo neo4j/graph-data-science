@@ -68,7 +68,6 @@ import org.neo4j.gds.configuration.LimitsConfiguration;
 import org.neo4j.gds.core.GraphLoader;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
 import org.neo4j.gds.core.Username;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.loading.GraphStoreCatalog;
 import org.neo4j.gds.core.loading.GraphStoreCatalogService;
 import org.neo4j.gds.core.utils.logging.GdsLoggers;
@@ -472,8 +471,7 @@ public class LabelPropagationMutateProcTest extends BaseProcTest {
         var graphStoreFactory = graphStoreFactorySupplier.get(
             graphLoaderContext,
             dependencyResolver,
-            PlainSimpleRequestCorrelationId.create(),
-            DefaultPool.INSTANCE
+            PlainSimpleRequestCorrelationId.create()
         );
         return new GraphLoader(graphProjectConfig, graphStoreFactory);
     }

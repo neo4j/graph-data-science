@@ -22,7 +22,6 @@ package org.neo4j.gds.beta.pregel;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodeproperties.ValueType;
 import org.neo4j.gds.beta.pregel.context.MasterComputeContext;
-import org.neo4j.gds.core.concurrency.ExecutorServiceUtil;
 import org.neo4j.gds.core.utils.paged.HugeAtomicBitSet;
 import org.neo4j.gds.mem.MemoryEstimation;
 import org.neo4j.gds.mem.MemoryEstimations;
@@ -36,7 +35,6 @@ import org.neo4j.gds.utils.StringJoining;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.concurrent.ExecutorService;
 
 public final class Pregel<CONFIG extends PregelConfig> {
 
@@ -55,13 +53,10 @@ public final class Pregel<CONFIG extends PregelConfig> {
     private final ProgressTracker progressTracker;
     private final TerminationFlag terminationFlag;
 
-    private final ExecutorService executor;
-
     public static <CONFIG extends PregelConfig> Pregel<CONFIG> create(
         Graph graph,
         CONFIG config,
         BasePregelComputation<CONFIG> computation,
-        ExecutorService executor,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
@@ -85,7 +80,6 @@ public final class Pregel<CONFIG extends PregelConfig> {
             config,
             computation,
             NodeValue.of(computation.schema(config), graph.nodeCount(), config.concurrency()),
-            executor,
             progressTracker,
             terminationFlag
         );
@@ -149,7 +143,6 @@ public final class Pregel<CONFIG extends PregelConfig> {
         final CONFIG config,
         final BasePregelComputation<CONFIG> computation,
         final NodeValue initialNodeValue,
-        final ExecutorService executor,
         final ProgressTracker progressTracker,
         final TerminationFlag terminationFlag
     ) {
@@ -157,7 +150,6 @@ public final class Pregel<CONFIG extends PregelConfig> {
         this.config = config;
         this.computation = computation;
         this.nodeValues = initialNodeValue;
-        this.executor = executor;
         this.progressTracker = progressTracker;
         this.terminationFlag = terminationFlag;
 
@@ -176,9 +168,6 @@ public final class Pregel<CONFIG extends PregelConfig> {
             .nodeValues(nodeValues)
             .messenger(messenger)
             .voteBits(HugeAtomicBitSet.create(graph.nodeCount()))
-            .executorService(config.useForkJoin()
-                ? ExecutorServiceUtil.createForkJoinPool(config.concurrency())
-                : executor)
             .progressTracker(progressTracker)
             .build();
     }
@@ -228,7 +217,7 @@ public final class Pregel<CONFIG extends PregelConfig> {
     }
 
     private boolean runMasterComputeStep(int iteration) {
-        var context = new MasterComputeContext<>(config, graph, iteration, nodeValues, executor, progressTracker);
+        var context = new MasterComputeContext<>(config, graph, iteration, nodeValues);
 
         return computation.masterCompute(context);
     }

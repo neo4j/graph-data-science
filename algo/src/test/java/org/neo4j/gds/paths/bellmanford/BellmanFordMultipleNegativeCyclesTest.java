@@ -24,7 +24,6 @@ import org.junit.jupiter.api.Test;
 import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
@@ -84,7 +83,6 @@ class BellmanFordMultipleNegativeCyclesTest {
                 true,
                 true,
                 new Concurrency(4),
-                DefaultPool.INSTANCE,
                 TerminationFlag.RUNNING_TRUE
             ).compute();
 
@@ -146,7 +144,6 @@ class BellmanFordMultipleNegativeCyclesTest {
                 true,
                 true,
                 new Concurrency(4),
-                DefaultPool.INSTANCE,
                 TerminationFlag.RUNNING_TRUE
             ).compute();
 

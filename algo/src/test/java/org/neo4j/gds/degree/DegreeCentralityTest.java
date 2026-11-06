@@ -30,7 +30,6 @@ import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.TestProgressTrackerHelper;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -138,7 +137,6 @@ final class DegreeCentralityTest {
 
         var degreeCentrality = new DegreeCentrality(
             graph,
-            DefaultPool.INSTANCE,
             concurrency,
             orientation,
             weighted,
@@ -173,7 +171,6 @@ final class DegreeCentralityTest {
 
         var degreeCentrality = new DegreeCentrality(
             graph,
-            DefaultPool.INSTANCE,
             concurrency,
             orientation,
             weighted,
@@ -199,7 +196,6 @@ final class DegreeCentralityTest {
         var hasRelationshipProperty = false;
         var degreeCentrality = new DegreeCentrality(
             graph,
-            DefaultPool.INSTANCE,
             concurrency,
             orientation,
             hasRelationshipProperty,

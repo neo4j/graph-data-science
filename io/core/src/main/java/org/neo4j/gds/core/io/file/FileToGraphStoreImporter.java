@@ -28,7 +28,6 @@ import org.neo4j.gds.api.schema.MutableGraphSchemaBuilder;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.RequestCorrelationId;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.io.GraphStoreRelationshipVisitor;
 import org.neo4j.gds.core.loading.CSRGraphStore;
@@ -208,7 +207,7 @@ public abstract class FileToGraphStoreImporter {
             (index) -> new ElementImportRunner<>(nodeVisitorBuilder.build(), nodesIterator, progressTracker)
         );
 
-        ParallelUtil.run(tasks, DefaultPool.INSTANCE);
+        ParallelUtil.run(tasks);
 
         var nodes = nodesBuilder.build();
 
@@ -239,7 +238,7 @@ public abstract class FileToGraphStoreImporter {
             ) -> new ElementImportRunner<>(relationshipVisitorBuilder.build(), relationshipsIterator, progressTracker)
         );
 
-        ParallelUtil.run(tasks, DefaultPool.INSTANCE);
+        ParallelUtil.run(tasks);
 
         var relationshipImportResult = relationshipImportResult(relationshipBuildersByType);
 

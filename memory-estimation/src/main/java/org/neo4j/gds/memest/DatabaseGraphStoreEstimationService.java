@@ -25,24 +25,19 @@ import org.neo4j.gds.config.GraphProjectConfig;
 import org.neo4j.gds.core.RequestCorrelationId;
 import org.neo4j.gds.projection.GraphStoreFactorySuppliers;
 
-import java.util.concurrent.ExecutorService;
-
 public class DatabaseGraphStoreEstimationService implements GraphStoreEstimationService {
     private final GraphLoaderContext graphLoaderContext;
     private final GraphStoreFactorySuppliers graphStoreFactorySuppliers;
     private final DependencyResolver dependencyResolver;
-    private final ExecutorService executorService;
 
     public DatabaseGraphStoreEstimationService(
         GraphLoaderContext graphLoaderContext,
         GraphStoreFactorySuppliers graphStoreFactorySuppliers,
-        DependencyResolver dependencyResolver,
-        ExecutorService executorService
+        DependencyResolver dependencyResolver
     ) {
         this.graphLoaderContext = graphLoaderContext;
         this.graphStoreFactorySuppliers = graphStoreFactorySuppliers;
         this.dependencyResolver = dependencyResolver;
-        this.executorService = executorService;
     }
 
     public GraphMemoryEstimation estimate(
@@ -52,8 +47,7 @@ public class DatabaseGraphStoreEstimationService implements GraphStoreEstimation
         var graphStoreFactory = graphStoreFactorySuppliers.find(graphProjectConfig).get(
             graphLoaderContext,
             dependencyResolver,
-            requestCorrelationId,
-            executorService
+            requestCorrelationId
         );
 
         return new GraphMemoryEstimation(

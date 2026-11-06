@@ -22,6 +22,7 @@ package org.neo4j.gds.allshortestpaths;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.msbfs.MultiSourceBFSAccessMethods;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
@@ -55,7 +56,6 @@ public class MSBFSAllShortestPaths extends MSBFSASPAlgorithm {
         Graph graph,
         NodeTranslator nodeTranslator,
         Concurrency concurrency,
-        ExecutorService executorService,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
@@ -64,7 +64,7 @@ public class MSBFSAllShortestPaths extends MSBFSASPAlgorithm {
         this.terminationFlag = terminationFlag;
         this.graph = graph;
         this.concurrency = concurrency;
-        this.executorService = executorService;
+        this.executorService = DefaultPool.INSTANCE;
     }
 
     /**

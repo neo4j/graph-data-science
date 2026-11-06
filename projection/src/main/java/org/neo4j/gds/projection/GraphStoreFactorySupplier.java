@@ -26,10 +26,19 @@ import org.neo4j.gds.api.GraphStoreFactory;
 import org.neo4j.gds.config.GraphProjectConfig;
 import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.RequestCorrelationId;
+import org.neo4j.gds.core.concurrency.DefaultPool;
 
 import java.util.concurrent.ExecutorService;
 
 public interface GraphStoreFactorySupplier {
+    default GraphStoreFactory<? extends GraphStore, ? extends GraphProjectConfig> get(
+        GraphLoaderContext loaderContext,
+        DependencyResolver dependencyResolver,
+        RequestCorrelationId requestCorrelationId
+    ) {
+        return get(loaderContext, dependencyResolver, requestCorrelationId, DefaultPool.INSTANCE);
+    }
+
     GraphStoreFactory<? extends GraphStore, ? extends GraphProjectConfig> get(
         GraphLoaderContext loaderContext,
         DependencyResolver dependencyResolver,
@@ -45,5 +54,14 @@ public interface GraphStoreFactorySupplier {
         GraphDimensions graphDimensions
     ) {
         return get(loaderContext, dependencyResolver, requestCorrelationId, executorService);
+    }
+
+    default GraphStoreFactory<? extends GraphStore, ? extends GraphProjectConfig> getWithDimension(
+        GraphLoaderContext loaderContext,
+        DependencyResolver dependencyResolver,
+        RequestCorrelationId requestCorrelationId,
+        GraphDimensions graphDimensions
+    ) {
+        return getWithDimension(loaderContext, dependencyResolver, requestCorrelationId, DefaultPool.INSTANCE, graphDimensions);
     }
 }

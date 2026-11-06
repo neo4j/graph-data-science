@@ -27,7 +27,6 @@ import org.neo4j.gds.core.utils.partition.PartitionUtils;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 
 public final class L2NormComputer {
     public record Result(double length) {}
@@ -37,8 +36,7 @@ public final class L2NormComputer {
         NodePropertyValues properties,
         long nodeCount,
         Concurrency concurrency,
-        ProgressTracker progressTracker,
-        ExecutorService executor
+        ProgressTracker progressTracker
     ) {
         var tasks = PartitionUtils.rangePartition(
             concurrency,
@@ -49,7 +47,6 @@ public final class L2NormComputer {
         RunWithConcurrency.builder()
             .concurrency(concurrency)
             .tasks(tasks)
-            .executor(executor)
             .run();
 
         var squaredSum = tasks.stream().mapToDouble(ComputeSquaredSum::squaredSum).sum();

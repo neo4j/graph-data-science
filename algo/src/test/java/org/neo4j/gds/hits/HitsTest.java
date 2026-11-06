@@ -25,7 +25,6 @@ import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -75,7 +74,7 @@ class HitsTest {
     void testHits() {
         var config = HitsStreamConfigImpl.builder().concurrency(1).hitsIterations(30).build();
 
-        var  hits =new Hits(graph,config,DefaultPool.INSTANCE,ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE);
+        var hits = new Hits(graph, config, ProgressTracker.NULL_TRACKER, TerminationFlag.RUNNING_TRUE);
 
         var result = hits.compute();
 
@@ -120,7 +119,7 @@ class HitsTest {
             TaskRegistry.noOpTaskRegistry()
         );
 
-        var hitsp =new Hits(graph,config,DefaultPool.INSTANCE,progressTracker,TerminationFlag.RUNNING_TRUE);
+        var hitsp = new Hits(graph, config, progressTracker, TerminationFlag.RUNNING_TRUE);
         hitsp.compute();
         Assertions.assertThat(log.getMessages(TestLog.INFO))
             .extracting(removingThreadId())

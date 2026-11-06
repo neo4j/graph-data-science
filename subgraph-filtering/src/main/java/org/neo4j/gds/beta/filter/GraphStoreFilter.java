@@ -46,7 +46,6 @@ import org.opencypher.v9_0.parser.javacc.ParseException;
 
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.ExecutorService;
 
 public final class GraphStoreFilter {
 
@@ -148,7 +147,6 @@ public final class GraphStoreFilter {
         Log log,
         GraphStore graphStore,
         GraphProjectFromGraphConfig config,
-        ExecutorService executorService,
         ProgressTracker progressTracker
     ) throws ParseException, SemanticErrors {
         var expressions = parseAndValidate(graphStore, config.nodeFilter(), config.relationshipFilter());
@@ -162,7 +160,6 @@ public final class GraphStoreFilter {
                 expressions.nodeExpression(),
                 config.typedConcurrency(),
                 config.parameters(),
-                executorService,
                 progressTracker
             );
 
@@ -173,7 +170,6 @@ public final class GraphStoreFilter {
                 filteredNodes.idMap().nodeTranslator(),
                 config.typedConcurrency(),
                 config.parameters(),
-                executorService,
                 progressTracker
             );
 

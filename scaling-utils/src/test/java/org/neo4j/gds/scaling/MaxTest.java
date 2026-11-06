@@ -26,7 +26,6 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.nodeproperties.DoubleTestPropertyValues;
 import org.neo4j.gds.scaling.compute.MinMaxAverageComputer;
@@ -70,8 +69,7 @@ class MaxTest {
             properties,
             nodeCount,
             new Concurrency(1),
-            ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE
+            ProgressTracker.NULL_TRACKER
         );
 
         assertThat(Math.max(Math.abs(computed.min()), Math.abs(computed.max()))).isEqualTo(absMax);
@@ -90,8 +88,7 @@ class MaxTest {
             properties,
             10,
             new Concurrency(1),
-            ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE
+            ProgressTracker.NULL_TRACKER
         );
 
         assertThat(scaler.statistics()).containsExactlyEntriesOf(Map.of("absMax", List.of(0D)));
@@ -108,8 +105,7 @@ class MaxTest {
             properties,
             10,
             new Concurrency(1),
-            ProgressTracker.NULL_TRACKER,
-            DefaultPool.INSTANCE
+            ProgressTracker.NULL_TRACKER
         );
 
 

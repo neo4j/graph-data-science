@@ -35,7 +35,6 @@ import org.neo4j.gds.TestProgressTrackerHelper;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
@@ -99,7 +98,6 @@ class LabelPropagationTest {
         LabelPropagation lp = new LabelPropagation(
             graph,
             new LabelPropagationParameters(new Concurrency(4), 1, null, null),
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -127,7 +125,6 @@ class LabelPropagationTest {
                 null,
                 "seedId"
             ),
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -165,7 +162,6 @@ class LabelPropagationTest {
         LabelPropagation lp = new LabelPropagation(
             graph,
             DEFAULT_PARAMETERS,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );
@@ -261,7 +257,6 @@ class LabelPropagationTest {
             var labelPropagation = new LabelPropagation(
                 graph,
                 parameters,
-                DefaultPool.INSTANCE,
                 progressTracker,
                 TerminationFlag.RUNNING_TRUE
             );

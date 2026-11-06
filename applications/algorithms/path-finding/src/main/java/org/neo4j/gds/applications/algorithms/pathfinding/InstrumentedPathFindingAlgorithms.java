@@ -33,7 +33,6 @@ import org.neo4j.gds.applications.algorithms.machinery.ResultRenderer;
 import org.neo4j.gds.applications.algorithms.machinery.SideEffect;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.haa.HugeAtomicLongArray;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.loading.validation.GraphLoadETLBuilder;
 import org.neo4j.gds.core.loading.validation.NodePropertyMustExistOnAllLabels;
 import org.neo4j.gds.core.loading.validation.NodePropertyTypeRequirement;
@@ -393,7 +392,7 @@ public final class InstrumentedPathFindingAlgorithms {
     ) {
         var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
             .withGraphStoreFilteredETL(new SourceNodesRequirement(configuration.sourceNodes()))
-            .withGraphLoadedETL(new NonNegativeWeightsOnlyETL(configuration.concurrency(), DefaultPool.INSTANCE));
+            .withGraphLoadedETL(new NonNegativeWeightsOnlyETL(configuration.concurrency()));
 
         return launchConvenience.launchAlgorithm(
             graphName,
@@ -425,7 +424,7 @@ public final class InstrumentedPathFindingAlgorithms {
     ) {
         var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
             .withGraphStoreFilteredETL(new SourceNodesRequirement(configuration.sourceNodes()))
-            .withGraphLoadedETL(new RandomWalkGraphValidation(configuration.concurrency(), DefaultPool.INSTANCE));
+            .withGraphLoadedETL(new RandomWalkGraphValidation(configuration.concurrency()));
 
         return launchConvenience.launchAlgorithm(
             graphName,
@@ -452,7 +451,7 @@ public final class InstrumentedPathFindingAlgorithms {
             .withGraphStoreFilteredETL(
                 new SourceNodeTargetNodeGraphStoreValidation(configuration.sourceNode(), configuration.targetNode())
             )
-            .withGraphLoadedETL(new NonNegativeWeightsOnlyETL(configuration.concurrency(), DefaultPool.INSTANCE));
+            .withGraphLoadedETL(new NonNegativeWeightsOnlyETL(configuration.concurrency()));
 
         return launchConvenience.launchAlgorithm(
             graphName,
@@ -488,10 +487,7 @@ public final class InstrumentedPathFindingAlgorithms {
 
         if (validateWeights) {
             configurationProducts.graphLoadETLBuilder().withGraphLoadedETL(
-                new NonNegativeWeightsOnlyETL(
-                    configurationProducts.requestConfiguration().concurrency(),
-                    DefaultPool.INSTANCE
-                )
+                new NonNegativeWeightsOnlyETL(configurationProducts.requestConfiguration().concurrency())
             );
         }
 

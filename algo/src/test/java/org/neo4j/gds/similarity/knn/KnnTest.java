@@ -113,8 +113,6 @@ class KnnTest {
     @Inject
     private MappedIdFunction multPropMissingMappedIdFunction;
 
-    private final KnnContext context = KnnContext.empty();
-
     @Test
     void shouldRun() {
         var k = K.create(1, graph.nodeCount(), 0.5, 0.001);
@@ -136,11 +134,7 @@ class KnnTest {
         var knn = Knn.create(
             graph,
             graphStore.nodeTranslator(graph.rootNodeMapping()),
-            knnParameters,
-            new KnnNeighborFilterFactory(graph.nodeCount()),
-            context,
-            Optional.empty(),
-            TerminationFlag.RUNNING_TRUE
+            knnParameters
         );
 
         var result = knn.compute();
@@ -178,11 +172,7 @@ class KnnTest {
         var knn = Knn.create(
             graph,
             graphStore.nodeTranslator(graph.rootNodeMapping()),
-            knnParameters,
-            new KnnNeighborFilterFactory(graph.nodeCount()),
-            context,
-            Optional.empty(),
-            TerminationFlag.RUNNING_TRUE
+            knnParameters
         );
 
         var result = knn.compute();
@@ -236,11 +226,7 @@ class KnnTest {
         var knn = Knn.create(
             graph,
             graphStore.nodeTranslator(graph.rootNodeMapping()),
-            knnParameters,
-            new KnnNeighborFilterFactory(graph.nodeCount()),
-            context,
-            Optional.empty(),
-            TerminationFlag.RUNNING_TRUE
+            knnParameters
         );
 
         var result = knn.compute();
@@ -288,11 +274,7 @@ class KnnTest {
         var knn = Knn.create(
             multPropMissingGraph,
             multPropMissingGraphStore.nodeTranslator(multPropMissingGraph.rootNodeMapping()),
-            knnParameters,
-            new KnnNeighborFilterFactory(multPropMissingGraph.nodeCount()),
-            context,
-            Optional.empty(),
-            TerminationFlag.RUNNING_TRUE
+            knnParameters
         );
         var result = knn.compute();
 
@@ -336,11 +318,7 @@ class KnnTest {
         var knn = Knn.create(
             simThresholdGraph,
             simThresholdGraphStore.nodeTranslator(simThresholdGraph.rootNodeMapping()),
-            knnParameters,
-            new KnnNeighborFilterFactory(simThresholdGraph.nodeCount()),
-            context,
-            Optional.empty(),
-            TerminationFlag.RUNNING_TRUE
+            knnParameters
         );
 
         var result = knn.compute();
@@ -381,11 +359,7 @@ class KnnTest {
         var knn = Knn.create(
             graph,
             knnParameters,
-            new SimilarityFunction(SimilarityComputer.ofProperty(graphStore.nodeTranslator(graph.rootNodeMapping()), "knn", nodePropertyValues)),
-            new KnnNeighborFilterFactory(graph.nodeCount()),
-            Optional.empty(),
-            context,
-            TerminationFlag.RUNNING_TRUE
+            new SimilarityFunction(SimilarityComputer.ofProperty(graphStore.nodeTranslator(graph.rootNodeMapping()), "knn", nodePropertyValues))
         );
 
         var result = knn.compute();
@@ -426,13 +400,8 @@ class KnnTest {
         var knn = Knn.create(
             graph,
             knnParameters,
-            new SimilarityFunction(SimilarityComputer.ofProperty(graphStore.nodeTranslator(graph.rootNodeMapping()), "{knn}", nodeProperties)),
-            new KnnNeighborFilterFactory(graph.nodeCount()),
-            Optional.empty(),
-            context,
-            TerminationFlag.RUNNING_TRUE
+            new SimilarityFunction(SimilarityComputer.ofProperty(graphStore.nodeTranslator(graph.rootNodeMapping()), "{knn}", nodeProperties))
         );
-
 
         var result = knn.compute();
 
@@ -540,11 +509,7 @@ class KnnTest {
         var knn = Knn.create(
             graph,
             graphStore.nodeTranslator(graph.rootNodeMapping()),
-            knnParameters,
-            new KnnNeighborFilterFactory(graph.nodeCount()),
-            context,
-            Optional.empty(),
-            TerminationFlag.RUNNING_TRUE
+            knnParameters
         );
 
         var result = knn.compute();
@@ -576,16 +541,13 @@ class KnnTest {
             new Concurrency(1)
         );
 
-        var progressContext = new KnnContext(progressTrackerWithLog.progressTracker());
         var log = progressTrackerWithLog.log();
 
         var knn = Knn.create(
             graph,
             graphStore.nodeTranslator(graph.rootNodeMapping()),
             knnParameters,
-            new KnnNeighborFilterFactory(graph.nodeCount()),
-            progressContext,
-            Optional.empty(),
+            progressTrackerWithLog.progressTracker(),
             TerminationFlag.RUNNING_TRUE
         );
 
@@ -643,11 +605,7 @@ class KnnTest {
                 graphWithNegativeNodePropertyValues,
                 negativeGraphStore.nodeTranslator(graphWithNegativeNodePropertyValues.rootNodeMapping()),
                 new KnnNodePropertySpec("weight")
-            )),
-            new KnnNeighborFilterFactory(graphWithNegativeNodePropertyValues.nodeCount()),
-            Optional.empty(),
-            context,
-            TerminationFlag.RUNNING_TRUE
+            ))
         );
 
         var result = knn.compute();
@@ -699,11 +657,7 @@ class KnnTest {
             var knn = Knn.create(
                 graph,
                 graphStore.nodeTranslator(graph.rootNodeMapping()),
-                knnParameters,
-                new KnnNeighborFilterFactory(graph.nodeCount()),
-                context,
-                Optional.empty(),
-                TerminationFlag.RUNNING_TRUE
+                knnParameters
             );
             var result = knn.compute();
 
@@ -741,11 +695,7 @@ class KnnTest {
             var knn = Knn.create(
                 graph,
                 graphStore.nodeTranslator(graph.rootNodeMapping()),
-                knnParameters,
-                new KnnNeighborFilterFactory(graph.nodeCount()),
-                context,
-                Optional.empty(),
-                TerminationFlag.RUNNING_TRUE
+                knnParameters
             );
 
             var result = knn.compute();
@@ -789,13 +739,7 @@ class KnnTest {
 
         @Test
         void testReasonableTopKWithRandomWalk(SoftAssertions softly) {
-            var similarityFunction = new SimilarityFunction(SimilarityComputer.ofProperty(
-                graph,
-                graphStore.nodeTranslator(graph.rootNodeMapping()),
-                new KnnNodePropertySpec("knn")
-            ));
             var k = K.create(4, graph.nodeCount(), 0.5, 0.001);
-
 
             var knnParameters = new KnnParameters(
                 new Concurrency(1),
@@ -813,11 +757,7 @@ class KnnTest {
             var knn = Knn.create(
                 graph,
                 graphStore.nodeTranslator(graph.rootNodeMapping()),
-                knnParameters,
-                new KnnNeighborFilterFactory(graph.nodeCount()),
-                context,
-                Optional.empty(),
-                TerminationFlag.RUNNING_TRUE
+                knnParameters
             );
 
             var result = knn.compute();

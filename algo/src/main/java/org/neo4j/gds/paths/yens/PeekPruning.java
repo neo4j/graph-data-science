@@ -29,7 +29,6 @@ import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.collections.haa.ValueTransformers;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.core.loading.construction.GraphWithIdMap;
@@ -46,7 +45,6 @@ import org.neo4j.gds.termination.TerminationFlag;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -256,7 +254,7 @@ public final class PeekPruning {
             Optional.empty()
         );
 
-        ParallelUtil.run(relationshipCreators, DefaultPool.INSTANCE);
+        ParallelUtil.run(relationshipCreators);
 
         return GraphWithIdMap.create(idMap, relationshipsBuilder.build());
     }
@@ -278,7 +276,6 @@ public final class PeekPruning {
 
     public static BiFunction<Graph, Long, DistanceAndPredecessors> deltaStep(
         Concurrency concurrency,
-        ExecutorService executorService,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
@@ -288,7 +285,6 @@ public final class PeekPruning {
             new TranslatedInputNode(sourceNode),
             delta,
             concurrency,
-            executorService,
             progressTracker,
             terminationFlag
         ).compute().tentativeDistances();

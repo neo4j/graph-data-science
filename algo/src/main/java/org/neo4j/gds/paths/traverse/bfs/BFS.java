@@ -19,9 +19,8 @@
  */
 package org.neo4j.gds.paths.traverse.bfs;
 
-import org.neo4j.gds.TranslatedInputNode;
-
 import org.neo4j.gds.Algorithm;
+import org.neo4j.gds.TranslatedInputNode;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.collections.ha.HugeLongArray;
@@ -30,15 +29,14 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.utils.paged.HugeAtomicBitSet;
 import org.neo4j.gds.core.utils.paged.ParalleLongPageCreator;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.paths.traverse.Aggregator;
 import org.neo4j.gds.paths.traverse.ExitPredicate;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -89,7 +87,6 @@ public final class BFS implements Algorithm<HugeLongArray> {
     // each node id in the `traversedNodes`.
     private final HugeAtomicBitSet visited;
 
-    private final ExecutorService executorService;
     private final Concurrency concurrency;
 
     public static BFS create(
@@ -98,7 +95,6 @@ public final class BFS implements Algorithm<HugeLongArray> {
         ExitPredicate exitPredicate,
         Aggregator aggregatorFunction,
         long maximumDepth,
-        ExecutorService executorService,
         Concurrency concurrency,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
@@ -110,7 +106,6 @@ public final class BFS implements Algorithm<HugeLongArray> {
             aggregatorFunction,
             DEFAULT_DELTA,
             maximumDepth,
-            executorService,
             concurrency,
             progressTracker,
             terminationFlag
@@ -124,7 +119,6 @@ public final class BFS implements Algorithm<HugeLongArray> {
         Aggregator aggregatorFunction,
         int delta,
         long maximumDepth,
-        ExecutorService executorService,
         Concurrency concurrency,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
@@ -146,7 +140,6 @@ public final class BFS implements Algorithm<HugeLongArray> {
             aggregatorFunction,
             delta,
             maximumDepth,
-            executorService,
             concurrency,
             progressTracker,
             terminationFlag
@@ -163,7 +156,6 @@ public final class BFS implements Algorithm<HugeLongArray> {
         Aggregator aggregatorFunction,
         int delta,
         long maximumDepth,
-        ExecutorService executorService,
         Concurrency concurrency,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
@@ -174,7 +166,6 @@ public final class BFS implements Algorithm<HugeLongArray> {
         this.sourceNodeId = sourceNodeId;
         this.exitPredicate = exitPredicate;
         this.aggregatorFunction = aggregatorFunction;
-        this.executorService = executorService;
         this.concurrency = concurrency;
         this.delta = delta;
         this.maximumDepth = maximumDepth;
@@ -218,7 +209,7 @@ public final class BFS implements Algorithm<HugeLongArray> {
             if (currentDepth == maximumDepth) {
                 break;
             }
-            ParallelUtil.run(bfsTaskList, executorService);
+            ParallelUtil.run(bfsTaskList);
 
             if (targetFoundIndex.get() != Long.MAX_VALUE) {
                 break;

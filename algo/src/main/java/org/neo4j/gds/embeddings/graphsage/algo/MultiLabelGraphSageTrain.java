@@ -36,7 +36,6 @@ import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
@@ -53,7 +52,6 @@ public class MultiLabelGraphSageTrain extends GraphSageTrain {
     private final NodeTranslator nodeTranslator;
     private final GraphSageTrainParameters parameters;
     private final int featureDimension;
-    private final ExecutorService executor;
     private final String gdsVersion;
     private final GraphSageTrainConfig config;
 
@@ -65,7 +63,6 @@ public class MultiLabelGraphSageTrain extends GraphSageTrain {
         NodeTranslator nodeTranslator,
         GraphSageTrainParameters parameters,
         int projectedFeatureDimension,
-        ExecutorService executor,
         String gdsVersion,
         GraphSageTrainConfig config
     ) {
@@ -76,7 +73,6 @@ public class MultiLabelGraphSageTrain extends GraphSageTrain {
         this.nodeTranslator = nodeTranslator;
         this.featureDimension = projectedFeatureDimension;
         this.parameters = parameters;
-        this.executor = executor;
         this.gdsVersion = gdsVersion;
         this.config = config;
     }
@@ -95,7 +91,6 @@ public class MultiLabelGraphSageTrain extends GraphSageTrain {
         var trainer = new GraphSageModelTrainer(
             log,
             parameters,
-            executor,
             progressTracker,
             terminationFlag,
             multiLabelFeatureFunction,

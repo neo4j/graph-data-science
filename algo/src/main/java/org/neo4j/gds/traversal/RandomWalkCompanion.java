@@ -30,32 +30,27 @@ import org.neo4j.gds.degree.DegreeFunction;
 import org.neo4j.gds.ml.core.samplers.RandomWalkSampler;
 import org.neo4j.gds.termination.TerminationFlag;
 
-import java.util.concurrent.ExecutorService;
-
 public final class RandomWalkCompanion {
 
     public static RandomWalkSampler.CumulativeWeightSupplier cumulativeWeights(
         Graph graph,
         Concurrency concurrency,
-        ExecutorService executorsService,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
         return graph.hasRelationshipProperty()
-            ? cumulativeWeightsFromProperty(graph, concurrency, executorsService, progressTracker, terminationFlag)::get
+            ? cumulativeWeightsFromProperty(graph, concurrency, progressTracker, terminationFlag)::get
             : graph::degree;
     }
 
     private static DegreeFunction cumulativeWeightsFromProperty(
         Graph graph,
         Concurrency concurrency,
-        ExecutorService executorService,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
         return new DegreeCentrality(
             graph,
-            executorService,
             concurrency,
             Orientation.NATURAL,
             true,

@@ -26,7 +26,6 @@ import org.neo4j.gds.api.nodeproperties.ValueType;
 import org.neo4j.gds.beta.filter.expression.ExpressionParser;
 import org.neo4j.gds.beta.filter.expression.ValidationContext;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.concurrency.ExecutorServiceUtil;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.IdFunction;
@@ -75,7 +74,6 @@ class NodesFilterTest {
             ExpressionParser.parse("n:A AND n.p > 1.0", Map.of()),
             new Concurrency(1),
             Map.of(),
-            ExecutorServiceUtil.DEFAULT_SINGLE_THREAD_POOL,
             ProgressTracker.NULL_TRACKER
         );
 
@@ -104,7 +102,6 @@ class NodesFilterTest {
             ExpressionParser.parse("n:A AND n.p > 1.0", Map.of()),
             new Concurrency(1),
             Map.of(),
-            ExecutorServiceUtil.DEFAULT_SINGLE_THREAD_POOL,
             ProgressTracker.NULL_TRACKER
         );
 
@@ -139,7 +136,6 @@ class NodesFilterTest {
             ExpressionParser.parse("n:A AND n.p > 1.0", Map.of()),
             new Concurrency(1),
             Map.of(),
-            ExecutorServiceUtil.DEFAULT_SINGLE_THREAD_POOL,
             ProgressTracker.NULL_TRACKER
         );
 
@@ -172,7 +168,6 @@ class NodesFilterTest {
             ExpressionParser.parse("7.0 IN n.emb", ValidationContext.forNodes(vectorGraphStore).availableProperties()),
             new Concurrency(1),
             Map.of(),
-            ExecutorServiceUtil.DEFAULT_SINGLE_THREAD_POOL,
             ProgressTracker.NULL_TRACKER
         );
 

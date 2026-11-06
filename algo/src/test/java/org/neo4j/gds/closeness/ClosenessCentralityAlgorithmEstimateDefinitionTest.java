@@ -29,12 +29,12 @@ class ClosenessCentralityAlgorithmEstimateDefinitionTest {
 
     @ParameterizedTest
     @CsvSource({
-        "10_000, 1, 400_408",
-        "10_000, 4, 1_120_936",
-        "500_000, 4, 56_000_936",
-        "10_000_000, 4, 1_120_000_936",
-        "10_000, 2, 640_584",
-        "10_000, 128, 30_902_760"
+        "10_000, 1, 400_400",
+        "10_000, 4, 1_120_928",
+        "500_000, 4, 56_000_928",
+        "10_000_000, 4, 1_120_000_928",
+        "10_000, 2, 640_576",
+        "10_000, 128, 30_902_752"
     })
     void testMemoryEstimation(long nodeCount, int concurrency, long expectedMemory) {
         var memoryEstimation = new ClosenessCentralityAlgorithmEstimateDefinition().memoryEstimation();
