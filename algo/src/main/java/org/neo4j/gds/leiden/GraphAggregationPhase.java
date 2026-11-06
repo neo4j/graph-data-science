@@ -37,6 +37,7 @@ import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.haa.HugeAtomicLongArray;
 import org.neo4j.gds.core.ImmutableGraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.core.loading.construction.GraphWithIdMap;
@@ -118,6 +119,18 @@ class GraphAggregationPhase {
     private final Concurrency concurrency;
     private final TerminationFlag terminationFlag;
     private final ProgressTracker progressTracker;
+
+    GraphAggregationPhase(
+        Graph workingGraph,
+        Direction direction,
+        HugeLongArray communities,
+        long maxCommunityId,
+        Concurrency concurrency,
+        TerminationFlag terminationFlag,
+        ProgressTracker progressTracker
+    ) {
+        this(workingGraph, direction, communities, maxCommunityId, DefaultPool.INSTANCE, concurrency, terminationFlag, progressTracker);
+    }
 
     GraphAggregationPhase(
         Graph workingGraph,
