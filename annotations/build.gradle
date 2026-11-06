@@ -12,11 +12,8 @@ test {
 
 dependencies {
     annotationProcessor openGds.recordBuilder
-    annotationProcessor openGds.immutables.builder
-    annotationProcessor openGds.immutables.value
 
     compileOnly openGds.recordBuilder
-    compileOnly openGds.immutables.value.annotations
     compileOnly openGds.jetbrains.annotations
 
     testCompileOnly openGds.jetbrains.annotations
