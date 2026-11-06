@@ -37,6 +37,9 @@ import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.User;
 import org.neo4j.gds.api.schema.GraphSchema;
 import org.neo4j.gds.applications.ApplicationsFacade;
+import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
+import org.neo4j.gds.applications.algorithms.machinery.MutateNodePropertyService;
+import org.neo4j.gds.applications.algorithms.machinery.MutateRelationshipService;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies;
 import org.neo4j.gds.applications.algorithms.machinery.WriteContext;
 import org.neo4j.gds.assertj.MemoryRangeRepresentation;
@@ -461,8 +464,14 @@ class NodeClassificationPredictPipelineExecutorTest extends BaseProcTest {
             .user(User.DEFAULT)
             .build();
 
+        var loggers = new GdsLoggers(Log.noOpLog(), LoggerForProgressTracking.noOpLog());
+
+        var mutateNodePropertyService = new MutateNodePropertyService(loggers.log());
+        var mutateRelationshipService = new MutateRelationshipService(loggers.log());
+        var synchroniser = Synchroniser.create(loggers.log());
+
         var applicationsFacade = ApplicationsFacade.create(
-            new GdsLoggers(Log.noOpLog(), LoggerForProgressTracking.noOpLog()),
+            loggers,
             new GloballyScopedDependenciesBuilder().build(),
             null,
             Optional.empty(),
@@ -478,7 +487,10 @@ class NodeClassificationPredictPipelineExecutorTest extends BaseProcTest {
             null,
             null,
             null,
-            null
+            null,
+            mutateNodePropertyService,
+            mutateRelationshipService,
+            synchroniser
         );
         var configurationParser = new UserSpecificConfigurationParser(new  ConfigurationParser(null, null),requestScopedDependencies.user());
         var genericStub = new GenericStub(configurationParser, null);

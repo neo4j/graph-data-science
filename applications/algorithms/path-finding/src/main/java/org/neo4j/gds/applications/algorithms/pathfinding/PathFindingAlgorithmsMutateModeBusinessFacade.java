@@ -52,7 +52,6 @@ import org.neo4j.gds.paths.delta.config.AllShortestPathsDeltaMutateConfig;
 import org.neo4j.gds.paths.dijkstra.PathFindingResult;
 import org.neo4j.gds.paths.dijkstra.config.AllShortestPathsDijkstraMutateConfig;
 import org.neo4j.gds.paths.dijkstra.config.ShortestPathDijkstraMutateConfig;
-import org.neo4j.gds.paths.traverse.BfsMutateConfig;
 import org.neo4j.gds.paths.traverse.DfsMutateConfig;
 import org.neo4j.gds.paths.yens.config.ShortestPathYensMutateConfig;
 import org.neo4j.gds.pcst.PCSTMutateConfig;
@@ -125,26 +124,6 @@ public final class PathFindingAlgorithmsMutateModeBusinessFacade {
             () -> instrumentedPathFindingAlgorithms.bellmanFord(
                 graphName,
                 configuration,
-                Optional.of(new MutateSideEffect<>(mutateStep)),
-                new MutateResultRenderer<>(configuration, resultBuilder)
-            )
-        );
-    }
-
-    public <RESULT> RESULT breadthFirstSearch(
-        GraphName graphName,
-        BfsMutateConfig configuration,
-        ResultBuilder<BfsMutateConfig, HugeLongArray, RESULT, RelationshipsWritten> resultBuilder
-    ) {
-        var mutateStep = new SearchMutateStep(
-            mutateRelationshipService,
-            configuration.mutateRelationshipType()
-        );
-
-        return synchroniser.synchronise(
-            () -> instrumentedPathFindingAlgorithms.breadthFirstSearch(
-                graphName,
-                configurationConversions.breadthFirstSearch(configuration),
                 Optional.of(new MutateSideEffect<>(mutateStep)),
                 new MutateResultRenderer<>(configuration, resultBuilder)
             )

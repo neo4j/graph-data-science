@@ -51,8 +51,11 @@ import org.neo4j.gds.api.User;
 import org.neo4j.gds.api.nodeproperties.ValueType;
 import org.neo4j.gds.applications.ApplicationsFacade;
 import org.neo4j.gds.applications.algorithms.execution.machinery.DefaultAlgorithmProcessingFacade;
+import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.DefaultAlgorithmProcessingTemplate;
 import org.neo4j.gds.applications.algorithms.machinery.MemoryGuard;
+import org.neo4j.gds.applications.algorithms.machinery.MutateNodePropertyService;
+import org.neo4j.gds.applications.algorithms.machinery.MutateRelationshipService;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies;
 import org.neo4j.gds.applications.algorithms.machinery.WriteContext;
@@ -560,8 +563,15 @@ public class LabelPropagationMutateProcTest extends BaseProcTest {
             requestScopedDependencies
         );
         GraphStoreFactorySuppliers graphStoreFactorySuppliers = null; // break much?
+
+        var loggers = new GdsLoggers(logMock, new LoggerForProgressTrackingAdapter(logMock));
+
+        var mutateNodePropertyService = new MutateNodePropertyService(loggers.log());
+        var mutateRelationshipService = new MutateRelationshipService(loggers.log());
+        var synchroniser = Synchroniser.create(loggers.log());
+
         var applicationsFacade = ApplicationsFacade.create(
-            new GdsLoggers(logMock, new LoggerForProgressTrackingAdapter(logMock)),
+            loggers,
             new GloballyScopedDependenciesBuilder().with(graphStoreCatalogService).build(),
             null,
             Optional.empty(),
@@ -582,7 +592,10 @@ public class LabelPropagationMutateProcTest extends BaseProcTest {
             ),
             null,
             algorithmProcessingFacade,
-            algorithmProcessingTemplate
+            algorithmProcessingTemplate,
+            mutateNodePropertyService,
+            mutateRelationshipService,
+            synchroniser
         );
         var communityProcedureFacade = LocalCommunityProcedureFacade.create(
             applicationsFacade,

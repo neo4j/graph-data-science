@@ -30,6 +30,7 @@ dependencies {
     implementation project(':ml-algo')
     implementation project(':ml-core')
     implementation project(':model-catalog-api')
+    implementation project(':modes-facade')
     implementation project(':node-embedding-algorithms')
     implementation project(':neo4j-api')
     implementation project(':neo4j-values')

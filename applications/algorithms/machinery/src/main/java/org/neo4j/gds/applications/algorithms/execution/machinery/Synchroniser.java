@@ -19,7 +19,7 @@
  */
 package org.neo4j.gds.applications.algorithms.execution.machinery;
 
-import org.neo4j.gds.applications.algorithms.execution.CompletionConvenience;
+import org.neo4j.gds.logging.Log;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
@@ -29,11 +29,17 @@ import java.util.function.Supplier;
  * the first thing we need is a way to make the asynchronous calls synchronous again,
  * because plugin
  */
-public class Synchroniser {
+public final class Synchroniser {
     private final CompletionConvenience completionConvenience;
 
-    public Synchroniser(CompletionConvenience completionConvenience) {
+    private Synchroniser(CompletionConvenience completionConvenience) {
         this.completionConvenience = completionConvenience;
+    }
+
+    public static Synchroniser create(Log log) {
+        var completionConvenience = new CompletionConvenience(log);
+
+        return new Synchroniser(completionConvenience);
     }
 
     public <RESULT> RESULT synchronise(Supplier<CompletableFuture<RESULT>> supplier) {

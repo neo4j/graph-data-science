@@ -41,6 +41,7 @@ import org.neo4j.gds.mcmf.MCMFMutateConfig;
 import org.neo4j.gds.mcmf.MCMFStatsConfig;
 import org.neo4j.gds.mcmf.MCMFStreamConfig;
 import org.neo4j.gds.mcmf.MCMFWriteConfig;
+import org.neo4j.gds.modes.Modes;
 import org.neo4j.gds.paths.astar.config.ShortestPathAStarStreamConfig;
 import org.neo4j.gds.paths.astar.config.ShortestPathAStarWriteConfig;
 import org.neo4j.gds.paths.bellmanford.AllShortestPathsBellmanFordStatsConfig;
@@ -151,6 +152,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         NodeLookup nodeLookup,
         ProcedureReturnColumns procedureReturnColumns,
         ApplicationsFacade applicationsFacade,
+        Modes modes,
         GenericStub genericStub,
         UserSpecificConfigurationParser configurationParser
     ) {
@@ -170,7 +172,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
 
         var breadthFirstSearchMutateStub = new LocalBFSMutateStub(
             genericStub,
-            mutateModeBusinessFacade,
+            modes.pathFinding().mutate(),
             estimationModeBusinessFacade
         );
 

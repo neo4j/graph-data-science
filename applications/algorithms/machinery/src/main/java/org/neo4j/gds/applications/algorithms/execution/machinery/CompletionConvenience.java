@@ -17,7 +17,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package org.neo4j.gds.applications.algorithms.execution;
+package org.neo4j.gds.applications.algorithms.execution.machinery;
 
 import org.neo4j.gds.logging.Log;
 
@@ -29,10 +29,10 @@ import java.util.concurrent.CompletionException;
  * This is just a small utility that does sync -> async with some logging.
  * Verbiage is _work_, because it is an algorithm run, plus any side effects, plus result rendering.
  */
-public class CompletionConvenience {
+class CompletionConvenience {
     private final Log log;
 
-    public CompletionConvenience(Log log) {
+    CompletionConvenience(Log log) {
         this.log = log;
     }
 

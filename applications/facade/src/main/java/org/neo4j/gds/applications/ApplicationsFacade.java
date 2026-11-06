@@ -22,7 +22,6 @@ package org.neo4j.gds.applications;
 import org.neo4j.gds.applications.algorithms.centrality.CentralityApplications;
 import org.neo4j.gds.applications.algorithms.community.CommunityApplications;
 import org.neo4j.gds.applications.algorithms.embeddings.NodeEmbeddingApplications;
-import org.neo4j.gds.applications.algorithms.execution.CompletionConvenience;
 import org.neo4j.gds.applications.algorithms.execution.LaunchConvenience;
 import org.neo4j.gds.applications.algorithms.execution.machinery.AlgorithmProcessingFacade;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
@@ -119,7 +118,10 @@ public final class ApplicationsFacade {
         ProgressTrackerCreator progressTrackerCreator,
         AlgorithmEstimationTemplate algorithmEstimationTemplate,
         AlgorithmProcessingFacade algorithmProcessingFacade,
-        AlgorithmProcessingTemplate algorithmProcessingTemplate
+        AlgorithmProcessingTemplate algorithmProcessingTemplate,
+        MutateNodePropertyService mutateNodePropertyService,
+        MutateRelationshipService mutateRelationshipService,
+        Synchroniser synchroniser
     ) {
         var launchConvenience = new LaunchConvenience(
             loggers.log(),
@@ -128,12 +130,6 @@ public final class ApplicationsFacade {
         );
         var algorithmProcessingTemplateConvenience = new AlgorithmProcessingTemplateConvenience(algorithmProcessingTemplate);
 
-        var mutateNodeProperty = new MutateNodePropertyService(loggers.log());
-        var mutateRelationshipService = new MutateRelationshipService(loggers.log());
-
-        var completionConvenience = new CompletionConvenience(loggers.log());
-        var synchroniser = new Synchroniser(completionConvenience);
-
         var centralityApplications = CentralityApplications.create(
             loggers,
             requestScopedDependencies,
@@ -141,7 +137,7 @@ public final class ApplicationsFacade {
             algorithmEstimationTemplate,
             launchConvenience,
             progressTrackerCreator,
-            mutateNodeProperty,
+            mutateNodePropertyService,
             synchroniser
         );
 
@@ -152,7 +148,7 @@ public final class ApplicationsFacade {
             algorithmEstimationTemplate,
             launchConvenience,
             progressTrackerCreator,
-            mutateNodeProperty,
+            mutateNodePropertyService,
             synchroniser
         );
 
@@ -183,7 +179,7 @@ public final class ApplicationsFacade {
             writeContext,
             algorithmEstimationTemplate,
             progressTrackerCreator,
-            mutateNodeProperty,
+            mutateNodePropertyService,
             mutateRelationshipService,
             synchroniser,
             launchConvenience
@@ -203,7 +199,7 @@ public final class ApplicationsFacade {
             algorithmEstimationTemplate,
             algorithmProcessingTemplateConvenience,
             progressTrackerCreator,
-            mutateNodeProperty,
+            mutateNodePropertyService,
             modelRepository,
             synchroniser,
             launchConvenience
@@ -217,7 +213,7 @@ public final class ApplicationsFacade {
             writeContext,
             algorithmEstimationTemplate,
             progressTrackerCreator,
-            mutateNodeProperty,
+            mutateNodePropertyService,
             mutateRelationshipService,
             launchConvenience,
             synchroniser

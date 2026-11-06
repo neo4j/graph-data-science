@@ -23,6 +23,7 @@ import org.neo4j.gds.api.ProcedureReturnColumns;
 import org.neo4j.gds.applications.ApplicationsFacade;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmEstimationTemplate;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies;
+import org.neo4j.gds.modes.Modes;
 import org.neo4j.gds.procedures.algorithms.AlgorithmsProcedureFacade;
 import org.neo4j.gds.procedures.algorithms.centrality.LocalCentralityProcedureFacade;
 import org.neo4j.gds.procedures.algorithms.community.LocalCommunityProcedureFacade;
@@ -50,6 +51,7 @@ final class AlgorithmsProcedureFacadeFactory {
         RequestScopedDependencies requestScopedDependencies,
         KernelTransaction kernelTransaction,
         ApplicationsFacade applicationsFacade,
+        Modes modes,
         ProcedureReturnColumns procedureReturnColumns,
         AlgorithmEstimationTemplate algorithmEstimationTemplate
     ) {
@@ -101,6 +103,7 @@ final class AlgorithmsProcedureFacadeFactory {
             nodeLookup,
             procedureReturnColumns,
             applicationsFacade,
+            modes,
             genericStub,
             configurationParser
         );

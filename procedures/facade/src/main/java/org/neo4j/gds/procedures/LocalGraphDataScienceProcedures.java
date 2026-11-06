@@ -23,14 +23,18 @@ import org.neo4j.common.DependencyResolver;
 import org.neo4j.gds.LicenseDetails;
 import org.neo4j.gds.api.ProcedureReturnColumns;
 import org.neo4j.gds.applications.ApplicationsFacade;
+import org.neo4j.gds.applications.algorithms.execution.ConfigurationProductsFactory;
 import org.neo4j.gds.applications.algorithms.execution.machinery.AlgorithmProcessingFacade;
 import org.neo4j.gds.applications.algorithms.execution.machinery.DefaultAlgorithmProcessingFacade;
+import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmEstimationTemplate;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmProcessingTemplate;
 import org.neo4j.gds.applications.algorithms.machinery.DatabaseAlgorithmEstimationService;
 import org.neo4j.gds.applications.algorithms.machinery.DefaultAlgorithmProcessingTemplate;
 import org.neo4j.gds.applications.algorithms.machinery.FictitiousAlgorithmEstimationService;
 import org.neo4j.gds.applications.algorithms.machinery.MemoryGuard;
+import org.neo4j.gds.applications.algorithms.machinery.MutateNodePropertyService;
+import org.neo4j.gds.applications.algorithms.machinery.MutateRelationshipService;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.applications.algorithms.machinery.ProjectedAlgorithmEstimationService;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies;
@@ -57,6 +61,7 @@ import org.neo4j.gds.metrics.Metrics;
 import org.neo4j.gds.metrics.algorithms.AlgorithmMetricsService;
 import org.neo4j.gds.metrics.procedures.DeprecatedProceduresMetricService;
 import org.neo4j.gds.metrics.telemetry.TelemetryLogger;
+import org.neo4j.gds.modes.Modes;
 import org.neo4j.gds.procedures.algorithms.AlgorithmsProcedureFacade;
 import org.neo4j.gds.procedures.algorithms.configuration.ConfigurationParser;
 import org.neo4j.gds.procedures.algorithms.configuration.UserSpecificConfigurationParser;
@@ -199,6 +204,10 @@ public class LocalGraphDataScienceProcedures implements GraphDataScienceProcedur
             requestScopedDependencies.taskRegistryFactory()
         );
 
+        var mutateNodeProperty = new MutateNodePropertyService(loggers.log());
+        var mutateRelationshipService = new MutateRelationshipService(loggers.log());
+        var synchroniser = Synchroniser.create(loggers.log());
+
         var applicationsFacade = ApplicationsFacade.create(
             loggers,
             globallyScopedDependencies,
@@ -216,7 +225,17 @@ public class LocalGraphDataScienceProcedures implements GraphDataScienceProcedur
             progressTrackerCreator,
             algorithmEstimationTemplate,
             algorithmProcessingFacade,
-            algorithmProcessingTemplate
+            algorithmProcessingTemplate,
+            mutateNodeProperty,
+            mutateRelationshipService, synchroniser
+        );
+
+        var configurationProductsFactory = ConfigurationProductsFactory.create(loggers.log());
+        var modes = Modes.create(
+            mutateRelationshipService,
+            configurationProductsFactory,
+            synchroniser,
+            applicationsFacade
         );
 
         // merge these two
@@ -231,6 +250,7 @@ public class LocalGraphDataScienceProcedures implements GraphDataScienceProcedur
             requestScopedDependencies,
             kernelTransaction,
             applicationsFacade,
+            modes,
             procedureReturnColumns,
             algorithmEstimationTemplate
         );

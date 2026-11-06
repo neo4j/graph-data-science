@@ -311,6 +311,12 @@ project(':model-catalog-facade-api').projectDir = file('procedures/model-catalog
 include('model-catalog-procedure-facade')
 project(':model-catalog-procedure-facade').projectDir = file('procedures/model-catalog-facade')
 
+include('modes-facade')
+project('modes-facade').projectDir = file('modes/facade')
+
+include('modes-mutate')
+project('modes-mutate').projectDir = file('modes/mutate')
+
 include('native-projection')
 project(':native-projection').projectDir = file('native-projection')
 

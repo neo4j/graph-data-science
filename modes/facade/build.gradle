@@ -1,0 +1,15 @@
+plugins {
+    id 'buildlogic-gds-java'
+}
+
+description = 'Neo4j Graph Data Science :: Mode Facade'
+
+group = 'org.neo4j.gds'
+
+dependencies {
+    api project(':modes-mutate')
+
+    implementation project(':algorithms-machinery')
+    implementation project(':applications-facade')
+    implementation project(':path-finding-algorithms')
+}
