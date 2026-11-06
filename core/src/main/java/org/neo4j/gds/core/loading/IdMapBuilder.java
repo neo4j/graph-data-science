@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.core.loading;
 
+import org.neo4j.gds.api.NodeIdMapper;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
@@ -40,4 +41,8 @@ public interface IdMapBuilder {
         long highestNodeId,
         Concurrency concurrency
     );
+
+    default NodeIdMapper labelKeyMapper(NodeTranslator nodeTranslator) {
+        return nodeTranslator::toMappedNodeId;
+    }
 }

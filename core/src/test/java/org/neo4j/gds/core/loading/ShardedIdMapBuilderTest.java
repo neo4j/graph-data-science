@@ -20,7 +20,7 @@
 package org.neo4j.gds.core.loading;
 
 import org.junit.jupiter.api.Test;
-import org.neo4j.gds.api.nodes.NodeStore;
+import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
 import java.util.stream.LongStream;
@@ -39,12 +39,37 @@ class ShardedIdMapBuilderTest {
         builder.allocate(nodes.length).insert(nodes.clone());
         var nodeTranslator = builder.build(nodes.length - 1, concurrency);
 
-        assertThat(nodeTranslator).isInstanceOf(NodeStore.class);
         assertThat(nodeTranslator.typeId()).isEqualTo("sharded");
         assertThat(nodeTranslator.nodeCount()).isEqualTo(10);
         assertThat(nodeTranslator.toMappedNodeId(offset)).isGreaterThanOrEqualTo(0);
         assertThat(nodeTranslator.toOriginalNodeId(nodeTranslator.toMappedNodeId(offset)))
             .isEqualTo(offset);
+    }
+
+    @Test
+    void labelKeysAreAlreadyMappedIds() {
+        var concurrency = new Concurrency(1);
+        long offset = Long.MAX_VALUE - 100;
+        long[] batch = LongStream.range(0, 10).map(i -> offset - i).toArray();
+        var labelA = NodeLabel.of("A");
+        var labelB = NodeLabel.of("B");
+
+        var builder = ShardedIdMapBuilder.of(concurrency);
+        builder.allocate(batch.length).insert(batch);
+        var labelInformationBuilder = LabelInformationBuilders.multiLabelWithCapacity(batch.length);
+        labelInformationBuilder.addNodeIdToLabel(labelA, batch[0]);
+        labelInformationBuilder.addNodeIdToLabel(labelB, batch[1]);
+        var nodeTranslator = builder.build(batch.length - 1, concurrency);
+
+        var labelInformation = labelInformationBuilder.build(
+            nodeTranslator.nodeCount(),
+            builder.labelKeyMapper(nodeTranslator)
+        );
+
+        assertThat(labelInformation.hasLabel(nodeTranslator.toMappedNodeId(offset), labelA)).isTrue();
+        assertThat(labelInformation.hasLabel(nodeTranslator.toMappedNodeId(offset - 1), labelB)).isTrue();
+        assertThat(labelInformation.nodeCountForLabel(labelA)).isEqualTo(1);
+        assertThat(labelInformation.nodeCountForLabel(labelB)).isEqualTo(1);
     }
 
     @Test

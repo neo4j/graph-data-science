@@ -31,6 +31,7 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.loading.IdMapBuilder;
 import org.neo4j.gds.core.loading.LabelInformationBuilders;
+import org.neo4j.gds.core.utils.IdMaps;
 import org.neo4j.gds.core.utils.partition.PartitionUtils;
 import org.neo4j.gds.mem.HugeArrays;
 
@@ -316,12 +317,8 @@ public abstract class IdMapBuilderTest {
             return multiLabelBuilder;
         }).orElseGet(LabelInformationBuilders::allNodes);
 
-        var nodeTranslator = builder.build(highestOriginalId, concurrency);
-        var labelInformation = labelInformationBuilder.build(nodeTranslator.nodeCount(), nodeTranslator::toMappedNodeId);
-
-
         return new NodeStoreAndHighestId(
-            NodeStore.of(nodeTranslator, labelInformation),
+            IdMaps.build(builder, labelInformationBuilder, highestOriginalId, concurrency),
             highestOriginalId
         );
     }

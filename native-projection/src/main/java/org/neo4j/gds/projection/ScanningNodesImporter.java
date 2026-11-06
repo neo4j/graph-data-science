@@ -25,7 +25,6 @@ import org.neo4j.gds.PropertyMapping;
 import org.neo4j.gds.PropertyMappings;
 import org.neo4j.gds.api.PropertyState;
 import org.neo4j.gds.api.nodes.LabelInformation;
-import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.IdMapBehaviorServiceProvider;
@@ -35,6 +34,7 @@ import org.neo4j.gds.core.loading.ImportSizing;
 import org.neo4j.gds.core.loading.LabelInformationBuilders;
 import org.neo4j.gds.core.loading.NodeImporter;
 import org.neo4j.gds.core.loading.Nodes;
+import org.neo4j.gds.core.utils.IdMaps;
 import org.neo4j.gds.logging.Log;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
@@ -180,21 +180,16 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
 
     @Override
     public Nodes build() {
-        var nodeTranslator = nodeTranslatorBuilder.build(
+        var nodeStore = IdMaps.build(
+            nodeTranslatorBuilder,
+            labelInformationBuilder,
             Math.max(dimensions.highestPossibleNodeCount() - 1, 0),
             concurrency
         );
 
         Map<PropertyMapping, NodePropertyValues> nodeProperties = nodePropertyImporter == null
             ? new HashMap<>()
-            : nodePropertyImporter.result(nodeTranslator);
-
-        LabelInformation labelInformation = labelInformationBuilder.build(
-            nodeTranslator.nodeCount(),
-            nodeTranslator::toMappedNodeId
-        );
-
-        var nodeStore = NodeStore.of(nodeTranslator, labelInformation);
+            : nodePropertyImporter.result(nodeStore.nodeTranslator());
 
         return Nodes.of(
             nodeStore,
