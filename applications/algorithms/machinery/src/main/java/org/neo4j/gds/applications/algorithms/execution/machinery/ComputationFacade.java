@@ -58,7 +58,7 @@ final class ComputationFacade {
      * A computation has three main stages:
      *
      * <ol>
-     *     <li>We run the algorithma</li>
+     *     <li>We run the algorithm</li>
      *     <li>We apply a side effect</li>
      *     <li>We render a result for output</li>
      * </ol>
