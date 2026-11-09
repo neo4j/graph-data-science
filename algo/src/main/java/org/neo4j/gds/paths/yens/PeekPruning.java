@@ -230,9 +230,9 @@ public final class PeekPruning {
             }
         );
 
-        NodeStore idMap = nodesBuilder.build().idMap();
+        NodeStore nodeStore = nodesBuilder.build().nodeStore();
         RelationshipsBuilder relationshipsBuilder = GraphFactory.initRelationshipsBuilder()
-            .nodes(idMap)
+            .nodes(nodeStore)
             .relationshipType(RelationshipType.of("_IGNORED_"))
             .propertyConfigs(List.of(new GraphFactory.PropertyConfig("property")))
             .build();
@@ -256,7 +256,7 @@ public final class PeekPruning {
 
         ParallelUtil.run(relationshipCreators);
 
-        return GraphWithIdMap.create(idMap, relationshipsBuilder.build());
+        return GraphWithIdMap.create(nodeStore, relationshipsBuilder.build());
     }
 
     public static PathFindingResult mapToOriginalGraph(NodeTranslator prunedNodeTranslator, PathFindingResult paths) {

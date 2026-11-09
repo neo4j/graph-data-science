@@ -25,6 +25,7 @@ import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.PropertyState;
 import org.neo4j.gds.api.properties.nodes.NodePropertyStore;
 import org.neo4j.gds.api.schema.NodeSchema;
+import org.neo4j.gds.core.IdentityNodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.core.loading.construction.NodeLabelToken;
@@ -61,7 +62,7 @@ public final class LazyIdMapBuilder implements PartialNodeTranslator {
             // identity inner builder keeps those two id spaces aligned; a reordering builder
             // (e.g. the array-based default under concurrency) would mis-attribute labels and
             // properties to the wrong nodes.
-            .idMapBuilderType(IdentityIdMapBuilder.ID)
+            .idMapBuilderType(IdentityNodeTranslator.Builder.ID)
             .concurrency(concurrency)
             .hasLabelInformation(hasLabelInformation)
             .deduplicateIds(false)
@@ -128,8 +129,8 @@ public final class LazyIdMapBuilder implements PartialNodeTranslator {
         return !isEmpty.getAcquire();
     }
 
-    public record ShardedIdMapAndProperties(
-        NodeStore idMap,
+    public record NodeStoreAndProperties(
+        NodeStore nodeStore,
         NodeSchema schema,
         NodePropertyStore propertyStore
     ) {
@@ -141,28 +142,28 @@ public final class LazyIdMapBuilder implements PartialNodeTranslator {
         }
     }
 
-    public ShardedIdMapAndProperties build() {
+    public NodeStoreAndProperties build() {
         var nodes = this.nodesBuilder.build();
         var shardedIdMap = this.intermediateIdMapBuilder.build();
 
         // The inner builder is forced to identity (see constructor), so its mapped ids equal the
         // intermediate ids that ShardedIdMap exposes and label/property keying lines up. Guard the
         // invariant defensively in case that ever changes.
-        if (nodes.idMap().nodeCount() != shardedIdMap.size()) {
+        if (nodes.nodeStore().nodeCount() != shardedIdMap.size()) {
             throw new IllegalStateException(
                 "ShardedIdMap requires inner mapped ids to equal intermediate ids: " +
                     "inner node count = " +
-                    nodes.idMap().nodeCount() +
+                    nodes.nodeStore().nodeCount() +
                     ", intermediate map size = " +
                     shardedIdMap.size()
             );
         }
 
-        var identityIdMap = nodes.idMap();
-        var composedIdMap = NodeStore.of(new ShardedIdMap(shardedIdMap), identityIdMap.labelInformation());
+        var identityNodeStore = nodes.nodeStore();
+        var nodeStore = NodeStore.of(new ShardedIdMap(shardedIdMap), identityNodeStore.labelInformation());
 
-        return new ShardedIdMapAndProperties(
-            composedIdMap,
+        return new NodeStoreAndProperties(
+            nodeStore,
             nodes.schema(),
             nodes.properties()
         );

@@ -22,8 +22,7 @@ package org.neo4j.gds.core.loading.nodeproperties;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.DefaultValue;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.loading.LabelInformationBuilders;
-import org.neo4j.gds.core.loading.ShardedIdMapBuilder;
+import org.neo4j.gds.core.loading.ShardedNodeTranslatorBuilder;
 import org.neo4j.gds.values.primitive.PrimitiveValues;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -36,8 +35,8 @@ class ShardedIdMapPropertiesTest {
         long offset = Long.MAX_VALUE - 100;
         long[] nodes = {offset, offset - 1, offset - 2};
 
-        var idMapBuilder = ShardedIdMapBuilder.of(concurrency);
-        var allocator = idMapBuilder.allocate(nodes.length);
+        var nodeTranslatorBuilder = ShardedNodeTranslatorBuilder.of(concurrency);
+        var allocator = nodeTranslatorBuilder.allocate(nodes.length);
         // overrideIds=true rewrites the array in place with the dense ids
         var batch = nodes.clone();
         allocator.insert(batch);
@@ -48,13 +47,13 @@ class ShardedIdMapPropertiesTest {
             propsBuilder.set(batch[i], PrimitiveValues.longValue(100L + i));
         }
 
-        var idMap = idMapBuilder.build(LabelInformationBuilders.allNodes(), nodes.length - 1, concurrency);
-        var values = propsBuilder.build(idMap.nodeTranslator());
+        var nodeTranslator = nodeTranslatorBuilder.build(nodes.length - 1, concurrency);
+        var values = propsBuilder.build(nodeTranslator);
 
         // node with external id `offset` must carry value 100, etc., addressed by mapped id
-        long mapped0 = idMap.nodeTranslator().toMappedNodeId(offset);
+        long mapped0 = nodeTranslator.toMappedNodeId(offset);
         assertThat(values.longValue(mapped0)).isEqualTo(100L);
-        assertThat(values.longValue(idMap.nodeTranslator().toMappedNodeId(offset - 1))).isEqualTo(101L);
-        assertThat(values.longValue(idMap.nodeTranslator().toMappedNodeId(offset - 2))).isEqualTo(102L);
+        assertThat(values.longValue(nodeTranslator.toMappedNodeId(offset - 1))).isEqualTo(101L);
+        assertThat(values.longValue(nodeTranslator.toMappedNodeId(offset - 2))).isEqualTo(102L);
     }
 }

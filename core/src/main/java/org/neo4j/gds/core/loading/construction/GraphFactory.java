@@ -42,10 +42,10 @@ import org.neo4j.gds.api.schema.NodeSchema;
 import org.neo4j.gds.core.IdMapBehaviorServiceProvider;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.huge.HugeGraph;
-import org.neo4j.gds.core.loading.IdMapBuilder;
+import org.neo4j.gds.core.loading.NodeTranslatorBuilder;
 import org.neo4j.gds.core.loading.ImportSizing;
 import org.neo4j.gds.core.loading.LabelInformationBuilders;
-import org.neo4j.gds.core.loading.ShardedIdMapBuilder;
+import org.neo4j.gds.core.loading.ShardedNodeTranslatorBuilder;
 import org.neo4j.gds.core.loading.SingleTypeRelationshipImporter;
 import org.neo4j.gds.core.loading.SingleTypeRelationships;
 
@@ -66,14 +66,14 @@ public final class GraphFactory {
         return new NodesBuilderBuilder();
     }
 
-    private static IdMapBuilder initIdMapBuilder(
+    private static NodeTranslatorBuilder initNodeTranslatorBuilder(
         String idMapBuilderType,
         Concurrency concurrency,
         Optional<Long> maxOriginalId,
         Optional<Long> nodeCount,
         boolean deduplicateIds
     ) {
-        if (ShardedIdMapBuilder.isShardedIdMapType(idMapBuilderType) && deduplicateIds) {
+        if (ShardedNodeTranslatorBuilder.isShardedIdMapType(idMapBuilderType) && deduplicateIds) {
             // We internally use HABS for deduplication, which is being initialized
             // with max original id. This is fine for all id maps except high limit,
             // where original ids can exceed the supported HABS range.
@@ -89,7 +89,7 @@ public final class GraphFactory {
         String idMapBuilderType
     ) {
         long maxIntermediateId = maxOriginalNodeId;
-        if (ShardedIdMapBuilder.isShardedIdMapType(idMapBuilderType)) {
+        if (ShardedNodeTranslatorBuilder.isShardedIdMapType(idMapBuilderType)) {
             // If the requested id map is high limit, we need to make sure that
             // internal data structures are sized accordingly. Using the highest
             // original id will potentially fail due to size limitations.
@@ -153,7 +153,13 @@ public final class GraphFactory {
 
         // Make sure that we do not pass on negative values to the id map builders.
         maxOriginalId = maxOriginalId.filter(id -> id > 0);
-        var idMapBuilder = initIdMapBuilder(idMapBuilderType, concurrency, maxOriginalId, nodeCount, deduplicateIds);
+        var nodeTranslatorBuilder = initNodeTranslatorBuilder(
+            idMapBuilderType,
+            concurrency,
+            maxOriginalId,
+            nodeCount,
+            deduplicateIds
+        );
 
         long maxOriginalNodeId = maxOriginalId.orElse(NodesBuilder.UNKNOWN_MAX_ID);
         long maxIntermediateId = computeMaxIntermediateId(maxOriginalNodeId, nodeCount, idMapBuilderType);
@@ -170,7 +176,7 @@ public final class GraphFactory {
             maxOriginalNodeId,
             labelInformationBuilder,
             concurrency,
-            idMapBuilder,
+            nodeTranslatorBuilder,
             hasLabelInformation,
             deduplicateIds,
             usePooledBuilderProvider,
@@ -329,34 +335,8 @@ public final class GraphFactory {
      * If a relationship property is present, the default relationship property key {@code "property"}
      * will be used.
      */
-    @Deprecated
     public static HugeGraph create(NodeStore nodes, SingleTypeRelationships relationships) {
-        var nodeSchema = nodes.labelInformation()
-            .availableNodeLabels()
-            .stream()
-            .map(NodeLabel::name)
-            .collect(
-                NodeSchema::builder,
-                NodeSchema.NodeSchemaBuilder::addLabel,
-                NodeSchema.NodeSchemaBuilder::addBuilder
-            )
-            .build();
-
-        relationships.properties().ifPresent(relationshipPropertyStore -> {
-            assert relationshipPropertyStore.values()
-                .size() == 1 : "Cannot instantiate graph with more than one relationship property.";
-        });
-
-        var relationshipSchema = MutableRelationshipSchema.empty();
-        relationshipSchema.set(relationships.relationshipSchemaEntry());
-
-        return create(
-            MutableGraphSchema.of(nodeSchema, relationshipSchema),
-            nodes.nodeCount(),
-            nodes.labelInformation(),
-            Map.of(),
-            relationships
-        );
+        return create(nodes.nodeCount(), nodes.labelInformation(), relationships);
     }
 
     public static HugeGraph create(

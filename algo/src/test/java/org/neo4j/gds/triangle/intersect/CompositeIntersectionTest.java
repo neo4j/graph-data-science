@@ -122,15 +122,15 @@ final class CompositeIntersectionTest {
             nodesBuilder.addNode(i);
         }
 
-        var idMap = nodesBuilder.build().idMap();
+        var nodeStore = nodesBuilder.build().nodeStore();
         RelationshipsBuilder relationshipsBuilder1 = GraphFactory.initRelationshipsBuilder()
-            .nodes(idMap)
+            .nodes(nodeStore)
             .relationshipType(org.neo4j.gds.RelationshipType.of("FOO"))
             .orientation(Orientation.UNDIRECTED)
             .build();
 
         RelationshipsBuilder relationshipsBuilder2 = GraphFactory.initRelationshipsBuilder()
-            .nodes(idMap)
+            .nodes(nodeStore)
             .relationshipType(org.neo4j.gds.RelationshipType.of("BAR"))
             .orientation(Orientation.UNDIRECTED)
             .build();
@@ -156,8 +156,8 @@ final class CompositeIntersectionTest {
         var relationships1 = relationshipsBuilder1.build();
         var relationships2 = relationshipsBuilder2.build();
 
-        var graph1 = GraphFactory.create(idMap, relationships1);
-        var graph2 = GraphFactory.create(idMap, relationships2);
+        var graph1 = GraphFactory.create(nodeStore, relationships1);
+        var graph2 = GraphFactory.create(nodeStore, relationships2);
 
         var unionGraph = UnionGraph.of(List.of(graph1, graph2));
         var nodeTranslator = CSRGraphStoreUtil

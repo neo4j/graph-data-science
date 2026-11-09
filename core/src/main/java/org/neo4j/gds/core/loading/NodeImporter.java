@@ -48,29 +48,29 @@ public class NodeImporter {
         return batchImportedProperties;
     }
 
-    private final IdMapBuilder idMapBuilder;
+    private final NodeTranslatorBuilder nodeTranslatorBuilder;
     private final LabelInformation.Builder labelInformationBuilder;
     private final Optional<IntObjectMap<List<NodeLabel>>> labelTokenNodeLabelMapping;
     private final boolean importProperties;
 
     public NodeImporter(
-        IdMapBuilder idMapBuilder,
+        NodeTranslatorBuilder nodeTranslatorBuilder,
         LabelInformation.Builder labelInformationBuilder,
         Optional<IntObjectMap<List<NodeLabel>>> labelTokenNodeLabelMapping,
         boolean importProperties
     ) {
-        this.idMapBuilder = idMapBuilder;
+        this.nodeTranslatorBuilder = nodeTranslatorBuilder;
         this.labelInformationBuilder = labelInformationBuilder;
         this.labelTokenNodeLabelMapping = labelTokenNodeLabelMapping;
         this.importProperties = importProperties;
     }
 
     public NodeImporter(
-        IdMapBuilder idMapBuilder,
+        NodeTranslatorBuilder nodeTranslatorBuilder,
         LabelInformation.Builder labelInformationBuilder,
         boolean importProperties
     ) {
-        this(idMapBuilder, labelInformationBuilder, Optional.empty(), importProperties);
+        this(nodeTranslatorBuilder, labelInformationBuilder, Optional.empty(), importProperties);
     }
 
     public <PROPERTY_REF> long importNodes(NodesBatchBuffer<PROPERTY_REF> buffer, PropertyReader<PROPERTY_REF> reader) {
@@ -90,7 +90,7 @@ public class NodeImporter {
             return 0;
         }
 
-        IdMapAllocator idMapAllocator = idMapBuilder.allocate(batchLength);
+        NodeTranslatorAllocator nodeTranslatorAllocator = nodeTranslatorBuilder.allocate(batchLength);
 
         //  Since we read the graph size in one transaction and load in multiple
         //  different transactions, any new data that is being added during loading
@@ -99,7 +99,7 @@ public class NodeImporter {
         //
         //  The node loading part only accepts nodes that are within the
         //  calculated capacity that we have available.
-        batchLength = idMapAllocator.allocatedSize();
+        batchLength = nodeTranslatorAllocator.allocatedSize();
 
         if (batchLength == 0) {
             return 0;
@@ -110,7 +110,7 @@ public class NodeImporter {
         var labelTokens = buffer.labelTokens();
 
         // Import node IDs
-        idMapAllocator.insert(batch);
+        nodeTranslatorAllocator.insert(batch);
 
         // Import node labels
         if (buffer.hasLabelInformation()) {

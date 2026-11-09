@@ -29,11 +29,12 @@ import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.IdMapBehaviorServiceProvider;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.loading.IdMapBuilder;
+import org.neo4j.gds.core.loading.NodeTranslatorBuilder;
 import org.neo4j.gds.core.loading.ImportSizing;
 import org.neo4j.gds.core.loading.LabelInformationBuilders;
 import org.neo4j.gds.core.loading.NodeImporter;
 import org.neo4j.gds.core.loading.Nodes;
+import org.neo4j.gds.core.utils.NodeStores;
 import org.neo4j.gds.logging.Log;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
@@ -46,7 +47,7 @@ import java.util.concurrent.ExecutorService;
 
 final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference, Nodes> {
     private final Map<NodeLabel, PropertyMappings> propertyMappingsByLabel;
-    private final IdMapBuilder idMapBuilder;
+    private final NodeTranslatorBuilder nodeTranslatorBuilder;
     private final LabelInformation.Builder labelInformationBuilder;
     private final NativeNodePropertyImporter nodePropertyImporter;
 
@@ -64,7 +65,7 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
 
         var scannerFactory = scannerFactory(transactionContext, dimensions, log);
 
-        var idMapBuilder = IdMapBehaviorServiceProvider
+        var nodeTranslatorBuilder = IdMapBehaviorServiceProvider
             .idMapBehavior()
             .create(
                 concurrency,
@@ -103,7 +104,7 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
             concurrency,
             loadablePropertyMappings,
             nodePropertyImporter,
-            idMapBuilder,
+            nodeTranslatorBuilder,
             labelInformationBuilder
         );
     }
@@ -119,7 +120,7 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
         Concurrency concurrency,
         LoadablePropertyMappings loadablePropertyMappings,
         NativeNodePropertyImporter nodePropertyImporter,
-        IdMapBuilder idMapBuilder,
+        NodeTranslatorBuilder nodeTranslatorBuilder,
         LabelInformation.Builder labelInformationBuilder
     ) {
         super(
@@ -135,7 +136,7 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
 
         this.propertyMappingsByLabel = loadablePropertyMappings.storedProperties();
         this.nodePropertyImporter = nodePropertyImporter;
-        this.idMapBuilder = idMapBuilder;
+        this.nodeTranslatorBuilder = nodeTranslatorBuilder;
         this.labelInformationBuilder = labelInformationBuilder;
     }
 
@@ -159,7 +160,7 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
         StoreScanner<NodeReference> storeScanner
     ) {
         var nodeImporter = new NodeImporter(
-            idMapBuilder,
+            nodeTranslatorBuilder,
             labelInformationBuilder,
             Optional.of(dimensions.tokenNodeLabelMapping()),
             nodePropertyImporter != null
@@ -179,7 +180,8 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
 
     @Override
     public Nodes build() {
-        var idMap = idMapBuilder.build(
+        var nodeStore = NodeStores.build(
+            nodeTranslatorBuilder,
             labelInformationBuilder,
             Math.max(dimensions.highestPossibleNodeCount() - 1, 0),
             concurrency
@@ -187,10 +189,10 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
 
         Map<PropertyMapping, NodePropertyValues> nodeProperties = nodePropertyImporter == null
             ? new HashMap<>()
-            : nodePropertyImporter.result(idMap.nodeTranslator());
+            : nodePropertyImporter.result(nodeStore.nodeTranslator());
 
         return Nodes.of(
-            idMap,
+            nodeStore,
             this.propertyMappingsByLabel,
             nodeProperties,
             PropertyState.PERSISTENT

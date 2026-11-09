@@ -22,6 +22,7 @@ package org.neo4j.gds.core.io;
 import org.jetbrains.annotations.Nullable;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.collections.ha.HugeIntArray;
 
@@ -31,7 +32,7 @@ import java.util.Set;
 import java.util.function.LongFunction;
 import java.util.stream.Collectors;
 
-public final class NodeStore {
+public final class NodeExportStore {
 
     private static final String[] EMPTY_LABELS = new String[0];
 
@@ -39,7 +40,7 @@ public final class NodeStore {
 
     private final HugeIntArray labelCounts;
 
-    final org.neo4j.gds.api.nodes.NodeStore idMap;
+    final NodeStore nodeStore;
 
     private final @Nullable Map<String, Map<String, NodePropertyValues>> nodeProperties;
 
@@ -59,10 +60,10 @@ public final class NodeStore {
         Object read(NodePropertyValues values, long nodeId);
     }
 
-    private NodeStore(
+    private NodeExportStore(
         long nodeCount,
         HugeIntArray labelCounts,
-        org.neo4j.gds.api.nodes.NodeStore idMap,
+        NodeStore nodeStore,
         boolean hasLabels,
         @Nullable Map<String, Map<String, NodePropertyValues>> nodeProperties,
         Map<String, LongFunction<Object>> additionalProperties,
@@ -71,10 +72,10 @@ public final class NodeStore {
     ) {
         this.nodeCount = nodeCount;
         this.labelCounts = labelCounts;
-        this.idMap = idMap;
+        this.nodeStore = nodeStore;
         this.nodeProperties = nodeProperties;
         this.hasLabels = hasLabels;
-        this.availableNodeLabels = idMap.labelInformation().availableNodeLabels();
+        this.availableNodeLabels = nodeStore.labelInformation().availableNodeLabels();
         this.additionalProperties = additionalProperties;
         this.nodeLabelMapping = nodeLabelMapping;
         this.nodePropertyValueReader = nodePropertyValueReader;
@@ -88,7 +89,7 @@ public final class NodeStore {
         return nodeProperties != null;
     }
 
-    static NodeStore of(
+    static NodeExportStore of(
         GraphStore graphStore,
         Map<String, LongFunction<Object>> additionalProperties,
         IdentifierMapper<NodeLabel> nodeLabelMapping,
@@ -127,7 +128,7 @@ public final class NodeStore {
                 );
         });
 
-        return new NodeStore(
+        return new NodeExportStore(
             graphStore.nodeCount(),
             labelCounts,
             nodeLabels,
@@ -140,7 +141,7 @@ public final class NodeStore {
     }
 
     int labelCount() {
-        return !hasLabels() ? 0 : idMap.labelInformation().availableNodeLabels().size();
+        return !hasLabels() ? 0 : nodeStore.labelInformation().availableNodeLabels().size();
     }
 
     IdentifierMapper<NodeLabel> labelMapping() {
@@ -164,7 +165,7 @@ public final class NodeStore {
 
         int i = 0;
         for (var nodeLabel : availableNodeLabels) {
-            if (idMap.labelInformation().hasLabel(nodeId, nodeLabel)) {
+            if (nodeStore.labelInformation().hasLabel(nodeId, nodeLabel)) {
                 labels[i++] = this.nodeLabelMapping.identifierFor(nodeLabel);
             }
         }

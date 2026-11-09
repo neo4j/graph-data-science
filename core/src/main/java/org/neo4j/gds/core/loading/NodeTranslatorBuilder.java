@@ -19,14 +19,30 @@
  */
 package org.neo4j.gds.core.loading;
 
+import org.neo4j.gds.api.NodeIdMapper;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.idmap.IdMapBuilderTest;
 
-public class ArrayIdMapBuilderTest extends IdMapBuilderTest {
+public interface NodeTranslatorBuilder {
 
-    @Override
-    protected IdMapBuilder builder(long capacity, Concurrency concurrency) {
-        return ArrayIdMapBuilder.of(capacity);
+    /**
+     * Instantiate an allocator that accepts exactly {@code batchLength} many original ids.
+     * <p>
+     * Calling {@link NodeTranslatorAllocator#insert(long[])} on the
+     * returned allocator requires an array of length {@code batchLength}.
+     * <p>
+     * This method is thread-safe and intended to be called by multiple node importer threads.
+     *
+     * @return a non-thread-safe allocator for writing ids to the IdMap
+     */
+    NodeTranslatorAllocator allocate(int batchLength);
 
+    NodeTranslator build(
+        long highestNodeId,
+        Concurrency concurrency
+    );
+
+    default NodeIdMapper labelKeyMapper(NodeTranslator nodeTranslator) {
+        return nodeTranslator::toMappedNodeId;
     }
 }

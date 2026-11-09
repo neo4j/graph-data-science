@@ -54,7 +54,7 @@ public class NodeLabelMutatorApplication {
             var nodeLabelToMutate = NodeLabel.of(nodeLabelAsString);
             graphStore.addNodeLabel(nodeLabelToMutate);
 
-            var subgraphTranslator = filteredNodes.idMap().nodeTranslator();
+            var subgraphTranslator = filteredNodes.nodeStore().nodeTranslator();
             var originTranslator = graphStore.nodeTranslator();
 
             LongStream.range(0, subgraphTranslator.nodeCount()).forEach(nodeId -> {

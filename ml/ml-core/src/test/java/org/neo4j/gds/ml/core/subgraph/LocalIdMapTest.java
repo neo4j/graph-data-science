@@ -36,7 +36,7 @@ class LocalIdMapTest {
         LocalIdMap localIdMap = new LocalIdMap();
         localIdMap.toMapped(42L);
         localIdMap.toMapped(1L);
-        var mapList = localIdMap.getMappings().map(idMap -> idMap.key).collect(Collectors.toList());
+        var mapList = localIdMap.getMappings().map(nodeStore -> nodeStore.key).collect(Collectors.toList());
         assertThat(mapList).containsExactlyInAnyOrder(42L, 1L);
     }
 

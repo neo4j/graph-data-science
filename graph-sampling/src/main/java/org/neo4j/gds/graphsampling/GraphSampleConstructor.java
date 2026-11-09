@@ -94,11 +94,11 @@ public class GraphSampleConstructor {
 
         progressTracker.beginSubTask(/*Construct graph*/);
 
-        var idMap = computeIdMap(inputGraph, nodeTranslator, sampledNodesBitSet);
+        var nodeStore = computeNodeStore(inputGraph, nodeTranslator, sampledNodesBitSet);
 
         var nodePropertyStore = NodesFilter.filterNodeProperties(
             inputGraphStore,
-            idMap.nodeTranslator(),
+            nodeStore.nodeTranslator(),
             config.concurrency(),
             progressTracker
         );
@@ -119,7 +119,7 @@ public class GraphSampleConstructor {
             inputGraphStore,
             relTypeFilterExpression,
             inputGraphStore.nodeTranslator(),
-            idMap.nodeTranslator(),
+            nodeStore.nodeTranslator(),
             config.concurrency(),
             Map.of(),
             progressTracker
@@ -127,7 +127,7 @@ public class GraphSampleConstructor {
 
         var filteredSchema = GraphStoreFilter.filterSchema(
             inputGraphStore.schema(),
-            new NodesFilter.FilteredNodes(idMap, nodePropertyStore),
+            new NodesFilter.FilteredNodes(nodeStore, nodePropertyStore),
             filteredRelationships.keySet()
         );
 
@@ -137,7 +137,7 @@ public class GraphSampleConstructor {
             inputGraphStore.databaseInfo(),
             inputGraphStore.capabilities(),
             filteredSchema,
-            new org.neo4j.gds.core.loading.Nodes(filteredSchema.nodeSchema(), idMap, nodePropertyStore),
+            new org.neo4j.gds.core.loading.Nodes(filteredSchema.nodeSchema(), nodeStore, nodePropertyStore),
             relationshipImportResult,
             concurrency
         );
@@ -161,7 +161,11 @@ public class GraphSampleConstructor {
         return outputGraphStore;
     }
 
-    private NodeStore computeIdMap(Graph inputGraph, NodeTranslator nodeTranslator, HugeAtomicBitSet sampledNodesBitSet) {
+    private NodeStore computeNodeStore(
+        Graph inputGraph,
+        NodeTranslator nodeTranslator,
+        HugeAtomicBitSet sampledNodesBitSet
+    ) {
         progressTracker.beginSubTaskWithSteps(/*Construct node id map*/inputGraph.nodeCount());
 
         boolean hasLabelInformation = !inputGraphStore.nodeLabels().isEmpty();
@@ -189,10 +193,10 @@ public class GraphSampleConstructor {
             .concurrency(concurrency)
             .tasks(tasks)
             .run();
-        var idMap = nodesBuilder.build().idMap();
+        var nodeStore = nodesBuilder.build().nodeStore();
         progressTracker.endSubTask(/*Construct node id map*/);
 
-        return idMap;
+        return nodeStore;
     }
 
     static class IdMapSampleTask implements Runnable {

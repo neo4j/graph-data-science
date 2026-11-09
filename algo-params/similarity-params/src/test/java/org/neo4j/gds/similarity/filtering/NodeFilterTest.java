@@ -21,8 +21,8 @@ package org.neo4j.gds.similarity.filtering;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.NodeLabel;
-import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.loading.ArrayIdMapBuilder;
+import org.neo4j.gds.api.nodes.LabelInformation;
+import org.neo4j.gds.core.loading.ArrayNodeTranslatorBuilder;
 import org.neo4j.gds.core.loading.LabelInformationBuilders;
 
 import java.util.Collections;
@@ -35,7 +35,7 @@ class NodeFilterTest {
 
     @Test
     void shouldFilterBasedOnLabel() {
-        // set up an idMap with four nodes and two labels
+        // set up an nodeStore with four nodes and two labels
         var labelOne = NodeLabel.of("one");
         var labelTwo = NodeLabel.of("two");
 
@@ -46,24 +46,24 @@ class NodeFilterTest {
         labelInformationBuilder.addNodeIdToLabel(labelOne, 2);
         labelInformationBuilder.addNodeIdToLabel(labelTwo, 3);
 
-        var arrayIdMapBuilder = ArrayIdMapBuilder.of(4);
-        arrayIdMapBuilder.allocate(4);
-        var graphIds = arrayIdMapBuilder.array();
+        var arrayNodeTranslatorBuilder = ArrayNodeTranslatorBuilder.of(4);
+        var graphIds = arrayNodeTranslatorBuilder.array();
         graphIds.set(0, 0);
         graphIds.set(1, 1);
         graphIds.set(2, 2);
         graphIds.set(3, 3);
-        var arrayIdMap = arrayIdMapBuilder.build(labelInformationBuilder, 3, new Concurrency(1));
 
-        // test that the idMap is as expected
-        assertThat(arrayIdMap.labelInformation().hasLabel(0, labelOne)).isTrue();
-        assertThat(arrayIdMap.labelInformation().hasLabel(1, labelTwo)).isTrue();
-        assertThat(arrayIdMap.labelInformation().hasLabel(2, labelOne)).isTrue();
-        assertThat(arrayIdMap.labelInformation().hasLabel(3, labelTwo)).isTrue();
+        LabelInformation labelInformation = labelInformationBuilder.build(4, i -> i);
+
+        // test that the nodeStore is as expected
+        assertThat(labelInformation.hasLabel(0, labelOne)).isTrue();
+        assertThat(labelInformation.hasLabel(1, labelTwo)).isTrue();
+        assertThat(labelInformation.hasLabel(2, labelOne)).isTrue();
+        assertThat(labelInformation.hasLabel(3, labelTwo)).isTrue();
 
         // create a node filter based on the labelInformation
-        var nodeFilterOne = LabelNodeFilter.create("one", arrayIdMap.labelInformation());
-        var nodeFilterTwo = LabelNodeFilter.create("two", arrayIdMap.labelInformation());
+        var nodeFilterOne = LabelNodeFilter.create("one", labelInformation);
+        var nodeFilterTwo = LabelNodeFilter.create("two", labelInformation);
 
         // test that the filter correctly filters based on the label
         assertThat(nodeFilterOne.test(0)).isTrue();

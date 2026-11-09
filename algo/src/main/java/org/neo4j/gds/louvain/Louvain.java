@@ -257,9 +257,9 @@ public final class Louvain implements Algorithm<LouvainResult> {
 
         terminationFlag.assertRunning();
 
-        NodeStore idMap = nodesBuilder.build().idMap();
+        NodeStore nodeStore = nodesBuilder.build().nodeStore();
         RelationshipsBuilder relationshipsBuilder = GraphFactory.initRelationshipsBuilder()
-            .nodes(idMap)
+            .nodes(nodeStore)
             .relationshipType(RelationshipType.of("IGNORED"))
             .orientation(rootGraph.schema().direction().toOrientation())
             .propertyConfigs(List.of(new GraphFactory.PropertyConfig("property", Aggregation.SUM)))
@@ -280,7 +280,7 @@ public final class Louvain implements Algorithm<LouvainResult> {
 
         ParallelUtil.run(relationshipCreators);
 
-        return GraphWithIdMap.create(idMap, relationshipsBuilder.build());
+        return GraphWithIdMap.create(nodeStore, relationshipsBuilder.build());
     }
 
     private boolean hasConverged() {

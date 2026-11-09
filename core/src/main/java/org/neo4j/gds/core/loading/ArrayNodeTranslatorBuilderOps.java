@@ -20,8 +20,6 @@
 package org.neo4j.gds.core.loading;
 
 import org.jetbrains.annotations.NotNull;
-import org.neo4j.gds.api.nodes.NodeStore;
-import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.cursor.HugeCursor;
 import org.neo4j.gds.collections.ha.HugeLongArray;
@@ -34,12 +32,11 @@ import org.neo4j.gds.core.loading.construction.NodesBuilder;
 import java.util.OptionalLong;
 import java.util.stream.LongStream;
 
-final class ArrayIdMapBuilderOps {
+final class ArrayNodeTranslatorBuilderOps {
 
-    static NodeStore build(
+    static NodeTranslator build(
         HugeLongArray internalToOriginalIds,
         long nodeCount,
-        LabelInformation.Builder labelInformationBuilder,
         long highestNodeId,
         Concurrency concurrency
     ) {
@@ -54,15 +51,12 @@ final class ArrayIdMapBuilderOps {
             internalToOriginalIds
         );
 
-        var nodeTranslator = new ArrayIdMap(
+        return new ArrayNodeTranslator(
             internalToOriginalIds,
             originalToInternalIds,
             nodeCount,
             highestNodeId
         );
-        var labelInformation = labelInformationBuilder.build(nodeCount, originalToInternalIds::get);
-
-        return NodeStore.of(nodeTranslator, labelInformation);
     }
 
     private static OptionalLong findMaxNodeId(HugeLongArray nodeIds) {
@@ -115,6 +109,6 @@ final class ArrayIdMapBuilderOps {
         }
     }
 
-    private ArrayIdMapBuilderOps() {
+    private ArrayNodeTranslatorBuilderOps() {
     }
 }

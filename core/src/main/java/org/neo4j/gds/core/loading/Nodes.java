@@ -33,12 +33,12 @@ import java.util.Map;
 
 public record Nodes(
     NodeSchema schema,
-    NodeStore idMap,
+    NodeStore nodeStore,
     NodePropertyStore properties
 ) {
 
     public static Nodes of(
-        NodeStore idMap,
+        NodeStore nodeStore,
         Map<NodeLabel, PropertyMappings> propertyMappings,
         Map<PropertyMapping, NodePropertyValues> propertyValues,
         PropertyState propertyState
@@ -71,6 +71,6 @@ public record Nodes(
             }
         }));
 
-        return new Nodes(nodeSchemaBuilder.build(), idMap, nodePropertyStoreBuilder.build());
+        return new Nodes(nodeSchemaBuilder.build(), nodeStore, nodePropertyStoreBuilder.build());
     }
 }

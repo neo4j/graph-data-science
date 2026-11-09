@@ -25,7 +25,7 @@ import org.neo4j.gds.ml.core.subgraph.LocalIdMap;
 import java.util.Comparator;
 import java.util.Objects;
 
-public class F1Macro implements ClassificationMetric{
+public class F1Macro implements ClassificationMetric {
 
     public static final String NAME = "F1_MACRO";
 
@@ -48,7 +48,7 @@ public class F1Macro implements ClassificationMetric{
     @Override
     public double compute(HugeIntArray targets, HugeIntArray predictions) {
         var metrics = classIdMap.getMappings()
-            .map(idMap -> new F1Score(idMap.key, idMap.value))
+            .map(nodeStore -> new F1Score(nodeStore.key, nodeStore.value))
             .toList();
 
         return metrics

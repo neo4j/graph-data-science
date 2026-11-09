@@ -29,7 +29,7 @@ import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.schema.NodeSchema;
 import org.neo4j.gds.api.schema.NodePropertySchema;
-import org.neo4j.gds.core.loading.ArrayIdMapBuilder;
+import org.neo4j.gds.core.loading.ArrayNodeTranslatorBuilder;
 import org.neo4j.gds.core.loading.Capabilities;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
@@ -78,7 +78,7 @@ class GraphStoreMetadataFactoryTest {
                     new DatabaseInfo("gdl", DatabaseInfo.DatabaseLocation.LOCAL, Optional.empty()),
                     WriteMode.LOCAL,
                     new IdMapInfo(
-                        ArrayIdMapBuilder.ID,
+                        ArrayNodeTranslatorBuilder.ID,
                         2,
                         1,
                         Map.of(NodeLabel.ALL_NODES.name(), 2L)
@@ -98,7 +98,7 @@ class GraphStoreMetadataFactoryTest {
                     .databaseId(DatabaseId.of("custom_db_id"))
                     .databaseLocation(org.neo4j.gds.api.DatabaseInfo.DatabaseLocation.LOCAL)
                     .graphCapabilities(new Capabilities(Capabilities.WriteMode.LOCAL))
-                    .idMapBuilderType(ArrayIdMapBuilder.ID)
+                    .idMapBuilderType(ArrayNodeTranslatorBuilder.ID)
                     .gdlGraph("()-->()")
                     .build()
                     .build(),
@@ -106,7 +106,7 @@ class GraphStoreMetadataFactoryTest {
                     new DatabaseInfo("custom_db_id", DatabaseInfo.DatabaseLocation.LOCAL, Optional.empty()),
                     WriteMode.LOCAL,
                     new IdMapInfo(
-                        ArrayIdMapBuilder.ID,
+                        ArrayNodeTranslatorBuilder.ID,
                         2,
                         1,
                         Map.of(NodeLabel.ALL_NODES.name(), 2L)
@@ -138,7 +138,7 @@ class GraphStoreMetadataFactoryTest {
                     ),
                     WriteMode.REMOTE,
                     new IdMapInfo(
-                        ArrayIdMapBuilder.ID,
+                        ArrayNodeTranslatorBuilder.ID,
                         2,
                         1,
                         Map.of(NodeLabel.ALL_NODES.name(), 2L)
@@ -155,49 +155,57 @@ class GraphStoreMetadataFactoryTest {
             Arguments.of(
                 GdlFactory.builder()
                     .gdlGraph(
-                        "(:A { prop1: 42, prop2: 4.2 })-->(:B { prop3: [1.0, 3.0, 3.0, 7.0], prop4: [1L, 3L, 3L, 7L]})-->(:C )")
+                        "(:A { prop1: 42, prop2: 4.2 })-->(:B { prop3: [1.0, 3.0, 3.0, 7.0], prop4: [1L, 3L, 3L, 7L]})-->(:C )"
+                    )
                     .build()
                     .build(),
                 new GraphStoreMetadata(
                     new DatabaseInfo("gdl", DatabaseInfo.DatabaseLocation.LOCAL, Optional.empty()),
                     WriteMode.LOCAL,
                     new IdMapInfo(
-                        ArrayIdMapBuilder.ID,
+                        ArrayNodeTranslatorBuilder.ID,
                         3,
                         2,
                         Map.of("A", 1L, "B", 1L, "C", 1L)
                     ),
                     Map.of(RelationshipType.ALL_RELATIONSHIPS.name(), new RelationshipInfo(2, false, 0)),
                     Map.of(
-                        "A", new org.neo4j.gds.core.io.json.NodeSchema(Map.of(
-                            "prop1",
-                            new org.neo4j.gds.core.io.json.NodePropertySchema(
-                                ValueType.LONG,
-                                new DefaultValue(Long.MIN_VALUE, false),
-                                PropertyState.TRANSIENT
-                            ),
-                            "prop2",
-                            new org.neo4j.gds.core.io.json.NodePropertySchema(
-                                ValueType.DOUBLE,
-                                new DefaultValue(Double.NaN, false),
-                                PropertyState.TRANSIENT
+                        "A",
+                        new org.neo4j.gds.core.io.json.NodeSchema(
+                            Map.of(
+                                "prop1",
+                                new org.neo4j.gds.core.io.json.NodePropertySchema(
+                                    ValueType.LONG,
+                                    new DefaultValue(Long.MIN_VALUE, false),
+                                    PropertyState.TRANSIENT
+                                ),
+                                "prop2",
+                                new org.neo4j.gds.core.io.json.NodePropertySchema(
+                                    ValueType.DOUBLE,
+                                    new DefaultValue(Double.NaN, false),
+                                    PropertyState.TRANSIENT
+                                )
                             )
-                        )),
-                        "B", new org.neo4j.gds.core.io.json.NodeSchema(Map.of(
-                            "prop3",
-                            new org.neo4j.gds.core.io.json.NodePropertySchema(
-                                ValueType.FLOAT_ARRAY,
-                                new DefaultValue(org.neo4j.gds.api.DefaultValue.forFloatArray().getObject(), false),
-                                PropertyState.TRANSIENT
-                            ),
-                            "prop4",
-                            new org.neo4j.gds.core.io.json.NodePropertySchema(
-                                ValueType.LONG_ARRAY,
-                                new DefaultValue(org.neo4j.gds.api.DefaultValue.forLongArray().getObject(), false),
-                                PropertyState.TRANSIENT
+                        ),
+                        "B",
+                        new org.neo4j.gds.core.io.json.NodeSchema(
+                            Map.of(
+                                "prop3",
+                                new org.neo4j.gds.core.io.json.NodePropertySchema(
+                                    ValueType.FLOAT_ARRAY,
+                                    new DefaultValue(org.neo4j.gds.api.DefaultValue.forFloatArray().getObject(), false),
+                                    PropertyState.TRANSIENT
+                                ),
+                                "prop4",
+                                new org.neo4j.gds.core.io.json.NodePropertySchema(
+                                    ValueType.LONG_ARRAY,
+                                    new DefaultValue(org.neo4j.gds.api.DefaultValue.forLongArray().getObject(), false),
+                                    PropertyState.TRANSIENT
+                                )
                             )
-                        )),
-                        "C", new org.neo4j.gds.core.io.json.NodeSchema(Collections.emptyMap())
+                        ),
+                        "C",
+                        new org.neo4j.gds.core.io.json.NodeSchema(Collections.emptyMap())
                     ),
                     Map.of(
                         RelationshipType.ALL_RELATIONSHIPS.name(),
@@ -208,12 +216,14 @@ class GraphStoreMetadataFactoryTest {
             // changing property states
             Arguments.of(
                 GdlFactory.builder()
-                    .graphProjectConfig(GraphProjectFromGdlConfigImpl.builder()
-                        .graphName("gdl")
-                        .gdlGraph(
-                            "(:A { prop1: 42, prop2: 4.2 })-->(:B { prop3: [1.0, 3.0, 3.0, 7.0], prop4: [1L, 3L, 3L, 7L] })")
-                        .propertyState(org.neo4j.gds.api.PropertyState.PERSISTENT)
-                        .build()
+                    .graphProjectConfig(
+                        GraphProjectFromGdlConfigImpl.builder()
+                            .graphName("gdl")
+                            .gdlGraph(
+                                "(:A { prop1: 42, prop2: 4.2 })-->(:B { prop3: [1.0, 3.0, 3.0, 7.0], prop4: [1L, 3L, 3L, 7L] })"
+                            )
+                            .propertyState(org.neo4j.gds.api.PropertyState.PERSISTENT)
+                            .build()
                     )
                     .build()
                     .build(),
@@ -221,41 +231,47 @@ class GraphStoreMetadataFactoryTest {
                     new DatabaseInfo("gdl", DatabaseInfo.DatabaseLocation.LOCAL, Optional.empty()),
                     WriteMode.LOCAL,
                     new IdMapInfo(
-                        ArrayIdMapBuilder.ID,
+                        ArrayNodeTranslatorBuilder.ID,
                         2,
                         1,
                         Map.of("A", 1L, "B", 1L)
                     ),
                     Map.of(RelationshipType.ALL_RELATIONSHIPS.name(), new RelationshipInfo(1, false, 0)),
                     Map.of(
-                        "A", new org.neo4j.gds.core.io.json.NodeSchema(Map.of(
-                            "prop1",
-                            new org.neo4j.gds.core.io.json.NodePropertySchema(
-                                ValueType.LONG,
-                                new DefaultValue(Long.MIN_VALUE, false),
-                                PropertyState.PERSISTENT
-                            ),
-                            "prop2",
-                            new org.neo4j.gds.core.io.json.NodePropertySchema(
-                                ValueType.DOUBLE,
-                                new DefaultValue(Double.NaN, false),
-                                PropertyState.PERSISTENT
+                        "A",
+                        new org.neo4j.gds.core.io.json.NodeSchema(
+                            Map.of(
+                                "prop1",
+                                new org.neo4j.gds.core.io.json.NodePropertySchema(
+                                    ValueType.LONG,
+                                    new DefaultValue(Long.MIN_VALUE, false),
+                                    PropertyState.PERSISTENT
+                                ),
+                                "prop2",
+                                new org.neo4j.gds.core.io.json.NodePropertySchema(
+                                    ValueType.DOUBLE,
+                                    new DefaultValue(Double.NaN, false),
+                                    PropertyState.PERSISTENT
+                                )
                             )
-                        )),
-                        "B", new org.neo4j.gds.core.io.json.NodeSchema(Map.of(
-                            "prop3",
-                            new org.neo4j.gds.core.io.json.NodePropertySchema(
-                                ValueType.FLOAT_ARRAY,
-                                new DefaultValue(org.neo4j.gds.api.DefaultValue.forFloatArray().getObject(), false),
-                                PropertyState.PERSISTENT
-                            ),
-                            "prop4",
-                            new org.neo4j.gds.core.io.json.NodePropertySchema(
-                                ValueType.LONG_ARRAY,
-                                new DefaultValue(org.neo4j.gds.api.DefaultValue.forLongArray().getObject(), false),
-                                PropertyState.PERSISTENT
+                        ),
+                        "B",
+                        new org.neo4j.gds.core.io.json.NodeSchema(
+                            Map.of(
+                                "prop3",
+                                new org.neo4j.gds.core.io.json.NodePropertySchema(
+                                    ValueType.FLOAT_ARRAY,
+                                    new DefaultValue(org.neo4j.gds.api.DefaultValue.forFloatArray().getObject(), false),
+                                    PropertyState.PERSISTENT
+                                ),
+                                "prop4",
+                                new org.neo4j.gds.core.io.json.NodePropertySchema(
+                                    ValueType.LONG_ARRAY,
+                                    new DefaultValue(org.neo4j.gds.api.DefaultValue.forLongArray().getObject(), false),
+                                    PropertyState.PERSISTENT
+                                )
                             )
-                        ))
+                        )
                     ),
                     Map.of(
                         RelationshipType.ALL_RELATIONSHIPS.name(),
@@ -267,38 +283,48 @@ class GraphStoreMetadataFactoryTest {
             Arguments.of(
                 GdlFactory.builder()
                     .gdlGraph(
-                        "(:A { floatEmbedding: vector([1.0f, 3.0f, 3.0f]) })-->(:B { doubleEmbedding: vector([1.0d, 3.0d]) })")
+                        "(:A { floatEmbedding: vector([1.0f, 3.0f, 3.0f]) })-->(:B { doubleEmbedding: vector([1.0d, 3.0d]) })"
+                    )
                     .build()
                     .build(),
                 new GraphStoreMetadata(
                     new DatabaseInfo("gdl", DatabaseInfo.DatabaseLocation.LOCAL, Optional.empty()),
                     WriteMode.LOCAL,
                     new IdMapInfo(
-                        ArrayIdMapBuilder.ID,
+                        ArrayNodeTranslatorBuilder.ID,
                         2,
                         1,
                         Map.of("A", 1L, "B", 1L)
                     ),
                     Map.of(RelationshipType.ALL_RELATIONSHIPS.name(), new RelationshipInfo(1, false, 0)),
                     Map.of(
-                        "A", new org.neo4j.gds.core.io.json.NodeSchema(Map.of(
-                            "floatEmbedding",
-                            new org.neo4j.gds.core.io.json.NodePropertySchema(
-                                ValueType.FLOAT_VECTOR,
-                                new DefaultValue(org.neo4j.gds.api.DefaultValue.forFloatArray().getObject(), false),
-                                PropertyState.TRANSIENT,
-                                3
+                        "A",
+                        new org.neo4j.gds.core.io.json.NodeSchema(
+                            Map.of(
+                                "floatEmbedding",
+                                new org.neo4j.gds.core.io.json.NodePropertySchema(
+                                    ValueType.FLOAT_VECTOR,
+                                    new DefaultValue(org.neo4j.gds.api.DefaultValue.forFloatArray().getObject(), false),
+                                    PropertyState.TRANSIENT,
+                                    3
+                                )
                             )
-                        )),
-                        "B", new org.neo4j.gds.core.io.json.NodeSchema(Map.of(
-                            "doubleEmbedding",
-                            new org.neo4j.gds.core.io.json.NodePropertySchema(
-                                ValueType.DOUBLE_VECTOR,
-                                new DefaultValue(org.neo4j.gds.api.DefaultValue.forDoubleArray().getObject(), false),
-                                PropertyState.TRANSIENT,
-                                2
+                        ),
+                        "B",
+                        new org.neo4j.gds.core.io.json.NodeSchema(
+                            Map.of(
+                                "doubleEmbedding",
+                                new org.neo4j.gds.core.io.json.NodePropertySchema(
+                                    ValueType.DOUBLE_VECTOR,
+                                    new DefaultValue(
+                                        org.neo4j.gds.api.DefaultValue.forDoubleArray().getObject(),
+                                        false
+                                    ),
+                                    PropertyState.TRANSIENT,
+                                    2
+                                )
                             )
-                        ))
+                        )
                     ),
                     Map.of(
                         RelationshipType.ALL_RELATIONSHIPS.name(),
@@ -309,11 +335,12 @@ class GraphStoreMetadataFactoryTest {
             // variation in relationship schema
             Arguments.of(
                 GdlFactory.builder()
-                    .graphProjectConfig(GraphProjectFromGdlConfigImpl.builder()
-                        .graphName("gdl")
-                        .gdlGraph("()-[:REL1 { w1: 13.37 }]->()-[:REL1 { w1: 13.38 }]->()-[:REL2]->()")
-                        .propertyState(org.neo4j.gds.api.PropertyState.PERSISTENT)
-                        .build()
+                    .graphProjectConfig(
+                        GraphProjectFromGdlConfigImpl.builder()
+                            .graphName("gdl")
+                            .gdlGraph("()-[:REL1 { w1: 13.37 }]->()-[:REL1 { w1: 13.38 }]->()-[:REL2]->()")
+                            .propertyState(org.neo4j.gds.api.PropertyState.PERSISTENT)
+                            .build()
                     )
                     .build()
                     .build(),
@@ -321,28 +348,34 @@ class GraphStoreMetadataFactoryTest {
                     new DatabaseInfo("gdl", DatabaseInfo.DatabaseLocation.LOCAL, Optional.empty()),
                     WriteMode.LOCAL,
                     new IdMapInfo(
-                        ArrayIdMapBuilder.ID,
+                        ArrayNodeTranslatorBuilder.ID,
                         4,
                         3,
                         Map.of(NodeLabel.ALL_NODES.name(), 4L)
                     ),
                     Map.of(
-                        "REL1", new RelationshipInfo(2, false, 1),
-                        "REL2", new RelationshipInfo(1, false, 0)
+                        "REL1",
+                        new RelationshipInfo(2, false, 1),
+                        "REL2",
+                        new RelationshipInfo(1, false, 0)
                     ),
                     Map.of(NodeLabel.ALL_NODES.name(), new org.neo4j.gds.core.io.json.NodeSchema(Map.of())),
                     Map.of(
                         "REL1",
                         new RelationshipSchema(
-                            Direction.DIRECTED, Map.of(
-                            "w1", new RelationshipPropertySchema(
-                                ValueType.DOUBLE,
-                                new DefaultValue(Double.NaN, false),
-                                PropertyState.PERSISTENT,
-                                Aggregation.NONE
+                            Direction.DIRECTED,
+                            Map.of(
+                                "w1",
+                                new RelationshipPropertySchema(
+                                    ValueType.DOUBLE,
+                                    new DefaultValue(Double.NaN, false),
+                                    PropertyState.PERSISTENT,
+                                    Aggregation.NONE
+                                )
                             )
-                        )),
-                        "REL2", new RelationshipSchema(Direction.DIRECTED, Map.of())
+                        ),
+                        "REL2",
+                        new RelationshipSchema(Direction.DIRECTED, Map.of())
                     )
                 )
             )
@@ -365,7 +398,8 @@ class GraphStoreMetadataFactoryTest {
 
         var result = GraphStoreMetadataFactory.fromGraphStore(graphStore, config);
 
-        assertThat(result).isEqualTo(new GraphStoreMetadata(
+        assertThat(result).isEqualTo(
+            new GraphStoreMetadata(
                 new DatabaseInfo("gdl", DatabaseInfo.DatabaseLocation.LOCAL, Optional.empty()),
                 WriteMode.LOCAL,
                 new IdMapInfo(
@@ -373,48 +407,61 @@ class GraphStoreMetadataFactoryTest {
                     4,
                     1340,
                     Map.of(
-                        "Label1", 1L,
-                        "Label2", 1L,
-                        "Label3", 2L
+                        "Label1",
+                        1L,
+                        "Label2",
+                        1L,
+                        "Label3",
+                        2L
                     )
                 ),
                 Map.of(
-                    "REL_TYPE1", new RelationshipInfo(2, false, 2),
-                    "REL_TYPE2", new RelationshipInfo(2, false, 0)
+                    "REL_TYPE1",
+                    new RelationshipInfo(2, false, 2),
+                    "REL_TYPE2",
+                    new RelationshipInfo(2, false, 0)
                 ),
                 Map.of(
-                    "Label1", new org.neo4j.gds.core.io.json.NodeSchema(Map.of(
-                        "prop1",
-                        new org.neo4j.gds.core.io.json.NodePropertySchema(
-                            ValueType.LONG,
-                            new DefaultValue(Long.MIN_VALUE, false),
-                            PropertyState.TRANSIENT
-                        ),
-                        "prop2",
-                        new org.neo4j.gds.core.io.json.NodePropertySchema(
-                            ValueType.DOUBLE,
-                            new DefaultValue(Double.NaN, false),
-                            PropertyState.TRANSIENT
+                    "Label1",
+                    new org.neo4j.gds.core.io.json.NodeSchema(
+                        Map.of(
+                            "prop1",
+                            new org.neo4j.gds.core.io.json.NodePropertySchema(
+                                ValueType.LONG,
+                                new DefaultValue(Long.MIN_VALUE, false),
+                                PropertyState.TRANSIENT
+                            ),
+                            "prop2",
+                            new org.neo4j.gds.core.io.json.NodePropertySchema(
+                                ValueType.DOUBLE,
+                                new DefaultValue(Double.NaN, false),
+                                PropertyState.TRANSIENT
+                            )
                         )
-                    )),
-                    "Label2", new org.neo4j.gds.core.io.json.NodeSchema(Map.of(
-                        "prop3",
-                        new org.neo4j.gds.core.io.json.NodePropertySchema(
-                            ValueType.LONG_ARRAY,
-                            new DefaultValue(org.neo4j.gds.api.DefaultValue.forLongArray().getObject(), false),
-                            PropertyState.TRANSIENT
-                        ),
-                        "prop4",
-                        new org.neo4j.gds.core.io.json.NodePropertySchema(
-                            ValueType.FLOAT_ARRAY,
-                            new DefaultValue(org.neo4j.gds.api.DefaultValue.forFloatArray().getObject(), false),
-                            PropertyState.TRANSIENT
+                    ),
+                    "Label2",
+                    new org.neo4j.gds.core.io.json.NodeSchema(
+                        Map.of(
+                            "prop3",
+                            new org.neo4j.gds.core.io.json.NodePropertySchema(
+                                ValueType.LONG_ARRAY,
+                                new DefaultValue(org.neo4j.gds.api.DefaultValue.forLongArray().getObject(), false),
+                                PropertyState.TRANSIENT
+                            ),
+                            "prop4",
+                            new org.neo4j.gds.core.io.json.NodePropertySchema(
+                                ValueType.FLOAT_ARRAY,
+                                new DefaultValue(org.neo4j.gds.api.DefaultValue.forFloatArray().getObject(), false),
+                                PropertyState.TRANSIENT
+                            )
                         )
-                    )),
-                    "Label3", new org.neo4j.gds.core.io.json.NodeSchema(Map.of())
+                    ),
+                    "Label3",
+                    new org.neo4j.gds.core.io.json.NodeSchema(Map.of())
                 ),
                 Map.of(
-                    "REL_TYPE1", new RelationshipSchema(
+                    "REL_TYPE1",
+                    new RelationshipSchema(
                         Direction.DIRECTED,
                         Map.of(
                             "relProp1",
@@ -433,7 +480,8 @@ class GraphStoreMetadataFactoryTest {
                             )
                         )
                     ),
-                    "REL_TYPE2", new RelationshipSchema(Direction.DIRECTED, Map.of())
+                    "REL_TYPE2",
+                    new RelationshipSchema(Direction.DIRECTED, Map.of())
                 )
             )
         );
@@ -469,16 +517,21 @@ class GraphStoreMetadataFactoryTest {
     void toIdMapInfo() {
         var result = GraphStoreMetadataFactory.toIdMapInfo(graphStore.nodes());
 
-        assertThat(result).isEqualTo(new IdMapInfo(
-            "array",
-            4,
-            1340,
-            Map.of(
-                "Label1", 1L,
-                "Label2", 1L,
-                "Label3", 2L
+        assertThat(result).isEqualTo(
+            new IdMapInfo(
+                "array",
+                4,
+                1340,
+                Map.of(
+                    "Label1",
+                    1L,
+                    "Label2",
+                    1L,
+                    "Label3",
+                    2L
+                )
             )
-        ));
+        );
     }
 
     @Test
@@ -491,10 +544,14 @@ class GraphStoreMetadataFactoryTest {
         );
         var result = GraphStoreMetadataFactory.toRelationshipInfo(graphStore, relationships);
 
-        assertThat(result).isEqualTo(Map.of(
-            "REL_TYPE1", new RelationshipInfo(2, false, 1),
-            "REL_TYPE2", new RelationshipInfo(2, false, 0)
-        ));
+        assertThat(result).isEqualTo(
+            Map.of(
+                "REL_TYPE1",
+                new RelationshipInfo(2, false, 1),
+                "REL_TYPE2",
+                new RelationshipInfo(2, false, 0)
+            )
+        );
     }
 
     @Test
@@ -503,30 +560,40 @@ class GraphStoreMetadataFactoryTest {
 
         var result = GraphStoreMetadataFactory.toNodeSchema(graphStore.schema().nodeSchema(), properties);
 
-        assertThat(result).isEqualTo(Map.of(
-            "Label1", new org.neo4j.gds.core.io.json.NodeSchema(Map.of(
-                "prop1",
-                new org.neo4j.gds.core.io.json.NodePropertySchema(
-                    ValueType.LONG,
-                    new DefaultValue(org.neo4j.gds.api.DefaultValue.forLong().getObject(), false),
-                    PropertyState.TRANSIENT
+        assertThat(result).isEqualTo(
+            Map.of(
+                "Label1",
+                new org.neo4j.gds.core.io.json.NodeSchema(
+                    Map.of(
+                        "prop1",
+                        new org.neo4j.gds.core.io.json.NodePropertySchema(
+                            ValueType.LONG,
+                            new DefaultValue(org.neo4j.gds.api.DefaultValue.forLong().getObject(), false),
+                            PropertyState.TRANSIENT
+                        ),
+                        "prop2",
+                        new org.neo4j.gds.core.io.json.NodePropertySchema(
+                            ValueType.DOUBLE,
+                            new DefaultValue(org.neo4j.gds.api.DefaultValue.forDouble().getObject(), false),
+                            PropertyState.TRANSIENT
+                        )
+                    )
                 ),
-                "prop2",
-                new org.neo4j.gds.core.io.json.NodePropertySchema(
-                    ValueType.DOUBLE,
-                    new DefaultValue(org.neo4j.gds.api.DefaultValue.forDouble().getObject(), false),
-                    PropertyState.TRANSIENT
-                )
-            )),
-            "Label2", new org.neo4j.gds.core.io.json.NodeSchema(Map.of(
-                "prop3", new org.neo4j.gds.core.io.json.NodePropertySchema(
-                    ValueType.LONG_ARRAY,
-                    new DefaultValue(org.neo4j.gds.api.DefaultValue.forLongArray().getObject(), false),
-                    PropertyState.TRANSIENT
-                )
-            )),
-            "Label3", new org.neo4j.gds.core.io.json.NodeSchema(Map.of())
-        ));
+                "Label2",
+                new org.neo4j.gds.core.io.json.NodeSchema(
+                    Map.of(
+                        "prop3",
+                        new org.neo4j.gds.core.io.json.NodePropertySchema(
+                            ValueType.LONG_ARRAY,
+                            new DefaultValue(org.neo4j.gds.api.DefaultValue.forLongArray().getObject(), false),
+                            PropertyState.TRANSIENT
+                        )
+                    )
+                ),
+                "Label3",
+                new org.neo4j.gds.core.io.json.NodeSchema(Map.of())
+            )
+        );
     }
 
     @Test
@@ -538,23 +605,28 @@ class GraphStoreMetadataFactoryTest {
             Set.of()
         );
 
-        var result = GraphStoreMetadataFactory.toRelationshipSchema(graphStore.schema().relationshipSchema(), relationships);
+        var result = GraphStoreMetadataFactory
+            .toRelationshipSchema(graphStore.schema().relationshipSchema(), relationships);
 
-        assertThat(result).isEqualTo(Map.of(
-            "REL_TYPE1", new RelationshipSchema(
-                Direction.DIRECTED,
-                Map.of(
-                    "relProp1",
-                    new RelationshipPropertySchema(
-                        ValueType.DOUBLE,
-                        new DefaultValue(Double.NaN, false),
-                        PropertyState.TRANSIENT,
-                        Aggregation.NONE
+        assertThat(result).isEqualTo(
+            Map.of(
+                "REL_TYPE1",
+                new RelationshipSchema(
+                    Direction.DIRECTED,
+                    Map.of(
+                        "relProp1",
+                        new RelationshipPropertySchema(
+                            ValueType.DOUBLE,
+                            new DefaultValue(Double.NaN, false),
+                            PropertyState.TRANSIENT,
+                            Aggregation.NONE
+                        )
                     )
-                )
-            ),
-            "REL_TYPE2", new RelationshipSchema(Direction.DIRECTED, Map.of())
-        ));
+                ),
+                "REL_TYPE2",
+                new RelationshipSchema(Direction.DIRECTED, Map.of())
+            )
+        );
     }
 
     static Stream<Arguments> nodeSchemas() {
@@ -579,14 +651,16 @@ class GraphStoreMetadataFactoryTest {
                 Set.of("foo"),
                 Map.of(
                     NodeLabel.ALL_NODES.name(),
-                    new org.neo4j.gds.core.io.json.NodeSchema(Map.of(
-                        "foo",
-                        new org.neo4j.gds.core.io.json.NodePropertySchema(
-                            ValueType.LONG,
-                            new DefaultValue(org.neo4j.gds.api.DefaultValue.forLong().getObject(), false),
-                            PropertyState.PERSISTENT
+                    new org.neo4j.gds.core.io.json.NodeSchema(
+                        Map.of(
+                            "foo",
+                            new org.neo4j.gds.core.io.json.NodePropertySchema(
+                                ValueType.LONG,
+                                new DefaultValue(org.neo4j.gds.api.DefaultValue.forLong().getObject(), false),
+                                PropertyState.PERSISTENT
+                            )
                         )
-                    ))
+                    )
                 )
             ),
             Arguments.of(
@@ -604,23 +678,27 @@ class GraphStoreMetadataFactoryTest {
                 Set.of("foo", "bar"),
                 Map.of(
                     "A",
-                    new org.neo4j.gds.core.io.json.NodeSchema(Map.of(
-                        "foo",
-                        new org.neo4j.gds.core.io.json.NodePropertySchema(
-                            ValueType.LONG,
-                            new DefaultValue(org.neo4j.gds.api.DefaultValue.forLong().getObject(), false),
-                            PropertyState.PERSISTENT
+                    new org.neo4j.gds.core.io.json.NodeSchema(
+                        Map.of(
+                            "foo",
+                            new org.neo4j.gds.core.io.json.NodePropertySchema(
+                                ValueType.LONG,
+                                new DefaultValue(org.neo4j.gds.api.DefaultValue.forLong().getObject(), false),
+                                PropertyState.PERSISTENT
+                            )
                         )
-                    )),
+                    ),
                     "B",
-                    new org.neo4j.gds.core.io.json.NodeSchema(Map.of(
-                        "bar",
-                        new org.neo4j.gds.core.io.json.NodePropertySchema(
-                            ValueType.LONG,
-                            new DefaultValue(42L, true),
-                            PropertyState.REMOTE
+                    new org.neo4j.gds.core.io.json.NodeSchema(
+                        Map.of(
+                            "bar",
+                            new org.neo4j.gds.core.io.json.NodePropertySchema(
+                                ValueType.LONG,
+                                new DefaultValue(42L, true),
+                                PropertyState.REMOTE
+                            )
                         )
-                    ))
+                    )
                 )
             ),
             Arguments.of(
@@ -650,25 +728,29 @@ class GraphStoreMetadataFactoryTest {
                 Set.of("floatEmbedding", "doubleEmbedding"),
                 Map.of(
                     "A",
-                    new org.neo4j.gds.core.io.json.NodeSchema(Map.of(
-                        "floatEmbedding",
-                        new org.neo4j.gds.core.io.json.NodePropertySchema(
-                            ValueType.FLOAT_VECTOR,
-                            new DefaultValue(org.neo4j.gds.api.DefaultValue.forFloatArray().getObject(), false),
-                            PropertyState.PERSISTENT,
-                            3
+                    new org.neo4j.gds.core.io.json.NodeSchema(
+                        Map.of(
+                            "floatEmbedding",
+                            new org.neo4j.gds.core.io.json.NodePropertySchema(
+                                ValueType.FLOAT_VECTOR,
+                                new DefaultValue(org.neo4j.gds.api.DefaultValue.forFloatArray().getObject(), false),
+                                PropertyState.PERSISTENT,
+                                3
+                            )
                         )
-                    )),
+                    ),
                     "B",
-                    new org.neo4j.gds.core.io.json.NodeSchema(Map.of(
-                        "doubleEmbedding",
-                        new org.neo4j.gds.core.io.json.NodePropertySchema(
-                            ValueType.DOUBLE_VECTOR,
-                            new DefaultValue(org.neo4j.gds.api.DefaultValue.forDoubleArray().getObject(), false),
-                            PropertyState.TRANSIENT,
-                            256
+                    new org.neo4j.gds.core.io.json.NodeSchema(
+                        Map.of(
+                            "doubleEmbedding",
+                            new org.neo4j.gds.core.io.json.NodePropertySchema(
+                                ValueType.DOUBLE_VECTOR,
+                                new DefaultValue(org.neo4j.gds.api.DefaultValue.forDoubleArray().getObject(), false),
+                                PropertyState.TRANSIENT,
+                                256
+                            )
                         )
-                    ))
+                    )
                 )
             ),
             Arguments.of(
@@ -689,21 +771,23 @@ class GraphStoreMetadataFactoryTest {
                 Set.of("embedding", "weights"),
                 Map.of(
                     "A",
-                    new org.neo4j.gds.core.io.json.NodeSchema(Map.of(
-                        "embedding",
-                        new org.neo4j.gds.core.io.json.NodePropertySchema(
-                            ValueType.FLOAT_VECTOR,
-                            new DefaultValue(org.neo4j.gds.api.DefaultValue.forFloatArray().getObject(), false),
-                            PropertyState.PERSISTENT,
-                            3
-                        ),
-                        "weights",
-                        new org.neo4j.gds.core.io.json.NodePropertySchema(
-                            ValueType.FLOAT_ARRAY,
-                            new DefaultValue(org.neo4j.gds.api.DefaultValue.forFloatArray().getObject(), false),
-                            PropertyState.PERSISTENT
+                    new org.neo4j.gds.core.io.json.NodeSchema(
+                        Map.of(
+                            "embedding",
+                            new org.neo4j.gds.core.io.json.NodePropertySchema(
+                                ValueType.FLOAT_VECTOR,
+                                new DefaultValue(org.neo4j.gds.api.DefaultValue.forFloatArray().getObject(), false),
+                                PropertyState.PERSISTENT,
+                                3
+                            ),
+                            "weights",
+                            new org.neo4j.gds.core.io.json.NodePropertySchema(
+                                ValueType.FLOAT_ARRAY,
+                                new DefaultValue(org.neo4j.gds.api.DefaultValue.forFloatArray().getObject(), false),
+                                PropertyState.PERSISTENT
+                            )
                         )
-                    ))
+                    )
                 )
             )
         );
@@ -711,7 +795,11 @@ class GraphStoreMetadataFactoryTest {
 
     @ParameterizedTest
     @MethodSource("nodeSchemas")
-    void toNodeSchema(NodeSchema input, Set<String> properties, Map<String, org.neo4j.gds.core.io.json.NodeSchema> expected) {
+    void toNodeSchema(
+        NodeSchema input,
+        Set<String> properties,
+        Map<String, org.neo4j.gds.core.io.json.NodeSchema> expected
+    ) {
         assertThat(GraphStoreMetadataFactory.toNodeSchema(input, properties)).isEqualTo(expected);
     }
 
@@ -885,11 +973,14 @@ class GraphStoreMetadataFactoryTest {
     }
 
     private GraphStoreMetadataFactory.Config createAllConfig(GraphStore graphStore) {
-        var relationships = graphStore.relationshipTypes().stream()
-            .collect(Collectors.toMap(
-                Function.identity(),
-                relationshipType -> graphStore.relationshipPropertyKeys(relationshipType)
-            ));
+        var relationships = graphStore.relationshipTypes()
+            .stream()
+            .collect(
+                Collectors.toMap(
+                    Function.identity(),
+                    relationshipType -> graphStore.relationshipPropertyKeys(relationshipType)
+                )
+            );
         return new GraphStoreMetadataFactory.Config(graphStore.nodePropertyKeys(), relationships);
     }
 }

@@ -28,12 +28,13 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 /**
  * Builds the community-edition (array-backed) filtered {@link NodeTranslator} over a dense
  * root mapped id space. Lives in {@code core.loading} so it can reach the package-private
- * {@link ArrayIdMapBuilderOps}; the enterprise edition supplies a {@code BitIdMap}-backed
+ * {@link ArrayNodeTranslatorBuilderOps}; the enterprise edition supplies a {@code BitIdMap}-backed
  * translator via its {@link org.neo4j.gds.core.IdMapBehavior} instead.
  */
 public final class FilteredIdMapFactory {
 
-    private FilteredIdMapFactory() {}
+    private FilteredIdMapFactory() {
+    }
 
     public static NodeTranslator arrayBasedTranslator(
         BitSet unionBitSet,
@@ -52,13 +53,13 @@ public final class FilteredIdMapFactory {
         // The root mapped space is dense 0..rootNodeCount-1.
         long highestRootMappedId = rootNodeCount - 1;
 
-        HugeSparseLongArray rootToFiltered = ArrayIdMapBuilderOps.buildSparseIdMap(
+        HugeSparseLongArray rootToFiltered = ArrayNodeTranslatorBuilderOps.buildSparseIdMap(
             filteredNodeCount,
             highestRootMappedId,
             concurrency,
             filteredToRoot
         );
 
-        return new ArrayIdMap(filteredToRoot, rootToFiltered, filteredNodeCount, highestRootMappedId);
+        return new ArrayNodeTranslator(filteredToRoot, rootToFiltered, filteredNodeCount, highestRootMappedId);
     }
 }

@@ -40,6 +40,7 @@ import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.config.RandomGraphGeneratorConfig.AllowSelfLoops;
+import org.neo4j.gds.core.IdentityNodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.huge.HugeGraph;
 import org.neo4j.gds.core.loading.CSRGraphStoreUtil;
@@ -133,8 +134,8 @@ public final class RandomGraphGenerator {
         var specs = generateSpecs();
         return GraphFactory.create(
             specs.graphSchema(),
-            specs.idMap().nodeCount(),
-            specs.idMap().labelInformation(),
+            specs.nodeStore().nodeCount(),
+            specs.nodeStore().labelInformation(),
             specs.nodePropertyValues(),
             specs.relationships()
         );
@@ -145,8 +146,8 @@ public final class RandomGraphGenerator {
         return CSRGraphStoreUtil.createFromSchema(
             databaseId,
             specs.graphSchema(),
-            specs.idMap().nodeCount(),
-            specs.idMap().labelInformation(),
+            new IdentityNodeTranslator(nodeCount),
+            specs.nodeStore().labelInformation(),
             specs.nodePropertyValues()::get,
             (relationshipType) -> specs.relationships(),
             concurrency
@@ -167,11 +168,11 @@ public final class RandomGraphGenerator {
             generateNodes(nodesBuilder);
         }
 
-        var idMap = nodesBuilder.build().idMap();
-        var nodePropertiesAndSchema = generateNodeProperties(idMap.labelInformation());
+        var nodeStore = nodesBuilder.build().nodeStore();
+        var nodePropertiesAndSchema = generateNodeProperties(nodeStore.labelInformation());
 
         var relationshipsBuilder = GraphFactory.initRelationshipsBuilder()
-            .nodes(idMap)
+            .nodes(nodeStore)
             .relationshipType(relationshipType)
             .orientation(direction.toOrientation())
             .propertyConfigs(
@@ -202,7 +203,7 @@ public final class RandomGraphGenerator {
 
         return new RandomGraphSpecs(
             graphSchema,
-            idMap,
+            nodeStore,
             nodePropertiesAndSchema.nodeProperties(),
             relationships
         );

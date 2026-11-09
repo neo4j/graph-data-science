@@ -23,9 +23,14 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.core.IdentityNodeTranslator;
+import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.loading.NodeTranslatorBuilder;
 import org.neo4j.gds.core.loading.SingleLabelInformation;
 
-public class IdMaps {
+public final class NodeStores {
+    private NodeStores() {
+    }
+
     public static NodeStore identity(long nodeCount, LabelInformation labelInformation) {
         return NodeStore.of(new IdentityNodeTranslator(nodeCount), labelInformation);
     }
@@ -33,6 +38,20 @@ public class IdMaps {
     public static NodeStore identity(long nodeCount) {
         return NodeStore
             .of(new IdentityNodeTranslator(nodeCount), new SingleLabelInformation(nodeCount, NodeLabel.ALL_NODES));
+    }
+
+    public static NodeStore build(
+        NodeTranslatorBuilder nodeTranslatorBuilder,
+        LabelInformation.Builder labelInformationBuilder,
+        long highestNodeId,
+        Concurrency concurrency
+    ) {
+        var nodeTranslator = nodeTranslatorBuilder.build(highestNodeId, concurrency);
+        var labelInformation = labelInformationBuilder.build(
+            nodeTranslator.nodeCount(),
+            nodeTranslatorBuilder.labelKeyMapper(nodeTranslator)
+        );
+        return NodeStore.of(nodeTranslator, labelInformation);
     }
 
 

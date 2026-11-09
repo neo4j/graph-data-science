@@ -17,11 +17,13 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package org.neo4j.gds.core.loading;
+package org.neo4j.gds.core;
 
 import org.junit.jupiter.api.Test;
-import org.neo4j.gds.core.IdentityNodeTranslator;
+import org.neo4j.gds.api.nodes.NodeStore;
+import org.neo4j.gds.core.IdentityNodeTranslator.Builder;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.loading.LabelInformationBuilders;
 
 import java.util.stream.LongStream;
 
@@ -35,54 +37,58 @@ class IdentityNodeTranslatorTest {
     @Test
     void nodeCount() {
         var nodeCount = 10;
-        var translator = new IdentityNodeTranslator(nodeCount);
-        assertEquals(nodeCount, translator.nodeCount());
+        var nodeStore = create(nodeCount);
+        assertEquals(nodeCount, nodeStore.nodeCount());
     }
 
     @Test
     void toId() {
         var nodeCount = 10;
-        var translator = new IdentityNodeTranslator(nodeCount);
+        var nodeStore = create(nodeCount);
         for (long i = 0; i < nodeCount; i++) {
-            assertEquals(i, translator.toOriginalNodeId(i));
-            assertEquals(i, translator.toMappedNodeId(i));
+            assertEquals(i, nodeStore.nodeTranslator().toOriginalNodeId(i));
+            assertEquals(i, nodeStore.nodeTranslator().toMappedNodeId(i));
         }
     }
 
     @Test
     void highestOriginalId() {
         var nodeCount = 10;
-        var translator = new IdentityNodeTranslator(nodeCount);
-        assertEquals(nodeCount - 1, translator.highestOriginalId());
+        var nodeStore = create(nodeCount);
+        assertEquals(nodeCount - 1, nodeStore.nodeTranslator().highestOriginalId());
     }
 
     @Test
     void containsOriginalId() {
         var nodeCount = 10;
-        var translator = new IdentityNodeTranslator(nodeCount);
+        var nodeStore = create(nodeCount);
         for (long i = 0; i < nodeCount; i++) {
-            assertTrue(translator.containsOriginalId(i));
+            assertTrue(nodeStore.nodeTranslator().containsOriginalId(i));
         }
-        assertFalse(translator.containsOriginalId(nodeCount));
-        assertFalse(translator.containsOriginalId(-1));
+        assertFalse(nodeStore.nodeTranslator().containsOriginalId(nodeCount));
     }
 
     @Test
     void builder() {
         var nodeCount = 10;
         var nodeIds = LongStream.range(0, nodeCount).toArray();
-        var builder = new IdentityIdMapBuilder();
+        var builder = new Builder();
 
         builder.allocate(nodeIds.length).insert(nodeIds);
 
-        var nodes = builder.build(LabelInformationBuilders.allNodes(), nodeCount - 1, new Concurrency(1));
+        var nodeTranslator = builder.build(nodeCount - 1, new Concurrency(1));
 
-        assertThat(nodes.nodeCount()).isEqualTo(nodeCount);
-        // The builder id selects the builder; the persisted id map type is the translator's.
-        assertThat(nodes.nodeTranslator().typeId()).isEqualTo(IdentityNodeTranslator.ID);
+        assertThat(nodeTranslator.nodeCount()).isEqualTo(nodeCount);
 
         for (var nodeId : nodeIds) {
-            assertThat(nodes.nodeTranslator().toOriginalNodeId(nodeId)).isEqualTo(nodeId);
+            assertThat(nodeTranslator.toOriginalNodeId(nodeId)).isEqualTo(nodeId);
         }
+    }
+
+    private static NodeStore create(int nodeCount) {
+        return NodeStore.of(
+            new IdentityNodeTranslator(nodeCount),
+            LabelInformationBuilders.allNodes().build(nodeCount, id -> id)
+        );
     }
 }

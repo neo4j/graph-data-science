@@ -26,7 +26,7 @@ import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.DatabaseInfo.DatabaseLocation;
 import org.neo4j.gds.api.nodes.NodeTranslator;
-import org.neo4j.gds.core.loading.ArrayIdMapBuilder;
+import org.neo4j.gds.core.loading.ArrayNodeTranslatorBuilder;
 import tools.jackson.dataformat.csv.CsvMapper;
 
 import java.io.IOException;
@@ -56,7 +56,7 @@ class GraphInfoLoaderTest {
                 "inverseIndexedRelTypes",
                 "idMapBuilderType"
             ),
-            String.join(", ", "my-database", "LOCAL", "19", "1337", "REL;42", "REL;REL1", ArrayIdMapBuilder.ID)
+            String.join(", ", "my-database", "LOCAL", "19", "1337", "REL;42", "REL;REL1", ArrayNodeTranslatorBuilder.ID)
         );
         FileUtils.writeLines(graphInfoFile, lines);
 
@@ -67,7 +67,7 @@ class GraphInfoLoaderTest {
         assertThat(graphInfo.databaseInfo().databaseId()).isEqualTo(databaseId);
         assertThat(graphInfo.databaseInfo().databaseLocation()).isEqualTo(DatabaseLocation.LOCAL);
 
-        assertThat(graphInfo.idMapBuilderType()).isEqualTo(ArrayIdMapBuilder.ID);
+        assertThat(graphInfo.idMapBuilderType()).isEqualTo(ArrayNodeTranslatorBuilder.ID);
 
         assertThat(graphInfo.nodeCount()).isEqualTo(19L);
         assertThat(graphInfo.maxOriginalId()).isEqualTo(1337L);

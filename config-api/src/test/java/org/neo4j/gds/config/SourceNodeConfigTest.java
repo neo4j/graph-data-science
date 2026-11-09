@@ -44,9 +44,9 @@ class SourceNodeConfigTest {
         when(config.sourceNode()).thenReturn(new InputNode(100L));
 
         var graphStore = mock(GraphStore.class);
-        var idMap = mock(NodeStore.class);
+        var nodeStore = mock(NodeStore.class);
         var nodeTranslator = mock(NodeTranslator.class);
-        when(graphStore.nodes()).thenReturn(idMap);
+        when(graphStore.nodes()).thenReturn(nodeStore);
         when(graphStore.nodeTranslator()).thenReturn(nodeTranslator);
         when(nodeTranslator.containsOriginalId(anyLong())).thenReturn(false);
 
@@ -67,14 +67,14 @@ class SourceNodeConfigTest {
         when(config.sourceNode()).thenReturn(new InputNode(100L));
 
         var graphStore = mock(GraphStore.class);
-        var idMap = mock(NodeStore.class);
+        var nodeStore = mock(NodeStore.class);
         var nodeTranslator = mock(NodeTranslator.class);
-        when(graphStore.nodes()).thenReturn(idMap);
+        when(graphStore.nodes()).thenReturn(nodeStore);
         when(graphStore.nodeTranslator()).thenReturn(nodeTranslator);
         when(nodeTranslator.containsOriginalId(anyLong())).thenReturn(true);
         when(nodeTranslator.toMappedNodeId(anyLong())).thenReturn(0L);
         var labelInformation = mock(LabelInformation.class);
-        when(idMap.labelInformation()).thenReturn(labelInformation);
+        when(nodeStore.labelInformation()).thenReturn(labelInformation);
         when(labelInformation.nodeLabelsForNodeId(anyLong())).thenReturn(List.of(NodeLabel.of("Node")));
 
         doCallRealMethod().when(config).validateSourceNode(graphStore, List.of(NodeLabel.of("Node")), List.of());

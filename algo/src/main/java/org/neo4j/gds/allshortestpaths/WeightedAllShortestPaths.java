@@ -42,7 +42,7 @@ import static org.neo4j.gds.Converters.longToIntConsumer;
  * multi-source parallel dijkstra algorithm for computing the shortest path between
  * each pair of nodes.
  * <p>
- * Since all nodeId's have already been ordered by the idMap we can use an integer
+ * Since all nodeId's have already been ordered by the nodeStore we can use an integer
  * instead of a queue which just count's up for each startNodeId as long as it is
  * {@code < nodeCount}. Each thread tries to take one int from the counter at one time and
  * starts its computation on it.
@@ -130,7 +130,8 @@ public class WeightedAllShortestPaths extends MSBFSASPAlgorithm {
         @Override
         public void run() {
             int startNode;
-            while (outputStreamOpen && terminationFlag.running() && (startNode = counter.getAndIncrement()) < nodeCount) {
+            while (outputStreamOpen && terminationFlag
+                .running() && (startNode = counter.getAndIncrement()) < nodeCount) {
                 compute(startNode);
                 for (int i = 0; i < nodeCount; i++) {
                     var result = new AllShortestPathsStreamResult(
@@ -157,17 +158,18 @@ public class WeightedAllShortestPaths extends MSBFSASPAlgorithm {
                 final int node = queue.pop();
                 final double sourceDistance = distance[node];
                 threadLocalGraph.forEachRelationship(
-                        node,
-                        Double.NaN,
-                        longToIntConsumer((source, target, weight) -> {
-                            // relax
-                            final double targetDistance = weight + sourceDistance;
-                            if (targetDistance < distance[target]) {
-                                distance[target] = targetDistance;
-                                queue.set(target, targetDistance);
-                            }
-                            return true;
-                        }));
+                    node,
+                    Double.NaN,
+                    longToIntConsumer((source, target, weight) -> {
+                        // relax
+                        final double targetDistance = weight + sourceDistance;
+                        if (targetDistance < distance[target]) {
+                            distance[target] = targetDistance;
+                            queue.set(target, targetDistance);
+                        }
+                        return true;
+                    })
+                );
             }
         }
     }

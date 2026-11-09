@@ -36,16 +36,16 @@ class GraphWithIdMapTest {
         nodesBuilder.addNode(1337);
         nodesBuilder.addNode(42);
         nodesBuilder.addNode(7);
-        var idMap = nodesBuilder.build().idMap();
+        var nodeStore = nodesBuilder.build().nodeStore();
 
         var relationshipsBuilder = GraphFactory.initRelationshipsBuilder()
-            .nodes(idMap)
+            .nodes(nodeStore)
             .relationshipType(RelationshipType.of("REL"))
             .build();
         relationshipsBuilder.add(42, 1337);
         relationshipsBuilder.add(1337, 7);
 
-        return GraphWithIdMap.create(idMap, relationshipsBuilder.build());
+        return GraphWithIdMap.create(nodeStore, relationshipsBuilder.build());
     }
 
     @Test
@@ -54,16 +54,18 @@ class GraphWithIdMapTest {
         var graph = graphWithIdMap.graph();
         var nodeTranslator = graphWithIdMap.nodeTranslator();
 
-        assertThat(graph.nodeCount()).isEqualTo(graphWithIdMap.idMap().nodeCount()).isEqualTo(3);
+        assertThat(graph.nodeCount()).isEqualTo(graphWithIdMap.nodeStore().nodeCount()).isEqualTo(3);
         assertThat(graph.relationshipCount()).isEqualTo(2);
 
         Set<List<Long>> relationships = new HashSet<>();
         graph.forEachNode(nodeId -> {
             graph.forEachRelationship(nodeId, (source, target) -> {
-                relationships.add(List.of(
-                    nodeTranslator.toOriginalNodeId(source),
-                    nodeTranslator.toOriginalNodeId(target)
-                ));
+                relationships.add(
+                    List.of(
+                        nodeTranslator.toOriginalNodeId(source),
+                        nodeTranslator.toOriginalNodeId(target)
+                    )
+                );
                 return true;
             });
             return true;

@@ -33,7 +33,7 @@ import java.util.Random;
 import java.util.stream.Collectors;
 import java.util.stream.LongStream;
 
-class LazyIdMapBuilderTest {
+class LazyNodeTranslatorBuilderTest {
 
     @Test
     void parallelAddDuplicateNodes() {
@@ -68,13 +68,13 @@ class LazyIdMapBuilderTest {
 
         ParallelUtil.run(tasks);
 
-        var highLimitIdMap = lazyIdMapBuilder.build().idMap();
+        var highLimitNodeStore = lazyIdMapBuilder.build().nodeStore();
 
-        Assertions.assertThat(highLimitIdMap.nodeCount()).isLessThan(idCount);
+        Assertions.assertThat(highLimitNodeStore.nodeCount()).isLessThan(idCount);
 
-        for (int internalNodeId = 0; internalNodeId < highLimitIdMap.nodeCount(); internalNodeId++) {
+        for (int internalNodeId = 0; internalNodeId < highLimitNodeStore.nodeCount(); internalNodeId++) {
             Assertions
-                .assertThat(highLimitIdMap.nodeTranslator().toOriginalNodeId(internalNodeId))
+                .assertThat(highLimitNodeStore.nodeTranslator().toOriginalNodeId(internalNodeId))
                 .as("Internal node id %s is not mapped", internalNodeId)
                 .isNotEqualTo(0);
         }

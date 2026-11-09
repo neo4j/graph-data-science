@@ -20,14 +20,13 @@
 package org.neo4j.gds.core.loading;
 
 import org.neo4j.gds.api.NodeIdMapper;
-import org.neo4j.gds.api.nodes.NodeStore;
-import org.neo4j.gds.api.nodes.LabelInformation;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.paged.ShardedLongLongMap;
 
 import java.util.Locale;
 
-public final class ShardedIdMapBuilder implements IdMapBuilder {
+public final class ShardedNodeTranslatorBuilder implements NodeTranslatorBuilder {
 
     public static final String ID = "sharded";
 
@@ -37,28 +36,31 @@ public final class ShardedIdMapBuilder implements IdMapBuilder {
 
     private final ShardedLongLongMap.BatchedBuilder builder;
 
-    public static ShardedIdMapBuilder of(Concurrency concurrency) {
-        return new ShardedIdMapBuilder(concurrency);
+    public static ShardedNodeTranslatorBuilder of(Concurrency concurrency) {
+        return new ShardedNodeTranslatorBuilder(concurrency);
     }
 
-    private ShardedIdMapBuilder(Concurrency concurrency) {
+    private ShardedNodeTranslatorBuilder(Concurrency concurrency) {
         // overrideIds = true: the input batch is overwritten in place with the generated
         // dense ids so downstream label and property processing keys off the dense id.
         this.builder = ShardedLongLongMap.batchedBuilder(concurrency, true);
     }
 
     @Override
-    public IdMapAllocator allocate(int batchLength) {
+    public NodeTranslatorAllocator allocate(int batchLength) {
         return this.builder.prepareBatch(batchLength);
     }
 
     @Override
-    public NodeStore build(LabelInformation.Builder labelInformationBuilder, long highestNodeId, Concurrency concurrency) {
+    public NodeTranslator build(long highestNodeId, Concurrency concurrency) {
         var shardedMap = this.builder.build();
-        // Dense ids: the label keys (already dense intermediate ids) map to themselves, so the
-        // label bit sets can be built without remapping (see LabelInformation.Builder.IDENTITY).
-        var labelInformation = labelInformationBuilder.build(shardedMap.size(), NodeIdMapper.IDENTITY);
-        return NodeStore.of(new ShardedIdMap(shardedMap), labelInformation);
+        return new ShardedIdMap(shardedMap);
+    }
+
+    @Override
+    public NodeIdMapper labelKeyMapper(NodeTranslator nodeTranslator) {
+        // The allocator overwrites the batch with the mapped ids, so label keys are already mapped.
+        return NodeIdMapper.IDENTITY;
     }
 
     public static boolean isShardedIdMapType(String typeId) {

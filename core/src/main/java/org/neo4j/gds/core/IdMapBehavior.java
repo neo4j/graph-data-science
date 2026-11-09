@@ -23,13 +23,13 @@ import com.carrotsearch.hppc.BitSet;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.loading.FilteredIdMapFactory;
-import org.neo4j.gds.core.loading.IdMapBuilder;
+import org.neo4j.gds.core.loading.NodeTranslatorBuilder;
 import org.neo4j.gds.mem.MemoryEstimation;
 
 import java.util.Optional;
 
 public interface IdMapBehavior {
-    IdMapBuilder create(
+    NodeTranslatorBuilder create(
         Concurrency concurrency,
         Optional<Long> maxOriginalId,
         Optional<Long> nodeCount
@@ -43,7 +43,7 @@ public interface IdMapBehavior {
      *
      * @param id the id of the IdMapBuilder to create
      */
-    IdMapBuilder create(
+    NodeTranslatorBuilder create(
         String id,
         Concurrency concurrency,
         Optional<Long> maxOriginalId,

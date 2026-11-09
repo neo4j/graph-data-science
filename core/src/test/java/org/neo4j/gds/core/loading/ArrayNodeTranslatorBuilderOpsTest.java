@@ -19,27 +19,24 @@
  */
 package org.neo4j.gds.core.loading;
 
-import org.neo4j.gds.api.nodes.NodeStore;
-import org.neo4j.gds.api.nodes.LabelInformation;
+import org.junit.jupiter.api.Test;
+import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
-public interface IdMapBuilder {
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-    /**
-     * Instantiate an allocator that accepts exactly {@code batchLength} many original ids.
-     * <p>
-     * Calling {@link org.neo4j.gds.core.loading.IdMapAllocator#insert(long[])} on the
-     * returned allocator requires an array of length {@code batchLength}.
-     * <p>
-     * This method is thread-safe and intended to be called by multiple node importer threads.
-     *
-     * @return a non-thread-safe allocator for writing ids to the IdMap
-     */
-    IdMapAllocator allocate(int batchLength);
+class ArrayNodeTranslatorBuilderOpsTest {
 
-    NodeStore build(
-        LabelInformation.Builder labelInformationBuilder,
-        long highestNodeId,
-        Concurrency concurrency
-    );
+    @Test
+    void buildSparseIdMapWithPageSizeEntries() {
+        long nodeId = 4096; // equals the PAGE_SIZE in a HugeSparseLongArray
+        var hugeSparseLongArray = ArrayNodeTranslatorBuilderOps.buildSparseIdMap(
+            1,
+            nodeId,
+            new Concurrency(1),
+            HugeLongArray.of(nodeId)
+        );
+
+        assertTrue(hugeSparseLongArray.contains(nodeId));
+    }
 }

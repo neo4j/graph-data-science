@@ -95,7 +95,8 @@ public final class GraphImporter {
             concurrency,
             Tasks.leaf("Update aggregation", concurrency, taskVolume),
             Tasks.task(
-                "Build graph store", concurrency,
+                "Build graph store",
+                concurrency,
                 Tasks.leaf("Nodes", concurrency, 1),
                 Tasks.leaf("Relationships", concurrency, 1)
             )
@@ -127,7 +128,8 @@ public final class GraphImporter {
 
     /**
      * @param relationshipBufferSize capacity of each pooled relationships batch buffer, in relationships;
-     *                               see {@link org.neo4j.gds.core.loading.construction.RelationshipsBuilderBuilder#bufferSize(int)}
+     *                               see
+     *                               {@link org.neo4j.gds.core.loading.construction.RelationshipsBuilderBuilder#bufferSize(int)}
      */
     public GraphImporter(
         Log log,
@@ -284,17 +286,22 @@ public final class GraphImporter {
     ) {
         // only checking for size to avoid costly comparisons
         if (relImporter.propertyConfigs().size() != propertyCount) {
-            throw new IllegalArgumentException(String.format(
-                Locale.US,
-                "Unexpected relationship properties for relationships type `%s`. " +
-                    "Expected %s, but got %s.",
-                relImporter.relationshipType().name,
-                StringJoining.join(relImporter.propertyConfigs()
-                    .stream()
-                    .map(GraphFactory.PropertyConfig::propertyKey)),
-                StringJoining.join(
-                    StreamSupport.stream(relationshipProperties.propertyKeys().spliterator(), false))
-            ));
+            throw new IllegalArgumentException(
+                String.format(
+                    Locale.US,
+                    "Unexpected relationship properties for relationships type `%s`. " +
+                        "Expected %s, but got %s.",
+                    relImporter.relationshipType().name,
+                    StringJoining.join(
+                        relImporter.propertyConfigs()
+                            .stream()
+                            .map(GraphFactory.PropertyConfig::propertyKey)
+                    ),
+                    StringJoining.join(
+                        StreamSupport.stream(relationshipProperties.propertyKeys().spliterator(), false)
+                    )
+                )
+            );
         }
     }
 
@@ -346,15 +353,17 @@ public final class GraphImporter {
         validateRelTypes(graphStore.schema().relationshipSchema());
         progressTracker.endSubTask(/*Relationships*/);
 
-        log.info(StringFormatting.formatWithLocale(
-            "Imported Graph: {nodes: {count: %d, propertyCount: %d, labelCount: %d}, relationships: {count: %d, typeCount: %d, propertyCount: %d}}'",
-            graphStore.nodeCount(),
-            graphStore.nodePropertyKeys().size(),
-            graphStore.nodeLabels().size(),
-            graphStore.relationshipCount(),
-            graphStore.relationshipTypes().size(),
-            graphStore.relationshipPropertyKeys().size()
-        ));
+        log.info(
+            StringFormatting.formatWithLocale(
+                "Imported Graph: {nodes: {count: %d, propertyCount: %d, labelCount: %d}, relationships: {count: %d, typeCount: %d, propertyCount: %d}}'",
+                graphStore.nodeCount(),
+                graphStore.nodePropertyKeys().size(),
+                graphStore.nodeLabels().size(),
+                graphStore.relationshipCount(),
+                graphStore.relationshipTypes().size(),
+                graphStore.relationshipPropertyKeys().size()
+            )
+        );
 
         graphStoreCatalogService.set(this.config, graphStore);
 
@@ -382,21 +391,27 @@ public final class GraphImporter {
     private void validateRelTypes(RelationshipSchema relationshipSchema) {
         var unusedUndirectedTypes = notProjectedRelationshipTypes(relationshipSchema, undirectedRelationshipTypes);
         if (!unusedUndirectedTypes.isEmpty()) {
-            throw new IllegalArgumentException(String.format(
-                Locale.US,
-                "Specified undirectedRelationshipTypes `%s` were not projected in the graph. " + "Projected types are: `%s`.",
-                unusedUndirectedTypes,
-                StringJoining.join(relationshipSchema.availableTypes().stream().map(RelationshipType::name))
-            ));
+            throw new IllegalArgumentException(
+                String.format(
+                    Locale.US,
+                    "Specified undirectedRelationshipTypes `%s` were not projected in the graph. " +
+                        "Projected types are: `%s`.",
+                    unusedUndirectedTypes,
+                    StringJoining.join(relationshipSchema.availableTypes().stream().map(RelationshipType::name))
+                )
+            );
         }
         var unusedInverseTypes = notProjectedRelationshipTypes(relationshipSchema, inverseIndexedRelationshipTypes);
         if (!unusedInverseTypes.isEmpty()) {
-            throw new IllegalArgumentException(String.format(
-                Locale.US,
-                "Specified inverseIndexedRelationshipTypes `%s` were not projected in the graph. " + "Projected types are: `%s`.",
-                unusedInverseTypes,
-                StringJoining.join(relationshipSchema.availableTypes().stream().map(RelationshipType::name))
-            ));
+            throw new IllegalArgumentException(
+                String.format(
+                    Locale.US,
+                    "Specified inverseIndexedRelationshipTypes `%s` were not projected in the graph. " +
+                        "Projected types are: `%s`.",
+                    unusedInverseTypes,
+                    StringJoining.join(relationshipSchema.availableTypes().stream().map(RelationshipType::name))
+                )
+            );
         }
     }
 
@@ -405,7 +420,8 @@ public final class GraphImporter {
             return List.of();
         }
 
-        Set<String> typesInSchema = schema.availableTypes().stream()
+        Set<String> typesInSchema = schema.availableTypes()
+            .stream()
             .map(RelationshipType::name)
             .collect(Collectors.toSet());
 
@@ -419,8 +435,8 @@ public final class GraphImporter {
             .contains(
                 "*"
             )
-            ? UNDIRECTED
-            : NATURAL;
+                ? UNDIRECTED
+                : NATURAL;
 
         boolean indexInverse = inverseIndexedRelationshipTypes.contains(relType.name) || inverseIndexedRelationshipTypes
             .contains("*");
@@ -464,14 +480,14 @@ public final class GraphImporter {
     }
 
     private Nodes buildNodesWithProperties() {
-        var idMapAndProperties = this.idMapBuilder.build();
+        var nodeStoreAndProperties = this.idMapBuilder.build();
 
-        var idMap = idMapAndProperties.idMap();
-        var nodeSchema = idMapAndProperties.schema();
+        var nodeStore = nodeStoreAndProperties.nodeStore();
+        var nodeSchema = nodeStoreAndProperties.schema();
 
         this.graphSchemaBuilder.nodeSchema(nodeSchema);
 
-        return new Nodes(nodeSchema, idMap, idMapAndProperties.propertyStore());
+        return new Nodes(nodeSchema, nodeStore, nodeStoreAndProperties.propertyStore());
     }
 
     private RelationshipImportResult buildRelationshipsWithProperties() {

@@ -34,7 +34,7 @@ import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.io.file.GraphStoreToFileExporterParameters;
-import org.neo4j.gds.core.loading.ArrayIdMapBuilder;
+import org.neo4j.gds.core.loading.ArrayNodeTranslatorBuilder;
 import org.neo4j.gds.core.loading.Capabilities;
 import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
 import org.neo4j.gds.progress.registration.TaskRegistryFactory;
@@ -223,7 +223,7 @@ class CsvToGraphStoreImporterIntegrationTest {
 
     @ParameterizedTest
     @CsvSource({
-        ArrayIdMapBuilder.ID + "," + ArrayIdMapBuilder.ID,
+        ArrayNodeTranslatorBuilder.ID + "," + ArrayNodeTranslatorBuilder.ID,
         "highlimit,sharded"
     })
     void shouldConsiderIdMapBuilderType(String idMapBuilderType, String expectedTypeId) {

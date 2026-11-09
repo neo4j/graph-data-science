@@ -41,8 +41,8 @@ class ResultStoreRelationshipPropertiesExporterTest {
         var jobId = new JobId("test");
         var resultStore = new EphemeralResultStore();
         var graphStore = mock(GraphStore.class);
-        var idMap = mock(NodeStore.class);
-        when(graphStore.nodes()).thenReturn(idMap);
+        var nodeStore = mock(NodeStore.class);
+        when(graphStore.nodes()).thenReturn(nodeStore);
         var relationshipIterator = mock(CompositeRelationshipIterator.class);
         when(graphStore.getCompositeRelationshipIterator(any(), any())).thenReturn(relationshipIterator);
         new ResultStoreRelationshipPropertiesExporter(jobId, graphStore, resultStore)
