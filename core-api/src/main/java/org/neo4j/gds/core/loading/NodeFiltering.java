@@ -67,7 +67,7 @@ public final class NodeFiltering {
             filteredTranslator::toMappedNodeId
         );
 
-        var filteredRootNodeMapping = new FilteredRootNodeMapping(rootTranslator.nodeCount(), filteredTranslator);
+        var filteredRootNodeMapping = new FilteredRootNodeMapping(filterable.nodeCount(), filteredTranslator);
 
         return Optional.of(new FilteredNodes(filteredLabelInformation, filteredRootNodeMapping));
     }
