@@ -38,7 +38,7 @@ class CentralityStatisticsTest {
     @ValueSource(ints = {1, 4})
     void shouldSummarizeZeroScores(int concurrency) {
         var result = CentralityStatistics.centralityStatistics(
-            5, id -> 0.0, DefaultPool.INSTANCE, new Concurrency(concurrency), true
+            5, id -> 0.0, new Concurrency(concurrency), true
         );
 
         var summary = CentralityStatistics.centralitySummary(result.histogram(), result.success());
@@ -52,7 +52,7 @@ class CentralityStatisticsTest {
         // NaN marks excluded nodes, so only the three valid scores should contribute to the distribution.
         var scores = new double[]{Double.NaN, 0.5, 0.75, 1.0, Double.NaN};
         var result = CentralityStatistics.centralityStatistics(
-            scores.length, id -> scores[(int) id], DefaultPool.INSTANCE, new Concurrency(concurrency), true
+            scores.length, id -> scores[(int) id], new Concurrency(concurrency), true
         );
 
         assertThat(result.success()).isTrue();
@@ -68,7 +68,7 @@ class CentralityStatisticsTest {
     void shouldReturnEmptyDistributionWhenAllScoresAreNaN(int concurrency) {
         // Excluding every node leaves no scores to summarize, rather than a distribution of zero scores.
         var result = CentralityStatistics.centralityStatistics(
-            5, id -> Double.NaN, DefaultPool.INSTANCE, new Concurrency(concurrency), true
+            5, id -> Double.NaN, new Concurrency(concurrency), true
         );
 
         assertThat(result.success()).isTrue();
