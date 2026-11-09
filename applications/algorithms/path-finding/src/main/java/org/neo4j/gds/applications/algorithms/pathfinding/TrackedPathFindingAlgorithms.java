@@ -53,7 +53,7 @@ import org.neo4j.gds.pricesteiner.PrizeCollectingSteinerTreeResult;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.spanningtree.SpanningTree;
 import org.neo4j.gds.spanningtree.SpanningTreeBaseConfig;
-import org.neo4j.gds.steiner.SteinerTreeBaseConfig;
+import org.neo4j.gds.steiner.SteinerTreeParameters;
 import org.neo4j.gds.steiner.SteinerTreeResult;
 import org.neo4j.gds.traversal.RandomWalkBaseConfig;
 import org.neo4j.gds.traversal.TraversalParameters;
@@ -399,13 +399,11 @@ class TrackedPathFindingAlgorithms {
 
     public SteinerTreeResult steinerTree(
         Graph graph,
-        NodeTranslator nodeTranslator,
-        SteinerTreeBaseConfig configuration
+        RequestConfiguration requestConfiguration,
+        SteinerTreeParameters parameters
     ) {
-        var parameters = configuration.toParameters(nodeTranslator);
-
         var task = PathFindingAlgorithmTasks.steinerTree(parameters, graph);
-        var progressTracker = progressTrackerCreator.create(task, configuration);
+        var progressTracker = progressTrackerCreator.create(task, requestConfiguration);
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.steinerTree(

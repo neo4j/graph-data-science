@@ -320,7 +320,7 @@ public final class PathFindingAlgorithmsStreamModeBusinessFacade {
         return synchroniser.synchronise(
             () -> instrumentedPathFindingAlgorithms.steinerTree(
                 graphName,
-                configuration,
+                configurationConversions.steinerTree(configuration),
                 Optional.empty(),
                 new StreamResultRenderer<>(resultBuilder)
             )

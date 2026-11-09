@@ -239,7 +239,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
 
         var steinerTreeMutateStub = new LocalSteinerTreeMutateStub(
             genericStub,
-            mutateModeBusinessFacade,
+            modes.pathFinding().mutate(),
             estimationModeBusinessFacade
         );
 

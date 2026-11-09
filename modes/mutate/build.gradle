@@ -7,6 +7,7 @@ description = 'Neo4j Graph Data Science :: Mutate Mode'
 group = 'org.neo4j.gds'
 
 dependencies {
+    implementation project(':algo')
     implementation project(':algorithms-machinery')
     implementation project(':collections')
     implementation project(':config-api')

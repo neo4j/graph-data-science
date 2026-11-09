@@ -21,8 +21,8 @@ package org.neo4j.gds.procedures.algorithms.pathfinding.stubs;
 
 import org.neo4j.gds.applications.algorithms.machinery.MemoryEstimateResult;
 import org.neo4j.gds.applications.algorithms.pathfinding.PathFindingAlgorithmsEstimationModeBusinessFacade;
-import org.neo4j.gds.applications.algorithms.pathfinding.PathFindingAlgorithmsMutateModeBusinessFacade;
 import org.neo4j.gds.mem.MemoryEstimation;
+import org.neo4j.gds.modes.mutate.PathFindingMutateMode;
 import org.neo4j.gds.procedures.algorithms.pathfinding.SteinerMutateResult;
 import org.neo4j.gds.procedures.algorithms.stubs.GenericStub;
 import org.neo4j.gds.steiner.SteinerTreeMutateConfig;
@@ -33,16 +33,16 @@ import java.util.stream.Stream;
 public class LocalSteinerTreeMutateStub implements
     SteinerTreeMutateStub {
     private final GenericStub genericStub;
-    private final PathFindingAlgorithmsMutateModeBusinessFacade mutateModeBusinessFacade;
+    private final PathFindingMutateMode mutateMode;
     private final PathFindingAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade;
 
     public LocalSteinerTreeMutateStub(
         GenericStub genericStub,
-        PathFindingAlgorithmsMutateModeBusinessFacade mutateModeBusinessFacade,
+        PathFindingMutateMode mutateMode,
         PathFindingAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade
     ) {
         this.genericStub = genericStub;
-        this.mutateModeBusinessFacade = mutateModeBusinessFacade;
+        this.mutateMode = mutateMode;
         this.estimationModeBusinessFacade = estimationModeBusinessFacade;
     }
 
@@ -52,21 +52,21 @@ public class LocalSteinerTreeMutateStub implements
     }
 
     @Override
-    public MemoryEstimation getMemoryEstimation(String username, Map<String, Object> configuration) {
+    public MemoryEstimation getMemoryEstimation(String username, Map<String, Object> rawConfiguration) {
         return genericStub.getMemoryEstimation(
-            configuration,
+            rawConfiguration,
             SteinerTreeMutateConfig::of,
-            estimationModeBusinessFacade::steinerTree
+            configuration -> estimationModeBusinessFacade.steinerTree(configuration.applyRerouting())
         );
     }
 
     @Override
-    public Stream<MemoryEstimateResult> estimate(Object graphName, Map<String, Object> configuration) {
+    public Stream<MemoryEstimateResult> estimate(Object graphName, Map<String, Object> rawConfiguration) {
         return genericStub.estimate(
             graphName,
-            configuration,
+            rawConfiguration,
             SteinerTreeMutateConfig::of,
-            estimationModeBusinessFacade::steinerTree
+            configuration -> estimationModeBusinessFacade.steinerTree(configuration.applyRerouting())
         );
     }
 
@@ -78,7 +78,7 @@ public class LocalSteinerTreeMutateStub implements
             graphName,
             configuration,
             SteinerTreeMutateConfig::of,
-            mutateModeBusinessFacade::steinerTree,
+            mutateMode::steinerTree,
             resultBuilder
         );
     }

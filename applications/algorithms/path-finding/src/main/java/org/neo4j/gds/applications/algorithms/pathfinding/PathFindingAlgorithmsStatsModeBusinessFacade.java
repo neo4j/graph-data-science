@@ -185,7 +185,7 @@ public final class PathFindingAlgorithmsStatsModeBusinessFacade {
     ) {
         return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.steinerTree(
             graphName,
-            configuration,
+            configurationConversions.steinerTree(configuration),
             Optional.empty(),
             new StatsResultRenderer<>(resultBuilder)
         ));

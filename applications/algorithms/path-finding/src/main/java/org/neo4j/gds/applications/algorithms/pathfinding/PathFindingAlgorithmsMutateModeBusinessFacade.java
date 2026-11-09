@@ -44,7 +44,6 @@ import org.neo4j.gds.pathfinding.RandomWalkCountingNodeVisitsMutateStep;
 import org.neo4j.gds.pathfinding.SearchMutateStep;
 import org.neo4j.gds.pathfinding.ShortestPathMutateStep;
 import org.neo4j.gds.pathfinding.SpanningTreeMutateStep;
-import org.neo4j.gds.pathfinding.SteinerTreeMutateStep;
 import org.neo4j.gds.paths.astar.config.ShortestPathAStarMutateConfig;
 import org.neo4j.gds.paths.bellmanford.AllShortestPathsBellmanFordMutateConfig;
 import org.neo4j.gds.paths.bellmanford.BellmanFordResult;
@@ -58,8 +57,6 @@ import org.neo4j.gds.pcst.PCSTMutateConfig;
 import org.neo4j.gds.pricesteiner.PrizeCollectingSteinerTreeResult;
 import org.neo4j.gds.spanningtree.SpanningTree;
 import org.neo4j.gds.spanningtree.SpanningTreeMutateConfig;
-import org.neo4j.gds.steiner.SteinerTreeMutateConfig;
-import org.neo4j.gds.steiner.SteinerTreeResult;
 import org.neo4j.gds.traversal.RandomWalkMutateConfig;
 
 import java.util.Map;
@@ -410,28 +407,6 @@ public final class PathFindingAlgorithmsMutateModeBusinessFacade {
 
         return synchroniser.synchronise(
             () -> instrumentedPathFindingAlgorithms.spanningTree(
-                graphName,
-                configuration,
-                Optional.of(new MutateSideEffect<>(mutateStep)),
-                new MutateResultRenderer<>(configuration, resultBuilder)
-            )
-        );
-    }
-
-    public <RESULT> RESULT steinerTree(
-        GraphName graphName,
-        SteinerTreeMutateConfig configuration,
-        ResultBuilder<SteinerTreeMutateConfig, SteinerTreeResult, RESULT, RelationshipsWritten> resultBuilder
-    ) {
-        var mutateStep = new SteinerTreeMutateStep(
-            configuration.mutateRelationshipType(),
-            configuration.mutateProperty(),
-            configuration.sourceNode().node(),
-            mutateRelationshipService
-        );
-
-        return synchroniser.synchronise(
-            () -> instrumentedPathFindingAlgorithms.steinerTree(
                 graphName,
                 configuration,
                 Optional.of(new MutateSideEffect<>(mutateStep)),

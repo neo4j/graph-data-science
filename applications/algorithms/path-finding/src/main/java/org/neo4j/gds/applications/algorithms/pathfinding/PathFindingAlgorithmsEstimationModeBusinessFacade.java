@@ -292,13 +292,13 @@ public class PathFindingAlgorithmsEstimationModeBusinessFacade {
         SteinerTreeBaseConfig configuration,
         Object graphNameOrConfiguration
     ) {
-        var memoryEstimation = steinerTree(configuration);
+        var memoryEstimation = steinerTree(configuration.applyRerouting());
 
         return runEstimation(configuration, graphNameOrConfiguration, memoryEstimation);
     }
 
-    public MemoryEstimation steinerTree(SteinerTreeBaseConfig configuration) {
-        return new SteinerTreeMemoryEstimateDefinition(configuration.applyRerouting()).memoryEstimation();
+    public MemoryEstimation steinerTree(boolean applyRerouting) {
+        return new SteinerTreeMemoryEstimateDefinition(applyRerouting).memoryEstimation();
     }
 
     MemoryEstimation topologicalSort() {

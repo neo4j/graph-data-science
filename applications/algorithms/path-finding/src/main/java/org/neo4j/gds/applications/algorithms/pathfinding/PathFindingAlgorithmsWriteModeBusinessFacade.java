@@ -362,7 +362,7 @@ public final class PathFindingAlgorithmsWriteModeBusinessFacade {
         return synchroniser.synchronise(
             () -> instrumentedPathFindingAlgorithms.steinerTree(
                 graphName,
-                configuration,
+                configurationConversions.steinerTree(configuration),
                 Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
                 new WriteResultRenderer<>(configuration, resultBuilder)
             )

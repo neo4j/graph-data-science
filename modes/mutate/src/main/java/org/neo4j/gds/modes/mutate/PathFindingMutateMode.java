@@ -31,7 +31,10 @@ import org.neo4j.gds.applications.algorithms.pathfinding.InstrumentedPathFinding
 import org.neo4j.gds.applications.algorithms.pathfinding.PathFindingConfigurationConversions;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.pathfinding.SearchMutateStep;
+import org.neo4j.gds.pathfinding.SteinerTreeMutateStep;
 import org.neo4j.gds.paths.traverse.BfsMutateConfig;
+import org.neo4j.gds.steiner.SteinerTreeMutateConfig;
+import org.neo4j.gds.steiner.SteinerTreeResult;
 
 import java.util.Optional;
 
@@ -83,6 +86,28 @@ public final class PathFindingMutateMode {
             () -> instrumentedPathFindingAlgorithms.breadthFirstSearch(
                 graphName,
                 configurationConversions.breadthFirstSearch(configuration),
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
+    }
+
+    public <RESULT> RESULT steinerTree(
+        GraphName graphName,
+        SteinerTreeMutateConfig configuration,
+        ResultBuilder<SteinerTreeMutateConfig, SteinerTreeResult, RESULT, RelationshipsWritten> resultBuilder
+    ) {
+        var mutateStep = new SteinerTreeMutateStep(
+            configuration.mutateRelationshipType(),
+            configuration.mutateProperty(),
+            configuration.sourceNode().node(),
+            mutateRelationshipService
+        );
+
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.steinerTree(
+                graphName,
+                configurationConversions.steinerTree(configuration),
                 Optional.of(new MutateSideEffect<>(mutateStep)),
                 new MutateResultRenderer<>(configuration, resultBuilder)
             )
