@@ -25,6 +25,7 @@ import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.PropertyState;
 import org.neo4j.gds.api.properties.nodes.NodePropertyStore;
 import org.neo4j.gds.api.schema.NodeSchema;
+import org.neo4j.gds.core.IdentityNodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.core.loading.construction.NodeLabelToken;
@@ -61,7 +62,7 @@ public final class LazyIdMapBuilder implements PartialNodeTranslator {
             // identity inner builder keeps those two id spaces aligned; a reordering builder
             // (e.g. the array-based default under concurrency) would mis-attribute labels and
             // properties to the wrong nodes.
-            .idMapBuilderType(IdentityNodeTranslatorBuilder.ID)
+            .idMapBuilderType(IdentityNodeTranslator.Builder.ID)
             .concurrency(concurrency)
             .hasLabelInformation(hasLabelInformation)
             .deduplicateIds(false)

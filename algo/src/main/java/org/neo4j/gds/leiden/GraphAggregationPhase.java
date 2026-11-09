@@ -129,7 +129,16 @@ class GraphAggregationPhase {
         TerminationFlag terminationFlag,
         ProgressTracker progressTracker
     ) {
-        this(workingGraph, direction, communities, maxCommunityId, DefaultPool.INSTANCE, concurrency, terminationFlag, progressTracker);
+        this(
+            workingGraph,
+            direction,
+            communities,
+            maxCommunityId,
+            DefaultPool.INSTANCE,
+            concurrency,
+            terminationFlag,
+            progressTracker
+        );
     }
 
     GraphAggregationPhase(

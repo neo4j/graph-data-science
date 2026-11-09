@@ -49,7 +49,12 @@ class OpenGdsIdMapBehaviorTest {
                 ArrayNodeTranslatorBuilder.class
             ),
             Arguments
-                .of(NodeTranslator.NO_TYPE, Optional.empty(), Optional.empty(), GrowingArrayNodeTranslatorBuilder.class),
+                .of(
+                    NodeTranslator.NO_TYPE,
+                    Optional.empty(),
+                    Optional.empty(),
+                    GrowingArrayNodeTranslatorBuilder.class
+                ),
             Arguments.of(NodeTranslator.NO_TYPE, Optional.empty(), Optional.of(42L), ArrayNodeTranslatorBuilder.class)
         );
     }
