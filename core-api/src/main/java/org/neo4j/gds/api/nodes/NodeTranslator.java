@@ -24,7 +24,7 @@ import org.neo4j.gds.api.PartialNodeTranslator;
 /*
  * Bidirectional mapping between two id spaces.
  */
-public interface NodeTranslator extends PartialNodeTranslator {
+public interface NodeTranslator extends PartialNodeTranslator, OriginalIdSpace {
     /**
      * Defines the value for unmapped ids
      */
@@ -46,13 +46,6 @@ public interface NodeTranslator extends PartialNodeTranslator {
     long nodeCount();
 
     /**
-     * The highest id that is mapped in this id mapping.
-     * <p>
-     * The value is the upper bound of the original node id space.
-     */
-    long highestOriginalId();
-
-    /**
      * Returns the original node id for the given mapped node id.
      * The original node id is typically the Neo4j node id.
      *
@@ -66,8 +59,6 @@ public interface NodeTranslator extends PartialNodeTranslator {
      * Maps an original node id to a mapped node id.
      * In case of nested id maps, the mapped node id
      * is always in the space of the innermost mapping.
-     *
-     * @param originalNodeId must be smaller or equal to the id returned by {@link #highestOriginalId()}
      */
     long toMappedNodeId(long originalNodeId);
 
