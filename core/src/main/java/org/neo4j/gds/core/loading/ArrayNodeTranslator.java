@@ -21,16 +21,26 @@ package org.neo4j.gds.core.loading;
 
 import com.carrotsearch.hppc.BitSet;
 import com.carrotsearch.hppc.BitSetIterator;
+import org.jetbrains.annotations.NotNull;
+import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.FilterableNodeTranslator;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
+import org.neo4j.gds.collections.cursor.HugeCursor;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.hsa.HugeSparseCollections;
 import org.neo4j.gds.collections.hsa.HugeSparseLongArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.concurrency.DefaultPool;
+import org.neo4j.gds.core.concurrency.ParallelUtil;
+import org.neo4j.gds.core.loading.construction.NodesBuilder;
 import org.neo4j.gds.mem.Estimate;
 import org.neo4j.gds.mem.MemoryEstimation;
 import org.neo4j.gds.mem.MemoryEstimations;
 import org.neo4j.gds.mem.MemoryRange;
+
+import java.util.OptionalLong;
+import java.util.stream.LongStream;
 
 /**
  * This is basically a long to int mapper. It sorts the id's in ascending order so its
@@ -139,5 +149,84 @@ public class ArrayNodeTranslator implements FilterableNodeTranslator {
             filteredNodeCount,
             highestRootMappedId
         );
+    }
+
+    static NodeStore build(
+        HugeLongArray internalToOriginalIds,
+        long nodeCount,
+        LabelInformation.Builder labelInformationBuilder,
+        long highestNodeId,
+        Concurrency concurrency
+    ) {
+        if (highestNodeId == NodesBuilder.UNKNOWN_MAX_ID) {
+            highestNodeId = findMaxNodeId(internalToOriginalIds).orElse(NodesBuilder.UNKNOWN_MAX_ID);
+        }
+
+        HugeSparseLongArray originalToInternalIds = buildSparseIdMap(
+            nodeCount,
+            highestNodeId,
+            concurrency,
+            internalToOriginalIds
+        );
+
+        var nodeTranslator = new ArrayIdMap(
+            internalToOriginalIds,
+            originalToInternalIds,
+            nodeCount,
+            highestNodeId
+        );
+        var labelInformation = labelInformationBuilder.build(nodeCount, originalToInternalIds::get);
+
+        return NodeStore.of(nodeTranslator, labelInformation);
+    }
+
+    private static OptionalLong findMaxNodeId(HugeLongArray nodeIds) {
+        var nodeCount = nodeIds.size();
+        return LongStream
+            .range(0, nodeCount)
+            .parallel()
+            .map(nodeIds::get)
+            .max();
+    }
+
+    @NotNull
+    static HugeSparseLongArray buildSparseIdMap(
+        long nodeCount,
+        long highestNodeId,
+        Concurrency concurrency,
+        HugeLongArray graphIds
+    ) {
+        HugeSparseLongArray.Builder idMapBuilder = HugeSparseLongArray.builder(
+            NodeTranslator.NOT_FOUND,
+            // We need to allocate space for `highestNode + 1` since we
+            // need to be able to store a node with `id = highestNodeId`.
+            highestNodeId + 1
+        );
+        ParallelUtil.readParallel(
+            concurrency,
+            nodeCount,
+            DefaultPool.INSTANCE,
+            (start, end) -> addNodes(graphIds, idMapBuilder, start, end)
+        );
+        return idMapBuilder.build();
+    }
+
+    private static void addNodes(
+        HugeLongArray graphIds,
+        HugeSparseLongArray.Builder builder,
+        long startNode,
+        long endNode
+    ) {
+        try (HugeCursor<long[]> cursor = graphIds.initCursor(graphIds.newCursor(), startNode, endNode)) {
+            while (cursor.next()) {
+                long[] array = cursor.array;
+                int offset = cursor.offset;
+                int limit = cursor.limit;
+                long internalId = cursor.base + offset;
+                for (int i = offset; i < limit; ++i, ++internalId) {
+                    builder.set(array[i], internalId);
+                }
+            }
+        }
     }
 }

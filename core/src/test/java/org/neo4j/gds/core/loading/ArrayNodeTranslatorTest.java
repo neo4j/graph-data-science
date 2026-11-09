@@ -25,6 +25,7 @@ import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.nodes.NodeStore;
+import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.ImmutableGraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -174,5 +175,18 @@ class ArrayNodeTranslatorTest {
         );
 
         return NodeStore.of(nodeTranslator, labelBuilder.build(nodeTranslator));
+    }
+
+    @Test
+    void buildSparseIdMapWithPageSizeEntries() {
+        long nodeId = 4096; // equals the PAGE_SIZE in a HugeSparseLongArray
+        var hugeSparseLongArray = ArrayIdMap.buildSparseIdMap(
+            1,
+            nodeId,
+            new Concurrency(1),
+            HugeLongArray.of(nodeId)
+        );
+
+        assertThat(hugeSparseLongArray.contains(nodeId)).isTrue();
     }
 }
