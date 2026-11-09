@@ -19,8 +19,8 @@
  */
 package org.neo4j.gds.projection;
 
-import com.carrotsearch.hppc.LongHashSet;
-import com.carrotsearch.hppc.LongSet;
+import com.carrotsearch.hppc.IntCollection;
+import com.carrotsearch.hppc.IntHashSet;
 import org.neo4j.gds.core.loading.NodeLabelTokenSet;
 import org.neo4j.gds.core.loading.NodesBatchBuffer;
 import org.neo4j.storageengine.api.LongReference;
@@ -32,17 +32,17 @@ public final class BufferedNodeConsumer implements StoreScanner.RecordConsumer<N
     private final NodesBatchBuffer<Reference> buffer;
 
     private final long maxOriginalId;
-    private final LongSet nodeLabelIds;
+    private final IntCollection nodeLabelIds;
     private final boolean readProperty;
 
     public static BufferedNodeConsumer of(int capacity, long maxOriginalId) {
-        return of(capacity, maxOriginalId, new LongHashSet(), false, false);
+        return of(capacity, maxOriginalId, new IntHashSet(), false, false);
     }
 
     public static BufferedNodeConsumer of(
         int capacity,
         long maxOriginalId,
-        LongSet nodeLabelIds,
+        IntCollection nodeLabelIds,
         boolean hasLabelInformation,
         boolean readProperty
     ) {
@@ -53,9 +53,9 @@ public final class BufferedNodeConsumer implements StoreScanner.RecordConsumer<N
     private BufferedNodeConsumer(
         NodesBatchBuffer<Reference> buffer,
         long maxOriginalId,
-        LongSet nodeLabelIds,
+        IntCollection nodeLabelIds,
         boolean readProperty
-        ) {
+    ) {
         this.buffer = buffer;
         this.maxOriginalId = maxOriginalId;
         this.nodeLabelIds = nodeLabelIds;
@@ -84,7 +84,7 @@ public final class BufferedNodeConsumer implements StoreScanner.RecordConsumer<N
             boolean atLeastOneLabelFound = false;
             var labels = record.labels();
             for (int i = 0; i < labels.length(); i++) {
-                long l = labels.get(i);
+                int l = labels.get(i);
                 if (!nodeLabelIds.contains(l) && !nodeLabelIds.contains(TokenConstants.ANY_LABEL)) {
                     labels.ignore(i);
                 } else {

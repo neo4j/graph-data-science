@@ -19,7 +19,7 @@
  */
 package org.neo4j.gds.projection;
 
-import com.carrotsearch.hppc.LongSet;
+import com.carrotsearch.hppc.IntCollection;
 import org.jetbrains.annotations.Nullable;
 import org.neo4j.gds.core.loading.AdjacencyBuffer;
 import org.neo4j.gds.core.loading.NodeImporter;
@@ -38,7 +38,7 @@ public final class NodesScannerTask extends StatementAction implements RecordSca
     private final TerminationFlag terminationFlag;
     private final StoreScanner<NodeReference> scanner;
     private final long maxOriginalId;
-    private final LongSet labels;
+    private final IntCollection labels;
     private final int taskIndex;
     private final ProgressTracker progressTracker;
     private final NodeImporter importer;
@@ -51,7 +51,7 @@ public final class NodesScannerTask extends StatementAction implements RecordSca
         TerminationFlag terminationFlag,
         StoreScanner<NodeReference> scanner,
         long maxOriginalId,
-        LongSet labels,
+        IntCollection labels,
         int taskIndex,
         ProgressTracker progressTracker,
         NodeImporter importer,
@@ -138,7 +138,7 @@ public final class NodesScannerTask extends StatementAction implements RecordSca
         TransactionContext tx,
         StoreScanner<NodeReference> scanner,
         long maxOriginalId,
-        LongSet labels,
+        IntCollection labels,
         ProgressTracker progressTracker,
         NodeImporter nodeImporter,
         @Nullable NativeNodePropertyImporter nodePropertyImporter,
@@ -160,7 +160,7 @@ public final class NodesScannerTask extends StatementAction implements RecordSca
         private final TransactionContext tx;
         private final StoreScanner<NodeReference> scanner;
         private final long maxOriginalId;
-        private final LongSet labels;
+        private final IntCollection labels;
         private final ProgressTracker progressTracker;
         private final NodeImporter nodeImporter;
         private final NativeNodePropertyImporter nodePropertyImporter;
@@ -170,7 +170,7 @@ public final class NodesScannerTask extends StatementAction implements RecordSca
             TransactionContext tx,
             StoreScanner<NodeReference> scanner,
             long maxOriginalId,
-            LongSet labels,
+            IntCollection labels,
             ProgressTracker progressTracker,
             NodeImporter nodeImporter,
             @Nullable NativeNodePropertyImporter nodePropertyImporter,

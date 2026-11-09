@@ -162,8 +162,6 @@ public final class GraphDimensionsReader extends StatementFunction<GraphDimensio
             .relCountUpperBound(relCountUpperBound)
             .relationshipCounts(relationshipCounts)
             .highestRelationshipId(allRelationshipsCount)
-            .nodeLabelTokens(labelTokenNodeLabelMappings.keys())
-            .relationshipTypeTokens(typeTokenRelTypeMappings.keys())
             .tokenNodeLabelMapping(labelTokenNodeLabelMappings.mappings())
             .tokenRelationshipTypeMapping(typeTokenRelTypeMappings.mappings())
             .nodePropertyTokens(nodePropertyTokens)

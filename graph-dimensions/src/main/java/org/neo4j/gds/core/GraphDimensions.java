@@ -19,13 +19,15 @@
  */
 package org.neo4j.gds.core;
 
+import com.carrotsearch.hppc.IntCollection;
+import com.carrotsearch.hppc.IntHashSet;
 import com.carrotsearch.hppc.IntObjectAssociativeContainer;
 import com.carrotsearch.hppc.IntObjectHashMap;
 import com.carrotsearch.hppc.IntObjectMap;
-import com.carrotsearch.hppc.LongSet;
 import com.carrotsearch.hppc.ObjectIntHashMap;
 import com.carrotsearch.hppc.ObjectIntMap;
 import com.carrotsearch.hppc.cursors.IntObjectCursor;
+import com.carrotsearch.hppc.procedures.IntProcedure;
 import org.jetbrains.annotations.Nullable;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
@@ -37,6 +39,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Spliterators;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
@@ -48,8 +51,6 @@ public record GraphDimensions(
     long relCountUpperBound,
     Map<RelationshipType, Long> relationshipCounts,
     long highestRelationshipId,           // upper bound: the kernel API may count relationships we don't load
-    @Nullable LongSet nodeLabelTokens,
-    @Nullable LongSet relationshipTypeTokens,
     @Nullable IntObjectMap<List<NodeLabel>> tokenNodeLabelMapping,
     @Nullable IntObjectMap<List<RelationshipType>> tokenRelationshipTypeMapping,
     Map<String, Integer> nodePropertyTokens,
@@ -63,6 +64,39 @@ public record GraphDimensions(
     public static final int NO_SUCH_LABEL = -2;
     public static final int NO_SUCH_RELATIONSHIP_TYPE = -2;
     public static final int IGNORE = -4;
+
+    private static IntCollection tokens(IntCollection from, int allToken) {
+        var keys = new IntHashSet(from.size());
+        AtomicBoolean hasOnlyAllToken = new AtomicBoolean(true);
+        from.forEach((IntProcedure) cursor -> {
+            keys.add(cursor);
+            var isAllToken = cursor == allToken;
+            hasOnlyAllToken.set(isAllToken);
+        });
+        if (hasOnlyAllToken.get()) return new IntHashSet();
+        return keys;
+    }
+
+    /**
+     * @return A collection with distinct node label tokens; empty means only the ANY_LABEL token was present.
+     * Will return {@code null} if there is no {@code tokenNodeLabelMapping}.
+     * I don't know why; different users of {@code tokenRelationshipTypeMapping} seem to expect different semantics.
+     */
+    @Nullable public IntCollection nodeLabelTokens() {
+        return tokenNodeLabelMapping == null ? null : tokens(tokenNodeLabelMapping.keys(), ANY_LABEL);
+    }
+
+    /**
+     * @return A collection with distinct relationship type tokens; empty means only the ANY_RELATIONSHIP_TYPE token was present.
+     * Will return {@code null} if there is no {@code tokenRelationshipTypeMapping}.
+     * I don't know why; different users of {@code tokenRelationshipTypeMapping} seem to expect different semantics.
+     */
+    @Nullable public IntCollection relationshipTypeTokens() {
+        return tokenRelationshipTypeMapping == null ? null : tokens(
+            tokenRelationshipTypeMapping.keys(),
+            ANY_RELATIONSHIP_TYPE
+        );
+    }
 
     public Collection<NodeLabel> availableNodeLabels() {
         var nodeLabelsIterator = Optional.ofNullable(tokenNodeLabelMapping())
@@ -140,8 +174,6 @@ public record GraphDimensions(
         private long relCountUpperBound = 0L;
         private Map<RelationshipType, Long> relationshipCounts = new LinkedHashMap<>();
         private @Nullable Long highestRelationshipId;           // default: relCountUpperBound
-        private @Nullable LongSet nodeLabelTokens;
-        private @Nullable LongSet relationshipTypeTokens;
         private @Nullable IntObjectMap<List<NodeLabel>> tokenNodeLabelMapping;
         private @Nullable IntObjectMap<List<RelationshipType>> tokenRelationshipTypeMapping;
         private Map<String, Integer> nodePropertyTokens = new LinkedHashMap<>();
@@ -158,8 +190,6 @@ public record GraphDimensions(
             this.relCountUpperBound = other.relCountUpperBound();
             this.relationshipCounts = other.relationshipCounts();
             this.highestRelationshipId = other.highestRelationshipId();
-            this.nodeLabelTokens = other.nodeLabelTokens();
-            this.relationshipTypeTokens = other.relationshipTypeTokens();
             this.tokenNodeLabelMapping = other.tokenNodeLabelMapping();
             this.tokenRelationshipTypeMapping = other.tokenRelationshipTypeMapping();
             this.nodePropertyTokens = other.nodePropertyTokens();
@@ -176,8 +206,6 @@ public record GraphDimensions(
         public Builder relCountUpperBound(long v) { this.relCountUpperBound = v; return this; }
         public Builder relationshipCounts(Map<RelationshipType, Long> v) { this.relationshipCounts = v; return this; }
         public Builder highestRelationshipId(long v) { this.highestRelationshipId = v; return this; }
-        public Builder nodeLabelTokens(@Nullable LongSet v) { this.nodeLabelTokens = v; return this; }
-        public Builder relationshipTypeTokens(@Nullable LongSet v) { this.relationshipTypeTokens = v; return this; }
         public Builder tokenNodeLabelMapping(@Nullable IntObjectMap<List<NodeLabel>> v) { this.tokenNodeLabelMapping = v; return this; }
         public Builder tokenRelationshipTypeMapping(@Nullable IntObjectMap<List<RelationshipType>> v) { this.tokenRelationshipTypeMapping = v; return this; }
         public Builder nodePropertyTokens(Map<String, Integer> v) { this.nodePropertyTokens = v; return this; }
@@ -199,8 +227,6 @@ public record GraphDimensions(
                 relCountUpperBound,
                 relationshipCounts,
                 highestRelationshipId != null ? highestRelationshipId : relCountUpperBound,
-                nodeLabelTokens,
-                relationshipTypeTokens,
                 tokenNodeLabelMapping,
                 tokenRelationshipTypeMapping,
                 nodePropertyTokens,

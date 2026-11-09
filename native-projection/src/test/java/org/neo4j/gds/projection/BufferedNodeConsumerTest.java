@@ -19,7 +19,7 @@
  */
 package org.neo4j.gds.projection;
 
-import com.carrotsearch.hppc.LongHashSet;
+import com.carrotsearch.hppc.IntHashSet;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.core.loading.NodeLabelTokenSet;
 import org.neo4j.storageengine.api.LongReference;
@@ -58,7 +58,7 @@ class BufferedNodeConsumerTest {
         var nodesBatchBuffer = BufferedNodeConsumer.of(
             3,
             42,
-            LongHashSet.from(0),
+            IntHashSet.from(0),
             true,
             false
         );
