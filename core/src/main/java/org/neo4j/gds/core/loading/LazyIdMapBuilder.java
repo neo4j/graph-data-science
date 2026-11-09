@@ -129,7 +129,7 @@ public final class LazyIdMapBuilder implements PartialNodeTranslator {
         return !isEmpty.getAcquire();
     }
 
-    public record ShardedIdMapAndProperties(
+    public record NodeStoreAndProperties(
         NodeStore nodeStore,
         NodeSchema schema,
         NodePropertyStore propertyStore
@@ -162,7 +162,7 @@ public final class LazyIdMapBuilder implements PartialNodeTranslator {
         var identityNodeStore = nodes.nodeStore();
         var nodeStore = NodeStore.of(new ShardedIdMap(shardedIdMap), identityNodeStore.labelInformation());
 
-        return new ShardedIdMapAndProperties(
+        return new NodeStoreAndProperties(
             nodeStore,
             nodes.schema(),
             nodes.properties()

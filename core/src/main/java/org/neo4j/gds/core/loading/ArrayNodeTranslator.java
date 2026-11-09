@@ -149,7 +149,7 @@ public class ArrayNodeTranslator implements FilterableNodeTranslator {
         );
     }
 
-    static ArrayIdMap of(
+    static ArrayNodeTranslator of(
         HugeLongArray internalToOriginalIds,
         long nodeCount,
         long highestNodeId,
@@ -166,7 +166,7 @@ public class ArrayNodeTranslator implements FilterableNodeTranslator {
             internalToOriginalIds
         );
 
-        return new ArrayIdMap(
+        return new ArrayNodeTranslator(
             internalToOriginalIds,
             originalToInternalIds,
             nodeCount,

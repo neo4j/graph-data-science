@@ -180,7 +180,7 @@ class ArrayNodeTranslatorTest {
     @Test
     void buildSparseIdMapWithPageSizeEntries() {
         long nodeId = 4096; // equals the PAGE_SIZE in a HugeSparseLongArray
-        var hugeSparseLongArray = ArrayIdMap.buildSparseIdMap(
+        var hugeSparseLongArray = ArrayNodeTranslator.buildSparseIdMap(
             1,
             nodeId,
             new Concurrency(1),
