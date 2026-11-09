@@ -22,6 +22,7 @@ package org.neo4j.gds.core.loading;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.nodes.FilterableNodeTranslator;
 import org.neo4j.gds.api.nodes.LabelInformation;
+import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.core.concurrency.Concurrency;
@@ -35,17 +36,18 @@ public final class NodeFiltering {
     }
 
     public static Optional<FilteredNodes> filterByLabels(
-        LabelInformation rootNodeLabels,
-        NodeTranslator rootTranslator,
+        NodeStore rootNodes,
         Collection<NodeLabel> nodeLabels,
         Concurrency concurrency
     ) {
+        var rootTranslator = rootNodes.nodeTranslator();
         if (!(rootTranslator instanceof FilterableNodeTranslator filterable)) {
             throw new UnsupportedOperationException(
-                "This id map does not support label filtering: " + rootTranslator.typeId()
+                "This node translator does not support label filtering: " + rootTranslator.typeId()
             );
         }
 
+        var rootNodeLabels = rootNodes.labelInformation();
         rootNodeLabels.validateNodeLabelFilter(nodeLabels);
 
         if (rootNodeLabels.isEmpty()) {
@@ -67,35 +69,15 @@ public final class NodeFiltering {
 
         var filteredRootNodeMapping = new FilteredRootNodeMapping(rootTranslator.nodeCount(), filteredTranslator);
 
-        var filteredNodes = new FilteredNodes(
-            filteredTranslator.nodeCount(),
-            filteredLabelInformation,
-            filteredRootNodeMapping
-        );
-
-        return Optional.of(filteredNodes);
+        return Optional.of(new FilteredNodes(filteredLabelInformation, filteredRootNodeMapping));
     }
 
-    public static final class FilteredRootNodeMapping implements RootNodeMapping {
-        private final long rootNodeCount;
-        private final NodeTranslator filteredTranslator;
-
-        FilteredRootNodeMapping(
-            long rootNodeCount,
-            NodeTranslator filteredTranslator
-        ) {
-            this.rootNodeCount = rootNodeCount;
-            this.filteredTranslator = filteredTranslator;
-        }
+    private record FilteredRootNodeMapping(long rootNodeCount, NodeTranslator filteredTranslator)
+        implements RootNodeMapping {
 
         @Override
         public long nodeCount() {
             return filteredTranslator.nodeCount();
-        }
-
-        @Override
-        public long rootNodeCount() {
-            return rootNodeCount;
         }
 
         @Override
@@ -114,10 +96,14 @@ public final class NodeFiltering {
         }
     }
 
-    public record FilteredNodes(
-        long nodeCount,
-        LabelInformation nodeLabels,
-        RootNodeMapping rootNodeMapping
-    ) {
+    /**
+     * The nodes of a label-filtered graph: label information keyed by filtered
+     * node ids and the mapping between filtered and root node ids.
+     */
+    public record FilteredNodes(LabelInformation labelInformation, RootNodeMapping rootNodeMapping) {
+
+        public long nodeCount() {
+            return rootNodeMapping.nodeCount();
+        }
     }
 }

@@ -20,7 +20,6 @@
 package org.neo4j.gds.procedures.algorithms.embeddings;
 
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValuesAdapter;
 import org.neo4j.gds.applications.algorithms.machinery.StreamResultBuilder;
@@ -57,7 +56,7 @@ class GraphSageResultBuilderForStreamMode implements
         );
 
         return LongStream
-            .range(NodeStore.START_NODE_ID, nodeTranslator.nodeCount())
+            .range(NodeTranslator.START_NODE_ID, nodeTranslator.nodeCount())
             .mapToObj(
                 nodeId -> new DefaultNodeEmbeddingsStreamResult(
                     nodeTranslator.toOriginalNodeId(nodeId),

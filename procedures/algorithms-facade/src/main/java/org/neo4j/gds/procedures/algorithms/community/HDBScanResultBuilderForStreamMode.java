@@ -20,7 +20,6 @@
 package org.neo4j.gds.procedures.algorithms.community;
 
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.machinery.StreamResultBuilder;
 import org.neo4j.gds.hdbscan.Labels;
@@ -45,7 +44,7 @@ class HDBScanResultBuilderForStreamMode implements StreamResultBuilder<Labels, H
         var labels = result.get().labels();
 
         return LongStream
-            .range(NodeStore.START_NODE_ID, nodeTranslator.nodeCount())
+            .range(NodeTranslator.START_NODE_ID, nodeTranslator.nodeCount())
             .mapToObj(
                 nodeId -> new HDBScanStreamResult(
                     nodeTranslator.toOriginalNodeId(nodeId),

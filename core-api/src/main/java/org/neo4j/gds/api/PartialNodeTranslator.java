@@ -19,16 +19,15 @@
  */
 package org.neo4j.gds.api;
 
-
 /**
  * This interface describes the id mapping needed for relationship loading. It is separate
- * from {@link org.neo4j.gds.api.nodes.IdMap}, so implementations that are only used for
- * relationship loading do not need to implement the full id map. A complete id map can be
+ * from {@link org.neo4j.gds.api.nodes.NodeTranslator}, so implementations that are only used for
+ * relationship loading do not need to implement the full node translator. A node id mapper can be
  * adapted via {@link #of(NodeIdMapper, long)}. It is also used for deferred node building
  * completion, to start loading relationships before node loading is finalized.
- * For this reason, the node count from a PartialIdMap may not be reliable for all use
+ * For this reason, the node count from a PartialNodeTranslator may not be reliable for all use
  * cases. When doing node and relationship loading at the same time, caller should check
- * whether the PartialIdMap is finalized and interpret the node count accordingly.
+ * whether the PartialNodeTranslator is finalized and interpret the node count accordingly.
  */
 public interface PartialNodeTranslator {
 
@@ -38,19 +37,19 @@ public interface PartialNodeTranslator {
      * is always in the space of the innermost mapping.
      *
      * @param originalNodeId must be smaller or equal to the id returned by
-     *                       {@link org.neo4j.gds.api.nodes.IdMap#highestOriginalId}
+     *                       {@link org.neo4j.gds.api.nodes.NodeTranslator#highestOriginalId}
      */
     long toMappedNodeId(long originalNodeId);
 
     /**
      * Number of nodes, used to size the loaded relationships.
-     * May return 0 if the PartialIdMap has not yet been finalized.
+     * May return 0 if the PartialNodeTranslator has not yet been finalized.
      * If this matters, use {@code isFinalized()} to check.
      */
     long nodeCount();
 
     /**
-     * Whether the PartialIdMap has been finalized such that the {@code nodeCount()} is reliable.
+     * Whether the PartialNodeTranslator has been finalized such that the {@code nodeCount()} is reliable.
      * Most implementations are finalized, only the LazyIdMapBuilder implementation may be not finalized.
      */
     default boolean isFinalized() {
@@ -58,8 +57,8 @@ public interface PartialNodeTranslator {
     }
 
     /**
-     * Creates a finalized PartialIdMap from a node id mapper and a fixed node count.
-     * This is used to load relationships against a complete id map.
+     * Creates a finalized PartialNodeTranslator from a node id mapper and a fixed node count.
+     * This is used to load relationships against a complete node translator.
      *
      * @param mapper    maps original node ids into the space of the innermost mapping,
      *                  see {@link #toMappedNodeId(long)}

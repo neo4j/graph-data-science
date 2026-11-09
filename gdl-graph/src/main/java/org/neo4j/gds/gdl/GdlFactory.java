@@ -31,6 +31,7 @@ import org.neo4j.gds.api.DatabaseInfo.DatabaseLocation;
 import org.neo4j.gds.api.DefaultValue;
 import org.neo4j.gds.api.nodeproperties.ValueType;
 import org.neo4j.gds.api.nodes.NodeStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.schema.Direction;
 import org.neo4j.gds.api.schema.MutableGraphSchema;
 import org.neo4j.gds.api.schema.MutableRelationshipSchema;
@@ -143,7 +144,7 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
             graphDimensions,
             databaseInfo,
             capabilities,
-            idMapBuilderType.orElse(NodeStore.NO_TYPE)
+            idMapBuilderType.orElse(NodeTranslator.NO_TYPE)
         );
     }
 

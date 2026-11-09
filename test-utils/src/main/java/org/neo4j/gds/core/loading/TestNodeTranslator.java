@@ -52,7 +52,7 @@ public final class TestNodeTranslator implements NodeTranslator {
 
     @Override
     public String typeId() {
-        return NodeStore.NO_TYPE;
+        return NodeTranslator.NO_TYPE;
     }
 
     @Override

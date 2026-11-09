@@ -80,8 +80,7 @@ class ShardedIdMapTest {
         var idMap = builder.build().idMap();
 
         var filtered = NodeFiltering.filterByLabels(
-            idMap.labelInformation(),
-            idMap.nodeTranslator(),
+            idMap,
             List.of(NodeLabel.of("A")),
             new Concurrency(1)
         );

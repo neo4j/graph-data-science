@@ -592,16 +592,9 @@ public final class CSRGraphStore implements GraphStoreWithTopology {
             Topology.EMPTY
         );
 
-        if (filteredNodes.isPresent()) {
-            return new NodeFilteredGraph(
-                initialGraph,
-                filteredNodes.get().nodeCount(),
-                filteredNodes.get().nodeLabels(),
-                filteredNodes.get().rootNodeMapping()
-            );
-        }
-
-        return initialGraph;
+        return filteredNodes
+            .<CSRGraph>map(filtered -> new NodeFilteredGraph(initialGraph, filtered))
+            .orElse(initialGraph);
     }
 
     @NotNull
@@ -613,8 +606,7 @@ public final class CSRGraphStore implements GraphStoreWithTopology {
 
         return loadAllNodes || containsOnlyAllNodes
             ? Optional.empty()
-            : NodeFiltering
-                .filterByLabels(nodes.labelInformation(), nodes.nodeTranslator(), filteredLabels, concurrency);
+            : NodeFiltering.filterByLabels(nodes, filteredLabels, concurrency);
     }
 
     private CSRGraph createGraphFromRelationshipType(
@@ -661,16 +653,9 @@ public final class CSRGraphStore implements GraphStoreWithTopology {
             inverseProperties
         );
 
-        if (filteredNodes.isPresent()) {
-            return new NodeFilteredGraph(
-                initialGraph,
-                filteredNodes.get().nodeCount(),
-                filteredNodes.get().nodeLabels(),
-                filteredNodes.get().rootNodeMapping()
-            );
-        }
-
-        return initialGraph;
+        return filteredNodes
+            .<CSRGraph>map(filtered -> new NodeFilteredGraph(initialGraph, filtered))
+            .orElse(initialGraph);
     }
 
     private Map<String, NodePropertyValues> filterNodeProperties(Collection<NodeLabel> labels) {

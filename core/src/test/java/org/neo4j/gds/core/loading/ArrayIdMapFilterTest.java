@@ -53,7 +53,7 @@ class ArrayIdMapFilterTest {
             lib.addNodeIdToLabel(original % 2 == 0 ? A : B, original);
         this.rootIdMap = builder.build(lib, 109, CONCURRENCY);
         this.filtered = NodeFiltering
-            .filterByLabels(rootIdMap.labelInformation(), rootIdMap.nodeTranslator(), List.of(A), CONCURRENCY)
+            .filterByLabels(rootIdMap, List.of(A), CONCURRENCY)
             .orElseThrow();
         this.filteredTranslator = RootNodeMapping
             .nodeTranslator(rootIdMap.nodeTranslator(), filtered.rootNodeMapping());
@@ -76,7 +76,7 @@ class ArrayIdMapFilterTest {
 
     @Test
     void shouldDelegateLabelsAndIterate() {
-        var nodeLabels = filtered.nodeLabels();
+        var nodeLabels = filtered.labelInformation();
         assertThat(nodeLabels.hasLabel(2, A)).isTrue();
         assertThat(nodeLabels.nodeLabelsForNodeId(2)).containsExactly(A);
         assertThat(nodeLabels.availableNodeLabels()).containsExactly(A);
@@ -102,12 +102,11 @@ class ArrayIdMapFilterTest {
         // keep A and B -> root id 3 (only C) is filtered out, so filtered ids shift:
         // root 0,1,2 -> 0,1,2 ; root 4 -> 3 ; root 5 -> 4
         var filteredNodes = NodeFiltering.filterByLabels(
-            localRootIdMap.labelInformation(),
-            localRootIdMap.nodeTranslator(),
+            localRootIdMap,
             List.of(A, B),
             CONCURRENCY
         ).orElseThrow();
-        var nodeLabels = filteredNodes.nodeLabels();
+        var nodeLabels = filteredNodes.labelInformation();
 
         assertThat(filteredNodes.nodeCount()).isEqualTo(5);
         assertThat(nodeLabels.availableNodeLabels()).containsExactlyInAnyOrder(A, B);
@@ -131,8 +130,7 @@ class ArrayIdMapFilterTest {
         var idMap = b.build(LabelInformationBuilders.allNodes(), 1, CONCURRENCY);
         assertThat(
             NodeFiltering.filterByLabels(
-                idMap.labelInformation(),
-                idMap.nodeTranslator(),
+                idMap,
                 List.of(NodeLabel.ALL_NODES),
                 CONCURRENCY
             )

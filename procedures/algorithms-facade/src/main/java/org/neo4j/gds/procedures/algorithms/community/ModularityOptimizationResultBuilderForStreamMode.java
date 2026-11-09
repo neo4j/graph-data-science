@@ -21,7 +21,6 @@ package org.neo4j.gds.procedures.algorithms.community;
 
 import org.neo4j.gds.algorithms.community.CommunityCompanion;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.machinery.StreamResultBuilder;
 import org.neo4j.gds.modularityoptimization.ModularityOptimizationResult;
@@ -58,7 +57,7 @@ class ModularityOptimizationResultBuilderForStreamMode implements
         );
 
         return LongStream
-            .range(NodeStore.START_NODE_ID, nodeTranslator.nodeCount())
+            .range(NodeTranslator.START_NODE_ID, nodeTranslator.nodeCount())
             .filter(nodePropertyValues::hasValue)
             .mapToObj(
                 nodeId -> new ModularityOptimizationStreamResult(

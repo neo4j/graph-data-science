@@ -35,6 +35,7 @@ import org.neo4j.gds.api.schema.GraphSchema;
 import org.neo4j.gds.collections.ha.HugeIntArray;
 import org.neo4j.gds.config.ConcurrencyConfig;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
+import org.neo4j.gds.core.loading.NodeFiltering.FilteredNodes;
 import org.neo4j.gds.core.utils.partition.Partition;
 import org.neo4j.gds.core.utils.partition.PartitionUtils;
 import org.neo4j.gds.utils.CloseableThreadLocal;
@@ -46,6 +47,7 @@ public class NodeFilteredGraph extends CSRGraphAdapter {
 
     private static final int NO_DEGREE = -1;
 
+    private final FilteredNodes filteredNodes;
     private final long nodeCount;
     private final LabelInformation labelInformation;
     private final RootNodeMapping rootNodeMapping;
@@ -54,36 +56,28 @@ public class NodeFilteredGraph extends CSRGraphAdapter {
     private final HugeIntArray degreeInverseCache;
     private final CloseableThreadLocal<Graph> threadLocalGraph;
 
-    public NodeFilteredGraph(
-        CSRGraph originalGraph,
-        long nodeCount,
-        LabelInformation labelInformation,
-        RootNodeMapping rootNodeMapping
-    ) {
+    public NodeFilteredGraph(CSRGraph originalGraph, FilteredNodes filteredNodes) {
         this(
             originalGraph,
-            nodeCount,
-            labelInformation,
-            rootNodeMapping,
-            emptyDegreeCache(nodeCount),
-            originalGraph.characteristics().isInverseIndexed() ? emptyDegreeCache(nodeCount) : null,
+            filteredNodes,
+            emptyDegreeCache(filteredNodes.nodeCount()),
+            originalGraph.characteristics().isInverseIndexed() ? emptyDegreeCache(filteredNodes.nodeCount()) : null,
             -1
         );
     }
 
     private NodeFilteredGraph(
         CSRGraph originalGraph,
-        long nodeCount,
-        LabelInformation labelInformation,
-        RootNodeMapping rootNodeMapping,
+        FilteredNodes filteredNodes,
         HugeIntArray degreeCache,
         @Nullable HugeIntArray degreeInverseCache,
         long relationshipCount
     ) {
         super(originalGraph);
-        this.nodeCount = nodeCount;
-        this.labelInformation = labelInformation;
-        this.rootNodeMapping = rootNodeMapping;
+        this.filteredNodes = filteredNodes;
+        this.nodeCount = filteredNodes.nodeCount();
+        this.labelInformation = filteredNodes.labelInformation();
+        this.rootNodeMapping = filteredNodes.rootNodeMapping();
         this.degreeCache = degreeCache;
         this.degreeInverseCache = degreeInverseCache;
         this.relationshipCount = relationshipCount;
@@ -264,9 +258,7 @@ public class NodeFilteredGraph extends CSRGraphAdapter {
     public CSRGraph concurrentCopy() {
         return new NodeFilteredGraph(
             csrGraph.concurrentCopy(),
-            nodeCount,
-            labelInformation,
-            rootNodeMapping,
+            filteredNodes,
             degreeCache,
             degreeInverseCache,
             relationshipCount

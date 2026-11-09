@@ -127,7 +127,7 @@ class NodeStoreTest {
     void shouldComposeFilteredView() {
         var idMap = idMap(10, 100);
         var filtered = NodeFiltering
-            .filterByLabels(idMap.labelInformation(), idMap.nodeTranslator(), List.of(A), CONCURRENCY)
+            .filterByLabels(idMap, List.of(A), CONCURRENCY)
             .orElseThrow();
         var rootNodeMapping = filtered.rootNodeMapping();
         var translator = RootNodeMapping.nodeTranslator(idMap.nodeTranslator(), rootNodeMapping);
@@ -139,8 +139,8 @@ class NodeStoreTest {
         assertThat(rootNodeMapping.containsRootNodeId(4)).isTrue();
         assertThat(rootNodeMapping.containsRootNodeId(5)).isFalse();
         assertThat(translator.typeId()).isEqualTo("list");
-        assertThat(filtered.nodeLabels().hasLabel(2, A)).isTrue();            // filtered 2 -> root 4 -> A
-        assertThat(filtered.nodeLabels().availableNodeLabels()).containsExactly(A);
+        assertThat(filtered.labelInformation().hasLabel(2, A)).isTrue();            // filtered 2 -> root 4 -> A
+        assertThat(filtered.labelInformation().availableNodeLabels()).containsExactly(A);
     }
 
     @Test
@@ -181,7 +181,7 @@ class NodeStoreTest {
         var idMap = NodeStore.of(translator, lb.build(2, id -> id));
         Assertions
             .assertThatThrownBy(
-                () -> NodeFiltering.filterByLabels(idMap.labelInformation(), translator, List.of(A), CONCURRENCY)
+                () -> NodeFiltering.filterByLabels(idMap, List.of(A), CONCURRENCY)
             )
             .isInstanceOf(UnsupportedOperationException.class);
     }

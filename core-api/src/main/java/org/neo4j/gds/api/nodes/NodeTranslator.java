@@ -31,6 +31,16 @@ public interface NodeTranslator extends PartialNodeTranslator {
     long NOT_FOUND = -1;
 
     /**
+     * Defines the lower bound of mapped ids
+     */
+    long START_NODE_ID = 0;
+
+    /**
+     * Used for node translators that do not require a type definition.
+     */
+    String NO_TYPE = "unsupported";
+
+    /**
      * Number of mapped nodeIds.
      */
     long nodeCount();
@@ -57,8 +67,7 @@ public interface NodeTranslator extends PartialNodeTranslator {
      * In case of nested id maps, the mapped node id
      * is always in the space of the innermost mapping.
      *
-     * @param originalNodeId must be smaller or equal to the id returned by
-     *                       {@link org.neo4j.gds.api.nodes.IdMap#highestOriginalId}
+     * @param originalNodeId must be smaller or equal to the id returned by {@link #highestOriginalId()}
      */
     long toMappedNodeId(long originalNodeId);
 
@@ -68,7 +77,7 @@ public interface NodeTranslator extends PartialNodeTranslator {
     boolean containsOriginalId(long originalNodeId);
 
     /**
-     * A unique identifier for this type of IdMap.
+     * A unique identifier for this type of node translator.
      */
     String typeId();
 }

@@ -22,7 +22,7 @@ package org.neo4j.gds.wcc;
 import com.carrotsearch.hppc.BitSet;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.Graph;
-import org.neo4j.gds.api.nodes.NodeStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.config.ConcurrencyConfig;
 import org.neo4j.gds.core.utils.paged.dss.DisjointSetStruct;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
@@ -123,7 +123,7 @@ class IncrementalWccTest {
         DisjointSetStruct result = run(graph, parameters);
 
         // Then
-        LongStream.range(NodeStore.START_NODE_ID, graph.nodeCount())
+        LongStream.range(NodeTranslator.START_NODE_ID, graph.nodeCount())
             .forEach(node -> assertEquals(42, result.setIdOf(node)));
     }
 

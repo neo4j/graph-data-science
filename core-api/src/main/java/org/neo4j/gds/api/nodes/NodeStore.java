@@ -23,17 +23,6 @@ import org.neo4j.gds.NodeLabel;
 
 public final class NodeStore implements NodeIterator {
 
-    /**
-     * Defines the lower bound of mapped ids
-     */
-    public static final long START_NODE_ID = 0;
-
-
-    /**
-     * Used for IdMap implementations that do not require a type definition.
-     */
-    public static final String NO_TYPE = "unsupported";
-
     private final NodeTranslator nodeTranslator;
     private LabelInformation labelInformation;
 
@@ -45,8 +34,6 @@ public final class NodeStore implements NodeIterator {
         this.nodeTranslator = nodeTranslator;
         this.labelInformation = labelInformation;
     }
-
-    // NodeTranslator
 
     @Override
     public long nodeCount() {
