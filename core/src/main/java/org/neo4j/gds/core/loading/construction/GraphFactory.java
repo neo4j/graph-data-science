@@ -335,34 +335,8 @@ public final class GraphFactory {
      * If a relationship property is present, the default relationship property key {@code "property"}
      * will be used.
      */
-    @Deprecated
     public static HugeGraph create(NodeStore nodes, SingleTypeRelationships relationships) {
-        var nodeSchema = nodes.labelInformation()
-            .availableNodeLabels()
-            .stream()
-            .map(NodeLabel::name)
-            .collect(
-                NodeSchema::builder,
-                NodeSchema.NodeSchemaBuilder::addLabel,
-                NodeSchema.NodeSchemaBuilder::addBuilder
-            )
-            .build();
-
-        relationships.properties().ifPresent(relationshipPropertyStore -> {
-            assert relationshipPropertyStore.values()
-                .size() == 1 : "Cannot instantiate graph with more than one relationship property.";
-        });
-
-        var relationshipSchema = MutableRelationshipSchema.empty();
-        relationshipSchema.set(relationships.relationshipSchemaEntry());
-
-        return create(
-            MutableGraphSchema.of(nodeSchema, relationshipSchema),
-            nodes.nodeCount(),
-            nodes.labelInformation(),
-            Map.of(),
-            relationships
-        );
+        return create(nodes.nodeCount(), nodes.labelInformation(), relationships);
     }
 
     public static HugeGraph create(

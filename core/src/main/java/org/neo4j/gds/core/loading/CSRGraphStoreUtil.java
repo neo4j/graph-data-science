@@ -26,6 +26,8 @@ import org.neo4j.gds.api.DatabaseInfo;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodeproperties.ValueType;
 import org.neo4j.gds.api.nodes.LabelInformation;
+import org.neo4j.gds.api.nodes.NodeStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodeProperty;
 import org.neo4j.gds.api.properties.nodes.NodePropertyStore;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
@@ -36,9 +38,9 @@ import org.neo4j.gds.api.schema.MutableGraphSchema;
 import org.neo4j.gds.api.schema.NodeSchema;
 import org.neo4j.gds.api.schema.RelationshipPropertySchema;
 import org.neo4j.gds.api.schema.RelationshipSchema;
+import org.neo4j.gds.core.IdentityNodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.huge.HugeGraph;
-import org.neo4j.gds.core.utils.NodeStores;
 import org.neo4j.gds.utils.StringJoining;
 
 import java.util.Map;
@@ -55,6 +57,22 @@ public final class CSRGraphStoreUtil {
     public static CSRGraphStore createFromGraph(
         DatabaseId databaseId,
         HugeGraph graph,
+        Optional<String> relationshipPropertyKey,
+        Concurrency concurrency
+    ) {
+        return createFromGraph(
+            databaseId,
+            graph,
+            new IdentityNodeTranslator(graph.nodeCount()),
+            relationshipPropertyKey,
+            concurrency
+        );
+    }
+
+    public static CSRGraphStore createFromGraph(
+        DatabaseId databaseId,
+        HugeGraph graph,
+        NodeTranslator nodeTranslator,
         Optional<String> relationshipPropertyKey,
         Concurrency concurrency
     ) {
@@ -81,7 +99,7 @@ public final class CSRGraphStoreUtil {
         return createFromSchema(
             databaseId,
             schema,
-            graph.nodeCount(),
+            nodeTranslator,
             graph.labelInformation(),
             graph::nodeProperties,
             (relType) -> singleTypeRelationshipsFromGraph(graph, relationshipSchema, relType, relationshipPropertyKey),
@@ -92,7 +110,7 @@ public final class CSRGraphStoreUtil {
     public static CSRGraphStore createFromSchema(
         DatabaseId databaseId,
         MutableGraphSchema mutableGraphSchema,
-        long nodeCount,
+        NodeTranslator nodeTranslator,
         LabelInformation labelInformation,
         Function<String, NodePropertyValues> valuesFunction,
         Function<RelationshipType, SingleTypeRelationships> singleTypeRelationshipsSupplier,
@@ -109,7 +127,7 @@ public final class CSRGraphStoreUtil {
         }
 
         var databaseInfo = DatabaseInfo.create(databaseId, DatabaseInfo.DatabaseLocation.LOCAL);
-        var nodeStore = NodeStores.identity(nodeCount, labelInformation);
+        var nodeStore = NodeStore.of(nodeTranslator, labelInformation);
 
         return CSRGraphStore.of(
             databaseInfo,

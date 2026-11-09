@@ -40,6 +40,7 @@ import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.config.RandomGraphGeneratorConfig.AllowSelfLoops;
+import org.neo4j.gds.core.IdentityNodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.huge.HugeGraph;
 import org.neo4j.gds.core.loading.CSRGraphStoreUtil;
@@ -145,7 +146,7 @@ public final class RandomGraphGenerator {
         return CSRGraphStoreUtil.createFromSchema(
             databaseId,
             specs.graphSchema(),
-            specs.nodeStore().nodeCount(),
+            new IdentityNodeTranslator(nodeCount),
             specs.nodeStore().labelInformation(),
             specs.nodePropertyValues()::get,
             (relationshipType) -> specs.relationships(),
