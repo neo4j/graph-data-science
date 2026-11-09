@@ -25,6 +25,7 @@ import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.NodeTranslator;
+import org.neo4j.gds.api.nodes.OriginalIdSpace;
 import org.neo4j.gds.beta.filter.GraphStoreFilter;
 import org.neo4j.gds.beta.filter.NodesFilter;
 import org.neo4j.gds.beta.filter.RelationshipsFilter;
@@ -89,12 +90,13 @@ public class GraphSampleConstructor {
         );
         var nodeTranslator = inputGraphStore.nodeTranslator(inputGraph.rootNodeMapping());
         nodesSampler.setTerminationFlag(terminationFlag);
+        var originalIdSpace = inputGraphStore.originalIdSpace();
 
         var sampledNodesBitSet = nodesSampler.compute(inputGraph, nodeTranslator, progressTracker);
 
         progressTracker.beginSubTask(/*Construct graph*/);
 
-        var nodeStore = computeNodeStore(inputGraph, nodeTranslator, sampledNodesBitSet);
+        var nodeStore = computeNodeStore(inputGraph, nodeTranslator, originalIdSpace, sampledNodesBitSet);
 
         var nodePropertyStore = NodesFilter.filterNodeProperties(
             inputGraphStore,
@@ -164,6 +166,7 @@ public class GraphSampleConstructor {
     private NodeStore computeNodeStore(
         Graph inputGraph,
         NodeTranslator nodeTranslator,
+        OriginalIdSpace originalIdSpace,
         HugeAtomicBitSet sampledNodesBitSet
     ) {
         progressTracker.beginSubTaskWithSteps(/*Construct node id map*/inputGraph.nodeCount());
@@ -171,7 +174,7 @@ public class GraphSampleConstructor {
         boolean hasLabelInformation = !inputGraphStore.nodeLabels().isEmpty();
         var nodesBuilder = GraphFactory.initNodesBuilder()
             .concurrency(concurrency)
-            .maxOriginalId(nodeTranslator.highestOriginalId())
+            .maxOriginalId(originalIdSpace.highestOriginalId())
             .hasLabelInformation(hasLabelInformation)
             .deduplicateIds(false)
             .build();
