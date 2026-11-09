@@ -24,11 +24,16 @@ import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.MutateRelationshipService;
 import org.neo4j.gds.applications.algorithms.pathfinding.InstrumentedPathFindingAlgorithms;
 import org.neo4j.gds.modes.mutate.PathFindingMutateMode;
+import org.neo4j.gds.modes.stats.PathFindingStatsMode;
 
 public final class PathFindingModes {
     private final PathFindingMutateMode mutateMode;
+    private final PathFindingStatsMode statsMode;
 
-    private PathFindingModes(PathFindingMutateMode mutateMode) {this.mutateMode = mutateMode;}
+    private PathFindingModes(PathFindingMutateMode mutateMode, PathFindingStatsMode statsMode) {
+        this.mutateMode = mutateMode;
+        this.statsMode = statsMode;
+    }
 
     static PathFindingModes create(
         MutateRelationshipService mutateRelationshipService,
@@ -43,10 +48,20 @@ public final class PathFindingModes {
             instrumentedPathFindingAlgorithms
         );
 
-        return new PathFindingModes(mutateMode);
+        var statsMode = PathFindingStatsMode.create(
+            configurationProductsFactory,
+            synchroniser,
+            instrumentedPathFindingAlgorithms
+        );
+
+        return new PathFindingModes(mutateMode, statsMode);
     }
 
     public PathFindingMutateMode mutate() {
         return mutateMode;
+    }
+
+    public PathFindingStatsMode stats() {
+        return statsMode;
     }
 }

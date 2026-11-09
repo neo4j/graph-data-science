@@ -42,6 +42,7 @@ import org.neo4j.gds.mcmf.MCMFStatsConfig;
 import org.neo4j.gds.mcmf.MCMFStreamConfig;
 import org.neo4j.gds.mcmf.MCMFWriteConfig;
 import org.neo4j.gds.modes.Modes;
+import org.neo4j.gds.modes.stats.PathFindingStatsMode;
 import org.neo4j.gds.paths.astar.config.ShortestPathAStarStreamConfig;
 import org.neo4j.gds.paths.astar.config.ShortestPathAStarWriteConfig;
 import org.neo4j.gds.paths.bellmanford.AllShortestPathsBellmanFordStatsConfig;
@@ -110,6 +111,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
     // delegate
     private final PathFindingAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade;
     private final PathFindingAlgorithmsStatsModeBusinessFacade statsModeBusinessFacade;
+    private final PathFindingStatsMode statsMode;
     private final PathFindingAlgorithmsStreamModeBusinessFacade streamModeBusinessFacade;
     private final PathFindingAlgorithmsWriteModeBusinessFacade writeModeBusinessFacade;
 
@@ -125,6 +127,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         ProcedureReturnColumns procedureReturnColumns,
         PathFindingAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade,
         PathFindingAlgorithmsStatsModeBusinessFacade statsModeBusinessFacade,
+        PathFindingStatsMode statsMode,
         PathFindingAlgorithmsStreamModeBusinessFacade streamModeBusinessFacade,
         PathFindingAlgorithmsWriteModeBusinessFacade writeModeBusinessFacade,
         PathFindingStubs stubs,
@@ -136,6 +139,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
 
         this.estimationModeBusinessFacade = estimationModeBusinessFacade;
         this.statsModeBusinessFacade = statsModeBusinessFacade;
+        this.statsMode = statsMode;
         this.streamModeBusinessFacade = streamModeBusinessFacade;
         this.writeModeBusinessFacade = writeModeBusinessFacade;
 
@@ -266,6 +270,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
             procedureReturnColumns,
             estimationModeBusinessFacade,
             applicationsFacade.pathFinding().stats(),
+            modes.pathFinding().stats(),
             applicationsFacade.pathFinding().stream(),
             applicationsFacade.pathFinding().write(),
             stubs,
@@ -1400,7 +1405,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
             SteinerTreeStatsConfig::of
         );
 
-        return statsModeBusinessFacade.steinerTree(
+        return statsMode.steinerTree(
             GraphName.parse(graphName),
             configuration,
             new SteinerTreeResultBuilderForStatsMode(configuration)

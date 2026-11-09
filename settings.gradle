@@ -314,6 +314,9 @@ project('modes-facade').projectDir = file('modes/facade')
 include('modes-mutate')
 project('modes-mutate').projectDir = file('modes/mutate')
 
+include('modes-stats')
+project('modes-stats').projectDir = file('modes/stats')
+
 include('native-projection')
 project(':native-projection').projectDir = file('native-projection')
 

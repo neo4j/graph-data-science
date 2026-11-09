@@ -38,8 +38,6 @@ import org.neo4j.gds.pcst.PCSTBaseConfig;
 import org.neo4j.gds.pricesteiner.PrizeCollectingSteinerTreeResult;
 import org.neo4j.gds.spanningtree.SpanningTree;
 import org.neo4j.gds.spanningtree.SpanningTreeBaseConfig;
-import org.neo4j.gds.steiner.SteinerTreeBaseConfig;
-import org.neo4j.gds.steiner.SteinerTreeResult;
 import org.neo4j.gds.traversal.RandomWalkBaseConfig;
 
 import java.util.Optional;
@@ -173,19 +171,6 @@ public final class PathFindingAlgorithmsStatsModeBusinessFacade {
         return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.spanningTree(
             graphName,
             configuration,
-            Optional.empty(),
-            new StatsResultRenderer<>(resultBuilder)
-        ));
-    }
-
-    public <RESULT> RESULT steinerTree(
-        GraphName graphName,
-        SteinerTreeBaseConfig configuration,
-        StatsResultBuilder<SteinerTreeResult, RESULT> resultBuilder
-    ) {
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.steinerTree(
-            graphName,
-            configurationConversions.steinerTree(configuration),
             Optional.empty(),
             new StatsResultRenderer<>(resultBuilder)
         ));
