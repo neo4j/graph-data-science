@@ -515,7 +515,7 @@ class GraphStoreMetadataFactoryTest {
 
     @Test
     void toIdMapInfo() {
-        var result = GraphStoreMetadataFactory.toIdMapInfo(graphStore.nodes());
+        var result = GraphStoreMetadataFactory.toIdMapInfo(graphStore.nodes(), graphStore.originalIdSpace());
 
         assertThat(result).isEqualTo(
             new IdMapInfo(

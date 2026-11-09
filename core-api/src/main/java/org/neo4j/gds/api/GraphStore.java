@@ -25,6 +25,7 @@ import org.neo4j.gds.api.nodeproperties.ValueType;
 import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.nodes.NodeSeeder;
 import org.neo4j.gds.api.nodes.NodeTranslator;
+import org.neo4j.gds.api.nodes.OriginalIdSpace;
 import org.neo4j.gds.api.nodes.RootNodeMapping;
 import org.neo4j.gds.api.properties.nodes.NodeProperty;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
@@ -91,6 +92,13 @@ public interface GraphStore {
     default NodeSeeder nodeSeeder(RootNodeMapping rootNodeMapping) {
         var nodeTranslator = nodeTranslator(rootNodeMapping);
         return nodeTranslator::toOriginalNodeId;
+    }
+
+    /**
+     * Returns an object encapsulating information about the original-id space.
+     */
+    default OriginalIdSpace originalIdSpace() {
+        return nodes().nodeTranslator();
     }
 
     Set<NodeLabel> nodeLabels();

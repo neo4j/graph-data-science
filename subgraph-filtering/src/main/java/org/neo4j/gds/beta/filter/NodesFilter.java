@@ -68,13 +68,14 @@ public final class NodesFilter {
         Map<String, Object> parameterMap,
         ProgressTracker progressTracker
     ) {
-        var inputNodes = inputGraphStore.nodeTranslator();
+        var inputNodeTranslator = inputGraphStore.nodeTranslator();
+        var originalIdSpace = inputGraphStore.originalIdSpace();
 
         var nodesBuilder = GraphFactory.initNodesBuilder()
             .deduplicateIds(false)
-            .nodeCount(inputNodes.nodeCount())
+            .nodeCount(inputNodeTranslator.nodeCount())
             .concurrency(concurrency)
-            .maxOriginalId(inputNodes.highestOriginalId())
+            .maxOriginalId(originalIdSpace.highestOriginalId())
             .hasLabelInformation(!inputGraphStore.nodeLabels().isEmpty())
             .build();
 

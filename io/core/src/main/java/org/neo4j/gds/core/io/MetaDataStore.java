@@ -61,7 +61,7 @@ public record MetaDataStore(
             .databaseInfo(graphStore.databaseInfo())
             .idMapBuilderType(idMapTypeId)
             .nodeCount(graphStore.nodeCount())
-            .maxOriginalId(graphStore.nodeTranslator().highestOriginalId())
+            .maxOriginalId(graphStore.originalIdSpace().highestOriginalId())
             .relationshipTypeCounts(relTypeCounts)
             .inverseIndexedRelationshipTypes(graphStore.inverseIndexedRelationshipTypes())
             .build();

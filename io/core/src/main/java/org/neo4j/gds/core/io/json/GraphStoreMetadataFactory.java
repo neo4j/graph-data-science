@@ -24,6 +24,7 @@ import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.NodeStore;
+import org.neo4j.gds.api.nodes.OriginalIdSpace;
 import org.neo4j.gds.api.schema.PropertySchema;
 import org.neo4j.gds.core.loading.Capabilities;
 
@@ -40,7 +41,7 @@ public final class GraphStoreMetadataFactory {
     public static GraphStoreMetadata fromGraphStore(GraphStore graphStore, Config config) {
         var databaseInfo = toDatabaseInfo(graphStore.databaseInfo());
         var writeMode = toWriteMode(graphStore.capabilities().writeMode());
-        var idMapInfo = toIdMapInfo(graphStore.nodes());
+        var idMapInfo = toIdMapInfo(graphStore.nodes(), graphStore.originalIdSpace());
         var relationshipInfo = toRelationshipInfo(graphStore, config.relationships);
         var nodeSchema = toNodeSchema(graphStore.schema().nodeSchema(), config.nodeProperties);
         var relationshipSchema = toRelationshipSchema(graphStore.schema().relationshipSchema(), config.relationships);
@@ -81,11 +82,12 @@ public final class GraphStoreMetadataFactory {
         };
     }
 
-    static IdMapInfo toIdMapInfo(NodeStore nodeStore) {
+    static IdMapInfo toIdMapInfo(NodeStore nodeStore, OriginalIdSpace originalIdSpace) {
         return new IdMapInfo(
             nodeStore.nodeTranslator().typeId(),
             nodeStore.nodeCount(),
             nodeStore.nodeTranslator().highestOriginalId(),
+            originalIdSpace.highestOriginalId(),
             nodeStore.labelInformation()
                 .availableNodeLabels()
                 .stream()
