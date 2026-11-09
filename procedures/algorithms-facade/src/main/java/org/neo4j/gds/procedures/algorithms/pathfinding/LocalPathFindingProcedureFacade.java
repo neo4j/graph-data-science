@@ -44,6 +44,7 @@ import org.neo4j.gds.mcmf.MCMFWriteConfig;
 import org.neo4j.gds.modes.Modes;
 import org.neo4j.gds.modes.stats.PathFindingStatsMode;
 import org.neo4j.gds.modes.stream.PathFindingStreamMode;
+import org.neo4j.gds.modes.write.PathFindingWriteMode;
 import org.neo4j.gds.paths.astar.config.ShortestPathAStarStreamConfig;
 import org.neo4j.gds.paths.astar.config.ShortestPathAStarWriteConfig;
 import org.neo4j.gds.paths.bellmanford.AllShortestPathsBellmanFordStatsConfig;
@@ -116,6 +117,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
     private final PathFindingAlgorithmsStreamModeBusinessFacade streamModeBusinessFacade;
     private final PathFindingStreamMode streamMode;
     private final PathFindingAlgorithmsWriteModeBusinessFacade writeModeBusinessFacade;
+    private final PathFindingWriteMode writeMode;
 
     // applications
     private final PathFindingStubs stubs;
@@ -133,6 +135,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         PathFindingAlgorithmsStreamModeBusinessFacade streamModeBusinessFacade,
         PathFindingStreamMode streamMode,
         PathFindingAlgorithmsWriteModeBusinessFacade writeModeBusinessFacade,
+        PathFindingWriteMode writeMode,
         PathFindingStubs stubs,
         UserSpecificConfigurationParser configurationParser
     ) {
@@ -146,6 +149,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         this.streamModeBusinessFacade = streamModeBusinessFacade;
         this.streamMode = streamMode;
         this.writeModeBusinessFacade = writeModeBusinessFacade;
+        this.writeMode = writeMode;
 
         this.stubs = stubs;
 
@@ -278,6 +282,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
             applicationsFacade.pathFinding().stream(),
             modes.pathFinding().stream(),
             applicationsFacade.pathFinding().write(),
+            modes.pathFinding().write(),
             stubs,
             configurationParser
         );
@@ -1472,7 +1477,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
     @Override
     public Stream<SteinerWriteResult> steinerTreeWrite(String graphName, Map<String, Object> configuration) {
         return Stream.of(
-            writeModeBusinessFacade.steinerTree(
+            writeMode.steinerTree(
                 GraphName.parse(graphName),
                 configurationParser.parseConfiguration(configuration, SteinerTreeWriteConfig::of),
                 new SteinerTreeResultBuilderForWriteMode()

@@ -23,6 +23,7 @@ import org.neo4j.gds.applications.ApplicationsFacade;
 import org.neo4j.gds.applications.algorithms.execution.ConfigurationProductsFactory;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.MutateRelationshipService;
+import org.neo4j.gds.applications.algorithms.machinery.WriteRelationshipService;
 
 public class Modes {
     private final PathFindingModes pathFindingModes;
@@ -31,12 +32,14 @@ public class Modes {
 
     public static Modes create(
         MutateRelationshipService mutateRelationshipService,
+        WriteRelationshipService writeRelationshipService,
         ConfigurationProductsFactory configurationProductsFactory,
         Synchroniser synchroniser,
         ApplicationsFacade applicationsFacade
     ) {
         var pathFindingModes = PathFindingModes.create(
             mutateRelationshipService,
+            writeRelationshipService,
             configurationProductsFactory,
             synchroniser,
             applicationsFacade.pathFinding().raw()

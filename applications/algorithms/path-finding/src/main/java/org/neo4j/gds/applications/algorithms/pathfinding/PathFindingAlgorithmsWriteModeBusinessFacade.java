@@ -44,7 +44,6 @@ import org.neo4j.gds.pathfinding.MaxFlowWriteStep;
 import org.neo4j.gds.pathfinding.PrizeCollectingSteinerTreeWriteStep;
 import org.neo4j.gds.pathfinding.ShortestPathWriteStep;
 import org.neo4j.gds.pathfinding.SpanningTreeWriteStep;
-import org.neo4j.gds.pathfinding.SteinerTreeWriteStep;
 import org.neo4j.gds.paths.WritePathOptionsConfig;
 import org.neo4j.gds.paths.astar.config.ShortestPathAStarWriteConfig;
 import org.neo4j.gds.paths.bellmanford.AllShortestPathsBellmanFordWriteConfig;
@@ -58,8 +57,6 @@ import org.neo4j.gds.pcst.PCSTWriteConfig;
 import org.neo4j.gds.pricesteiner.PrizeCollectingSteinerTreeResult;
 import org.neo4j.gds.spanningtree.SpanningTree;
 import org.neo4j.gds.spanningtree.SpanningTreeWriteConfig;
-import org.neo4j.gds.steiner.SteinerTreeResult;
-import org.neo4j.gds.steiner.SteinerTreeWriteConfig;
 
 import java.util.Optional;
 
@@ -339,30 +336,6 @@ public final class PathFindingAlgorithmsWriteModeBusinessFacade {
             () -> instrumentedPathFindingAlgorithms.spanningTree(
                 graphName,
                 configuration,
-                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-                new WriteResultRenderer<>(configuration, resultBuilder)
-            )
-        );
-    }
-
-    public <RESULT> RESULT steinerTree(
-        GraphName graphName,
-        SteinerTreeWriteConfig configuration,
-        ResultBuilder<SteinerTreeWriteConfig, SteinerTreeResult, RESULT, RelationshipsWritten> resultBuilder
-    ) {
-        var writeStep = new SteinerTreeWriteStep(
-            writeRelationshipService,
-            configuration.sourceNode().node(),
-            configuration.writeRelationshipType(),
-            configuration.writeProperty(),
-            configuration::resolveResultStore,
-            configuration.jobId()
-        );
-
-        return synchroniser.synchronise(
-            () -> instrumentedPathFindingAlgorithms.steinerTree(
-                graphName,
-                configurationConversions.steinerTree(configuration),
                 Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
                 new WriteResultRenderer<>(configuration, resultBuilder)
             )

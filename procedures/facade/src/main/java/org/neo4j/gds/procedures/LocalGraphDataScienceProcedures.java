@@ -39,6 +39,7 @@ import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.applications.algorithms.machinery.ProjectedAlgorithmEstimationService;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies;
 import org.neo4j.gds.applications.algorithms.machinery.WriteContext;
+import org.neo4j.gds.applications.algorithms.machinery.WriteRelationshipService;
 import org.neo4j.gds.applications.graphstorecatalog.ExportLocation;
 import org.neo4j.gds.applications.graphstorecatalog.GraphCatalogApplications;
 import org.neo4j.gds.applications.modelcatalog.ModelCatalogApplications;
@@ -225,12 +226,19 @@ public class LocalGraphDataScienceProcedures implements GraphDataScienceProcedur
             algorithmProcessingFacade,
             algorithmProcessingTemplate,
             mutateNodeProperty,
-            mutateRelationshipService, synchroniser
+            mutateRelationshipService,
+            synchroniser
         );
 
         var configurationProductsFactory = ConfigurationProductsFactory.create(loggers.log());
+        var writeRelationshipService = new WriteRelationshipService(
+            loggers.log(),
+            requestScopedDependencies,
+            writeContext
+        );
         var modes = Modes.create(
             mutateRelationshipService,
+            writeRelationshipService,
             configurationProductsFactory,
             synchroniser,
             applicationsFacade

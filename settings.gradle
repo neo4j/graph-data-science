@@ -320,6 +320,9 @@ project('modes-stats').projectDir = file('modes/stats')
 include('modes-stream')
 project('modes-stream').projectDir = file('modes/stream')
 
+include('modes-write')
+project('modes-write').projectDir = file('modes/write')
+
 include('native-projection')
 project(':native-projection').projectDir = file('native-projection')
 

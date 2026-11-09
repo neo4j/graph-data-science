@@ -9,6 +9,7 @@ group = 'org.neo4j.gds'
 dependencies {
     implementation project(':algo')
     implementation project(':algorithms-machinery')
+    implementation project(':config-api')
     implementation project(':core-api')
     implementation project(':path-finding-algorithms')
     implementation project(':path-finding-configs')

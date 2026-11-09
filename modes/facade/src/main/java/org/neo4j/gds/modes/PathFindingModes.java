@@ -22,28 +22,34 @@ package org.neo4j.gds.modes;
 import org.neo4j.gds.applications.algorithms.execution.ConfigurationProductsFactory;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.MutateRelationshipService;
+import org.neo4j.gds.applications.algorithms.machinery.WriteRelationshipService;
 import org.neo4j.gds.applications.algorithms.pathfinding.InstrumentedPathFindingAlgorithms;
 import org.neo4j.gds.modes.mutate.PathFindingMutateMode;
 import org.neo4j.gds.modes.stats.PathFindingStatsMode;
 import org.neo4j.gds.modes.stream.PathFindingStreamMode;
+import org.neo4j.gds.modes.write.PathFindingWriteMode;
 
 public final class PathFindingModes {
     private final PathFindingMutateMode mutateMode;
     private final PathFindingStatsMode statsMode;
     private final PathFindingStreamMode streamMode;
+    private final PathFindingWriteMode writeMode;
 
     private PathFindingModes(
         PathFindingMutateMode mutateMode,
         PathFindingStatsMode statsMode,
-        PathFindingStreamMode streamMode
+        PathFindingStreamMode streamMode,
+        PathFindingWriteMode writeMode
     ) {
         this.mutateMode = mutateMode;
         this.statsMode = statsMode;
         this.streamMode = streamMode;
+        this.writeMode = writeMode;
     }
 
     static PathFindingModes create(
         MutateRelationshipService mutateRelationshipService,
+        WriteRelationshipService writeRelationshipService,
         ConfigurationProductsFactory configurationProductsFactory,
         Synchroniser synchroniser,
         InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms
@@ -67,7 +73,14 @@ public final class PathFindingModes {
             instrumentedPathFindingAlgorithms
         );
 
-        return new PathFindingModes(mutateMode, statsMode, streamMode);
+        var writeMode = PathFindingWriteMode.create(
+            writeRelationshipService,
+            configurationProductsFactory,
+            synchroniser,
+            instrumentedPathFindingAlgorithms
+        );
+
+        return new PathFindingModes(mutateMode, statsMode, streamMode, writeMode);
     }
 
     public PathFindingMutateMode mutate() {
@@ -80,5 +93,9 @@ public final class PathFindingModes {
 
     public PathFindingStreamMode stream() {
         return streamMode;
+    }
+
+    public PathFindingWriteMode write() {
+        return writeMode;
     }
 }

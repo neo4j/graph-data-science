@@ -10,6 +10,7 @@ dependencies {
     api project(':modes-mutate')
     api project(':modes-stats')
     api project(':modes-stream')
+    api project(':modes-write')
 
     implementation project(':algorithms-machinery')
     implementation project(':applications-facade')
