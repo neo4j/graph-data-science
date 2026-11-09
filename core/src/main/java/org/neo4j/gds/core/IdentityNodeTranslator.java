@@ -24,7 +24,16 @@ import org.neo4j.gds.api.nodes.FilterableNodeTranslator;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
-public class IdentityNodeTranslator implements FilterableNodeTranslator {
+/**
+ * A {@link NodeTranslator} whose mapped id space equals its original id space
+ * ({@code toMappedNodeId(x) == x}). Useful when nodes are already keyed by a dense
+ * id space and no remapping is required.
+ */
+public final class IdentityNodeTranslator implements FilterableNodeTranslator {
+    /**
+     * Persisted as the id map type of graph stores, see {@code GraphInfo#idMapBuilderType}.
+     * Graph stores written before identity translators were unified also use this id.
+     */
     public static final String ID = "direct";
 
     private final long nodeCount;
@@ -40,7 +49,7 @@ public class IdentityNodeTranslator implements FilterableNodeTranslator {
 
     @Override
     public long highestOriginalId() {
-        return nodeCount;
+        return nodeCount - 1;
     }
 
     @Override
