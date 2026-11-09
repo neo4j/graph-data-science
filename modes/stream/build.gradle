@@ -1,0 +1,15 @@
+plugins {
+    id 'buildlogic-gds-java'
+}
+
+description = 'Neo4j Graph Data Science :: Stream Mode'
+
+group = 'org.neo4j.gds'
+
+dependencies {
+    implementation project(':algo')
+    implementation project(':algorithms-machinery')
+    implementation project(':core-api')
+    implementation project(':path-finding-algorithms')
+    implementation project(':path-finding-configs')
+}

@@ -43,6 +43,7 @@ import org.neo4j.gds.mcmf.MCMFStreamConfig;
 import org.neo4j.gds.mcmf.MCMFWriteConfig;
 import org.neo4j.gds.modes.Modes;
 import org.neo4j.gds.modes.stats.PathFindingStatsMode;
+import org.neo4j.gds.modes.stream.PathFindingStreamMode;
 import org.neo4j.gds.paths.astar.config.ShortestPathAStarStreamConfig;
 import org.neo4j.gds.paths.astar.config.ShortestPathAStarWriteConfig;
 import org.neo4j.gds.paths.bellmanford.AllShortestPathsBellmanFordStatsConfig;
@@ -113,6 +114,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
     private final PathFindingAlgorithmsStatsModeBusinessFacade statsModeBusinessFacade;
     private final PathFindingStatsMode statsMode;
     private final PathFindingAlgorithmsStreamModeBusinessFacade streamModeBusinessFacade;
+    private final PathFindingStreamMode streamMode;
     private final PathFindingAlgorithmsWriteModeBusinessFacade writeModeBusinessFacade;
 
     // applications
@@ -129,6 +131,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         PathFindingAlgorithmsStatsModeBusinessFacade statsModeBusinessFacade,
         PathFindingStatsMode statsMode,
         PathFindingAlgorithmsStreamModeBusinessFacade streamModeBusinessFacade,
+        PathFindingStreamMode streamMode,
         PathFindingAlgorithmsWriteModeBusinessFacade writeModeBusinessFacade,
         PathFindingStubs stubs,
         UserSpecificConfigurationParser configurationParser
@@ -141,6 +144,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         this.statsModeBusinessFacade = statsModeBusinessFacade;
         this.statsMode = statsMode;
         this.streamModeBusinessFacade = streamModeBusinessFacade;
+        this.streamMode = streamMode;
         this.writeModeBusinessFacade = writeModeBusinessFacade;
 
         this.stubs = stubs;
@@ -272,6 +276,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
             applicationsFacade.pathFinding().stats(),
             modes.pathFinding().stats(),
             applicationsFacade.pathFinding().stream(),
+            modes.pathFinding().stream(),
             applicationsFacade.pathFinding().write(),
             stubs,
             configurationParser
@@ -1444,7 +1449,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
             configuration,
             SteinerTreeStreamConfig::of
         );
-        return streamModeBusinessFacade.steinerTree(
+        return streamMode.steinerTree(
             GraphName.parse(graphName),
             parsedConfig,
             new SteinerTreeResultBuilderForStreamMode(parsedConfig)

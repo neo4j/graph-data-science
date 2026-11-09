@@ -9,6 +9,7 @@ group = 'org.neo4j.gds'
 dependencies {
     api project(':modes-mutate')
     api project(':modes-stats')
+    api project(':modes-stream')
 
     implementation project(':algorithms-machinery')
     implementation project(':applications-facade')

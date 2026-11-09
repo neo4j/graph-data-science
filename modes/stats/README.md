@@ -1,3 +1,3 @@
 # Stats Mode
 
-Mutate mode is used for many integrations, so it is a nice and reusable piece of software.
+Mutate mode is used for the plugin integration.

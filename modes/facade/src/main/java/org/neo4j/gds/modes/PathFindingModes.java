@@ -25,14 +25,21 @@ import org.neo4j.gds.applications.algorithms.machinery.MutateRelationshipService
 import org.neo4j.gds.applications.algorithms.pathfinding.InstrumentedPathFindingAlgorithms;
 import org.neo4j.gds.modes.mutate.PathFindingMutateMode;
 import org.neo4j.gds.modes.stats.PathFindingStatsMode;
+import org.neo4j.gds.modes.stream.PathFindingStreamMode;
 
 public final class PathFindingModes {
     private final PathFindingMutateMode mutateMode;
     private final PathFindingStatsMode statsMode;
+    private final PathFindingStreamMode streamMode;
 
-    private PathFindingModes(PathFindingMutateMode mutateMode, PathFindingStatsMode statsMode) {
+    private PathFindingModes(
+        PathFindingMutateMode mutateMode,
+        PathFindingStatsMode statsMode,
+        PathFindingStreamMode streamMode
+    ) {
         this.mutateMode = mutateMode;
         this.statsMode = statsMode;
+        this.streamMode = streamMode;
     }
 
     static PathFindingModes create(
@@ -54,7 +61,13 @@ public final class PathFindingModes {
             instrumentedPathFindingAlgorithms
         );
 
-        return new PathFindingModes(mutateMode, statsMode);
+        var streamMode = PathFindingStreamMode.create(
+            configurationProductsFactory,
+            synchroniser,
+            instrumentedPathFindingAlgorithms
+        );
+
+        return new PathFindingModes(mutateMode, statsMode, streamMode);
     }
 
     public PathFindingMutateMode mutate() {
@@ -63,5 +76,9 @@ public final class PathFindingModes {
 
     public PathFindingStatsMode stats() {
         return statsMode;
+    }
+
+    public PathFindingStreamMode stream() {
+        return streamMode;
     }
 }

@@ -317,6 +317,9 @@ project('modes-mutate').projectDir = file('modes/mutate')
 include('modes-stats')
 project('modes-stats').projectDir = file('modes/stats')
 
+include('modes-stream')
+project('modes-stream').projectDir = file('modes/stream')
+
 include('native-projection')
 project(':native-projection').projectDir = file('native-projection')
 
