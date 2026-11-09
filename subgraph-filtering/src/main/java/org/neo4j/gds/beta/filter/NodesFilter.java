@@ -29,6 +29,7 @@ import org.neo4j.gds.api.properties.nodes.NodePropertyStore;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.beta.filter.expression.EvaluationContext;
 import org.neo4j.gds.beta.filter.expression.Expression;
+import org.neo4j.gds.core.IdMapBehaviorServiceProvider;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
@@ -71,7 +72,6 @@ public final class NodesFilter {
         var inputNodes = inputGraphStore.nodeTranslator();
 
         var nodesBuilder = GraphFactory.initNodesBuilder()
-            .idMapBuilderType(inputNodes.typeId())
             .deduplicateIds(false)
             .nodeCount(inputNodes.nodeCount())
             .concurrency(concurrency)

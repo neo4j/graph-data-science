@@ -36,11 +36,6 @@ import java.util.concurrent.atomic.LongAdder;
  * {@link org.neo4j.gds.api.nodes.NodeStore}.
  */
 public final class IdentityNodeTranslator implements FilterableNodeTranslator {
-    /**
-     * Persisted as the id map type of graph stores, see {@code GraphInfo#idMapBuilderType}.
-     * Graph stores written before identity translators were unified also use this id.
-     */
-    public static final String ID = "direct";
 
     private final long nodeCount;
 
