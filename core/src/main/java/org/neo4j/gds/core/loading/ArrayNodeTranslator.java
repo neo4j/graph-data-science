@@ -22,9 +22,7 @@ package org.neo4j.gds.core.loading;
 import com.carrotsearch.hppc.BitSet;
 import com.carrotsearch.hppc.BitSetIterator;
 import org.jetbrains.annotations.NotNull;
-import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.nodes.FilterableNodeTranslator;
-import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.collections.cursor.HugeCursor;
 import org.neo4j.gds.collections.ha.HugeLongArray;
@@ -151,33 +149,29 @@ public class ArrayNodeTranslator implements FilterableNodeTranslator {
         );
     }
 
-    static NodeStore build(
+    static ArrayIdMap of(
         HugeLongArray internalToOriginalIds,
         long nodeCount,
-        LabelInformation.Builder labelInformationBuilder,
         long highestNodeId,
         Concurrency concurrency
     ) {
-        if (highestNodeId == NodesBuilder.UNKNOWN_MAX_ID) {
-            highestNodeId = findMaxNodeId(internalToOriginalIds).orElse(NodesBuilder.UNKNOWN_MAX_ID);
-        }
+        long resolvedHighestNodeId = highestNodeId == NodesBuilder.UNKNOWN_MAX_ID
+            ? findMaxNodeId(internalToOriginalIds).orElse(NodesBuilder.UNKNOWN_MAX_ID)
+            : highestNodeId;
 
         HugeSparseLongArray originalToInternalIds = buildSparseIdMap(
             nodeCount,
-            highestNodeId,
+            resolvedHighestNodeId,
             concurrency,
             internalToOriginalIds
         );
 
-        var nodeTranslator = new ArrayIdMap(
+        return new ArrayIdMap(
             internalToOriginalIds,
             originalToInternalIds,
             nodeCount,
-            highestNodeId
+            resolvedHighestNodeId
         );
-        var labelInformation = labelInformationBuilder.build(nodeCount, originalToInternalIds::get);
-
-        return NodeStore.of(nodeTranslator, labelInformation);
     }
 
     private static OptionalLong findMaxNodeId(HugeLongArray nodeIds) {
