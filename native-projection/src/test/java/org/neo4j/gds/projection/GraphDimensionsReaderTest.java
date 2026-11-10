@@ -57,7 +57,6 @@ class GraphDimensionsReaderTest extends BaseTest {
         var idGeneratorFactory = GraphDatabaseApiProxy.resolveDependency(db, IdGeneratorFactory.class);
 
         var nodeLabelMappings = Map.of(NodeLabel.ALL_NODES, "*", NodeLabel.of("Person"), "Person");
-//        var nodeLabelMappings = Map.of(NodeLabel.ALL_NODES, "*", NodeLabel.of("Person"), "Person", NodeLabel.of("City"), "*");
 
         var reader = new GraphDimensionsReader(
             transactionContext,
@@ -74,9 +73,9 @@ class GraphDimensionsReaderTest extends BaseTest {
         // There are four nodes in the graph
         // There are four nodes matching the "*" label
         // There are two nodes matching the "Person" label
-        assertThat(dimensions.nodeCount()).isEqualTo(4L);
-        // Nope! The answer is 46!
         // The `nodeCount` is 6, but the `allNodesCount` is 46, because @Neo4jGraph offsets the ids by 42.
+        assertThat(dimensions.nodeCount()).isEqualTo(6L);
+        assertThat(dimensions.highestPossibleNodeCount()).isEqualTo(46L);
     }
 
     @Test
