@@ -62,6 +62,10 @@ public interface NodeTranslator extends PartialNodeTranslator {
      */
     long toOriginalNodeId(long mappedNodeId);
 
+    default String toOriginalNodeIdAsString(long mappedNodeId) {
+        throw new UnsupportedOperationException();
+    }
+
     /**
      * Maps an original node id to a mapped node id.
      * In case of nested id maps, the mapped node id
@@ -70,6 +74,10 @@ public interface NodeTranslator extends PartialNodeTranslator {
      * @param originalNodeId must be smaller or equal to the id returned by {@link #highestOriginalId()}
      */
     long toMappedNodeId(long originalNodeId);
+
+    default long toMappedNodeId(String originalStringId) {
+        throw new UnsupportedOperationException();
+    }
 
     /**
      * Returns true iff the Neo4j id is mapped, otherwise false.
