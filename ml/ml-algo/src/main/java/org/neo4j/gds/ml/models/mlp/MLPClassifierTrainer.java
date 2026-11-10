@@ -68,7 +68,7 @@ public class MLPClassifierTrainer implements ClassifierTrainer {
 
         var objective = new MLPClassifierObjective(classifier, features, labels, trainConfig.penalty(), trainConfig.focusWeight(),
             trainConfig.initializeClassWeights(numberOfClasses));
-        var training = new Training(log, trainConfig, trainSet.size(), terminationFlag);
+        var training = new Training(log, trainConfig, trainSet.size(), terminationFlag, progressTracker);
 
         Supplier<BatchQueue> queueSupplier = () -> BatchQueue.fromArray(trainSet, trainConfig.batchSize());
 

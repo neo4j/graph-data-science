@@ -59,7 +59,7 @@ public final class LinearRegressionTrainer implements RegressorTrainer {
         var objective = new LinearRegressionObjective(features, targets, trainConfig.penalty());
         Supplier<BatchQueue> queueSupplier = () -> BatchQueue.fromArray(trainSet, trainConfig.batchSize());
 
-        var training = new Training(log, trainConfig, trainSet.size(), terminationFlag);
+        var training = new Training(log, trainConfig, trainSet.size(), terminationFlag, progressTracker);
         training.train(objective, queueSupplier, concurrency);
 
         return new LinearRegressor(objective.modelData());

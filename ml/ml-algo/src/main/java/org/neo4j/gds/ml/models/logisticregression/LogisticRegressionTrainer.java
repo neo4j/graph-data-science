@@ -108,7 +108,7 @@ public final class LogisticRegressionTrainer implements ClassifierTrainer {
         var classifier = LogisticRegressionClassifier.from(data);
 
         var objective = new LogisticRegressionObjective(classifier, trainConfig.penalty(), features, labels, trainConfig.focusWeight(), trainConfig.initializeClassWeights(numberOfClasses));
-        var training = new Training(log, trainConfig, trainSet.size(), terminationFlag);
+        var training = new Training(log, trainConfig, trainSet.size(), terminationFlag, progressTracker);
         Supplier<BatchQueue> queueSupplier = () -> BatchQueue.fromArray(trainSet, trainConfig.batchSize());
 
         training.train(objective, queueSupplier, concurrency);
