@@ -21,6 +21,7 @@ package org.neo4j.gds.ml.models.logisticregression;
 
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.logging.Log;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 import org.neo4j.gds.mem.MemoryEstimation;
 import org.neo4j.gds.mem.MemoryEstimations;
@@ -44,6 +45,7 @@ public final class LogisticRegressionTrainer implements ClassifierTrainer {
     private final LogisticRegressionTrainConfig trainConfig;
     private final int numberOfClasses;
     private final TerminationFlag terminationFlag;
+    private final ProgressTracker progressTracker;
     private final boolean reduceClassCount;
     private final Concurrency concurrency;
 
@@ -86,13 +88,15 @@ public final class LogisticRegressionTrainer implements ClassifierTrainer {
         LogisticRegressionTrainConfig trainConfig,
         int numberOfClasses,
         boolean reduceClassCount,
-        TerminationFlag terminationFlag
+        TerminationFlag terminationFlag,
+        ProgressTracker progressTracker
     ) {
         this.log = log;
         this.concurrency = concurrency;
         this.trainConfig = trainConfig;
         this.numberOfClasses = numberOfClasses;
         this.terminationFlag = terminationFlag;
+        this.progressTracker = progressTracker;
         this.reduceClassCount = reduceClassCount;
     }
 

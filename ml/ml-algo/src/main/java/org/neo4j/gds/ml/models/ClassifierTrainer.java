@@ -29,6 +29,10 @@ public interface ClassifierTrainer {
 
     Classifier train(Features features, HugeIntArray labels, ReadOnlyHugeLongArray trainSet);
 
+    static long trainingVolume(long trainSetSize) {
+        return 5 * trainSetSize;
+    }
+
     static Task progressTask(String taskName, Concurrency concurrency, long volume) {
         return Tasks.leaf(taskName, concurrency, volume);
     }

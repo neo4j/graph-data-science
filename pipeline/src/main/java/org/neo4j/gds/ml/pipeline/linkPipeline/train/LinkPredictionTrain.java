@@ -112,7 +112,7 @@ public final class LinkPredictionTrain {
             numberOfModelSelectionTrials,
             sizes.trainSize()
         ));
-        tasks.add(ClassifierTrainer.progressTask("Train best model", concurrency, sizes.trainSize() * 5));
+        tasks.add(ClassifierTrainer.progressTask("Train best model", concurrency, ClassifierTrainer.trainingVolume(sizes.trainSize())));
         tasks.add(Tasks.leaf("Compute train metrics", concurrency, sizes.trainSize()));
         tasks.add(Tasks.task(
                 "Evaluate on test data",
@@ -147,7 +147,8 @@ public final class LinkPredictionTrain {
             trainData,
             trainRelationshipIds,
             trainingStatistics.bestParameters(),
-            ModelSpecificMetricsHandler.of(config.metrics(), trainingStatistics::addTestScore)
+            ModelSpecificMetricsHandler.of(config.metrics(), trainingStatistics::addTestScore),
+            progressTracker
         );
         progressTracker.endSubTask(/*Train best model*/);
 
@@ -197,7 +198,8 @@ public final class LinkPredictionTrain {
                 trainData,
                 trainSet,
                 modelParameters,
-                metricsHandler
+                metricsHandler,
+                ProgressTracker.NULL_TRACKER
             ),
             (evaluationSet, classifier, scoreConsumer) -> computeTrainMetric(
                 trainData,
@@ -223,13 +225,15 @@ public final class LinkPredictionTrain {
         FeaturesAndLabels featureAndLabels,
         ReadOnlyHugeLongArray trainSet,
         TrainerConfig trainerConfig,
-        ModelSpecificMetricsHandler metricsHandler
+        ModelSpecificMetricsHandler metricsHandler,
+        ProgressTracker progressTracker
     ) {
         return ClassifierTrainerFactory.create(
             log,
             trainerConfig,
             classIdMap.size(),
             terminationFlag,
+            progressTracker,
             config.concurrency(),
             config.randomSeed(),
             true,

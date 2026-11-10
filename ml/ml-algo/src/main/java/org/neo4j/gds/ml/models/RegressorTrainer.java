@@ -29,6 +29,14 @@ public interface RegressorTrainer {
 
     Regressor train(Features features, HugeDoubleArray targets, ReadOnlyHugeLongArray trainSet);
 
+    static long trainingVolume(long trainSetSize) {
+        return ClassifierTrainer.trainingVolume(trainSetSize);
+    }
+
+    static Task progressTask(String taskName, Concurrency concurrency, long volume) {
+        return Tasks.leaf(taskName, concurrency, volume);
+    }
+
     static Task progressTask(String taskName, Concurrency concurrency) {
         return Tasks.leaf(taskName, concurrency);
     }

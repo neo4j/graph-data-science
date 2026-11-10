@@ -28,6 +28,7 @@ import org.neo4j.gds.collections.ha.HugeIntArray;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.core.utils.paged.ReadOnlyHugeLongArray;
 import org.neo4j.gds.logging.Log;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 
 import java.util.Arrays;
 import java.util.List;
@@ -45,7 +46,8 @@ class MLPClassifierTrainerTest {
             MLPClassifierTrainConfig.of(Map.of("hiddenLayerSizes", List.of(6,3))),
             Optional.of(42L),
             TerminationFlag.RUNNING_TRUE,
-            new Concurrency(1)
+            new Concurrency(1),
+            ProgressTracker.NULL_TRACKER
         );
 
         double[][] featuresArr = new double[5][3];

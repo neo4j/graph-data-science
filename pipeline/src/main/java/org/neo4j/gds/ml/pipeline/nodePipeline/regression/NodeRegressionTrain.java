@@ -33,7 +33,7 @@ import org.neo4j.gds.progress.tasks.Task;
 import org.neo4j.gds.progress.tasks.Tasks;
 import org.neo4j.gds.ml.metrics.MetricConsumer;
 import org.neo4j.gds.ml.metrics.regression.RegressionMetrics;
-import org.neo4j.gds.ml.models.ClassifierTrainer;
+import org.neo4j.gds.ml.models.RegressorTrainer;
 import org.neo4j.gds.ml.models.Features;
 import org.neo4j.gds.ml.models.RegressionTrainerFactory;
 import org.neo4j.gds.ml.models.Regressor;
@@ -85,9 +85,9 @@ public final class NodeRegressionTrain implements PipelineTrainer<NodeRegression
             pipeline.numberOfModelSelectionTrials(),
             trainSetSize
         ));
-        tasks.add(ClassifierTrainer.progressTask("Train best model", concurrency, 5 * trainSetSize));
+        tasks.add(RegressorTrainer.progressTask("Train best model", concurrency, RegressorTrainer.trainingVolume(trainSetSize)));
         tasks.add(Tasks.leaf("Evaluate on test data", concurrency, testSetSize));
-        tasks.add(ClassifierTrainer.progressTask("Retrain best model", concurrency, 5 * nodeCount));
+        tasks.add(RegressorTrainer.progressTask("Retrain best model", concurrency, RegressorTrainer.trainingVolume(nodeCount)));
 
         return Tasks.task("Node Regression Train Pipeline", concurrency, tasks);
     }
@@ -221,7 +221,8 @@ public final class NodeRegressionTrain implements PipelineTrainer<NodeRegression
             (trainSet, config, metricsHandler) -> trainModel(
                 trainSet,
                 config,
-                features
+                features,
+                ProgressTracker.NULL_TRACKER
             ),
             (evaluationSet, regressor, scoreConsumer) -> registerMetricScores(
                 evaluationSet,
@@ -283,7 +284,8 @@ public final class NodeRegressionTrain implements PipelineTrainer<NodeRegression
         var bestRegressor = trainModel(
             outerSplit.trainSet(),
             trainingStatistics.bestParameters(),
-            features
+            features,
+            progressTracker
         );
         progressTracker.endSubTask(/*Train best model*/);
 
@@ -306,7 +308,7 @@ public final class NodeRegressionTrain implements PipelineTrainer<NodeRegression
         TrainerConfig bestParameters
     ) {
         progressTracker.beginSubTask(/*Retrain best model*/);
-        var retrainedRegressor = trainModel(trainSet, bestParameters, features);
+        var retrainedRegressor = trainModel(trainSet, bestParameters, features, progressTracker);
         progressTracker.endSubTask(/*Retrain best model*/);
 
         return retrainedRegressor;
@@ -315,12 +317,14 @@ public final class NodeRegressionTrain implements PipelineTrainer<NodeRegression
     private Regressor trainModel(
         ReadOnlyHugeLongArray trainSet,
         TrainerConfig trainerConfig,
-        Features features
+        Features features,
+        ProgressTracker progressTracker
     ) {
         var trainer = RegressionTrainerFactory.create(
             log,
             trainerConfig,
             terminationFlag,
+            progressTracker,
             concurrency,
             trainConfig.randomSeed()
         );

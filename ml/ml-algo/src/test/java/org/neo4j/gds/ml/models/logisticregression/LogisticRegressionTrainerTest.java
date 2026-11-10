@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Test;
 import org.neo4j.gds.TestFeatures;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.logging.Log;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 import org.neo4j.gds.collections.ha.HugeIntArray;
 import org.neo4j.gds.collections.ha.HugeLongArray;
@@ -47,7 +48,8 @@ class LogisticRegressionTrainerTest {
             LogisticRegressionTrainConfig.DEFAULT,
             4,
             true,
-            TerminationFlag.RUNNING_TRUE
+            TerminationFlag.RUNNING_TRUE,
+            ProgressTracker.NULL_TRACKER
         );
 
         double[][] features = new double[5][3];
@@ -87,7 +89,8 @@ class LogisticRegressionTrainerTest {
             LogisticRegressionTrainConfig.DEFAULT,
             4,
             true,
-            TerminationFlag.RUNNING_TRUE
+            TerminationFlag.RUNNING_TRUE,
+            ProgressTracker.NULL_TRACKER
         );
 
         double[][] features = new double[20_000][3];
@@ -121,7 +124,8 @@ class LogisticRegressionTrainerTest {
             LogisticRegressionTrainConfig.DEFAULT,
             4,
             false,
-            TerminationFlag.RUNNING_TRUE
+            TerminationFlag.RUNNING_TRUE,
+            ProgressTracker.NULL_TRACKER
         );
 
         var random = new Random(42L);
@@ -166,7 +170,8 @@ class LogisticRegressionTrainerTest {
             LogisticRegressionTrainConfig.of(Map.of("penalty", 100, "maxEpochs", 100)),
             4,
             true,
-            TerminationFlag.RUNNING_TRUE
+            TerminationFlag.RUNNING_TRUE,
+            ProgressTracker.NULL_TRACKER
         );
 
         double[][] features = new double[5][3];
@@ -201,7 +206,8 @@ class LogisticRegressionTrainerTest {
             LogisticRegressionTrainConfig.DEFAULT,
             4,
             true,
-            TerminationFlag.RUNNING_TRUE
+            TerminationFlag.RUNNING_TRUE,
+            ProgressTracker.NULL_TRACKER
         );
 
         double[][] features = new double[5][3];
@@ -260,7 +266,8 @@ class LogisticRegressionTrainerTest {
             LogisticRegressionTrainConfig.of(Map.of("penalty", 1L)),
             1,
             false,
-            TerminationFlag.RUNNING_TRUE
+            TerminationFlag.RUNNING_TRUE,
+            ProgressTracker.NULL_TRACKER
         );
     }
 

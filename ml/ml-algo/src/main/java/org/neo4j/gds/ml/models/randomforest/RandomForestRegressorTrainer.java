@@ -24,6 +24,7 @@ import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
 import org.neo4j.gds.logging.Log;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 import org.neo4j.gds.mem.MemoryEstimation;
 import org.neo4j.gds.mem.MemoryEstimations;
@@ -40,6 +41,7 @@ import org.neo4j.gds.ml.decisiontree.ImpurityCriterion;
 import org.neo4j.gds.ml.decisiontree.SplitMeanSquaredError;
 import org.neo4j.gds.ml.models.Features;
 import org.neo4j.gds.ml.models.RegressorTrainer;
+import org.neo4j.gds.ml.models.TrainingProgress;
 
 import java.util.Optional;
 import java.util.SplittableRandom;
@@ -57,19 +59,22 @@ public class RandomForestRegressorTrainer implements RegressorTrainer {
     private final Concurrency concurrency;
     private final SplittableRandom random;
     private final TerminationFlag terminationFlag;
+    private final ProgressTracker progressTracker;
 
     public RandomForestRegressorTrainer(
         Log log,
         Concurrency concurrency,
         RandomForestRegressorTrainerConfig config,
         Optional<Long> randomSeed,
-        TerminationFlag terminationFlag
+        TerminationFlag terminationFlag,
+        ProgressTracker progressTracker
     ) {
         this.log = log;
         this.config = config;
         this.concurrency = concurrency;
         this.random = new SplittableRandom(randomSeed.orElseGet(() -> new SplittableRandom().nextLong()));
         this.terminationFlag = terminationFlag;
+        this.progressTracker = progressTracker;
     }
 
     public static MemoryEstimation memoryEstimation(
@@ -131,6 +136,7 @@ public class RandomForestRegressorTrainer implements RegressorTrainer {
                 targets,
                 impurityCriterion,
                 trainSet,
+                progressTracker,
                 numberOfTreesTrained
             )
         ).collect(Collectors.toList());
@@ -155,6 +161,7 @@ public class RandomForestRegressorTrainer implements RegressorTrainer {
         private final HugeDoubleArray targets;
         private final ImpurityCriterion impurityCriterion;
         private final ReadOnlyHugeLongArray trainSet;
+        private final ProgressTracker progressTracker;
         private final AtomicInteger numberOfTreesTrained;
 
         private DecisionTreePredictor<Double> trainedTree;
@@ -168,9 +175,9 @@ public class RandomForestRegressorTrainer implements RegressorTrainer {
             HugeDoubleArray targets,
             ImpurityCriterion impurityCriterion,
             ReadOnlyHugeLongArray trainSet,
+            ProgressTracker progressTracker,
             AtomicInteger numberOfTreesTrained
         ) {
-            this.log = log;
             this.decisionTreeTrainConfig = decisionTreeTrainConfig;
             this.randomForestTrainConfig = randomForestTrainConfig;
             this.random = random;
@@ -178,6 +185,8 @@ public class RandomForestRegressorTrainer implements RegressorTrainer {
             this.targets = targets;
             this.impurityCriterion = impurityCriterion;
             this.trainSet = trainSet;
+            this.progressTracker = progressTracker;
+            this.log = log;
             this.numberOfTreesTrained = numberOfTreesTrained;
         }
 
@@ -224,10 +233,15 @@ public class RandomForestRegressorTrainer implements RegressorTrainer {
 
             trainedTree = decisionTree.train(bootstrappedDataset());
 
+            int numberOfTrees = randomForestTrainConfig.numberOfDecisionTrees();
+            int treesTrained = numberOfTreesTrained.incrementAndGet();
+
+            progressTracker.onProgress(volume -> TrainingProgress.increment(volume, treesTrained, numberOfTrees));
+
             var message = formatWithLocale(
                 "trained decision tree %d out of %d",
-                numberOfTreesTrained.incrementAndGet(),
-                randomForestTrainConfig.numberOfDecisionTrees()
+                treesTrained,
+                numberOfTrees
             );
             log.debug(message);
         }
