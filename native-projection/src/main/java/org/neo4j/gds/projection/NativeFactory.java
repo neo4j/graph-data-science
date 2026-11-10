@@ -59,9 +59,10 @@ public final class NativeFactory extends CSRGraphStoreFactory<GraphProjectFromSt
     ) {
         var graphDimensions = GraphDimensionsReader.graphDimensionsReader(
             loadingContext.transactionContext(),
-            graphProjectFromStoreConfig,
+            graphProjectFromStoreConfig.nodeProjections(),
+            graphProjectFromStoreConfig.relationshipProjections(),
             idGeneratorFactory
-        ).call();
+        );
 
         return nativeFactory(
             graphProjectFromStoreConfig,

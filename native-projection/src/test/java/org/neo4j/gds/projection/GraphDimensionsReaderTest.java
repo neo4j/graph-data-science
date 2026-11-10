@@ -52,6 +52,34 @@ class GraphDimensionsReaderTest extends BaseTest {
         ", (b)-[:LIVES_IN]->(d)";
 
     @Test
+    void shouldReadGraphDimensionsWithMixedAllNodesSpecificNodeLabel() {
+        var transactionContext = TestSupport.fullAccessTransaction(db);
+        var idGeneratorFactory = GraphDatabaseApiProxy.resolveDependency(db, IdGeneratorFactory.class);
+
+        var nodeLabelMappings = Map.of(NodeLabel.ALL_NODES, "*", NodeLabel.of("Person"), "Person");
+//        var nodeLabelMappings = Map.of(NodeLabel.ALL_NODES, "*", NodeLabel.of("Person"), "Person", NodeLabel.of("City"), "*");
+
+        var reader = new GraphDimensionsReader(
+            transactionContext,
+            idGeneratorFactory,
+            nodeLabelMappings,
+            Map.of(),
+            Collections.emptyList(),
+            Collections.emptyList()
+        );
+
+        GraphDimensions dimensions = reader.call();
+
+        // What is the node count?
+        // There are four nodes in the graph
+        // There are four nodes matching the "*" label
+        // There are two nodes matching the "Person" label
+        assertThat(dimensions.nodeCount()).isEqualTo(4L);
+        // Nope! The answer is 46!
+        // The `nodeCount` is 6, but the `allNodesCount` is 46, because @Neo4jGraph offsets the ids by 42.
+    }
+
+    @Test
     void shouldReadGraphDimensionsWithAllNodesAndRelationships() {
         var transactionContext = TestSupport.fullAccessTransaction(db);
         var idGeneratorFactory = GraphDatabaseApiProxy.resolveDependency(db, IdGeneratorFactory.class);

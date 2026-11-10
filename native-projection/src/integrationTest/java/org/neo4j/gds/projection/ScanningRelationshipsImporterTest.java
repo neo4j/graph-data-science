@@ -154,8 +154,9 @@ class ScanningRelationshipsImporterTest extends BaseTest {
     ) {
         return GraphDimensionsReader.graphDimensionsReader(
             transactionContext,
-            graphProjectConfig,
+            graphProjectConfig.nodeProjections(),
+            graphProjectConfig.relationshipProjections(),
             dependencyResolver.resolveDependency(IdGeneratorFactory.class)
-        ).call();
+        );
     }
 }

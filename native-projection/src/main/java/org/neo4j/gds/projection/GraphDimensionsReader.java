@@ -19,13 +19,15 @@
  */
 package org.neo4j.gds.projection;
 
+import com.carrotsearch.hppc.IntHashSet;
 import com.carrotsearch.hppc.IntObjectHashMap;
 import com.carrotsearch.hppc.IntObjectMap;
-import com.carrotsearch.hppc.LongHashSet;
-import com.carrotsearch.hppc.LongSet;
+import com.carrotsearch.hppc.IntSet;
 import org.neo4j.gds.ElementIdentifier;
 import org.neo4j.gds.NodeLabel;
+import org.neo4j.gds.NodeProjections;
 import org.neo4j.gds.PropertyMapping;
+import org.neo4j.gds.RelationshipProjections;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.compat.InternalReadOps;
 import org.neo4j.gds.core.GraphDimensions;
@@ -42,11 +44,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.BiConsumer;
-import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
 
 import static org.neo4j.gds.ElementProjection.PROJECT_ALL;
 import static org.neo4j.gds.core.GraphDimensions.ANY_LABEL;
@@ -61,43 +59,31 @@ public final class GraphDimensionsReader extends StatementFunction<GraphDimensio
     private final Collection<String> nodeProperties;
     private final Collection<String> relationshipProperties;
 
-    static GraphDimensionsReader graphDimensionsReader(
+    static GraphDimensions graphDimensionsReader(
         TransactionContext transactionContext,
-        GraphProjectFromStoreConfig graphProjectConfig,
+        NodeProjections nodeProjections,
+        RelationshipProjections relationshipProjections,
         IdGeneratorFactory idGeneratorFactory
     ) {
-        var nodeLabelMappings = graphProjectConfig.nodeProjections().projections().entrySet().stream()
-            .collect(Collectors.toMap(
-                Map.Entry::getKey,
-                e -> e.getValue().label()
-            ));
+        var nodeProjectionsMap = nodeProjections.projections();
+        var relationshipProjectionsMap = relationshipProjections.projections();
+        var nodeLabelMappings = nodeProjectionsMap.entrySet().stream()
+            .collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().label()));
 
-        var relationshipTypeMappings = graphProjectConfig.relationshipProjections().projections().entrySet().stream()
-            .collect(Collectors.toMap(
-                Map.Entry::getKey,
-                e -> e.getValue().type()
-            ));
+        var relationshipTypeMappings = relationshipProjectionsMap.entrySet().stream()
+            .collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().type()));
 
-        var nodeProperties = graphProjectConfig
-            .nodeProjections()
-            .projections()
-            .values()
-            .stream()
+        var nodeProperties = nodeProjectionsMap.values().stream()
             .flatMap(projection -> projection.properties().stream())
             .map(PropertyMapping::externalPropertyKey)
             .distinct()
             .toList();
 
-        var relationshipProperties = graphProjectConfig
-            .relationshipProjections()
-            .projections()
-            .values()
-            .stream()
+        var relationshipProperties = relationshipProjectionsMap.values().stream()
             .flatMap(projection -> projection.properties().stream())
             .map(PropertyMapping::externalPropertyKey)
             .distinct()
             .toList();
-
 
         return new GraphDimensionsReader(
             transactionContext,
@@ -106,7 +92,7 @@ public final class GraphDimensionsReader extends StatementFunction<GraphDimensio
             relationshipTypeMappings,
             nodeProperties,
             relationshipProperties
-        );
+        ).call();
     }
 
     public GraphDimensionsReader(
@@ -137,20 +123,24 @@ public final class GraphDimensionsReader extends StatementFunction<GraphDimensio
         Map<String, Integer> nodePropertyTokens = loadPropertyTokens(nodeProperties, tokenRead);
         Map<String, Integer> relationshipPropertyTokens = loadPropertyTokens(relationshipProperties, tokenRead);
 
-        long nodeCount = labelTokenNodeLabelMappings.keyStream()
-            .mapToLong(dataRead::estimateCountsForNode)
-            .sum();
+        var labelTokenKeys = labelTokenNodeLabelMappings.tokens();
+        if (labelTokenKeys.isEmpty()) {
+            labelTokenKeys.add(ANY_LABEL);
+        }
+        long nodeCount = 0;
+        for (var labelTokenKey : labelTokenKeys) {
+            nodeCount += dataRead.estimateCountsForNode(labelTokenKey.value);
+        }
         final long allNodesCount = InternalReadOps.getHighestPossibleNodeCount(idGeneratorFactory);
-        long finalNodeCount = labelTokenNodeLabelMappings.keys().contains(ANY_LABEL)
+        long finalNodeCount = labelTokenNodeLabelMappings.tokens().contains(ANY_LABEL)
             ? allNodesCount
             : Math.min(nodeCount, allNodesCount);
         long highestNodeId = InternalReadOps.getHighestNodeId(idGeneratorFactory);
 
-        // TODO: this will double count relationships between distinct labels
         Map<RelationshipType, Long> relationshipCounts = getRelationshipCountsByType(
             dataRead,
-            labelTokenNodeLabelMappings,
-            typeTokenRelTypeMappings
+            labelTokenNodeLabelMappings.mappings(),
+            typeTokenRelTypeMappings.mappings()
         );
         long relCountUpperBound = relationshipCounts.values().stream().mapToLong(Long::longValue).sum();
         long allRelationshipsCount = dataRead.relationshipsGetCount();
@@ -171,10 +161,14 @@ public final class GraphDimensionsReader extends StatementFunction<GraphDimensio
 
     private TokenElementIdentifierMappings<NodeLabel> getNodeLabelTokens(TokenRead tokenRead) {
         var labelTokenNodeLabelMappings = new TokenElementIdentifierMappings<NodeLabel>(ANY_LABEL);
-        nodeLabelMappings.forEach((nodeLabel, neoLabel) -> {
-            var labelToken = neoLabel.equals(PROJECT_ALL) ? ANY_LABEL : getNodeLabelToken(tokenRead, neoLabel);
+        for (Map.Entry<NodeLabel, String> entry : nodeLabelMappings.entrySet()) {
+            NodeLabel nodeLabel = entry.getKey();
+            String neoLabel = entry.getValue();
+            int labelToken;
+            if (neoLabel.equals(PROJECT_ALL)) labelToken = ANY_LABEL;
+            else labelToken = getNodeLabelToken(tokenRead, neoLabel);
             labelTokenNodeLabelMappings.put(labelToken, nodeLabel);
-        });
+        }
         return labelTokenNodeLabelMappings;
     }
 
@@ -191,36 +185,33 @@ public final class GraphDimensionsReader extends StatementFunction<GraphDimensio
     }
 
     private Map<String, Integer> loadPropertyTokens(Collection<String> properties, TokenRead tokenRead) {
-        return properties.stream()
-            .collect(Collectors.toMap(
-                Function.identity(),
-                property -> property != null ? tokenRead.propertyKey(property) : StatementConstants.NO_SUCH_PROPERTY_KEY,
-                (sameKey1, sameKey2) -> sameKey1
-            ));
+        var propertyTokens = new HashMap<String, Integer>();
+        for (String property : properties) {
+            var token = property != null ? tokenRead.propertyKey(property) : StatementConstants.NO_SUCH_PROPERTY_KEY;
+            propertyTokens.put(property, token);
+        }
+        return propertyTokens;
     }
 
     private Map<RelationshipType, Long> getRelationshipCountsByType(
         Read dataRead,
-        TokenElementIdentifierMappings<NodeLabel> labelTokenNodeLabelMappings,
-        TokenElementIdentifierMappings<RelationshipType> typeTokenRelTypeMappings
+        IntObjectMap<List<NodeLabel>> labelTokenNodeLabelMappings,
+        IntObjectMap<List<RelationshipType>> typeTokenRelTypeMappings
     ) {
         Map<RelationshipType, Long> relationshipCountsByType = new HashMap<>();
-        typeTokenRelTypeMappings
-            .forEach((typeToken, relationshipTypes) -> {
-                if (typeToken == ANY_RELATIONSHIP_TYPE && relationshipTypes == null) {
-                  relationshipTypes = Collections.singletonList(RelationshipType.ALL_RELATIONSHIPS);
-                }
-                relationshipTypes.forEach(relationshipType -> {
-                    if (typeToken != NO_SUCH_RELATIONSHIP_TYPE) {
-                        long numberOfRelationships = labelTokenNodeLabelMappings
-                            .keyStream()
-                            .mapToLong(labelToken -> relCountUpperBoundForLabelAndType(dataRead, labelToken, typeToken)).sum();
-
-                        relationshipCountsByType.put(relationshipType, numberOfRelationships);
+        for (var relTypeCursor : typeTokenRelTypeMappings) {
+            var relationshipTypes = relTypeCursor.value;
+            if (relTypeCursor.key == ANY_RELATIONSHIP_TYPE && relationshipTypes == null) relationshipTypes = Collections.singletonList(RelationshipType.ALL_RELATIONSHIPS);
+            for (var relType : relationshipTypes) {
+                if (relTypeCursor.key != NO_SUCH_RELATIONSHIP_TYPE) {
+                    long relCount = 0;
+                    for (var nodeLabelCursor : labelTokenNodeLabelMappings.keys()) {
+                        relCount += relCountUpperBoundForLabelAndType(dataRead, nodeLabelCursor.value, relTypeCursor.key);
                     }
-                });
-            });
-
+                    relationshipCountsByType.put(relType, relCount);
+                }
+            }
+        }
         return relationshipCountsByType;
     }
 
@@ -233,16 +224,12 @@ public final class GraphDimensionsReader extends StatementFunction<GraphDimensio
 
     private int getNodeLabelToken(TokenRead tokenRead, String nodeLabel) {
         int labelToken = tokenRead.nodeLabel(nodeLabel);
-        return labelToken == StatementConstants.NO_SUCH_LABEL
-            ? NO_SUCH_LABEL
-            : labelToken;
+        return labelToken == StatementConstants.NO_SUCH_LABEL ? NO_SUCH_LABEL : labelToken;
     }
 
     private int getRelationshipTypeToken(TokenRead tokenRead, String relationshipType) {
         int relationshipToken = tokenRead.relationshipType(relationshipType);
-        return relationshipToken == StatementConstants.NO_SUCH_RELATIONSHIP_TYPE
-            ? NO_SUCH_RELATIONSHIP_TYPE
-            : relationshipToken;
+        return relationshipToken == StatementConstants.NO_SUCH_RELATIONSHIP_TYPE ? NO_SUCH_RELATIONSHIP_TYPE : relationshipToken;
     }
 
     public static class TokenElementIdentifierMappings<T extends ElementIdentifier> {
@@ -254,25 +241,20 @@ public final class GraphDimensionsReader extends StatementFunction<GraphDimensio
             this.mappings = new IntObjectHashMap<>();
         }
 
-        LongSet keys() {
-            LongSet keySet = new LongHashSet(mappings.keys().size());
-            boolean allNodes = StreamSupport.stream(mappings.keys().spliterator(), false)
-                .allMatch(cursor -> cursor.value == allToken);
-            if (!allNodes) {
-                StreamSupport.stream(mappings.keys().spliterator(), false)
-                    .forEach(cursor -> keySet.add(cursor.value));
+        /**
+         * @return The element identifier tokens mapped by this instance. The {@code allToken} or "ANY_" token is
+         * treated special: if it is the only token, an empty token set is returned. If it is present together with
+         * some other token, then both are returned.
+         */
+        IntSet tokens() {
+            var keySet = new IntHashSet(mappings.keys().size());
+            boolean allNodes = true;
+            for (var key : mappings.keys()) {
+                keySet.add(key.value);
+                allNodes = key.value == allToken;
             }
+            if (allNodes) return new IntHashSet();
             return keySet;
-        }
-
-        Stream<Integer> keyStream() {
-            return keys().isEmpty()
-                ? Stream.of(allToken)
-                : StreamSupport.stream(keys().spliterator(), false).map(cursor -> (int) cursor.value);
-        }
-
-        void forEach(BiConsumer<Integer, List<T>> consumer) {
-            keyStream().forEach(key -> consumer.accept(key, mappings.get(key)));
         }
 
         IntObjectMap<List<T>> mappings() {
