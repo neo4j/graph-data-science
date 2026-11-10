@@ -224,12 +224,12 @@ public final class NodeClassificationTrain implements PipelineTrainer<NodeClassi
             metrics,
             pipeline.splitConfig().validationFolds(),
             trainConfig.randomSeed(),
-            (trainSet, config, metricsHandler) -> trainModel(
+            (trainSet, config, metricsHandler, foldProgressTracker) -> trainModel(
                 trainSet,
                 config,
                 features,
                 metricsHandler,
-                ProgressTracker.NULL_TRACKER
+                foldProgressTracker
             ),
             (evaluationSet, classifier, scoreConsumer) -> registerMetricScores(
                 evaluationSet,

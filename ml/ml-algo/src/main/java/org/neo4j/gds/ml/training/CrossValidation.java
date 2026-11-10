@@ -33,6 +33,7 @@ import org.neo4j.gds.ml.metrics.ModelCandidateStats;
 import org.neo4j.gds.ml.metrics.ModelSpecificMetricsHandler;
 import org.neo4j.gds.ml.metrics.ModelStatsBuilder;
 import org.neo4j.gds.ml.models.TrainerConfig;
+import org.neo4j.gds.ml.models.TrainingProgress;
 import org.neo4j.gds.ml.splitting.StratifiedKFoldSplitter;
 import org.neo4j.gds.ml.splitting.TrainingExamplesSplit;
 
@@ -111,7 +112,7 @@ public class CrossValidation<MODEL_TYPE> {
         progressTracker.beginSubTask(/*Select best model*/);
         int trial = 0;
         while (modelCandidates.hasNext()) {
-            progressTracker.beginSubTaskWithSteps(/*Trial*/validationSplits.size());
+            progressTracker.beginSubTask(/*Trial*/);
 
             terminationFlag.assertRunning();
 
@@ -128,17 +129,25 @@ public class CrossValidation<MODEL_TYPE> {
 
             int fold = 1;
             for (TrainingExamplesSplit split : validationSplits) {
+                var foldProgressTracker = new FoldProgressTracker(progressTracker, validationSplits.size());
                 var trainSet = split.trainSet();
                 var validationSet = split.testSet();
 
                 log.debug("Starting fold " + fold + " training");
-                var trainedModel = modelTrainer.train(trainSet, modelParams, metricsHandler);
+                var trainedModel = modelTrainer.train(trainSet, modelParams, metricsHandler, foldProgressTracker);
                 log.debug("Finished fold " + fold + " training");
 
                 modelEvaluator.evaluate(validationSet, trainedModel, validationStatsBuilder::update);
                 modelEvaluator.evaluate(trainSet, trainedModel, trainStatsBuilder::update);
 
-                progressTracker.onSteps(1);
+                // complete the share of this fold that the trainer did not report itself
+                int completedFold = fold;
+                long reportedByTrainer = foldProgressTracker.reported();
+                progressTracker.onProgress(volume -> TrainingProgress.increment(
+                    volume,
+                    completedFold,
+                    validationSplits.size()
+                ) - reportedByTrainer);
 
                 fold++;
             }
@@ -183,7 +192,8 @@ public class CrossValidation<MODEL_TYPE> {
         MODEL_TYPE train(
             ReadOnlyHugeLongArray trainSet,
             TrainerConfig modelParameters,
-            ModelSpecificMetricsHandler metricsHandler
+            ModelSpecificMetricsHandler metricsHandler,
+            ProgressTracker progressTracker
         );
     }
 

@@ -194,12 +194,12 @@ public final class LinkPredictionTrain {
             config.metrics(),
             pipeline.splitConfig().validationFolds(),
             config.randomSeed(),
-            (trainSet, modelParameters, metricsHandler) -> trainModel(
+            (trainSet, modelParameters, metricsHandler, foldProgressTracker) -> trainModel(
                 trainData,
                 trainSet,
                 modelParameters,
                 metricsHandler,
-                ProgressTracker.NULL_TRACKER
+                foldProgressTracker
             ),
             (evaluationSet, classifier, scoreConsumer) -> computeTrainMetric(
                 trainData,
