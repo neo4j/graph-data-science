@@ -21,12 +21,7 @@ package org.neo4j.gds.core;
 
 import com.carrotsearch.hppc.IntCollection;
 import com.carrotsearch.hppc.IntHashSet;
-import com.carrotsearch.hppc.IntObjectAssociativeContainer;
-import com.carrotsearch.hppc.IntObjectHashMap;
 import com.carrotsearch.hppc.IntObjectMap;
-import com.carrotsearch.hppc.ObjectIntHashMap;
-import com.carrotsearch.hppc.ObjectIntMap;
-import com.carrotsearch.hppc.cursors.IntObjectCursor;
 import com.carrotsearch.hppc.procedures.IntProcedure;
 import org.jetbrains.annotations.Nullable;
 import org.neo4j.gds.NodeLabel;
@@ -38,11 +33,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Spliterators;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.Consumer;
-import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
 
 public record GraphDimensions(
     long nodeCount,
@@ -98,37 +89,8 @@ public record GraphDimensions(
         );
     }
 
-    public Collection<NodeLabel> availableNodeLabels() {
-        var nodeLabelsIterator = Optional.ofNullable(tokenNodeLabelMapping())
-            .map(IntObjectAssociativeContainer::values)
-            .map(Iterable::spliterator)
-            .orElseGet(Spliterators::emptySpliterator);
-        return StreamSupport.stream(nodeLabelsIterator, false)
-            .flatMap(cursor -> cursor.value.stream())
-            .collect(Collectors.toSet());
-    }
-
-    public Collection<NodeLabel> starNodeLabelMappings() {
-        return Optional.ofNullable(tokenNodeLabelMapping())
-            .orElseGet(IntObjectHashMap::new)
-            .getOrDefault(ANY_LABEL, List.of());
-    }
-
     public long averageDegree() {
         return nodeCount == 0 ? 0 : relCountUpperBound / nodeCount;
-    }
-
-    public @Nullable ObjectIntMap<RelationshipType> relationshipTypeTokenMapping() {
-        if (tokenRelationshipTypeMapping() == null) {
-            return null;
-        }
-        ObjectIntMap<RelationshipType> relationshipTypeTypeTokenMapping = new ObjectIntHashMap<>();
-        tokenRelationshipTypeMapping().forEach((Consumer<? super IntObjectCursor<List<RelationshipType>>>) cursor -> {
-            var typeToken = cursor.key;
-            var relationshipTypes = cursor.value;
-            relationshipTypes.forEach(relationshipType -> relationshipTypeTypeTokenMapping.put(relationshipType, typeToken));
-        });
-        return relationshipTypeTypeTokenMapping;
     }
 
     public long estimatedRelCount(Collection<RelationshipType> relationshipTypes) {

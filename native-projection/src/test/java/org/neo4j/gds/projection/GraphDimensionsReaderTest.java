@@ -104,7 +104,7 @@ class GraphDimensionsReaderTest extends BaseTest {
 
         assertThat(dimensions.nodeCount()).isEqualTo(4L);
         assertThat(dimensions.tokenNodeLabelMapping()).isNotNull();
-        assertThat(dimensions.availableNodeLabels())
+        assertThat(ScanningNodesImporter.availableNodeLabelsFromDimensions(dimensions))
             .containsExactlyInAnyOrder(NodeLabel.of("Person"), NodeLabel.of("City2"));
     }
 

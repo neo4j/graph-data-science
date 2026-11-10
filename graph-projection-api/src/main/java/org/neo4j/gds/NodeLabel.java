@@ -22,8 +22,7 @@ package org.neo4j.gds;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
-import java.util.Collection;
-import java.util.stream.Collectors;
+import java.util.List;
 
 import static org.neo4j.gds.ElementProjection.PROJECT_ALL;
 
@@ -52,7 +51,7 @@ public class NodeLabel extends ElementIdentifier {
         return nodeLabel.name();
     }
 
-    public static Collection<NodeLabel> listOf(@NotNull String... nodeLabels) {
-        return Arrays.stream(nodeLabels).map(NodeLabel::of).collect(Collectors.toList());
+    public static List<NodeLabel> listOf(@NotNull String... nodeLabels) {
+        return Arrays.stream(nodeLabels).map(NodeLabel::of).toList();
     }
 }

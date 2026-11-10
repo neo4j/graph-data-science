@@ -19,6 +19,9 @@
  */
 package org.neo4j.gds.projection;
 
+import com.carrotsearch.hppc.ObjectIntHashMap;
+import com.carrotsearch.hppc.ObjectIntMap;
+import com.carrotsearch.hppc.cursors.IntObjectCursor;
 import org.neo4j.gds.RelationshipProjection;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.nodes.NodeTranslator;
@@ -36,6 +39,7 @@ import org.neo4j.gds.transaction.TransactionContext;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 final class ScanningRelationshipsImporter extends
@@ -43,6 +47,7 @@ final class ScanningRelationshipsImporter extends
 
     private final GraphProjectFromStoreConfig graphProjectConfig;
     private final NodeTranslator nodeTranslator;
+    private final ObjectIntMap<RelationshipType> relationshipTypeTokenMapping;
     private List<SingleTypeRelationshipImportContext> importContexts;
 
     static ScanningRelationshipsImporter of(
@@ -101,6 +106,7 @@ final class ScanningRelationshipsImporter extends
         );
         this.graphProjectConfig = graphProjectConfig;
         this.nodeTranslator = nodeTranslator;
+        this.relationshipTypeTokenMapping = relationshipTypeTokenMapping(dimensions);
     }
 
     @Override
@@ -121,7 +127,7 @@ final class ScanningRelationshipsImporter extends
 
                     var importMetaData = SingleTypeRelationshipImporter.ImportMetaData.of(
                         projection,
-                        dimensions.relationshipTypeTokenMapping().get(relationshipType),
+                        relationshipTypeTokenMapping.get(relationshipType),
                         dimensions.relationshipPropertyTokens(),
                         !graphProjectConfig.validateRelationships()
                     );
@@ -154,6 +160,17 @@ final class ScanningRelationshipsImporter extends
         );
     }
 
+    static ObjectIntMap<RelationshipType> relationshipTypeTokenMapping(GraphDimensions dimensions) {
+        var relationshipTypeTypeTokenMapping = new ObjectIntHashMap<RelationshipType>();
+        if (dimensions.tokenRelationshipTypeMapping() == null) return relationshipTypeTypeTokenMapping;
+        dimensions.tokenRelationshipTypeMapping().forEach((Consumer<? super IntObjectCursor<List<RelationshipType>>>) cursor -> {
+            var typeToken = cursor.key;
+            var relationshipTypes = cursor.value;
+            relationshipTypes.forEach(relationshipType -> relationshipTypeTypeTokenMapping.put(relationshipType, typeToken));
+        });
+        return relationshipTypeTypeTokenMapping;
+    }
+
     private SingleTypeRelationshipImportContext createInverseImporterContext(
         ImportSizing sizing,
         RelationshipType relationshipType,
@@ -163,7 +180,7 @@ final class ScanningRelationshipsImporter extends
 
         var inverseImportMetaData = SingleTypeRelationshipImporter.ImportMetaData.of(
             inverseProjection,
-            dimensions.relationshipTypeTokenMapping().get(relationshipType),
+            relationshipTypeTokenMapping.get(relationshipType),
             dimensions.relationshipPropertyTokens(),
             !graphProjectConfig.validateRelationships()
         );
