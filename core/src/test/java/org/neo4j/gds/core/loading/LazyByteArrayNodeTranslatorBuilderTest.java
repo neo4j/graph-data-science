@@ -25,9 +25,12 @@ import org.neo4j.gds.api.PropertyState;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.loading.construction.NodeLabelTokens;
+import org.neo4j.gds.core.loading.construction.PropertyValues;
+import org.neo4j.gds.values.primitive.PrimitiveValues;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
@@ -118,5 +121,55 @@ class LazyByteArrayNodeTranslatorBuilderTest {
         var translator = builder.build().nodeStore().nodeTranslator();
 
         assertThat(translator.toMappedNodeId(bytes("missing"))).isEqualTo(NodeTranslator.NOT_FOUND);
+    }
+
+    @Test
+    void storesPropertiesOfTheNode() {
+        var builder = new LazyByteArrayNodeTranslatorBuilder(new Concurrency(1), true, true, PropertyState.PERSISTENT);
+
+        builder.addNodeWithProperties(
+            bytes("a"),
+            PropertyValues.of(Map.of("prop", PrimitiveValues.longValue(7))),
+            NodeLabelTokens.empty()
+        );
+        builder.addNodeWithProperties(
+            bytes("b"),
+            PropertyValues.of(Map.of("prop", PrimitiveValues.longValue(8))),
+            NodeLabelTokens.empty()
+        );
+
+        var result = builder.build();
+        var translator = result.nodeStore().nodeTranslator();
+        var values = result.propertyStore().get("prop").values();
+
+        assertThat(values.longValue(translator.toMappedNodeId(bytes("a")))).isEqualTo(7);
+        assertThat(values.longValue(translator.toMappedNodeId(bytes("b")))).isEqualTo(8);
+    }
+
+    @Test
+    void duplicateIdWithPropertiesMapsToTheSameNode() {
+        var builder = new LazyByteArrayNodeTranslatorBuilder(new Concurrency(1), true, true, PropertyState.PERSISTENT);
+        var properties = PropertyValues.of(Map.of("prop", PrimitiveValues.longValue(7)));
+
+        var first = builder.addNodeWithProperties(bytes("a"), properties, NodeLabelTokens.empty());
+        var second = builder.addNodeWithProperties(bytes("a"), properties, NodeLabelTokens.empty());
+
+        assertThat(second).isEqualTo(first);
+    }
+
+    @Test
+    void nodeCountIsOnlyReliableAfterPrepareForFlush() {
+        var builder = new LazyByteArrayNodeTranslatorBuilder(new Concurrency(1), true, false, PropertyState.PERSISTENT);
+        builder.addNode(bytes("a"), NodeLabelTokens.empty());
+        builder.addNode(bytes("b"), NodeLabelTokens.empty());
+
+        assertThat(builder.isFinalized()).isFalse();
+        assertThat(builder.nodeCount()).isEqualTo(0);
+
+        builder.prepareForFlush();
+        builder.build();
+
+        assertThat(builder.isFinalized()).isTrue();
+        assertThat(builder.nodeCount()).isEqualTo(2);
     }
 }

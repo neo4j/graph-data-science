@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.core.loading;
 
+import org.neo4j.gds.api.PartialNodeTranslator;
 import org.neo4j.gds.api.PropertyState;
 import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.core.IdentityNodeTranslator;
@@ -26,9 +27,13 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.core.loading.construction.NodeLabelToken;
 import org.neo4j.gds.core.loading.construction.NodesBuilder;
+import org.neo4j.gds.core.loading.construction.PropertyValues;
 import org.neo4j.gds.core.utils.paged.ShardedByteArrayLongMap;
 
-public final class LazyByteArrayNodeTranslatorBuilder {
+import java.util.concurrent.atomic.AtomicBoolean;
+
+public final class LazyByteArrayNodeTranslatorBuilder implements PartialNodeTranslator {
+    private final AtomicBoolean isEmpty = new AtomicBoolean(true);
     private final ShardedByteArrayLongMap.Builder intermediateIdMapBuilder;
     private final NodesBuilder nodesBuilder;
 
@@ -58,6 +63,43 @@ public final class LazyByteArrayNodeTranslatorBuilder {
         this.nodesBuilder.addNode(intermediateId, nodeLabels);
 
         return intermediateId;
+    }
+
+    public void prepareForFlush() {
+        isEmpty.set(false);
+    }
+
+    public long addNodeWithProperties(byte[] nodeId, PropertyValues properties, NodeLabelToken nodeLabels) {
+        long intermediateId = this.intermediateIdMapBuilder.addNode(nodeId);
+
+        if (intermediateId < 0) {
+            return -(intermediateId + 1);
+        }
+
+        if (properties.isEmpty()) {
+            this.nodesBuilder.addNode(intermediateId, nodeLabels);
+        } else {
+            this.nodesBuilder.addNode(intermediateId, nodeLabels, properties);
+        }
+
+        return intermediateId;
+    }
+
+    @Override
+    public long toMappedNodeId(long originalNodeId) {
+        return originalNodeId;
+    }
+
+    @Override
+    public long nodeCount() {
+        return isEmpty.getAcquire()
+            ? 0
+            : this.nodesBuilder.importedNodes();
+    }
+
+    @Override
+    public boolean isFinalized() {
+        return !isEmpty.getAcquire();
     }
 
     public LazyIdMapBuilder.NodeStoreAndProperties build() {
