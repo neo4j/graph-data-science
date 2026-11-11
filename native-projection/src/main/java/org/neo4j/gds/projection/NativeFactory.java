@@ -142,13 +142,9 @@ public final class NativeFactory extends CSRGraphStoreFactory<GraphProjectFromSt
             .entrySet()
             .stream()
             .map(entry -> {
-                long relCount = entry.getKey().name.equals("*")
-                    ? dimensions.relationshipCounts().values().stream().reduce(Long::sum).orElse(0L)
-                    : dimensions.relationshipCounts().getOrDefault(entry.getKey(), 0L);
-
-                return entry.getValue().orientation() == Orientation.UNDIRECTED
-                    ? relCount * 2
-                    : relCount;
+                long directedRelCount = dimensions.relationshipCounts().getOrDefault(entry.getKey(), 0L);
+                if (entry.getValue().orientation() == Orientation.UNDIRECTED) return 2 * directedRelCount;
+                return directedRelCount;
             })
             .mapToLong(Long::longValue)
             .sum();
