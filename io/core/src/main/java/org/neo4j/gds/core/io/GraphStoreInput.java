@@ -32,7 +32,7 @@ import org.neo4j.gds.api.CompositeRelationshipIterator;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.io.GraphStoreExporter.IdMapFunction;
+import org.neo4j.gds.core.io.GraphStoreExporter.IdExportMapping;
 import org.neo4j.gds.core.loading.Capabilities;
 import org.neo4j.internal.batchimport.cache.idmapping.string.LongEncoder;
 import org.neo4j.internal.batchimport.input.Groups;
@@ -55,8 +55,8 @@ public final class GraphStoreInput {
 
     private final int batchSize;
     private final Concurrency concurrency;
-    private final IdMapFunction idMapFunction;
     private final IdMode idMode;
+    private final IdExportMapping idMapping;
     private final Capabilities capabilities;
 
     enum IdMode implements Supplier<EntityLongIdVisitor> {
@@ -89,11 +89,11 @@ public final class GraphStoreInput {
         Capabilities capabilities,
         int batchSize,
         Concurrency concurrency,
-        GraphStoreExporter.IdMappingType idMappingType
+        IdExportMapping idMapping
     ) {
         // Neo reserves node id 2^32 - 1 for handling special internal cases.
         // If our id space is below that value, we can use actual mapping, i.e.,
-        // we directly forward the internal GDS ids to the batch importer.
+        // we directly forward the GDS root ids to the batch importer.
         // If the GDS ids contain the reserved id, we need to fall back to Neo's
         // id mapping functionality. This however, is limited to external ids up
         // until 2^58, which is why we need to ensure that we don't exceed that.
@@ -103,13 +103,11 @@ public final class GraphStoreInput {
         // prepared for more reserved ids. The only other option would
         // be to scan through all original ids in the id map and
         // perform individual checks with `IdValidator#isReservedId`.
-        if (idMappingType
-            .highestId(nodeExportStore.nodeStore.nodeTranslator()) >= IdValidator.INTEGER_MINUS_ONE && idMappingType
-                .contains(nodeExportStore.nodeStore.nodeTranslator(), IdValidator.INTEGER_MINUS_ONE)) {
+        if (idMapping.highestExportedId() >= IdValidator.INTEGER_MINUS_ONE && idMapping.contains(IdValidator.INTEGER_MINUS_ONE)) {
             try {
-                // We try to encode the highest mapped neo id in order to check if we
+                // We try to encode the highest mapped original id in order to check if we
                 // exceed the limit. This is the encoder used when using IdType.INTEGER
-                new LongEncoder().encode(idMappingType.highestId(nodeExportStore.nodeStore.nodeTranslator()));
+                new LongEncoder().encode(idMapping.highestExportedId());
             } catch (IllegalArgumentException e) {
                 throw new RuntimeException("The range of original ids specified in the graph exceeds the limit", e);
             }
@@ -120,8 +118,8 @@ public final class GraphStoreInput {
                 capabilities,
                 batchSize,
                 concurrency,
-                idMappingType,
-                IdMode.MAPPING
+                IdMode.MAPPING,
+                idMapping
             );
         } else {
             return new GraphStoreInput(
@@ -131,8 +129,8 @@ public final class GraphStoreInput {
                 capabilities,
                 batchSize,
                 concurrency,
-                idMappingType,
-                IdMode.ACTUAL
+                IdMode.ACTUAL,
+                idMapping
             );
         }
     }
@@ -144,17 +142,17 @@ public final class GraphStoreInput {
         Capabilities capabilities,
         int batchSize,
         Concurrency concurrency,
-        IdMapFunction idMapFunction,
-        IdMode idMode
+        IdMode idMode,
+        IdExportMapping idMapping
     ) {
         this.metaDataStore = metaDataStore;
         this.nodeExportStore = nodeExportStore;
         this.relationshipStore = relationshipStore;
         this.batchSize = batchSize;
         this.concurrency = concurrency;
-        this.idMapFunction = idMapFunction;
         this.idMode = idMode;
         this.capabilities = capabilities;
+        this.idMapping = idMapping;
     }
 
     public Input toInput() {
@@ -171,8 +169,8 @@ public final class GraphStoreInput {
             nodeExportStore.labelCount()
         );
         return Input.input(
-            () -> new NodeImporter(nodeExportStore, batchSize, idMode.get(), idMapFunction),
-            () -> new RelationshipImporter(relationshipStore, batchSize, idMode.get(), idMapFunction),
+            () -> new NodeImporter(nodeExportStore, batchSize, idMode.get(), idMapping),
+            () -> new RelationshipImporter(relationshipStore, batchSize, idMode.get(), idMapping),
             this.idMode.idType,
             estimate,
             this.idMode.readableGroups,
@@ -201,7 +199,7 @@ public final class GraphStoreInput {
         private final long nodeCount;
         private final int batchSize;
         final EntityLongIdVisitor inputEntityIdVisitor;
-        final IdMapFunction idMapFunction;
+        final IdExportMapping idMapping;
 
         private long id;
 
@@ -209,12 +207,12 @@ public final class GraphStoreInput {
             long nodeCount,
             int batchSize,
             EntityLongIdVisitor inputEntityIdVisitor,
-            IdMapFunction idMapFunction
+            IdExportMapping idMapping
         ) {
             this.nodeCount = nodeCount;
             this.batchSize = batchSize;
             this.inputEntityIdVisitor = inputEntityIdVisitor;
-            this.idMapFunction = idMapFunction;
+            this.idMapping = idMapping;
         }
 
         @Override
@@ -243,15 +241,15 @@ public final class GraphStoreInput {
             NodeExportStore nodeExportStore,
             int batchSize,
             EntityLongIdVisitor inputEntityIdVisitor,
-            IdMapFunction idMapFunction
+            IdExportMapping idMapping
         ) {
-            super(nodeExportStore.nodeCount, batchSize, inputEntityIdVisitor, idMapFunction);
+            super(nodeExportStore.nodeCount, batchSize, inputEntityIdVisitor, idMapping);
             this.nodeExportStore = nodeExportStore;
         }
 
         @Override
         public InputChunk newChunk() {
-            return new NodeChunk(nodeExportStore, inputEntityIdVisitor, idMapFunction);
+            return new NodeChunk(nodeExportStore, inputEntityIdVisitor, idMapping);
         }
     }
 
@@ -263,15 +261,15 @@ public final class GraphStoreInput {
             RelationshipStore relationshipStore,
             int batchSize,
             EntityLongIdVisitor inputEntityIdVisitor,
-            IdMapFunction idMapFunction
+            IdExportMapping idMapping
         ) {
-            super(relationshipStore.nodeCount, batchSize, inputEntityIdVisitor, idMapFunction);
+            super(relationshipStore.nodeCount, batchSize, inputEntityIdVisitor, idMapping);
             this.relationshipStore = relationshipStore;
         }
 
         @Override
         public InputChunk newChunk() {
-            return new RelationshipChunk(relationshipStore.concurrentCopy(), inputEntityIdVisitor, idMapFunction);
+            return new RelationshipChunk(relationshipStore.concurrentCopy(), inputEntityIdVisitor, idMapping);
         }
     }
 
@@ -306,27 +304,26 @@ public final class GraphStoreInput {
 
         private final boolean hasLabels;
         private final boolean hasProperties;
-        private final IdMapFunction idMapFunction;
+        private final IdExportMapping idMapping;
         private final Map<String, Map<String, NodePropertyValues>> labelToNodeProperties;
 
         NodeChunk(
             NodeExportStore nodeExportStore,
             EntityLongIdVisitor inputEntityIdVisitor,
-            IdMapFunction idMapFunction
+            IdExportMapping idMapping
         ) {
             super(inputEntityIdVisitor);
             this.nodeExportStore = nodeExportStore;
             this.hasLabels = nodeExportStore.hasLabels();
             this.hasProperties = nodeExportStore.hasProperties();
-            this.idMapFunction = idMapFunction;
+            this.idMapping = idMapping;
             this.labelToNodeProperties = nodeExportStore.labelToNodeProperties();
         }
 
         @Override
         public boolean next(InputEntityVisitor visitor) throws IOException {
             if (id < endId) {
-                inputEntityIdVisitor
-                    .visitNodeId(visitor, idMapFunction.getId(nodeExportStore.nodeStore.nodeTranslator(), id));
+                inputEntityIdVisitor.visitNodeId(visitor, idMapping.getId(id));
 
                 if (hasLabels) {
                     String[] labels = nodeExportStore.labels(id);
@@ -396,7 +393,7 @@ public final class GraphStoreInput {
         RelationshipChunk(
             RelationshipStore relationshipStore,
             EntityLongIdVisitor inputEntityIdVisitor,
-            IdMapFunction idMapFunction
+            IdExportMapping idMapping
         ) {
             super(inputEntityIdVisitor);
             this.relationshipStore = relationshipStore;
@@ -412,7 +409,7 @@ public final class GraphStoreInput {
                             e.getKey().name,
                             e.getValue().propertyKeys(),
                             inputEntityIdVisitor,
-                            idMapFunction
+                            idMapping
                         )
                     )
                 );
@@ -449,7 +446,7 @@ public final class GraphStoreInput {
             private final String relationshipType;
             private final String[] propertyKeys;
             private final EntityLongIdVisitor inputEntityIdVisitor;
-            private final IdMapFunction idMapFunction;
+            private final IdExportMapping idMapping;
             private InputEntityVisitor visitor;
 
             private RelationshipConsumer(
@@ -457,13 +454,13 @@ public final class GraphStoreInput {
                 String relationshipType,
                 String[] propertyKeys,
                 EntityLongIdVisitor inputEntityIdVisitor,
-                IdMapFunction idMapFunction
+                IdExportMapping idMapping
             ) {
                 this.nodeTranslator = nodeTranslator;
                 this.relationshipType = relationshipType;
                 this.propertyKeys = propertyKeys;
                 this.inputEntityIdVisitor = inputEntityIdVisitor;
-                this.idMapFunction = idMapFunction;
+                this.idMapping = idMapping;
             }
 
             private void setVisitor(InputEntityVisitor visitor) {
@@ -472,8 +469,8 @@ public final class GraphStoreInput {
 
             @Override
             public boolean consume(long source, long target, double[] properties) {
-                inputEntityIdVisitor.visitSourceId(visitor, idMapFunction.getId(nodeTranslator, source));
-                inputEntityIdVisitor.visitTargetId(visitor, idMapFunction.getId(nodeTranslator, target));
+                inputEntityIdVisitor.visitSourceId(visitor, idMapping.getId(source));
+                inputEntityIdVisitor.visitTargetId(visitor, idMapping.getId(target));
                 visitor.type(relationshipType);
 
                 for (int propertyIdx = 0; propertyIdx < propertyKeys.length; propertyIdx++) {

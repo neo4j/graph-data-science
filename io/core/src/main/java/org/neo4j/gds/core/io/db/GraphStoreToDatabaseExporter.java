@@ -158,7 +158,35 @@ public final class GraphStoreToDatabaseExporter extends GraphStoreExporter {
     }
 
     @Override
-    protected IdMappingType idMappingType() {
-        return IdMappingType.MAPPED;
+    protected IdExportMapping idExportMapping(GraphStore graphStore) {
+        return RootIdExportMapping.of(graphStore.nodeCount());
     }
+
+    static class RootIdExportMapping implements IdExportMapping {
+        private long nodeCount;
+
+        static RootIdExportMapping of(long nodeCount) {
+            return new RootIdExportMapping(nodeCount);
+        }
+
+        private RootIdExportMapping(long nodeCount) {
+            this.nodeCount = nodeCount;
+        }
+
+        @Override
+        public long getId(long rootId) {
+            return rootId;
+        }
+
+        @Override
+        public long highestExportedId() {
+            return this.nodeCount - 1;
+        }
+
+        @Override
+        public boolean contains(long id) {
+            return id <= this.highestExportedId();
+        }
+    }
+
 }

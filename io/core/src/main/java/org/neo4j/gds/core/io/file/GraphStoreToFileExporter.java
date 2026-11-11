@@ -24,6 +24,8 @@ import org.neo4j.batchimport.api.input.Input;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
+import org.neo4j.gds.api.nodes.OriginalIdSpace;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.core.RequestCorrelationId;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
@@ -145,8 +147,8 @@ public class GraphStoreToFileExporter extends GraphStoreExporter {
     }
 
     @Override
-    protected GraphStoreExporter.IdMappingType idMappingType() {
-        return IdMappingType.ORIGINAL;
+    protected IdExportMapping idExportMapping(GraphStore graphStore) {
+        return OriginalIdExportMapping.of(graphStore.nodeTranslator(), graphStore.originalIdSpace());
     }
 
     private ProgressTracker createProgressTracker(GraphStoreInput graphStoreInput) {
@@ -302,6 +304,35 @@ public class GraphStoreToFileExporter extends GraphStoreExporter {
             capabilitiesMapper.write(graphStoreInput.capabilities());
         } catch (IOException e) {
             throw new UncheckedIOException(e);
+        }
+    }
+
+    static class OriginalIdExportMapping implements IdExportMapping {
+        private NodeTranslator nodeTranslator;
+        private OriginalIdSpace originalIdspace;
+
+        static OriginalIdExportMapping of(NodeTranslator nodeTranslator, OriginalIdSpace originalIdSpace) {
+            return new OriginalIdExportMapping(nodeTranslator, originalIdSpace);
+        }
+
+        private OriginalIdExportMapping(NodeTranslator nodeTranslator, OriginalIdSpace originalIdSpace) {
+            this.nodeTranslator = nodeTranslator;
+            this.originalIdspace = originalIdSpace;
+        }
+
+        @Override
+        public long getId(long rootId) {
+            return this.nodeTranslator.toOriginalNodeId(rootId);
+        }
+
+        @Override
+        public long highestExportedId() {
+            return this.originalIdspace.highestOriginalId();
+        }
+
+        @Override
+        public boolean contains(long id) {
+            return nodeTranslator.containsOriginalId(id);
         }
     }
 }

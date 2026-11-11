@@ -24,7 +24,6 @@ import org.neo4j.common.Validator;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
@@ -45,47 +44,16 @@ public abstract class GraphStoreExporter {
     private final int batchSize;
     private final IdentifierMapper<RelationshipType> relationshipTypeMapping;
 
-    public enum IdMappingType implements IdMapFunction {
-        MAPPED {
-            @Override
-            public long getId(NodeTranslator nodeTranslator, long id) {
-                return id;
-            }
-
-            @Override
-            public long highestId(NodeTranslator nodeTranslator) {
-                return nodeTranslator.nodeCount() - 1;
-            }
-
-            @Override
-            public boolean contains(NodeTranslator nodeTranslator, long id) {
-                return highestId(nodeTranslator) >= id;
-            }
-        },
-        ORIGINAL {
-            @Override
-            public long getId(NodeTranslator nodeTranslator, long id) {
-                return nodeTranslator.toOriginalNodeId(id);
-            }
-
-            @Override
-            public long highestId(NodeTranslator nodeTranslator) {
-                return nodeTranslator.highestOriginalId();
-            }
-
-            @Override
-            public boolean contains(NodeTranslator nodeTranslator, long id) {
-                return nodeTranslator.containsOriginalId(id);
-            }
-        }
-    }
-
-    interface IdMapFunction {
-        long getId(NodeTranslator nodeTranslator, long id);
-
-        long highestId(NodeTranslator nodeTranslator);
-
-        boolean contains(NodeTranslator nodeTranslator, long id);
+    /**
+     * Used during export where implementers decide which id space to export.
+     */
+    public interface IdExportMapping {
+        long getId(long rootId);
+        long highestExportedId();
+        /**
+         * Checks if a specific id is contained in the <i>exported</i> id space.
+         */
+        boolean contains(long id);
     }
 
     protected GraphStoreExporter(
@@ -110,7 +78,7 @@ public abstract class GraphStoreExporter {
 
     protected abstract void export(GraphStoreInput graphStoreInput);
 
-    protected abstract IdMappingType idMappingType();
+    protected abstract IdExportMapping idExportMapping(GraphStore graphStore);
 
     protected @Nullable Object nodePropertyValue(NodePropertyValues values, long nodeId) {
         return values.getObject(nodeId);
@@ -125,6 +93,7 @@ public abstract class GraphStoreExporter {
             this::nodePropertyValue
         );
         var relationshipStore = RelationshipStore.of(graphStore, defaultRelationshipType, relationshipTypeMapping);
+        var idMapFunction = idExportMapping(graphStore);
 
         var graphStoreInput = GraphStoreInput.of(
             metaDataStore,
@@ -133,7 +102,7 @@ public abstract class GraphStoreExporter {
             graphStore.capabilities(),
             batchSize,
             concurrency,
-            idMappingType()
+            idMapFunction
         );
 
         export(graphStoreInput);
