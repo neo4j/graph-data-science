@@ -86,16 +86,7 @@ final class ScanningRelationshipsImporter extends
         NodeTranslator nodeTranslator
     ) {
         super(
-            RelationshipScanCursorBasedScanner.factory(
-                Math.max(
-                    dimensions.relationshipCounts()
-                        .values()
-                        .stream()
-                        .mapToLong(Long::longValue)
-                        .sum(),
-                    dimensions.relCountUpperBound()
-                )
-            ),
+            RelationshipScanCursorBasedScanner.factory(dimensions.relCountUpperBound()),
             log,
             transactionContext,
             terminationFlag,
