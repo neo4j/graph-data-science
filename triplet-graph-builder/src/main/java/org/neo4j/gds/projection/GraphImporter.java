@@ -25,6 +25,7 @@ import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.DatabaseInfo;
 import org.neo4j.gds.api.DefaultValue;
 import org.neo4j.gds.api.GraphName;
+import org.neo4j.gds.api.PartialNodeTranslator;
 import org.neo4j.gds.api.PropertyState;
 import org.neo4j.gds.api.User;
 import org.neo4j.gds.api.schema.MutableGraphSchema;
@@ -37,6 +38,7 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.loading.CSRGraphStore;
 import org.neo4j.gds.core.loading.Capabilities;
 import org.neo4j.gds.core.loading.GraphStoreCatalogService;
+import org.neo4j.gds.core.loading.LazyByteArrayNodeTranslatorBuilder;
 import org.neo4j.gds.core.loading.LazyIdMapBuilder;
 import org.neo4j.gds.core.loading.Nodes;
 import org.neo4j.gds.core.loading.RecordsBatchBuffer;
@@ -77,6 +79,7 @@ public final class GraphImporter {
     private final List<String> undirectedRelationshipTypes;
     private final List<String> inverseIndexedRelationshipTypes;
     private final LazyIdMapBuilder idMapBuilder;
+    private volatile @Nullable LazyByteArrayNodeTranslatorBuilder byteArrayIdMapBuilder;
     private final Capabilities.WriteMode writeMode;
     private final String query;
 
@@ -234,49 +237,93 @@ public final class GraphImporter {
         var intermediateSourceId = loadNode(sourceNode, sourceNodeLabels, sourceNodePropertyValues);
 
         if (targetNode != NO_TARGET_NODE) {
-            RelationshipsBuilder relImporter;
-            // we do the check before to avoid having to create a new lambda instance on every call
-            if (this.relImporters.containsKey(relationshipType)) {
-                relImporter = this.relImporters.get(relationshipType);
-            } else {
-                relImporter = this.relImporters.computeIfAbsent(
-                    relationshipType,
-                    type -> newRelImporter(type, relationshipProperties)
-                );
-            }
-
             var intermediateTargetId = loadNode(targetNode, targetNodeLabels, targetNodePropertyValues);
 
-            var batch = threadLocalBatches.batchBuilderFor(relationshipType, relImporter);
-            if (relationshipProperties != null) {
-                var propertyCount = relationshipProperties.size();
-                validateRelationshipProperties(relationshipProperties, propertyCount, relImporter);
-
-                if (propertyCount == 1) {
-                    var property = RelationshipPropertyExtractor.extractValue(
-                        relationshipProperties.getSingle(),
-                        DefaultValue.DOUBLE_DEFAULT_FALLBACK
-                    );
-                    batch.addFromInternal(intermediateSourceId, intermediateTargetId, property);
-                } else {
-                    var propertyValues = new double[relationshipProperties.size()];
-                    int[] index = {0};
-                    relationshipProperties.forEach((key, value) -> {
-                        var property = RelationshipPropertyExtractor.extractValue(
-                            value,
-                            DefaultValue.DOUBLE_DEFAULT_FALLBACK
-                        );
-                        var i = index[0]++;
-                        propertyValues[i] = property;
-                    });
-                    batch.addFromInternal(intermediateSourceId, intermediateTargetId, propertyValues);
-                }
-            } else {
-                batch.addFromInternal(intermediateSourceId, intermediateTargetId);
-            }
+            addRelationship(
+                threadLocalBatches,
+                relationshipType,
+                relationshipProperties,
+                intermediateSourceId,
+                intermediateTargetId
+            );
         }
 
         progressTracker.onProgress();
+    }
+
+    public void update(
+        ThreadLocalBatches threadLocalBatches,
+        byte[] sourceNode,
+        @Nullable byte[] targetNode,
+        @Nullable PropertyValues sourceNodePropertyValues,
+        @Nullable PropertyValues targetNodePropertyValues,
+        NodeLabelToken sourceNodeLabels,
+        NodeLabelToken targetNodeLabels,
+        RelationshipType relationshipType,
+        @Nullable PropertyValues relationshipProperties
+    ) {
+        var intermediateSourceId = loadNode(sourceNode, sourceNodeLabels, sourceNodePropertyValues);
+
+        if (targetNode != null) {
+            var intermediateTargetId = loadNode(targetNode, targetNodeLabels, targetNodePropertyValues);
+
+            addRelationship(
+                threadLocalBatches,
+                relationshipType,
+                relationshipProperties,
+                intermediateSourceId,
+                intermediateTargetId
+            );
+        }
+
+        progressTracker.onProgress();
+    }
+
+    private void addRelationship(
+        ThreadLocalBatches threadLocalBatches,
+        RelationshipType relationshipType,
+        @Nullable PropertyValues relationshipProperties,
+        long intermediateSourceId,
+        long intermediateTargetId
+    ) {
+        RelationshipsBuilder relImporter;
+        // we do the check before to avoid having to create a new lambda instance on every call
+        if (this.relImporters.containsKey(relationshipType)) {
+            relImporter = this.relImporters.get(relationshipType);
+        } else {
+            relImporter = this.relImporters.computeIfAbsent(
+                relationshipType,
+                type -> newRelImporter(type, relationshipProperties)
+            );
+        }
+
+        var batch = threadLocalBatches.batchBuilderFor(relationshipType, relImporter);
+        if (relationshipProperties != null) {
+            var propertyCount = relationshipProperties.size();
+            validateRelationshipProperties(relationshipProperties, propertyCount, relImporter);
+
+            if (propertyCount == 1) {
+                var property = RelationshipPropertyExtractor.extractValue(
+                    relationshipProperties.getSingle(),
+                    DefaultValue.DOUBLE_DEFAULT_FALLBACK
+                );
+                batch.addFromInternal(intermediateSourceId, intermediateTargetId, property);
+            } else {
+                var propertyValues = new double[relationshipProperties.size()];
+                int[] index = {0};
+                relationshipProperties.forEach((key, value) -> {
+                    var property = RelationshipPropertyExtractor.extractValue(
+                        value,
+                        DefaultValue.DOUBLE_DEFAULT_FALLBACK
+                    );
+                    var i = index[0]++;
+                    propertyValues[i] = property;
+                });
+                batch.addFromInternal(intermediateSourceId, intermediateTargetId, propertyValues);
+            }
+        } else {
+            batch.addFromInternal(intermediateSourceId, intermediateTargetId);
+        }
     }
 
     private static void validateRelationshipProperties(
@@ -330,6 +377,10 @@ public final class GraphImporter {
         }
 
         this.idMapBuilder.prepareForFlush();
+        var byteArrayIdMapBuilder = this.byteArrayIdMapBuilder;
+        if (byteArrayIdMapBuilder != null) {
+            byteArrayIdMapBuilder.prepareForFlush();
+        }
 
         var writeMode = hasSeenArbitraryId
             ? Capabilities.WriteMode.NONE
@@ -448,7 +499,7 @@ public final class GraphImporter {
             }
         }
         return GraphFactory.initRelationshipsBuilder()
-            .nodes(this.idMapBuilder)
+            .nodes(partialNodeTranslator())
             .relationshipType(relType)
             .orientation(orientation)
             .indexInverse(indexInverse)
@@ -479,8 +530,54 @@ public final class GraphImporter {
             );
     }
 
+    private long loadNode(
+        byte[] node,
+        NodeLabelToken nodeLabels,
+        @Nullable PropertyValues nodeProperties
+    ) {
+        var builder = byteArrayIdMapBuilder();
+        return nodeProperties == null
+            ? builder.addNode(node, nodeLabels)
+            : builder.addNodeWithProperties(node, nodeProperties, nodeLabels);
+    }
+
+    private LazyByteArrayNodeTranslatorBuilder byteArrayIdMapBuilder() {
+        var builder = this.byteArrayIdMapBuilder;
+        if (builder == null) {
+            synchronized (this) {
+                if (this.byteArrayIdMapBuilder == null) {
+                    this.byteArrayIdMapBuilder = new LazyByteArrayNodeTranslatorBuilder(
+                        this.config.readConcurrency(),
+                        true,
+                        true,
+                        propertyState(writeMode)
+                    );
+                }
+                builder = this.byteArrayIdMapBuilder;
+            }
+        }
+        return builder;
+    }
+
+    private PartialNodeTranslator partialNodeTranslator() {
+        var builder = this.byteArrayIdMapBuilder;
+        return builder != null ? builder : this.idMapBuilder;
+    }
+
+    private LazyIdMapBuilder.NodeStoreAndProperties buildNodeStoreAndProperties() {
+        var longNodes = this.idMapBuilder.build();
+        var builder = this.byteArrayIdMapBuilder;
+        if (builder == null) {
+            return longNodes;
+        }
+        if (longNodes.nodeStore().nodeCount() > 0) {
+            throw new IllegalArgumentException("Cannot import long and string node ids into the same graph.");
+        }
+        return builder.build();
+    }
+
     private Nodes buildNodesWithProperties() {
-        var nodeStoreAndProperties = this.idMapBuilder.build();
+        var nodeStoreAndProperties = buildNodeStoreAndProperties();
 
         var nodeStore = nodeStoreAndProperties.nodeStore();
         var nodeSchema = nodeStoreAndProperties.schema();

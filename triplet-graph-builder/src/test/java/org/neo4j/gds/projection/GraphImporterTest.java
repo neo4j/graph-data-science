@@ -27,6 +27,7 @@ import org.neo4j.gds.TestTaskStore;
 import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.DatabaseInfo;
 import org.neo4j.gds.api.GraphName;
+import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.User;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.compat.TestLogImpl;
@@ -50,6 +51,7 @@ import org.neo4j.gds.logging.Log;
 import org.neo4j.gds.logging.LogAdapter;
 import org.neo4j.gds.values.primitive.PrimitiveValues;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
@@ -523,5 +525,190 @@ class GraphImporterTest {
         gdsLog.assertContainsMessage(TestLog.INFO, "Imported Graph: {nodes: {count: 3, propertyCount: 0, labelCount: 1}, relationships: {count: 2, typeCount: 1, propertyCount: 0}}");
 
         assertThat(taskStore.query()).map(i -> i.task().status()).containsExactly(Status.FINISHED);
+    }
+
+    @Test
+    void shouldImportStructureWithStringIds() {
+        var importer = stringIdImporter();
+        var batches = importer.newThreadLocalBatches();
+
+        for (int i = 0; i < 2; i++) {
+            importer.update(
+                batches,
+                bytes("n" + i),
+                bytes("n" + (i + 1)),
+                null,
+                null,
+                NodeLabelTokens.empty(),
+                NodeLabelTokens.empty(),
+                RelationshipType.ALL_RELATIONSHIPS,
+                null
+            );
+        }
+
+        var result = importer.result(
+            DatabaseInfo.create(TEST_DATABASE_ID, DatabaseInfo.DatabaseLocation.LOCAL),
+            ProgressTimer.start(),
+            true
+        );
+
+        assertThat(result.nodeCount()).isEqualTo(3);
+        assertThat(result.relationshipCount()).isEqualTo(2);
+        assertGraphEquals(fromGdl("()-->()-->()"), storedGraphStore().getUnion());
+    }
+
+    @Test
+    void shouldImportStringIdNodesWithLabelsAndProperties() {
+        var importer = stringIdImporter();
+        var batches = importer.newThreadLocalBatches();
+
+        for (int i = 0; i < 2; i++) {
+            importer.update(
+                batches,
+                bytes("n" + i),
+                bytes("n" + (i + 1)),
+                PropertyValues.of(Map.of("prop", PrimitiveValues.longValue(i))),
+                PropertyValues.of(Map.of("prop", PrimitiveValues.longValue(i + 1))),
+                NodeLabelTokens.ofStrings("Label" + i),
+                NodeLabelTokens.ofStrings("Label" + (i + 1)),
+                RelationshipType.ALL_RELATIONSHIPS,
+                null
+            );
+        }
+
+        importer.result(
+            DatabaseInfo.create(TEST_DATABASE_ID, DatabaseInfo.DatabaseLocation.LOCAL),
+            ProgressTimer.start(),
+            true
+        );
+
+        assertGraphEquals(
+            fromGdl("(:Label0 {prop: 0})-->(:Label1 {prop: 1})-->(:Label2 {prop: 2})"),
+            storedGraphStore().getUnion()
+        );
+    }
+
+    @Test
+    void shouldMapRepeatedStringIdsToTheSameNode() {
+        var importer = stringIdImporter();
+        var batches = importer.newThreadLocalBatches();
+
+        for (String target : new String[]{"b", "c"}) {
+            importer.update(
+                batches,
+                bytes("a"),
+                bytes(target),
+                null,
+                null,
+                NodeLabelTokens.empty(),
+                NodeLabelTokens.empty(),
+                RelationshipType.ALL_RELATIONSHIPS,
+                null
+            );
+        }
+
+        importer.result(
+            DatabaseInfo.create(TEST_DATABASE_ID, DatabaseInfo.DatabaseLocation.LOCAL),
+            ProgressTimer.start(),
+            true
+        );
+
+        assertGraphEquals(fromGdl("(a)-->(b), (a)-->(c)"), storedGraphStore().getUnion());
+    }
+
+    @Test
+    void shouldImportStringIdNodesWithoutTarget() {
+        var importer = stringIdImporter();
+        var batches = importer.newThreadLocalBatches();
+
+        importer.update(
+            batches,
+            bytes("a"),
+            null,
+            null,
+            null,
+            NodeLabelTokens.empty(),
+            NodeLabelTokens.empty(),
+            RelationshipType.ALL_RELATIONSHIPS,
+            null
+        );
+        importer.update(
+            batches,
+            bytes("b"),
+            bytes("c"),
+            null,
+            null,
+            NodeLabelTokens.empty(),
+            NodeLabelTokens.empty(),
+            RelationshipType.ALL_RELATIONSHIPS,
+            null
+        );
+
+        importer.result(
+            DatabaseInfo.create(TEST_DATABASE_ID, DatabaseInfo.DatabaseLocation.LOCAL),
+            ProgressTimer.start(),
+            true
+        );
+
+        assertGraphEquals(fromGdl("(), ()-->()"), storedGraphStore().getUnion());
+    }
+
+    @Test
+    void shouldFailOnLongAndStringIdsInTheSameGraph() {
+        var importer = stringIdImporter();
+        var batches = importer.newThreadLocalBatches();
+
+        importer.update(
+            0,
+            1,
+            null,
+            null,
+            NodeLabelTokens.empty(),
+            NodeLabelTokens.empty(),
+            RelationshipType.ALL_RELATIONSHIPS,
+            null
+        );
+        importer.update(
+            batches,
+            bytes("a"),
+            bytes("b"),
+            null,
+            null,
+            NodeLabelTokens.empty(),
+            NodeLabelTokens.empty(),
+            RelationshipType.ALL_RELATIONSHIPS,
+            null
+        );
+
+        assertThatThrownBy(() -> importer.result(
+            DatabaseInfo.create(TEST_DATABASE_ID, DatabaseInfo.DatabaseLocation.LOCAL),
+            ProgressTimer.start(),
+            true
+        )).hasMessageContaining("Cannot import long and string node ids into the same graph.");
+    }
+
+    private GraphImporter stringIdImporter() {
+        return new GraphImporter(
+            Log.noOpLog(),
+            GraphProjectConfig.emptyWithName("", "g"),
+            List.of(),
+            List.of(),
+            Capabilities.WriteMode.REMOTE,
+            "",
+            graphStoreCatalogService,
+            ProgressTracker.NULL_TRACKER
+        );
+    }
+
+    private GraphStore storedGraphStore() {
+        return graphStoreCatalogService.getGraphStoreCatalogEntry(
+                CatalogRequest.of(EMPTY_USER, TEST_DATABASE_ID),
+                GraphName.parse("g")
+            )
+            .graphStore();
+    }
+
+    private static byte[] bytes(String id) {
+        return id.getBytes(StandardCharsets.UTF_8);
     }
 }
