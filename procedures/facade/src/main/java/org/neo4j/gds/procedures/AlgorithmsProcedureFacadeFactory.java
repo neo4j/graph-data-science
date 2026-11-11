@@ -67,7 +67,8 @@ final class AlgorithmsProcedureFacadeFactory {
             genericStub,
             applicationsFacade,
             procedureReturnColumns,
-            configurationParser
+            configurationParser,
+            modes
         );
 
         var communityProcedureFacade = LocalCommunityProcedureFacade.create(
@@ -88,7 +89,8 @@ final class AlgorithmsProcedureFacadeFactory {
             genericStub,
             applicationsFacade,
             procedureReturnColumns,
-            configurationParser
+            configurationParser,
+            modes
         );
 
         var nodeEmbeddingsProcedureFacade = LocalNodeEmbeddingsProcedureFacade.create(

@@ -20,11 +20,9 @@
 package org.neo4j.gds.applications.algorithms.pathfinding;
 
 import org.neo4j.gds.api.GraphName;
-import org.neo4j.gds.applications.algorithms.execution.ConfigurationProductsFactory;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.StatsResultBuilder;
 import org.neo4j.gds.applications.algorithms.machinery.StatsResultRenderer;
-import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.maxflow.FlowResult;
 import org.neo4j.gds.maxflow.MaxFlowBaseConfig;
 import org.neo4j.gds.mcmf.CostFlowResult;
@@ -33,7 +31,6 @@ import org.neo4j.gds.paths.bellmanford.AllShortestPathsBellmanFordBaseConfig;
 import org.neo4j.gds.paths.bellmanford.BellmanFordResult;
 import org.neo4j.gds.paths.delta.config.AllShortestPathsDeltaBaseConfig;
 import org.neo4j.gds.paths.dijkstra.PathFindingResult;
-import org.neo4j.gds.paths.traverse.BfsBaseConfig;
 import org.neo4j.gds.pcst.PCSTBaseConfig;
 import org.neo4j.gds.pricesteiner.PrizeCollectingSteinerTreeResult;
 import org.neo4j.gds.spanningtree.SpanningTree;
@@ -44,29 +41,22 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 public final class PathFindingAlgorithmsStatsModeBusinessFacade {
-    private final PathFindingConfigurationConversions configurationConversions;
     private final InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms;
     private final Synchroniser synchroniser;
 
     private PathFindingAlgorithmsStatsModeBusinessFacade(
-        PathFindingConfigurationConversions configurationConversions,
         InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms,
         Synchroniser synchroniser
     ) {
-        this.configurationConversions = configurationConversions;
         this.instrumentedPathFindingAlgorithms = instrumentedPathFindingAlgorithms;
         this.synchroniser = synchroniser;
     }
 
     static PathFindingAlgorithmsStatsModeBusinessFacade create(
-        ConfigurationProductsFactory configurationProductsFactory,
         InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms,
         Synchroniser synchroniser
     ) {
-        var configurationConversions = new PathFindingConfigurationConversions(configurationProductsFactory);
-
         return new PathFindingAlgorithmsStatsModeBusinessFacade(
-            configurationConversions,
             instrumentedPathFindingAlgorithms,
             synchroniser
         );
@@ -80,19 +70,6 @@ public final class PathFindingAlgorithmsStatsModeBusinessFacade {
         return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.bellmanFord(
             graphName,
             configuration,
-            Optional.empty(),
-            new StatsResultRenderer<>(resultBuilder)
-        ));
-    }
-
-    public <RESULT> RESULT breadthFirstSearch(
-        GraphName graphName,
-        BfsBaseConfig configuration,
-        StatsResultBuilder<HugeLongArray, RESULT> resultBuilder
-    ) {
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.breadthFirstSearch(
-            graphName,
-            configurationConversions.breadthFirstSearch(configuration),
             Optional.empty(),
             new StatsResultRenderer<>(resultBuilder)
         ));

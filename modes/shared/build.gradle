@@ -1,0 +1,21 @@
+plugins {
+    id 'buildlogic-gds-java'
+}
+
+description = 'Neo4j Graph Data Science :: Shared code for modes'
+
+group = 'org.neo4j.gds'
+
+dependencies {
+    implementation project(':algo')
+    implementation project(':algorithms-machinery')
+    implementation project(':centrality-configs')
+    implementation project(':centrality-params')
+    implementation project(':config-api')
+    implementation project(':core')
+    implementation project(':logging')
+    implementation project(':miscellaneous-configs')
+    implementation project(':path-finding-algorithms')
+    implementation project(':path-finding-configs')
+    implementation project(':path-finding-params')
+}

@@ -40,7 +40,7 @@ public final class ConfigurationProducts<PARAMETERS, ESTIMATION_PARAMETERS> {
     private final RequestConfiguration requestConfiguration;
     private final TelemetryBundle telemetryBundle;
 
-    ConfigurationProducts(
+    public ConfigurationProducts(
         ESTIMATION_PARAMETERS estimationParameters,
         GraphLoadETLBuilder graphLoadETLBuilder,
         GraphParameters graphParameters,

@@ -47,6 +47,8 @@ import org.neo4j.gds.hits.HitsWriteConfig;
 import org.neo4j.gds.influenceMaximization.InfluenceMaximizationStatsConfig;
 import org.neo4j.gds.influenceMaximization.InfluenceMaximizationStreamConfig;
 import org.neo4j.gds.influenceMaximization.InfluenceMaximizationWriteConfig;
+import org.neo4j.gds.modes.CentralityModes;
+import org.neo4j.gds.modes.Modes;
 import org.neo4j.gds.pagerank.ArticleRankMutateConfig;
 import org.neo4j.gds.pagerank.ArticleRankStatsConfig;
 import org.neo4j.gds.pagerank.ArticleRankStreamConfig;
@@ -80,24 +82,28 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
     private final CentralityStubs stubs;
     private final UserSpecificConfigurationParser configurationParser;
     private final CentralityApplications centralityApplications;
+    private final CentralityModes centralityModes;
 
     private LocalCentralityProcedureFacade(
         ProcedureReturnColumns procedureReturnColumns,
         CentralityStubs centralityStubs,
         UserSpecificConfigurationParser configurationParser,
-        CentralityApplications centralityApplications
+        CentralityApplications centralityApplications,
+        CentralityModes centralityModes
     ) {
         this.procedureReturnColumns = procedureReturnColumns;
         this.stubs = centralityStubs;
         this.configurationParser = configurationParser;
         this.centralityApplications = centralityApplications;
+        this.centralityModes = centralityModes;
     }
 
     public static CentralityProcedureFacade create(
         GenericStub genericStub,
         ApplicationsFacade applicationsFacade,
         ProcedureReturnColumns procedureReturnColumns,
-        UserSpecificConfigurationParser configurationParser
+        UserSpecificConfigurationParser configurationParser,
+        Modes modes
     ) {
         var articleRankMutateStub = new LocalPageRankMutateStub<>(
             genericStub,
@@ -109,7 +115,7 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
 
         var articulationPointsMutateStub = new LocalArticulationPointsMutateStub(
             genericStub,
-            applicationsFacade.centrality().mutate(),
+            modes.centrality().mutate(),
             applicationsFacade.centrality().estimate()
         );
 
@@ -194,7 +200,8 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             procedureReturnColumns,
             stubs,
             configurationParser,
-            applicationsFacade.centrality()
+            applicationsFacade.centrality(),
+            modes.centrality()
         );
     }
 
@@ -371,7 +378,7 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
 
         var shouldComputeComponents = procedureReturnColumns.contains("resultingComponents");
 
-        return centralityApplications.stream()
+        return centralityModes.stream()
             .articulationPoints(
                 GraphName.parse(graphName),
                 parsedConfiguration,
@@ -429,7 +436,7 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
 
         var resultBuilder = new ArticulationPointsResultBuilderForStatsMode(parsedConfiguration);
 
-        return centralityApplications.stats()
+        return centralityModes.stats()
             .articulationPoints(
                 GraphName.parse(graphName),
                 parsedConfiguration,
@@ -467,7 +474,7 @@ public final class LocalCentralityProcedureFacade implements CentralityProcedure
             ArticulationPointsWriteConfig::of
         );
 
-        return centralityApplications.write()
+        return centralityModes.write()
             .articulationPoints(
                 GraphName.parse(graphName),
                 parsedConfiguration,

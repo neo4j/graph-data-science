@@ -20,12 +20,9 @@
 package org.neo4j.gds.applications.algorithms.centrality;
 
 import org.neo4j.gds.api.GraphName;
-import org.neo4j.gds.applications.algorithms.execution.ConfigurationProductsFactory;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.StatsResultBuilder;
 import org.neo4j.gds.applications.algorithms.machinery.StatsResultRenderer;
-import org.neo4j.gds.articulationpoints.ArticulationPointsBaseConfig;
-import org.neo4j.gds.articulationpoints.ArticulationPointsResult;
 import org.neo4j.gds.beta.pregel.PregelResult;
 import org.neo4j.gds.betweenness.BetweennessCentralityBaseConfig;
 import org.neo4j.gds.betweenness.BetwennessCentralityResult;
@@ -46,30 +43,15 @@ import org.neo4j.gds.pagerank.PageRankResult;
 import java.util.Optional;
 
 public final class CentralityAlgorithmsStatsModeBusinessFacade {
-    private final CentralityConfigurationConversions configurationConversions;
     private final InstrumentedCentralityAlgorithms instrumentedCentralityAlgorithms;
     private final Synchroniser synchroniser;
 
-    private CentralityAlgorithmsStatsModeBusinessFacade(
-        CentralityConfigurationConversions configurationConversions,
+    CentralityAlgorithmsStatsModeBusinessFacade(
         InstrumentedCentralityAlgorithms instrumentedCentralityAlgorithms,
         Synchroniser synchroniser
     ) {
-        this.configurationConversions = configurationConversions;
         this.instrumentedCentralityAlgorithms = instrumentedCentralityAlgorithms;
         this.synchroniser = synchroniser;
-    }
-
-    static CentralityAlgorithmsStatsModeBusinessFacade create(
-        ConfigurationProductsFactory configurationProductsFactory,
-        InstrumentedCentralityAlgorithms instrumentedCentralityAlgorithms,
-        Synchroniser synchroniser
-    ) {
-        return new CentralityAlgorithmsStatsModeBusinessFacade(
-            new CentralityConfigurationConversions(configurationProductsFactory),
-            instrumentedCentralityAlgorithms,
-            synchroniser
-        );
     }
 
     public <RESULT> RESULT articleRank(
@@ -83,22 +65,6 @@ public final class CentralityAlgorithmsStatsModeBusinessFacade {
                 configuration,
                 Optional.empty(),
                 new StatsResultRenderer<>(resultBuilder)
-            )
-        );
-    }
-
-    public <RESULT> RESULT articulationPoints(
-        GraphName graphName,
-        ArticulationPointsBaseConfig configuration,
-        StatsResultBuilder<ArticulationPointsResult, RESULT> resultBuilder
-    ) {
-        return synchroniser.synchronise(
-            () -> instrumentedCentralityAlgorithms.articulationPoints(
-                graphName,
-                configurationConversions.articulationPoints(configuration, false),
-                Optional.empty(),
-                new StatsResultRenderer<>(resultBuilder),
-                false
             )
         );
     }

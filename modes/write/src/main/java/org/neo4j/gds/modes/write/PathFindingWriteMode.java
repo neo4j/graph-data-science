@@ -20,7 +20,6 @@
 package org.neo4j.gds.modes.write;
 
 import org.neo4j.gds.api.GraphName;
-import org.neo4j.gds.applications.algorithms.execution.ConfigurationProductsFactory;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.ResultBuilder;
 import org.neo4j.gds.applications.algorithms.machinery.WriteRelationshipService;
@@ -28,8 +27,15 @@ import org.neo4j.gds.applications.algorithms.machinery.WriteResultRenderer;
 import org.neo4j.gds.applications.algorithms.machinery.WriteSideEffect;
 import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
 import org.neo4j.gds.applications.algorithms.pathfinding.InstrumentedPathFindingAlgorithms;
-import org.neo4j.gds.applications.algorithms.pathfinding.PathFindingConfigurationConversions;
+import org.neo4j.gds.config.JobIdConfig;
+import org.neo4j.gds.config.WriteRelationshipConfig;
+import org.neo4j.gds.modes.shared.ConfigurationProductsFactory;
+import org.neo4j.gds.modes.shared.PathFindingConfigurationConversions;
+import org.neo4j.gds.pathfinding.ShortestPathWriteStep;
 import org.neo4j.gds.pathfinding.SteinerTreeWriteStep;
+import org.neo4j.gds.paths.WritePathOptionsConfig;
+import org.neo4j.gds.paths.dijkstra.PathFindingResult;
+import org.neo4j.gds.paths.dijkstra.config.ShortestPathDijkstraWriteConfig;
 import org.neo4j.gds.steiner.SteinerTreeResult;
 import org.neo4j.gds.steiner.SteinerTreeWriteConfig;
 
@@ -67,6 +73,24 @@ public final class PathFindingWriteMode {
         );
     }
 
+    public <RESULT> RESULT singlePairShortestPathDijkstra(
+        GraphName graphName,
+        ShortestPathDijkstraWriteConfig configuration,
+        ResultBuilder<ShortestPathDijkstraWriteConfig, PathFindingResult, RESULT, RelationshipsWritten> resultBuilder
+    ) {
+        var writeStep = createShortestPathWriteStep(configuration);
+
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.singlePairShortestPathDijkstra(
+                graphName,
+                configurationConversions.singlePairShortestPathDijkstra(configuration),
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder),
+                true
+            )
+        );
+    }
+
     public <RESULT> RESULT steinerTree(
         GraphName graphName,
         SteinerTreeWriteConfig configuration,
@@ -88,6 +112,19 @@ public final class PathFindingWriteMode {
                 Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
                 new WriteResultRenderer<>(configuration, resultBuilder)
             )
+        );
+    }
+
+    private <CONFIGURATION extends JobIdConfig & WriteRelationshipConfig & WritePathOptionsConfig> ShortestPathWriteStep createShortestPathWriteStep(
+        CONFIGURATION configuration
+    ) {
+        return new ShortestPathWriteStep(
+            writeRelationshipService,
+            configuration.writeRelationshipType(),
+            configuration.writeNodeIds(),
+            configuration.writeCosts(),
+            configuration::resolveResultStore,
+            configuration.jobId()
         );
     }
 }

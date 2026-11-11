@@ -26,12 +26,14 @@ import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerManager;
+import org.neo4j.gds.applications.algorithms.machinery.RequestConfiguration;
 import org.neo4j.gds.core.loading.SingleTypeRelationships;
 import org.neo4j.gds.indexInverse.InverseRelationshipsConfig;
 import org.neo4j.gds.indexInverse.InverseRelationshipsParamsTransformer;
 import org.neo4j.gds.scaleproperties.ScalePropertiesBaseConfig;
 import org.neo4j.gds.scaleproperties.ScalePropertiesResult;
 import org.neo4j.gds.undirected.ToUndirectedConfig;
+import org.neo4j.gds.undirected.ToUndirectedParameters;
 import org.neo4j.gds.walking.CollapsePathConfig;
 import org.neo4j.gds.walking.CollapsePathParamsTransformer;
 
@@ -93,6 +95,17 @@ class TrackedMiscellaneousAlgorithms {
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> miscellaneousAlgorithms.toUndirected(graphStore, configuration.toParameters(), progressTracker),
+            progressTracker,
+            true
+        );
+    }
+
+    SingleTypeRelationships toUndirected(GraphStore graphStore, RequestConfiguration requestConfiguration, ToUndirectedParameters parameters) {
+        var task = MiscellaneousAlgorithmsTasks.toUndirected(graphStore, requestConfiguration.concurrency());
+        var progressTracker = progressTrackerCreator.create(task, requestConfiguration);
+
+        return progressTrackerManager.runAlgorithmAndManageProgressTracker(
+            () -> miscellaneousAlgorithms.toUndirected(graphStore, parameters, progressTracker),
             progressTracker,
             true
         );

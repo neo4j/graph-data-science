@@ -26,7 +26,7 @@ import org.neo4j.gds.applications.algorithms.machinery.MutateStep;
 import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
 import org.neo4j.gds.core.loading.SingleTypeRelationships;
 
-class ToUndirectedMutateStep implements MutateStep<SingleTypeRelationships, RelationshipsWritten> {
+public class ToUndirectedMutateStep implements MutateStep<SingleTypeRelationships, RelationshipsWritten> {
 
     private final MutateRelationshipService mutateRelationshipService;
 

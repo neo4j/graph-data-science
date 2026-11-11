@@ -21,8 +21,8 @@ package org.neo4j.gds.procedures.algorithms.pathfinding.stubs;
 
 import org.neo4j.gds.applications.algorithms.machinery.MemoryEstimateResult;
 import org.neo4j.gds.applications.algorithms.pathfinding.PathFindingAlgorithmsEstimationModeBusinessFacade;
-import org.neo4j.gds.applications.algorithms.pathfinding.PathFindingAlgorithmsMutateModeBusinessFacade;
 import org.neo4j.gds.mem.MemoryEstimation;
+import org.neo4j.gds.modes.mutate.PathFindingMutateMode;
 import org.neo4j.gds.paths.dijkstra.config.ShortestPathDijkstraMutateConfig;
 import org.neo4j.gds.procedures.algorithms.pathfinding.PathFindingMutateResult;
 import org.neo4j.gds.procedures.algorithms.pathfinding.PathFindingResultBuilderForMutateMode;
@@ -34,16 +34,16 @@ import java.util.stream.Stream;
 public class LocalSinglePairShortestPathDijkstraMutateStub implements
     SinglePairShortestPathDijkstraMutateStub {
     private final GenericStub genericStub;
-    private final PathFindingAlgorithmsMutateModeBusinessFacade mutateModeBusinessFacade;
+    private final PathFindingMutateMode mutateMode;
     private final PathFindingAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade;
 
     public LocalSinglePairShortestPathDijkstraMutateStub(
         GenericStub genericStub,
-        PathFindingAlgorithmsMutateModeBusinessFacade mutateModeBusinessFacade,
+        PathFindingMutateMode mutateMode,
         PathFindingAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade
     ) {
         this.genericStub = genericStub;
-        this.mutateModeBusinessFacade = mutateModeBusinessFacade;
+        this.mutateMode = mutateMode;
         this.estimationModeBusinessFacade = estimationModeBusinessFacade;
     }
 
@@ -79,7 +79,7 @@ public class LocalSinglePairShortestPathDijkstraMutateStub implements
             graphName,
             configuration,
             ShortestPathDijkstraMutateConfig::of,
-            mutateModeBusinessFacade::singlePairShortestPathDijkstra,
+            mutateMode::singlePairShortestPathDijkstra,
             new PathFindingResultBuilderForMutateMode<>()
         );
     }

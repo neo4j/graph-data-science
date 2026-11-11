@@ -19,12 +19,12 @@
  */
 package org.neo4j.gds.modes;
 
-import org.neo4j.gds.applications.algorithms.execution.ConfigurationProductsFactory;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.MutateRelationshipService;
 import org.neo4j.gds.applications.algorithms.machinery.WriteRelationshipService;
 import org.neo4j.gds.applications.algorithms.pathfinding.InstrumentedPathFindingAlgorithms;
 import org.neo4j.gds.modes.mutate.PathFindingMutateMode;
+import org.neo4j.gds.modes.shared.ConfigurationProductsFactory;
 import org.neo4j.gds.modes.stats.PathFindingStatsMode;
 import org.neo4j.gds.modes.stream.PathFindingStreamMode;
 import org.neo4j.gds.modes.write.PathFindingWriteMode;

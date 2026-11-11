@@ -30,6 +30,7 @@ import org.neo4j.gds.scaleproperties.ScalePropertiesMemoryEstimateDefinition;
 import org.neo4j.gds.undirected.ToUndirectedConfig;
 import org.neo4j.gds.undirected.ToUndirectedConfigTransformer;
 import org.neo4j.gds.undirected.ToUndirectedMemoryEstimateDefinition;
+import org.neo4j.gds.undirected.ToUndirectedMemoryEstimateParameters;
 
 public class MiscellaneousApplicationsEstimationModeBusinessFacade {
     private final AlgorithmEstimationTemplate algorithmEstimationTemplate;
@@ -81,6 +82,10 @@ public class MiscellaneousApplicationsEstimationModeBusinessFacade {
     public MemoryEstimation toUndirected(ToUndirectedConfig configuration) {
         var parameters = ToUndirectedConfigTransformer.toMemoryEstimateParameters(configuration);
 
+        return toUndirected(parameters);
+    }
+
+    public MemoryEstimation toUndirected(ToUndirectedMemoryEstimateParameters parameters) {
         return new ToUndirectedMemoryEstimateDefinition(parameters).memoryEstimation();
     }
 

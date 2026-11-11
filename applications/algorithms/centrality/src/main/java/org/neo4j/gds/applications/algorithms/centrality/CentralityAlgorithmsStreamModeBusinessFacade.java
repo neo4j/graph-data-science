@@ -20,12 +20,9 @@
 package org.neo4j.gds.applications.algorithms.centrality;
 
 import org.neo4j.gds.api.GraphName;
-import org.neo4j.gds.applications.algorithms.execution.ConfigurationProductsFactory;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.StreamResultBuilder;
 import org.neo4j.gds.applications.algorithms.machinery.StreamResultRenderer;
-import org.neo4j.gds.articulationpoints.ArticulationPointsBaseConfig;
-import org.neo4j.gds.articulationpoints.ArticulationPointsResult;
 import org.neo4j.gds.beta.pregel.PregelResult;
 import org.neo4j.gds.betweenness.BetweennessCentralityBaseConfig;
 import org.neo4j.gds.betweenness.BetwennessCentralityResult;
@@ -49,32 +46,15 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 public final class CentralityAlgorithmsStreamModeBusinessFacade {
-    private final CentralityConfigurationConversions configurationConversions;
     private final InstrumentedCentralityAlgorithms instrumentedCentralityAlgorithms;
     private final Synchroniser synchroniser;
 
-    private CentralityAlgorithmsStreamModeBusinessFacade(
-        CentralityConfigurationConversions configurationConversions,
+    CentralityAlgorithmsStreamModeBusinessFacade(
         InstrumentedCentralityAlgorithms instrumentedCentralityAlgorithms,
         Synchroniser synchroniser
     ) {
-        this.configurationConversions = configurationConversions;
         this.instrumentedCentralityAlgorithms = instrumentedCentralityAlgorithms;
         this.synchroniser = synchroniser;
-    }
-
-    static CentralityAlgorithmsStreamModeBusinessFacade create(
-        ConfigurationProductsFactory configurationProductsFactory,
-        InstrumentedCentralityAlgorithms instrumentedCentralityAlgorithms,
-        Synchroniser synchroniser
-    ) {
-        var configurationConversions = new CentralityConfigurationConversions(configurationProductsFactory);
-
-        return new CentralityAlgorithmsStreamModeBusinessFacade(
-            configurationConversions,
-            instrumentedCentralityAlgorithms,
-            synchroniser
-        );
     }
 
     public <RESULT> Stream<RESULT> articleRank(
@@ -88,26 +68,6 @@ public final class CentralityAlgorithmsStreamModeBusinessFacade {
                 configuration,
                 Optional.empty(),
                 new StreamResultRenderer<>(resultBuilder)
-            )
-        );
-    }
-
-    /**
-     * Stream mode means using certain result handling, and appearing in synchronous mode/ terminating asynchronous mode
-     */
-    public <RESULT> Stream<RESULT> articulationPoints(
-        GraphName graphName,
-        ArticulationPointsBaseConfig configuration,
-        StreamResultBuilder<ArticulationPointsResult, RESULT> resultBuilder,
-        boolean shouldComputeComponents
-    ) {
-        return synchroniser.synchronise(
-            () -> instrumentedCentralityAlgorithms.articulationPoints(
-                graphName,
-                configurationConversions.articulationPoints(configuration, shouldComputeComponents),
-                Optional.empty(), // this is the value add for this layer
-                new StreamResultRenderer<>(resultBuilder), // and this
-                shouldComputeComponents
             )
         );
     }

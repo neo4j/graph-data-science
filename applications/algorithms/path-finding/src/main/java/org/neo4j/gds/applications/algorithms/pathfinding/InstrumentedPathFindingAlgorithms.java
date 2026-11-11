@@ -468,7 +468,7 @@ public final class InstrumentedPathFindingAlgorithms {
         );
     }
 
-    <RESULT, METADATA> CompletableFuture<RESULT> singlePairShortestPathDijkstra(
+    public <RESULT, METADATA> CompletableFuture<RESULT> singlePairShortestPathDijkstra(
         GraphName graphName,
         ConfigurationProducts<DijkstraSourceTargetParameters, DijkstraMemoryEstimateParameters> configurationProducts,
         Optional<SideEffect<PathFindingResult, METADATA>> sideEffect,

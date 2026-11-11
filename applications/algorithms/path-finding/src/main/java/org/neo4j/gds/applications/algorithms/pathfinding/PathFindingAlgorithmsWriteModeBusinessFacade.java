@@ -20,7 +20,6 @@
 package org.neo4j.gds.applications.algorithms.pathfinding;
 
 import org.neo4j.gds.api.GraphName;
-import org.neo4j.gds.applications.algorithms.execution.ConfigurationProductsFactory;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies;
 import org.neo4j.gds.applications.algorithms.machinery.ResultBuilder;
@@ -51,7 +50,6 @@ import org.neo4j.gds.paths.bellmanford.BellmanFordResult;
 import org.neo4j.gds.paths.delta.config.AllShortestPathsDeltaWriteConfig;
 import org.neo4j.gds.paths.dijkstra.PathFindingResult;
 import org.neo4j.gds.paths.dijkstra.config.AllShortestPathsDijkstraWriteConfig;
-import org.neo4j.gds.paths.dijkstra.config.ShortestPathDijkstraWriteConfig;
 import org.neo4j.gds.paths.yens.config.ShortestPathYensWriteConfig;
 import org.neo4j.gds.pcst.PCSTWriteConfig;
 import org.neo4j.gds.pricesteiner.PrizeCollectingSteinerTreeResult;
@@ -70,7 +68,6 @@ public final class PathFindingAlgorithmsWriteModeBusinessFacade {
     private final RequestScopedDependencies requestScopedDependencies;
     private final WriteContext writeContext;
     private final WriteRelationshipService writeRelationshipService;
-    private final PathFindingConfigurationConversions configurationConversions;
     private final InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms;
     private final Synchroniser synchroniser;
 
@@ -79,7 +76,6 @@ public final class PathFindingAlgorithmsWriteModeBusinessFacade {
         RequestScopedDependencies requestScopedDependencies,
         WriteContext writeContext,
         WriteRelationshipService writeRelationshipService,
-        PathFindingConfigurationConversions configurationConversions,
         InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms,
         Synchroniser synchroniser
     ) {
@@ -87,7 +83,6 @@ public final class PathFindingAlgorithmsWriteModeBusinessFacade {
         this.requestScopedDependencies = requestScopedDependencies;
         this.writeContext = writeContext;
         this.writeRelationshipService = writeRelationshipService;
-        this.configurationConversions = configurationConversions;
         this.instrumentedPathFindingAlgorithms = instrumentedPathFindingAlgorithms;
         this.synchroniser = synchroniser;
     }
@@ -97,18 +92,14 @@ public final class PathFindingAlgorithmsWriteModeBusinessFacade {
         RequestScopedDependencies requestScopedDependencies,
         WriteContext writeContext,
         WriteRelationshipService writeRelationshipService,
-        ConfigurationProductsFactory configurationProductsFactory,
         InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms,
         Synchroniser synchroniser
     ) {
-        var configurationConversions = new PathFindingConfigurationConversions(configurationProductsFactory);
-
         return new PathFindingAlgorithmsWriteModeBusinessFacade(
             log,
             requestScopedDependencies,
             writeContext,
             writeRelationshipService,
-            configurationConversions,
             instrumentedPathFindingAlgorithms,
             synchroniser
         );
@@ -263,24 +254,6 @@ public final class PathFindingAlgorithmsWriteModeBusinessFacade {
                 configuration,
                 Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
                 new WriteResultRenderer<>(configuration, resultBuilder)
-            )
-        );
-    }
-
-    public <RESULT> RESULT singlePairShortestPathDijkstra(
-        GraphName graphName,
-        ShortestPathDijkstraWriteConfig configuration,
-        ResultBuilder<ShortestPathDijkstraWriteConfig, PathFindingResult, RESULT, RelationshipsWritten> resultBuilder
-    ) {
-        var writeStep = createShortestPathWriteStep(configuration);
-
-        return synchroniser.synchronise(
-            () -> instrumentedPathFindingAlgorithms.singlePairShortestPathDijkstra(
-                graphName,
-                configurationConversions.singlePairShortestPathDijkstra(configuration),
-                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-                new WriteResultRenderer<>(configuration, resultBuilder),
-                true
             )
         );
     }

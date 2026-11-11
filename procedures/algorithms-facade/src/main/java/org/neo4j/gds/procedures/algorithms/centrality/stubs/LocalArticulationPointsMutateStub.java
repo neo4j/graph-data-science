@@ -20,10 +20,10 @@
 package org.neo4j.gds.procedures.algorithms.centrality.stubs;
 
 import org.neo4j.gds.applications.algorithms.centrality.CentralityAlgorithmsEstimationModeBusinessFacade;
-import org.neo4j.gds.applications.algorithms.centrality.CentralityAlgorithmsMutateModeBusinessFacade;
 import org.neo4j.gds.applications.algorithms.machinery.MemoryEstimateResult;
 import org.neo4j.gds.articulationpoints.ArticulationPointsMutateConfig;
 import org.neo4j.gds.mem.MemoryEstimation;
+import org.neo4j.gds.modes.mutate.CentralityMutateMode;
 import org.neo4j.gds.procedures.algorithms.centrality.ArticulationPointsMutateResult;
 import org.neo4j.gds.procedures.algorithms.stubs.GenericStub;
 
@@ -32,16 +32,16 @@ import java.util.stream.Stream;
 
 public class LocalArticulationPointsMutateStub implements ArticulationPointsMutateStub {
     private final GenericStub genericStub;
-    private final CentralityAlgorithmsMutateModeBusinessFacade mutateModeBusinessFacade;
+    private final CentralityMutateMode mutateMode;
     private final CentralityAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade;
 
     public LocalArticulationPointsMutateStub(
         GenericStub genericStub,
-        CentralityAlgorithmsMutateModeBusinessFacade mutateModeBusinessFacade,
+        CentralityMutateMode mutateMode,
         CentralityAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade
     ) {
         this.genericStub = genericStub;
-        this.mutateModeBusinessFacade = mutateModeBusinessFacade;
+        this.mutateMode = mutateMode;
         this.estimationModeBusinessFacade = estimationModeBusinessFacade;
     }
 
@@ -80,7 +80,7 @@ public class LocalArticulationPointsMutateStub implements ArticulationPointsMuta
             graphNameAsString,
             rawConfiguration,
             ArticulationPointsMutateConfig::of,
-            mutateModeBusinessFacade::articulationPoints,
+            mutateMode::articulationPoints,
             resultBuilder
         );
     }

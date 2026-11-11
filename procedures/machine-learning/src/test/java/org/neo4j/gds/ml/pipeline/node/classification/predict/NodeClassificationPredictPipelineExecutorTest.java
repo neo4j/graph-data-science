@@ -73,6 +73,8 @@ import org.neo4j.gds.ml.pipeline.nodePipeline.classification.NodeClassificationT
 import org.neo4j.gds.ml.pipeline.nodePipeline.classification.train.NodeClassificationPipelineModelInfo;
 import org.neo4j.gds.ml.pipeline.nodePipeline.classification.train.NodeClassificationPipelineTrainConfig;
 import org.neo4j.gds.ml.pipeline.nodePipeline.classification.train.NodeClassificationPipelineTrainConfigImpl;
+import org.neo4j.gds.modes.Modes;
+import org.neo4j.gds.modes.shared.ConfigurationProductsFactory;
 import org.neo4j.gds.procedures.algorithms.AlgorithmsProcedureFacade;
 import org.neo4j.gds.procedures.algorithms.centrality.LocalCentralityProcedureFacade;
 import org.neo4j.gds.procedures.algorithms.configuration.ConfigurationParser;
@@ -492,13 +494,23 @@ class NodeClassificationPredictPipelineExecutorTest extends BaseProcTest {
             mutateRelationshipService,
             synchroniser
         );
+        var modes = Modes.create(
+            mutateNodePropertyService,
+            mutateRelationshipService,
+            null,
+            null,
+            ConfigurationProductsFactory.create(loggers.log()),
+            synchroniser,
+            applicationsFacade
+        );
         var configurationParser = new UserSpecificConfigurationParser(new  ConfigurationParser(null, null),requestScopedDependencies.user());
         var genericStub = new GenericStub(configurationParser, null);
         var centralityProcedureFacade = LocalCentralityProcedureFacade.create(
             genericStub,
             applicationsFacade,
             null,
-            null
+            null,
+            modes
         );
         return new AlgorithmsProcedureFacade(centralityProcedureFacade, null, null, null, null, null, null);
     }

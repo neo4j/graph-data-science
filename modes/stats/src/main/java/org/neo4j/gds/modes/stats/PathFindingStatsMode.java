@@ -20,12 +20,14 @@
 package org.neo4j.gds.modes.stats;
 
 import org.neo4j.gds.api.GraphName;
-import org.neo4j.gds.applications.algorithms.execution.ConfigurationProductsFactory;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.StatsResultBuilder;
 import org.neo4j.gds.applications.algorithms.machinery.StatsResultRenderer;
 import org.neo4j.gds.applications.algorithms.pathfinding.InstrumentedPathFindingAlgorithms;
-import org.neo4j.gds.applications.algorithms.pathfinding.PathFindingConfigurationConversions;
+import org.neo4j.gds.collections.ha.HugeLongArray;
+import org.neo4j.gds.modes.shared.ConfigurationProductsFactory;
+import org.neo4j.gds.modes.shared.PathFindingConfigurationConversions;
+import org.neo4j.gds.paths.traverse.BfsBaseConfig;
 import org.neo4j.gds.steiner.SteinerTreeBaseConfig;
 import org.neo4j.gds.steiner.SteinerTreeResult;
 
@@ -58,6 +60,19 @@ public final class PathFindingStatsMode {
             synchroniser,
             instrumentedPathFindingAlgorithms
         );
+    }
+
+    public <RESULT> RESULT breadthFirstSearch(
+        GraphName graphName,
+        BfsBaseConfig configuration,
+        StatsResultBuilder<HugeLongArray, RESULT> resultBuilder
+    ) {
+        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.breadthFirstSearch(
+            graphName,
+            configurationConversions.breadthFirstSearch(configuration),
+            Optional.empty(),
+            new StatsResultRenderer<>(resultBuilder)
+        ));
     }
 
     public <RESULT> RESULT steinerTree(

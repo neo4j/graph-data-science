@@ -9,8 +9,13 @@ group = 'org.neo4j.gds'
 dependencies {
     implementation project(':algo')
     implementation project(':algorithms-machinery')
+    implementation project(':centrality-algorithms')
+    implementation project(':centrality-configs')
+    implementation project(':centrality-write-steps')
+    implementation project(':concurrency')
     implementation project(':config-api')
     implementation project(':core-api')
+    implementation project(':modes-shared')
     implementation project(':path-finding-algorithms')
     implementation project(':path-finding-configs')
     implementation project(':path-finding-write-steps')

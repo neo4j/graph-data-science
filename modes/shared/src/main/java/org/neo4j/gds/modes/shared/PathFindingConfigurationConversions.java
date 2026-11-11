@@ -17,10 +17,10 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package org.neo4j.gds.applications.algorithms.pathfinding;
+package org.neo4j.gds.modes.shared;
 
 import org.neo4j.gds.applications.algorithms.execution.ConfigurationProducts;
-import org.neo4j.gds.applications.algorithms.execution.ConfigurationProductsFactory;
+import org.neo4j.gds.applications.algorithms.pathfinding.SteinerTreeEstimationParameters;
 import org.neo4j.gds.paths.dijkstra.DijkstraMemoryEstimateParameters;
 import org.neo4j.gds.paths.dijkstra.DijkstraSourceTargetParameters;
 import org.neo4j.gds.paths.dijkstra.config.DijkstraSourceTargetsBaseConfig;
@@ -35,16 +35,6 @@ public class PathFindingConfigurationConversions {
 
     public PathFindingConfigurationConversions(ConfigurationProductsFactory configurationProductsFactory) {
         this.configurationProductsFactory = configurationProductsFactory;
-    }
-
-    ConfigurationProducts<DijkstraSourceTargetParameters, DijkstraMemoryEstimateParameters> singlePairShortestPathDijkstra(
-        DijkstraSourceTargetsBaseConfig configuration
-    ) {
-        return configurationProductsFactory.create(
-            configuration,
-            configuration::toParameters,
-            configuration.toMemoryEstimateParameters()
-        );
     }
 
     public ConfigurationProducts<TraversalParameters, Void> breadthFirstSearch(BfsBaseConfig configuration) {
@@ -62,6 +52,16 @@ public class PathFindingConfigurationConversions {
             configuration,
             configuration::toParameters,
             new SteinerTreeEstimationParameters(configuration.applyRerouting())
+        );
+    }
+
+    public ConfigurationProducts<DijkstraSourceTargetParameters, DijkstraMemoryEstimateParameters> singlePairShortestPathDijkstra(
+        DijkstraSourceTargetsBaseConfig configuration
+    ) {
+        return configurationProductsFactory.create(
+            configuration,
+            configuration::toParameters,
+            configuration.toMemoryEstimateParameters()
         );
     }
 }

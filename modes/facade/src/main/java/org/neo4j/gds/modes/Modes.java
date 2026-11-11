@@ -20,23 +20,45 @@
 package org.neo4j.gds.modes;
 
 import org.neo4j.gds.applications.ApplicationsFacade;
-import org.neo4j.gds.applications.algorithms.execution.ConfigurationProductsFactory;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
+import org.neo4j.gds.applications.algorithms.machinery.MutateNodePropertyService;
 import org.neo4j.gds.applications.algorithms.machinery.MutateRelationshipService;
+import org.neo4j.gds.applications.algorithms.machinery.WriteNodePropertyService;
 import org.neo4j.gds.applications.algorithms.machinery.WriteRelationshipService;
+import org.neo4j.gds.modes.shared.ConfigurationProductsFactory;
 
 public class Modes {
+    private final CentralityModes centralityModes;
+    private final MiscellaneousModes miscellaneousModes;
     private final PathFindingModes pathFindingModes;
 
-    public Modes(PathFindingModes pathFindingModes) {this.pathFindingModes = pathFindingModes;}
+    public Modes(
+        CentralityModes centralityModes,
+        MiscellaneousModes miscellaneousModes,
+        PathFindingModes pathFindingModes
+    ) {
+        this.centralityModes = centralityModes;
+        this.miscellaneousModes = miscellaneousModes;
+        this.pathFindingModes = pathFindingModes;
+    }
 
     public static Modes create(
+        MutateNodePropertyService mutateNodePropertyService,
         MutateRelationshipService mutateRelationshipService,
+        WriteNodePropertyService writeNodePropertyService,
         WriteRelationshipService writeRelationshipService,
         ConfigurationProductsFactory configurationProductsFactory,
         Synchroniser synchroniser,
         ApplicationsFacade applicationsFacade
     ) {
+        var centralityModes = CentralityModes.create(
+            mutateNodePropertyService,
+            writeNodePropertyService,
+            configurationProductsFactory,
+            applicationsFacade.centrality().raw(),
+            synchroniser
+        );
+
         var pathFindingModes = PathFindingModes.create(
             mutateRelationshipService,
             writeRelationshipService,
@@ -45,7 +67,22 @@ public class Modes {
             applicationsFacade.pathFinding().raw()
         );
 
-        return new Modes(pathFindingModes);
+        var miscellaneousModes = MiscellaneousModes.create(
+            mutateRelationshipService,
+            configurationProductsFactory,
+            applicationsFacade.miscellaneous().raw(),
+            synchroniser
+        );
+
+        return new Modes(centralityModes, miscellaneousModes, pathFindingModes);
+    }
+
+    public CentralityModes centrality() {
+        return centralityModes;
+    }
+
+    public MiscellaneousModes miscellaneous() {
+        return miscellaneousModes;
     }
 
     public PathFindingModes pathFinding() {

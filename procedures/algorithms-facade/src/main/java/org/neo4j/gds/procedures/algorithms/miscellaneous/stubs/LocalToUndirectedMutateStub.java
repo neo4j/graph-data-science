@@ -21,8 +21,8 @@ package org.neo4j.gds.procedures.algorithms.miscellaneous.stubs;
 
 import org.neo4j.gds.applications.algorithms.machinery.MemoryEstimateResult;
 import org.neo4j.gds.applications.algorithms.miscellaneous.MiscellaneousApplicationsEstimationModeBusinessFacade;
-import org.neo4j.gds.applications.algorithms.miscellaneous.MiscellaneousApplicationsMutateModeBusinessFacade;
 import org.neo4j.gds.mem.MemoryEstimation;
+import org.neo4j.gds.modes.mutate.MiscellaneousMutateMode;
 import org.neo4j.gds.procedures.algorithms.miscellaneous.ToUndirectedMutateResult;
 import org.neo4j.gds.procedures.algorithms.stubs.GenericStub;
 import org.neo4j.gds.undirected.ToUndirectedConfig;
@@ -34,16 +34,16 @@ public class LocalToUndirectedMutateStub implements ToUndirectedMutateStub {
 
     private final GenericStub genericStub;
     private final MiscellaneousApplicationsEstimationModeBusinessFacade estimationModeBusinessFacade;
-    private final MiscellaneousApplicationsMutateModeBusinessFacade mutateModeBusinessFacade;
+    private final MiscellaneousMutateMode mutateMode;
 
     public LocalToUndirectedMutateStub(
         GenericStub genericStub,
         MiscellaneousApplicationsEstimationModeBusinessFacade estimationModeBusinessFacade,
-        MiscellaneousApplicationsMutateModeBusinessFacade mutateModeBusinessFacade) {
+        MiscellaneousMutateMode mutateMode) {
 
         this.genericStub = genericStub;
         this.estimationModeBusinessFacade = estimationModeBusinessFacade;
-        this.mutateModeBusinessFacade = mutateModeBusinessFacade;
+        this.mutateMode = mutateMode;
     }
 
     @Override
@@ -81,10 +81,8 @@ public class LocalToUndirectedMutateStub implements ToUndirectedMutateStub {
             graphNameAsString,
             rawConfiguration,
             ToUndirectedConfig::of,
-            mutateModeBusinessFacade::toUndirected,
+            mutateMode::toUndirected,
             resultBuilder
         );
     }
-
-
 }

@@ -22,11 +22,9 @@ package org.neo4j.gds.applications.algorithms.pathfinding;
 import org.neo4j.gds.allshortestpaths.AllShortestPathsConfig;
 import org.neo4j.gds.allshortestpaths.AllShortestPathsStreamResult;
 import org.neo4j.gds.api.GraphName;
-import org.neo4j.gds.applications.algorithms.execution.ConfigurationProductsFactory;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.StreamResultBuilder;
 import org.neo4j.gds.applications.algorithms.machinery.StreamResultRenderer;
-import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.dag.longestPath.DagLongestPathBaseConfig;
 import org.neo4j.gds.dag.topologicalsort.TopologicalSortBaseConfig;
 import org.neo4j.gds.dag.topologicalsort.TopologicalSortResult;
@@ -40,9 +38,6 @@ import org.neo4j.gds.paths.bellmanford.BellmanFordResult;
 import org.neo4j.gds.paths.delta.config.AllShortestPathsDeltaBaseConfig;
 import org.neo4j.gds.paths.dijkstra.PathFindingResult;
 import org.neo4j.gds.paths.dijkstra.config.DijkstraBaseConfig;
-import org.neo4j.gds.paths.dijkstra.config.DijkstraSourceTargetsBaseConfig;
-import org.neo4j.gds.paths.traverse.BfsBaseConfig;
-import org.neo4j.gds.paths.traverse.DfsBaseConfig;
 import org.neo4j.gds.paths.yens.config.ShortestPathYensBaseConfig;
 import org.neo4j.gds.pcst.PCSTBaseConfig;
 import org.neo4j.gds.pricesteiner.PrizeCollectingSteinerTreeResult;
@@ -58,27 +53,22 @@ import java.util.stream.Stream;
  * It will have all pathfinding algorithms on it, in stream mode.
  */
 public final class PathFindingAlgorithmsStreamModeBusinessFacade {
-    private final PathFindingConfigurationConversions configurationConversions;
     private final InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms;
     private final Synchroniser synchroniser;
 
     private PathFindingAlgorithmsStreamModeBusinessFacade(
-        PathFindingConfigurationConversions configurationConversions,
         InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms,
         Synchroniser synchroniser
     ) {
-        this.configurationConversions = configurationConversions;
         this.instrumentedPathFindingAlgorithms = instrumentedPathFindingAlgorithms;
         this.synchroniser = synchroniser;
     }
 
     static PathFindingAlgorithmsStreamModeBusinessFacade create(
-        ConfigurationProductsFactory configurationProductsFactory,
         InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms,
         Synchroniser synchroniser
     ) {
         return new PathFindingAlgorithmsStreamModeBusinessFacade(
-            new PathFindingConfigurationConversions(configurationProductsFactory),
             instrumentedPathFindingAlgorithms,
             synchroniser
         );
@@ -114,21 +104,6 @@ public final class PathFindingAlgorithmsStreamModeBusinessFacade {
         );
     }
 
-    public <RESULT> Stream<RESULT> breadthFirstSearch(
-        GraphName graphName,
-        BfsBaseConfig configuration,
-        StreamResultBuilder<HugeLongArray, RESULT> resultBuilder
-    ) {
-        return synchroniser.synchronise(
-            () -> instrumentedPathFindingAlgorithms.breadthFirstSearch(
-                graphName,
-                configurationConversions.breadthFirstSearch(configuration),
-                Optional.empty(),
-                new StreamResultRenderer<>(resultBuilder)
-            )
-        );
-    }
-
     public <RESULT> Stream<RESULT> deltaStepping(
         GraphName graphName,
         AllShortestPathsDeltaBaseConfig configuration,
@@ -138,21 +113,6 @@ public final class PathFindingAlgorithmsStreamModeBusinessFacade {
             () -> instrumentedPathFindingAlgorithms.deltaStepping(
                 graphName,
                 configuration,
-                Optional.empty(),
-                new StreamResultRenderer<>(resultBuilder)
-            )
-        );
-    }
-
-    public <RESULT> Stream<RESULT> depthFirstSearch(
-        GraphName graphName,
-        DfsBaseConfig configuration,
-        StreamResultBuilder<HugeLongArray, RESULT> resultBuilder
-    ) {
-        return synchroniser.synchronise(
-            () -> instrumentedPathFindingAlgorithms.depthFirstSearch(
-                graphName,
-                configurationConversions.depthFirstSearch(configuration),
                 Optional.empty(),
                 new StreamResultRenderer<>(resultBuilder)
             )
@@ -245,22 +205,6 @@ public final class PathFindingAlgorithmsStreamModeBusinessFacade {
                 configuration,
                 Optional.empty(),
                 new StreamResultRenderer<>(resultBuilder)
-            )
-        );
-    }
-
-    public <RESULT> Stream<RESULT> singlePairShortestPathDijkstra(
-        GraphName graphName,
-        DijkstraSourceTargetsBaseConfig configuration,
-        StreamResultBuilder<PathFindingResult, RESULT> resultBuilder
-    ) {
-        return synchroniser.synchronise(
-            () -> instrumentedPathFindingAlgorithms.singlePairShortestPathDijkstra(
-                graphName,
-                configurationConversions.singlePairShortestPathDijkstra(configuration),
-                Optional.empty(),
-                new StreamResultRenderer<>(resultBuilder),
-                true
             )
         );
     }

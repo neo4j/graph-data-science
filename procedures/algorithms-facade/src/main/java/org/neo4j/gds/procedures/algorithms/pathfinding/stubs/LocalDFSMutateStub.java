@@ -21,8 +21,8 @@ package org.neo4j.gds.procedures.algorithms.pathfinding.stubs;
 
 import org.neo4j.gds.applications.algorithms.machinery.MemoryEstimateResult;
 import org.neo4j.gds.applications.algorithms.pathfinding.PathFindingAlgorithmsEstimationModeBusinessFacade;
-import org.neo4j.gds.applications.algorithms.pathfinding.PathFindingAlgorithmsMutateModeBusinessFacade;
 import org.neo4j.gds.mem.MemoryEstimation;
+import org.neo4j.gds.modes.mutate.PathFindingMutateMode;
 import org.neo4j.gds.paths.traverse.DfsMutateConfig;
 import org.neo4j.gds.procedures.algorithms.pathfinding.PathFindingMutateResult;
 import org.neo4j.gds.procedures.algorithms.stubs.GenericStub;
@@ -32,16 +32,16 @@ import java.util.stream.Stream;
 
 public class LocalDFSMutateStub implements DFSMutateStub {
     private final GenericStub genericStub;
-    private final PathFindingAlgorithmsMutateModeBusinessFacade mutateModeBusinessFacade;
+    private final PathFindingMutateMode mutateMode;
     private final PathFindingAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade;
 
     public LocalDFSMutateStub(
         GenericStub genericStub,
-        PathFindingAlgorithmsMutateModeBusinessFacade mutateModeBusinessFacade,
+        PathFindingMutateMode mutateMode,
         PathFindingAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade
     ) {
         this.genericStub = genericStub;
-        this.mutateModeBusinessFacade = mutateModeBusinessFacade;
+        this.mutateMode = mutateMode;
         this.estimationModeBusinessFacade = estimationModeBusinessFacade;
     }
     @Override
@@ -76,7 +76,7 @@ public class LocalDFSMutateStub implements DFSMutateStub {
             graphName,
             configuration,
             DfsMutateConfig::of,
-            mutateModeBusinessFacade::depthFirstSearch,
+            mutateMode::depthFirstSearch,
             resultBuilder
         );
     }

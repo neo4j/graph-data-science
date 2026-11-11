@@ -20,12 +20,17 @@
 package org.neo4j.gds.modes.stream;
 
 import org.neo4j.gds.api.GraphName;
-import org.neo4j.gds.applications.algorithms.execution.ConfigurationProductsFactory;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.StreamResultBuilder;
 import org.neo4j.gds.applications.algorithms.machinery.StreamResultRenderer;
 import org.neo4j.gds.applications.algorithms.pathfinding.InstrumentedPathFindingAlgorithms;
-import org.neo4j.gds.applications.algorithms.pathfinding.PathFindingConfigurationConversions;
+import org.neo4j.gds.collections.ha.HugeLongArray;
+import org.neo4j.gds.modes.shared.ConfigurationProductsFactory;
+import org.neo4j.gds.modes.shared.PathFindingConfigurationConversions;
+import org.neo4j.gds.paths.dijkstra.PathFindingResult;
+import org.neo4j.gds.paths.dijkstra.config.DijkstraSourceTargetsBaseConfig;
+import org.neo4j.gds.paths.traverse.BfsBaseConfig;
+import org.neo4j.gds.paths.traverse.DfsBaseConfig;
 import org.neo4j.gds.steiner.SteinerTreeBaseConfig;
 import org.neo4j.gds.steiner.SteinerTreeResult;
 
@@ -58,6 +63,52 @@ public final class PathFindingStreamMode {
             configurationConversions,
             synchroniser,
             instrumentedPathFindingAlgorithms
+        );
+    }
+
+    public <RESULT> Stream<RESULT> breadthFirstSearch(
+        GraphName graphName,
+        BfsBaseConfig configuration,
+        StreamResultBuilder<HugeLongArray, RESULT> resultBuilder
+    ) {
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.breadthFirstSearch(
+                graphName,
+                configurationConversions.breadthFirstSearch(configuration),
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
+    }
+
+    public <RESULT> Stream<RESULT> depthFirstSearch(
+        GraphName graphName,
+        DfsBaseConfig configuration,
+        StreamResultBuilder<HugeLongArray, RESULT> resultBuilder
+    ) {
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.depthFirstSearch(
+                graphName,
+                configurationConversions.depthFirstSearch(configuration),
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
+    }
+
+    public <RESULT> Stream<RESULT> singlePairShortestPathDijkstra(
+        GraphName graphName,
+        DijkstraSourceTargetsBaseConfig configuration,
+        StreamResultBuilder<PathFindingResult, RESULT> resultBuilder
+    ) {
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.singlePairShortestPathDijkstra(
+                graphName,
+                configurationConversions.singlePairShortestPathDijkstra(configuration),
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder),
+                true
+            )
         );
     }
 

@@ -196,7 +196,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
 
         var depthFirstSearchMutateStub = new LocalDFSMutateStub(
             genericStub,
-            mutateModeBusinessFacade,
+            modes.pathFinding().mutate(),
             estimationModeBusinessFacade
         );
 
@@ -227,7 +227,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
 
         var singlePairDijkstraStub = new LocalSinglePairShortestPathDijkstraMutateStub(
             genericStub,
-            mutateModeBusinessFacade,
+            modes.pathFinding().mutate(),
             estimationModeBusinessFacade
         );
 
@@ -448,7 +448,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
     public Stream<StandardStatsResult> breadthFirstSearchStats(String graphName, Map<String, Object> rawConfiguration) {
         var configuration = configurationParser.parseConfiguration(rawConfiguration, BfsStatsConfig::of);
 
-        return statsModeBusinessFacade.breadthFirstSearch(
+        return statsMode.breadthFirstSearch(
             GraphName.parse(graphName),
             configuration,
             new BfsStatsResultBuilder(configuration)
@@ -471,7 +471,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
     @Override
     public Stream<TraversalStreamResult> breadthFirstSearchStream(String graphName, Map<String, Object> configuration) {
         var parsedConfig = configurationParser.parseConfiguration(configuration, BfsStreamConfig::of);
-        return streamModeBusinessFacade.breadthFirstSearch(
+        return streamMode.breadthFirstSearch(
             GraphName.parse(graphName),
             parsedConfig,
             new BfsStreamResultBuilder(nodeLookup, procedureReturnColumns.contains("path"), parsedConfig)
@@ -604,7 +604,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
     @Override
     public Stream<TraversalStreamResult> depthFirstSearchStream(String graphName, Map<String, Object> configuration) {
         var parsedConfig = configurationParser.parseConfiguration(configuration, DfsStreamConfig::of);
-        return streamModeBusinessFacade.depthFirstSearch(
+        return streamMode.depthFirstSearch(
             GraphName.parse(graphName),
             parsedConfig,
             new DfsStreamResultBuilder(nodeLookup, procedureReturnColumns.contains("path"), parsedConfig)
@@ -1086,7 +1086,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
             procedureReturnColumns.contains("path")
         );
 
-        return streamModeBusinessFacade.singlePairShortestPathDijkstra(
+        return streamMode.singlePairShortestPathDijkstra(
             GraphName.parse(graphName),
             configurationParser.parseConfiguration(configuration, ShortestPathDijkstraStreamConfig::of),
             resultBuilder
@@ -1135,7 +1135,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         Map<String, Object> configuration
     ) {
         return Stream.of(
-            writeModeBusinessFacade.singlePairShortestPathDijkstra(
+            writeMode.singlePairShortestPathDijkstra(
                 GraphName.parse(graphName),
                 configurationParser.parseConfiguration(configuration, ShortestPathDijkstraWriteConfig::of),
                 new PathFindingResultBuilderForWriteMode<>()

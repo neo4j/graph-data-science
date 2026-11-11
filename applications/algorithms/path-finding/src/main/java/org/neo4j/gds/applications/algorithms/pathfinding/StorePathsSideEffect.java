@@ -33,11 +33,11 @@ import java.util.stream.Stream;
  * The paths themselves are represented as internal node ids, costs of the hops between them, and the sum of the costs.
  * It is the responsibility of outer layers to map the internal node ids back into user space.
  */
-class StorePathsSideEffect implements SideEffect<PathFindingResult, Void> {
+public class StorePathsSideEffect implements SideEffect<PathFindingResult, Void> {
     private final Map<String, Stream<PathUsingInternalNodeIds>> paths;
     private final String relationshipTypeAsString;
 
-    StorePathsSideEffect(
+    public StorePathsSideEffect(
         Map<String, Stream<PathUsingInternalNodeIds>> paths,
         String relationshipTypeAsString
     ) {

@@ -23,7 +23,6 @@ import org.neo4j.common.DependencyResolver;
 import org.neo4j.gds.LicenseDetails;
 import org.neo4j.gds.api.ProcedureReturnColumns;
 import org.neo4j.gds.applications.ApplicationsFacade;
-import org.neo4j.gds.applications.algorithms.execution.ConfigurationProductsFactory;
 import org.neo4j.gds.applications.algorithms.execution.machinery.AlgorithmProcessingFacade;
 import org.neo4j.gds.applications.algorithms.execution.machinery.DefaultAlgorithmProcessingFacade;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
@@ -39,6 +38,7 @@ import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.applications.algorithms.machinery.ProjectedAlgorithmEstimationService;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies;
 import org.neo4j.gds.applications.algorithms.machinery.WriteContext;
+import org.neo4j.gds.applications.algorithms.machinery.WriteNodePropertyService;
 import org.neo4j.gds.applications.algorithms.machinery.WriteRelationshipService;
 import org.neo4j.gds.applications.graphstorecatalog.ExportLocation;
 import org.neo4j.gds.applications.graphstorecatalog.GraphCatalogApplications;
@@ -62,6 +62,7 @@ import org.neo4j.gds.metrics.algorithms.AlgorithmMetricsService;
 import org.neo4j.gds.metrics.procedures.DeprecatedProceduresMetricService;
 import org.neo4j.gds.metrics.telemetry.TelemetryLogger;
 import org.neo4j.gds.modes.Modes;
+import org.neo4j.gds.modes.shared.ConfigurationProductsFactory;
 import org.neo4j.gds.procedures.algorithms.AlgorithmsProcedureFacade;
 import org.neo4j.gds.procedures.algorithms.configuration.ConfigurationParser;
 import org.neo4j.gds.procedures.algorithms.configuration.UserSpecificConfigurationParser;
@@ -203,7 +204,7 @@ public class LocalGraphDataScienceProcedures implements GraphDataScienceProcedur
             requestScopedDependencies.taskRegistryFactory()
         );
 
-        var mutateNodeProperty = new MutateNodePropertyService(loggers.log());
+        var mutateNodePropertyService = new MutateNodePropertyService(loggers.log());
         var mutateRelationshipService = new MutateRelationshipService(loggers.log());
         var synchroniser = Synchroniser.create(loggers.log());
 
@@ -225,7 +226,7 @@ public class LocalGraphDataScienceProcedures implements GraphDataScienceProcedur
             algorithmEstimationTemplate,
             algorithmProcessingFacade,
             algorithmProcessingTemplate,
-            mutateNodeProperty,
+            mutateNodePropertyService,
             mutateRelationshipService,
             synchroniser
         );
@@ -236,8 +237,15 @@ public class LocalGraphDataScienceProcedures implements GraphDataScienceProcedur
             requestScopedDependencies,
             writeContext
         );
+        var writeNodePropertyService = new WriteNodePropertyService(
+            loggers.log(),
+            requestScopedDependencies,
+            writeContext
+        );
         var modes = Modes.create(
+            mutateNodePropertyService,
             mutateRelationshipService,
+            writeNodePropertyService,
             writeRelationshipService,
             configurationProductsFactory,
             synchroniser,

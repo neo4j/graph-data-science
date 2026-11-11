@@ -19,7 +19,6 @@
  */
 package org.neo4j.gds.applications.algorithms.pathfinding;
 
-import org.neo4j.gds.applications.algorithms.execution.ConfigurationProductsFactory;
 import org.neo4j.gds.applications.algorithms.execution.LaunchConvenience;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmEstimationTemplate;
@@ -72,8 +71,6 @@ public final class PathFindingApplications {
         LaunchConvenience launchConvenience,
         Synchroniser synchroniser
     ) {
-        var configurationProductsFactory = ConfigurationProductsFactory.create(loggers.log());
-
         var estimationModeFacade = new PathFindingAlgorithmsEstimationModeBusinessFacade(algorithmEstimationTemplate);
         var writeRelationshipService = new WriteRelationshipService(
             loggers.log(),
@@ -92,19 +89,16 @@ public final class PathFindingApplications {
         var mutateModeFacade = PathFindingAlgorithmsMutateModeBusinessFacade.create(
             mutateNodeProperty,
             mutateRelationshipService,
-            configurationProductsFactory,
             raw,
             synchroniser
         );
 
         var statsModeFacade = PathFindingAlgorithmsStatsModeBusinessFacade.create(
-            configurationProductsFactory,
             raw,
             synchroniser
         );
 
         var streamModeFacade = PathFindingAlgorithmsStreamModeBusinessFacade.create(
-            configurationProductsFactory,
             raw,
             synchroniser
         );
@@ -114,7 +108,6 @@ public final class PathFindingApplications {
             requestScopedDependencies,
             writeContext,
             writeRelationshipService,
-            configurationProductsFactory,
             raw,
             synchroniser
         );

@@ -27,6 +27,7 @@ import org.neo4j.gds.applications.algorithms.miscellaneous.MiscellaneousApplicat
 import org.neo4j.gds.applications.algorithms.miscellaneous.MiscellaneousApplicationsStatsModeBusinessFacade;
 import org.neo4j.gds.applications.algorithms.miscellaneous.MiscellaneousApplicationsStreamModeBusinessFacade;
 import org.neo4j.gds.applications.algorithms.miscellaneous.MiscellaneousApplicationsWriteModeBusinessFacade;
+import org.neo4j.gds.modes.Modes;
 import org.neo4j.gds.procedures.algorithms.configuration.UserSpecificConfigurationParser;
 import org.neo4j.gds.procedures.algorithms.miscellaneous.stubs.LocalCollapsePathMutateStub;
 import org.neo4j.gds.procedures.algorithms.miscellaneous.stubs.LocalIndexInverseMutateStub;
@@ -80,7 +81,8 @@ public final class LocalMiscellaneousProcedureFacade implements MiscellaneousPro
         GenericStub genericStub,
         ApplicationsFacade applicationsFacade,
         ProcedureReturnColumns procedureReturnColumns,
-        UserSpecificConfigurationParser configurationParser
+        UserSpecificConfigurationParser configurationParser,
+        Modes modes
     ) {
         var collapsePathMutateStub = new LocalCollapsePathMutateStub(
             genericStub,
@@ -102,7 +104,7 @@ public final class LocalMiscellaneousProcedureFacade implements MiscellaneousPro
         var toUndirectedMutateStub = new LocalToUndirectedMutateStub(
             genericStub,
             applicationsFacade.miscellaneous().estimate(),
-            applicationsFacade.miscellaneous().mutate()
+            modes.miscellaneous().mutate()
         );
 
         var stubs =  new MiscellaneousStubs(

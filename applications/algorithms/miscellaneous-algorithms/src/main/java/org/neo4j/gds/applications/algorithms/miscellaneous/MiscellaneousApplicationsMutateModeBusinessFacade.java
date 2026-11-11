@@ -28,12 +28,10 @@ import org.neo4j.gds.applications.algorithms.machinery.MutateResultRenderer;
 import org.neo4j.gds.applications.algorithms.machinery.MutateSideEffect;
 import org.neo4j.gds.applications.algorithms.machinery.ResultBuilder;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
-import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
 import org.neo4j.gds.core.loading.SingleTypeRelationships;
 import org.neo4j.gds.indexInverse.InverseRelationshipsConfig;
 import org.neo4j.gds.scaleproperties.ScalePropertiesMutateConfig;
 import org.neo4j.gds.scaleproperties.ScalePropertiesResult;
-import org.neo4j.gds.undirected.ToUndirectedConfig;
 import org.neo4j.gds.walking.CollapsePathConfig;
 
 import java.util.Map;
@@ -95,21 +93,6 @@ public class MiscellaneousApplicationsMutateModeBusinessFacade {
         var mutateStep = new ScalePropertiesMutateStep(mutateNodePropertyService, configuration);
 
         return synchroniser.synchronise(() -> instrumentedAlgorithms.scaleProperties(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
-    }
-
-    public <RESULT> RESULT toUndirected(
-        GraphName graphName,
-        ToUndirectedConfig configuration,
-        ResultBuilder<ToUndirectedConfig, SingleTypeRelationships, RESULT, RelationshipsWritten> resultBuilder
-    ) {
-        var mutateStep = new ToUndirectedMutateStep(mutateRelationshipService);
-
-        return synchroniser.synchronise(() -> instrumentedAlgorithms.toUndirected(
             graphName,
             configuration,
             Optional.of(new MutateSideEffect<>(mutateStep)),

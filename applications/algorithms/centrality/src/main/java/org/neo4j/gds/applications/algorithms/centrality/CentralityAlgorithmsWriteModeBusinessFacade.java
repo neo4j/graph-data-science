@@ -20,7 +20,6 @@
 package org.neo4j.gds.applications.algorithms.centrality;
 
 import org.neo4j.gds.api.GraphName;
-import org.neo4j.gds.applications.algorithms.execution.ConfigurationProductsFactory;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies;
 import org.neo4j.gds.applications.algorithms.machinery.ResultBuilder;
@@ -29,12 +28,9 @@ import org.neo4j.gds.applications.algorithms.machinery.WriteNodePropertyService;
 import org.neo4j.gds.applications.algorithms.machinery.WriteResultRenderer;
 import org.neo4j.gds.applications.algorithms.machinery.WriteSideEffect;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
-import org.neo4j.gds.articulationpoints.ArticulationPointsResult;
-import org.neo4j.gds.articulationpoints.ArticulationPointsWriteConfig;
 import org.neo4j.gds.beta.pregel.PregelResult;
 import org.neo4j.gds.betweenness.BetweennessCentralityWriteConfig;
 import org.neo4j.gds.betweenness.BetwennessCentralityResult;
-import org.neo4j.gds.centrality.ArticulationPointsWriteStep;
 import org.neo4j.gds.centrality.BetweennessCentralityWriteStep;
 import org.neo4j.gds.centrality.CelfWriteStep;
 import org.neo4j.gds.centrality.ClosenessCentralityWriteStep;
@@ -65,18 +61,15 @@ import static org.neo4j.gds.applications.algorithms.machinery.AlgorithmLabel.Pag
 
 public final class CentralityAlgorithmsWriteModeBusinessFacade {
     private final WriteNodePropertyService writeNodePropertyService;
-    private final CentralityConfigurationConversions configurationConversions;
     private final InstrumentedCentralityAlgorithms instrumentedCentralityAlgorithms;
     private final Synchroniser synchroniser;
 
     private CentralityAlgorithmsWriteModeBusinessFacade(
         WriteNodePropertyService writeNodePropertyService,
-        CentralityConfigurationConversions configurationConversions,
         InstrumentedCentralityAlgorithms instrumentedCentralityAlgorithms,
         Synchroniser synchroniser
     ) {
         this.writeNodePropertyService = writeNodePropertyService;
-        this.configurationConversions = configurationConversions;
         this.instrumentedCentralityAlgorithms = instrumentedCentralityAlgorithms;
         this.synchroniser = synchroniser;
     }
@@ -85,16 +78,13 @@ public final class CentralityAlgorithmsWriteModeBusinessFacade {
         Log log,
         RequestScopedDependencies requestScopedDependencies,
         WriteContext writeContext,
-        ConfigurationProductsFactory configurationProductsFactory,
         InstrumentedCentralityAlgorithms instrumentedCentralityAlgorithms,
         Synchroniser synchroniser
     ) {
         var writeToDatabase = new WriteNodePropertyService(log, requestScopedDependencies, writeContext);
-        var centralityConfigurationConversions = new CentralityConfigurationConversions(configurationProductsFactory);
 
         return new CentralityAlgorithmsWriteModeBusinessFacade(
             writeToDatabase,
-            centralityConfigurationConversions,
             instrumentedCentralityAlgorithms,
             synchroniser
         );
@@ -119,30 +109,6 @@ public final class CentralityAlgorithmsWriteModeBusinessFacade {
                 configuration,
                 Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
                 new WriteResultRenderer<>(configuration, resultBuilder)
-            )
-        );
-    }
-
-    public <CONFIGURATION extends ArticulationPointsWriteConfig, RESULT> RESULT articulationPoints(
-        GraphName graphName,
-        CONFIGURATION configuration,
-        ResultBuilder<CONFIGURATION, ArticulationPointsResult, RESULT, NodePropertiesWritten> resultBuilder
-    ) {
-        // this is the value add for this layer
-        var writeStep = new ArticulationPointsWriteStep(
-            writeNodePropertyService,
-            configuration::resolveResultStore,
-            configuration.writeConcurrency(),
-            configuration.writeProperty()
-        );
-
-        return synchroniser.synchronise(
-            () -> instrumentedCentralityAlgorithms.articulationPoints(
-                graphName,
-                configurationConversions.articulationPoints(configuration, false),
-                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-                new WriteResultRenderer<>(configuration, resultBuilder), // and this
-                false
             )
         );
     }

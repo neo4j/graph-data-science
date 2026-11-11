@@ -33,6 +33,7 @@ import org.neo4j.gds.logging.Log;
 public final class MiscellaneousApplications {
     private final MiscellaneousApplicationsEstimationModeBusinessFacade estimation;
     private final MiscellaneousApplicationsMutateModeBusinessFacade mutation;
+    private final InstrumentedMiscellaneousAlgorithms raw;
     private final MiscellaneousApplicationsStatsModeBusinessFacade stats;
     private final MiscellaneousApplicationsStreamModeBusinessFacade stream;
     private final MiscellaneousApplicationsWriteModeBusinessFacade write;
@@ -40,12 +41,14 @@ public final class MiscellaneousApplications {
     private MiscellaneousApplications(
         MiscellaneousApplicationsEstimationModeBusinessFacade estimation,
         MiscellaneousApplicationsMutateModeBusinessFacade mutation,
+        InstrumentedMiscellaneousAlgorithms raw,
         MiscellaneousApplicationsStatsModeBusinessFacade stats,
         MiscellaneousApplicationsStreamModeBusinessFacade stream,
         MiscellaneousApplicationsWriteModeBusinessFacade write
     ) {
         this.estimation = estimation;
         this.mutation = mutation;
+        this.raw = raw;
         this.stats = stats;
         this.stream = stream;
         this.write = write;
@@ -86,7 +89,7 @@ public final class MiscellaneousApplications {
 
         var write = new MiscellaneousApplicationsWriteModeBusinessFacade(writeToDatabase, raw, synchroniser);
 
-        return new MiscellaneousApplications(estimation, mutation, stats, stream, write);
+        return new MiscellaneousApplications(estimation, mutation, raw, stats, stream, write);
     }
 
     public MiscellaneousApplicationsEstimationModeBusinessFacade estimate() {
@@ -95,6 +98,10 @@ public final class MiscellaneousApplications {
 
     public MiscellaneousApplicationsMutateModeBusinessFacade mutate() {
         return mutation;
+    }
+
+    public InstrumentedMiscellaneousAlgorithms raw() {
+        return raw;
     }
 
     public MiscellaneousApplicationsStatsModeBusinessFacade stats() {

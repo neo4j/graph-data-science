@@ -21,6 +21,7 @@ package org.neo4j.gds.applications.algorithms.miscellaneous;
 
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.GraphName;
+import org.neo4j.gds.applications.algorithms.execution.ConfigurationProducts;
 import org.neo4j.gds.applications.algorithms.execution.LaunchConvenience;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmLabel;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
@@ -32,14 +33,15 @@ import org.neo4j.gds.indexInverse.InverseRelationshipsConfig;
 import org.neo4j.gds.scaleproperties.ScalePropertiesBaseConfig;
 import org.neo4j.gds.scaleproperties.ScalePropertiesResult;
 import org.neo4j.gds.termination.TerminationFlag;
-import org.neo4j.gds.undirected.ToUndirectedConfig;
+import org.neo4j.gds.undirected.ToUndirectedMemoryEstimateParameters;
+import org.neo4j.gds.undirected.ToUndirectedParameters;
 import org.neo4j.gds.walking.CollapsePathConfig;
 
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
-final class InstrumentedMiscellaneousAlgorithms {
+public final class InstrumentedMiscellaneousAlgorithms {
     private final MiscellaneousApplicationsEstimationModeBusinessFacade estimations;
     private final TrackedMiscellaneousAlgorithms trackedAlgorithms;
     private final LaunchConvenience launchConvenience;
@@ -129,21 +131,25 @@ final class InstrumentedMiscellaneousAlgorithms {
         );
     }
 
-    <RESULT, METADATA> CompletableFuture<RESULT> toUndirected(
+    public <RESULT, METADATA> CompletableFuture<RESULT> toUndirected(
         GraphName graphName,
-        ToUndirectedConfig configuration,
+        ConfigurationProducts<ToUndirectedParameters, ToUndirectedMemoryEstimateParameters> configurationProducts,
         Optional<SideEffect<SingleTypeRelationships, METADATA>> sideEffect,
         ResultRenderer<SingleTypeRelationships, RESULT, METADATA> resultRenderer
     ) {
         return launchConvenience.launchAlgorithm(
             graphName,
-            configuration,
-            GraphLoadETLBuilder.from(configuration),
+            configurationProducts,
+            configurationProducts.graphLoadETLBuilder(),
             true,
             Optional.empty(),
             Optional.empty(),
-            (graphResources, __) -> trackedAlgorithms.toUndirected(graphResources.graphStore(), configuration),
-            () -> estimations.toUndirected(configuration),
+            (graphResources, __) -> trackedAlgorithms.toUndirected(
+                graphResources.graphStore(),
+                configurationProducts.requestConfiguration(),
+                configurationProducts.parameters(graphResources.nodeTranslator())
+            ),
+            () -> estimations.toUndirected(configurationProducts.estimationParameters()),
             AlgorithmLabel.ToUndirected,
             sideEffect,
             resultRenderer
