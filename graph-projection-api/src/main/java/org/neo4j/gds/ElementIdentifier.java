@@ -33,7 +33,7 @@ public abstract class ElementIdentifier implements Comparable<ElementIdentifier>
     ElementIdentifier(@NotNull String name, String type) {
         if (name.equals(ElementProjection.PROJECT_ALL)) {
             throw new IllegalArgumentException(type + " cannot be `*`");
-        } else if (StringFormatting.isEmpty(name)) {
+        } else if (name.isBlank()) {
             throw new IllegalArgumentException(type + " cannot be empty");
         }
         this.name = name;

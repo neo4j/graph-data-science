@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.PrimitiveIterator;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
@@ -191,18 +192,18 @@ public final class MultiLabelInformation implements LabelInformation {
     }
 
     public static final class Builder implements LabelInformation.Builder {
-        private final long expectedCapacity;
         private final Map<NodeLabel, HugeAtomicGrowingBitSet> labelInformation;
         private final Collection<NodeLabel> starNodeLabelMappings;
+        private final Function<NodeLabel, HugeAtomicGrowingBitSet> bitSetFactory;
 
         private Builder(
             long expectedCapacity,
             Map<NodeLabel, HugeAtomicGrowingBitSet> labelInformation,
             Collection<NodeLabel> starNodeLabelMappings
         ) {
-            this.expectedCapacity = expectedCapacity;
             this.labelInformation = labelInformation;
             this.starNodeLabelMappings = starNodeLabelMappings;
+            this.bitSetFactory = ignored -> HugeAtomicGrowingBitSet.create(expectedCapacity);
         }
 
         static Builder of(long expectedCapacity) {
@@ -224,11 +225,7 @@ public final class MultiLabelInformation implements LabelInformation {
         }
 
         public void addNodeIdToLabel(NodeLabel nodeLabel, long nodeId) {
-            labelInformation
-                .computeIfAbsent(
-                    nodeLabel,
-                    (ignored) -> HugeAtomicGrowingBitSet.create(expectedCapacity)
-                ).set(nodeId);
+            labelInformation.computeIfAbsent(nodeLabel, bitSetFactory).set(nodeId);
         }
 
         private Map<NodeLabel, BitSet> buildInner(long nodeCount, NodeIdMapper mappedIdFn) {
