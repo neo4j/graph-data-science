@@ -62,7 +62,7 @@ public interface NodeTranslator extends PartialNodeTranslator {
      */
     long toOriginalNodeId(long mappedNodeId);
 
-    default String toOriginalNodeIdAsString(long mappedNodeId) {
+    default byte[] toOriginalNodeIdAsBytes(long mappedNodeId) {
         throw new UnsupportedOperationException();
     }
 
@@ -75,7 +75,7 @@ public interface NodeTranslator extends PartialNodeTranslator {
      */
     long toMappedNodeId(long originalNodeId);
 
-    default long toMappedNodeId(String originalStringId) {
+    default long toMappedNodeId(byte[] originalId) {
         throw new UnsupportedOperationException();
     }
 

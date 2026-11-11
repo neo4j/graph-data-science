@@ -24,19 +24,19 @@ import org.neo4j.gds.api.nodes.FilterableNodeTranslator;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.IdMapBehaviorServiceProvider;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.utils.paged.ShardedStringLongMap;
+import org.neo4j.gds.core.utils.paged.ShardedByteArrayLongMap;
 
 /**
- * A {@link org.neo4j.gds.api.nodes.NodeTranslator} backed directly by a {@link org.neo4j.gds.core.utils.paged.ShardedLongLongMap}. The dense
+ * A {@link org.neo4j.gds.api.nodes.NodeTranslator} backed directly by a {@link org.neo4j.gds.core.utils.paged.ShardedByteArrayLongMap}. The dense
  * mapped id space it produces is the same space its labels and properties are keyed by,
  * so it is exposed as the node translator of a {@link org.neo4j.gds.api.nodes.NodeStore}.
  */
-public final class ShardedStringIdMap implements FilterableNodeTranslator {
+public final class ShardedByteArrayNodeTranslator implements FilterableNodeTranslator {
 
-    private final ShardedStringLongMap idMap;
+    private final ShardedByteArrayLongMap shardedMap;
 
-    ShardedStringIdMap(ShardedStringLongMap idMap) {
-        this.idMap = idMap;
+    ShardedByteArrayNodeTranslator(ShardedByteArrayLongMap shardedMap) {
+        this.shardedMap = shardedMap;
     }
 
     @Override
@@ -46,7 +46,7 @@ public final class ShardedStringIdMap implements FilterableNodeTranslator {
 
     @Override
     public long nodeCount() {
-        return idMap.size();
+        return shardedMap.size();
     }
 
     @Override
@@ -60,8 +60,8 @@ public final class ShardedStringIdMap implements FilterableNodeTranslator {
     }
 
     @Override
-    public long toMappedNodeId(String originalStringId) {
-        return idMap.toMappedNodeId(originalStringId);
+    public long toMappedNodeId(byte[] originalId) {
+        return shardedMap.toMappedNodeId(originalId);
     }
 
     @Override
@@ -70,8 +70,8 @@ public final class ShardedStringIdMap implements FilterableNodeTranslator {
     }
 
     @Override
-    public String toOriginalNodeIdAsString(long mappedNodeId) {
-        return idMap.toOriginalNodeId(mappedNodeId);
+    public byte[] toOriginalNodeIdAsBytes(long mappedNodeId) {
+        return shardedMap.toOriginalNodeId(mappedNodeId);
     }
 
     @Override
