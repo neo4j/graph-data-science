@@ -22,13 +22,12 @@ package org.neo4j.gds.core.io;
 import org.jetbrains.annotations.Nullable;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.NodeStore;
+import org.neo4j.gds.api.nodes.LabelInformation;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.collections.ha.HugeIntArray;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.LongFunction;
 import java.util.stream.Collectors;
 
@@ -40,13 +39,11 @@ public final class NodeExportStore {
 
     private final HugeIntArray labelCounts;
 
-    final NodeStore nodeStore;
+    private final LabelInformation labelInformation;
 
     private final @Nullable Map<String, Map<String, NodePropertyValues>> nodeProperties;
 
     final Map<String, LongFunction<Object>> additionalProperties;
-
-    private final Set<NodeLabel> availableNodeLabels;
 
     private final boolean hasLabels;
 
@@ -63,7 +60,7 @@ public final class NodeExportStore {
     private NodeExportStore(
         long nodeCount,
         HugeIntArray labelCounts,
-        NodeStore nodeStore,
+        LabelInformation labelInformation,
         boolean hasLabels,
         @Nullable Map<String, Map<String, NodePropertyValues>> nodeProperties,
         Map<String, LongFunction<Object>> additionalProperties,
@@ -72,10 +69,9 @@ public final class NodeExportStore {
     ) {
         this.nodeCount = nodeCount;
         this.labelCounts = labelCounts;
-        this.nodeStore = nodeStore;
+        this.labelInformation = labelInformation;
         this.nodeProperties = nodeProperties;
         this.hasLabels = hasLabels;
-        this.availableNodeLabels = nodeStore.labelInformation().availableNodeLabels();
         this.additionalProperties = additionalProperties;
         this.nodeLabelMapping = nodeLabelMapping;
         this.nodePropertyValueReader = nodePropertyValueReader;
@@ -97,7 +93,7 @@ public final class NodeExportStore {
     ) {
         HugeIntArray labelCounts = HugeIntArray.of();
 
-        var nodeLabels = graphStore.nodes();
+        var labelInformation = graphStore.nodes().labelInformation();
         var nodeProperties = new HashMap<String, Map<String, NodePropertyValues>>();
 
         boolean hasNodeLabels = !graphStore.schema().nodeSchema().containsOnlyAllNodesLabel();
@@ -105,8 +101,8 @@ public final class NodeExportStore {
             labelCounts = HugeIntArray.newArray(graphStore.nodeCount());
             labelCounts.setAll(i -> {
                 int labelCount = 0;
-                for (var nodeLabel : nodeLabels.labelInformation().availableNodeLabels()) {
-                    if (nodeLabels.labelInformation().hasLabel(i, nodeLabel)) {
+                for (var nodeLabel : labelInformation.availableNodeLabels()) {
+                    if (labelInformation.hasLabel(i, nodeLabel)) {
                         labelCount++;
                     }
                 }
@@ -131,7 +127,7 @@ public final class NodeExportStore {
         return new NodeExportStore(
             graphStore.nodeCount(),
             labelCounts,
-            nodeLabels,
+            labelInformation,
             hasNodeLabels,
             nodeProperties.isEmpty() ? null : nodeProperties,
             additionalProperties,
@@ -141,7 +137,7 @@ public final class NodeExportStore {
     }
 
     int labelCount() {
-        return !hasLabels() ? 0 : nodeStore.labelInformation().availableNodeLabels().size();
+        return !this.hasLabels() ? 0 : this.labelInformation.availableNodeLabels().size();
     }
 
     IdentifierMapper<NodeLabel> labelMapping() {
@@ -164,8 +160,8 @@ public final class NodeExportStore {
         String[] labels = new String[labelCount];
 
         int i = 0;
-        for (var nodeLabel : availableNodeLabels) {
-            if (nodeStore.labelInformation().hasLabel(nodeId, nodeLabel)) {
+        for (var nodeLabel : this.labelInformation.availableNodeLabels()) {
+            if (this.labelInformation.hasLabel(nodeId, nodeLabel)) {
                 labels[i++] = this.nodeLabelMapping.identifierFor(nodeLabel);
             }
         }
