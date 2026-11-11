@@ -93,7 +93,7 @@ public abstract class GraphStoreExporter {
             this::nodePropertyValue
         );
         var relationshipStore = RelationshipStore.of(graphStore, defaultRelationshipType, relationshipTypeMapping);
-        var idMapFunction = idExportMapping(graphStore);
+        var idMapping = this.idExportMapping(graphStore);
 
         var graphStoreInput = GraphStoreInput.of(
             metaDataStore,
@@ -102,7 +102,7 @@ public abstract class GraphStoreExporter {
             graphStore.capabilities(),
             batchSize,
             concurrency,
-            idMapFunction
+            idMapping
         );
 
         export(graphStoreInput);
