@@ -101,7 +101,6 @@ public abstract class GraphStoreExporter {
             relationshipStore,
             graphStore.capabilities(),
             batchSize,
-            concurrency,
             idMapping
         );
 

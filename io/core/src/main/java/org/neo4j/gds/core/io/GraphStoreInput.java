@@ -31,7 +31,6 @@ import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.CompositeRelationshipIterator;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
-import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.io.GraphStoreExporter.IdExportMapping;
 import org.neo4j.gds.core.loading.Capabilities;
 import org.neo4j.internal.batchimport.cache.idmapping.string.LongEncoder;
@@ -54,7 +53,6 @@ public final class GraphStoreInput {
     private final RelationshipStore relationshipStore;
 
     private final int batchSize;
-    private final Concurrency concurrency;
     private final IdMode idMode;
     private final IdExportMapping idMapping;
     private final Capabilities capabilities;
@@ -88,7 +86,6 @@ public final class GraphStoreInput {
         RelationshipStore relationshipStore,
         Capabilities capabilities,
         int batchSize,
-        Concurrency concurrency,
         IdExportMapping idMapping
     ) {
         // Neo reserves node id 2^32 - 1 for handling special internal cases.
@@ -117,7 +114,6 @@ public final class GraphStoreInput {
                 relationshipStore,
                 capabilities,
                 batchSize,
-                concurrency,
                 IdMode.MAPPING,
                 idMapping
             );
@@ -128,7 +124,6 @@ public final class GraphStoreInput {
                 relationshipStore,
                 capabilities,
                 batchSize,
-                concurrency,
                 IdMode.ACTUAL,
                 idMapping
             );
@@ -141,7 +136,6 @@ public final class GraphStoreInput {
         RelationshipStore relationshipStore,
         Capabilities capabilities,
         int batchSize,
-        Concurrency concurrency,
         IdMode idMode,
         IdExportMapping idMapping
     ) {
@@ -149,7 +143,6 @@ public final class GraphStoreInput {
         this.nodeExportStore = nodeExportStore;
         this.relationshipStore = relationshipStore;
         this.batchSize = batchSize;
-        this.concurrency = concurrency;
         this.idMode = idMode;
         this.capabilities = capabilities;
         this.idMapping = idMapping;
