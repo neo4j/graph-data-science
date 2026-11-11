@@ -47,7 +47,7 @@ public final class ShardedNodeTranslatorBuilder implements NodeTranslatorBuilder
     }
 
     @Override
-    public NodeTranslatorAllocator allocate(int batchLength) {
+    public ShardedLongLongMap.BatchedBuilder.Batch allocate(int batchLength) {
         return this.builder.prepareBatch(batchLength);
     }
 
