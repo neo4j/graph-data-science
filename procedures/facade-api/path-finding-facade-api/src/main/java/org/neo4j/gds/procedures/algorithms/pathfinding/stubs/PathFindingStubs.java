@@ -33,5 +33,5 @@ public record PathFindingStubs(
     SpanningTreeMutateStub spanningTree,
     SteinerTreeMutateStub steinerTree,
     MaxFlowMutateStub maxFlow,
-    MCMFMutateStub mcmf
+    MinCostMaxFlowMutateStub mcmf
 ) {}

@@ -37,7 +37,7 @@ import org.neo4j.gds.maxflow.FlowResult;
 import org.neo4j.gds.maxflow.MaxFlow;
 import org.neo4j.gds.maxflow.MaxFlowParameters;
 import org.neo4j.gds.mcmf.CostFlowResult;
-import org.neo4j.gds.mcmf.MCMFParameters;
+import org.neo4j.gds.mcmf.MinCostMaxFlowParameters;
 import org.neo4j.gds.mcmf.MinCostMaxFlow;
 import org.neo4j.gds.paths.astar.AStar;
 import org.neo4j.gds.paths.astar.AStarParameters;
@@ -234,7 +234,7 @@ class PathFindingAlgorithms {
     CostFlowResult minCostMaxFlow(
         Graph graphOfFlows,
         Graph graphOfCosts,
-        MCMFParameters parameters,
+        MinCostMaxFlowParameters parameters,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {

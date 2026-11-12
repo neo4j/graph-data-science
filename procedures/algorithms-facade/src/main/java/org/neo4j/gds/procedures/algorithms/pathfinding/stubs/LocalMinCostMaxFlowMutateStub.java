@@ -21,28 +21,28 @@ package org.neo4j.gds.procedures.algorithms.pathfinding.stubs;
 
 import org.neo4j.gds.applications.algorithms.machinery.MemoryEstimateResult;
 import org.neo4j.gds.applications.algorithms.pathfinding.PathFindingAlgorithmsEstimationModeBusinessFacade;
-import org.neo4j.gds.applications.algorithms.pathfinding.PathFindingAlgorithmsMutateModeBusinessFacade;
 import org.neo4j.gds.maxflow.MaxFlowMutateConfig;
 import org.neo4j.gds.mcmf.MCMFMutateConfig;
 import org.neo4j.gds.mem.MemoryEstimation;
+import org.neo4j.gds.modes.mutate.PathFindingMutateMode;
 import org.neo4j.gds.procedures.algorithms.pathfinding.MCMFMutateResult;
 import org.neo4j.gds.procedures.algorithms.stubs.GenericStub;
 
 import java.util.Map;
 import java.util.stream.Stream;
 
-public class LocalMCMFMutateStub implements MCMFMutateStub {
+public class LocalMinCostMaxFlowMutateStub implements MinCostMaxFlowMutateStub {
     private final GenericStub genericStub;
-    private final PathFindingAlgorithmsMutateModeBusinessFacade mutateModeBusinessFacade;
+    private final PathFindingMutateMode mutateMode;
     private final PathFindingAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade;
 
-    public LocalMCMFMutateStub(
+    public LocalMinCostMaxFlowMutateStub(
         GenericStub genericStub,
-        PathFindingAlgorithmsMutateModeBusinessFacade mutateModeBusinessFacade,
+        PathFindingMutateMode mutateMode,
         PathFindingAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade
     ) {
         this.genericStub = genericStub;
-        this.mutateModeBusinessFacade = mutateModeBusinessFacade;
+        this.mutateMode = mutateMode;
         this.estimationModeBusinessFacade = estimationModeBusinessFacade;
     }
     @Override
@@ -77,9 +77,8 @@ public class LocalMCMFMutateStub implements MCMFMutateStub {
             graphName,
             configuration,
             MCMFMutateConfig::of,
-            mutateModeBusinessFacade::minCostMaxFlow,
+            mutateMode::minCostMaxFlow,
             resultBuilder
         );
     }
-
 }

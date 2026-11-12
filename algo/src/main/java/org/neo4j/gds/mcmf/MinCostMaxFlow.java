@@ -43,7 +43,7 @@ public final class MinCostMaxFlow implements Algorithm<CostFlowResult> {
     private final TerminationFlag terminationFlag;
     private final Graph graphOfFlows;
     private final Graph graphOfCosts;
-    private final MCMFParameters parameters;
+    private final MinCostMaxFlowParameters parameters;
 
     private final NodeConstraintsIdMap constraints;
     private final Pair<NodeWithValue[],NodeWithValue[]> supplyAndDemand;
@@ -51,7 +51,7 @@ public final class MinCostMaxFlow implements Algorithm<CostFlowResult> {
     public static MinCostMaxFlow create(
         Graph graphOfFlows,
         Graph graphOfCosts,
-        MCMFParameters parameters,
+        MinCostMaxFlowParameters parameters,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag
     ) {
@@ -91,7 +91,7 @@ public final class MinCostMaxFlow implements Algorithm<CostFlowResult> {
     public MinCostMaxFlow(
         Graph graphOfFlows,
         Graph graphOfCosts,
-        MCMFParameters parameters,
+        MinCostMaxFlowParameters parameters,
         ProgressTracker progressTracker,
         TerminationFlag terminationFlag,
         NodeConstraintsIdMap nodeConstraintsIdMap,

@@ -132,51 +132,6 @@ public class LaunchConvenience {
         );
     }
 
-    public <CONFIGURATION extends AlgoBaseConfig, RESULT, METADATA, RENDERING> CompletableFuture<RENDERING> launchAlgorithm(
-        GraphName graphName,
-        CONFIGURATION configuration,
-        GraphLoadETLBuilder graphLoadETLBuilder,
-        boolean disableRelationshipTypeTest,
-        Optional<String> secondRelationshipProperty,
-        Optional<GraphLoadETLBuilder> secondGraphLoadETLBuilder,
-        ConstructAndRun<RESULT> constructAndRun,
-        Supplier<MemoryEstimation> memoryEstimationSupplier,
-        Label label,
-        Optional<SideEffect<RESULT, METADATA>> sideEffect,
-        ResultRenderer<RESULT, RENDERING, METADATA> resultRenderer
-    ) {
-        var configurationProducts = ConfigurationProductsFactory.create(log)
-            .create(
-                configuration,
-                new Function<NodeTranslator, Object>() {
-                    @Override
-                    public Object apply(NodeTranslator nodeTranslator) {
-                        throw new UnsupportedOperationException("TODO: obviously a bad temporary state of affairs");
-                    }
-                },
-                new Function<Object, Object>() {
-                    @Override
-                    public Object apply(Object o) {
-                        throw new UnsupportedOperationException("TODO: obviously a bad temporary state of affairs");
-                    }
-                }
-            );
-
-        return launchAlgorithm(
-            graphName,
-            configurationProducts,
-            graphLoadETLBuilder,
-            disableRelationshipTypeTest,
-            secondRelationshipProperty,
-            secondGraphLoadETLBuilder,
-            constructAndRun,
-            memoryEstimationSupplier,
-            label,
-            sideEffect,
-            resultRenderer
-        );
-    }
-
     /**
      * This is currently the most specific convenience needed thus far. It does no dimension transformation.
      * It does do every thing else, including relationship override, graph + graph store validation and side effects.

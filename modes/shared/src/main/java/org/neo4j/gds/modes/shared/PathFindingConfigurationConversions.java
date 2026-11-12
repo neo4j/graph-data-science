@@ -20,7 +20,10 @@
 package org.neo4j.gds.modes.shared;
 
 import org.neo4j.gds.applications.algorithms.execution.ConfigurationProducts;
+import org.neo4j.gds.applications.algorithms.pathfinding.MinCostMaxFlowEstimationParameters;
 import org.neo4j.gds.applications.algorithms.pathfinding.SteinerTreeEstimationParameters;
+import org.neo4j.gds.mcmf.MCMFBaseConfig;
+import org.neo4j.gds.mcmf.MinCostMaxFlowParameters;
 import org.neo4j.gds.paths.dijkstra.DijkstraMemoryEstimateParameters;
 import org.neo4j.gds.paths.dijkstra.DijkstraSourceTargetParameters;
 import org.neo4j.gds.paths.dijkstra.config.DijkstraSourceTargetsBaseConfig;
@@ -62,6 +65,20 @@ public class PathFindingConfigurationConversions {
             configuration,
             configuration::toParameters,
             configuration.toMemoryEstimateParameters()
+        );
+    }
+
+    public ConfigurationProducts<MinCostMaxFlowParameters, MinCostMaxFlowEstimationParameters> minCostMaxFlow(
+        MCMFBaseConfig configuration
+    ) {
+        return configurationProductsFactory.create(
+            configuration,
+            configuration::toMCMFParameters,
+            new MinCostMaxFlowEstimationParameters(
+                configuration.sourceNodes().size(),
+                configuration.targetNodes().size(),
+                configuration.nodeCapacityProperty().isPresent()
+            )
         );
     }
 }

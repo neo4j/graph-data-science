@@ -34,6 +34,7 @@ import java.util.function.Function;
 public final class ConfigurationProducts<PARAMETERS, ESTIMATION_PARAMETERS> {
     private final ESTIMATION_PARAMETERS estimationParameters;
     private final GraphLoadETLBuilder graphLoadETLBuilder;
+    private final GraphLoadETLBuilder secondGraphLoadETLBuilder;
     private final GraphParameters graphParameters;
     private final Function<NodeTranslator, PARAMETERS> parametersSupplier;
     private final Optional<String> relationshipProperty;
@@ -43,6 +44,7 @@ public final class ConfigurationProducts<PARAMETERS, ESTIMATION_PARAMETERS> {
     public ConfigurationProducts(
         ESTIMATION_PARAMETERS estimationParameters,
         GraphLoadETLBuilder graphLoadETLBuilder,
+        GraphLoadETLBuilder secondGraphLoadETLBuilder,
         GraphParameters graphParameters,
         Function<NodeTranslator, PARAMETERS> parametersSupplier,
         Optional<String> relationshipProperty,
@@ -51,6 +53,7 @@ public final class ConfigurationProducts<PARAMETERS, ESTIMATION_PARAMETERS> {
     ) {
         this.estimationParameters = estimationParameters;
         this.graphLoadETLBuilder = graphLoadETLBuilder;
+        this.secondGraphLoadETLBuilder = secondGraphLoadETLBuilder;
         this.graphParameters = graphParameters;
         this.parametersSupplier = parametersSupplier;
         this.relationshipProperty = relationshipProperty;
@@ -64,6 +67,10 @@ public final class ConfigurationProducts<PARAMETERS, ESTIMATION_PARAMETERS> {
 
     public GraphLoadETLBuilder graphLoadETLBuilder() {
         return graphLoadETLBuilder;
+    }
+
+    public GraphLoadETLBuilder secondGraphLoadETLBuilder() {
+        return secondGraphLoadETLBuilder;
     }
 
     public GraphParameters graphParameters() {

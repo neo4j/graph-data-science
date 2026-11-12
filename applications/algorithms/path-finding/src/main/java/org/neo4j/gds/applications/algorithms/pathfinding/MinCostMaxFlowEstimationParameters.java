@@ -1,4 +1,3 @@
-
 /*
  * Copyright (c) "Neo4j"
  * Neo4j Sweden AB [http://neo4j.com]
@@ -18,25 +17,11 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package org.neo4j.gds.mcmf;
+package org.neo4j.gds.applications.algorithms.pathfinding;
 
-import org.neo4j.gds.AlgorithmParameters;
-import org.neo4j.gds.annotation.Parameters;
-import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.maxflow.MaxFlowParameters;
-
-@Parameters
-public record MCMFParameters(
-    MaxFlowParameters maxFlowParameters,
-    int alpha
-)  implements AlgorithmParameters {
-
-   public Concurrency concurrency() {
-        return maxFlowParameters.concurrency();
-    }
-
-    double freq(){
-        return maxFlowParameters.freq();
-    }
-
+public record MinCostMaxFlowEstimationParameters(
+    int sourceNodesSize,
+    int targetNodesSize,
+    boolean nodeCapacityPropertyIsPresent
+) {
 }
