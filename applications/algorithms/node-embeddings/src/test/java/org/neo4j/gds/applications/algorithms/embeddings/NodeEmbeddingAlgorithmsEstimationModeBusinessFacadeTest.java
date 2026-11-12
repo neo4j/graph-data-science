@@ -492,7 +492,6 @@ class NodeEmbeddingAlgorithmsEstimationModeBusinessFacadeTest {
         var featurePropertySizes = List.of(1, 9, 42);
         var embeddingDimensions = List.of(64, 256);
         var aggregators = List.of(AggregatorType.MEAN, AggregatorType.POOL);
-        var degreesAsProperty = List.of(true, false);
         var projectedFeatureDimensions = List.of(
             /* single label */ Optional.<Integer>empty(),
             /* multi label  */ Optional.of(42)
@@ -509,57 +508,54 @@ class NodeEmbeddingAlgorithmsEstimationModeBusinessFacadeTest {
                     batchSizes.stream().flatMap(batchSize ->
                         aggregators.stream().flatMap(aggregator ->
                             embeddingDimensions.stream().flatMap(embeddingDimension ->
-                                degreesAsProperty.stream().flatMap(degreeAsProperty ->
-                                    projectedFeatureDimensions.stream().flatMap(projectedFeatureDimension ->
-                                        labelCounts.stream()
-                                            // For the single-label case we don't care about the label count
-                                            .limit(projectedFeatureDimension.isEmpty() ? 1 : labelCounts.size())
-                                            .flatMap(labelCount ->
-                                                featurePropertySizes.stream().map(featurePropertySize -> {
-                                                    var testName = formatWithLocale(
-                                                        "concurrency: %s, batchSize: %s, aggregator: %s, embeddings: %s, degreeAsProp: %s, projected: %s, labels: %s, features: %s, nodes: %s",
-                                                        concurrency,
-                                                        batchSize,
-                                                        aggregator,
-                                                        embeddingDimension,
-                                                        degreeAsProperty,
-                                                        projectedFeatureDimension,
-                                                        labelCount,
-                                                        featurePropertySize,
-                                                        nodeCount
-                                                    );
-                                                    var config = GraphSageTrainConfigImpl
-                                                        .builder()
-                                                        .modelName(modelName)
-                                                        .modelUser(userName)
-                                                        .concurrency(concurrency)
-                                                        .sampleSizes(sampleSizes)
-                                                        .batchSize(batchSize)
-                                                        .aggregator(aggregator)
-                                                        .embeddingDimension(embeddingDimension)
-                                                        .projectedFeatureDimension(projectedFeatureDimension)
-                                                        .featureProperties(
-                                                            IntStream.range(0, featurePropertySize)
-                                                                .mapToObj(i -> String.valueOf('a' + i))
-                                                                .collect(toList())
-                                                        )
-                                                        .build();
+                                projectedFeatureDimensions.stream().flatMap(projectedFeatureDimension ->
+                                    labelCounts.stream()
+                                        // For the single-label case we don't care about the label count
+                                        .limit(projectedFeatureDimension.isEmpty() ? 1 : labelCounts.size())
+                                        .flatMap(labelCount ->
+                                            featurePropertySizes.stream().map(featurePropertySize -> {
+                                                var testName = formatWithLocale(
+                                                    "concurrency: %s, batchSize: %s, aggregator: %s, embeddings: %s, projected: %s, labels: %s, features: %s, nodes: %s",
+                                                    concurrency,
+                                                    batchSize,
+                                                    aggregator,
+                                                    embeddingDimension,
+                                                    projectedFeatureDimension,
+                                                    labelCount,
+                                                    featurePropertySize,
+                                                    nodeCount
+                                                );
+                                                var config = GraphSageTrainConfigImpl
+                                                    .builder()
+                                                    .modelName(modelName)
+                                                    .modelUser(userName)
+                                                    .concurrency(concurrency)
+                                                    .sampleSizes(sampleSizes)
+                                                    .batchSize(batchSize)
+                                                    .aggregator(aggregator)
+                                                    .embeddingDimension(embeddingDimension)
+                                                    .projectedFeatureDimension(projectedFeatureDimension)
+                                                    .featureProperties(
+                                                        IntStream.range(0, featurePropertySize)
+                                                            .mapToObj(i -> String.valueOf('a' + i))
+                                                            .collect(toList())
+                                                    )
+                                                    .build();
 
-                                                    var dimensions = ImmutableGraphDimensions
-                                                        .builder()
-                                                        .nodeCount(nodeCount)
-                                                        .estimationNodeLabelCount(labelCount)
-                                                        .build();
+                                                var dimensions = ImmutableGraphDimensions
+                                                    .builder()
+                                                    .nodeCount(nodeCount)
+                                                    .estimationNodeLabelCount(labelCount)
+                                                    .build();
 
-                                                    return arguments(
-                                                        testName,
-                                                        config,
-                                                        dimensions,
-                                                        hugeObjectArraySize
-                                                    );
-                                                })
-                                            )
-                                    )
+                                                return arguments(
+                                                    testName,
+                                                    config,
+                                                    dimensions,
+                                                    hugeObjectArraySize
+                                                );
+                                            })
+                                        )
                                 )
                             )
                         )

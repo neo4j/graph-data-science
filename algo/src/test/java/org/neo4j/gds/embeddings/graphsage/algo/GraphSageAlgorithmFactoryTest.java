@@ -403,7 +403,6 @@ class GraphSageAlgorithmFactoryTest {
         var nodePropertySizes = List.of(1, 9, 42);
         var embeddingDimensions = List.of(64, 256);
         var aggregators = List.of(AggregatorType.MEAN, AggregatorType.POOL);
-        var degreesAsProperty = List.of(true, false);
         var sampleSizesList = List.of(List.of(5, 100));
 
         return nodeCounts.flatMap(nodeCountPair -> {
@@ -415,51 +414,49 @@ class GraphSageAlgorithmFactoryTest {
                     batchSizes.stream().flatMap(batchSize ->
                         aggregators.stream().flatMap(aggregator ->
                             embeddingDimensions.stream().flatMap(embeddingDimension ->
-                                degreesAsProperty.stream().flatMap(degreeAsProperty ->
-                                    nodePropertySizes.stream().map(nodePropertySize -> {
-                                        var trainConfig = GraphSageTrainConfigImpl
-                                            .builder()
-                                            .modelName(modelName)
-                                            .modelUser(userName)
-                                            .concurrency(concurrency)
-                                            .sampleSizes(sampleSizes)
-                                            .batchSize(batchSize)
-                                            .aggregator(aggregator)
-                                            .embeddingDimension(embeddingDimension)
-                                            .featureProperties(
-                                                IntStream.range(0, nodePropertySize)
-                                                    .mapToObj(i -> String.valueOf('a' + i))
-                                                    .collect(toList())
-                                            )
-                                            .build();
+                                nodePropertySizes.stream().map(nodePropertySize -> {
+                                    var trainConfig = GraphSageTrainConfigImpl
+                                        .builder()
+                                        .modelName(modelName)
+                                        .modelUser(userName)
+                                        .concurrency(concurrency)
+                                        .sampleSizes(sampleSizes)
+                                        .batchSize(batchSize)
+                                        .aggregator(aggregator)
+                                        .embeddingDimension(embeddingDimension)
+                                        .featureProperties(
+                                            IntStream.range(0, nodePropertySize)
+                                                .mapToObj(i -> String.valueOf('a' + i))
+                                                .collect(toList())
+                                        )
+                                        .build();
 
-                                        var model = Model.of(
-                                            ModelType.GraphSage,
-                                            GraphSchema.empty(),
-                                            ModelData.of(new Layer[]{}, new SingleLabelFeatureFunction()),
-                                            trainConfig,
-                                            GraphSageModelTrainer.GraphSageTrainMetrics.empty()
-                                        );
+                                    var model = Model.of(
+                                        ModelType.GraphSage,
+                                        GraphSchema.empty(),
+                                        ModelData.of(new Layer[]{}, new SingleLabelFeatureFunction()),
+                                        trainConfig,
+                                        GraphSageModelTrainer.GraphSageTrainMetrics.empty()
+                                    );
 
 
-                                        var config = GraphSageStreamConfigImpl
-                                            .builder()
-                                            .concurrency(concurrency)
-                                            .modelName(modelName)
-                                            .modelUser(userName)
-                                            .batchSize(batchSize)
-                                            .build();
+                                    var config = GraphSageStreamConfigImpl
+                                        .builder()
+                                        .concurrency(concurrency)
+                                        .modelName(modelName)
+                                        .modelUser(userName)
+                                        .batchSize(batchSize)
+                                        .build();
 
-                                        var graphSageTestParameters = new GraphSageTestParameters(config, model);
+                                    var graphSageTestParameters = new GraphSageTestParameters(config, model);
 
-                                        return arguments(
-                                            graphSageTestParameters,
-                                            TrainConfigTransformer.toMemoryEstimateParameters(trainConfig),
-                                            nodeCount,
-                                            hugeObjectArraySize
-                                        );
-                                    })
-                                )
+                                    return arguments(
+                                        graphSageTestParameters,
+                                        TrainConfigTransformer.toMemoryEstimateParameters(trainConfig),
+                                        nodeCount,
+                                        hugeObjectArraySize
+                                    );
+                                })
                             )
                         )
                     )
