@@ -87,9 +87,9 @@ class BufferedNodeConsumerTest {
 
     private static final class TestNode implements NodeReference {
         private final long nodeId;
-        private final long[] labels;
+        private final int[] labels;
 
-        private TestNode(long nodeId, long... labels) {
+        private TestNode(long nodeId, int... labels) {
             this.nodeId = nodeId;
             this.labels = labels;
         }

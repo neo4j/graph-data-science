@@ -22,8 +22,6 @@ package org.neo4j.gds.core.loading;
 import org.jetbrains.annotations.TestOnly;
 import org.neo4j.gds.core.GraphDimensions;
 
-import java.util.Arrays;
-
 public interface NodeLabelTokenSet {
 
     NodeLabelTokenSet ANY_LABEL = new NodeLabelTokenSet() {
@@ -52,10 +50,6 @@ public interface NodeLabelTokenSet {
         return new IntNodeLabelTokenSet(tokens);
     }
 
-    static NodeLabelTokenSet from(long... tokens) {
-        return new LongNodeLabelTokenSet(tokens);
-    }
-
     int length();
 
     int get(int index);
@@ -68,7 +62,7 @@ public interface NodeLabelTokenSet {
     class IntNodeLabelTokenSet implements NodeLabelTokenSet {
         private final int[] tokens;
 
-        public IntNodeLabelTokenSet(int[] tokens) {
+        IntNodeLabelTokenSet(int[] tokens) {
             this.tokens = tokens;
         }
 
@@ -90,34 +84,6 @@ public interface NodeLabelTokenSet {
         @Override
         public int[] asIntArray() {
             return tokens;
-        }
-    }
-
-    class LongNodeLabelTokenSet implements NodeLabelTokenSet {
-        private final long[] tokens;
-
-        LongNodeLabelTokenSet(long[] tokens) {
-            this.tokens = tokens;
-        }
-
-        @Override
-        public int length() {
-            return tokens.length;
-        }
-
-        @Override
-        public int get(int index) {
-            return (int) tokens[index];
-        }
-
-        @Override
-        public void ignore(int index) {
-            tokens[index] = GraphDimensions.IGNORE;
-        }
-
-        @Override
-        public int[] asIntArray() {
-            return Arrays.stream(tokens).mapToInt(Math::toIntExact).toArray();
         }
     }
 }

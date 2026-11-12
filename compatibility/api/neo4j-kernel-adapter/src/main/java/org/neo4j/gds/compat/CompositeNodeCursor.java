@@ -19,7 +19,7 @@
  */
 package org.neo4j.gds.compat;
 
-import org.eclipse.collections.impl.list.mutable.primitive.LongArrayList;
+import org.eclipse.collections.impl.list.mutable.primitive.IntArrayList;
 import org.jetbrains.annotations.Nullable;
 import org.neo4j.internal.kernel.api.Cursor;
 import org.neo4j.internal.kernel.api.DefaultCloseListenable;
@@ -38,7 +38,7 @@ public class CompositeNodeCursor extends DefaultCloseListenable implements Curso
     private boolean repopulateCursorQueue;
     private final List<NodeLabelIndexCursor> cursors;
     private NodeLabelIndexCursor current;
-    private final LongArrayList currentLabels;
+    private final IntArrayList currentLabels;
     private final IdentityHashMap<NodeLabelIndexCursor, Integer> cursorLabelIdMap;
 
     private boolean closed = false;
@@ -51,7 +51,7 @@ public class CompositeNodeCursor extends DefaultCloseListenable implements Curso
         );
         this.repopulateCursorQueue = true;
         this.cursorLabelIdMap = new IdentityHashMap<>();
-        this.currentLabels = new LongArrayList();
+        this.currentLabels = new IntArrayList();
 
         for (int i = 0; i < cursors.size(); i++) {
             cursorLabelIdMap.put(cursors.get(i), labelIds[i]);
@@ -71,7 +71,7 @@ public class CompositeNodeCursor extends DefaultCloseListenable implements Curso
         }
     }
 
-    public long[] currentLabels() {
+    public int[] currentLabels() {
         return this.currentLabels.toArray();
     }
 
