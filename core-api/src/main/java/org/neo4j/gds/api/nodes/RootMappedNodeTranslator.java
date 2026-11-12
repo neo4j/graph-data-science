@@ -37,7 +37,7 @@ final class RootMappedNodeTranslator implements NodeTranslator {
 
     @Override
     public long nodeCount() {
-        return nodeCount;
+        return this.nodeCount;
     }
 
     /**
@@ -46,12 +46,12 @@ final class RootMappedNodeTranslator implements NodeTranslator {
      */
     @Override
     public long highestOriginalId() {
-        return rootNodeTranslator.highestOriginalId();
+        return this.rootNodeTranslator.highestOriginalId();
     }
 
     @Override
     public long toOriginalNodeId(long mappedNodeId) {
-        return rootNodeTranslator.toOriginalNodeId(rootNodeMapping.toRootNodeId(mappedNodeId));
+        return this.rootNodeTranslator.toOriginalNodeId(rootNodeMapping.toRootNodeId(mappedNodeId));
     }
 
     /**
@@ -61,20 +61,20 @@ final class RootMappedNodeTranslator implements NodeTranslator {
      */
     @Override
     public long toMappedNodeId(long originalNodeId) {
-        var rootNodeId = rootNodeTranslator.toMappedNodeId(originalNodeId);
+        var rootNodeId = this.rootNodeTranslator.toMappedNodeId(originalNodeId);
         if (rootNodeId == NOT_FOUND) {
             return NOT_FOUND;
         }
-        return rootNodeMapping.fromRootNodeId(rootNodeId);
+        return this.rootNodeMapping.fromRootNodeId(rootNodeId);
     }
 
     @Override
     public boolean containsOriginalId(long originalNodeId) {
-        return toMappedNodeId(originalNodeId) != NOT_FOUND;
+        return this.toMappedNodeId(originalNodeId) != NOT_FOUND;
     }
 
     @Override
     public String typeId() {
-        return rootNodeTranslator.typeId();
+        return this.rootNodeTranslator.typeId();
     }
 }
