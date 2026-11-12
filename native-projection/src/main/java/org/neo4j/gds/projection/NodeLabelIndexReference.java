@@ -50,16 +50,6 @@ public class NodeLabelIndexReference implements NodeReference {
     }
 
     @Override
-    public long relationshipReference() {
-        dataRead.singleNode(labelIndexCursor.nodeReference(), nodeCursor);
-        if (nodeCursor.next()) {
-            return nodeCursor.relationshipsReference();
-        } else {
-            return LongReference.NULL;
-        }
-    }
-
-    @Override
     public Reference propertiesReference() {
         dataRead.singleNode(labelIndexCursor.nodeReference(), nodeCursor);
         if (nodeCursor.next()) {

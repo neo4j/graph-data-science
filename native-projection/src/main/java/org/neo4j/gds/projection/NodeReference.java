@@ -24,6 +24,4 @@ public interface NodeReference extends RecordReference {
     long nodeId();
 
     int[] labels();
-
-    long relationshipReference();
 }

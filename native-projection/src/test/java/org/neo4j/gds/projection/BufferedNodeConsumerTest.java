@@ -104,11 +104,6 @@ class BufferedNodeConsumerTest {
         }
 
         @Override
-        public long relationshipReference() {
-            return -1L;
-        }
-
-        @Override
         public Reference propertiesReference() {
             return LongReference.NULL_REFERENCE;
         }

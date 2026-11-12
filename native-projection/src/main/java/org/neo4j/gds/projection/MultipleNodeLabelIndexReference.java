@@ -52,16 +52,6 @@ public class MultipleNodeLabelIndexReference implements NodeReference {
     }
 
     @Override
-    public long relationshipReference() {
-        dataRead.singleNode(compositeNodeCursor.nodeReference(), nodeCursor);
-        if (nodeCursor.next()) {
-            return nodeCursor.relationshipsReference();
-        } else {
-            return LongReference.NULL;
-        }
-    }
-
-    @Override
     public Reference propertiesReference() {
         dataRead.singleNode(compositeNodeCursor.nodeReference(), nodeCursor);
         if (nodeCursor.next()) {

@@ -41,11 +41,6 @@ public final class NodeCursorReference implements NodeReference {
     }
 
     @Override
-    public long relationshipReference() {
-        return nodeCursor.relationshipsReference();
-    }
-
-    @Override
     public Reference propertiesReference() {
         return nodeCursor.propertiesReference();
     }
