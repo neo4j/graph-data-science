@@ -75,7 +75,7 @@ class GraphDimensionsReaderTest extends BaseTest {
         // There are two nodes matching the "Person" label
         // The `nodeCount` is 6, but the `allNodesCount` is 46, because @Neo4jGraph offsets the ids by 42.
         assertThat(dimensions.nodeCount()).isEqualTo(6L);
-        assertThat(dimensions.highestPossibleNodeCount()).isEqualTo(46L);
+        assertThat(dimensions.nodeIdCapacityEstimate()).get().isEqualTo(46L);
     }
 
     @Test
@@ -101,8 +101,8 @@ class GraphDimensionsReaderTest extends BaseTest {
 
         assertThat(dimensions.nodeCount()).isEqualTo(4L);
         assertThat(dimensions.relCountUpperBound()).isEqualTo(3L);
-        assertThat(dimensions.nodeLabelTokens()).isNotNull();
-        assertThat(dimensions.relationshipTypeTokens()).isNotNull();
+        assertThat(dimensions.tokenNodeLabelMapping().tokens()).isNotNull();
+        assertThat(dimensions.tokenRelationshipTypeMapping().tokens()).isNotNull();
     }
 
     @Test

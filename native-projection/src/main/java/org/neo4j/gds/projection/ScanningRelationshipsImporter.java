@@ -19,9 +19,7 @@
  */
 package org.neo4j.gds.projection;
 
-import com.carrotsearch.hppc.ObjectIntHashMap;
 import com.carrotsearch.hppc.ObjectIntMap;
-import com.carrotsearch.hppc.cursors.IntObjectCursor;
 import org.neo4j.gds.RelationshipProjection;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.nodes.NodeTranslator;
@@ -39,7 +37,6 @@ import org.neo4j.gds.transaction.TransactionContext;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
-import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 final class ScanningRelationshipsImporter extends
@@ -152,14 +149,7 @@ final class ScanningRelationshipsImporter extends
     }
 
     static ObjectIntMap<RelationshipType> relationshipTypeTokenMapping(GraphDimensions dimensions) {
-        var relationshipTypeTypeTokenMapping = new ObjectIntHashMap<RelationshipType>();
-        if (dimensions.tokenRelationshipTypeMapping() == null) return relationshipTypeTypeTokenMapping;
-        dimensions.tokenRelationshipTypeMapping().forEach((Consumer<? super IntObjectCursor<List<RelationshipType>>>) cursor -> {
-            var typeToken = cursor.key;
-            var relationshipTypes = cursor.value;
-            relationshipTypes.forEach(relationshipType -> relationshipTypeTypeTokenMapping.put(relationshipType, typeToken));
-        });
-        return relationshipTypeTypeTokenMapping;
+        return dimensions.tokenRelationshipTypeMapping().elementToTokenMap();
     }
 
     private SingleTypeRelationshipImportContext createInverseImporterContext(

@@ -26,8 +26,6 @@ import java.util.Map;
 
 import static java.util.stream.Collectors.joining;
 import static org.apache.commons.lang3.StringUtils.isNotEmpty;
-import static org.neo4j.gds.core.GraphDimensions.NO_SUCH_LABEL;
-import static org.neo4j.gds.core.GraphDimensions.NO_SUCH_RELATIONSHIP_TYPE;
 import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 import static org.neo4j.kernel.api.StatementConstants.NO_SUCH_PROPERTY_KEY;
 
@@ -43,7 +41,7 @@ final class GraphDimensionsValidation {
     }
 
     private static void checkValidNodePredicate(GraphDimensions dimensions, GraphProjectFromStoreConfig config) {
-        if (!config.nodeProjections().isEmpty() && dimensions.nodeLabelTokens().contains(NO_SUCH_LABEL)) {
+        if (!config.nodeProjections().isEmpty() && dimensions.hasUnknownNodeLabelToken()) {
             throw new IllegalArgumentException(formatWithLocale(
                 "Invalid node projection, one or more labels not found: '%s'",
                 config.nodeProjections().labelProjection()
@@ -61,9 +59,7 @@ final class GraphDimensionsValidation {
         GraphDimensions dimensions,
         GraphProjectFromStoreConfig config
     ) {
-        if (!config.relationshipProjections().isEmpty() && dimensions
-            .relationshipTypeTokens()
-            .contains(NO_SUCH_RELATIONSHIP_TYPE)) {
+        if (!config.relationshipProjections().isEmpty() && dimensions.hasUnknownRelationshipTypeToken()) {
             throw new IllegalArgumentException(formatWithLocale(
                 "Invalid relationship projection, one or more relationship types not found: '%s'",
                 config.relationshipProjections().typeFilter()

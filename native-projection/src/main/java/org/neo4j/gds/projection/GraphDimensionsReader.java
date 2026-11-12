@@ -27,6 +27,7 @@ import org.neo4j.gds.RelationshipProjections;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.compat.InternalReadOps;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.TokenElementIdentifierMap;
 import org.neo4j.gds.transaction.TransactionContext;
 import org.neo4j.internal.id.IdGeneratorFactory;
 import org.neo4j.internal.kernel.api.Read;
@@ -135,8 +136,8 @@ public final class GraphDimensionsReader extends StatementFunction<GraphDimensio
             .relCountUpperBound(relCountUpperBound)
             .relationshipCounts(relationshipCounts)
             .highestRelationshipId(allRelationshipsCount)
-            .tokenNodeLabelMapping(labelTokenNodeLabelMappings.mappings())
-            .tokenRelationshipTypeMapping(typeTokenRelTypeMappings.mappings())
+            .tokenNodeLabelMapping(labelTokenNodeLabelMappings)
+            .tokenRelationshipTypeMapping(typeTokenRelTypeMappings)
             .nodePropertyTokens(nodePropertyTokens)
             .relationshipPropertyTokens(relationshipPropertyTokens)
             .build();
@@ -180,7 +181,7 @@ public final class GraphDimensionsReader extends StatementFunction<GraphDimensio
     private NodeCount getNodeCount(Read dataRead,  TokenElementIdentifierMap<NodeLabel> labelTokenNodeLabelMappings) {
         final long allNodesCount = InternalReadOps.getHighestPossibleNodeCount(idGeneratorFactory);
         long nodeCount = 0;
-        if (labelTokenNodeLabelMappings.hasOnlyAllTokens()) {
+        if (labelTokenNodeLabelMappings.hasOnlyAllToken()) {
             nodeCount = dataRead.estimateCountsForNode(ANY_LABEL);
         } else {
             for (var labelTokenKey : labelTokenNodeLabelMappings.tokens()) {

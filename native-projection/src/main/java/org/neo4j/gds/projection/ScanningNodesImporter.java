@@ -19,7 +19,6 @@
  */
 package org.neo4j.gds.projection;
 
-import com.carrotsearch.hppc.procedures.ObjectProcedure;
 import org.jetbrains.annotations.Nullable;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.PropertyMapping;
@@ -42,10 +41,7 @@ import org.neo4j.gds.termination.TerminationFlag;
 import org.neo4j.gds.transaction.TransactionContext;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
@@ -116,16 +112,11 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
     }
 
     static Collection<NodeLabel> availableNodeLabelsFromDimensions(GraphDimensions dimensions) {
-        var nodeLabels = new HashSet<NodeLabel>();
-        if (dimensions.tokenNodeLabelMapping() == null) return nodeLabels;
-        dimensions.tokenNodeLabelMapping().values().forEach((ObjectProcedure<List<NodeLabel>>) nodeLabels::addAll);
-        return nodeLabels;
+        return dimensions.tokenNodeLabelMapping().elements();
     }
 
     static Collection<NodeLabel> starNodeLabelMappings(GraphDimensions dimensions) {
-        if (dimensions.tokenNodeLabelMapping() == null) return Collections.emptyList();
-        if (!dimensions.tokenNodeLabelMapping().containsKey(GraphDimensions.ANY_LABEL)) return Collections.emptyList();
-        return dimensions.tokenNodeLabelMapping().get(GraphDimensions.ANY_LABEL);
+        return dimensions.tokenNodeLabelMapping().elementsForAllToken();
     }
 
     private ScanningNodesImporter(
@@ -168,7 +159,7 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
         assert tokenNodeLabelMapping != null : "Only null in Cypher loader";
 
         long nodeCount = dimensions.nodeCount();
-        int[] labelIds = tokenNodeLabelMapping.keys().toArray();
+        int[] labelIds = tokenNodeLabelMapping.mappings().keys().toArray();
         return NodeScannerFactory.create(transaction, nodeCount, labelIds, log);
     }
 
@@ -181,7 +172,7 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
         var nodeImporter = new NodeImporter(
             nodeTranslatorBuilder,
             labelInformationBuilder,
-            Optional.of(dimensions.tokenNodeLabelMapping()),
+            Optional.of(dimensions.tokenNodeLabelMapping().mappings()),
             nodePropertyImporter != null
         );
 
@@ -189,7 +180,7 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
             transactionContext,
             storeScanner,
             dimensions.highestNodeId().orElseThrow(),
-            dimensions.nodeLabelTokens(),
+            dimensions.tokenNodeLabelMapping().tokens(),
             progressTracker,
             nodeImporter,
             nodePropertyImporter,

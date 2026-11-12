@@ -36,11 +36,9 @@ class GraphDimensionsTest {
         var dimensions = GraphDimensions.of(19);
 
         assertions.assertThat(dimensions.nodeCount()).isEqualTo(19L);
-        assertions.assertThat(dimensions.nodeLabelTokens()).isNull();
-        assertions.assertThat(dimensions.relationshipTypeTokens()).isNull();
-        assertions.assertThat(dimensions.tokenNodeLabelMapping()).isNull();
+        assertions.assertThat(dimensions.tokenNodeLabelMapping().mappings()).isEmpty();
+        assertions.assertThat(dimensions.tokenRelationshipTypeMapping().mappings()).isEmpty();
         assertions.assertThat(dimensions.relationshipCounts()).containsExactly(Map.entry(RelationshipType.ALL_RELATIONSHIPS, 0L));
-        assertions.assertThat(dimensions.tokenRelationshipTypeMapping()).isNull();
         assertions.assertThat(dimensions.highestRelationshipId()).isEqualTo(0L);
         assertions.assertThat(dimensions.relCountUpperBound()).isEqualTo(0L);
         assertions.assertThat(dimensions.averageDegree()).isEqualTo(0L);
@@ -53,11 +51,9 @@ class GraphDimensionsTest {
         var dimensions = GraphDimensions.of(19, 33);
 
         assertions.assertThat(dimensions.nodeCount()).isEqualTo(19L);
-        assertions.assertThat(dimensions.nodeLabelTokens()).isNull();
-        assertions.assertThat(dimensions.relationshipTypeTokens()).isNull();
-        assertions.assertThat(dimensions.tokenNodeLabelMapping()).isNull();
+        assertions.assertThat(dimensions.tokenNodeLabelMapping().mappings()).isEmpty();
+        assertions.assertThat(dimensions.tokenRelationshipTypeMapping().mappings()).isEmpty();
         assertions.assertThat(dimensions.relationshipCounts()).containsExactly(Map.entry(RelationshipType.ALL_RELATIONSHIPS, 33L));
-        assertions.assertThat(dimensions.tokenRelationshipTypeMapping()).isNull();
         assertions.assertThat(dimensions.highestRelationshipId()).isEqualTo(33L);
         assertions.assertThat(dimensions.relCountUpperBound()).isEqualTo(33L);
         assertions.assertThat(dimensions.averageDegree()).isEqualTo(1L);

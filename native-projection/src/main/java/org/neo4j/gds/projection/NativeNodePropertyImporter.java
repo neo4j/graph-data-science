@@ -31,6 +31,7 @@ import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodePropertyValues;
 import org.neo4j.gds.config.ConcurrencyConfig;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.TokenElementIdentifierMap;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.loading.NodeLabelTokenSet;
 import org.neo4j.gds.core.loading.nodeproperties.NodePropertiesFromStoreBuilder;
@@ -283,10 +284,10 @@ public final class NativeNodePropertyImporter {
 
         static BuildersByLabelIdAndPropertyId create(
             BuildersByLabel buildersByLabel,
-            IntObjectMap<List<NodeLabel>> labelsByLabelId,
+            TokenElementIdentifierMap<NodeLabel> labelsByLabelId,
             Map<String, Integer> propertyIds
         ) {
-            var labelIdByLabel = LabelIdByLabel.create(labelsByLabelId);
+            var labelIdByLabel = LabelIdByLabel.create(labelsByLabelId.mappings());
 
             var instance = new BuildersByLabelIdAndPropertyId();
             buildersByLabel.forEach((labelIdentifier, builders) -> {
