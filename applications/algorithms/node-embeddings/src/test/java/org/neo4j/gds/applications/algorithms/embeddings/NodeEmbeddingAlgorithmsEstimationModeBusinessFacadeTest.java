@@ -21,7 +21,6 @@ package org.neo4j.gds.applications.algorithms.embeddings;
 
 import org.eclipse.collections.api.tuple.primitive.IntObjectPair;
 import org.eclipse.collections.api.tuple.primitive.LongLongPair;
-import org.eclipse.collections.impl.tuple.Tuples;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -43,7 +42,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.LongUnaryOperator;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -67,8 +65,7 @@ class NodeEmbeddingAlgorithmsEstimationModeBusinessFacadeTest {
     void shouldEstimateGraphSageTrain(
         String testName,
         GraphSageTrainConfig config,
-        GraphDimensions graphDimensions,
-        LongUnaryOperator hugeObjectArraySize
+        GraphDimensions graphDimensions
     ) {
         var parameters = TrainConfigTransformer.toMemoryEstimateParameters(config);
         var nodeCount = graphDimensions.nodeCount();
@@ -112,8 +109,8 @@ class NodeEmbeddingAlgorithmsEstimationModeBusinessFacadeTest {
             ? sizeOfDoubleArray(1)
             : sizeOfDoubleArray(parameters.estimationFeatureDimension());
         long maxInitialFeaturesArray = sizeOfDoubleArray(parameters.estimationFeatureDimension());
-        var minInitialFeaturesMemory = hugeObjectArraySize.applyAsLong(minInitialFeaturesArray);
-        var maxInitialFeaturesMemory = hugeObjectArraySize.applyAsLong(maxInitialFeaturesArray);
+        var minInitialFeaturesMemory = HugeObjectArray.memoryEstimation(nodeCount, minInitialFeaturesArray);
+        var maxInitialFeaturesMemory = HugeObjectArray.memoryEstimation(nodeCount, maxInitialFeaturesArray);
         var initialFeaturesMemory = MemoryRange.of(minInitialFeaturesMemory, maxInitialFeaturesMemory);
 
         var batchSize = parameters.batchSize();
@@ -454,34 +451,8 @@ class NodeEmbeddingAlgorithmsEstimationModeBusinessFacadeTest {
         var smallNodeCounts = List.of(1L, 100L, 10_000L);
         var largeNodeCounts = List.of(100_000_000_000L);
         var nodeCounts = Stream.concat(
-            smallNodeCounts.stream().map(nc -> Tuples.pair(
-                nc,
-                (LongUnaryOperator) new LongUnaryOperator() {
-                    @Override
-                    public long applyAsLong(long innerSize) {
-                        return HugeObjectArray.memoryEstimation(nc, innerSize);
-                    }
-
-                    @Override
-                    public String toString() {
-                        return "single page";
-                    }
-                }
-            )),
-            largeNodeCounts.stream().map(nc -> Tuples.pair(
-                nc,
-                (LongUnaryOperator) new LongUnaryOperator() {
-                    @Override
-                    public long applyAsLong(long innerSize) {
-                        return HugeObjectArray.memoryEstimation(nc, innerSize);
-                    }
-
-                    @Override
-                    public String toString() {
-                        return "multiple pages";
-                    }
-                }
-            ))
+            smallNodeCounts.stream(),
+            largeNodeCounts.stream()
         );
 
         var userName = "userName";
@@ -499,9 +470,7 @@ class NodeEmbeddingAlgorithmsEstimationModeBusinessFacadeTest {
         var labelCounts = List.of(1, 42);
         var sampleSizesList = List.of(List.of(5, 100));
 
-        return nodeCounts.flatMap(nodeCountPair -> {
-            var nodeCount = nodeCountPair.getOne();
-            var hugeObjectArraySize = nodeCountPair.getTwo();
+        return nodeCounts.flatMap(nodeCount -> {
 
             return concurrencies.stream().flatMap(concurrency ->
                 sampleSizesList.stream().flatMap(sampleSizes ->
@@ -551,8 +520,7 @@ class NodeEmbeddingAlgorithmsEstimationModeBusinessFacadeTest {
                                                 return arguments(
                                                     testName,
                                                     config,
-                                                    dimensions,
-                                                    hugeObjectArraySize
+                                                    dimensions
                                                 );
                                             })
                                         )

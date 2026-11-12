@@ -21,7 +21,6 @@ package org.neo4j.gds.embeddings.graphsage.algo;
 
 import org.eclipse.collections.api.tuple.primitive.IntObjectPair;
 import org.eclipse.collections.api.tuple.primitive.LongLongPair;
-import org.eclipse.collections.impl.tuple.Tuples;
 import org.eclipse.collections.impl.tuple.primitive.PrimitiveTuples;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -48,7 +47,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.LongUnaryOperator;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -73,18 +71,17 @@ class GraphSageAlgorithmFactoryTest {
     void memoryEstimation(
         GraphSageTestParameters graphSageTestParameters,
         GraphSageTrainMemoryEstimateParameters trainParameters,
-        long nodeCount,
-        LongUnaryOperator hugeObjectArraySize
+        long nodeCount
     ) {
         var gsConfig = graphSageTestParameters.config();
 
         // features: HugeOA[nodeCount * double[featureSize]]
         var initialFeaturesArray = sizeOfDoubleArray(trainParameters.estimationFeatureDimension());
-        var initialFeaturesMemory = hugeObjectArraySize.applyAsLong(initialFeaturesArray);
+        var initialFeaturesMemory = HugeObjectArray.memoryEstimation(nodeCount, initialFeaturesArray);
 
         // result: HugeOA[nodeCount * double[embeddingDimension]]
         var resultFeaturesArray = sizeOfDoubleArray(trainParameters.embeddingDimension());
-        var resultFeaturesMemory = hugeObjectArraySize.applyAsLong(resultFeaturesArray);
+        var resultFeaturesMemory = HugeObjectArray.memoryEstimation(nodeCount, resultFeaturesArray);
 
         // batches:
         // per thread:
@@ -365,34 +362,8 @@ class GraphSageAlgorithmFactoryTest {
         var smallNodeCounts = List.of(1L, 10L, 100L, 10_000L);
         var largeNodeCounts = List.of(11000000000L, 100000000000L);
         var nodeCounts = Stream.concat(
-            smallNodeCounts.stream().map(nc -> Tuples.pair(
-                nc,
-                (LongUnaryOperator) new LongUnaryOperator() {
-                    @Override
-                    public long applyAsLong(long innerSize) {
-                        return HugeObjectArray.memoryEstimation(nc, innerSize);
-                    }
-
-                    @Override
-                    public String toString() {
-                        return "single page";
-                    }
-                }
-            )),
-            largeNodeCounts.stream().map(nc -> Tuples.pair(
-                nc,
-                (LongUnaryOperator) new LongUnaryOperator() {
-                    @Override
-                    public long applyAsLong(long innerSize) {
-                        return HugeObjectArray.memoryEstimation(nc, innerSize);
-                    }
-
-                    @Override
-                    public String toString() {
-                        return "multiple pages";
-                    }
-                }
-            ))
+            smallNodeCounts.stream(),
+            largeNodeCounts.stream()
         );
 
         var userName = "userName";
@@ -405,9 +376,7 @@ class GraphSageAlgorithmFactoryTest {
         var aggregators = List.of(AggregatorType.MEAN, AggregatorType.POOL);
         var sampleSizesList = List.of(List.of(5, 100));
 
-        return nodeCounts.flatMap(nodeCountPair -> {
-            var nodeCount = nodeCountPair.getOne();
-            var hugeObjectArraySize = nodeCountPair.getTwo();
+        return nodeCounts.flatMap(nodeCount -> {
 
             return concurrencies.stream().flatMap(concurrency ->
                 sampleSizesList.stream().flatMap(sampleSizes ->
@@ -453,8 +422,7 @@ class GraphSageAlgorithmFactoryTest {
                                     return arguments(
                                         graphSageTestParameters,
                                         TrainConfigTransformer.toMemoryEstimateParameters(trainConfig),
-                                        nodeCount,
-                                        hugeObjectArraySize
+                                        nodeCount
                                     );
                                 })
                             )
