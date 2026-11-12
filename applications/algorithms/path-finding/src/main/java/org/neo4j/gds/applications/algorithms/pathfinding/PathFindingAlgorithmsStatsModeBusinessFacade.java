@@ -23,8 +23,6 @@ import org.neo4j.gds.api.GraphName;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.StatsResultBuilder;
 import org.neo4j.gds.applications.algorithms.machinery.StatsResultRenderer;
-import org.neo4j.gds.maxflow.FlowResult;
-import org.neo4j.gds.maxflow.MaxFlowBaseConfig;
 import org.neo4j.gds.paths.bellmanford.AllShortestPathsBellmanFordBaseConfig;
 import org.neo4j.gds.paths.bellmanford.BellmanFordResult;
 import org.neo4j.gds.paths.delta.config.AllShortestPathsDeltaBaseConfig;
@@ -79,19 +77,6 @@ public final class PathFindingAlgorithmsStatsModeBusinessFacade {
         StatsResultBuilder<PathFindingResult, RESULT> resultBuilder
     ) {
         return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.deltaStepping(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StatsResultRenderer<>(resultBuilder)
-        ));
-    }
-
-    public <RESULT> RESULT maxFlow(
-        GraphName graphName,
-        MaxFlowBaseConfig configuration,
-        StatsResultBuilder<FlowResult, RESULT> resultBuilder
-    ) {
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.maxFlow(
             graphName,
             configuration,
             Optional.empty(),

@@ -29,11 +29,14 @@ import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
 import org.neo4j.gds.applications.algorithms.pathfinding.InstrumentedPathFindingAlgorithms;
 import org.neo4j.gds.config.JobIdConfig;
 import org.neo4j.gds.config.WriteRelationshipConfig;
+import org.neo4j.gds.maxflow.FlowResult;
+import org.neo4j.gds.maxflow.MaxFlowWriteConfig;
 import org.neo4j.gds.mcmf.CostFlowResult;
 import org.neo4j.gds.mcmf.MCMFWriteConfig;
 import org.neo4j.gds.modes.shared.ConfigurationProductsFactory;
 import org.neo4j.gds.modes.shared.PathFindingConfigurationConversions;
 import org.neo4j.gds.pathfinding.MCMFWriteStep;
+import org.neo4j.gds.pathfinding.MaxFlowWriteStep;
 import org.neo4j.gds.pathfinding.ShortestPathWriteStep;
 import org.neo4j.gds.pathfinding.SteinerTreeWriteStep;
 import org.neo4j.gds.paths.WritePathOptionsConfig;
@@ -73,6 +76,30 @@ public final class PathFindingWriteMode {
             configurationConversions,
             synchroniser,
             instrumentedPathFindingAlgorithms
+        );
+    }
+
+    public <RESULT> RESULT maxFlow(
+        GraphName graphName,
+        MaxFlowWriteConfig configuration,
+        ResultBuilder<MaxFlowWriteConfig, FlowResult, RESULT, RelationshipsWritten> resultBuilder
+    ) {
+        var writeStep = new MaxFlowWriteStep(
+            writeRelationshipService,
+            configuration.writeRelationshipType(),
+            configuration.writeProperty(),
+            configuration::resolveResultStore,
+            configuration.jobId()
+        );
+
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.maxFlow(
+                graphName,
+                configurationConversions.maxFlow(configuration),
+                configuration.nodeCapacityProperty(),
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder)
+            )
         );
     }
 

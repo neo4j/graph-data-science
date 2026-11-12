@@ -28,8 +28,6 @@ import org.neo4j.gds.applications.algorithms.machinery.StreamResultRenderer;
 import org.neo4j.gds.dag.longestPath.DagLongestPathBaseConfig;
 import org.neo4j.gds.dag.topologicalsort.TopologicalSortBaseConfig;
 import org.neo4j.gds.dag.topologicalsort.TopologicalSortResult;
-import org.neo4j.gds.maxflow.FlowResult;
-import org.neo4j.gds.maxflow.MaxFlowBaseConfig;
 import org.neo4j.gds.paths.astar.config.ShortestPathAStarBaseConfig;
 import org.neo4j.gds.paths.bellmanford.AllShortestPathsBellmanFordBaseConfig;
 import org.neo4j.gds.paths.bellmanford.BellmanFordResult;
@@ -124,21 +122,6 @@ public final class PathFindingAlgorithmsStreamModeBusinessFacade {
     ) {
         return synchroniser.synchronise(
             () -> instrumentedPathFindingAlgorithms.longestPath(
-                graphName,
-                configuration,
-                Optional.empty(),
-                new StreamResultRenderer<>(resultBuilder)
-            )
-        );
-    }
-
-    public <RESULT> Stream<RESULT> maxFlow(
-        GraphName graphName,
-        MaxFlowBaseConfig configuration,
-        StreamResultBuilder<FlowResult, RESULT> resultBuilder
-    ) {
-        return synchroniser.synchronise(
-            () -> instrumentedPathFindingAlgorithms.maxFlow(
                 graphName,
                 configuration,
                 Optional.empty(),

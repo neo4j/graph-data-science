@@ -202,7 +202,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
 
         var maxFlowMutateStub = new LocalMaxFlowMutateStub(
             genericStub,
-            mutateModeBusinessFacade,
+            modes.pathFinding().mutate(),
             estimationModeBusinessFacade
         );
 
@@ -671,7 +671,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
             MaxFlowStatsConfig::of
         );
 
-        return statsModeBusinessFacade.maxFlow(
+        return statsMode.maxFlow(
             GraphName.parse(graphName),
             configuration,
             new MaxFlowResultBuilderForStatsMode(configuration)
@@ -694,7 +694,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
     @Override
     public Stream<MaxFlowStreamResult> maxFlowStream(String graphName, Map<String, Object> configuration) {
         var resultBuilder = new MaxFlowResultBuilderForStreamMode();
-        return streamModeBusinessFacade.maxFlow(
+        return streamMode.maxFlow(
             GraphName.parse(graphName),
             configurationParser.parseConfiguration(configuration, MaxFlowStreamConfig::of),
             resultBuilder
@@ -717,7 +717,7 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
     @Override
     public Stream<MaxFlowWriteResult> maxFlowWrite(String graphName, Map<String, Object> configuration) {
         return Stream.of(
-            writeModeBusinessFacade.maxFlow(
+            writeMode.maxFlow(
                 GraphName.parse(graphName),
                 configurationParser.parseConfiguration(configuration, MaxFlowWriteConfig::of),
                 new MaxFlowResultBuilderForWriteMode()

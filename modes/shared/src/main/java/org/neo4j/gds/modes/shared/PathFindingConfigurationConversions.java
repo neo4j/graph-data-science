@@ -20,8 +20,11 @@
 package org.neo4j.gds.modes.shared;
 
 import org.neo4j.gds.applications.algorithms.execution.ConfigurationProducts;
+import org.neo4j.gds.applications.algorithms.pathfinding.MaxFlowEstimationParameters;
 import org.neo4j.gds.applications.algorithms.pathfinding.MinCostMaxFlowEstimationParameters;
 import org.neo4j.gds.applications.algorithms.pathfinding.SteinerTreeEstimationParameters;
+import org.neo4j.gds.maxflow.MaxFlowBaseConfig;
+import org.neo4j.gds.maxflow.MaxFlowParameters;
 import org.neo4j.gds.mcmf.MCMFBaseConfig;
 import org.neo4j.gds.mcmf.MinCostMaxFlowParameters;
 import org.neo4j.gds.paths.dijkstra.DijkstraMemoryEstimateParameters;
@@ -48,6 +51,33 @@ public class PathFindingConfigurationConversions {
         return configurationProductsFactory.create(configuration, configuration::toParameters, null);
     }
 
+    public ConfigurationProducts<MaxFlowParameters, MaxFlowEstimationParameters> maxFlow(MaxFlowBaseConfig configuration) {
+        return configurationProductsFactory.create(
+            configuration,
+            configuration::toMaxFlowParameters,
+            new MaxFlowEstimationParameters(
+                configuration.sourceNodes().size(),
+                configuration.targetNodes().size(),
+                configuration.useGapRelabelling(),
+                configuration.nodeCapacityProperty().isPresent()
+            )
+        );
+    }
+
+    public ConfigurationProducts<MinCostMaxFlowParameters, MinCostMaxFlowEstimationParameters> minCostMaxFlow(
+        MCMFBaseConfig configuration
+    ) {
+        return configurationProductsFactory.create(
+            configuration,
+            configuration::toMCMFParameters,
+            new MinCostMaxFlowEstimationParameters(
+                configuration.sourceNodes().size(),
+                configuration.targetNodes().size(),
+                configuration.nodeCapacityProperty().isPresent()
+            )
+        );
+    }
+
     public ConfigurationProducts<SteinerTreeParameters, SteinerTreeEstimationParameters> steinerTree(
         SteinerTreeBaseConfig configuration
     ) {
@@ -65,20 +95,6 @@ public class PathFindingConfigurationConversions {
             configuration,
             configuration::toParameters,
             configuration.toMemoryEstimateParameters()
-        );
-    }
-
-    public ConfigurationProducts<MinCostMaxFlowParameters, MinCostMaxFlowEstimationParameters> minCostMaxFlow(
-        MCMFBaseConfig configuration
-    ) {
-        return configurationProductsFactory.create(
-            configuration,
-            configuration::toMCMFParameters,
-            new MinCostMaxFlowEstimationParameters(
-                configuration.sourceNodes().size(),
-                configuration.targetNodes().size(),
-                configuration.nodeCapacityProperty().isPresent()
-            )
         );
     }
 }

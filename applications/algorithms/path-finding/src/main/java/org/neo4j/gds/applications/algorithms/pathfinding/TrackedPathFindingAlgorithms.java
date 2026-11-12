@@ -37,7 +37,7 @@ import org.neo4j.gds.dag.topologicalsort.TopologicalSortBaseConfig;
 import org.neo4j.gds.dag.topologicalsort.TopologicalSortResult;
 import org.neo4j.gds.kspanningtree.KSpanningTreeBaseConfig;
 import org.neo4j.gds.maxflow.FlowResult;
-import org.neo4j.gds.maxflow.MaxFlowBaseConfig;
+import org.neo4j.gds.maxflow.MaxFlowParameters;
 import org.neo4j.gds.mcmf.CostFlowResult;
 import org.neo4j.gds.mcmf.MinCostMaxFlowParameters;
 import org.neo4j.gds.paths.astar.config.ShortestPathAStarBaseConfig;
@@ -209,14 +209,18 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    FlowResult maxFlow(Graph graph, NodeTranslator nodeTranslator, MaxFlowBaseConfig configuration) {
-        var task = PathFindingAlgorithmTasks.maxFlow(configuration.concurrency());
-        var progressTracker = progressTrackerCreator.create(task, configuration);
+    FlowResult maxFlow(
+        Graph graph,
+        NodeTranslator nodeTranslator,
+        ConfigurationProducts<MaxFlowParameters, MaxFlowEstimationParameters> configurationProducts
+    ) {
+        var task = PathFindingAlgorithmTasks.maxFlow(configurationProducts.requestConfiguration().concurrency());
+        var progressTracker = progressTrackerCreator.create(task, configurationProducts.requestConfiguration());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.maxFlow(
                 graph,
-                configuration.toMaxFlowParameters(nodeTranslator),
+                configurationProducts.parameters(nodeTranslator),
                 progressTracker,
                 requestScopedDependencies.terminationFlag()
             ),

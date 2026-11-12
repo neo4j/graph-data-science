@@ -25,6 +25,8 @@ import org.neo4j.gds.applications.algorithms.machinery.StreamResultBuilder;
 import org.neo4j.gds.applications.algorithms.machinery.StreamResultRenderer;
 import org.neo4j.gds.applications.algorithms.pathfinding.InstrumentedPathFindingAlgorithms;
 import org.neo4j.gds.collections.ha.HugeLongArray;
+import org.neo4j.gds.maxflow.FlowResult;
+import org.neo4j.gds.maxflow.MaxFlowBaseConfig;
 import org.neo4j.gds.mcmf.CostFlowResult;
 import org.neo4j.gds.mcmf.MCMFBaseConfig;
 import org.neo4j.gds.modes.shared.ConfigurationProductsFactory;
@@ -92,6 +94,22 @@ public final class PathFindingStreamMode {
             () -> instrumentedPathFindingAlgorithms.depthFirstSearch(
                 graphName,
                 configurationConversions.depthFirstSearch(configuration),
+                Optional.empty(),
+                new StreamResultRenderer<>(resultBuilder)
+            )
+        );
+    }
+
+    public <RESULT> Stream<RESULT> maxFlow(
+        GraphName graphName,
+        MaxFlowBaseConfig configuration,
+        StreamResultBuilder<FlowResult, RESULT> resultBuilder
+    ) {
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.maxFlow(
+                graphName,
+                configurationConversions.maxFlow(configuration),
+                configuration.nodeCapacityProperty(),
                 Optional.empty(),
                 new StreamResultRenderer<>(resultBuilder)
             )
