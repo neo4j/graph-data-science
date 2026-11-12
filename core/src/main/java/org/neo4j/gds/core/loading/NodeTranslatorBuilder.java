@@ -33,7 +33,7 @@ public interface NodeTranslatorBuilder {
      * <p>
      * This method is thread-safe and intended to be called by multiple node importer threads.
      *
-     * @return a non-thread-safe allocator for writing ids to the IdMap
+     * @return a non-thread-safe allocator for writing ids to the NodeTranslator
      */
     NodeTranslatorAllocator allocate(int batchLength);
 
