@@ -24,7 +24,6 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.DefaultValue;
 import org.neo4j.gds.api.schema.NodeSchema;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.loading.NodeLabelTokenSet;
 import org.neo4j.gds.core.loading.nodeproperties.NodePropertiesFromStoreBuilder;
 
 import java.util.Collection;
@@ -177,17 +176,17 @@ abstract class NodesBuilderContext {
             return this.tokenToNodeLabels.labelTokenNodeLabelMapping();
         }
 
-        NodeLabelTokenSet addNodeLabelToken(NodeLabelToken nodeLabelToken) {
+        int[] addNodeLabelToken(NodeLabelToken nodeLabelToken) {
             return getOrCreateLabelTokens(nodeLabelToken);
         }
 
-        NodeLabelTokenSet addNodeLabelTokenAndPropertyKeys(NodeLabelToken nodeLabelToken, Iterable<String> propertyKeys) {
-            NodeLabelTokenSet tokens = getOrCreateLabelTokens(nodeLabelToken);
+        int[] addNodeLabelTokenAndPropertyKeys(NodeLabelToken nodeLabelToken, Iterable<String> propertyKeys) {
+            int[] tokens = getOrCreateLabelTokens(nodeLabelToken);
             this.nodeLabelTokenToPropertyKeys.add(nodeLabelToken, propertyKeys);
             return tokens;
         }
 
-        private NodeLabelTokenSet getOrCreateLabelTokens(NodeLabelToken nodeLabelToken) {
+        private int[] getOrCreateLabelTokens(NodeLabelToken nodeLabelToken) {
             if (nodeLabelToken.isEmpty()) {
                 return anyLabelArray();
             }
@@ -197,12 +196,12 @@ abstract class NodesBuilderContext {
                 labelIds[i] = this.tokenToNodeLabels.getOrCreateToken(nodeLabelToken.get(i));
             }
 
-            return NodeLabelTokenSet.from(labelIds);
+            return labelIds;
         }
 
-        private NodeLabelTokenSet anyLabelArray() {
+        private int[] anyLabelArray() {
             var token = tokenToNodeLabels.getOrCreateToken(NodeLabel.ALL_NODES);
-            return NodeLabelTokenSet.from(token);
+            return new int[]{token};
         }
     }
 }

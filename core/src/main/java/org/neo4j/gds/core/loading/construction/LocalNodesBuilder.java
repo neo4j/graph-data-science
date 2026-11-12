@@ -21,7 +21,6 @@ package org.neo4j.gds.core.loading.construction;
 
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.loading.NodeImporter;
-import org.neo4j.gds.core.loading.NodeLabelTokenSet;
 import org.neo4j.gds.core.loading.NodesBatchBuffer;
 import org.neo4j.gds.core.utils.RawValues;
 
@@ -108,7 +107,7 @@ final class LocalNodesBuilder implements AutoCloseable {
         this.importedNodes.add(importedNodes);
     }
 
-    private int importProperties(long nodeReference, NodeLabelTokenSet labelTokens, int propertyValueIndex) {
+    private int importProperties(long nodeReference, int[] labelTokens, int propertyValueIndex) {
         if (propertyValueIndex != NO_PROPERTY) {
             var properties = this.batchNodeProperties.get(propertyValueIndex);
 

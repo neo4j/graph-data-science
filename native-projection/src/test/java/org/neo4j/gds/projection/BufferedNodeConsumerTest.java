@@ -21,7 +21,6 @@ package org.neo4j.gds.projection;
 
 import com.carrotsearch.hppc.IntHashSet;
 import org.junit.jupiter.api.Test;
-import org.neo4j.gds.core.loading.NodeLabelTokenSet;
 import org.neo4j.storageengine.api.LongReference;
 import org.neo4j.storageengine.api.Reference;
 
@@ -100,8 +99,8 @@ class BufferedNodeConsumerTest {
         }
 
         @Override
-        public NodeLabelTokenSet labels() {
-            return NodeLabelTokenSet.from(labels);
+        public int[] labels() {
+            return labels;
         }
 
         @Override

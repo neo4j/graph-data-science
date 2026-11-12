@@ -34,7 +34,7 @@ public class NodeImporter {
         NodeImporter.PropertyReader<PROPERTY_REF> reader,
         long[] batch,
         PROPERTY_REF[] properties,
-        NodeLabelTokenSet[] labelTokens,
+        int[][] labelTokens,
         int length
     ) {
         int batchImportedProperties = 0;
@@ -134,17 +134,17 @@ public class NodeImporter {
     private void setNodeLabelInformation(
         long[] batch,
         int batchLength,
-        NodeLabelTokenSet[] labelIds,
+        int[][] labelIds,
         IdFunction idFunction,
         IntObjectMap<List<NodeLabel>> tokenToNodeLabelsMap
     ) {
         int cappedBatchLength = Math.min(labelIds.length, batchLength);
         for (int i = 0; i < cappedBatchLength; i++) {
             long nodeId = idFunction.apply(batch, i);
-            NodeLabelTokenSet labelTokensForNode = labelIds[i];
+            int[] labelTokensForNode = labelIds[i];
 
-            for (int j = 0; j < labelTokensForNode.length(); j++) {
-                var nodeLabels = tokenToNodeLabelsMap.getOrDefault(labelTokensForNode.get(j), Collections.emptyList());
+            for (int j = 0; j < labelTokensForNode.length; j++) {
+                var nodeLabels = tokenToNodeLabelsMap.getOrDefault(labelTokensForNode[j], Collections.emptyList());
                 for (NodeLabel nodeLabel : nodeLabels) {
                     this.labelInformationBuilder.addNodeIdToLabel(nodeLabel, nodeId);
                 }
@@ -153,7 +153,7 @@ public class NodeImporter {
     }
 
     public interface PropertyReader<PROPERTY_REF> {
-        int readProperty(long nodeReference, NodeLabelTokenSet labelTokens, PROPERTY_REF propertiesReference);
+        int readProperty(long nodeReference, int[] labelTokens, PROPERTY_REF propertiesReference);
     }
 
     @FunctionalInterface

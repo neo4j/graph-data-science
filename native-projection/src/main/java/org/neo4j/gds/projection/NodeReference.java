@@ -19,13 +19,11 @@
  */
 package org.neo4j.gds.projection;
 
-import org.neo4j.gds.core.loading.NodeLabelTokenSet;
-
 public interface NodeReference extends RecordReference {
 
     long nodeId();
 
-    NodeLabelTokenSet labels();
+    int[] labels();
 
     long relationshipReference();
 }

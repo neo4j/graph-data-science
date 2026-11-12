@@ -33,7 +33,6 @@ import org.neo4j.gds.config.ConcurrencyConfig;
 import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.TokenElementIdentifierMap;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.loading.NodeLabelTokenSet;
 import org.neo4j.gds.core.loading.nodeproperties.NodePropertiesFromStoreBuilder;
 import org.neo4j.gds.values.GdsNeo4jValueConverter;
 import org.neo4j.internal.kernel.api.PropertyCursor;
@@ -81,7 +80,7 @@ public final class NativeNodePropertyImporter {
 
     public int importProperties(
         long neoNodeId,
-        NodeLabelTokenSet labelTokens,
+        int[] labelTokens,
         Reference propertiesReference,
         KernelTransaction kernelTransaction
     ) {
@@ -105,12 +104,12 @@ public final class NativeNodePropertyImporter {
         return buildersByLabel.build(nodeTranslator);
     }
 
-    private int importProperty(long neoNodeId, NodeLabelTokenSet labelTokens, PropertyCursor propertyCursor) {
+    private int importProperty(long neoNodeId, int[] labelTokens, PropertyCursor propertyCursor) {
         int propertiesImported = 0;
         int propertyKey = propertyCursor.propertyKey();
 
-        for (int i = 0; i < labelTokens.length(); i++) {
-            var labelId = labelTokens.get(i);
+        for (int i = 0; i < labelTokens.length; i++) {
+            var labelId = labelTokens[i];
             if (labelId == IGNORE || labelId == ANY_LABEL) {
                 continue;
             }

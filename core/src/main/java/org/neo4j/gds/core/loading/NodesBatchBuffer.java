@@ -24,7 +24,7 @@ import java.lang.reflect.Array;
 public final class NodesBatchBuffer<PROPERTY_REF> extends RecordsBatchBuffer {
 
     private final boolean hasLabelInformation;
-    private final NodeLabelTokenSet[] labelTokens;
+    private final int[][] labelTokens;
     private final PROPERTY_REF[] propertyReferences;
 
     public static <PROPERTY_REF> NodesBatchBuffer<PROPERTY_REF> of(
@@ -57,12 +57,12 @@ public final class NodesBatchBuffer<PROPERTY_REF> extends RecordsBatchBuffer {
     ) {
         super(capacity);
         this.hasLabelInformation = hasLabelInformation;
-        this.labelTokens = new NodeLabelTokenSet[capacity];
+        this.labelTokens = new int[capacity][];
         //noinspection unchecked
         this.propertyReferences = readProperty ? (PROPERTY_REF[]) Array.newInstance(propertyReferenceClass, capacity) : null;
     }
 
-    public void add(long nodeId, PROPERTY_REF propertyReference, NodeLabelTokenSet labelTokens) {
+    public void add(long nodeId, PROPERTY_REF propertyReference, int[] labelTokens) {
         int len = length++;
         buffer[len] = nodeId;
         if (propertyReferences != null) {
@@ -81,7 +81,7 @@ public final class NodesBatchBuffer<PROPERTY_REF> extends RecordsBatchBuffer {
         return hasLabelInformation;
     }
 
-    public NodeLabelTokenSet[] labelTokens() {
+    public int[][] labelTokens() {
         return this.labelTokens;
     }
 }

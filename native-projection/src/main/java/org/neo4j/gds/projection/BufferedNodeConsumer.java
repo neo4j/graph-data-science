@@ -21,7 +21,7 @@ package org.neo4j.gds.projection;
 
 import com.carrotsearch.hppc.IntCollection;
 import com.carrotsearch.hppc.IntHashSet;
-import org.neo4j.gds.core.loading.NodeLabelTokenSet;
+import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.loading.NodesBatchBuffer;
 import org.neo4j.storageengine.api.LongReference;
 import org.neo4j.storageengine.api.Reference;
@@ -79,14 +79,14 @@ public final class BufferedNodeConsumer implements StoreScanner.RecordConsumer<N
         if (this.nodeLabelIds.isEmpty()) {
             Reference propertiesReference;
             propertiesReference = this.readProperty ? record.propertiesReference() : LongReference.NULL_REFERENCE;
-            this.buffer.add(record.nodeId(), propertiesReference, NodeLabelTokenSet.ANY_LABEL);
+            this.buffer.add(record.nodeId(), propertiesReference, new int[]{});
         } else {
             boolean atLeastOneLabelFound = false;
             var labels = record.labels();
-            for (int i = 0; i < labels.length(); i++) {
-                int l = labels.get(i);
+            for (int i = 0; i < labels.length; i++) {
+                int l = labels[i];
                 if (!nodeLabelIds.contains(l) && !nodeLabelIds.contains(TokenConstants.ANY_LABEL)) {
-                    labels.ignore(i);
+                    labels[i] = GraphDimensions.IGNORE;
                 } else {
                     atLeastOneLabelFound = true;
                 }

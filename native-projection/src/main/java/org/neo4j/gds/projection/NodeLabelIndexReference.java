@@ -19,7 +19,6 @@
  */
 package org.neo4j.gds.projection;
 
-import org.neo4j.gds.core.loading.NodeLabelTokenSet;
 import org.neo4j.internal.kernel.api.NodeCursor;
 import org.neo4j.internal.kernel.api.NodeLabelIndexCursor;
 import org.neo4j.internal.kernel.api.Read;
@@ -31,13 +30,13 @@ public class NodeLabelIndexReference implements NodeReference {
     private final NodeLabelIndexCursor labelIndexCursor;
     private final Read dataRead;
     private final NodeCursor nodeCursor;
-    private final NodeLabelTokenSet labelTokens;
+    private final int[] labelTokens;
 
     NodeLabelIndexReference(NodeLabelIndexCursor labelIndexCursor, Read dataRead, NodeCursor nodeCursor, int labelId) {
         this.labelIndexCursor = labelIndexCursor;
         this.dataRead = dataRead;
         this.nodeCursor = nodeCursor;
-        this.labelTokens = NodeLabelTokenSet.from(labelId);
+        this.labelTokens = new int[]{labelId};
     }
 
     @Override
@@ -46,7 +45,7 @@ public class NodeLabelIndexReference implements NodeReference {
     }
 
     @Override
-    public NodeLabelTokenSet labels() {
+    public int[] labels() {
         return labelTokens;
     }
 

@@ -19,7 +19,6 @@
  */
 package org.neo4j.gds.projection;
 
-import org.neo4j.gds.core.loading.NodeLabelTokenSet;
 import org.neo4j.internal.kernel.api.NodeCursor;
 import org.neo4j.storageengine.api.Reference;
 
@@ -37,9 +36,8 @@ public final class NodeCursorReference implements NodeReference {
     }
 
     @Override
-    public NodeLabelTokenSet labels() {
-        int[] tokens = nodeCursor.labels().all();
-        return NodeLabelTokenSet.from(tokens);
+    public int[] labels() {
+        return nodeCursor.labels().all();
     }
 
     @Override

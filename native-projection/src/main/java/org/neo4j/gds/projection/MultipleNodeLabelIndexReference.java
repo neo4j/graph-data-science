@@ -20,7 +20,6 @@
 package org.neo4j.gds.projection;
 
 import org.neo4j.gds.compat.CompositeNodeCursor;
-import org.neo4j.gds.core.loading.NodeLabelTokenSet;
 import org.neo4j.internal.kernel.api.NodeCursor;
 import org.neo4j.internal.kernel.api.Read;
 import org.neo4j.storageengine.api.LongReference;
@@ -48,8 +47,8 @@ public class MultipleNodeLabelIndexReference implements NodeReference {
     }
 
     @Override
-    public NodeLabelTokenSet labels() {
-        return NodeLabelTokenSet.from(compositeNodeCursor.currentLabels());
+    public int[] labels() {
+        return compositeNodeCursor.currentLabels();
     }
 
     @Override
