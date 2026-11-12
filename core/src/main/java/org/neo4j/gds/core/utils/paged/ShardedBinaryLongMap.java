@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.core.utils.paged;
 
+import net.openhft.hashing.LongHashFunction;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
@@ -167,6 +168,47 @@ public final class ShardedBinaryLongMap {
         public ShardedBinaryLongMap build() {
             return new ShardedBinaryLongMap(0);
         }
+    }
 
+    static final class Hashing {
+        private static final LongHashFunction XX3 = LongHashFunction.xx3();
+        // The hash of a key encodes shard id and fingerprint for the key.
+        // Given h = hash(key) and s = shardBits
+        // shard = h[64-s..63]
+        // fp    = h[32-s..63-s]
+        private static final int DEFAULT_SHARD_BITS = 14;
+        private static final int MAX_SHARD_BITS = 31;
+        private static final int FP_BITS = 32;
+
+        private final int shardShift;
+        private final int fpShift;
+
+        Hashing() {
+            this(DEFAULT_SHARD_BITS);
+        }
+
+        Hashing(int shardBits) {
+            if (shardBits < 1 || shardBits > MAX_SHARD_BITS) {
+                throw new IllegalArgumentException(formatWithLocale(
+                    "shard bits must be within 1..%d, was %d",
+                    MAX_SHARD_BITS,
+                    shardBits
+                ));
+            }
+            this.shardShift = Long.SIZE - shardBits;
+            this.fpShift = Long.SIZE - shardBits - FP_BITS;
+        }
+
+        static long hash(byte[] bytes, int offset, int length) {
+            return XX3.hashBytes(bytes, offset, length);
+        }
+
+        int shard(long hash) {
+            return (int) (hash >>> shardShift);
+        }
+
+        int fingerprint(long hash) {
+            return (int) (hash >>> fpShift);
+        }
     }
 }
