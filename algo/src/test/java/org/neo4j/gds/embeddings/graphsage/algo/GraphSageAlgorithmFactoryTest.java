@@ -28,7 +28,6 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.api.schema.GraphSchema;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
-import org.neo4j.gds.config.MutateConfig;
 import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.model.CustomInfo;
@@ -73,8 +72,6 @@ class GraphSageAlgorithmFactoryTest {
         GraphSageTrainMemoryEstimateParameters trainParameters,
         long nodeCount
     ) {
-        var gsConfig = graphSageTestParameters.config();
-
         // features: HugeOA[nodeCount * double[featureSize]]
         var initialFeaturesArray = sizeOfDoubleArray(trainParameters.estimationFeatureDimension());
         var initialFeaturesMemory = HugeObjectArray.memoryEstimation(nodeCount, initialFeaturesArray);
@@ -86,8 +83,8 @@ class GraphSageAlgorithmFactoryTest {
         // batches:
         // per thread:
 
-        var minBatchNodeCount = (long) gsConfig.batchSize();
-        var maxBatchNodeCount = (long) gsConfig.batchSize();
+        var minBatchNodeCount = (long) graphSageTestParameters.batchSize();
+        var maxBatchNodeCount = (long) graphSageTestParameters.batchSize();
 
         var batchSizes = new ArrayList<LongLongPair>();
         // additional final layer size
@@ -237,7 +234,7 @@ class GraphSageAlgorithmFactoryTest {
             aggregatorMemories.stream()
         ).reduce(MemoryRange.empty(), MemoryRange::add);
 
-        var concurrency = gsConfig.concurrency();
+        var concurrency = graphSageTestParameters.concurrency();
         var evaluateLossMemory = lossFunctionMemory.times(concurrency.value());
 
         var expectedMemory = evaluateLossMemory
@@ -250,10 +247,8 @@ class GraphSageAlgorithmFactoryTest {
             graphSageTestParameters.model().trainConfig()
         );
 
-        var memoryEstimation = new GraphSageMemoryEstimateDefinition(
-            memoryEstimateParameters,
-            gsConfig instanceof MutateConfig
-        ).memoryEstimation();
+        var memoryEstimation = new GraphSageMemoryEstimateDefinition(memoryEstimateParameters, false)
+            .memoryEstimation();
 
         var actualTree = memoryEstimation.estimate(GraphDimensions.of(nodeCount), concurrency);
 
@@ -408,16 +403,7 @@ class GraphSageAlgorithmFactoryTest {
                                         GraphSageModelTrainer.GraphSageTrainMetrics.empty()
                                     );
 
-
-                                    var config = GraphSageStreamConfigImpl
-                                        .builder()
-                                        .concurrency(concurrency)
-                                        .modelName(modelName)
-                                        .modelUser(userName)
-                                        .batchSize(batchSize)
-                                        .build();
-
-                                    var graphSageTestParameters = new GraphSageTestParameters(config, model);
+                                    var graphSageTestParameters = new GraphSageTestParameters(model, batchSize, new Concurrency(concurrency));
 
                                     return arguments(
                                         graphSageTestParameters,
@@ -467,11 +453,12 @@ class GraphSageAlgorithmFactoryTest {
     }
 
     private record GraphSageTestParameters(
-        GraphSageStreamConfig config,
-        TypedModel<ModelData, GraphSageTrainConfig, CustomInfo> model
+        TypedModel<ModelData, GraphSageTrainConfig, CustomInfo> model,
+        int batchSize,
+        Concurrency concurrency
     ){
-        GraphSageTestParameters(GraphSageStreamConfig config, Model model) {
-            this(config, model.as(ModelData.class, GraphSageTrainConfig.class, CustomInfo.class));
+        GraphSageTestParameters(Model model, int batchSize, Concurrency concurrency) {
+            this(model.as(ModelData.class, GraphSageTrainConfig.class, CustomInfo.class), batchSize, concurrency);
         }
     }
 }
