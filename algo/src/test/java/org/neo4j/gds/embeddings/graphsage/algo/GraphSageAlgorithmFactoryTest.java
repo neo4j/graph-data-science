@@ -26,18 +26,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.neo4j.gds.api.schema.GraphSchema;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.core.model.CustomInfo;
-import org.neo4j.gds.core.model.Model;
-import org.neo4j.gds.core.model.ModelType;
-import org.neo4j.gds.core.model.TypedModel;
-import org.neo4j.gds.embeddings.graphsage.GraphSageModelTrainer;
-import org.neo4j.gds.embeddings.graphsage.Layer;
-import org.neo4j.gds.embeddings.graphsage.ModelData;
-import org.neo4j.gds.embeddings.graphsage.SingleLabelFeatureFunction;
 import org.neo4j.gds.embeddings.graphsage.TrainConfigTransformer;
 import org.neo4j.gds.mem.MemoryRange;
 import org.neo4j.gds.mem.MemoryTree;
@@ -244,7 +235,7 @@ class GraphSageAlgorithmFactoryTest {
 
 
         var memoryEstimateParameters = TrainConfigTransformer.toMemoryEstimateParameters(
-            graphSageTestParameters.model().trainConfig()
+            graphSageTestParameters.trainConfig()
         );
 
         var memoryEstimation = new GraphSageMemoryEstimateDefinition(memoryEstimateParameters, false)
@@ -395,15 +386,7 @@ class GraphSageAlgorithmFactoryTest {
                                         )
                                         .build();
 
-                                    var model = Model.of(
-                                        ModelType.GraphSage,
-                                        GraphSchema.empty(),
-                                        ModelData.of(new Layer[]{}, new SingleLabelFeatureFunction()),
-                                        trainConfig,
-                                        GraphSageModelTrainer.GraphSageTrainMetrics.empty()
-                                    );
-
-                                    var graphSageTestParameters = new GraphSageTestParameters(model, batchSize, new Concurrency(concurrency));
+                                    var graphSageTestParameters = new GraphSageTestParameters(batchSize, new Concurrency(concurrency), trainConfig);
 
                                     return arguments(
                                         graphSageTestParameters,
@@ -452,13 +435,5 @@ class GraphSageAlgorithmFactoryTest {
             .contains(MemoryRange.of(5320064L));
     }
 
-    private record GraphSageTestParameters(
-        TypedModel<ModelData, GraphSageTrainConfig, CustomInfo> model,
-        int batchSize,
-        Concurrency concurrency
-    ){
-        GraphSageTestParameters(Model model, int batchSize, Concurrency concurrency) {
-            this(model.as(ModelData.class, GraphSageTrainConfig.class, CustomInfo.class), batchSize, concurrency);
-        }
-    }
+    private record GraphSageTestParameters(int batchSize, Concurrency concurrency, GraphSageTrainConfig trainConfig){}
 }
