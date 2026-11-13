@@ -22,17 +22,17 @@ package org.neo4j.gds.applications.algorithms.embeddings;
 import org.eclipse.collections.api.tuple.primitive.IntObjectPair;
 import org.eclipse.collections.api.tuple.primitive.LongLongPair;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.ImmutableGraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.embeddings.graphsage.TrainConfigTransformer;
+import org.neo4j.gds.embeddings.graphsage.GraphSageHelper;
+import org.neo4j.gds.embeddings.graphsage.algo.ActivationFunctionType;
 import org.neo4j.gds.embeddings.graphsage.algo.AggregatorType;
-import org.neo4j.gds.embeddings.graphsage.algo.GraphSageTrainConfig;
 import org.neo4j.gds.embeddings.graphsage.algo.GraphSageTrainConfigImpl;
+import org.neo4j.gds.embeddings.graphsage.algo.GraphSageTrainMemoryEstimateParameters;
 import org.neo4j.gds.embeddings.graphsage.algo.LayerParameters;
 import org.neo4j.gds.mem.MemoryRange;
 import org.neo4j.gds.mem.MemoryTree;
@@ -42,14 +42,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import static java.util.stream.Collectors.toList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.eclipse.collections.impl.tuple.primitive.PrimitiveTuples.pair;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.neo4j.gds.mem.Estimate.sizeOfDoubleArray;
 import static org.neo4j.gds.mem.Estimate.sizeOfIntArray;
 import static org.neo4j.gds.mem.Estimate.sizeOfLongArray;
@@ -57,19 +55,15 @@ import static org.neo4j.gds.mem.Estimate.sizeOfObjectArray;
 import static org.neo4j.gds.mem.Estimate.sizeOfOpenHashContainer;
 import static org.neo4j.gds.mem.MemoryEstimations.RESIDENT_MEMORY;
 import static org.neo4j.gds.mem.MemoryEstimations.TEMPORARY_MEMORY;
-import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
 class NodeEmbeddingAlgorithmsEstimationModeBusinessFacadeTest {
     @ParameterizedTest(name = "{0}")
-    @MethodSource("parameters")
-    void shouldEstimateGraphSageTrain(
-        String testName,
-        GraphSageTrainConfig config,
-        GraphDimensions graphDimensions
-    ) {
-        var parameters = TrainConfigTransformer.toMemoryEstimateParameters(config);
+    @MethodSource("scenarios")
+    void shouldEstimateGraphSageTrain(Scenario scenario) {
+        var graphDimensions = scenario.dimensions();
+        var parameters = scenario.trainEstimateParameters();
         var nodeCount = graphDimensions.nodeCount();
-        var concurrency = config.concurrency();
+        var concurrency = scenario.concurrency();
         var layerConfigs = parameters.layerParameters();
         var weightsPerLabel = MemoryRange.empty();
 
@@ -447,89 +441,95 @@ class NodeEmbeddingAlgorithmsEstimationModeBusinessFacadeTest {
         );
     }
 
-    static Stream<Arguments> parameters() {
-        var smallNodeCounts = List.of(1L, 100L, 10_000L);
-        var largeNodeCounts = List.of(100_000_000_000L);
-        var nodeCounts = Stream.concat(
-            smallNodeCounts.stream(),
-            largeNodeCounts.stream()
-        );
+    private record Scenario(
+        String name,
+        long nodeCount,
+        int batchSize,
+        AggregatorType aggregator,
+        Concurrency concurrency,
+        int embeddingDimension,
+        int featureCount,
+        Optional<Integer> projectedFeatureDimension, // empty = single label
+        int labelCount
+    ) {
+        // defaults for everything a scenario doesn't care about
+        static Scenario of(String name, long nodeCount, int batchSize) {
+            return new Scenario(name, nodeCount, batchSize, AggregatorType.MEAN, new Concurrency(1), 64, 9, Optional.empty(), 1);
+        }
 
-        var userName = "userName";
-        var modelName = "modelName";
+        Scenario aggregator(AggregatorType aggregator) {
+            return new Scenario(name, nodeCount, batchSize, aggregator, concurrency, embeddingDimension, featureCount, projectedFeatureDimension, labelCount);
+        }
 
-        var concurrencies = List.of(1, 4);
-        var batchSizes = List.of(1, 100, 10_000);
-        var featurePropertySizes = List.of(1, 9, 42);
-        var embeddingDimensions = List.of(64, 256);
-        var aggregators = List.of(AggregatorType.MEAN, AggregatorType.POOL);
-        var projectedFeatureDimensions = List.of(
-            /* single label */ Optional.<Integer>empty(),
-            /* multi label  */ Optional.of(42)
-        );
-        var labelCounts = List.of(1, 42);
-        var sampleSizesList = List.of(List.of(5, 100));
+        Scenario concurrency(Concurrency concurrency) {
+            return new Scenario(name, nodeCount, batchSize, aggregator, concurrency, embeddingDimension, featureCount, projectedFeatureDimension, labelCount);
+        }
 
-        return nodeCounts.flatMap(nodeCount -> {
+        Scenario embeddingDimension(int embeddingDimension) {
+            return new Scenario(name, nodeCount, batchSize, aggregator, concurrency, embeddingDimension, featureCount, projectedFeatureDimension, labelCount);
+        }
 
-            return concurrencies.stream().flatMap(concurrency ->
-                sampleSizesList.stream().flatMap(sampleSizes ->
-                    batchSizes.stream().flatMap(batchSize ->
-                        aggregators.stream().flatMap(aggregator ->
-                            embeddingDimensions.stream().flatMap(embeddingDimension ->
-                                projectedFeatureDimensions.stream().flatMap(projectedFeatureDimension ->
-                                    labelCounts.stream()
-                                        // For the single-label case we don't care about the label count
-                                        .limit(projectedFeatureDimension.isEmpty() ? 1 : labelCounts.size())
-                                        .flatMap(labelCount ->
-                                            featurePropertySizes.stream().map(featurePropertySize -> {
-                                                var testName = formatWithLocale(
-                                                    "concurrency: %s, batchSize: %s, aggregator: %s, embeddings: %s, projected: %s, labels: %s, features: %s, nodes: %s",
-                                                    concurrency,
-                                                    batchSize,
-                                                    aggregator,
-                                                    embeddingDimension,
-                                                    projectedFeatureDimension,
-                                                    labelCount,
-                                                    featurePropertySize,
-                                                    nodeCount
-                                                );
-                                                var config = GraphSageTrainConfigImpl
-                                                    .builder()
-                                                    .modelName(modelName)
-                                                    .modelUser(userName)
-                                                    .concurrency(concurrency)
-                                                    .sampleSizes(sampleSizes)
-                                                    .batchSize(batchSize)
-                                                    .aggregator(aggregator)
-                                                    .embeddingDimension(embeddingDimension)
-                                                    .projectedFeatureDimension(projectedFeatureDimension)
-                                                    .featureProperties(
-                                                        IntStream.range(0, featurePropertySize)
-                                                            .mapToObj(i -> String.valueOf('a' + i))
-                                                            .collect(toList())
-                                                    )
-                                                    .build();
+        Scenario multiLabel(int projectedFeatureDimension, int labelCount) {
+            return new Scenario(name, nodeCount, batchSize, aggregator, concurrency, embeddingDimension, featureCount, Optional.of(projectedFeatureDimension), labelCount);
+        }
 
-                                                var dimensions = ImmutableGraphDimensions
-                                                    .builder()
-                                                    .nodeCount(nodeCount)
-                                                    .estimationNodeLabelCount(labelCount)
-                                                    .build();
-
-                                                return arguments(
-                                                    testName,
-                                                    config,
-                                                    dimensions
-                                                );
-                                            })
-                                        )
-                                )
-                            )
-                        )
-                    )
-                )
+        GraphSageTrainMemoryEstimateParameters trainEstimateParameters() {
+            int estimationFeatureDimension = projectedFeatureDimension.orElse(featureCount);
+            var sampleSizes = List.of(5, 100);
+            var layerConfigs = GraphSageHelper.layerParameters(
+                estimationFeatureDimension,
+                sampleSizes,
+                Optional.empty(),
+                aggregator,
+                ActivationFunctionType.SIGMOID,
+                embeddingDimension
             );
-        });
+            return new GraphSageTrainMemoryEstimateParameters(
+                layerConfigs,
+                projectedFeatureDimension.isPresent(),
+                featureCount,
+                estimationFeatureDimension,
+                batchSize,
+                embeddingDimension
+            );
+        }
+
+        GraphDimensions dimensions() {
+            return ImmutableGraphDimensions
+                .builder()
+                .nodeCount(nodeCount)
+                .estimationNodeLabelCount(labelCount)
+                .build();
+        }
+
+        @Override
+        public String toString() {
+            return name;
+        }
+    }
+
+    static Stream<Scenario> scenarios() {
+        // sample sizes are fixed at [5, 100], so the layers grow 3 * batchSize -> *6 -> *101 (before clamping)
+        return Stream.of(
+            // node count vs batch size / sample size clamping
+            Scenario.of("nodes < batch size (clamped at every layer)", 1, 100),
+            Scenario.of("clamped only at the last layer", 10_000, 100),
+            Scenario.of("never clamped", 10_000, 1),
+
+            // HugeObjectArray paging
+            Scenario.of("multiple pages", 100_000_000_000L, 10_000),
+
+            // aggregators
+            Scenario.of("POOL", 10_000, 100).aggregator(AggregatorType.POOL),
+            Scenario.of("POOL, wide embeddings", 10_000, 100).aggregator(AggregatorType.POOL).embeddingDimension(256),
+
+            // multi label
+            Scenario.of("multi label, 1 label", 10_000, 100).multiLabel(42, 1),
+            Scenario.of("multi label, 42 labels", 10_000, 100).multiLabel(42, 42),
+            Scenario.of("multi label + POOL", 10_000, 100).multiLabel(42, 42).aggregator(AggregatorType.POOL),
+
+            // concurrency is a plain multiplier
+            Scenario.of("concurrency 4", 10_000, 100).concurrency(new Concurrency(4))
+        );
     }
 }

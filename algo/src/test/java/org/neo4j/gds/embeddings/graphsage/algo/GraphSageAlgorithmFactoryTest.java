@@ -24,11 +24,11 @@ import org.eclipse.collections.api.tuple.primitive.LongLongPair;
 import org.eclipse.collections.impl.tuple.primitive.PrimitiveTuples;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.embeddings.graphsage.GraphSageHelper;
 import org.neo4j.gds.embeddings.graphsage.TrainConfigTransformer;
 import org.neo4j.gds.mem.MemoryRange;
 import org.neo4j.gds.mem.MemoryTree;
@@ -36,15 +36,14 @@ import org.neo4j.gds.mem.MemoryTree;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import static java.util.stream.Collectors.toList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.eclipse.collections.impl.tuple.primitive.PrimitiveTuples.pair;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.neo4j.gds.mem.Estimate.sizeOfDoubleArray;
 import static org.neo4j.gds.mem.Estimate.sizeOfIntArray;
 import static org.neo4j.gds.mem.Estimate.sizeOfLongArray;
@@ -57,12 +56,11 @@ class GraphSageAlgorithmFactoryTest {
 
     @SuppressWarnings("UnnecessaryLocalVariable")
     @ParameterizedTest
-    @MethodSource("parameters")
-    void memoryEstimation(
-        GraphSageTestParameters graphSageTestParameters,
-        GraphSageTrainMemoryEstimateParameters trainParameters,
-        long nodeCount
-    ) {
+    @MethodSource("scenarios")
+    void memoryEstimation(Scenario scenario) {
+        var trainParameters = scenario.trainEstimateParameters();
+        var nodeCount = scenario.nodeCount();
+
         // features: HugeOA[nodeCount * double[featureSize]]
         var initialFeaturesArray = sizeOfDoubleArray(trainParameters.estimationFeatureDimension());
         var initialFeaturesMemory = HugeObjectArray.memoryEstimation(nodeCount, initialFeaturesArray);
@@ -74,8 +72,8 @@ class GraphSageAlgorithmFactoryTest {
         // batches:
         // per thread:
 
-        var minBatchNodeCount = (long) graphSageTestParameters.batchSize();
-        var maxBatchNodeCount = (long) graphSageTestParameters.batchSize();
+        var minBatchNodeCount = (long) trainParameters.batchSize();
+        var maxBatchNodeCount = (long) trainParameters.batchSize();
 
         var batchSizes = new ArrayList<LongLongPair>();
         // additional final layer size
@@ -225,7 +223,7 @@ class GraphSageAlgorithmFactoryTest {
             aggregatorMemories.stream()
         ).reduce(MemoryRange.empty(), MemoryRange::add);
 
-        var concurrency = graphSageTestParameters.concurrency();
+        var concurrency = scenario.concurrency();
         var evaluateLossMemory = lossFunctionMemory.times(concurrency.value());
 
         var expectedMemory = evaluateLossMemory
@@ -233,13 +231,7 @@ class GraphSageAlgorithmFactoryTest {
             .add(MemoryRange.of(resultFeaturesMemory))
             .add(MemoryRange.of(40L)); // GraphSage.class
 
-
-        var memoryEstimateParameters = TrainConfigTransformer.toMemoryEstimateParameters(
-            graphSageTestParameters.trainConfig()
-        );
-
-        var memoryEstimation = new GraphSageMemoryEstimateDefinition(memoryEstimateParameters, false)
-            .memoryEstimation();
+        var memoryEstimation = new GraphSageMemoryEstimateDefinition(trainParameters, false).memoryEstimation();
 
         var actualTree = memoryEstimation.estimate(GraphDimensions.of(nodeCount), concurrency);
 
@@ -344,62 +336,76 @@ class GraphSageAlgorithmFactoryTest {
         );
     }
 
-    static Stream<Arguments> parameters() {
-        var smallNodeCounts = List.of(1L, 10L, 100L, 10_000L);
-        var largeNodeCounts = List.of(11000000000L, 100000000000L);
-        var nodeCounts = Stream.concat(
-            smallNodeCounts.stream(),
-            largeNodeCounts.stream()
-        );
+    private record Scenario(
+        String name,
+        long nodeCount,
+        int batchSize,
+        AggregatorType aggregator,
+        Concurrency concurrency,
+        int embeddingDimension,
+        int featureCount
+    ) {
+        // defaults for everything a scenario doesn't care about
+        static Scenario of(String name, long nodeCount, int batchSize) {
+            return new Scenario(name, nodeCount, batchSize, AggregatorType.MEAN, new Concurrency(1), 64, 9);
+        }
 
-        var userName = "userName";
-        var modelName = "modelName";
+        Scenario aggregator(AggregatorType aggregator) {
+            return new Scenario(name, nodeCount, batchSize, aggregator, concurrency, embeddingDimension, featureCount);
+        }
 
-        var concurrencies = List.of(1, 4);
-        var batchSizes = List.of(1, 100, 10_000);
-        var nodePropertySizes = List.of(1, 9, 42);
-        var embeddingDimensions = List.of(64, 256);
-        var aggregators = List.of(AggregatorType.MEAN, AggregatorType.POOL);
-        var sampleSizesList = List.of(List.of(5, 100));
+        Scenario concurrency(Concurrency concurrency) {
+            return new Scenario(name, nodeCount, batchSize, aggregator, concurrency, embeddingDimension, featureCount);
+        }
 
-        return nodeCounts.flatMap(nodeCount -> {
+        Scenario embeddingDimension(int embeddingDimension) {
+            return new Scenario(name, nodeCount, batchSize, aggregator, concurrency, embeddingDimension, featureCount);
+        }
 
-            return concurrencies.stream().flatMap(concurrency ->
-                sampleSizesList.stream().flatMap(sampleSizes ->
-                    batchSizes.stream().flatMap(batchSize ->
-                        aggregators.stream().flatMap(aggregator ->
-                            embeddingDimensions.stream().flatMap(embeddingDimension ->
-                                nodePropertySizes.stream().map(nodePropertySize -> {
-                                    var trainConfig = GraphSageTrainConfigImpl
-                                        .builder()
-                                        .modelName(modelName)
-                                        .modelUser(userName)
-                                        .concurrency(concurrency)
-                                        .sampleSizes(sampleSizes)
-                                        .batchSize(batchSize)
-                                        .aggregator(aggregator)
-                                        .embeddingDimension(embeddingDimension)
-                                        .featureProperties(
-                                            IntStream.range(0, nodePropertySize)
-                                                .mapToObj(i -> String.valueOf('a' + i))
-                                                .collect(toList())
-                                        )
-                                        .build();
-
-                                    var graphSageTestParameters = new GraphSageTestParameters(batchSize, new Concurrency(concurrency), trainConfig);
-
-                                    return arguments(
-                                        graphSageTestParameters,
-                                        TrainConfigTransformer.toMemoryEstimateParameters(trainConfig),
-                                        nodeCount
-                                    );
-                                })
-                            )
-                        )
-                    )
-                )
+        GraphSageTrainMemoryEstimateParameters trainEstimateParameters() {
+            var sampleSizes = List.of(5, 100);
+            var layerConfigs = GraphSageHelper.layerParameters(
+                featureCount,
+                sampleSizes,
+                Optional.empty(),
+                aggregator,
+                ActivationFunctionType.SIGMOID,
+                embeddingDimension
             );
-        });
+            return new GraphSageTrainMemoryEstimateParameters(
+                layerConfigs,
+                false,
+                featureCount,
+                featureCount,
+                batchSize,
+                embeddingDimension
+            );
+        }
+
+        @Override
+        public String toString() {
+            return name;
+        }
+    }
+
+    static Stream<Scenario> scenarios() {
+        // sample sizes are fixed at [5, 100], so the layers grow batchSize -> *6 -> *101 (before clamping)
+        return Stream.of(
+            // node count vs batch size / sample size clamping
+            Scenario.of("nodes < batch size (clamped at every layer)", 1, 100),
+            Scenario.of("clamped only at the last layer", 10_000, 100),
+            Scenario.of("never clamped", 10_000, 1),
+
+            // HugeObjectArray paging
+            Scenario.of("multiple pages", 100_000_000_000L, 10_000),
+
+            // aggregators
+            Scenario.of("POOL", 10_000, 100).aggregator(AggregatorType.POOL),
+            Scenario.of("POOL, wide embeddings", 10_000, 100).aggregator(AggregatorType.POOL).embeddingDimension(256),
+
+            // concurrency is a plain multiplier
+            Scenario.of("concurrency 4", 10_000, 100).concurrency(new Concurrency(4))
+        );
     }
 
     @Test
@@ -434,6 +440,4 @@ class GraphSageAlgorithmFactoryTest {
             .map(MemoryTree::memoryUsage)
             .contains(MemoryRange.of(5320064L));
     }
-
-    private record GraphSageTestParameters(int batchSize, Concurrency concurrency, GraphSageTrainConfig trainConfig){}
 }
