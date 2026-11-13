@@ -31,6 +31,7 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -107,6 +108,13 @@ public record TokenElementIdentifierMap<T extends ElementIdentifier>(IntObjectMa
                 this.mappings.put(key, new ArrayList<>());
             }
             this.mappings.get(key).add(value);
+        }
+
+        public void put(int key, Collection<T> value) {
+            if (!this.mappings.containsKey(key)) {
+                this.mappings.put(key, new ArrayList<>());
+            }
+            this.mappings.get(key).addAll(value);
         }
 
         public TokenElementIdentifierMap<T> build() {

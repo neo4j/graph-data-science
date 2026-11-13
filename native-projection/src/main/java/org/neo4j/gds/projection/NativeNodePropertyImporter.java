@@ -23,7 +23,7 @@ import com.carrotsearch.hppc.IntObjectHashMap;
 import com.carrotsearch.hppc.IntObjectMap;
 import com.carrotsearch.hppc.LongObjectHashMap;
 import com.carrotsearch.hppc.LongObjectMap;
-import com.carrotsearch.hppc.cursors.IntObjectCursor;
+import com.carrotsearch.hppc.ObjectIntMap;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.PropertyMapping;
 import org.neo4j.gds.PropertyMappings;
@@ -286,7 +286,7 @@ public final class NativeNodePropertyImporter {
             TokenElementIdentifierMap<NodeLabel> labelsByLabelId,
             Map<String, Integer> propertyIds
         ) {
-            var labelIdByLabel = LabelIdByLabel.create(labelsByLabelId.mappings());
+            var labelIdByLabel = LabelIdByLabel.create(labelsByLabelId.elementToTokenMap());
 
             var instance = new BuildersByLabelIdAndPropertyId();
             buildersByLabel.forEach((labelIdentifier, builders) -> {
@@ -343,24 +343,18 @@ public final class NativeNodePropertyImporter {
 
     static final class LabelIdByLabel {
 
-        static LabelIdByLabel create(IntObjectMap<List<NodeLabel>> mapping) {
-            var instance = new LabelIdByLabel();
-            for (IntObjectCursor<List<NodeLabel>> cursor : mapping) {
-                for (NodeLabel label : cursor.value) {
-                    instance.labelIdByLabel.put(label, cursor.key);
-                }
-            }
-            return instance;
+        static LabelIdByLabel create(ObjectIntMap<NodeLabel> map) {
+            return new LabelIdByLabel(map);
         }
 
-        private final Map<NodeLabel, Integer> labelIdByLabel;
+        private final ObjectIntMap<NodeLabel> labelIdByLabel;
 
         int get(NodeLabel label) {
             return labelIdByLabel.get(label);
         }
 
-        private LabelIdByLabel() {
-            labelIdByLabel = new HashMap<>();
+        private LabelIdByLabel(ObjectIntMap<NodeLabel> labelIdByLabel) {
+            this.labelIdByLabel = labelIdByLabel;
         }
     }
 }

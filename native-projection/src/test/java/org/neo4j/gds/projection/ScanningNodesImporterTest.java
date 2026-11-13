@@ -19,12 +19,11 @@
  */
 package org.neo4j.gds.projection;
 
-import com.carrotsearch.hppc.IntObjectHashMap;
-import com.carrotsearch.hppc.IntObjectMap;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.TokenElementIdentifierMap;
 
 import java.util.List;
 import java.util.Map;
@@ -42,10 +41,10 @@ class ScanningNodesImporterTest {
         var dimFromNodeAndRelCount = GraphDimensions.of(19, 33);
         assertThat(ScanningNodesImporter.availableNodeLabelsFromDimensions(dimFromNodeAndRelCount)).isEmpty();
 
-        IntObjectMap<List<NodeLabel>> emptyTokenNodeLabel = new IntObjectHashMap<>();
+        var emptyTokenNodeLabelMap = TokenElementIdentifierMap.builderForNodeLabelTokenMap().build();
         var dimFromNodeAndRelCountButEmptyTokenNodeLabelMapping = GraphDimensions.builder()
             .nodeCount(19).relationshipCounts(Map.of(RelationshipType.ALL_RELATIONSHIPS, 33L))
-            .tokenNodeLabelMapping(emptyTokenNodeLabel).build();
+            .tokenNodeLabelMapping(emptyTokenNodeLabelMap).build();
         assertThat(ScanningNodesImporter.availableNodeLabelsFromDimensions(
             dimFromNodeAndRelCountButEmptyTokenNodeLabelMapping)).isEmpty();
     }
@@ -58,10 +57,10 @@ class ScanningNodesImporterTest {
         var dimFromNodeAndRelCount = GraphDimensions.of(19, 33);
         assertThat(ScanningNodesImporter.starNodeLabelMappings(dimFromNodeAndRelCount)).isEmpty();
 
-        IntObjectMap<List<NodeLabel>> emptyTokenNodeLabel = new IntObjectHashMap<>();
+        var emptyTokenNodeLabelMap = TokenElementIdentifierMap.builderForNodeLabelTokenMap().build();
         var dimFromNodeAndRelCountButEmptyTokenNodeLabelMapping = GraphDimensions.builder()
             .nodeCount(19).relationshipCounts(Map.of(RelationshipType.ALL_RELATIONSHIPS, 33L))
-            .tokenNodeLabelMapping(emptyTokenNodeLabel).build();
+            .tokenNodeLabelMapping(emptyTokenNodeLabelMap).build();
         assertThat(ScanningNodesImporter.starNodeLabelMappings(
             dimFromNodeAndRelCountButEmptyTokenNodeLabelMapping)).isEmpty();
     }
@@ -69,10 +68,10 @@ class ScanningNodesImporterTest {
     @Test
     void shouldComputeExistingAvailableNodeLabelsFromDimensionsWithNodeLabel() {
         var label = NodeLabel.of("Hej");
-        var mapping = new IntObjectHashMap<List<NodeLabel>>();
-        mapping.put(1, List.of(label));
+        var tokenNodeLabelMapBuilder = TokenElementIdentifierMap.builderForNodeLabelTokenMap();
+        tokenNodeLabelMapBuilder.put(1, label);
         var dim = GraphDimensions.builder()
-            .tokenNodeLabelMapping(mapping)
+            .tokenNodeLabelMapping(tokenNodeLabelMapBuilder.build())
             .nodeCount(1)
             .build();
         assertThat(ScanningNodesImporter.availableNodeLabelsFromDimensions(dim)).containsExactly(label);
@@ -84,12 +83,12 @@ class ScanningNodesImporterTest {
         var label1 = NodeLabel.of("Hej");
         var label2 = NodeLabel.of("Missing");
         var label3 = NodeLabel.of("Då");
-        var mapping = new IntObjectHashMap<List<NodeLabel>>();
-        mapping.put(0, labels);
-        mapping.put(NO_SUCH_LABEL, List.of(label2));
-        mapping.put(1,  List.of(label1, label2));
+        var tokenNodeLabelMapBuilder = TokenElementIdentifierMap.builderForNodeLabelTokenMap();
+        tokenNodeLabelMapBuilder.put(0, labels);
+        tokenNodeLabelMapBuilder.put(NO_SUCH_LABEL, List.of(label2));
+        tokenNodeLabelMapBuilder.put(1,  List.of(label1, label2));
         var dim = GraphDimensions.builder()
-            .tokenNodeLabelMapping(mapping)
+            .tokenNodeLabelMapping(tokenNodeLabelMapBuilder.build())
             .nodeCount(1)
             .build();
         assertThat(ScanningNodesImporter.availableNodeLabelsFromDimensions(dim))
@@ -102,12 +101,12 @@ class ScanningNodesImporterTest {
         var label1 = NodeLabel.of("Hej");
         var label2 = NodeLabel.of("Missing");
         var label3 = NodeLabel.of("Då");
-        var mapping = new IntObjectHashMap<List<NodeLabel>>();
-        mapping.put(0, labels);
-        mapping.put(NO_SUCH_LABEL, List.of(label2));
-        mapping.put(1,  List.of(label1, label2));
+        var tokenNodeLabelMapBuilder = TokenElementIdentifierMap.builderForNodeLabelTokenMap();
+        tokenNodeLabelMapBuilder.put(0, labels);
+        tokenNodeLabelMapBuilder.put(NO_SUCH_LABEL, List.of(label2));
+        tokenNodeLabelMapBuilder.put(1,  List.of(label1, label2));
         var dim = GraphDimensions.builder()
-            .tokenNodeLabelMapping(mapping)
+            .tokenNodeLabelMapping(tokenNodeLabelMapBuilder.build())
             .nodeCount(1)
             .build();
         assertThat(ScanningNodesImporter.availableNodeLabelsFromDimensions(dim))
@@ -116,18 +115,18 @@ class ScanningNodesImporterTest {
 
     @Test
     void shouldHaveCorrectAvailableNodeLabels() {
-        IntObjectMap<List<NodeLabel>> tokenNodeLabelMap = new IntObjectHashMap<>();
+        var tokenNodeLabelMapBuilder = TokenElementIdentifierMap.builderForNodeLabelTokenMap();
         var labelA = NodeLabel.of("A");
         var labelB = NodeLabel.of("B");
         var labelD = NodeLabel.of("D");
         var labelC = NodeLabel.of("C");
-        tokenNodeLabelMap.put(0, List.of(labelA, labelB));
-        tokenNodeLabelMap.put(1, List.of(labelC, labelB));
-        tokenNodeLabelMap.put(2, List.of(labelA, labelB, labelD));
+        tokenNodeLabelMapBuilder.put(0, List.of(labelA, labelB));
+        tokenNodeLabelMapBuilder.put(1, List.of(labelC, labelB));
+        tokenNodeLabelMapBuilder.put(2, List.of(labelA, labelB, labelD));
 
         var dimensions = GraphDimensions.builder()
             .nodeCount(103)
-            .tokenNodeLabelMapping(tokenNodeLabelMap)
+            .tokenNodeLabelMapping(tokenNodeLabelMapBuilder.build())
             .build();
 
         assertThat(ScanningNodesImporter.availableNodeLabelsFromDimensions(dimensions))
@@ -136,20 +135,20 @@ class ScanningNodesImporterTest {
 
     @Test
     void shouldHaveStarLabelMapping() {
-        IntObjectMap<List<NodeLabel>> tokenNodeLabelMap = new IntObjectHashMap<>();
+        var tokenNodeLabelMapBuilder = TokenElementIdentifierMap.builderForNodeLabelTokenMap();
         var labelA = NodeLabel.of("A");
         var labelB = NodeLabel.of("B");
         var labelD = NodeLabel.of("D");
         var labelC = NodeLabel.of("C");
         var starLabel = NodeLabel.of("Star");
-        tokenNodeLabelMap.put(-1, List.of(starLabel, labelA));
-        tokenNodeLabelMap.put(0, List.of(labelA, labelB));
-        tokenNodeLabelMap.put(1, List.of(labelC, labelB));
-        tokenNodeLabelMap.put(2, List.of(labelA, labelB, labelD));
+        tokenNodeLabelMapBuilder.put(-1, List.of(starLabel, labelA));
+        tokenNodeLabelMapBuilder.put(0, List.of(labelA, labelB));
+        tokenNodeLabelMapBuilder.put(1, List.of(labelC, labelB));
+        tokenNodeLabelMapBuilder.put(2, List.of(labelA, labelB, labelD));
 
         var dimensions = GraphDimensions.builder()
             .nodeCount(19)
-            .tokenNodeLabelMapping(tokenNodeLabelMap)
+            .tokenNodeLabelMapping(tokenNodeLabelMapBuilder.build())
             .build();
 
         assertThat(ScanningNodesImporter.starNodeLabelMappings(dimensions)).containsExactlyInAnyOrder(labelA, starLabel);

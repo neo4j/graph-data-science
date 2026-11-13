@@ -19,13 +19,11 @@
  */
 package org.neo4j.gds.projection;
 
-import com.carrotsearch.hppc.IntObjectHashMap;
-import com.carrotsearch.hppc.IntObjectMap;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.TokenElementIdentifierMap;
 
-import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -40,10 +38,10 @@ public class ScanningRelationshipsImporterTest {
         var dimWithNodeAndRelCount = GraphDimensions.of(19, 33);
         assertThat(ScanningRelationshipsImporter.relationshipTypeTokenMapping(dimWithNodeAndRelCount)).isEmpty();
 
-        IntObjectMap<List<RelationshipType>> emptyTokenRelationshipType = new IntObjectHashMap<>();
+        var emptyTokenRelationshipTypeMap = TokenElementIdentifierMap.builderForRelationshipTypeTokenMap().build();
         var dimFromNodeAndRelCountButEmptyTokenRelationshipTypeMapping = GraphDimensions.builder()
             .nodeCount(19).relationshipCounts(Map.of(RelationshipType.ALL_RELATIONSHIPS, 33L))
-            .tokenRelationshipTypeMapping(emptyTokenRelationshipType).build();
+            .tokenRelationshipTypeMapping(emptyTokenRelationshipTypeMap).build();
         assertThat(ScanningRelationshipsImporter.relationshipTypeTokenMapping(
             dimFromNodeAndRelCountButEmptyTokenRelationshipTypeMapping)).isEmpty();
     }
@@ -51,10 +49,11 @@ public class ScanningRelationshipsImporterTest {
     @Test
     void shouldComputeExistingRelationshipTypeTokensFromDimensionsWithRelationshipType() {
         var type = RelationshipType.of("Hej");
-        var mapping = new IntObjectHashMap<List<RelationshipType>>();
-        mapping.put(1, List.of(type));
+        var builder = TokenElementIdentifierMap.builderForRelationshipTypeTokenMap();
+        builder.put(1, type);
+        var tokenRelationshipTypeMap = builder.build();
         var dim = GraphDimensions.builder()
-            .tokenRelationshipTypeMapping(mapping)
+            .tokenRelationshipTypeMapping(tokenRelationshipTypeMap)
             .nodeCount(1)
             .build();
         var r = ScanningRelationshipsImporter.relationshipTypeTokenMapping(dim);

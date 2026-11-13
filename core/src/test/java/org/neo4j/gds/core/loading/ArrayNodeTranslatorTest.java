@@ -19,14 +19,13 @@
  */
 package org.neo4j.gds.core.loading;
 
-import com.carrotsearch.hppc.IntObjectHashMap;
-import com.carrotsearch.hppc.IntObjectMap;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.TokenElementIdentifierMap;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.mem.MemoryRange;
 import org.neo4j.gds.mem.MemoryTree;
@@ -35,7 +34,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
-import static java.util.Collections.singletonList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -86,23 +84,22 @@ class ArrayNodeTranslatorTest {
             memRec.memoryUsage()
         );
 
-
-        IntObjectMap<List<NodeLabel>> labelTokenNodeLabelMappings = new IntObjectHashMap<>();
-        labelTokenNodeLabelMappings.put(1, singletonList(NodeLabel.of("A")));
+        var tokenNodeLabelMapBuilder = TokenElementIdentifierMap.builderForNodeLabelTokenMap();
+        tokenNodeLabelMapBuilder.put(1, NodeLabel.of("A"));
 
         dimensions = GraphDimensions.builder()
             .nodeCount(100L)
             .nodeIdCapacityEstimate(100L)
-            .tokenNodeLabelMapping(labelTokenNodeLabelMappings)
+            .tokenNodeLabelMapping(tokenNodeLabelMapBuilder.build())
             .build();
         memRec = ArrayNodeTranslator.memoryEstimation().estimate(dimensions, concurrency);
         assertEquals(MemoryRange.of(48L + 840L + 32832L + 56L), memRec.memoryUsage());
 
-        labelTokenNodeLabelMappings.put(2, Arrays.asList(NodeLabel.of("A"), NodeLabel.of("B")));
+        tokenNodeLabelMapBuilder.put(2, Arrays.asList(NodeLabel.of("A"), NodeLabel.of("B")));
         dimensions = GraphDimensions.builder()
             .nodeCount(100L)
             .nodeIdCapacityEstimate(100L)
-            .tokenNodeLabelMapping(labelTokenNodeLabelMappings)
+            .tokenNodeLabelMapping(tokenNodeLabelMapBuilder.build())
             .build();
         memRec = ArrayNodeTranslator.memoryEstimation().estimate(dimensions, concurrency);
         assertEquals(MemoryRange.of(48L + 840L + 32832L + 112L), memRec.memoryUsage());

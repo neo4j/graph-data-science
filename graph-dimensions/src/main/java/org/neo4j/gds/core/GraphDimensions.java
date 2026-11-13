@@ -19,14 +19,12 @@
  */
 package org.neo4j.gds.core;
 
-import com.carrotsearch.hppc.IntObjectMap;
 import org.jetbrains.annotations.Nullable;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
 
 import java.util.Collection;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -157,9 +155,7 @@ public record GraphDimensions(
         public Builder relationshipCounts(Map<RelationshipType, Long> v) { this.relationshipCounts = v; return this; }
         public Builder highestRelationshipId(long v) { this.highestRelationshipId = v; return this; }
         public Builder tokenNodeLabelMapping(TokenElementIdentifierMap<NodeLabel> v) { this.tokenNodeLabelMap = v; return this; }
-        public Builder tokenNodeLabelMapping(IntObjectMap<List<NodeLabel>> v) { this.tokenNodeLabelMap = new TokenElementIdentifierMap<>(v, ANY_LABEL); return this; }
         public Builder tokenRelationshipTypeMapping(TokenElementIdentifierMap<RelationshipType> v) { this.tokenRelationshipTypeMap = v; return this; }
-        public Builder tokenRelationshipTypeMapping(IntObjectMap<List<RelationshipType>> v) { this.tokenRelationshipTypeMap = new TokenElementIdentifierMap<>(v, ANY_RELATIONSHIP_TYPE); return this; }
         public Builder nodePropertyTokens(Map<String, Integer> v) { this.nodePropertyTokens = v; return this; }
         public Builder nodePropertyDimensions(DimensionsMap v) { this.nodePropertyDimensions = v; return this; }
         public Builder relationshipPropertyTokens(Map<String, Integer> v) { this.relationshipPropertyTokens = v; return this; }
