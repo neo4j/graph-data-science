@@ -83,8 +83,23 @@ public final class InternalReadOps {
         private org.neo4j.internal.id.IdType dynamicNodeType = null;
 
         BlockFormat() {
+            // Newer Neo4j versions moved the block storage engine's id types out of the
+            // enterprise-only `com.neo4j` package into the community `org.neo4j` package
+            // (see neo4j/neo4j#41310, "Move block format into community edition").
+            // Try the new location first, then fall back to the legacy enterprise
+            // package locations so that we stay compatible with older Neo4j versions.
+            if (!resolve("org.neo4j.internal.blockformat")) {
+                resolve("com.neo4j.internal.blockformat");
+            }
+        }
+
+        /**
+         * Attempts to resolve the block format id types from the given package.
+         * Returns {@code true} if both {@code nodeType} and {@code dynamicNodeType} were found.
+         */
+        private boolean resolve(String blockFormatPackage) {
             try {
-                var blockIdType = Class.forName("com.neo4j.internal.blockformat.BlockIdType");
+                var blockIdType = Class.forName(blockFormatPackage + ".BlockIdType");
                 if (!blockIdType.isInterface()) {
                     var blockTypes = Objects.requireNonNull(blockIdType.getEnumConstants());
                     for (Object blockType : blockTypes) {
@@ -95,7 +110,7 @@ public final class InternalReadOps {
                         }
                     }
                 } else {
-                    blockIdType = Class.forName("com.neo4j.internal.blockformat.BlockStoreIdType");
+                    blockIdType = Class.forName(blockFormatPackage + ".BlockStoreIdType");
                     var blockTypes = Objects.requireNonNull(blockIdType.getEnumConstants());
                     for (Object blockType : blockTypes) {
                         var type = (Enum<?>) blockType;
@@ -105,7 +120,9 @@ public final class InternalReadOps {
                         }
                     }
                 }
+                return this.nodeType != null && this.dynamicNodeType != null;
             } catch (ClassNotFoundException | NullPointerException | ClassCastException ignored) {
+                return false;
             }
         }
     }
