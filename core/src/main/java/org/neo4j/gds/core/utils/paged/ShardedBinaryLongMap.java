@@ -61,7 +61,7 @@ public final class ShardedBinaryLongMap {
     // A block is a range of BLOCK_SIZE consecutive intermediate values,
     // reserved by a shard from a global counter, one block at a time.
     // Note: Must be a power of 2.
-    private static final int BLOCK_SIZE = 64;
+    static final int BLOCK_SIZE = 64;
     // log2(BLOCK_SIZE): localIndex >>> LOG_BLOCK_SIZE is the block index within a shard.
     private static final int LOG_BLOCK_SIZE = Integer.numberOfTrailingZeros(BLOCK_SIZE);
     // A chunk stores the raw bytes of KEYS_PER_CHUNK keys back to back.
