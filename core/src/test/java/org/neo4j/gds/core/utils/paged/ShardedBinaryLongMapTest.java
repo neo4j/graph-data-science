@@ -22,7 +22,6 @@ package org.neo4j.gds.core.utils.paged;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 
 import java.nio.charset.StandardCharsets;
@@ -43,7 +42,7 @@ class ShardedBinaryLongMapTest {
 
     @Test
     void emptyMap() {
-        var map = builder(1).build();
+        var map = builder().build();
 
         assertThat(map.size()).isZero();
         assertThatThrownBy(() -> map.getKey(0)).isInstanceOf(IndexOutOfBoundsException.class);
@@ -54,7 +53,7 @@ class ShardedBinaryLongMapTest {
     @Test
     void addSingleKey() {
         byte[] originalId = bytes("foobar");
-        var builder = builder(1);
+        var builder = builder();
         long intermediateId = builder.add(originalId);
         assertThat(intermediateId).isGreaterThanOrEqualTo(0);
         var map = builder.build();
@@ -67,7 +66,7 @@ class ShardedBinaryLongMapTest {
 
     @Test
     void getKeyRejectsOutOfRangeValues() {
-        var builder = builder(1);
+        var builder = builder();
         builder.add(bytes("foo"));
         var map = builder.build();
 
@@ -77,7 +76,7 @@ class ShardedBinaryLongMapTest {
 
     @Test
     void addExistingKeyReturnsEncodedIntermediateValue() {
-        var builder = builder(1);
+        var builder = builder();
         long first = builder.add(bytes("foo"));
         // equal content, different array instance
         long second = builder.add(bytes("foo"));
@@ -89,7 +88,7 @@ class ShardedBinaryLongMapTest {
 
     @Test
     void getValueMissesOnNonEmptyMap() {
-        var builder = builder(1);
+        var builder = builder();
         builder.add(bytes("foo"));
         var map = builder.build();
 
@@ -102,7 +101,7 @@ class ShardedBinaryLongMapTest {
     @Test
     void addCopiesKeyBytes() {
         byte[] key = bytes("foo");
-        var builder = builder(1);
+        var builder = builder();
         long intermediate = builder.add(key);
         // importers reuse their buffers
         Arrays.fill(key, (byte) 'x');
@@ -116,7 +115,7 @@ class ShardedBinaryLongMapTest {
 
     @Test
     void getKeyReturnsCopy() {
-        var builder = builder(1);
+        var builder = builder();
         builder.add(bytes("foo"));
         var map = builder.build();
 
@@ -134,7 +133,7 @@ class ShardedBinaryLongMapTest {
             {0}, {0, 0}, {0, 0, 0},
             {(byte) 0xFF}, {(byte) 0xFF, 0}, {0, (byte) 0xFF},
         };
-        var builder = builder(1);
+        var builder = builder();
         long[] intermediates = new long[keys.length];
         for (int i = 0; i < keys.length; i++) {
             intermediates[i] = builder.add(keys[i]);
@@ -156,7 +155,7 @@ class ShardedBinaryLongMapTest {
     @Test
     void addAndGetWithOffset() {
         byte[] buffer = bytes("xxfooyy");
-        var builder = builder(1);
+        var builder = builder();
         long intermediate = builder.add(buffer, 2, 3);
         var map = builder.build();
 
@@ -172,7 +171,7 @@ class ShardedBinaryLongMapTest {
     @Test
     void rejectsOutOfBoundsRanges() {
         byte[] buffer = bytes("foo");
-        var builder = builder(1);
+        var builder = builder();
 
         assertThatThrownBy(() -> builder.add(buffer, 1, 3)).isInstanceOf(IndexOutOfBoundsException.class);
         assertThatThrownBy(() -> builder.add(buffer, -1, 2)).isInstanceOf(IndexOutOfBoundsException.class);
@@ -186,7 +185,7 @@ class ShardedBinaryLongMapTest {
 
     @Test
     void rejectsEmptyKey() {
-        var builder = builder(1);
+        var builder = builder();
 
         assertThatThrownBy(() -> builder.add(new byte[0]))
             .isInstanceOf(IllegalArgumentException.class)
@@ -199,7 +198,7 @@ class ShardedBinaryLongMapTest {
     void acceptsKeyOfMaxLength() {
         byte[] key = new byte[MAX_KEY_LENGTH];
         Arrays.fill(key, (byte) 'k');
-        var builder = builder(1);
+        var builder = builder();
         long intermediate = builder.add(key);
         var map = builder.build();
 
@@ -210,7 +209,7 @@ class ShardedBinaryLongMapTest {
 
     @Test
     void rejectsKeyLongerThanMaxLength() {
-        var builder = builder(1);
+        var builder = builder();
 
         assertThatThrownBy(() -> builder.add(new byte[MAX_KEY_LENGTH + 1]))
             .isInstanceOf(IllegalArgumentException.class)
@@ -225,7 +224,7 @@ class ShardedBinaryLongMapTest {
         // starts with the bytes of an existing key
         byte[] stored = new byte[MAX_KEY_LENGTH];
         Arrays.fill(stored, (byte) 'k');
-        var builder = builder(1);
+        var builder = builder();
         builder.add(stored);
         var map = builder.build();
 
@@ -245,8 +244,8 @@ class ShardedBinaryLongMapTest {
 
     @ParameterizedTest
     @ValueSource(ints = {1, 4})
-    void manyKeysGetDenseValues(int concurrency) {
-        var builder = builder(concurrency);
+    void manyKeysGetDenseValues() {
+        var builder = builder();
         long[] intermediates = new long[MANY_KEYS];
         for (int i = 0; i < MANY_KEYS; i++) {
             intermediates[i] = builder.add(key(i));
@@ -262,7 +261,7 @@ class ShardedBinaryLongMapTest {
     void concurrentAddsOfOverlappingKeys() {
         int threads = 4;
         int keyCount = 1 << 18;
-        var builder = builder(threads);
+        var builder = builder();
         long[][] results = new long[threads][keyCount];
 
         // every thread adds every key, starting at a different offset,
@@ -320,8 +319,8 @@ class ShardedBinaryLongMapTest {
         assertThat(seen.cardinality()).isEqualTo(intermediates.length);
     }
 
-    private static ShardedBinaryLongMap.Builder builder(int concurrency) {
-        return ShardedBinaryLongMap.builder(new Concurrency(concurrency));
+    private static ShardedBinaryLongMap.Builder builder() {
+        return ShardedBinaryLongMap.builder();
     }
 
     private static byte[] key(int i) {
