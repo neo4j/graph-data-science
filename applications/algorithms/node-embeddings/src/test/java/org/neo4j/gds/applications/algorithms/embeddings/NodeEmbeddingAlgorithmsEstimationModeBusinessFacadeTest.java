@@ -24,8 +24,10 @@ import org.eclipse.collections.api.tuple.primitive.LongLongPair;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.TokenElementIdentifierMap;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.embeddings.graphsage.GraphSageHelper;
 import org.neo4j.gds.embeddings.graphsage.algo.ActivationFunctionType;
@@ -41,6 +43,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import static java.util.stream.Collectors.toList;
@@ -494,10 +497,14 @@ class NodeEmbeddingAlgorithmsEstimationModeBusinessFacadeTest {
         }
 
         GraphDimensions dimensions() {
+            var labelTokenMapBuilder = TokenElementIdentifierMap
+                .builderForNodeLabelTokenMap();
+            IntStream.range(0, labelCount).forEach(i ->
+                labelTokenMapBuilder.put(i, NodeLabel.of(""+i)));
             return GraphDimensions
                 .builder()
                 .nodeCount(nodeCount)
-                .estimationNodeLabelCount(labelCount)
+                .tokenNodeLabelMapping(labelTokenMapBuilder.build())
                 .build();
         }
 

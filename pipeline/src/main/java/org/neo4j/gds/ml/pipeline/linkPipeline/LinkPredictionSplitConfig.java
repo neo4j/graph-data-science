@@ -175,10 +175,8 @@ public interface LinkPredictionSplitConfig extends ToMapConvertible {
 
     @Configuration.Ignore
     default GraphDimensions expectedGraphDimensions(GraphDimensions baseDim, String targetRelType) {
-        var expectedSetSizes = expectedSetSizes(baseDim
-            .relationshipCounts()
-            .getOrDefault(RelationshipType.of(targetRelType), baseDim.relCountUpperBound())
-        );
+        var expectedSetSizes = expectedSetSizes(baseDim.relationshipCount()
+            .upperBoundFor(RelationshipType.of(targetRelType)));
 
         return GraphDimensions.builder()
             .nodeCount(baseDim.nodeCount())

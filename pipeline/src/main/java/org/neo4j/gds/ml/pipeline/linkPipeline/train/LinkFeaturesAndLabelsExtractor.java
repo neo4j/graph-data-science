@@ -20,8 +20,8 @@
 package org.neo4j.gds.ml.pipeline.linkPipeline.train;
 
 import org.apache.commons.lang3.mutable.MutableLong;
-import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
 import org.neo4j.gds.mem.Estimate;
@@ -40,7 +40,6 @@ import org.neo4j.gds.ml.pipeline.linkPipeline.LinkFeatureStep;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.ToLongFunction;
@@ -55,19 +54,19 @@ final class LinkFeaturesAndLabelsExtractor {
 
     static MemoryEstimation estimate(
         MemoryRange fudgedLinkFeatureDim,
-        ToLongFunction<Map<RelationshipType, Long>> relSetSizeExtractor,
+        ToLongFunction<GraphDimensions> relSetSizeExtractor,
         String setDesc
     ) {
         return MemoryEstimations
             .builder()
             .rangePerGraphDimension(setDesc + " relationship features", (graphDim, threads) -> fudgedLinkFeatureDim
                 .apply(Estimate::sizeOfDoubleArray)
-                .times(relSetSizeExtractor.applyAsLong(graphDim.relationshipCounts()))
+                .times(relSetSizeExtractor.applyAsLong(graphDim))
                 .add(Estimate.sizeOfInstance(HugeObjectArray.class)))
             .perGraphDimension(
                 setDesc + " relationship targets",
                 (graphDim, threads) -> MemoryRange.of(
-                    HugeIntArray.memoryEstimation(relSetSizeExtractor.applyAsLong(graphDim.relationshipCounts()))
+                    HugeIntArray.memoryEstimation(relSetSizeExtractor.applyAsLong(graphDim))
                 )
             ).build();
     }

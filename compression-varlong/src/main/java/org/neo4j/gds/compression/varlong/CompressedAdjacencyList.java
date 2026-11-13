@@ -51,9 +51,7 @@ public final class CompressedAdjacencyList implements AdjacencyList {
         return MemoryEstimations.setup(
             "", dimensions -> {
                 long nodeCount = dimensions.nodeCount();
-                long relCountForType = dimensions
-                    .relationshipCounts()
-                    .getOrDefault(relationshipType, dimensions.relCountUpperBound());
+                long relCountForType = dimensions.relationshipCount().upperBoundFor(relationshipType);
                 long relCount = undirected ? relCountForType * 2 : relCountForType;
                 long avgDegree = (nodeCount > 0) ? ceilDiv(relCount, nodeCount) : 0L;
                 return CompressedAdjacencyList.adjacencyListEstimation(avgDegree, nodeCount);

@@ -26,14 +26,13 @@ import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.config.GraphProjectConfig;
 import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.RequestCorrelationId;
+import org.neo4j.gds.core.TokenElementIdentifierMap;
 import org.neo4j.gds.mem.MemoryEstimation;
 import org.neo4j.gds.projection.GraphProjectFromStoreConfig;
 import org.neo4j.gds.projection.GraphStoreFactorySupplier;
 
 import java.util.Collections;
-import java.util.Set;
 
-import static java.util.function.Predicate.isEqual;
 import static org.neo4j.gds.RelationshipType.ALL_RELATIONSHIPS;
 import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
@@ -59,17 +58,18 @@ public class FictitiousGraphStoreLoader implements GraphStoreCreator {
 
     @Override
     public GraphDimensions graphDimensions() {
-        var labelCount = 0;
-
+        var nodeLabelTokenMapBuilder = TokenElementIdentifierMap.builderForNodeLabelTokenMap();
         if (graphProjectConfig() instanceof GraphProjectFromStoreConfig storeConfig) {
-            Set<NodeLabel> nodeLabels = storeConfig.nodeProjections().projections().keySet();
-            labelCount = nodeLabels.stream().allMatch(isEqual(NodeLabel.ALL_NODES)) ? 0 : nodeLabels.size();
+            int ix = 0;
+            for (var label : storeConfig.nodeProjections().projections().keySet()) {
+                nodeLabelTokenMapBuilder.put(label == NodeLabel.ALL_NODES ? -1 : ix++, label);
+            }
         }
 
         return GraphDimensions.builder()
             .nodeCount(graphProjectConfig().nodeCount())
             .nodeIdCapacityEstimate(graphProjectConfig().nodeCount())
-            .estimationNodeLabelCount(labelCount)
+            .tokenNodeLabelMapping(nodeLabelTokenMapBuilder.build())
             .relationshipCounts(Collections.singletonMap(ALL_RELATIONSHIPS, graphProjectConfig().relationshipCount()))
             .relCountUpperBound(Math.max(graphProjectConfig().relationshipCount(), 0))
             .build();

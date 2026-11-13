@@ -318,12 +318,12 @@ public final class LinkPredictionTrain {
             .max("Features and labels", List.of(
                 LinkFeaturesAndLabelsExtractor.estimate(
                     fudgedLinkFeatureDim,
-                    relCounts -> relCounts.get(splitConfig.trainRelationshipType()),
+                    dimensions -> dimensions.relationshipCount().upperBoundFor(splitConfig.trainRelationshipType()),
                     "Train"
                 ),
                 LinkFeaturesAndLabelsExtractor.estimate(
                     fudgedLinkFeatureDim,
-                    relCounts -> relCounts.get(splitConfig.testRelationshipType()),
+                    dimensions -> dimensions.relationshipCount().upperBoundFor(splitConfig.testRelationshipType()),
                     "Test"
                 )
             ))
@@ -369,7 +369,7 @@ public final class LinkPredictionTrain {
                 "Cross-Validation splitting",
                 StratifiedKFoldSplitter.memoryEstimation(
                     splitConfig.validationFolds(),
-                    dim -> dim.relationshipCounts().get(splitConfig.trainRelationshipType())
+                    dim -> dim.relationshipCount().upperBoundFor(splitConfig.trainRelationshipType())
                 )
             )
             .add(maxEstimationOverModelCandidates)
@@ -393,7 +393,7 @@ public final class LinkPredictionTrain {
             "Training", dim ->
                 ClassifierTrainerFactory.memoryEstimation(
                     trainerConfig,
-                    unused -> dim.relationshipCounts().get(splitConfig.trainRelationshipType()),
+                    unused -> dim.relationshipCount().upperBoundFor(splitConfig.trainRelationshipType()),
                     2,
                     linkFeatureDimension,
                     true
@@ -407,9 +407,7 @@ public final class LinkPredictionTrain {
             .perGraphDimension(
                 "Sorted probabilities",
                 (dim, threads) -> {
-                    long trainSetSize = dim
-                        .relationshipCounts()
-                        .get(splitConfig.trainRelationshipType());
+                    long trainSetSize = dim.relationshipCount().upperBoundFor(splitConfig.trainRelationshipType());
                     return MemoryRange.of(SignedProbabilities.estimateMemory(trainSetSize));
                 }
             ).build();

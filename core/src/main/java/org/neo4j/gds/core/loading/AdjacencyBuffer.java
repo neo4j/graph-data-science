@@ -77,9 +77,7 @@ public final class AdjacencyBuffer {
     ) {
         return MemoryEstimations.setup("", (dimensions, concurrency) -> {
             long nodeCount = dimensions.nodeCount();
-            long relCountForType = dimensions
-                .relationshipCounts()
-                .getOrDefault(relationshipType, dimensions.relCountUpperBound());
+            long relCountForType = dimensions.relationshipCount().upperBoundFor(relationshipType);
             long relCount = undirected ? relCountForType * 2 : relCountForType;
             long avgDegree = (nodeCount > 0) ? ceilDiv(relCount, nodeCount) : 0L;
             return memoryEstimation(avgDegree, nodeCount, propertyCount, concurrency);

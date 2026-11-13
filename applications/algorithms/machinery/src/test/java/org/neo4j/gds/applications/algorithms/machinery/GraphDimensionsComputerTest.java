@@ -83,9 +83,9 @@ class GraphDimensionsComputerTest {
 
         assertThat(dimensions.nodeCount()).isEqualTo(100L);
         assertThat(dimensions.relCountUpperBound()).isEqualTo(200L);
-        assertThat(dimensions.relationshipCounts()).containsEntry(type1, 150L);
-        assertThat(dimensions.relationshipCounts()).containsEntry(type2, 150L);
-        assertThat(dimensions.relationshipCounts()).containsEntry(RelationshipType.ALL_RELATIONSHIPS, 200L);
+        assertThat(dimensions.relationshipCount().upperBoundFor(type1)).isEqualTo(150L);
+        assertThat(dimensions.relationshipCount().upperBoundFor(type2)).isEqualTo(150L);
+        assertThat(dimensions.relationshipCount().upperBoundFor(RelationshipType.ALL_RELATIONSHIPS)).isEqualTo(200L);
 
         assertThat(dimensions.relationshipPropertyTokens()).containsKeys("weight", "also-weight");
         assertThat(dimensions.relationshipPropertyTokens()).containsValues(0, 1);

@@ -164,8 +164,8 @@ class GraphDimensionsReaderTest extends BaseTest {
             RelationshipType.of("KNOWS"),
             RelationshipType.of("LIVES_IN")
         );
-        assertThat(dimensions.relationshipCounts().get(RelationshipType.of("KNOWS"))).isEqualTo(1L);
-        assertThat(dimensions.relationshipCounts().get(RelationshipType.of("LIVES_IN"))).isEqualTo(2L);
+        assertThat(dimensions.relationshipCount().upperBoundFor(RelationshipType.of("KNOWS"))).isEqualTo(1L);
+        assertThat(dimensions.relationshipCount().upperBoundFor(RelationshipType.of("LIVES_IN"))).isEqualTo(2L);
     }
 
     @Test
