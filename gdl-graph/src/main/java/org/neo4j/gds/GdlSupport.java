@@ -50,6 +50,25 @@ public final class GdlSupport {
         return new GdlBuilder().gdl(gdl).build();
     }
 
+    public static StringIdTestGraph fromGdlWithStringIds(String gdl) {
+        var gdlFactory = gdlFactory(
+            gdl,
+            "graph",
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty(),
+            true
+        );
+        var graphStore = gdlFactory.build();
+        var graph = graphStore.getUnion();
+        var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
+
+        return new StringIdTestGraph(graph, nodeTranslator, "graph");
+    }
+
     public static TestGraphWithIdFunctions fromGdlWithIdFunctions(String gdl) {
         return fromGdlWithIdFunctions(gdl, Orientation.NATURAL);
     }
@@ -206,6 +225,30 @@ public final class GdlSupport {
         Optional<Boolean> indexInverse,
         Optional<String> idMapBuilderType
     ) {
+        return gdlFactory(
+            gdl,
+            graphName,
+            orientation,
+            aggregation,
+            idSupplier,
+            databaseId,
+            indexInverse,
+            idMapBuilderType,
+            false
+        );
+    }
+
+    private static @NonNull GdlFactory gdlFactory(
+        String gdl,
+        String graphName,
+        Optional<Orientation> orientation,
+        Optional<Aggregation> aggregation,
+        Optional<LongSupplier> idSupplier,
+        Optional<DatabaseId> databaseId,
+        Optional<Boolean> indexInverse,
+        Optional<String> idMapBuilderType,
+        boolean usesStringIds
+    ) {
         Objects.requireNonNull(gdl);
 
         var config = GraphProjectFromGdlConfigImpl.builder()
@@ -222,6 +265,7 @@ public final class GdlSupport {
             .graphProjectConfig(config)
             .databaseId(databaseId.orElse(DATABASE_ID))
             .idMapBuilderType(idMapBuilderType)
+            .usesStringIds(usesStringIds)
             .build();
     }
 

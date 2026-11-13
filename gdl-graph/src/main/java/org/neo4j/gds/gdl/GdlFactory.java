@@ -47,6 +47,8 @@ import org.neo4j.gds.core.loading.Capabilities;
 import org.neo4j.gds.core.loading.RelationshipImportResult;
 import org.neo4j.gds.core.loading.RelationshipImportResultBuilder;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
+import org.neo4j.gds.core.loading.LazyByteArrayNodeTranslatorBuilder;
+import org.neo4j.gds.core.loading.construction.NodeLabelToken;
 import org.neo4j.gds.core.loading.construction.NodeLabelTokens;
 import org.neo4j.gds.core.loading.construction.PropertyValues;
 import org.neo4j.gds.core.loading.construction.RelationshipsBuilder;
@@ -58,6 +60,7 @@ import org.neo4j.gds.transaction.EmptyTransactionContext;
 import org.neo4j.gds.values.GdsValue;
 import org.neo4j.gds.values.primitive.PrimitiveValues;
 import org.s1ck.gdl.GDLHandler;
+import org.s1ck.gdl.model.Edge;
 import org.s1ck.gdl.model.Element;
 import org.s1ck.gdl.model.Vertex;
 import org.s1ck.gdl.model.values.DoubleVectorLiteral;
@@ -66,6 +69,7 @@ import org.s1ck.gdl.model.values.VectorLiteral;
 import org.s1ck.gdl.utils.ContinuousId;
 
 import java.lang.reflect.Array;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -83,6 +87,8 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
     private final GDLHandler gdlHandler;
     private final DatabaseInfo databaseInfo;
     private final String idMapBuilderType;
+    private final boolean usesStringIds;
+    private final Map<Long, String> vertexVariables;
 
     public static GdlFactory of(String gdlGraph) {
         return builder().gdlGraph(gdlGraph).build();
@@ -105,7 +111,8 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
         Optional<GraphProjectFromGdlConfig> graphProjectConfig,
         Optional<LongSupplier> nodeIdFunction,
         Optional<Capabilities> graphCapabilities,
-        Optional<String> idMapBuilderType
+        Optional<String> idMapBuilderType,
+        Optional<Boolean> usesStringIds
     ) {
         var config = graphProjectConfig.orElseGet(
             () -> GraphProjectFromGdlConfigImpl.builder()
@@ -144,7 +151,8 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
             graphDimensions,
             databaseInfo,
             capabilities,
-            idMapBuilderType.orElse(NodeTranslator.NO_TYPE)
+            idMapBuilderType.orElse(NodeTranslator.NO_TYPE),
+            usesStringIds.orElse(false)
         );
     }
 
@@ -156,7 +164,8 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
         GraphDimensions graphDimensions,
         DatabaseInfo databaseInfo,
         Capabilities capabilities,
-        String idMapBuilderType
+        String idMapBuilderType,
+        boolean usesStringIds
     ) {
         super(
             graphProjectConfig,
@@ -171,6 +180,12 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
         this.databaseInfo = databaseInfo;
 
         this.idMapBuilderType = idMapBuilderType;
+        this.usesStringIds = usesStringIds;
+        this.vertexVariables = new HashMap<>();
+        if (usesStringIds) {
+            gdlHandler.getVertexCache(true, true)
+                .forEach((variable, vertex) -> this.vertexVariables.put(vertex.getId(), variable));
+        }
     }
 
     public long nodeId(String variable) {
@@ -207,6 +222,14 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
     }
 
     private org.neo4j.gds.core.loading.Nodes loadNodes() {
+        if (usesStringIds) {
+            return loadNodesWithStringIds();
+        } else {
+            return loadNodesWithLongIds();
+        }
+    }
+
+    private org.neo4j.gds.core.loading.Nodes loadNodesWithLongIds() {
         var nodesBuilder = GraphFactory.initNodesBuilder()
             .maxOriginalId(dimensions.highestNodeId().orElseThrow())
             .nodeCount(gdlHandler.getVertices().size())
@@ -216,29 +239,49 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
             .propertyInfo(GraphFactory.PropertyInfo.withState(graphProjectConfig.propertyState()))
             .build();
 
-        gdlHandler.getVertices().forEach(vertex -> {
-            var labels = vertex.getLabels();
-            if (labels.contains(NodeLabel.ALL_NODES.name())) {
-                labels = labels
-                    .stream()
-                    .filter(label -> !NodeLabel.ALL_NODES.name().equals(label))
-                    .collect(Collectors.toList());
-            }
-
-            Map<String, GdsValue> propertyValues = new HashMap<>();
-            vertex.getProperties()
-                .forEach(
-                    (propertyKey, propertyValue) -> propertyValues.put(propertyKey, convertProperty(propertyValue))
-                );
-
-            nodesBuilder.addNode(
-                vertex.getId(),
-                NodeLabelTokens.of(labels),
-                PropertyValues.of(propertyValues)
-            );
-        });
+        gdlHandler.getVertices().forEach(vertex -> nodesBuilder.addNode(
+            vertex.getId(),
+            nodeLabels(vertex),
+            nodeProperties(vertex)
+        ));
 
         return nodesBuilder.build();
+    }
+
+    private org.neo4j.gds.core.loading.Nodes loadNodesWithStringIds() {
+        var nodesBuilder = new LazyByteArrayNodeTranslatorBuilder(
+            new Concurrency(1),
+            true,
+            true,
+            graphProjectConfig.propertyState()
+        );
+
+        gdlHandler.getVertexCache(true, true).forEach((variable, vertex) -> nodesBuilder.addNodeWithProperties(
+            variable.getBytes(StandardCharsets.UTF_8),
+            nodeProperties(vertex),
+            nodeLabels(vertex)
+        ));
+
+        var result = nodesBuilder.build();
+        return new org.neo4j.gds.core.loading.Nodes(result.schema(), result.nodeStore(), result.propertyStore());
+    }
+
+    private static NodeLabelToken nodeLabels(Vertex vertex) {
+        var labels = vertex.getLabels();
+        if (labels.contains(NodeLabel.ALL_NODES.name())) {
+            labels = labels
+                .stream()
+                .filter(label -> !NodeLabel.ALL_NODES.name().equals(label))
+                .collect(Collectors.toList());
+        }
+        return NodeLabelTokens.of(labels);
+    }
+
+    private static PropertyValues nodeProperties(Vertex vertex) {
+        Map<String, GdsValue> propertyValues = new HashMap<>();
+        vertex.getProperties()
+            .forEach((propertyKey, propertyValue) -> propertyValues.put(propertyKey, convertProperty(propertyValue)));
+        return PropertyValues.of(propertyValues);
     }
 
     @NotNull
@@ -323,7 +366,11 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
         var propertyKeysByRelType = propertyKeysByRelType();
         var relationshipBuilders = createRelationshipBuilders(nodeStore, propertyKeysByRelType);
 
-        importRelationships(propertyKeysByRelType, relationshipBuilders);
+        if (usesStringIds) {
+            importRelationshipsWithStringIds(propertyKeysByRelType, relationshipBuilders, nodeStore);
+        } else {
+            importRelationshipsWithLongIds(propertyKeysByRelType, relationshipBuilders);
+        }
 
         var builder = RelationshipImportResultBuilder.builder();
         relationshipBuilders.forEach(
@@ -362,7 +409,7 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
         return propertyKeysByRelType;
     }
 
-    private void importRelationships(
+    private void importRelationshipsWithLongIds(
         Map<RelationshipType, List<String>> propertyKeysByRelType,
         Map<RelationshipType, RelationshipsBuilder> relationshipBuilders
     ) {
@@ -371,24 +418,55 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
                 var relType = RelationshipType.of(edge.getLabel());
                 var relationshipsBuilder = relationshipBuilders.get(relType);
                 var propertyKeys = propertyKeysByRelType.get(relType);
+                var source = edge.getSourceVertexId();
+                var target = edge.getTargetVertexId();
 
                 if (propertyKeys.isEmpty()) {
-                    relationshipsBuilder.add(edge.getSourceVertexId(), edge.getTargetVertexId());
+                    relationshipsBuilder.add(source, target);
                 } else if (propertyKeys.size() == 1) {
-                    relationshipsBuilder.add(
-                        edge.getSourceVertexId(),
-                        edge.getTargetVertexId(),
-                        gdsValue(edge, propertyKeys.get(0), edge.getProperties().get(propertyKeys.get(0)))
-                    );
+                    relationshipsBuilder.add(source, target, relationshipProperty(edge, propertyKeys.get(0)));
                 } else {
-                    var values = propertyKeys
-                        .stream()
-                        .map(key -> gdsValue(edge, key, edge.getProperties().get(key)))
-                        .mapToDouble(d -> d)
-                        .toArray();
-                    relationshipsBuilder.add(edge.getSourceVertexId(), edge.getTargetVertexId(), values);
+                    relationshipsBuilder.add(source, target, relationshipProperties(edge, propertyKeys));
                 }
             });
+    }
+
+    private void importRelationshipsWithStringIds(
+        Map<RelationshipType, List<String>> propertyKeysByRelType,
+        Map<RelationshipType, RelationshipsBuilder> relationshipBuilders,
+        NodeStore nodeStore
+    ) {
+        gdlHandler.getEdges()
+            .forEach(edge -> {
+                var relType = RelationshipType.of(edge.getLabel());
+                var relationshipsBuilder = relationshipBuilders.get(relType);
+                var propertyKeys = propertyKeysByRelType.get(relType);
+                var source = mappedNodeId(nodeStore, edge.getSourceVertexId());
+                var target = mappedNodeId(nodeStore, edge.getTargetVertexId());
+
+                if (propertyKeys.isEmpty()) {
+                    relationshipsBuilder.addFromInternal(source, target);
+                } else if (propertyKeys.size() == 1) {
+                    relationshipsBuilder.addFromInternal(source, target, relationshipProperty(edge, propertyKeys.get(0)));
+                } else {
+                    relationshipsBuilder.addFromInternal(source, target, relationshipProperties(edge, propertyKeys));
+                }
+            });
+    }
+
+    private double relationshipProperty(Edge edge, String propertyKey) {
+        return gdsValue(edge, propertyKey, edge.getProperties().get(propertyKey));
+    }
+
+    private double[] relationshipProperties(Edge edge, List<String> propertyKeys) {
+        return propertyKeys
+            .stream()
+            .mapToDouble(key -> relationshipProperty(edge, key))
+            .toArray();
+    }
+
+    private long mappedNodeId(NodeStore nodeStore, long vertexId) {
+        return nodeStore.nodeTranslator().toMappedNodeId(vertexVariables.get(vertexId).getBytes(StandardCharsets.UTF_8));
     }
 
     @NotNull
