@@ -248,6 +248,9 @@ public final class ShardedBinaryLongMap {
      * the global block ids reserved by the shard.
      * <p>
      * A key's local index is its insertion ordinal within the shard.
+     * <p>
+     * All mutable state is guarded by the shard's monitor ({@code synchronized} on the shard),
+     * see {@link #getOrAdd(byte[], int, int, int)}.
      */
     static final class Shard {
         // Global block id counter, shared by all shards of a builder.
@@ -277,7 +280,8 @@ public final class ShardedBinaryLongMap {
          * If the key is absent, it is appended and assigned a new intermediate value.
          * If the key is present, {@code -(intermediate value) - 1} is returned.
          * <p>
-         * Must be called while holding the shard's lock.
+         * The method is thread-safe: it holds the shard's monitor for the whole
+         * lookup, including table growth, key append and block reservation.
          *
          * @param bytes  bytes containing the key
          * @param offset key offset within bytes
@@ -285,7 +289,7 @@ public final class ShardedBinaryLongMap {
          * @param fp     fingerprint of the key
          * @return intermediate value, or {@code -(intermediate value) - 1} if present
          */
-        long getOrAdd(byte[] bytes, int offset, int length, int fp) {
+        synchronized long getOrAdd(byte[] bytes, int offset, int length, int fp) {
             // make space if needed
             if (size + 1 > TABLE_GROWTH_THRESHOLD * this.slots.length) {
                 this.slots = growSlots(this.slots);
