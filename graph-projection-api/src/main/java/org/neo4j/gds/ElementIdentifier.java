@@ -20,7 +20,6 @@
 package org.neo4j.gds;
 
 import org.jetbrains.annotations.NotNull;
-import org.neo4j.gds.utils.StringFormatting;
 
 import java.util.Objects;
 
@@ -60,9 +59,14 @@ public abstract class ElementIdentifier implements Comparable<ElementIdentifier>
 
     @Override
     public String toString() {
-        return formatWithLocale("%s{" +
-               "name='" + name + '\'' +
-               '}', this.getClass().getSimpleName());
+        return formatWithLocale(
+            "%s{" +
+                "name='" +
+                name +
+                '\'' +
+                '}',
+            this.getClass().getSimpleName()
+        );
     }
 
     @Override

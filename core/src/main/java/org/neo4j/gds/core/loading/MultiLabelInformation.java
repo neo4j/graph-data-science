@@ -70,21 +70,28 @@ public final class MultiLabelInformation implements LabelInformation {
     }
 
     @Override
-    public MultiLabelInformation filter(Collection<NodeLabel> nodeLabels, long filteredNodeCount, NodeIdMapper toFilteredNodeId) {
+    public MultiLabelInformation filter(
+        Collection<NodeLabel> nodeLabels,
+        long filteredNodeCount,
+        NodeIdMapper toFilteredNodeId
+    ) {
         var labelInformation = nodeLabels
             .stream()
-            .collect(Collectors.toMap(
-                nodeLabel -> nodeLabel,
-                nodeLabel -> {
-                    var rootBitSet = this.labelInformation.get(nodeLabel);
-                    var filteredBitSet = new BitSet(filteredNodeCount);
-                    var iterator = rootBitSet.iterator();
-                    for (long rootId = iterator.nextSetBit(); rootId != BitSetIterator.NO_MORE; rootId = iterator.nextSetBit()) {
-                        filteredBitSet.set(toFilteredNodeId.map(rootId));
+            .collect(
+                Collectors.toMap(
+                    nodeLabel -> nodeLabel,
+                    nodeLabel -> {
+                        var rootBitSet = this.labelInformation.get(nodeLabel);
+                        var filteredBitSet = new BitSet(filteredNodeCount);
+                        var iterator = rootBitSet.iterator();
+                        for (long rootId = iterator.nextSetBit(); rootId != BitSetIterator.NO_MORE; rootId = iterator
+                            .nextSetBit()) {
+                            filteredBitSet.set(toFilteredNodeId.map(rootId));
+                        }
+                        return filteredBitSet;
                     }
-                    return filteredBitSet;
-                }
-            ));
+                )
+            );
 
         return new MultiLabelInformation(labelInformation, filteredNodeCount);
     }
@@ -175,11 +182,13 @@ public final class MultiLabelInformation implements LabelInformation {
             .filter(label -> !labelInformation.containsKey(label))
             .collect(Collectors.toList());
         if (!invalidLabels.isEmpty()) {
-            throw new IllegalArgumentException(formatWithLocale(
-                "Specified labels %s do not correspond to any of the node projections %s.",
-                invalidLabels,
-                availableNodeLabels()
-            ));
+            throw new IllegalArgumentException(
+                formatWithLocale(
+                    "Specified labels %s do not correspond to any of the node projections %s.",
+                    invalidLabels,
+                    availableNodeLabels()
+                )
+            );
         }
     }
 
@@ -215,12 +224,13 @@ public final class MultiLabelInformation implements LabelInformation {
             Collection<NodeLabel> availableNodeLabels,
             Collection<NodeLabel> starNodeLabelMappings
         ) {
-            var nodeLabelBitSetMap = availableNodeLabels.stream().collect(
-                Collectors.toConcurrentMap(
-                    nodeLabel -> nodeLabel,
-                    ignored -> HugeAtomicGrowingBitSet.create(expectedCapacity)
-                )
-            );
+            var nodeLabelBitSetMap = availableNodeLabels.stream()
+                .collect(
+                    Collectors.toConcurrentMap(
+                        nodeLabel -> nodeLabel,
+                        ignored -> HugeAtomicGrowingBitSet.create(expectedCapacity)
+                    )
+                );
             return new Builder(expectedCapacity, nodeLabelBitSetMap, starNodeLabelMappings);
         }
 
@@ -259,9 +269,9 @@ public final class MultiLabelInformation implements LabelInformation {
 
             if (labelInformation.isEmpty() && starNodeLabelMappings.isEmpty()) {
                 return LabelInformationBuilders.allNodes().build(nodeCount, mappedIdFn);
-            }
-            else if (labelInformation.size() == 1 && starNodeLabelMappings.isEmpty()) {
-                return LabelInformationBuilders.singleLabel(labelInformation.keySet().iterator().next()).build(nodeCount, mappedIdFn);
+            } else if (labelInformation.size() == 1 && starNodeLabelMappings.isEmpty()) {
+                return LabelInformationBuilders.singleLabel(labelInformation.keySet().iterator().next())
+                    .build(nodeCount, mappedIdFn);
             }
 
             // set the whole range for '*' projections
