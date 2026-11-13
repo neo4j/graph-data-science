@@ -53,6 +53,7 @@ public interface GraphDimensions {
     int IGNORE = -4;
 
     long nodeCount();
+    Optional<Long> nodeIdCapacityEstimate();
 
     static ImmutableGraphDimensions.Builder builder() {
         return ImmutableGraphDimensions.builder();

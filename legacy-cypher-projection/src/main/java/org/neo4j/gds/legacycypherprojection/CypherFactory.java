@@ -132,6 +132,7 @@ public final class CypherFactory extends CSRGraphStoreFactory<GraphProjectFromCy
                 .orElse(-1L),
             nodeEstimation.estimatedRows()
         );
+        Optional<Long> nodeIdCapacityEstimate = baseDimensions.map(GraphDimensions::nodeIdCapacityEstimate).orElse(Optional.empty());
         long nodeCount = Math.max(
             baseDimensions.map(GraphDimensions::nodeCount).orElse(-1L),
             nodeEstimation.estimatedRows()
@@ -143,6 +144,7 @@ public final class CypherFactory extends CSRGraphStoreFactory<GraphProjectFromCy
 
         GraphDimensions dim = dimBuilder
             .highestPossibleNodeCount(highestPossibleNodeCount)
+            .nodeIdCapacityEstimate(nodeIdCapacityEstimate)
             .nodeCount(nodeCount)
             .relCountUpperBound(relCountUpperBound)
             .build();

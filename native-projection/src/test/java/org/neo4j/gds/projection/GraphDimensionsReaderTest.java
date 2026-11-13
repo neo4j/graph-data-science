@@ -26,6 +26,7 @@ import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.TestSupport;
 import org.neo4j.gds.compat.GraphDatabaseApiProxy;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.GraphDimensionsHelpers;
 import org.neo4j.gds.extension.Neo4jGraph;
 import org.neo4j.gds.extension.Neo4jGraphExtension;
 import org.neo4j.internal.id.IdGeneratorFactory;
@@ -218,11 +219,11 @@ class GraphDimensionsReaderTest extends BaseTest {
     }
 
     @Test
-    void shouldReadHighestPossibleNodeCount() {
+    void shouldReadCapacityEstimation() {
         var transactionContext = TestSupport.fullAccessTransaction(db);
         var idGeneratorFactory = GraphDatabaseApiProxy.resolveDependency(db, IdGeneratorFactory.class);
 
-        var nodeLabelMappings = Map.of(NodeLabel.ALL_NODES, "*");
+        var nodeLabelMappings = Map.of(NodeLabel.of("Person"), "Person");
         var relationshipTypeMappings = Map.of(RelationshipType.ALL_RELATIONSHIPS, "*");
         var nodeProperties = Collections.<String>emptyList();
         var relationshipProperties = Collections.<String>emptyList();
@@ -238,6 +239,8 @@ class GraphDimensionsReaderTest extends BaseTest {
 
         GraphDimensions dimensions = reader.call();
 
-        assertThat(dimensions.highestPossibleNodeCount()).isGreaterThanOrEqualTo(dimensions.nodeCount());
+        assertThat(dimensions.nodeCount()).isEqualTo(2);
+        // Since we have more nodes than the Person nodes, the estimate should be higher than node count
+        assertThat(GraphDimensionsHelpers.estimateNodeIdCapacity(dimensions)).isGreaterThan(dimensions.nodeCount());
     }
 }

@@ -28,6 +28,7 @@ import org.neo4j.gds.collections.cursor.HugeCursor;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.hsa.HugeSparseCollections;
 import org.neo4j.gds.collections.hsa.HugeSparseLongArray;
+import org.neo4j.gds.core.GraphDimensionsHelpers;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
@@ -42,7 +43,7 @@ import java.util.stream.LongStream;
 
 /**
  * This is basically a long to int mapper. It sorts the id's in ascending order so its
- * guaranteed that there is no ID greater then nextGraphId / capacity
+ * guaranteed that there is no ID greater than nextGraphId / capacity
  */
 public class ArrayNodeTranslator implements FilterableNodeTranslator {
 
@@ -52,7 +53,7 @@ public class ArrayNodeTranslator implements FilterableNodeTranslator {
         .rangePerGraphDimension(
             "Mapping from Neo4j identifiers to internal identifiers",
             (dimensions, concurrency) -> HugeSparseCollections.estimateLong(
-                dimensions.highestPossibleNodeCount(),
+                GraphDimensionsHelpers.estimateNodeIdCapacity(dimensions),
                 dimensions.nodeCount()
             )
         )

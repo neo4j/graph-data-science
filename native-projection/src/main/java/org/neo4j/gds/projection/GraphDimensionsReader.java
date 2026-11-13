@@ -158,6 +158,7 @@ public final class GraphDimensionsReader extends StatementFunction<GraphDimensio
         return ImmutableGraphDimensions.builder()
             .nodeCount(finalNodeCount)
             .highestPossibleNodeCount(allNodesCount)
+            .nodeIdCapacityEstimate(allNodesCount)
             .relCountUpperBound(relCountUpperBound)
             .relationshipCounts(relationshipCounts)
             .highestRelationshipId(allRelationshipsCount)
