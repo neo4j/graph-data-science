@@ -70,8 +70,9 @@ public final class ShardedBinaryLongMap {
     private static final int KEYS_PER_CHUNK = 256;
     // log2(KEYS_PER_CHUNK): localIndex >>> LOG_KEYS_PER_CHUNK is the chunk index within a shard.
     private static final int LOG_KEYS_PER_CHUNK = Integer.numberOfTrailingZeros(KEYS_PER_CHUNK);
-    // Initial size of a chunk's data in bytes, assuming 8 bytes per key.
-    private static final int INITIAL_CHUNK_SIZE = KEYS_PER_CHUNK * 8;
+    // Initial size of the first chunk's data in bytes, assuming 8 bytes per key.
+    // Subsequent chunks are sized based on the previous chunks size.
+    private static final int DEFAULT_CHUNK_SIZE = KEYS_PER_CHUNK * 8;
 
     // Initial number of slots in a shard's table.
     // A slot stores the fingerprint and local index of a key.
@@ -341,12 +342,26 @@ public final class ShardedBinaryLongMap {
             // first key of a new chunk creates a new chunk
             if (indexInChunk == 0) {
                 this.chunks = ensureCapacity(this.chunks, chunkIndex + 1);
-                this.chunks[chunkIndex] = new KeyChunk(INITIAL_CHUNK_SIZE);
+                this.chunks[chunkIndex] = new KeyChunk(initialChunkSize(chunkIndex));
             }
             // insert into chunk
             this.chunks[chunkIndex].append(indexInChunk, bytes, offset, length);
 
             return localIndex;
+        }
+
+        /**
+         * Returns the initial data size in bytes for the chunk at the given index:
+         * the bytes used by the previous chunk, or the default for the first chunk.
+         * Assuming keys of similar length, the new chunk then rarely needs to grow.
+         *
+         * @param chunkIndex index of the chunk to create
+         * @return initial data size in bytes
+         */
+        int initialChunkSize(int chunkIndex) {
+            return chunkIndex == 0
+                ? DEFAULT_CHUNK_SIZE
+                : this.chunks[chunkIndex - 1].offsets[KEYS_PER_CHUNK];
         }
 
         /**
