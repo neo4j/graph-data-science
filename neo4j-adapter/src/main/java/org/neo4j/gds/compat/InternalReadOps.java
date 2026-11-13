@@ -83,27 +83,13 @@ public final class InternalReadOps {
         private org.neo4j.internal.id.IdType dynamicNodeType = null;
 
         BlockFormat() {
-            // Newest Neo4j versions moved the block storage engine's id types out of the
-            // enterprise-only `com.neo4j` package into the community `org.neo4j` package
-            // (see neo4j/neo4j#41310, "Move block format into community edition"). At that
-            // location, `BlockIdType` is always a sealed interface implemented by the
-            // `BlockStoreIdType` enum, so we know which shape to resolve without probing.
             if (!resolveFromInterface("org.neo4j.internal.blockformat")) {
-                // Older Neo4j versions used the legacy `com.neo4j` location. There,
-                // `BlockIdType` was originally the enum itself, before it became an
-                // interface implemented by `BlockStoreIdType` (the same shape as the new
-                // location above). Try both shapes to stay compatible with either.
                 if (!resolveFromEnum("com.neo4j.internal.blockformat")) {
                     resolveFromInterface("com.neo4j.internal.blockformat");
                 }
             }
         }
 
-        /**
-         * Resolves the block format id types assuming {@code BlockIdType} is itself the enum
-         * holding the id type constants (oldest Neo4j versions).
-         * Returns {@code true} if both {@code nodeType} and {@code dynamicNodeType} were found.
-         */
         private boolean resolveFromEnum(String blockFormatPackage) {
             try {
                 var blockIdType = Class.forName(blockFormatPackage + ".BlockIdType");
@@ -124,11 +110,6 @@ public final class InternalReadOps {
             }
         }
 
-        /**
-         * Resolves the block format id types assuming {@code BlockIdType} is an interface
-         * implemented by the {@code BlockStoreIdType} enum, which holds the id type constants.
-         * Returns {@code true} if both {@code nodeType} and {@code dynamicNodeType} were found.
-         */
         private boolean resolveFromInterface(String blockFormatPackage) {
             try {
                 var blockStoreIdType = Class.forName(blockFormatPackage + ".BlockStoreIdType");
