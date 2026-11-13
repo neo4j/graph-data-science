@@ -77,6 +77,15 @@ public final class NodesFilter {
             .concurrency(concurrency)
             .maxOriginalId(originalIdSpace.highestOriginalId())
             .hasLabelInformation(!inputGraphStore.nodeLabels().isEmpty())
+            // Reuse the input graph's id map implementation rather than letting it be picked
+            // generically. Cypher-projected graphs (and anything else backed by a sharded id
+            // map) may use original ids that are not small/dense native Neo4j ids - for example,
+            // ids from a Cypher projection sourced from a composite database are tagged with a
+            // graph-source identifier by Neo4j's fabric layer and can be far larger than the
+            // dense/bit id maps used by default are designed to handle. Keeping the same id map
+            // type guarantees the filtered graph can round-trip every original id the input graph
+            // could.
+            .idMapBuilderType(inputNodeTranslator.typeId())
             .build();
 
         var partitions = PartitionUtils
