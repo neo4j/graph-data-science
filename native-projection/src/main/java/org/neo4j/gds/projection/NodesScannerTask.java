@@ -37,7 +37,7 @@ public final class NodesScannerTask extends StatementAction implements RecordSca
 
     private final TerminationFlag terminationFlag;
     private final StoreScanner<NodeReference> scanner;
-    private final long highestPossibleNodeCount;
+    private final long maxOriginalId;
     private final LongSet labels;
     private final int taskIndex;
     private final ProgressTracker progressTracker;
@@ -50,7 +50,7 @@ public final class NodesScannerTask extends StatementAction implements RecordSca
         TransactionContext tx,
         TerminationFlag terminationFlag,
         StoreScanner<NodeReference> scanner,
-        long highestPossibleNodeCount,
+        long maxOriginalId,
         LongSet labels,
         int taskIndex,
         ProgressTracker progressTracker,
@@ -60,7 +60,7 @@ public final class NodesScannerTask extends StatementAction implements RecordSca
         super(tx);
         this.terminationFlag = terminationFlag;
         this.scanner = scanner;
-        this.highestPossibleNodeCount = highestPossibleNodeCount;
+        this.maxOriginalId = maxOriginalId;
         this.labels = labels;
         this.taskIndex = taskIndex;
         this.progressTracker = progressTracker;
@@ -78,7 +78,7 @@ public final class NodesScannerTask extends StatementAction implements RecordSca
         try (StoreScanner.ScanCursor<NodeReference> cursor = scanner.createCursor(transaction)) {
             var nodesBatchBuffer = BufferedNodeConsumer.of(
                 scanner.bufferSize(),
-                highestPossibleNodeCount,
+                maxOriginalId,
                 labels,
                 labels.size() > 1,
                 nodePropertyImporter != null
@@ -137,7 +137,7 @@ public final class NodesScannerTask extends StatementAction implements RecordSca
     public static RecordScannerTaskRunner.RecordScannerTaskFactory factory(
         TransactionContext tx,
         StoreScanner<NodeReference> scanner,
-        long highestPossibleNodeCount,
+        long maxOriginalId,
         LongSet labels,
         ProgressTracker progressTracker,
         NodeImporter nodeImporter,
@@ -147,7 +147,7 @@ public final class NodesScannerTask extends StatementAction implements RecordSca
         return new Factory(
             tx,
             scanner,
-            highestPossibleNodeCount,
+            maxOriginalId,
             labels,
             progressTracker,
             nodeImporter,
@@ -159,7 +159,7 @@ public final class NodesScannerTask extends StatementAction implements RecordSca
     static final class Factory implements RecordScannerTaskRunner.RecordScannerTaskFactory {
         private final TransactionContext tx;
         private final StoreScanner<NodeReference> scanner;
-        private final long highestPossibleNodeCount;
+        private final long maxOriginalId;
         private final LongSet labels;
         private final ProgressTracker progressTracker;
         private final NodeImporter nodeImporter;
@@ -169,7 +169,7 @@ public final class NodesScannerTask extends StatementAction implements RecordSca
         Factory(
             TransactionContext tx,
             StoreScanner<NodeReference> scanner,
-            long highestPossibleNodeCount,
+            long maxOriginalId,
             LongSet labels,
             ProgressTracker progressTracker,
             NodeImporter nodeImporter,
@@ -178,7 +178,7 @@ public final class NodesScannerTask extends StatementAction implements RecordSca
         ) {
             this.tx = tx;
             this.scanner = scanner;
-            this.highestPossibleNodeCount = highestPossibleNodeCount;
+            this.maxOriginalId = maxOriginalId;
             this.labels = labels;
             this.progressTracker = progressTracker;
             this.nodeImporter = nodeImporter;
@@ -192,7 +192,7 @@ public final class NodesScannerTask extends StatementAction implements RecordSca
                 tx,
                 terminationFlag,
                 scanner,
-                highestPossibleNodeCount,
+                maxOriginalId,
                 labels,
                 taskIndex,
                 progressTracker,

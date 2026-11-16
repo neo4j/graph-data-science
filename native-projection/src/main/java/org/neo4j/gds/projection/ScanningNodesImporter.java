@@ -69,7 +69,7 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
             .idMapBehavior()
             .create(
                 concurrency,
-                Optional.of(dimensions.highestPossibleNodeCount()),
+                dimensions.highestNodeId(),
                 Optional.of(dimensions.nodeCount())
             );
 
@@ -169,7 +169,7 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
         return NodesScannerTask.factory(
             transactionContext,
             storeScanner,
-            dimensions.highestPossibleNodeCount(),
+            dimensions.highestNodeId().orElseThrow(),
             dimensions.nodeLabelTokens(),
             progressTracker,
             nodeImporter,

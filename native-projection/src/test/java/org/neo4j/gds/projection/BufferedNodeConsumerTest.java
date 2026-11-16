@@ -39,7 +39,7 @@ class BufferedNodeConsumerTest {
 
     @Test
     void shouldIgnoreNodesThatAreOutOfBoundsOnOffer() {
-        var buffer = BufferedNodeConsumer.of(3, 43);
+        var buffer = BufferedNodeConsumer.of(3, 42);
 
         // within range
         buffer.offer(new TestNode(21));
@@ -57,7 +57,7 @@ class BufferedNodeConsumerTest {
     void shouldIgnoreNodesThatAreOutOfBoundsOnOfferWithLabelInformation() {
         var nodesBatchBuffer = BufferedNodeConsumer.of(
             3,
-            43,
+            42,
             LongHashSet.from(0),
             true,
             false

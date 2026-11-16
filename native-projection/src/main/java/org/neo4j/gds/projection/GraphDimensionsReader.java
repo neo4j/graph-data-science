@@ -145,6 +145,7 @@ public final class GraphDimensionsReader extends StatementFunction<GraphDimensio
         long finalNodeCount = labelTokenNodeLabelMappings.keys().contains(ANY_LABEL)
             ? allNodesCount
             : Math.min(nodeCount, allNodesCount);
+        long highestNodeId = InternalReadOps.getHighestNodeId(idGeneratorFactory);
 
         // TODO: this will double count relationships between distinct labels
         Map<RelationshipType, Long> relationshipCounts = getRelationshipCountsByType(
@@ -159,6 +160,7 @@ public final class GraphDimensionsReader extends StatementFunction<GraphDimensio
             .nodeCount(finalNodeCount)
             .highestPossibleNodeCount(allNodesCount)
             .nodeIdCapacityEstimate(allNodesCount)
+            .highestNodeId(highestNodeId)
             .relCountUpperBound(relCountUpperBound)
             .relationshipCounts(relationshipCounts)
             .highestRelationshipId(allRelationshipsCount)

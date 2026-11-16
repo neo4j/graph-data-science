@@ -54,6 +54,7 @@ public interface GraphDimensions {
 
     long nodeCount();
     Optional<Long> nodeIdCapacityEstimate();
+    Optional<Long> highestNodeId();
 
     static ImmutableGraphDimensions.Builder builder() {
         return ImmutableGraphDimensions.builder();
