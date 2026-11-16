@@ -239,11 +239,14 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
             .propertyInfo(GraphFactory.PropertyInfo.withState(graphProjectConfig.propertyState()))
             .build();
 
-        gdlHandler.getVertices().forEach(vertex -> nodesBuilder.addNode(
-            vertex.getId(),
-            nodeLabels(vertex),
-            nodeProperties(vertex)
-        ));
+        gdlHandler.getVertices()
+            .forEach(
+                vertex -> nodesBuilder.addNode(
+                    vertex.getId(),
+                    nodeLabels(vertex),
+                    nodeProperties(vertex)
+                )
+            );
 
         return nodesBuilder.build();
     }
@@ -256,11 +259,14 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
             graphProjectConfig.propertyState()
         );
 
-        gdlHandler.getVertexCache(true, true).forEach((variable, vertex) -> nodesBuilder.addNodeWithProperties(
-            variable.getBytes(StandardCharsets.UTF_8),
-            nodeProperties(vertex),
-            nodeLabels(vertex)
-        ));
+        gdlHandler.getVertexCache(true, true)
+            .forEach(
+                (variable, vertex) -> nodesBuilder.addNodeWithProperties(
+                    variable.getBytes(StandardCharsets.UTF_8),
+                    nodeProperties(vertex),
+                    nodeLabels(vertex)
+                )
+            );
 
         var result = nodesBuilder.build();
         return new org.neo4j.gds.core.loading.Nodes(result.schema(), result.nodeStore(), result.propertyStore());
@@ -447,7 +453,8 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
                 if (propertyKeys.isEmpty()) {
                     relationshipsBuilder.addFromInternal(source, target);
                 } else if (propertyKeys.size() == 1) {
-                    relationshipsBuilder.addFromInternal(source, target, relationshipProperty(edge, propertyKeys.get(0)));
+                    relationshipsBuilder
+                        .addFromInternal(source, target, relationshipProperty(edge, propertyKeys.get(0)));
                 } else {
                     relationshipsBuilder.addFromInternal(source, target, relationshipProperties(edge, propertyKeys));
                 }
@@ -466,7 +473,8 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
     }
 
     private long mappedNodeId(NodeStore nodeStore, long vertexId) {
-        return nodeStore.nodeTranslator().toMappedNodeId(vertexVariables.get(vertexId).getBytes(StandardCharsets.UTF_8));
+        return nodeStore.nodeTranslator()
+            .toMappedNodeId(vertexVariables.get(vertexId).getBytes(StandardCharsets.UTF_8));
     }
 
     @NotNull
