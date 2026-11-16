@@ -27,6 +27,7 @@ import org.neo4j.gds.RelationshipProjections;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.compat.InternalReadOps;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.NodeCount;
 import org.neo4j.gds.core.RelationshipCount;
 import org.neo4j.gds.core.TokenElementIdentifierMap;
 import org.neo4j.gds.transaction.TransactionContext;
@@ -130,8 +131,7 @@ public final class GraphDimensionsReader extends StatementFunction<GraphDimensio
         long highestNodeId = InternalReadOps.getHighestNodeId(idGeneratorFactory);
 
         return GraphDimensions.builder()
-            .nodeCount(nodeCount.value())
-            .nodeIdCapacityEstimate(nodeCount.highestPossibleValue())
+            .nodeCount(nodeCount)
             .highestNodeId(highestNodeId)
             .relationshipCount(new RelationshipCount(relCountUpperBound, relationshipCounts, allRelationshipsCount))
             .tokenNodeLabelMapping(labelTokenNodeLabelMappings)
@@ -175,7 +175,6 @@ public final class GraphDimensionsReader extends StatementFunction<GraphDimensio
         return propertyTokens;
     }
 
-    private record NodeCount(long value, long highestPossibleValue) {}
     private NodeCount getNodeCount(Read dataRead,  TokenElementIdentifierMap<NodeLabel> labelTokenNodeLabelMappings) {
         final long allNodesCount = InternalReadOps.getHighestPossibleNodeCount(idGeneratorFactory);
         long nodeCount = 0;

@@ -23,6 +23,7 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.GraphLoaderContext;
 import org.neo4j.gds.config.GraphProjectConfig;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.NodeCount;
 import org.neo4j.gds.core.RelationshipCount;
 import org.neo4j.gds.core.RequestCorrelationId;
 import org.neo4j.gds.core.TokenElementIdentifierMap;
@@ -59,10 +60,9 @@ public class FictitiousGraphStoreEstimationService implements GraphStoreEstimati
             }
         }
         return GraphDimensions.builder()
-            .nodeCount(graphProjectConfig.nodeCount())
-            .nodeIdCapacityEstimate(graphProjectConfig.nodeCount())
-            .tokenNodeLabelMapping(nodeLabelTokenMapBuilder.build())
+            .nodeCount(NodeCount.fromSingleValue(graphProjectConfig.nodeCount()))
             .relationshipCount(RelationshipCount.all(graphProjectConfig.relationshipCount()))
+            .tokenNodeLabelMapping(nodeLabelTokenMapBuilder.build())
             .build();
     }
 

@@ -35,6 +35,7 @@ import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.DefaultValue;
 import org.neo4j.gds.api.GraphLoaderContext;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.NodeCount;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
 import org.neo4j.gds.core.RelationshipCount;
 import org.neo4j.gds.core.RequestCorrelationId;
@@ -137,8 +138,7 @@ public final class CypherFactory extends CSRGraphStoreFactory<GraphProjectFromCy
         );
 
         GraphDimensions dim = dimBuilder
-            .nodeIdCapacityEstimate(nodeIdCapacityEstimate)
-            .nodeCount(nodeCount)
+            .nodeCount(new NodeCount(nodeCount, nodeIdCapacityEstimate))
             .relationshipCount(RelationshipCount.fromUpperBound(relCountUpperBound))
             .build();
 

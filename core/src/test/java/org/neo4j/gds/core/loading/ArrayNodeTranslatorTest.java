@@ -25,6 +25,7 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.nodes.NodeStore;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.NodeCount;
 import org.neo4j.gds.core.TokenElementIdentifierMap;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.mem.MemoryRange;
@@ -41,43 +42,27 @@ class ArrayNodeTranslatorTest {
 
     @Test
     void shouldComputeMemoryEstimation() {
-        GraphDimensions dimensions = GraphDimensions
-            .builder()
-            .nodeCount(0)
-            .nodeIdCapacityEstimate(0L)
-            .build();
+        GraphDimensions dimensions = GraphDimensions.of(0);
         var concurrency = new Concurrency(1);
         MemoryTree memRec = ArrayNodeTranslator.memoryEstimation().estimate(dimensions, concurrency);
         assertEquals(MemoryRange.of(48L + 40L + 40L), memRec.memoryUsage());
 
-        dimensions = GraphDimensions.builder().nodeCount(100L).nodeIdCapacityEstimate(100L).build();
+        dimensions = GraphDimensions.of(100L);
         memRec = ArrayNodeTranslator.memoryEstimation().estimate(dimensions, concurrency);
         assertEquals(MemoryRange.of(48L + 840L + 32832L), memRec.memoryUsage());
 
-        dimensions = GraphDimensions
-            .builder()
-            .nodeCount(1L)
-            .nodeIdCapacityEstimate(100_000_000_000L)
-            .build();
+        dimensions = GraphDimensions.of(new NodeCount(1L, 100_000_000_000L));
         memRec = ArrayNodeTranslator.memoryEstimation().estimate(dimensions, concurrency);
         assertEquals(MemoryRange.of(48L + 48L + 97_689_080L), memRec.memoryUsage());
 
-        dimensions = GraphDimensions
-            .builder()
-            .nodeCount(10_000_000L)
-            .nodeIdCapacityEstimate(100_000_000_000L)
-            .build();
+        dimensions = GraphDimensions.of(new NodeCount(10_000_000L, 100_000_000_000L));
         memRec = ArrayNodeTranslator.memoryEstimation().estimate(dimensions, concurrency);
         assertEquals(
             MemoryRange.of(48L + 80_000_040L + 177_714_824L, 48L + 80_000_040L + 327_937_656_296L),
             memRec.memoryUsage()
         );
 
-        dimensions = GraphDimensions
-            .builder()
-            .nodeCount(100_000_000L)
-            .nodeIdCapacityEstimate(100_000_000_000L)
-            .build();
+        dimensions = GraphDimensions.of(new NodeCount(100_000_000L, 100_000_000_000L));
         memRec = ArrayNodeTranslator.memoryEstimation().estimate(dimensions, concurrency);
         assertEquals(
             MemoryRange.of(48L + 800_000_040L + 898_077_656L, 48L + 800_000_040L + 800_488_297_688L),
@@ -88,8 +73,7 @@ class ArrayNodeTranslatorTest {
         tokenNodeLabelMapBuilder.put(1, NodeLabel.of("A"));
 
         dimensions = GraphDimensions.builder()
-            .nodeCount(100L)
-            .nodeIdCapacityEstimate(100L)
+            .nodeCount(NodeCount.fromSingleValue(100L))
             .tokenNodeLabelMapping(tokenNodeLabelMapBuilder.build())
             .build();
         memRec = ArrayNodeTranslator.memoryEstimation().estimate(dimensions, concurrency);
@@ -97,8 +81,7 @@ class ArrayNodeTranslatorTest {
 
         tokenNodeLabelMapBuilder.put(2, Arrays.asList(NodeLabel.of("A"), NodeLabel.of("B")));
         dimensions = GraphDimensions.builder()
-            .nodeCount(100L)
-            .nodeIdCapacityEstimate(100L)
+            .nodeCount(NodeCount.fromSingleValue(100L))
             .tokenNodeLabelMapping(tokenNodeLabelMapBuilder.build())
             .build();
         memRec = ArrayNodeTranslator.memoryEstimation().estimate(dimensions, concurrency);

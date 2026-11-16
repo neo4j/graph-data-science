@@ -29,6 +29,7 @@ import org.neo4j.gds.core.RelationshipCount;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.mem.MemoryTree;
 
+import java.util.Map;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -91,13 +92,13 @@ class LouvainMemoryEstimateDefinitionTest {
 
         GraphDimensions dimensionsWithoutProperties = dimensionsBuilder.build();
         GraphDimensions dimensionsWithOneProperty = dimensionsBuilder
-            .putRelationshipPropertyToken("foo", 1)
+            .relationshipPropertyTokens(Map.of("foo", 1))
             .build();
         GraphDimensions dimensionsWithTwoProperties = dimensionsBuilder
-            .putRelationshipPropertyToken("foo", 1)
-            .putRelationshipPropertyToken("bar", 1)
-            .build();
-
+            .relationshipPropertyTokens(Map.of(
+                "foo", 1,
+                "bar", 1
+            )).build();
 
         var estimationParameters = new LouvainMemoryEstimationParameters(
             1,

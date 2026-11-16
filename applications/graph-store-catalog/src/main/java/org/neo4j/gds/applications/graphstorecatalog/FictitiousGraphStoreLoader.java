@@ -25,6 +25,7 @@ import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.config.GraphProjectConfig;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.NodeCount;
 import org.neo4j.gds.core.RelationshipCount;
 import org.neo4j.gds.core.RequestCorrelationId;
 import org.neo4j.gds.core.TokenElementIdentifierMap;
@@ -65,10 +66,9 @@ public class FictitiousGraphStoreLoader implements GraphStoreCreator {
         }
 
         return GraphDimensions.builder()
-            .nodeCount(graphProjectConfig().nodeCount())
-            .nodeIdCapacityEstimate(graphProjectConfig().nodeCount())
-            .tokenNodeLabelMapping(nodeLabelTokenMapBuilder.build())
+            .nodeCount(NodeCount.fromSingleValue(graphProjectConfig().nodeCount()))
             .relationshipCount(RelationshipCount.all(graphProjectConfig().relationshipCount()))
+            .tokenNodeLabelMapping(nodeLabelTokenMapBuilder.build())
             .build();
     }
 
