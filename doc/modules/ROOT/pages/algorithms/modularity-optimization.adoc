@@ -340,12 +340,12 @@ ORDER BY name
 [opts="header"]
 |===
 | name      | communityId
-| "Alice"   | 3
+| "Alice"   | 4
 | "Bridget" | 1
 | "Charles" | 1
 | "Doug"    | 1
-| "Elton"   | 3
-| "Frank"   | 3
+| "Elton"   | 4
+| "Frank"   | 4
 |===
 --
 
