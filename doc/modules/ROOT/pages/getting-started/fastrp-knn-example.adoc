@@ -192,8 +192,8 @@ ORDER BY similarity DESCENDING, person1, person2
 [opts="header", caption=, title="Query result", cols="1,1,1"]
 |===
 | person1 | person2 | similarity
-| "Dan"   | "Elsa"  | 0.9866833091
-| "Elsa"  | "Dan"   | 0.9866833091
+| "Dan"   | "Elsa"  | 0.9866832495
+| "Elsa"  | "Dan"   | 0.9866832495
 | "Brie"  | "Matt"  | 0.9740184546
 | "Matt"  | "Brie"  | 0.9740184546
 | "Annie" | "Matt"  | 0.9724045992
@@ -202,7 +202,7 @@ ORDER BY similarity DESCENDING, person1, person2
 | "Brie"  | "Annie" | 0.9154552221
 | "Jeff"  | "Annie" | 0.8667784333
 | "Jeff"  | "Matt"  | 0.7591181397
-| "Dan"   | "Jeff"  | 0.6660436392
+| "Dan"   | "Jeff"  | 0.6660437584
 | "Elsa"  | "Jeff"  | 0.5712890029
 |===
 --
