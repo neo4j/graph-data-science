@@ -55,12 +55,20 @@ public interface NodeTranslator extends PartialNodeTranslator, OriginalIdSpace {
      */
     long toOriginalNodeId(long mappedNodeId);
 
+    default byte[] toOriginalNodeIdAsBytes(long mappedNodeId) {
+        throw new UnsupportedOperationException();
+    }
+
     /**
      * Maps an original node id to a mapped node id.
      * In case of nested id maps, the mapped node id
      * is always in the space of the innermost mapping.
      */
     long toMappedNodeId(long originalNodeId);
+
+    default long toMappedNodeId(byte[] originalId) {
+        throw new UnsupportedOperationException();
+    }
 
     /**
      * Returns true iff the Neo4j id is mapped, otherwise false.
