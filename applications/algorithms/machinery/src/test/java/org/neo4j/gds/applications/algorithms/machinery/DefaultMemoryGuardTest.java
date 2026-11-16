@@ -104,7 +104,7 @@ class DefaultMemoryGuardTest {
             memoryTracker
         );
 
-        doNothing().when(memoryTracker).tryToTrack("Mark", "labels everywhere", jobIdMock, 13L);
+        doNothing().when(memoryTracker).tryToReserve("Mark", "labels everywhere", jobIdMock, 13L);
         memoryGuard.assertAlgorithmCanRun(
             graphMock,
             graphStoreMock,
@@ -130,7 +130,7 @@ class DefaultMemoryGuardTest {
         );
 
         var memoryGuardException = new TotalMemoryReservationExceededException("foo", 7, 5);
-        doThrow(memoryGuardException).when(memoryTracker).tryToTrack(
+        doThrow(memoryGuardException).when(memoryTracker).tryToReserve(
             "Alice",
             "some other label",
             jobIdMock,
@@ -164,7 +164,7 @@ class DefaultMemoryGuardTest {
         );
 
         var memoryGuardException = new AvailableMemoryReservationExceededException("bar", 19, 15);
-        doThrow(memoryGuardException).when(memoryTracker).tryToTrack(
+        doThrow(memoryGuardException).when(memoryTracker).tryToReserve(
             "Bob",
             "yet another label",
             jobIdMock,

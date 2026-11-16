@@ -83,7 +83,7 @@ public final class DefaultMemoryGuard implements MemoryGuard {
                 return;
             }
 
-            memoryTracker.tryToTrack(user.getUsername(), label.asString(), requestConfiguration.jobId(), bytesToReserve);
+            memoryTracker.tryToReserve(user.getUsername(), label.asString(), requestConfiguration.jobId(), bytesToReserve);
 
         } catch (MemoryEstimationNotImplementedException e) {
             log.info("Memory usage estimate not available for " + label + ", skipping guard");

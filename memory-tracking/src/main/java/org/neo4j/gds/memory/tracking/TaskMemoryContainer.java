@@ -41,14 +41,18 @@ class TaskMemoryContainer {
         allocatedMemory.addAndGet(memoryAmount);
     }
 
-    long removeTask(StoredTask storedTask) {
-        var memPair = memoryInUse.getOrDefault(storedTask.user().getUsername(), new ConcurrentHashMap<>()).remove(storedTask.jobId());
+    long unreserve(String username, JobId jobId){
+        var memPair = memoryInUse.getOrDefault(username, new ConcurrentHashMap<>()).remove(jobId);
         if (memPair != null) {
             var mem = memPair.getRight();
             allocatedMemory.addAndGet(-mem);
             return mem;
         }
         return allocatedMemory.get();
+    }
+
+    long removeTask(StoredTask storedTask) {
+        return unreserve(storedTask.user().getUsername(), storedTask.jobId());
     }
 
     long taskReservedMemory() {

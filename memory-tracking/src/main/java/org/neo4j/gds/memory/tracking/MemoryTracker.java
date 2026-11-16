@@ -68,7 +68,7 @@ public final class MemoryTracker implements TaskStoreListener, GraphStoreAddedEv
         return initialMemory;
     }
 
-    public synchronized void tryToTrack(
+    public synchronized void tryToReserve(
         String username,
         String taskName,
         JobId jobId,
@@ -84,6 +84,10 @@ public final class MemoryTracker implements TaskStoreListener, GraphStoreAddedEv
             throw new AvailableMemoryReservationExceededException(taskName, memoryEstimate, availableMemory);
         }
         track(username, taskName, jobId, memoryEstimate);
+    }
+
+    public synchronized void unreserve(String username, JobId jobId){
+        taskMemoryContainer.unreserve(username, jobId);
     }
 
     public synchronized long availableMemory() {

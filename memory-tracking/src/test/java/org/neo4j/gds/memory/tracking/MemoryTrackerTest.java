@@ -206,7 +206,7 @@ class MemoryTrackerTest {
         var memoryTracker = new MemoryTracker(Log.noOpLog(), 100L);
 
         // Should not throw exception
-        memoryTracker.tryToTrack("alice", "task1", new JobId("job1"), 50L);
+        memoryTracker.tryToReserve("alice", "task1", new JobId("job1"), 50L);
 
         assertThat(memoryTracker.availableMemory()).isEqualTo(50L);
     }
@@ -216,7 +216,7 @@ class MemoryTrackerTest {
         var memoryTracker = new MemoryTracker(Log.noOpLog(), 100L);
 
         assertThatThrownBy(() ->
-            memoryTracker.tryToTrack("alice", "task1", new JobId("job1"), 150L)
+            memoryTracker.tryToReserve("alice", "task1", new JobId("job1"), 150L)
         ).isInstanceOf(TotalMemoryReservationExceededException.class)
             .hasFieldOrPropertyWithValue("bytesRequired", 150L)
             .hasFieldOrPropertyWithValue("bytesAvailable", 100L);
@@ -228,7 +228,7 @@ class MemoryTrackerTest {
         memoryTracker.track("alice", "task1", new JobId("job1"), 80L);
 
         assertThatThrownBy(() ->
-            memoryTracker.tryToTrack("bob", "task2", new JobId("job2"), 30L)
+            memoryTracker.tryToReserve("bob", "task2", new JobId("job2"), 30L)
         ).isInstanceOf(AvailableMemoryReservationExceededException.class)
             .hasFieldOrPropertyWithValue("bytesRequired", 30L)
             .hasFieldOrPropertyWithValue("bytesAvailable", 20L);
