@@ -54,6 +54,20 @@ final class RootMappedNodeTranslator implements NodeTranslator {
         return this.rootNodeTranslator.toOriginalNodeId(rootNodeMapping.toRootNodeId(mappedNodeId));
     }
 
+    @Override
+    public byte[] toOriginalNodeIdAsBytes(long mappedNodeId) {
+        return rootNodeTranslator.toOriginalNodeIdAsBytes(rootNodeMapping.toRootNodeId(mappedNodeId));
+    }
+
+    @Override
+    public long toMappedNodeId(byte[] originalNodeId) {
+        var rootNodeId = rootNodeTranslator.toMappedNodeId(originalNodeId);
+        if (rootNodeId == NOT_FOUND) {
+            return NOT_FOUND;
+        }
+        return rootNodeMapping.fromRootNodeId(rootNodeId);
+    }
+
     /**
      * If the original node id is not mapped by the root node translator, the lookup
      * must short-circuit to {@link NodeTranslator#NOT_FOUND}, which is not a valid

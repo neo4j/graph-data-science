@@ -39,6 +39,12 @@ public final class ShardedByteArrayNodeTranslator implements FilterableNodeTrans
         this.shardedMap = shardedMap;
     }
 
+    private static UnsupportedOperationException longIdsNotSupported() {
+        return new UnsupportedOperationException(
+            "String node ids have no long original id. Use the byte array variant of this method."
+        );
+    }
+
     @Override
     public String typeId() {
         return ShardedNodeTranslatorBuilder.ID;
@@ -56,7 +62,7 @@ public final class ShardedByteArrayNodeTranslator implements FilterableNodeTrans
 
     @Override
     public long toMappedNodeId(long originalNodeId) {
-        throw new UnsupportedOperationException();
+        throw longIdsNotSupported();
     }
 
     @Override
@@ -66,7 +72,7 @@ public final class ShardedByteArrayNodeTranslator implements FilterableNodeTrans
 
     @Override
     public long toOriginalNodeId(long mappedNodeId) {
-        throw new UnsupportedOperationException();
+        throw longIdsNotSupported();
     }
 
     @Override
@@ -76,7 +82,7 @@ public final class ShardedByteArrayNodeTranslator implements FilterableNodeTrans
 
     @Override
     public boolean containsOriginalId(long originalNodeId) {
-        throw new UnsupportedOperationException();
+        throw longIdsNotSupported();
     }
 
     @Override

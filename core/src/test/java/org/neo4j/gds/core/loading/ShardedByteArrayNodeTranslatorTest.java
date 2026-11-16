@@ -27,6 +27,7 @@ import org.neo4j.gds.core.utils.paged.ShardedByteArrayLongMap;
 import java.nio.charset.StandardCharsets;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ShardedByteArrayNodeTranslatorTest {
 
@@ -65,5 +66,20 @@ class ShardedByteArrayNodeTranslatorTest {
         var translator = translatorOf("a");
 
         assertThat(translator.toMappedNodeId(bytes("missing"))).isEqualTo(NodeTranslator.NOT_FOUND);
+    }
+
+    @Test
+    void longIdMethodsExplainThatStringIdsHaveNoLongId() {
+        var translator = translatorOf("a");
+
+        assertThatThrownBy(() -> translator.toOriginalNodeId(0))
+            .isInstanceOf(UnsupportedOperationException.class)
+            .hasMessageContaining("String node ids have no long original id");
+        assertThatThrownBy(() -> translator.toMappedNodeId(0L))
+            .isInstanceOf(UnsupportedOperationException.class)
+            .hasMessageContaining("String node ids have no long original id");
+        assertThatThrownBy(() -> translator.containsOriginalId(0L))
+            .isInstanceOf(UnsupportedOperationException.class)
+            .hasMessageContaining("String node ids have no long original id");
     }
 }

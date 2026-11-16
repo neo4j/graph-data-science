@@ -23,6 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.gdl.GdlFactory;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -118,5 +119,22 @@ class GdlSupportStringIdsTest {
 
         assertThat(filtered.nodeCount()).isEqualTo(2);
         assertThat(filtered.relationshipCount()).isEqualTo(0);
+    }
+
+    @Test
+    void readsOriginalIdsThroughTheTranslatorOfAFilteredGraph() {
+        var gdl = "(a:A)-->(b:A), (b)-->(c:B)";
+        var graphStore = GdlFactory.builder().gdlGraph(gdl).usesStringIds(true).build().build();
+        var filtered = graphStore.getGraph(NodeLabel.of("A"), RelationshipType.ALL_RELATIONSHIPS, Optional.empty());
+
+        var translator = graphStore.nodeTranslator(filtered.rootNodeMapping());
+
+        for (String variable : new String[]{"a", "b"}) {
+            var bytes = variable.getBytes(StandardCharsets.UTF_8);
+            var mapped = translator.toMappedNodeId(bytes);
+            assertThat(mapped).isBetween(0L, 1L);
+            assertThat(translator.toOriginalNodeIdAsBytes(mapped)).isEqualTo(bytes);
+        }
+        assertThat(translator.toMappedNodeId("c".getBytes(StandardCharsets.UTF_8))).isEqualTo(NodeTranslator.NOT_FOUND);
     }
 }
