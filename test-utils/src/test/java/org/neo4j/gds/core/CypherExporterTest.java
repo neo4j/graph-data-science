@@ -69,8 +69,8 @@ final class CypherExporterTest extends BaseTest {
                 "CREATE (n2:Label2)" + newLine +
                 "CREATE (n3)" + newLine +
                 "CREATE" + newLine +
-                "  (n0)-[:TYPE1 {property:1337.42}]->(n2)," + newLine +
                 "  (n0)-[:TYPE1 {bar:baz}]->(n1)," + newLine +
+                "  (n0)-[:TYPE1 {property:1337.42}]->(n2)," + newLine +
                 "  (n1)-[:TYPE2]->(n2)," + newLine +
                 "  (n2)-[:TYPE]->(n3);";
 

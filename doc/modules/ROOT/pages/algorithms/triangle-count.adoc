@@ -518,9 +518,9 @@ ORDER BY nodeA, nodeB, nodeC ASC
 [opts="header"]
 |===
 | nodeA      | nodeB | nodeC
-| "Michael"   | "Chris" | "Karin"
-| "Michael"   | "Mark"  | "Will"
+| "Michael"   | "Karin" | "Chris"
 | "Michael"   | "Will"  | "Chris"
+| "Michael"   | "Will"  | "Mark"
 |===
 --
 

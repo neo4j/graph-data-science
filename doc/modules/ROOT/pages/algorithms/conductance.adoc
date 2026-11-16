@@ -192,8 +192,8 @@ YIELD community, conductance
 [opts="header"]
 |===
 | community | conductance
-| 1         | 0.23076923076923078
-| 3         | 0.5
+| 2         | 0.5
+| 3         | 0.23076923076923078
 | 5         | 0.2
 |===
 --

@@ -227,14 +227,14 @@ RETURN nodeIds, [node IN nodes(path) | node.name ] AS pages
 [opts="header"]
 |===
 | nodeIds    | pages
-| [0, 6, 0]  | ["Home", "Site C", "Home"]
-| [3, 5, 3]  | ["Links", "Site B", "Links"]
-| [2, 0, 1]  | ["Product", "Home", "About"]
+| [0, 5, 0]  | ["Home", "Site B", "Home"]
 | [1, 0, 4]  | ["About", "Home", "Site A"]
-| [7, 3, 0]  | ["Site D", "Links", "Home"]
-| [6, 0, 2]  | ["Site C", "Home", "Product"]
-| [5, 0, 7]  | ["Site B", "Home", "Site D"]
-| [4, 0, 2]  | ["Site A", "Home", "Product"]
+| [2, 0, 3]  | ["Product", "Home", "Links"]
+| [3, 7, 3]  | ["Links", "Site D", "Links"]
+| [4, 3, 0]  | ["Site A", "Links", "Home"]
+| [5, 0, 2]  | ["Site B", "Home", "Product"]
+| [6, 0, 4]  | ["Site C", "Home", "Site A"]
+| [7, 0, 2]  | ["Site D", "Home", "Product"]
 |===
 --
 
@@ -267,7 +267,7 @@ RETURN nodeIds, [node IN nodes(path) | node.name ] AS pages
 [opts="header"]
 |===
 | nodeIds   | pages
-|[0, 6, 0] | ["Home", "Site C", "Home"]
+|[0, 5, 0] | ["Home", "Site B", "Home"]
 |[1, 0, 4] | ["About", "Home", "Site A"]
 |===
 --
@@ -343,13 +343,13 @@ ORDER BY page ASC
 [opts="header"]
 |===
 | page      | randomWalksCount
-| "About"   | 1
-| "Home"    | 6
+| "About"   | 2
+| "Home"    | 5
 | "Links"   | 6
 | "Product" | 1
-| "Site A"  | 3
-| "Site B"  | 1
-| "Site C"  | 4
+| "Site A"  | 2
+| "Site B"  | 4
+| "Site C"  | 2
 | "Site D"  | 2
 |===
 --
