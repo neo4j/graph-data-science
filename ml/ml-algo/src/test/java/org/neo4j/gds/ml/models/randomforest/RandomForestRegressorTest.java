@@ -28,6 +28,12 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.neo4j.gds.assertj.MemoryRangeRepresentation;
+import org.neo4j.gds.compat.TestLog;
+import org.neo4j.gds.TestProgressTracker;
+import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
+import org.neo4j.gds.logging.GdsTestLog;
+import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
+import org.neo4j.gds.progress.tasks.Tasks;
 import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.ha.HugeObjectArray;
@@ -35,14 +41,17 @@ import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.paged.ReadOnlyHugeLongArray;
 import org.neo4j.gds.logging.Log;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.mem.MemoryRange;
 import org.neo4j.gds.ml.models.Features;
 import org.neo4j.gds.ml.models.FeaturesFactory;
 import org.neo4j.gds.termination.TerminationFlag;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.neo4j.gds.assertj.Extractors.removingThreadId;
 
 class RandomForestRegressorTest {
     private static final long NUM_SAMPLES = 10;
@@ -91,6 +100,53 @@ class RandomForestRegressorTest {
 
     @ParameterizedTest
     @ValueSource(ints = {1, 4})
+    void shouldReportProgressPerTree(int concurrency) {
+        int numberOfTrees = 5;
+        // deliberately unrelated to the size of the train set: progress must follow the volume of the task
+        long volume = 100;
+        var log = new GdsTestLog();
+        var progressTracker = TestProgressTracker.create(
+            log,
+            new LoggerForProgressTrackingAdapter(log),
+            Tasks.task("root", new Concurrency(concurrency), List.of(Tasks.leaf("Train", new Concurrency(concurrency), volume))),
+            new Concurrency(concurrency),
+            EmptyTaskRegistryFactory.INSTANCE
+        );
+
+        var trainer = new RandomForestRegressorTrainer(
+            Log.noOpLog(),
+            new Concurrency(concurrency),
+            RandomForestRegressorTrainerConfigImpl
+                .builder()
+                .maxDepth(2)
+                .minSplitSize(2)
+                .maxFeaturesRatio(1.0D)
+                .numberOfDecisionTrees(numberOfTrees)
+                .build(),
+            Optional.of(42L),
+            TerminationFlag.RUNNING_TRUE,
+            progressTracker
+        );
+
+        progressTracker.beginSubTask();
+        progressTracker.beginSubTask();
+        trainer.train(allFeatureVectors, targets, trainSet);
+
+        // each tree reports an equal share of the volume
+        assertThat(log.getMessages(TestLog.INFO))
+            .extracting(removingThreadId())
+            .contains(
+                "root :: Train 20%",
+                "root :: Train 40%",
+                "root :: Train 60%",
+                "root :: Train 80%",
+                "root :: Train 100%"
+            );
+    }
+
+
+    @ParameterizedTest
+    @ValueSource(ints = {1, 4})
     void usingOneTree(int concurrency) {
         var randomForestTrainer = new RandomForestRegressorTrainer(
             Log.noOpLog(),
@@ -104,7 +160,8 @@ class RandomForestRegressorTest {
                 .numberOfSamplesRatio(0.0)
                 .build(),
             Optional.of(42L),
-            TerminationFlag.RUNNING_TRUE
+            TerminationFlag.RUNNING_TRUE,
+            ProgressTracker.NULL_TRACKER
         );
 
         var randomForestRegressor = randomForestTrainer.train(allFeatureVectors, targets, trainSet);
@@ -129,7 +186,8 @@ class RandomForestRegressorTest {
                 .numberOfDecisionTrees(20)
                 .build(),
             Optional.of(1337L),
-            TerminationFlag.RUNNING_TRUE
+            TerminationFlag.RUNNING_TRUE,
+            ProgressTracker.NULL_TRACKER
         );
 
         var randomForestRegressor = randomForestTrainer.train(allFeatureVectors, targets, trainSet);
@@ -154,7 +212,8 @@ class RandomForestRegressorTest {
                 .numberOfDecisionTrees(10)
                 .build(),
             Optional.of(1337L),
-            TerminationFlag.RUNNING_TRUE
+            TerminationFlag.RUNNING_TRUE,
+            ProgressTracker.NULL_TRACKER
         );
 
         HugeLongArray mutableTrainSet = HugeLongArray.newArray(NUM_SAMPLES / 2);

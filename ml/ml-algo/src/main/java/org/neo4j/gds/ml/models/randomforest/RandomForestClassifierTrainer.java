@@ -28,6 +28,7 @@ import org.neo4j.gds.core.concurrency.RunWithConcurrency;
 import org.neo4j.gds.core.utils.paged.ParalleLongPageCreator;
 import org.neo4j.gds.core.utils.paged.ReadOnlyHugeLongArray;
 import org.neo4j.gds.logging.Log;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.mem.Estimate;
 import org.neo4j.gds.mem.MemoryEstimation;
 import org.neo4j.gds.mem.MemoryEstimations;
@@ -45,6 +46,7 @@ import org.neo4j.gds.ml.metrics.ModelSpecificMetricsHandler;
 import org.neo4j.gds.ml.metrics.classification.OutOfBagError;
 import org.neo4j.gds.ml.models.ClassifierTrainer;
 import org.neo4j.gds.ml.models.Features;
+import org.neo4j.gds.ml.models.TrainingProgress;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Optional;
@@ -66,6 +68,7 @@ public class RandomForestClassifierTrainer implements ClassifierTrainer {
     private final Concurrency concurrency;
     private final SplittableRandom random;
     private final TerminationFlag terminationFlag;
+    private final ProgressTracker progressTracker;
     private final ModelSpecificMetricsHandler metricsHandler;
 
     private Optional<Double> outOfBagError = Optional.empty();
@@ -77,6 +80,7 @@ public class RandomForestClassifierTrainer implements ClassifierTrainer {
         RandomForestClassifierTrainerConfig config,
         Optional<Long> randomSeed,
         TerminationFlag terminationFlag,
+        ProgressTracker progressTracker,
         ModelSpecificMetricsHandler metricsHandler
     ) {
         this.log = log;
@@ -85,6 +89,7 @@ public class RandomForestClassifierTrainer implements ClassifierTrainer {
         this.concurrency = concurrency;
         this.random = new SplittableRandom(randomSeed.orElseGet(() -> new SplittableRandom().nextLong()));
         this.terminationFlag = terminationFlag;
+        this.progressTracker = progressTracker;
         this.metricsHandler = metricsHandler;
     }
 
@@ -159,6 +164,7 @@ public class RandomForestClassifierTrainer implements ClassifierTrainer {
                 numberOfClasses,
                 impurityCriterion,
                 trainSet,
+                progressTracker,
                 numberOfTreesTrained
             )
         ).collect(Collectors.toList());
@@ -208,6 +214,7 @@ public class RandomForestClassifierTrainer implements ClassifierTrainer {
         private final HugeIntArray allLabels;
         private final ImpurityCriterion impurityCriterion;
         private final ReadOnlyHugeLongArray trainSet;
+        private final ProgressTracker progressTracker;
         private final AtomicInteger numberOfTreesTrained;
 
         private DecisionTreePredictor<Integer> trainedTree;
@@ -223,9 +230,9 @@ public class RandomForestClassifierTrainer implements ClassifierTrainer {
             int numberOfClasses,
             ImpurityCriterion impurityCriterion,
             ReadOnlyHugeLongArray trainSet,
+            ProgressTracker progressTracker,
             AtomicInteger numberOfTreesTrained
         ) {
-            this.log = log;
             this.maybePredictions = maybePredictions;
             this.decisionTreeTrainConfig = decisionTreeTrainConfig;
             this.randomForestTrainConfig = randomForestTrainConfig;
@@ -235,6 +242,8 @@ public class RandomForestClassifierTrainer implements ClassifierTrainer {
             this.numberOfClasses = numberOfClasses;
             this.impurityCriterion = impurityCriterion;
             this.trainSet = trainSet;
+            this.progressTracker = progressTracker;
+            this.log = log;
             this.numberOfTreesTrained = numberOfTreesTrained;
         }
 
@@ -295,10 +304,15 @@ public class RandomForestClassifierTrainer implements ClassifierTrainer {
                 predictionsCache
             ));
 
+            int numberOfTrees = randomForestTrainConfig.numberOfDecisionTrees();
+            int treesTrained = numberOfTreesTrained.incrementAndGet();
+
+            progressTracker.onProgress(volume -> TrainingProgress.increment(volume, treesTrained, numberOfTrees));
+
             var message = formatWithLocale(
                 "Trained decision tree %d out of %d",
-                numberOfTreesTrained.incrementAndGet(),
-                randomForestTrainConfig.numberOfDecisionTrees()
+                treesTrained,
+                numberOfTrees
             );
             log.debug(message);
         }

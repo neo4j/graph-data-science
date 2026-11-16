@@ -21,6 +21,7 @@ package org.neo4j.gds.ml.models.mlp;
 
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.logging.Log;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 import org.neo4j.gds.collections.ha.HugeIntArray;
 import org.neo4j.gds.core.utils.paged.ReadOnlyHugeLongArray;
@@ -40,6 +41,7 @@ public class MLPClassifierTrainer implements ClassifierTrainer {
     private final MLPClassifierTrainConfig trainConfig;
     private final SplittableRandom random;
     private final TerminationFlag terminationFlag;
+    private final ProgressTracker progressTracker;
     private final Concurrency concurrency;
 
     public MLPClassifierTrainer(
@@ -48,13 +50,15 @@ public class MLPClassifierTrainer implements ClassifierTrainer {
         MLPClassifierTrainConfig trainConfig,
         Optional<Long> randomSeed,
         TerminationFlag terminationFlag,
-        Concurrency concurrency
+        Concurrency concurrency,
+        ProgressTracker progressTracker
     ) {
         this.log = log;
         this.numberOfClasses = numberOfClasses;
         this.trainConfig = trainConfig;
         this.random = new SplittableRandom(randomSeed.orElseGet(() -> new SplittableRandom().nextLong()));
         this.terminationFlag = terminationFlag;
+        this.progressTracker = progressTracker;
         this.concurrency = concurrency;
     }
     @Override
@@ -64,7 +68,7 @@ public class MLPClassifierTrainer implements ClassifierTrainer {
 
         var objective = new MLPClassifierObjective(classifier, features, labels, trainConfig.penalty(), trainConfig.focusWeight(),
             trainConfig.initializeClassWeights(numberOfClasses));
-        var training = new Training(log, trainConfig, trainSet.size(), terminationFlag);
+        var training = new Training(log, trainConfig, trainSet.size(), terminationFlag, progressTracker);
 
         Supplier<BatchQueue> queueSupplier = () -> BatchQueue.fromArray(trainSet, trainConfig.batchSize());
 

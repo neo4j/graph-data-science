@@ -21,6 +21,7 @@ package org.neo4j.gds.ml.gradientdescent;
 
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.logging.Log;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 import org.neo4j.gds.mem.MemoryEstimation;
 import org.neo4j.gds.mem.MemoryEstimations;
@@ -34,6 +35,7 @@ import org.neo4j.gds.ml.core.optimizer.AdamOptimizer;
 import org.neo4j.gds.ml.core.optimizer.Updater;
 import org.neo4j.gds.ml.core.tensor.Scalar;
 import org.neo4j.gds.ml.core.tensor.Tensor;
+import org.neo4j.gds.ml.models.TrainingProgress;
 import org.neo4j.gds.utils.StringFormatting;
 
 import java.util.ArrayList;
@@ -49,17 +51,20 @@ public class Training {
     private final GradientDescentConfig config;
     private final long trainSize;
     private final TerminationFlag terminationFlag;
+    private final ProgressTracker progressTracker;
 
     public Training(
         Log log,
         GradientDescentConfig config,
         long trainSize,
-        TerminationFlag terminationFlag
+        TerminationFlag terminationFlag,
+        ProgressTracker progressTracker
     ) {
         this.log = log;
         this.config = config;
         this.trainSize = trainSize;
         this.terminationFlag = terminationFlag;
+        this.progressTracker = progressTracker;
     }
 
     public static MemoryEstimation memoryEstimation(
@@ -116,6 +121,11 @@ public class Training {
                 losses.size(),
                 loss
             ));
+
+            // maxEpochs is only an upper bound: if training stops early the task is completed by its owner
+            int epoch = losses.size();
+            int maxEpochs = config.maxEpochs();
+            progressTracker.onProgress(volume -> TrainingProgress.increment(volume, epoch, maxEpochs));
         }
 
         log.debug(StringFormatting.formatWithLocale(

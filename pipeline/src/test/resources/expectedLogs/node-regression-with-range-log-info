@@ -9,7 +9,15 @@ Node Regression Train Pipeline :: Create validation folds :: Finished
 Node Regression Train Pipeline :: Select best model :: Start
 Node Regression Train Pipeline :: Select best model :: Trial 1 of 2 :: Start
 Method: RandomForest, Parameters: {numberOfSamplesRatio=1.0, numberOfDecisionTrees=5, maxDepth=3, minSplitSize=2, minLeafSize=1}
+Node Regression Train Pipeline :: Select best model :: Trial 1 of 2 10%
+Node Regression Train Pipeline :: Select best model :: Trial 1 of 2 20%
+Node Regression Train Pipeline :: Select best model :: Trial 1 of 2 30%
+Node Regression Train Pipeline :: Select best model :: Trial 1 of 2 40%
 Node Regression Train Pipeline :: Select best model :: Trial 1 of 2 50%
+Node Regression Train Pipeline :: Select best model :: Trial 1 of 2 60%
+Node Regression Train Pipeline :: Select best model :: Trial 1 of 2 70%
+Node Regression Train Pipeline :: Select best model :: Trial 1 of 2 80%
+Node Regression Train Pipeline :: Select best model :: Trial 1 of 2 90%
 Node Regression Train Pipeline :: Select best model :: Trial 1 of 2 100%
 Main validation metric (MEAN_SQUARED_ERROR): 1698.1867
 Validation metrics: {MEAN_SQUARED_ERROR=1698.1866}
@@ -17,7 +25,15 @@ Training metrics: {MEAN_SQUARED_ERROR=783.76}
 Node Regression Train Pipeline :: Select best model :: Trial 1 of 2 :: Finished
 Node Regression Train Pipeline :: Select best model :: Trial 2 of 2 :: Start
 Method: RandomForest, Parameters: {numberOfSamplesRatio=1.0, numberOfDecisionTrees=5, maxDepth=2, minSplitSize=2, minLeafSize=1}
+Node Regression Train Pipeline :: Select best model :: Trial 2 of 2 10%
+Node Regression Train Pipeline :: Select best model :: Trial 2 of 2 20%
+Node Regression Train Pipeline :: Select best model :: Trial 2 of 2 30%
+Node Regression Train Pipeline :: Select best model :: Trial 2 of 2 40%
 Node Regression Train Pipeline :: Select best model :: Trial 2 of 2 50%
+Node Regression Train Pipeline :: Select best model :: Trial 2 of 2 60%
+Node Regression Train Pipeline :: Select best model :: Trial 2 of 2 70%
+Node Regression Train Pipeline :: Select best model :: Trial 2 of 2 80%
+Node Regression Train Pipeline :: Select best model :: Trial 2 of 2 90%
 Node Regression Train Pipeline :: Select best model :: Trial 2 of 2 100%
 Main validation metric (MEAN_SQUARED_ERROR): 1698.1867
 Validation metrics: {MEAN_SQUARED_ERROR=1698.1866}
@@ -26,14 +42,34 @@ Node Regression Train Pipeline :: Select best model :: Trial 2 of 2 :: Finished
 Best trial was Trial 1 with main validation metric 1698.1867
 Node Regression Train Pipeline :: Select best model :: Finished
 Node Regression Train Pipeline :: Train best model :: Start
+Node Regression Train Pipeline :: Train best model 20%
+Node Regression Train Pipeline :: Train best model 40%
+Node Regression Train Pipeline :: Train best model 60%
+Node Regression Train Pipeline :: Train best model 80%
 Node Regression Train Pipeline :: Train best model 100%
 Node Regression Train Pipeline :: Train best model :: Finished
 Node Regression Train Pipeline :: Evaluate on test data :: Start
+Node Regression Train Pipeline :: Evaluate on test data 7%
+Node Regression Train Pipeline :: Evaluate on test data 15%
+Node Regression Train Pipeline :: Evaluate on test data 23%
+Node Regression Train Pipeline :: Evaluate on test data 30%
+Node Regression Train Pipeline :: Evaluate on test data 38%
+Node Regression Train Pipeline :: Evaluate on test data 46%
 Final model metrics on full train set: {MEAN_SQUARED_ERROR=881.1199}
-Final model metrics on test set: {MEAN_SQUARED_ERROR=1598.4457}
+Node Regression Train Pipeline :: Evaluate on test data 53%
+Node Regression Train Pipeline :: Evaluate on test data 61%
+Node Regression Train Pipeline :: Evaluate on test data 69%
+Node Regression Train Pipeline :: Evaluate on test data 76%
+Node Regression Train Pipeline :: Evaluate on test data 84%
+Node Regression Train Pipeline :: Evaluate on test data 92%
 Node Regression Train Pipeline :: Evaluate on test data 100%
+Final model metrics on test set: {MEAN_SQUARED_ERROR=1598.4457}
 Node Regression Train Pipeline :: Evaluate on test data :: Finished
 Node Regression Train Pipeline :: Retrain best model :: Start
+Node Regression Train Pipeline :: Retrain best model 20%
+Node Regression Train Pipeline :: Retrain best model 40%
+Node Regression Train Pipeline :: Retrain best model 60%
+Node Regression Train Pipeline :: Retrain best model 80%
 Node Regression Train Pipeline :: Retrain best model 100%
 Node Regression Train Pipeline :: Retrain best model :: Finished
 Node Regression Train Pipeline :: Finished

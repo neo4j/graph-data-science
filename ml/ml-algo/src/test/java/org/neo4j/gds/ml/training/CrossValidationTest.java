@@ -33,6 +33,7 @@ import org.neo4j.gds.ml.core.subgraph.LocalIdMap;
 import org.neo4j.gds.ml.metrics.Metric;
 import org.neo4j.gds.ml.metrics.classification.F1Macro;
 import org.neo4j.gds.ml.models.TrainerConfig;
+import org.neo4j.gds.ml.models.TrainingProgress;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.List;
@@ -65,7 +66,7 @@ class CrossValidationTest {
             metrics,
             3,
             Optional.empty(),
-            (trainSet, modelParameters, metricsHandler) -> 0L,
+            (trainSet, modelParameters, metricsHandler, trainerProgressTracker) -> 0L,
             (evaluationSet, model, scoreConsumer) -> scoreConsumer.consume(metrics.getFirst(), 0)
         );
 
@@ -108,6 +109,61 @@ class CrossValidationTest {
                 "Best trial was Trial 1 with main validation metric 0.0000",
                 "test :: Select best model :: Finished",
                 "test :: Finished"
+            );
+    }
+
+    @Test
+    void shouldLogProgressWithinFolds() {
+        var log = new GdsTestLog();
+
+        TestProgressTracker progressTracker = TestProgressTracker.create(
+            log,
+            new LoggerForProgressTrackingAdapter(log),
+            Tasks.task("test", new Concurrency(3), CrossValidation.progressTasks(new Concurrency(3), 3, 2, 4)),
+            new Concurrency(3),
+            EmptyTaskRegistryFactory.INSTANCE
+        );
+
+        List<Metric> metrics = List.of(new F1Macro(LocalIdMap.of(0)));
+        var trainingStatistics = new TrainingStatistics(metrics);
+
+        var crossValidation = new CrossValidation<>(
+            log,
+            progressTracker,
+            TerminationFlag.RUNNING_TRUE,
+            metrics,
+            3,
+            Optional.empty(),
+            (trainSet, modelParameters, metricsHandler, trainerProgressTracker) -> {
+                // the trainer thinks that it is the only thing running: it reports half of its work twice
+                trainerProgressTracker.onProgress(volume -> TrainingProgress.increment(volume, 1, 2));
+                trainerProgressTracker.onProgress(volume -> TrainingProgress.increment(volume, 2, 2));
+                return 0L;
+            },
+            (evaluationSet, model, scoreConsumer) -> scoreConsumer.consume(metrics.getFirst(), 0)
+        );
+
+        progressTracker.beginSubTask(/*test*/);
+        crossValidation.selectModel(
+            ReadOnlyHugeLongArray.of(0, 1, 3, 7),
+            (LongToLongFunction) longParameter -> 0,
+            new TreeSet<>(List.of(0L)),
+            trainingStatistics,
+            List.<TrainerConfig>of(new TestTrainerConfig("a")).iterator()
+        );
+        progressTracker.endSubTask(/*test*/);
+
+        // a trial is 60 units, each fold is 20 of them and the trainer reports 10 + 10 within every fold
+        assertThat(log.getMessages(TestLog.INFO))
+            .extracting(removingThreadId())
+            .filteredOn(message -> message.matches(".*Trial 1 of 2 \\d+%"))
+            .containsExactly(
+                "test :: Select best model :: Trial 1 of 2 16%",
+                "test :: Select best model :: Trial 1 of 2 33%",
+                "test :: Select best model :: Trial 1 of 2 50%",
+                "test :: Select best model :: Trial 1 of 2 66%",
+                "test :: Select best model :: Trial 1 of 2 83%",
+                "test :: Select best model :: Trial 1 of 2 100%"
             );
     }
 }

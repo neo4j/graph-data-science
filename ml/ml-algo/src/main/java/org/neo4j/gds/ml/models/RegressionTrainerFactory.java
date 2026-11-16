@@ -21,6 +21,7 @@ package org.neo4j.gds.ml.models;
 
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.logging.Log;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.ml.models.linearregression.LinearRegressionTrainConfig;
 import org.neo4j.gds.ml.models.linearregression.LinearRegressionTrainer;
 import org.neo4j.gds.ml.models.randomforest.RandomForestRegressorTrainer;
@@ -39,6 +40,7 @@ public final class RegressionTrainerFactory {
         Log log,
         TrainerConfig config,
         TerminationFlag terminationFlag,
+        ProgressTracker progressTracker,
         Concurrency concurrency,
         Optional<Long> randomSeed
     ) {
@@ -47,14 +49,16 @@ public final class RegressionTrainerFactory {
                 log,
                 concurrency,
                 (LinearRegressionTrainConfig) config,
-                terminationFlag
+                terminationFlag,
+                progressTracker
             );
             case RandomForestRegression -> new RandomForestRegressorTrainer(
                 log,
                 concurrency,
                 (RandomForestRegressorTrainerConfig) config,
                 randomSeed,
-                terminationFlag
+                terminationFlag,
+                progressTracker
             );
             default -> throw new IllegalStateException(formatWithLocale(
                 "Method %s is not a regression method",

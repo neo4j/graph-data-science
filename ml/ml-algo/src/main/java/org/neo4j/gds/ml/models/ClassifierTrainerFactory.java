@@ -21,6 +21,7 @@ package org.neo4j.gds.ml.models;
 
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.logging.Log;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.mem.MemoryEstimation;
 import org.neo4j.gds.mem.MemoryEstimations;
 import org.neo4j.gds.mem.MemoryRange;
@@ -45,6 +46,7 @@ public final class ClassifierTrainerFactory {
         TrainerConfig config,
         int numberOfClasses,
         TerminationFlag terminationFlag,
+        ProgressTracker progressTracker,
         Concurrency concurrency,
         Optional<Long> randomSeed,
         boolean reduceClassCount,
@@ -57,7 +59,8 @@ public final class ClassifierTrainerFactory {
                 (LogisticRegressionTrainConfig) config,
                 numberOfClasses,
                 reduceClassCount,
-                terminationFlag
+                terminationFlag,
+                progressTracker
             );
             case RandomForestClassification -> new RandomForestClassifierTrainer(
                 log,
@@ -66,6 +69,7 @@ public final class ClassifierTrainerFactory {
                 (RandomForestClassifierTrainerConfig) config,
                 randomSeed,
                 terminationFlag,
+                progressTracker,
                 metricsHandler
             );
             case MLPClassification -> new MLPClassifierTrainer(
@@ -74,7 +78,8 @@ public final class ClassifierTrainerFactory {
                 (MLPClassifierTrainConfig) config,
                 randomSeed,
                 terminationFlag,
-                concurrency
+                concurrency,
+                progressTracker
             );
             default -> throw new IllegalStateException("No such training method.");
         };

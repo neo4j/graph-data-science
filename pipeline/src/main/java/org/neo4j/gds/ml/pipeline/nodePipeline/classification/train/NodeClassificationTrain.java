@@ -109,10 +109,10 @@ public final class NodeClassificationTrain implements PipelineTrainer<NodeClassi
             pipeline.numberOfModelSelectionTrials(),
             trainSetSize
         ));
-        tasks.add(ClassifierTrainer.progressTask("Train best model", concurrency, 5 * trainSetSize));
+        tasks.add(ClassifierTrainer.progressTask("Train best model", concurrency, ClassifierTrainer.trainingVolume(trainSetSize)));
         tasks.add(Tasks.leaf("Evaluate on train data", concurrency, trainSetSize));
         tasks.add(Tasks.leaf("Evaluate on test data", concurrency, testSetSize));
-        tasks.add(ClassifierTrainer.progressTask("Retrain best model", concurrency, 5 * nodeCount));
+        tasks.add(ClassifierTrainer.progressTask("Retrain best model", concurrency, ClassifierTrainer.trainingVolume(nodeCount)));
 
         return Tasks.task("Node Classification Train Pipeline", concurrency, tasks);
     }
@@ -224,11 +224,12 @@ public final class NodeClassificationTrain implements PipelineTrainer<NodeClassi
             metrics,
             pipeline.splitConfig().validationFolds(),
             trainConfig.randomSeed(),
-            (trainSet, config, metricsHandler) -> trainModel(
+            (trainSet, config, metricsHandler, foldProgressTracker) -> trainModel(
                 trainSet,
                 config,
                 features,
-                metricsHandler
+                metricsHandler,
+                foldProgressTracker
             ),
             (evaluationSet, classifier, scoreConsumer) -> registerMetricScores(
                 evaluationSet,
@@ -290,7 +291,8 @@ public final class NodeClassificationTrain implements PipelineTrainer<NodeClassi
             outerSplit.trainSet(),
             bestCandidate.trainerConfig(),
             features,
-            ModelSpecificMetricsHandler.of(metrics, trainingStatistics::addTestScore)
+            ModelSpecificMetricsHandler.of(metrics, trainingStatistics::addTestScore),
+            progressTracker
         );
         progressTracker.endSubTask(/*Train best model*/);
 
@@ -313,7 +315,8 @@ public final class NodeClassificationTrain implements PipelineTrainer<NodeClassi
             trainSet,
             bestParameters,
             features,
-            ModelSpecificMetricsHandler.NOOP
+            ModelSpecificMetricsHandler.NOOP,
+            progressTracker
         );
         progressTracker.endSubTask(/*Retrain best model*/);
 
@@ -324,13 +327,15 @@ public final class NodeClassificationTrain implements PipelineTrainer<NodeClassi
         ReadOnlyHugeLongArray trainSet,
         TrainerConfig trainerConfig,
         Features features,
-        ModelSpecificMetricsHandler metricsHandler
+        ModelSpecificMetricsHandler metricsHandler,
+        ProgressTracker progressTracker
     ) {
         ClassifierTrainer trainer = ClassifierTrainerFactory.create(
             log,
             trainerConfig,
             classIdMap.size(),
             terminationFlag,
+            progressTracker,
             trainConfig.concurrency(),
             trainConfig.randomSeed(),
             false,

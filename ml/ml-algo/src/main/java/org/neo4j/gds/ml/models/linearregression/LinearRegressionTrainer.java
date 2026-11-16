@@ -21,6 +21,7 @@ package org.neo4j.gds.ml.models.linearregression;
 
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.logging.Log;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.termination.TerminationFlag;
 import org.neo4j.gds.collections.ha.HugeDoubleArray;
 import org.neo4j.gds.core.utils.paged.ReadOnlyHugeLongArray;
@@ -36,18 +37,21 @@ public final class LinearRegressionTrainer implements RegressorTrainer {
 
     private final Concurrency concurrency;
     private final TerminationFlag terminationFlag;
+    private final ProgressTracker progressTracker;
     private final LinearRegressionTrainConfig trainConfig;
 
     public LinearRegressionTrainer(
         Log log,
         Concurrency concurrency,
         LinearRegressionTrainConfig config,
-        TerminationFlag terminationFlag
+        TerminationFlag terminationFlag,
+        ProgressTracker progressTracker
     ) {
         this.log = log;
         this.concurrency = concurrency;
         this.trainConfig = config;
         this.terminationFlag = terminationFlag;
+        this.progressTracker = progressTracker;
     }
 
     @Override
@@ -55,7 +59,7 @@ public final class LinearRegressionTrainer implements RegressorTrainer {
         var objective = new LinearRegressionObjective(features, targets, trainConfig.penalty());
         Supplier<BatchQueue> queueSupplier = () -> BatchQueue.fromArray(trainSet, trainConfig.batchSize());
 
-        var training = new Training(log, trainConfig, trainSet.size(), terminationFlag);
+        var training = new Training(log, trainConfig, trainSet.size(), terminationFlag, progressTracker);
         training.train(objective, queueSupplier, concurrency);
 
         return new LinearRegressor(objective.modelData());

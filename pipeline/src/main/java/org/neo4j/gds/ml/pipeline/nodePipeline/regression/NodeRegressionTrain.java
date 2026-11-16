@@ -33,7 +33,7 @@ import org.neo4j.gds.progress.tasks.Task;
 import org.neo4j.gds.progress.tasks.Tasks;
 import org.neo4j.gds.ml.metrics.MetricConsumer;
 import org.neo4j.gds.ml.metrics.regression.RegressionMetrics;
-import org.neo4j.gds.ml.models.ClassifierTrainer;
+import org.neo4j.gds.ml.models.RegressorTrainer;
 import org.neo4j.gds.ml.models.Features;
 import org.neo4j.gds.ml.models.RegressionTrainerFactory;
 import org.neo4j.gds.ml.models.Regressor;
@@ -75,7 +75,6 @@ public final class NodeRegressionTrain implements PipelineTrainer<NodeRegression
     ) {
         var splitConfig = pipeline.splitConfig();
         long trainSetSize = splitConfig.trainSetSize(nodeCount);
-        long testSetSize = splitConfig.testSetSize(nodeCount);
         int validationFolds = splitConfig.validationFolds();
 
         var tasks = new ArrayList<Task>();
@@ -85,9 +84,10 @@ public final class NodeRegressionTrain implements PipelineTrainer<NodeRegression
             pipeline.numberOfModelSelectionTrials(),
             trainSetSize
         ));
-        tasks.add(ClassifierTrainer.progressTask("Train best model", concurrency, 5 * trainSetSize));
-        tasks.add(Tasks.leaf("Evaluate on test data", concurrency, testSetSize));
-        tasks.add(ClassifierTrainer.progressTask("Retrain best model", concurrency, 5 * nodeCount));
+        tasks.add(RegressorTrainer.progressTask("Train best model", concurrency, RegressorTrainer.trainingVolume(trainSetSize)));
+        // both the train set and the test set are evaluated for the final model
+        tasks.add(Tasks.leaf("Evaluate on test data", concurrency, nodeCount));
+        tasks.add(RegressorTrainer.progressTask("Retrain best model", concurrency, RegressorTrainer.trainingVolume(nodeCount)));
 
         return Tasks.task("Node Regression Train Pipeline", concurrency, tasks);
     }
@@ -218,16 +218,18 @@ public final class NodeRegressionTrain implements PipelineTrainer<NodeRegression
             metrics,
             pipeline.splitConfig().validationFolds(),
             trainConfig.randomSeed(),
-            (trainSet, config, metricsHandler) -> trainModel(
+            (trainSet, config, metricsHandler, foldProgressTracker) -> trainModel(
                 trainSet,
                 config,
-                features
+                features,
+                foldProgressTracker
             ),
             (evaluationSet, regressor, scoreConsumer) -> registerMetricScores(
                 evaluationSet,
                 regressor,
                 features,
-                scoreConsumer
+                scoreConsumer,
+                ProgressTracker.NULL_TRACKER
             )
 
         );
@@ -251,14 +253,18 @@ public final class NodeRegressionTrain implements PipelineTrainer<NodeRegression
         ReadOnlyHugeLongArray evaluationSet,
         Regressor regressor,
         Features features,
-        MetricConsumer scoreConsumer
+        MetricConsumer scoreConsumer,
+        ProgressTracker evaluationProgressTracker
     ) {
         var localPredictions = HugeDoubleArray.newArray(evaluationSet.size());
         ParallelUtil.parallelForEachNode(
             evaluationSet.size(),
             concurrency,
             terminationFlag,
-            idx -> localPredictions.set(idx, regressor.predict(features.get(evaluationSet.get(idx))))
+            idx -> {
+                localPredictions.set(idx, regressor.predict(features.get(evaluationSet.get(idx))));
+                evaluationProgressTracker.onProgress(1);
+            }
         );
 
         terminationFlag.assertRunning();
@@ -283,17 +289,30 @@ public final class NodeRegressionTrain implements PipelineTrainer<NodeRegression
         var bestRegressor = trainModel(
             outerSplit.trainSet(),
             trainingStatistics.bestParameters(),
-            features
+            features,
+            progressTracker
         );
         progressTracker.endSubTask(/*Train best model*/);
 
         progressTracker.beginSubTask(/*Evaluate on test data*/);
 
-        registerMetricScores(outerSplit.trainSet(), bestRegressor, features, trainingStatistics::addOuterTrainScore);
+        registerMetricScores(
+            outerSplit.trainSet(),
+            bestRegressor,
+            features,
+            trainingStatistics::addOuterTrainScore,
+            progressTracker
+        );
         var outerTrainMetrics = trainingStatistics.winningModelOuterTrainMetrics();
         log.info(formatWithLocale("Final model metrics on full train set: %s", outerTrainMetrics));
 
-        registerMetricScores(outerSplit.testSet(), bestRegressor, features, trainingStatistics::addTestScore);
+        registerMetricScores(
+            outerSplit.testSet(),
+            bestRegressor,
+            features,
+            trainingStatistics::addTestScore,
+            progressTracker
+        );
         var testMetrics = trainingStatistics.winningModelTestMetrics();
         log.info(formatWithLocale("Final model metrics on test set: %s", testMetrics));
 
@@ -306,7 +325,7 @@ public final class NodeRegressionTrain implements PipelineTrainer<NodeRegression
         TrainerConfig bestParameters
     ) {
         progressTracker.beginSubTask(/*Retrain best model*/);
-        var retrainedRegressor = trainModel(trainSet, bestParameters, features);
+        var retrainedRegressor = trainModel(trainSet, bestParameters, features, progressTracker);
         progressTracker.endSubTask(/*Retrain best model*/);
 
         return retrainedRegressor;
@@ -315,12 +334,14 @@ public final class NodeRegressionTrain implements PipelineTrainer<NodeRegression
     private Regressor trainModel(
         ReadOnlyHugeLongArray trainSet,
         TrainerConfig trainerConfig,
-        Features features
+        Features features,
+        ProgressTracker progressTracker
     ) {
         var trainer = RegressionTrainerFactory.create(
             log,
             trainerConfig,
             terminationFlag,
+            progressTracker,
             concurrency,
             trainConfig.randomSeed()
         );

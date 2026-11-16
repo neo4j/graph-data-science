@@ -20,8 +20,15 @@
 package org.neo4j.gds.ml.gradientdescent;
 
 import org.junit.jupiter.api.Test;
+import org.neo4j.gds.TestProgressTracker;
+import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.concurrency.Concurrency;
+import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
+import org.neo4j.gds.logging.GdsTestLog;
 import org.neo4j.gds.logging.Log;
+import org.neo4j.gds.progress.registration.EmptyTaskRegistryFactory;
+import org.neo4j.gds.progress.tasks.Tasks;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.ml.core.Variable;
 import org.neo4j.gds.ml.core.batch.Batch;
 import org.neo4j.gds.ml.core.batch.BatchQueue;
@@ -41,6 +48,7 @@ import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.neo4j.gds.assertj.Extractors.removingThreadId;
 
 class TrainingTest {
 
@@ -51,8 +59,8 @@ class TrainingTest {
             .patience(10)
             .build();
 
-        var training = new Training(Log.noOpLog(), config, 100L, TerminationFlag.RUNNING_TRUE);
-        var singleThreadedTraining = new Training(Log.noOpLog(), config, 100L, TerminationFlag.RUNNING_TRUE);
+        var training = new Training(Log.noOpLog(), config, 100L, TerminationFlag.RUNNING_TRUE, ProgressTracker.NULL_TRACKER);
+        var singleThreadedTraining = new Training(Log.noOpLog(), config, 100L, TerminationFlag.RUNNING_TRUE, ProgressTracker.NULL_TRACKER);
 
         var objective = new TestTrainingObjective();
         var singleThreadedObjective = new TestTrainingObjective();
@@ -66,6 +74,67 @@ class TrainingTest {
     }
 
     @Test
+    void shouldReportProgressPerEpoch() {
+        var config = GradientDescentConfigImpl.builder()
+            .maxEpochs(10)
+            .patience(10)
+            .build();
+
+        var log = new GdsTestLog();
+        var progressTracker = progressTracker(log, 100);
+
+        new Training(Log.noOpLog(), config, 100L, TerminationFlag.RUNNING_TRUE, progressTracker)
+            .train(new TestTrainingObjective(), () -> BatchQueue.consecutive(100, 10), new Concurrency(4));
+
+        // an epoch is a tenth of the volume of the task, whatever that volume is
+        assertThat(log.getMessages(TestLog.INFO))
+            .extracting(removingThreadId())
+            .contains(
+                "root :: Train 10%",
+                "root :: Train 20%",
+                "root :: Train 50%",
+                "root :: Train 90%",
+                "root :: Train 100%"
+            );
+    }
+
+    @Test
+    void shouldNotReportMoreThanTheEpochsRun() {
+        // every epoch counts as unproductive, so training stops long before the maximum number of epochs
+        var config = GradientDescentConfigImpl.builder()
+            .maxEpochs(100)
+            .minEpochs(1)
+            .patience(1)
+            .tolerance(1e6)
+            .build();
+
+        var log = new GdsTestLog();
+        var progressTracker = progressTracker(log, 100);
+
+        new Training(Log.noOpLog(), config, 100L, TerminationFlag.RUNNING_TRUE, progressTracker)
+            .train(new TestTrainingObjective(), () -> BatchQueue.consecutive(100, 10), new Concurrency(1));
+
+        // the owner of the task completes it, so here it is still short of 100%
+        assertThat(log.getMessages(TestLog.INFO))
+            .extracting(removingThreadId())
+            .contains("root :: Train 1%")
+            .doesNotContain("root :: Train 100%");
+    }
+
+    private static TestProgressTracker progressTracker(GdsTestLog log, long volume) {
+        var progressTracker = TestProgressTracker.create(
+            log,
+            new LoggerForProgressTrackingAdapter(log),
+            Tasks.task("root", new Concurrency(1), List.of(Tasks.leaf("Train", new Concurrency(1), volume))),
+            new Concurrency(1),
+            EmptyTaskRegistryFactory.INSTANCE
+        );
+        progressTracker.beginSubTask();
+        progressTracker.beginSubTask();
+        return progressTracker;
+    }
+
+    @Test
     void checksTerminationFlag() {
         TerminationFlag terminationFlag = () -> false;
 
@@ -74,7 +143,7 @@ class TrainingTest {
             .maxEpochs(10)
             .build();
 
-        var training = new Training(Log.noOpLog(), config, 100L, terminationFlag);
+        var training = new Training(Log.noOpLog(), config, 100L, terminationFlag, ProgressTracker.NULL_TRACKER);
 
         var objective = new TestTrainingObjective();
 
