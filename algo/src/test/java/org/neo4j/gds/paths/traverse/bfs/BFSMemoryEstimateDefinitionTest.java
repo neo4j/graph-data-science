@@ -23,6 +23,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.neo4j.gds.assertions.MemoryEstimationAssert;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.RelationshipCount;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
 class BFSMemoryEstimateDefinitionTest {
@@ -43,7 +44,10 @@ class BFSMemoryEstimateDefinitionTest {
         long expectedMin,
         long expectedMax
     ) {
-        var dimensions = GraphDimensions.builder().nodeCount(nodeCount).relCountUpperBound(relationshipCount).build();
+        var dimensions = GraphDimensions.builder()
+            .nodeCount(nodeCount)
+            .relationshipCount(RelationshipCount.fromUpperBound(relationshipCount))
+            .build();
 
         var memoryEstimation = new BfsMemoryEstimateDefinition();
 

@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.RelationshipCount;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.mem.MemoryEstimations;
 import org.neo4j.gds.mem.MemoryRange;
@@ -36,7 +37,7 @@ class NodeSimilarityMemoryEstimateDefinitionTest {
     void shouldComputeMemrec(int topK, long expectedTopKMemory) {
         GraphDimensions dimensions = GraphDimensions.builder()
             .nodeCount(1_000_000)
-            .relCountUpperBound(5_000_000)
+            .relationshipCount(RelationshipCount.fromUpperBound(5_000_000))
             .build();
 
         var estimateParams = new NodeSimilarityEstimateParameters(topK, 0, false, false, true);
@@ -78,7 +79,7 @@ class NodeSimilarityMemoryEstimateDefinitionTest {
     void shouldComputeMemrecWithTop(int topK, long expectedTopKMemory) {
         GraphDimensions dimensions = GraphDimensions.builder()
             .nodeCount(1_000_000)
-            .relCountUpperBound(5_000_000)
+            .relationshipCount(RelationshipCount.fromUpperBound(5_000_000))
             .build();
 
         var estimateParams = new NodeSimilarityEstimateParameters(topK, 100, false, false, true);
@@ -123,7 +124,7 @@ class NodeSimilarityMemoryEstimateDefinitionTest {
     void shouldComputeMemrecWithTopKAndTopNGreaterThanNodeCount() {
         GraphDimensions dimensions = GraphDimensions.builder()
             .nodeCount(100)
-            .relCountUpperBound(20_000)
+            .relationshipCount(RelationshipCount.fromUpperBound(20_000))
             .build();
 
         var estimateParams = new NodeSimilarityEstimateParameters(
@@ -148,7 +149,7 @@ class NodeSimilarityMemoryEstimateDefinitionTest {
     void shouldComputeMemrecWithOrWithoutComponentMapping(boolean componentPropertySet, long extraMemory) {
         GraphDimensions dimensions = GraphDimensions.builder()
             .nodeCount(1_000_000)
-            .relCountUpperBound(5_000_000)
+            .relationshipCount(RelationshipCount.fromUpperBound(5_000_000))
             .build();
 
 

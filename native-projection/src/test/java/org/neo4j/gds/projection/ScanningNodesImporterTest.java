@@ -21,12 +21,11 @@ package org.neo4j.gds.projection;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.NodeLabel;
-import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.RelationshipCount;
 import org.neo4j.gds.core.TokenElementIdentifierMap;
 
 import java.util.List;
-import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.neo4j.gds.core.GraphDimensions.NO_SUCH_LABEL;
@@ -43,8 +42,10 @@ class ScanningNodesImporterTest {
 
         var emptyTokenNodeLabelMap = TokenElementIdentifierMap.builderForNodeLabelTokenMap().build();
         var dimFromNodeAndRelCountButEmptyTokenNodeLabelMapping = GraphDimensions.builder()
-            .nodeCount(19).relationshipCounts(Map.of(RelationshipType.ALL_RELATIONSHIPS, 33L))
-            .tokenNodeLabelMapping(emptyTokenNodeLabelMap).build();
+            .nodeCount(19)
+            .relationshipCount(RelationshipCount.all(33L))
+            .tokenNodeLabelMapping(emptyTokenNodeLabelMap)
+            .build();
         assertThat(ScanningNodesImporter.availableNodeLabelsFromDimensions(
             dimFromNodeAndRelCountButEmptyTokenNodeLabelMapping)).isEmpty();
     }
@@ -59,7 +60,8 @@ class ScanningNodesImporterTest {
 
         var emptyTokenNodeLabelMap = TokenElementIdentifierMap.builderForNodeLabelTokenMap().build();
         var dimFromNodeAndRelCountButEmptyTokenNodeLabelMapping = GraphDimensions.builder()
-            .nodeCount(19).relationshipCounts(Map.of(RelationshipType.ALL_RELATIONSHIPS, 33L))
+            .nodeCount(19)
+            .relationshipCount(RelationshipCount.all(33L))
             .tokenNodeLabelMapping(emptyTokenNodeLabelMap).build();
         assertThat(ScanningNodesImporter.starNodeLabelMappings(
             dimFromNodeAndRelCountButEmptyTokenNodeLabelMapping)).isEmpty();

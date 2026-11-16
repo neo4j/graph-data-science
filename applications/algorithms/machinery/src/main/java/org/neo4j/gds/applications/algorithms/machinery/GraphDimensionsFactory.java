@@ -25,6 +25,7 @@ import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.core.DimensionsMap;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.RelationshipCount;
 import org.neo4j.gds.core.loading.GraphResources;
 import org.neo4j.gds.core.loading.GraphStoreCatalogService;
 
@@ -61,7 +62,8 @@ public final class GraphDimensionsFactory {
 
     public GraphDimensions graphDimensions(GraphStore graphStore, Graph graph, Collection<RelationshipType> relationshipTypesFilter) {
 
-        long relCount =  graph.relationshipCount();
+        long relationshipCountUpperBound =  graph.relationshipCount();
+        var relationshipCountsByType = filteredGraphRelationshipCounts(relationshipTypesFilter.stream(), graph);
         var relationshipTypeTokens = new HashMap<String, Integer>();
         var i = 0;
         for (String key : graphStore.relationshipPropertyKeys()) {
@@ -80,8 +82,7 @@ public final class GraphDimensionsFactory {
 
         return GraphDimensions.builder()
             .nodeCount(graph.nodeCount())
-            .relationshipCounts(filteredGraphRelationshipCounts(relationshipTypesFilter.stream(), graph))
-            .relCountUpperBound(relCount)
+            .relationshipCount(RelationshipCount.of(relationshipCountsByType, relationshipCountUpperBound))
             .relationshipPropertyTokens(relationshipTypeTokens)
             .nodePropertyDimensions(new DimensionsMap(nodePropertyDimensions))
             .build();

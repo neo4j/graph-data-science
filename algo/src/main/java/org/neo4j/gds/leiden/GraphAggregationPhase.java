@@ -36,6 +36,7 @@ import org.neo4j.gds.api.schema.Direction;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.collections.haa.HugeAtomicLongArray;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.RelationshipCount;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
@@ -74,9 +75,11 @@ class GraphAggregationPhase {
                     .builder()
                     .nodeCount(minNodeCount)
                     .nodeIdCapacityEstimate(minNodeCount)
-                    .relationshipCounts(Map.of(RelationshipType.of("foo"), minRelCount))
-                    .relCountUpperBound(minRelCount)
-                    .highestRelationshipId(minRelCount)
+                    .relationshipCount(new RelationshipCount(
+                        minRelCount,
+                        Map.of(RelationshipType.of("foo"), minRelCount),
+                        minRelCount
+                    ))
                     .build();
 
                 var relationshipProjections = new RelationshipProjections(

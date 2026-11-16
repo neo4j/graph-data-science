@@ -23,6 +23,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.neo4j.gds.assertions.MemoryEstimationAssert;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.RelationshipCount;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
 class DeltaSteppingMemoryEstimateDefinitionTest {
@@ -30,7 +31,10 @@ class DeltaSteppingMemoryEstimateDefinitionTest {
     @ParameterizedTest
     @CsvSource({"10_000,100_000,260216,1280216", "100_000,1_000_000,2600216,12800216"})
     void memoryEstimation(long nodeCount, long relationshipCount, long expectedMin, long expectedMax) {
-        var dimensions = GraphDimensions.builder().nodeCount(nodeCount).relCountUpperBound(relationshipCount).build();
+        var dimensions = GraphDimensions.builder()
+            .nodeCount(nodeCount)
+            .relationshipCount(RelationshipCount.fromUpperBound(relationshipCount))
+            .build();
 
         var memoryEstimation = new DeltaSteppingMemoryEstimateDefinition();
 

@@ -23,15 +23,12 @@ import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.api.GraphLoaderContext;
 import org.neo4j.gds.config.GraphProjectConfig;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.RelationshipCount;
 import org.neo4j.gds.core.RequestCorrelationId;
 import org.neo4j.gds.core.TokenElementIdentifierMap;
 import org.neo4j.gds.mem.MemoryEstimation;
 import org.neo4j.gds.projection.GraphProjectFromStoreConfig;
 import org.neo4j.gds.projection.GraphStoreFactorySuppliers;
-
-import java.util.Collections;
-
-import static org.neo4j.gds.RelationshipType.ALL_RELATIONSHIPS;
 
 public class FictitiousGraphStoreEstimationService implements GraphStoreEstimationService{
     private final GraphStoreFactorySuppliers graphStoreFactorySuppliers;
@@ -65,8 +62,7 @@ public class FictitiousGraphStoreEstimationService implements GraphStoreEstimati
             .nodeCount(graphProjectConfig.nodeCount())
             .nodeIdCapacityEstimate(graphProjectConfig.nodeCount())
             .tokenNodeLabelMapping(nodeLabelTokenMapBuilder.build())
-            .relationshipCounts(Collections.singletonMap(ALL_RELATIONSHIPS, graphProjectConfig.relationshipCount()))
-            .relCountUpperBound(Math.max(graphProjectConfig.relationshipCount(), 0))
+            .relationshipCount(RelationshipCount.all(graphProjectConfig.relationshipCount()))
             .build();
     }
 

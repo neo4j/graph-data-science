@@ -22,9 +22,8 @@ package org.neo4j.gds.projection;
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.RelationshipCount;
 import org.neo4j.gds.core.TokenElementIdentifierMap;
-
-import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -40,7 +39,8 @@ public class ScanningRelationshipsImporterTest {
 
         var emptyTokenRelationshipTypeMap = TokenElementIdentifierMap.builderForRelationshipTypeTokenMap().build();
         var dimFromNodeAndRelCountButEmptyTokenRelationshipTypeMapping = GraphDimensions.builder()
-            .nodeCount(19).relationshipCounts(Map.of(RelationshipType.ALL_RELATIONSHIPS, 33L))
+            .nodeCount(19)
+            .relationshipCount(RelationshipCount.all(33L))
             .tokenRelationshipTypeMapping(emptyTokenRelationshipTypeMap).build();
         assertThat(ScanningRelationshipsImporter.relationshipTypeTokenMapping(
             dimFromNodeAndRelCountButEmptyTokenRelationshipTypeMapping)).isEmpty();

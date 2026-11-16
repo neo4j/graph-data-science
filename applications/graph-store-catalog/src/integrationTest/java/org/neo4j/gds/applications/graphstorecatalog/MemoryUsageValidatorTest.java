@@ -29,6 +29,7 @@ import org.neo4j.gds.api.User;
 import org.neo4j.gds.config.AlgoBaseConfig;
 import org.neo4j.gds.core.CypherMapWrapper;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.RelationshipCount;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.JobId;
 import org.neo4j.gds.logging.Log;
@@ -129,7 +130,7 @@ class MemoryUsageValidatorTest extends BaseTest {
     private static final GraphDimensions TEST_DIMENSIONS = GraphDimensions
         .builder()
         .nodeCount(100)
-        .relCountUpperBound(1000)
+        .relationshipCount(RelationshipCount.fromUpperBound(1000))
         .build();
 
     static Stream<Arguments> input() {

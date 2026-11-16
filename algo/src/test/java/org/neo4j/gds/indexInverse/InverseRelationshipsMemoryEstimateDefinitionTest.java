@@ -26,10 +26,12 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.assertions.MemoryEstimationAssert;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.RelationshipCount;
 import org.neo4j.gds.core.TestMethodRunner;
 import org.neo4j.gds.core.concurrency.Concurrency;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 class InverseRelationshipsMemoryEstimateDefinitionTest {
@@ -61,12 +63,14 @@ class InverseRelationshipsMemoryEstimateDefinitionTest {
 
     @Test
     void memoryEstimationWithMultipleTypes() {
+        var countsByType = Map.of(
+            RelationshipType.of("T1"), 10_000L,
+            RelationshipType.of("T2"), 90_000L
+        );
         var graphDimensions = GraphDimensions
             .builder()
             .nodeCount(100_000)
-            .putRelationshipCount(RelationshipType.of("T1"), 10_000)
-            .putRelationshipCount(RelationshipType.of("T2"), 90_000)
-            .relCountUpperBound(100_000)
+            .relationshipCount(RelationshipCount.of(countsByType, 100_000))
             .build();
 
         var memoryEstimation = new InverseRelationshipsMemoryEstimateDefinition(List.of("T1", "T2")).memoryEstimation();
@@ -84,11 +88,14 @@ class InverseRelationshipsMemoryEstimateDefinitionTest {
 
     @Test
     void memoryEstimationWithTypeFilter() {
+        var countsByType = Map.of(
+            RelationshipType.of("T1"), 10_000L,
+            RelationshipType.of("T2"), 90_000L
+        );
         var graphDimensions = GraphDimensions
             .builder()
             .nodeCount(100_000)
-            .putRelationshipCount(RelationshipType.of("T1"), 10_000)
-            .putRelationshipCount(RelationshipType.of("T2"), 90_000)
+            .relationshipCount(RelationshipCount.of(countsByType))
             .build();
 
         var memoryEstimation = new InverseRelationshipsMemoryEstimateDefinition(List.of("T2")).memoryEstimation();
@@ -106,12 +113,14 @@ class InverseRelationshipsMemoryEstimateDefinitionTest {
 
     @Test
     void memoryEstimationWithFilterStar() {
+        var countsByType = Map.of(
+            RelationshipType.of("T1"), 10_000L,
+            RelationshipType.of("T2"), 90_000L
+        );
         var graphDimensions = GraphDimensions
             .builder()
             .nodeCount(100_000)
-            .putRelationshipCount(RelationshipType.of("T1"), 10_000)
-            .putRelationshipCount(RelationshipType.of("T2"), 90_000)
-            .relCountUpperBound(100_000)
+            .relationshipCount(RelationshipCount.of(countsByType, 100_000))
             .build();
 
         var memoryEstimation = new InverseRelationshipsMemoryEstimateDefinition(List.of("*")).memoryEstimation();

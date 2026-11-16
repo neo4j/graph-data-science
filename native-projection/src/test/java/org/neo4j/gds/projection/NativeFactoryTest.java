@@ -29,6 +29,7 @@ import org.neo4j.gds.api.CSRGraphStoreFactory;
 import org.neo4j.gds.api.GraphLoaderContext;
 import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.PlainSimpleRequestCorrelationId;
+import org.neo4j.gds.core.RelationshipCount;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.mem.MemoryEstimation;
@@ -55,7 +56,7 @@ class NativeFactoryTest {
         var expectedMaxUsage = 4600799560L;
         GraphDimensions dimensions = GraphDimensions.builder()
             .nodeCount(100_000_000L)
-            .relCountUpperBound(500_000_000L)
+            .relationshipCount(RelationshipCount.fromUpperBound(500_000_000L))
             .build();
 
         var memoryEstimation = new AtomicReference<MemoryEstimation>();
@@ -77,7 +78,7 @@ class NativeFactoryTest {
     void memoryEstimationForSingleProjection() {
         GraphDimensions dimensions = GraphDimensions.builder()
             .nodeCount(100_000_000L)
-            .putRelationshipCount(RelationshipType.of("TYPE1"), 250_000_000L)
+            .relationshipCount(RelationshipCount.of(Map.of(RelationshipType.of("TYPE1"), 250_000_000L)))
             .build();
 
         NodeProjections nodeProjections = NodeProjections.all();
@@ -103,7 +104,7 @@ class NativeFactoryTest {
     void memoryEstimationForIndexedProjection() {
         GraphDimensions dimensions = GraphDimensions.builder()
             .nodeCount(100_000_000L)
-            .putRelationshipCount(RelationshipType.of("TYPE1"), 250_000_000L)
+            .relationshipCount(RelationshipCount.of(Map.of(RelationshipType.of("TYPE1"), 250_000_000L)))
             .build();
 
         NodeProjections nodeProjections = NodeProjections.all();
@@ -130,9 +131,12 @@ class NativeFactoryTest {
     void memoryEstimationForMultipleProjections() {
         GraphDimensions dimensions = GraphDimensions.builder()
             .nodeCount(100_000_000L)
-            .putRelationshipCount(RelationshipType.of("TYPE1"), 250_000_000L)
-            .putRelationshipCount(RelationshipType.of("TYPE2"), 250_000_000L)
-            .build();
+            .relationshipCount(RelationshipCount.of(
+                Map.of(
+                    RelationshipType.of("TYPE1"), 250_000_000L,
+                    RelationshipType.of("TYPE2"), 250_000_000L
+                )
+            )).build();
 
         NodeProjections nodeProjections = NodeProjections.all();
         RelationshipProjections relationshipProjections = new RelationshipProjections(

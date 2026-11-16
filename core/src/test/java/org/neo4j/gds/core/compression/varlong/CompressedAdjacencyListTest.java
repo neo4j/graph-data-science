@@ -25,6 +25,7 @@ import org.neo4j.gds.compression.varlong.CompressedAdjacencyList;
 import org.neo4j.gds.collections.ha.HugeIntArray;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.RelationshipCount;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.mem.MemoryRange;
 import org.neo4j.gds.mem.MemoryTree;
@@ -44,7 +45,7 @@ class CompressedAdjacencyListTest {
         var nodeCount = 100;
         GraphDimensions dimensions = GraphDimensions.builder()
             .nodeCount(nodeCount)
-            .relCountUpperBound(100)
+            .relationshipCount(RelationshipCount.fromUpperBound(100))
             .build();
 
         MemoryTree memRec = CompressedAdjacencyList.adjacencyListEstimation(false).estimate(dimensions, new Concurrency(1));
@@ -77,7 +78,7 @@ class CompressedAdjacencyListTest {
         var nodeCount = 100_000_000L;
         GraphDimensions dimensions = GraphDimensions.builder()
             .nodeCount(nodeCount)
-            .relCountUpperBound(100_000_000_000L)
+            .relationshipCount(RelationshipCount.fromUpperBound(100_000_000_000L))
             .build();
 
         MemoryTree memRec = CompressedAdjacencyList.adjacencyListEstimation(false).estimate(dimensions, new Concurrency(1));

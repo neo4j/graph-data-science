@@ -25,6 +25,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.assertions.MemoryEstimationAssert;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.RelationshipCount;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.mem.MemoryTree;
 
@@ -86,7 +87,7 @@ class LouvainMemoryEstimateDefinitionTest {
     void testMemoryEstimationUsesOnlyOnePropertyForEachEntity() {
         GraphDimensions.Builder dimensionsBuilder = GraphDimensions.builder()
             .nodeCount(100_000L)
-            .relCountUpperBound(500_000L);
+            .relationshipCount(RelationshipCount.fromUpperBound(500_000L));
 
         GraphDimensions dimensionsWithoutProperties = dimensionsBuilder.build();
         GraphDimensions dimensionsWithOneProperty = dimensionsBuilder

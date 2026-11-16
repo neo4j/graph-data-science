@@ -24,6 +24,7 @@ import org.neo4j.gds.collections.PageUtil;
 import org.neo4j.gds.collections.ha.HugeIntArray;
 import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.RelationshipCount;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.mem.MemoryRange;
 import org.neo4j.gds.mem.MemoryTree;
@@ -39,7 +40,7 @@ class UncompressedAdjacencyListTest {
     void shouldComputeUncompressedMemoryEstimationForSinglePage() {
         GraphDimensions dimensions = GraphDimensions.builder()
             .nodeCount(100)
-            .relCountUpperBound(100)
+            .relationshipCount(RelationshipCount.fromUpperBound(100))
             .build();
 
         MemoryTree memRec = UncompressedAdjacencyList.adjacencyListEstimation(false).estimate(dimensions, new Concurrency(1));
@@ -63,7 +64,7 @@ class UncompressedAdjacencyListTest {
     void shouldComputeUncompressedMemoryEstimationForMultiplePage() {
         GraphDimensions dimensions = GraphDimensions.builder()
             .nodeCount(100_000_000L)
-            .relCountUpperBound(100_000_000_000L)
+            .relationshipCount(RelationshipCount.fromUpperBound(100_000_000_000L))
             .build();
 
         MemoryTree memRec = UncompressedAdjacencyList.adjacencyListEstimation(false).estimate(dimensions, new Concurrency(1));

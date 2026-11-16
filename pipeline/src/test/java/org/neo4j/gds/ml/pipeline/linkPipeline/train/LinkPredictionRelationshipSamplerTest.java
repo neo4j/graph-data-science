@@ -33,6 +33,7 @@ import org.neo4j.gds.assertj.Extractors;
 import org.neo4j.gds.assertj.MemoryRangeRepresentation;
 import org.neo4j.gds.compat.TestLog;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.RelationshipCount;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.logging.LoggerForProgressTrackingAdapter;
 import org.neo4j.gds.core.JobId;
@@ -322,33 +323,24 @@ class LinkPredictionRelationshipSamplerTest {
             .negativeRelationshipType("NEG")
             .build();
 
-        var graphDimensionBuilder = GraphDimensions.builder()
-            .nodeCount(100)
-            .relationshipCounts(Map.of(RelationshipType.of("REL"), 1000L))
-            .relCountUpperBound(3000L);
-
+        var graphDimensionBuilder = GraphDimensions.builder().nodeCount(100);
         var concurrency = new Concurrency(4);
-        var actualEstimation = splitEstimation(splitConfig, "REL", Optional.empty())
-            .estimate(
-                splitConfig.expectedGraphDimensions(
-                    graphDimensionBuilder.relationshipCounts(Map.of(RelationshipType.of("NEG"), 1000L)).build(),
-                    "REL"
-                ),
-                concurrency
-            );
 
-        assertThat(actualEstimation.memoryUsage()).isEqualTo(MemoryRange.of(47_760));
+        var relationshipCount1 = RelationshipCount.of(Map.of(RelationshipType.of("NEG"), 1000L), 3000L);
+        var dimensions1 = graphDimensionBuilder.relationshipCount(relationshipCount1).build();
+        var splitDimensions1 = splitConfig.expectedGraphDimensions(dimensions1, "REL");
+        var estimation1 = splitEstimation(splitConfig, "REL", Optional.empty())
+            .estimate(splitDimensions1, concurrency);
 
-        actualEstimation = splitEstimation(splitConfig, "REL", Optional.empty())
-            .estimate(
-                splitConfig.expectedGraphDimensions(
-                    graphDimensionBuilder.relationshipCounts(Map.of(RelationshipType.of("NEG"), 2000L)).build(),
-                    "REL"
-                ),
-                concurrency
-            );
+        assertThat(estimation1.memoryUsage()).isEqualTo(MemoryRange.of(47_760));
 
-        assertThat(actualEstimation.memoryUsage()).isEqualTo(MemoryRange.of(59_760));
+        var relationshipCount2 = RelationshipCount.of(Map.of(RelationshipType.of("NEG"), 2000L), 3000L);
+        var dimensions2 = graphDimensionBuilder.relationshipCount(relationshipCount2).build();
+        var splitDimensions2 = splitConfig.expectedGraphDimensions(dimensions2, "REL");
+        var estimation2 = splitEstimation(splitConfig, "REL", Optional.empty())
+            .estimate(splitDimensions2, concurrency);
+
+        assertThat(estimation2.memoryUsage()).isEqualTo(MemoryRange.of(59_760));
     }
 
     @Test

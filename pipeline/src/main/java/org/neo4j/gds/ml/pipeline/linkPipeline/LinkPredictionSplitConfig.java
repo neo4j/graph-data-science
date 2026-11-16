@@ -27,9 +27,11 @@ import org.neo4j.gds.config.ElementTypeValidator;
 import org.neo4j.gds.config.ToMapConvertible;
 import org.neo4j.gds.core.CypherMapWrapper;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.RelationshipCount;
 
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -178,15 +180,18 @@ public interface LinkPredictionSplitConfig extends ToMapConvertible {
         var expectedSetSizes = expectedSetSizes(baseDim.relationshipCount()
             .upperBoundFor(RelationshipType.of(targetRelType)));
 
+        var countsByType = new HashMap<>(Map.of(
+            testRelationshipType(), expectedSetSizes.testSize(),
+            testComplementRelationshipType(), expectedSetSizes.testComplementSize(),
+            trainRelationshipType(), expectedSetSizes.trainSize(),
+            featureInputRelationshipType(), expectedSetSizes.featureInputSize()
+        ));
+        countsByType.putAll(baseDim.relationshipCounts());
+        // matches the relCount of the original GraphStore and thus lower than the sum of all relationshipCounts
+        long upperBound = baseDim.relCountUpperBound();
         return GraphDimensions.builder()
             .nodeCount(baseDim.nodeCount())
-            // matches the relCount of the original GraphStore and thus lower than the sum of all relationshipCounts
-            .relCountUpperBound(baseDim.relCountUpperBound())
-            .putRelationshipCount(testRelationshipType(), expectedSetSizes.testSize())
-            .putRelationshipCount(testComplementRelationshipType(), expectedSetSizes.testComplementSize())
-            .putRelationshipCount(trainRelationshipType(), expectedSetSizes.trainSize())
-            .putRelationshipCount(featureInputRelationshipType(), expectedSetSizes.featureInputSize())
-            .putAllRelationshipCounts(baseDim.relationshipCounts())
+            .relationshipCount(RelationshipCount.of(countsByType, upperBound))
             .build();
     }
 

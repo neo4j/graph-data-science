@@ -24,9 +24,12 @@ import org.junit.jupiter.api.Test;
 import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.core.GraphDimensions;
+import org.neo4j.gds.core.RelationshipCount;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -56,23 +59,27 @@ class LinkPredictionSplitConfigTest {
             .trainFraction(0.2)
             .build();
 
+        var countsByType = Map.of(
+            RelationshipType.of("TARGET"), 100L,
+            RelationshipType.of("CONTEXT"), 1000L
+        );
         GraphDimensions inputDim = GraphDimensions
             .builder()
             .nodeCount(100)
-            .putRelationshipCount(RelationshipType.of("TARGET"), 100)
-            .putRelationshipCount(RelationshipType.of("CONTEXT"), 1000)
-            .relCountUpperBound(1100)
+            .relationshipCount(RelationshipCount.of(countsByType, 1100))
             .build();
 
+        var expectedCountsByType = Map.of(
+            RelationshipType.of("TARGET"), 100L,
+            RelationshipType.of("CONTEXT"), 1000L,
+            config.testRelationshipType(), 20L,
+            config.testComplementRelationshipType(), 80L,
+            config.trainRelationshipType(), 16L,
+            config.featureInputRelationshipType(), 64L
+        );
         GraphDimensions expectedDim = GraphDimensions.builder()
             .nodeCount(100)
-            .putRelationshipCount(RelationshipType.of("TARGET"), 100)
-            .putRelationshipCount(RelationshipType.of("CONTEXT"), 1000)
-            .putRelationshipCount(config.testRelationshipType(), 20)
-            .putRelationshipCount(config.testComplementRelationshipType(), 80)
-            .putRelationshipCount(config.trainRelationshipType(), 16)
-            .putRelationshipCount(config.featureInputRelationshipType(), 64)
-            .relCountUpperBound(1100)
+            .relationshipCount(RelationshipCount.of(expectedCountsByType, 1100))
             .build();
 
         assertThat(config.expectedGraphDimensions(inputDim, "TARGET")).isEqualTo(expectedDim);
