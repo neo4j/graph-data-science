@@ -193,7 +193,7 @@ public final class NativeFactory extends CSRGraphStoreFactory<GraphProjectFromSt
             // `validate` can raise an exception which has to be handled in order to end the sub-task with failure
             validate();
             var concurrency = graphProjectConfig.readConcurrency();
-            Nodes nodes = loadNodes(concurrency);
+            Nodes nodes = loadNodes(concurrency, dimensions.highestNodeId().orElseThrow());
             RelationshipImportResult relationships = loadRelationships(nodes.nodeStore().nodeTranslator(), concurrency);
             CSRGraphStore graphStore = createGraphStore(nodes, relationships);
 
@@ -212,13 +212,14 @@ public final class NativeFactory extends CSRGraphStoreFactory<GraphProjectFromSt
         GraphDimensionsValidation.validate(dimensions, storeConfig);
     }
 
-    private Nodes loadNodes(Concurrency concurrency) {
+    private Nodes loadNodes(Concurrency concurrency, long highestNodeId) {
         var scanningNodesImporter = ScanningNodesImporter.scanningNodesImporter(
             graphProjectConfig,
             log,
             transactionContext,
             terminationFlag,
             dimensions,
+            highestNodeId,
             progressTracker,
             executorService,
             concurrency

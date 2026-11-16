@@ -50,6 +50,7 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
     private final NodeTranslatorBuilder nodeTranslatorBuilder;
     private final LabelInformation.Builder labelInformationBuilder;
     private final NativeNodePropertyImporter nodePropertyImporter;
+    private final long highestNodeId;
 
     public static ScanningNodesImporter scanningNodesImporter(
         GraphProjectFromStoreConfig graphProjectConfig,
@@ -57,11 +58,12 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
         TransactionContext transactionContext,
         TerminationFlag terminationFlag,
         GraphDimensions dimensions,
+        long highestNodeId,
         ProgressTracker progressTracker,
         ExecutorService executorService,
         Concurrency concurrency
     ) {
-        var expectedCapacity = dimensions.highestPossibleNodeCount();
+        var expectedCapacity = highestNodeId + 1;
 
         var scannerFactory = scannerFactory(transactionContext, dimensions, log);
 
@@ -69,7 +71,7 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
             .idMapBehavior()
             .create(
                 concurrency,
-                dimensions.highestNodeId(),
+                Optional.of(highestNodeId),
                 Optional.of(dimensions.nodeCount())
             );
 
@@ -99,6 +101,7 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
             transactionContext,
             terminationFlag,
             dimensions,
+            highestNodeId,
             progressTracker,
             executorService,
             concurrency,
@@ -115,6 +118,7 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
         TransactionContext transactionContext,
         TerminationFlag terminationFlag,
         GraphDimensions dimensions,
+        long highestNodeId,
         ProgressTracker progressTracker,
         ExecutorService executorService,
         Concurrency concurrency,
@@ -138,6 +142,7 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
         this.nodePropertyImporter = nodePropertyImporter;
         this.nodeTranslatorBuilder = nodeTranslatorBuilder;
         this.labelInformationBuilder = labelInformationBuilder;
+        this.highestNodeId = highestNodeId;
     }
 
     private static StoreScanner.Factory<NodeReference> scannerFactory(
@@ -183,7 +188,7 @@ final class ScanningNodesImporter extends ScanningRecordsImporter<NodeReference,
         var nodeStore = NodeStores.build(
             nodeTranslatorBuilder,
             labelInformationBuilder,
-            Math.max(dimensions.highestPossibleNodeCount() - 1, 0),
+            Math.max(highestNodeId, 0),
             concurrency
         );
 
