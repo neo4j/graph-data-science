@@ -149,9 +149,12 @@ public final class CypherFactory extends CSRGraphStoreFactory<GraphProjectFromCy
             .relCountUpperBound(relCountUpperBound)
             .build();
 
+        long estimatedNodeCount = Math.max(nodeCount, nodeEstimation.estimatedRows());
+        long estimatedRelationshipCount = Math.max(relCountUpperBound, nodeEstimation.estimatedRows());;
         var progressTracker = initProgressTracker(
             graphProjectConfig,
-            dim,
+            estimatedNodeCount,
+            estimatedRelationshipCount,
             loadingContext.log(),
             loadingContext.taskRegistryFactory()
         );
@@ -270,7 +273,8 @@ public final class CypherFactory extends CSRGraphStoreFactory<GraphProjectFromCy
 
     private static ProgressTracker initProgressTracker(
         GraphProjectFromCypherConfig graphProjectConfig,
-        GraphDimensions dimensions,
+        long estimatedNodeCount,
+        long estimatedRelationshipCount,
         Log log,
         TaskRegistryFactory taskRegistryFactory
     ) {
@@ -279,8 +283,8 @@ public final class CypherFactory extends CSRGraphStoreFactory<GraphProjectFromCy
         var task = Tasks.task(
             "Loading",
             concurrency,
-            Tasks.leaf("Nodes", concurrency, dimensions.highestPossibleNodeCount()),
-            Tasks.leaf("Relationships", concurrency, dimensions.relCountUpperBound())
+            Tasks.leaf("Nodes", concurrency, estimatedNodeCount),
+            Tasks.leaf("Relationships", concurrency, estimatedRelationshipCount)
         );
 
         if (graphProjectConfig.logProgress()) {

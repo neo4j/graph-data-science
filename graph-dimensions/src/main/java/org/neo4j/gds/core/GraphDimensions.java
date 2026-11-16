@@ -166,7 +166,6 @@ public interface GraphDimensions {
             : nodeLabels.size();
     }
 
-
     static GraphDimensions of(long nodeCount) {
         return of(nodeCount, 0);
     }
