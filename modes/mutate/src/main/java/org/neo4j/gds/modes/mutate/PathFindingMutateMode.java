@@ -30,14 +30,11 @@ import org.neo4j.gds.applications.algorithms.pathfinding.InstrumentedPathFinding
 import org.neo4j.gds.applications.algorithms.pathfinding.PathUsingInternalNodeIds;
 import org.neo4j.gds.applications.algorithms.pathfinding.StorePathsSideEffect;
 import org.neo4j.gds.collections.ha.HugeLongArray;
-import org.neo4j.gds.maxflow.FlowResult;
-import org.neo4j.gds.maxflow.MaxFlowMutateConfig;
 import org.neo4j.gds.mcmf.CostFlowResult;
 import org.neo4j.gds.mcmf.MCMFMutateConfig;
 import org.neo4j.gds.modes.shared.ConfigurationProductsFactory;
 import org.neo4j.gds.modes.shared.PathFindingConfigurationConversions;
 import org.neo4j.gds.pathfinding.MCMFMutateStep;
-import org.neo4j.gds.pathfinding.MaxFlowMutateStep;
 import org.neo4j.gds.pathfinding.SearchMutateStep;
 import org.neo4j.gds.pathfinding.ShortestPathMutateStep;
 import org.neo4j.gds.pathfinding.SteinerTreeMutateStep;
@@ -120,28 +117,6 @@ public final class PathFindingMutateMode {
             () -> instrumentedAlgorithms.depthFirstSearch(
                 graphName,
                 configurationConversions.depthFirstSearch(configuration),
-                Optional.of(new MutateSideEffect<>(mutateStep)),
-                new MutateResultRenderer<>(configuration, resultBuilder)
-            )
-        );
-    }
-
-    public <RESULT> RESULT maxFlow(
-        GraphName graphName,
-        MaxFlowMutateConfig configuration,
-        ResultBuilder<MaxFlowMutateConfig, FlowResult, RESULT, RelationshipsWritten> resultBuilder
-    ) {
-        var mutateStep = new MaxFlowMutateStep(
-            configuration.mutateRelationshipType(),
-            configuration.mutateProperty(),
-            mutateRelationshipService
-        );
-
-        return synchroniser.synchronise(
-            () -> instrumentedAlgorithms.maxFlow(
-                graphName,
-                configurationConversions.maxFlow(configuration),
-                configuration.nodeCapacityProperty(),
                 Optional.of(new MutateSideEffect<>(mutateStep)),
                 new MutateResultRenderer<>(configuration, resultBuilder)
             )

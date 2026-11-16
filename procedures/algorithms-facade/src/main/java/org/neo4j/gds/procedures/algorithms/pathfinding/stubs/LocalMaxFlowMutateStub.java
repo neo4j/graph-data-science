@@ -21,9 +21,9 @@ package org.neo4j.gds.procedures.algorithms.pathfinding.stubs;
 
 import org.neo4j.gds.applications.algorithms.machinery.MemoryEstimateResult;
 import org.neo4j.gds.applications.algorithms.pathfinding.PathFindingAlgorithmsEstimationModeBusinessFacade;
+import org.neo4j.gds.applications.algorithms.pathfinding.PathFindingAlgorithmsMutateModeBusinessFacade;
 import org.neo4j.gds.maxflow.MaxFlowMutateConfig;
 import org.neo4j.gds.mem.MemoryEstimation;
-import org.neo4j.gds.modes.mutate.PathFindingMutateMode;
 import org.neo4j.gds.procedures.algorithms.pathfinding.MaxFlowMutateResult;
 import org.neo4j.gds.procedures.algorithms.stubs.GenericStub;
 
@@ -33,16 +33,16 @@ import java.util.stream.Stream;
 public class LocalMaxFlowMutateStub implements
     MaxFlowMutateStub {
     private final GenericStub genericStub;
-    private final PathFindingMutateMode mutateMode;
+    private final PathFindingAlgorithmsMutateModeBusinessFacade mutateModeBusinessFacade;
     private final PathFindingAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade;
 
     public LocalMaxFlowMutateStub(
         GenericStub genericStub,
-        PathFindingMutateMode mutateMode,
+        PathFindingAlgorithmsMutateModeBusinessFacade mutateModeBusinessFacade,
         PathFindingAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade
     ) {
         this.genericStub = genericStub;
-        this.mutateMode = mutateMode;
+        this.mutateModeBusinessFacade = mutateModeBusinessFacade;
         this.estimationModeBusinessFacade = estimationModeBusinessFacade;
     }
     @Override
@@ -77,7 +77,7 @@ public class LocalMaxFlowMutateStub implements
             graphName,
             configuration,
             MaxFlowMutateConfig::of,
-            mutateMode::maxFlow,
+            mutateModeBusinessFacade::maxFlow,
             resultBuilder
         );
     }

@@ -30,7 +30,10 @@ import org.neo4j.gds.applications.algorithms.machinery.SideEffect;
 import org.neo4j.gds.applications.algorithms.metadata.NodePropertiesWritten;
 import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
 import org.neo4j.gds.collections.haa.HugeAtomicLongArray;
+import org.neo4j.gds.maxflow.FlowResult;
+import org.neo4j.gds.maxflow.MaxFlowMutateConfig;
 import org.neo4j.gds.pathfinding.BellmanFordMutateStep;
+import org.neo4j.gds.pathfinding.MaxFlowMutateStep;
 import org.neo4j.gds.pathfinding.PrizeCollectingSteinerTreeMutateStep;
 import org.neo4j.gds.pathfinding.RandomWalkCountingNodeVisitsMutateStep;
 import org.neo4j.gds.pathfinding.ShortestPathMutateStep;
@@ -139,6 +142,27 @@ public final class PathFindingAlgorithmsMutateModeBusinessFacade {
                 graphName,
                 configuration,
                 Optional.of(sideEffect),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
+    }
+
+    public <RESULT> RESULT maxFlow(
+        GraphName graphName,
+        MaxFlowMutateConfig configuration,
+        ResultBuilder<MaxFlowMutateConfig, FlowResult, RESULT, RelationshipsWritten> resultBuilder
+    ) {
+        var mutateStep = new MaxFlowMutateStep(
+            configuration.mutateRelationshipType(),
+            configuration.mutateProperty(),
+            mutateRelationshipService
+        );
+
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.maxFlow(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
                 new MutateResultRenderer<>(configuration, resultBuilder)
             )
         );

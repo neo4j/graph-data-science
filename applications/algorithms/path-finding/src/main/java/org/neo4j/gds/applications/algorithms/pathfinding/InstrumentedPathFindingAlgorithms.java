@@ -49,7 +49,7 @@ import org.neo4j.gds.dag.topologicalsort.TopologicalSortBaseConfig;
 import org.neo4j.gds.dag.topologicalsort.TopologicalSortResult;
 import org.neo4j.gds.kspanningtree.KSpanningTreeBaseConfig;
 import org.neo4j.gds.maxflow.FlowResult;
-import org.neo4j.gds.maxflow.MaxFlowParameters;
+import org.neo4j.gds.maxflow.MaxFlowBaseConfig;
 import org.neo4j.gds.mcmf.CostFlowResult;
 import org.neo4j.gds.mcmf.MinCostMaxFlowParameters;
 import org.neo4j.gds.paths.astar.config.ShortestPathAStarBaseConfig;
@@ -289,29 +289,29 @@ public final class InstrumentedPathFindingAlgorithms {
 
     public <RESULT, METADATA> CompletableFuture<RESULT> maxFlow(
         GraphName graphName,
-        ConfigurationProducts<MaxFlowParameters, MaxFlowEstimationParameters> configurationProducts,
-        Optional<String> nodeCapacityProperty,
+        MaxFlowBaseConfig configuration,
         Optional<SideEffect<FlowResult, METADATA>> sideEffect,
         ResultRenderer<FlowResult, RESULT, METADATA> resultRenderer
     ) {
-        configurationProducts.graphLoadETLBuilder()
-            .withGraphLoadedETL(
-                new FlowAlgorithmValidation(
-                    nodeCapacityProperty,
-                    configurationProducts::parameters
+        var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
+            .withGraphStoreFilteredETL(
+                FlowAlgorithmRequirements.create(
+                    configuration.sourceNodes(),
+                    configuration.targetNodes(),
+                    configuration.nodeCapacityProperty()
                 )
             );
 
         return launchConvenience.launchAlgorithm(
             graphName,
-            configurationProducts,
-            configurationProducts.graphLoadETLBuilder(),
+            configuration,
+            graphLoadETLBuilder,
             (graphResources, __) -> algorithms.maxFlow(
                 graphResources.graph(),
                 graphResources.nodeTranslator(),
-                configurationProducts
+                configuration
             ),
-            () -> estimationFacade.maxFlow(configurationProducts.estimationParameters()),
+            () -> estimationFacade.maxFlow(configuration),
             AlgorithmLabel.MaxFlow,
             sideEffect,
             resultRenderer
