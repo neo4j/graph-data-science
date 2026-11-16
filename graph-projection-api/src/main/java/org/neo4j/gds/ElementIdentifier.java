@@ -20,7 +20,6 @@
 package org.neo4j.gds;
 
 import org.jetbrains.annotations.NotNull;
-import org.neo4j.gds.utils.StringFormatting;
 
 import java.util.Objects;
 
@@ -33,7 +32,7 @@ public abstract class ElementIdentifier implements Comparable<ElementIdentifier>
     ElementIdentifier(@NotNull String name, String type) {
         if (name.equals(ElementProjection.PROJECT_ALL)) {
             throw new IllegalArgumentException(type + " cannot be `*`");
-        } else if (StringFormatting.isEmpty(name)) {
+        } else if (name.isBlank()) {
             throw new IllegalArgumentException(type + " cannot be empty");
         }
         this.name = name;
@@ -60,9 +59,14 @@ public abstract class ElementIdentifier implements Comparable<ElementIdentifier>
 
     @Override
     public String toString() {
-        return formatWithLocale("%s{" +
-               "name='" + name + '\'' +
-               '}', this.getClass().getSimpleName());
+        return formatWithLocale(
+            "%s{" +
+                "name='" +
+                name +
+                '\'' +
+                '}',
+            this.getClass().getSimpleName()
+        );
     }
 
     @Override
