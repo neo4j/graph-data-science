@@ -64,6 +64,10 @@ public final class MemoryTracker implements TaskStoreListener, GraphStoreAddedEv
         return  memoryEstimate > initialMemory;
     }
 
+    public long initialMemory(){
+        return initialMemory;
+    }
+
     public synchronized void tryToTrack(
         String username,
         String taskName,
