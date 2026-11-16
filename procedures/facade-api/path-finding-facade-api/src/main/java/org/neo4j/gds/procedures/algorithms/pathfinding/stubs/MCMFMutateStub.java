@@ -28,7 +28,7 @@ import org.neo4j.gds.procedures.algorithms.stubs.MutateStub;
 import java.util.Map;
 import java.util.stream.Stream;
 
-public interface MinCostMaxFlowMutateStub extends MutateStub<MCMFMutateConfig, MCMFMutateResult> {
+public interface MCMFMutateStub extends MutateStub<MCMFMutateConfig, MCMFMutateResult> {
     @Override
     MCMFMutateConfig parseConfiguration(Map<String, Object> configuration);
 

@@ -88,7 +88,7 @@ class MinCostMaxFlowTest {
             true,
             prop
         );
-        var params = new MinCostMaxFlowParameters(
+        var params = new MCMFParameters(
             maxFlowParameters,
             6
         );
@@ -321,7 +321,7 @@ class MinCostMaxFlowTest {
             true,
             Optional.empty()
         );
-        var params = new MinCostMaxFlowParameters(
+        var params = new MCMFParameters(
             maxFlowParameters,
             6
         );

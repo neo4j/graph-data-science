@@ -51,7 +51,7 @@ import org.neo4j.gds.kspanningtree.KSpanningTreeBaseConfig;
 import org.neo4j.gds.maxflow.FlowResult;
 import org.neo4j.gds.maxflow.MaxFlowBaseConfig;
 import org.neo4j.gds.mcmf.CostFlowResult;
-import org.neo4j.gds.mcmf.MinCostMaxFlowParameters;
+import org.neo4j.gds.mcmf.MCMFBaseConfig;
 import org.neo4j.gds.paths.astar.config.ShortestPathAStarBaseConfig;
 import org.neo4j.gds.paths.bellmanford.AllShortestPathsBellmanFordBaseConfig;
 import org.neo4j.gds.paths.bellmanford.BellmanFordResult;
@@ -320,39 +320,38 @@ public final class InstrumentedPathFindingAlgorithms {
 
     public <RESULT, METADATA> CompletableFuture<RESULT> minCostMaxFlow(
         GraphName graphName,
-        ConfigurationProducts<MinCostMaxFlowParameters, MinCostMaxFlowEstimationParameters> configurationProducts,
-        Optional<String> nodeCapacityProperty,
-        Optional<String> costProperty,
+        MCMFBaseConfig configuration,
         Optional<SideEffect<CostFlowResult, METADATA>> sideEffect,
         ResultRenderer<CostFlowResult, RESULT, METADATA> resultRenderer
     ) {
-        configurationProducts.graphLoadETLBuilder()
-            .withGraphLoadedETL(
-                new FlowAlgorithmValidation(
-                    nodeCapacityProperty,
-                    nodeTranslator -> configurationProducts.parameters(nodeTranslator).maxFlowParameters()
+        var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
+            .withGraphStoreFilteredETL(
+                FlowAlgorithmRequirements.create(
+                    configuration.sourceNodes(),
+                    configuration.targetNodes(),
+                    configuration.nodeCapacityProperty()
                 )
             );
 
-        configurationProducts.secondGraphLoadETLBuilder()
+        var secondGraphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
             .withGraphStoreFilteredETL(
-                new RelationshipPropertyGraphStoreValidation(costProperty, "costProperty")
+                new RelationshipPropertyGraphStoreValidation(configuration.costProperty(), "costProperty")
             );
 
         return launchConvenience.launchAlgorithm(
             graphName,
-            configurationProducts,
-            configurationProducts.graphLoadETLBuilder(),
+            configuration,
+            graphLoadETLBuilder,
             false,
-            costProperty,
-            Optional.of(configurationProducts.secondGraphLoadETLBuilder()),
+            configuration.costProperty(),
+            Optional.of(secondGraphLoadETLBuilder),
             (graphResources, secondGraphResources) -> algorithms.minCostMaxFlow(
                 graphResources.graph(),
                 secondGraphResources.orElseThrow().graph(),
                 graphResources.nodeTranslator(),
-                configurationProducts
+                configuration
             ),
-            () -> estimationFacade.minCostMaxFlow(configurationProducts.estimationParameters()),
+            () -> estimationFacade.mcmf(configuration),
             AlgorithmLabel.MinCostMaxFlow,
             sideEffect,
             resultRenderer

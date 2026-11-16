@@ -29,11 +29,8 @@ import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
 import org.neo4j.gds.applications.algorithms.pathfinding.InstrumentedPathFindingAlgorithms;
 import org.neo4j.gds.config.JobIdConfig;
 import org.neo4j.gds.config.WriteRelationshipConfig;
-import org.neo4j.gds.mcmf.CostFlowResult;
-import org.neo4j.gds.mcmf.MCMFWriteConfig;
 import org.neo4j.gds.modes.shared.ConfigurationProductsFactory;
 import org.neo4j.gds.modes.shared.PathFindingConfigurationConversions;
-import org.neo4j.gds.pathfinding.MCMFWriteStep;
 import org.neo4j.gds.pathfinding.ShortestPathWriteStep;
 import org.neo4j.gds.pathfinding.SteinerTreeWriteStep;
 import org.neo4j.gds.paths.WritePathOptionsConfig;
@@ -73,31 +70,6 @@ public final class PathFindingWriteMode {
             configurationConversions,
             synchroniser,
             instrumentedPathFindingAlgorithms
-        );
-    }
-
-    public <RESULT> RESULT minCostMaxFlow(
-        GraphName graphName,
-        MCMFWriteConfig configuration,
-        ResultBuilder<MCMFWriteConfig, CostFlowResult, RESULT, RelationshipsWritten> resultBuilder
-    ) {
-        var writeStep = new MCMFWriteStep(
-            writeRelationshipService,
-            configuration.writeRelationshipType(),
-            configuration.writeProperty(),
-            configuration::resolveResultStore,
-            configuration.jobId()
-        );
-
-        return synchroniser.synchronise(
-            () -> instrumentedPathFindingAlgorithms.minCostMaxFlow(
-                graphName,
-                configurationConversions.minCostMaxFlow(configuration),
-                configuration.nodeCapacityProperty(),
-                configuration.costProperty(),
-                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-                new WriteResultRenderer<>(configuration, resultBuilder)
-            )
         );
     }
 

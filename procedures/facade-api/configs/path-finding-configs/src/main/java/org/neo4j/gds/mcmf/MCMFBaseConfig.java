@@ -50,8 +50,8 @@ public interface MCMFBaseConfig extends MaxFlowBaseConfig {
     default int alpha(){ return 6;}
 
     @Configuration.Ignore
-    default MinCostMaxFlowParameters toMCMFParameters(NodeTranslator translator) {
-        return new MinCostMaxFlowParameters(
+    default MCMFParameters toMCMFParameters(NodeTranslator translator) {
+        return new MCMFParameters(
             toMaxFlowParameters(translator),
             alpha()
         );

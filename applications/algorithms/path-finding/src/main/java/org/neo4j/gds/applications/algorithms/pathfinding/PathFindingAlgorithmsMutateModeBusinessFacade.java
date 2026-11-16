@@ -32,7 +32,10 @@ import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
 import org.neo4j.gds.collections.haa.HugeAtomicLongArray;
 import org.neo4j.gds.maxflow.FlowResult;
 import org.neo4j.gds.maxflow.MaxFlowMutateConfig;
+import org.neo4j.gds.mcmf.CostFlowResult;
+import org.neo4j.gds.mcmf.MCMFMutateConfig;
 import org.neo4j.gds.pathfinding.BellmanFordMutateStep;
+import org.neo4j.gds.pathfinding.MCMFMutateStep;
 import org.neo4j.gds.pathfinding.MaxFlowMutateStep;
 import org.neo4j.gds.pathfinding.PrizeCollectingSteinerTreeMutateStep;
 import org.neo4j.gds.pathfinding.RandomWalkCountingNodeVisitsMutateStep;
@@ -160,6 +163,27 @@ public final class PathFindingAlgorithmsMutateModeBusinessFacade {
 
         return synchroniser.synchronise(
             () -> instrumentedPathFindingAlgorithms.maxFlow(
+                graphName,
+                configuration,
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
+    }
+
+    public <RESULT> RESULT minCostMaxFlow(
+        GraphName graphName,
+        MCMFMutateConfig configuration,
+        ResultBuilder<MCMFMutateConfig, CostFlowResult, RESULT, RelationshipsWritten> resultBuilder
+    ) {
+        var mutateStep = new MCMFMutateStep(
+            configuration.mutateRelationshipType(),
+            configuration.mutateProperty(),
+            mutateRelationshipService
+        );
+
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.minCostMaxFlow(
                 graphName,
                 configuration,
                 Optional.of(new MutateSideEffect<>(mutateStep)),

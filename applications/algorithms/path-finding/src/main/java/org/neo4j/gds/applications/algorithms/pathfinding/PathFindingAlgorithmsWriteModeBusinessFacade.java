@@ -34,8 +34,11 @@ import org.neo4j.gds.kspanningtree.KSpanningTreeWriteConfig;
 import org.neo4j.gds.logging.Log;
 import org.neo4j.gds.maxflow.FlowResult;
 import org.neo4j.gds.maxflow.MaxFlowWriteConfig;
+import org.neo4j.gds.mcmf.CostFlowResult;
+import org.neo4j.gds.mcmf.MCMFWriteConfig;
 import org.neo4j.gds.pathfinding.BellmanFordWriteStep;
 import org.neo4j.gds.pathfinding.KSpanningTreeWriteStep;
+import org.neo4j.gds.pathfinding.MCMFWriteStep;
 import org.neo4j.gds.pathfinding.MaxFlowWriteStep;
 import org.neo4j.gds.pathfinding.PrizeCollectingSteinerTreeWriteStep;
 import org.neo4j.gds.pathfinding.ShortestPathWriteStep;
@@ -184,6 +187,29 @@ public final class PathFindingAlgorithmsWriteModeBusinessFacade {
 
         return synchroniser.synchronise(
             () -> instrumentedPathFindingAlgorithms.maxFlow(
+                graphName,
+                configuration,
+                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+                new WriteResultRenderer<>(configuration, resultBuilder)
+            )
+        );
+    }
+
+    public <RESULT> RESULT minCostMaxFlow(
+        GraphName graphName,
+        MCMFWriteConfig configuration,
+        ResultBuilder<MCMFWriteConfig, CostFlowResult, RESULT, RelationshipsWritten> resultBuilder
+    ) {
+        var writeStep = new MCMFWriteStep(
+            writeRelationshipService,
+            configuration.writeRelationshipType(),
+            configuration.writeProperty(),
+            configuration::resolveResultStore,
+            configuration.jobId()
+        );
+
+        return synchroniser.synchronise(
+            () -> instrumentedPathFindingAlgorithms.minCostMaxFlow(
                 graphName,
                 configuration,
                 Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),

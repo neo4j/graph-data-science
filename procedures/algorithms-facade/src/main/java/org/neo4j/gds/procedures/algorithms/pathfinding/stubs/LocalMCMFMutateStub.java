@@ -21,28 +21,28 @@ package org.neo4j.gds.procedures.algorithms.pathfinding.stubs;
 
 import org.neo4j.gds.applications.algorithms.machinery.MemoryEstimateResult;
 import org.neo4j.gds.applications.algorithms.pathfinding.PathFindingAlgorithmsEstimationModeBusinessFacade;
+import org.neo4j.gds.applications.algorithms.pathfinding.PathFindingAlgorithmsMutateModeBusinessFacade;
 import org.neo4j.gds.maxflow.MaxFlowMutateConfig;
 import org.neo4j.gds.mcmf.MCMFMutateConfig;
 import org.neo4j.gds.mem.MemoryEstimation;
-import org.neo4j.gds.modes.mutate.PathFindingMutateMode;
 import org.neo4j.gds.procedures.algorithms.pathfinding.MCMFMutateResult;
 import org.neo4j.gds.procedures.algorithms.stubs.GenericStub;
 
 import java.util.Map;
 import java.util.stream.Stream;
 
-public class LocalMinCostMaxFlowMutateStub implements MinCostMaxFlowMutateStub {
+public class LocalMCMFMutateStub implements MCMFMutateStub {
     private final GenericStub genericStub;
-    private final PathFindingMutateMode mutateMode;
+    private final PathFindingAlgorithmsMutateModeBusinessFacade mutateModeBusinessFacade;
     private final PathFindingAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade;
 
-    public LocalMinCostMaxFlowMutateStub(
+    public LocalMCMFMutateStub(
         GenericStub genericStub,
-        PathFindingMutateMode mutateMode,
+        PathFindingAlgorithmsMutateModeBusinessFacade mutateModeBusinessFacade,
         PathFindingAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade
     ) {
         this.genericStub = genericStub;
-        this.mutateMode = mutateMode;
+        this.mutateModeBusinessFacade = mutateModeBusinessFacade;
         this.estimationModeBusinessFacade = estimationModeBusinessFacade;
     }
     @Override
@@ -77,8 +77,9 @@ public class LocalMinCostMaxFlowMutateStub implements MinCostMaxFlowMutateStub {
             graphName,
             configuration,
             MCMFMutateConfig::of,
-            mutateMode::minCostMaxFlow,
+            mutateModeBusinessFacade::minCostMaxFlow,
             resultBuilder
         );
     }
+
 }
