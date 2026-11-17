@@ -40,6 +40,15 @@ public final class InternalReadOps {
             .orElseThrow(InternalReadOps::unsupportedStoreFormatException);
     }
 
+    public static long getHighestNodeId(@Nullable IdGeneratorFactory idGeneratorFactory) {
+        return InternalReadOps.findValidIdGeneratorsStreamWithDefaultIdTypes(
+                idGeneratorFactory
+            )
+            .mapToLong(IdGenerator::getHighestPossibleIdInUse)
+            .max()
+            .orElseThrow(InternalReadOps::unsupportedStoreFormatException);
+    }
+
 
     public static Stream<IdGenerator> findValidIdGeneratorsStreamWithDefaultIdTypes(
         @Nullable IdGeneratorFactory idGeneratorFactory

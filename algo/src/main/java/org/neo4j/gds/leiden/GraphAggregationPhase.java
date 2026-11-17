@@ -73,7 +73,7 @@ class GraphAggregationPhase {
                 var minDimensions = ImmutableGraphDimensions
                     .builder()
                     .nodeCount(minNodeCount)
-                    .highestPossibleNodeCount(minNodeCount)
+                    .nodeIdCapacityEstimate(minNodeCount)
                     .relationshipCounts(Map.of(RelationshipType.of("foo"), minRelCount))
                     .relCountUpperBound(minRelCount)
                     .highestRelationshipId(minRelCount)

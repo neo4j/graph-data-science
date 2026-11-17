@@ -49,6 +49,12 @@ final class GraphDimensionsValidation {
                 config.nodeProjections().labelProjection()
             ));
         }
+
+        if (dimensions.highestNodeId().isEmpty()) {
+            throw new IllegalArgumentException(formatWithLocale(
+                "Invalid node projection, missing id upper bound."
+            ));
+        }
     }
 
     private static void checkValidRelationshipTypePredicate(

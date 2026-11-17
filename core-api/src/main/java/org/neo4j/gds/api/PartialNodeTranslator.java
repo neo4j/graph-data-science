@@ -37,7 +37,7 @@ public interface PartialNodeTranslator {
      * is always in the space of the innermost mapping.
      *
      * @param originalNodeId must be smaller or equal to the id returned by
-     *                       {@link org.neo4j.gds.api.nodes.NodeTranslator#highestOriginalId}
+     *                       {@link org.neo4j.gds.api.nodes.OriginalIdSpace#highestOriginalId}
      */
     long toMappedNodeId(long originalNodeId);
 

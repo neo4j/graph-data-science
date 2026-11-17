@@ -40,7 +40,6 @@ class GraphDimensionsTest {
         var dimensions = GraphDimensions.of(19);
 
         assertions.assertThat(dimensions.nodeCount()).isEqualTo(19L);
-        assertions.assertThat(dimensions.highestPossibleNodeCount()).isEqualTo(19L);
         assertions.assertThat(dimensions.nodeLabelTokens()).isNull();
         assertions.assertThat(dimensions.relationshipTypeTokens()).isNull();
         assertions.assertThat(dimensions.tokenNodeLabelMapping()).isNull();
@@ -61,7 +60,6 @@ class GraphDimensionsTest {
         var dimensions = GraphDimensions.of(19, 33);
 
         assertions.assertThat(dimensions.nodeCount()).isEqualTo(19L);
-        assertions.assertThat(dimensions.highestPossibleNodeCount()).isEqualTo(19L);
         assertions.assertThat(dimensions.nodeLabelTokens()).isNull();
         assertions.assertThat(dimensions.relationshipTypeTokens()).isNull();
         assertions.assertThat(dimensions.tokenNodeLabelMapping()).isNull();

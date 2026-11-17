@@ -39,7 +39,7 @@ abstract class AbstractNodeCursorBasedScanner<EntityCursor extends Cursor>
 
     @Override
     public final long storeSize(GraphDimensions graphDimensions) {
-        long recordsInUse = graphDimensions.highestPossibleNodeCount();
+        long recordsInUse = graphDimensions.highestNodeId().orElseThrow() + 1;
         long idsInPages = ((recordsInUse + (recordsPerPage() - 1L)) / recordsPerPage()) * recordsPerPage();
         return idsInPages * (long) NodeRecordFormat.RECORD_SIZE;
     }

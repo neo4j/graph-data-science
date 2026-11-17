@@ -53,14 +53,11 @@ public interface GraphDimensions {
     int IGNORE = -4;
 
     long nodeCount();
+    Optional<Long> nodeIdCapacityEstimate();
+    Optional<Long> highestNodeId();
 
     static ImmutableGraphDimensions.Builder builder() {
         return ImmutableGraphDimensions.builder();
-    }
-
-    @Value.Default
-    default long highestPossibleNodeCount() {
-        return nodeCount();
     }
 
     @Value.Default
@@ -164,7 +161,6 @@ public interface GraphDimensions {
             ? 0
             : nodeLabels.size();
     }
-
 
     static GraphDimensions of(long nodeCount) {
         return of(nodeCount, 0);

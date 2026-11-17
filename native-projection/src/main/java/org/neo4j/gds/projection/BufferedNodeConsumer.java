@@ -31,33 +31,33 @@ public final class BufferedNodeConsumer implements StoreScanner.RecordConsumer<N
 
     private final NodesBatchBuffer<Reference> buffer;
 
-    private final long highestPossibleNodeCount;
+    private final long maxOriginalId;
     private final LongSet nodeLabelIds;
     private final boolean readProperty;
 
-    public static BufferedNodeConsumer of(int capacity, long highestPossibleNodeCount) {
-        return of(capacity, highestPossibleNodeCount, new LongHashSet(), false, false);
+    public static BufferedNodeConsumer of(int capacity, long maxOriginalId) {
+        return of(capacity, maxOriginalId, new LongHashSet(), false, false);
     }
 
     public static BufferedNodeConsumer of(
         int capacity,
-        long highestPossibleNodeCount,
+        long maxOriginalId,
         LongSet nodeLabelIds,
         boolean hasLabelInformation,
         boolean readProperty
     ) {
         var buffer = NodesBatchBuffer.of(capacity, hasLabelInformation, readProperty, Reference.class);
-        return new BufferedNodeConsumer(buffer, highestPossibleNodeCount, nodeLabelIds, readProperty);
+        return new BufferedNodeConsumer(buffer, maxOriginalId, nodeLabelIds, readProperty);
     }
 
     private BufferedNodeConsumer(
         NodesBatchBuffer<Reference> buffer,
-        long highestPossibleNodeCount,
+        long maxOriginalId,
         LongSet nodeLabelIds,
         boolean readProperty
         ) {
         this.buffer = buffer;
-        this.highestPossibleNodeCount = highestPossibleNodeCount;
+        this.maxOriginalId = maxOriginalId;
         this.nodeLabelIds = nodeLabelIds;
         this.readProperty = readProperty;
     }
@@ -72,7 +72,7 @@ public final class BufferedNodeConsumer implements StoreScanner.RecordConsumer<N
             return false;
         }
 
-        if (record.nodeId() >= this.highestPossibleNodeCount) {
+        if (record.nodeId() > this.maxOriginalId) {
             return true;
         }
 

@@ -69,7 +69,7 @@ public class FictitiousGraphStoreLoader implements GraphStoreCreator {
 
         return ImmutableGraphDimensions.builder()
             .nodeCount(graphProjectConfig().nodeCount())
-            .highestPossibleNodeCount(graphProjectConfig().nodeCount())
+            .nodeIdCapacityEstimate(graphProjectConfig().nodeCount())
             .estimationNodeLabelCount(labelCount)
             .relationshipCounts(Collections.singletonMap(ALL_RELATIONSHIPS, graphProjectConfig().relationshipCount()))
             .relCountUpperBound(Math.max(graphProjectConfig().relationshipCount(), 0))
