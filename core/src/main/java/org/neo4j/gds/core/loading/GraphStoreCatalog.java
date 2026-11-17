@@ -76,6 +76,11 @@ public final class GraphStoreCatalog {
         graphStoreRemovedEventListeners.remove(listener);
     }
 
+    public static void unregisterAllListeners(){
+        graphStoreRemovedEventListeners.clear();
+        graphStoreAddedEventListeners.clear();
+    }
+
     public static void setLog(Log log) {
         GraphStoreCatalog.log = log;
     }
