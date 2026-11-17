@@ -25,13 +25,7 @@ import org.neo4j.gds.core.RequestCorrelationId;
  * When integrating with Neo4j, we use the transaction id from the procedure call as the request correlation id.
  * This allows you to trace calls all the way from the edge of Neo4j Server, to the bottom of GDS' call stack. Powerful.
  */
-@SuppressWarnings("ClassCanBeRecord")
-public final class Neo4jPoweredRequestCorrelationId implements RequestCorrelationId {
-    private final String id;
-
-    private Neo4jPoweredRequestCorrelationId(String id) {
-        this.id = id;
-    }
+public record Neo4jPoweredRequestCorrelationId(String id) implements RequestCorrelationId {
 
     public static Neo4jPoweredRequestCorrelationId create(long id) {
         return new Neo4jPoweredRequestCorrelationId("gid-n4j-" + id);
