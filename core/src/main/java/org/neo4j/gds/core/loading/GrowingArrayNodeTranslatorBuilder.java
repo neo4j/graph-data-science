@@ -26,6 +26,7 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.utils.paged.HugeLongArrayBuilder;
 import org.neo4j.gds.utils.AutoCloseableThreadLocal;
 
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
 
 public final class GrowingArrayNodeTranslatorBuilder implements NodeTranslatorBuilder {
@@ -56,14 +57,11 @@ public final class GrowingArrayNodeTranslatorBuilder implements NodeTranslatorBu
     }
 
     @Override
-    public NodeTranslator build(
-        long highestNodeId,
-        Concurrency concurrency
-    ) {
+    public NodeTranslator build(Concurrency concurrency) {
         allocators.close();
         long nodeCount = size();
         var graphIds = this.arrayBuilder.build(nodeCount);
-        return ArrayNodeTranslatorBuilderOps.build(graphIds, nodeCount, highestNodeId, concurrency);
+        return ArrayNodeTranslatorBuilderOps.build(graphIds, nodeCount, Optional.empty(), concurrency);
     }
 
     public HugeLongArray array() {

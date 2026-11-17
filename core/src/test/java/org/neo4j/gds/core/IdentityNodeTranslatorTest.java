@@ -76,7 +76,7 @@ class IdentityNodeTranslatorTest {
 
         builder.allocate(nodeIds.length).insert(nodeIds);
 
-        var nodeTranslator = builder.build(nodeCount - 1, new Concurrency(1));
+        var nodeTranslator = builder.build(new Concurrency(1));
 
         assertThat(nodeTranslator.nodeCount()).isEqualTo(nodeCount);
 

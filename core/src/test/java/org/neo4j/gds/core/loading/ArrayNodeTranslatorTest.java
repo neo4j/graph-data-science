@@ -34,6 +34,7 @@ import org.neo4j.gds.mem.MemoryTree;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import static java.util.Collections.singletonList;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -146,7 +147,7 @@ class ArrayNodeTranslatorTest {
         var nodeTranslator = ArrayNodeTranslatorBuilderOps.build(
             arrayNodeTranslatorBuilder.array(),
             length,
-            highestNeoId,
+            Optional.of(highestNeoId),
             new Concurrency(1)
         );
 
@@ -170,7 +171,7 @@ class ArrayNodeTranslatorTest {
         var nodeTranslator = ArrayNodeTranslatorBuilderOps.build(
             arrayNodeTranslatorBuilder.array(),
             length,
-            highestNeoId,
+            Optional.of(highestNeoId),
             new Concurrency(1)
         );
 

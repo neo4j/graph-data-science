@@ -29,6 +29,7 @@ import org.neo4j.gds.core.concurrency.DefaultPool;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.loading.construction.NodesBuilder;
 
+import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.stream.LongStream;
 
@@ -37,12 +38,12 @@ final class ArrayNodeTranslatorBuilderOps {
     static NodeTranslator build(
         HugeLongArray internalToOriginalIds,
         long nodeCount,
-        long highestNodeId,
+        Optional<Long> maybeHighestNodeId,
         Concurrency concurrency
     ) {
-        if (highestNodeId == NodesBuilder.UNKNOWN_MAX_ID) {
-            highestNodeId = findMaxNodeId(internalToOriginalIds).orElse(NodesBuilder.UNKNOWN_MAX_ID);
-        }
+        long highestNodeId = maybeHighestNodeId.orElseGet(
+            () -> findMaxNodeId(internalToOriginalIds).orElse(NodesBuilder.UNKNOWN_MAX_ID)
+        );
 
         HugeSparseLongArray originalToInternalIds = buildSparseIdMap(
             nodeCount,

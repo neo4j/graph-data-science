@@ -38,9 +38,13 @@ public class OpenGdsIdMapBehavior implements IdMapBehavior {
         Optional<Long> maxOriginalId,
         Optional<Long> nodeCount
     ) {
-        return nodeCount.or(() -> maxOriginalId.map(maxId -> maxId + 1))
-            .map(capacity -> (NodeTranslatorBuilder) ArrayNodeTranslatorBuilder.of(capacity))
-            .orElseGet(GrowingArrayNodeTranslatorBuilder::of);
+        if (maxOriginalId.isPresent()) {
+            var maxId = maxOriginalId.get();
+            return ArrayNodeTranslatorBuilder.of(nodeCount.orElse(maxId + 1), maxId);
+        }
+        return nodeCount.map(
+                nodeCapacity -> (NodeTranslatorBuilder) ArrayNodeTranslatorBuilder.of(nodeCapacity)
+            ).orElseGet(GrowingArrayNodeTranslatorBuilder::of);
     }
 
     @Override

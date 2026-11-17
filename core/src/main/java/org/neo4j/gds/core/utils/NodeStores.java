@@ -43,10 +43,9 @@ public final class NodeStores {
     public static NodeStore build(
         NodeTranslatorBuilder nodeTranslatorBuilder,
         LabelInformation.Builder labelInformationBuilder,
-        long highestNodeId,
         Concurrency concurrency
     ) {
-        var nodeTranslator = nodeTranslatorBuilder.build(highestNodeId, concurrency);
+        var nodeTranslator = nodeTranslatorBuilder.build(concurrency);
         var labelInformation = labelInformationBuilder.build(
             nodeTranslator.nodeCount(),
             nodeTranslatorBuilder.labelKeyMapper(nodeTranslator)

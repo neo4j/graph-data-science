@@ -222,7 +222,7 @@ public abstract class NodeTranslatorBuilderTest {
 
         ParallelUtil.run(tasks);
 
-        var nodeTranslator = nodeTranslatorBuilder.build(highestOriginalId, concurrency);
+        var nodeTranslator = nodeTranslatorBuilder.build(concurrency);
 
         assertThat(nodeTranslator.nodeCount()).as("node count").isEqualTo(nodeCount);
         assertThat(nodeTranslator.highestOriginalId()).as("highest original id").isEqualTo(highestOriginalId);
@@ -318,7 +318,7 @@ public abstract class NodeTranslatorBuilderTest {
         }).orElseGet(LabelInformationBuilders::allNodes);
 
         return new NodeStoreAndHighestId(
-            NodeStores.build(builder, labelInformationBuilder, highestOriginalId, concurrency),
+            NodeStores.build(builder, labelInformationBuilder, concurrency),
             highestOriginalId
         );
     }

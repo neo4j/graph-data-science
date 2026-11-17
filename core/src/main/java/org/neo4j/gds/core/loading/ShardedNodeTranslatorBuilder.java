@@ -52,7 +52,7 @@ public final class ShardedNodeTranslatorBuilder implements NodeTranslatorBuilder
     }
 
     @Override
-    public NodeTranslator build(long highestNodeId, Concurrency concurrency) {
+    public NodeTranslator build(Concurrency concurrency) {
         var shardedMap = this.builder.build();
         return new ShardedIdMap(shardedMap);
     }

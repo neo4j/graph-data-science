@@ -107,10 +107,7 @@ public final class IdentityNodeTranslator implements FilterableNodeTranslator {
         }
 
         @Override
-        public NodeTranslator build(
-            long highestNodeId,
-            Concurrency concurrency
-        ) {
+        public NodeTranslator build(Concurrency concurrency) {
             var nodeCount = this.nodeCount.longValue();
             return new IdentityNodeTranslator(nodeCount);
         }

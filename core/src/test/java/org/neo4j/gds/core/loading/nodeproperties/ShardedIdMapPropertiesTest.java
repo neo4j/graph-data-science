@@ -47,7 +47,7 @@ class ShardedIdMapPropertiesTest {
             propsBuilder.set(batch[i], PrimitiveValues.longValue(100L + i));
         }
 
-        var nodeTranslator = nodeTranslatorBuilder.build(nodes.length - 1, concurrency);
+        var nodeTranslator = nodeTranslatorBuilder.build(concurrency);
         var values = propsBuilder.build(nodeTranslator);
 
         // node with external id `offset` must carry value 100, etc., addressed by mapped id

@@ -130,14 +130,10 @@ public final class NodesBuilder implements NodesBuilderApi {
     }
 
     public Nodes build() {
-        return build(maxOriginalId);
-    }
-
-    public Nodes build(long highestNeoId) {
         // Flush remaining buffer contents
         this.localNodesBuilderProvider.close();
 
-        var nodeStore = NodeStores.build(nodeTranslatorBuilder, labelInformationBuilder, highestNeoId, concurrency);
+        var nodeStore = NodeStores.build(nodeTranslatorBuilder, labelInformationBuilder, concurrency);
 
         var nodeProperties = buildProperties(nodeStore.nodeTranslator());
         var nodeSchema = buildNodeSchema(nodeStore.labelInformation(), nodeProperties);

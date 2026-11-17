@@ -37,7 +37,7 @@ class ShardedNodeTranslatorBuilderTest {
 
         var builder = ShardedNodeTranslatorBuilder.of(concurrency);
         builder.allocate(nodes.length).insert(nodes.clone());
-        var nodeTranslator = builder.build(nodes.length - 1, concurrency);
+        var nodeTranslator = builder.build(concurrency);
 
         assertThat(nodeTranslator.typeId()).isEqualTo("sharded");
         assertThat(nodeTranslator.nodeCount()).isEqualTo(10);
@@ -59,7 +59,7 @@ class ShardedNodeTranslatorBuilderTest {
         var labelInformationBuilder = LabelInformationBuilders.multiLabelWithCapacity(batch.length);
         labelInformationBuilder.addNodeIdToLabel(labelA, batch[0]);
         labelInformationBuilder.addNodeIdToLabel(labelB, batch[1]);
-        var nodeTranslator = builder.build(batch.length - 1, concurrency);
+        var nodeTranslator = builder.build(concurrency);
 
         var labelInformation = labelInformationBuilder.build(
             nodeTranslator.nodeCount(),

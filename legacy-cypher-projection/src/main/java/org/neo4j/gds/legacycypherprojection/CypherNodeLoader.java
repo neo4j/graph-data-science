@@ -91,7 +91,7 @@ class CypherNodeLoader extends CypherRecordLoader<Nodes> {
 
     @Override
     Nodes result() {
-        return nodesBuilder.build(highestNodeId);
+        return nodesBuilder.build();
     }
 
     @Override

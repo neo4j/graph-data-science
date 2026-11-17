@@ -37,10 +37,7 @@ public interface NodeTranslatorBuilder {
      */
     NodeTranslatorAllocator allocate(int batchLength);
 
-    NodeTranslator build(
-        long highestNodeId,
-        Concurrency concurrency
-    );
+    NodeTranslator build(Concurrency concurrency);
 
     default NodeIdMapper labelKeyMapper(NodeTranslator nodeTranslator) {
         return nodeTranslator::toMappedNodeId;

@@ -25,6 +25,7 @@ import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.utils.CloseableThreadLocal;
 
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
 
 public final class ArrayNodeTranslatorBuilder implements NodeTranslatorBuilder {
@@ -32,18 +33,25 @@ public final class ArrayNodeTranslatorBuilder implements NodeTranslatorBuilder {
     public static final String ID = "array";
 
     private final HugeLongArray array;
-    private final long capacity;
+    private final long nodeCapacity;
+    private final Optional<Long> maxOriginalId;
     private final AtomicLong allocationIndex;
     private final CloseableThreadLocal<BulkAdder> adders;
 
-    public static ArrayNodeTranslatorBuilder of(long capacity) {
-        HugeLongArray array = HugeLongArray.newArray(capacity);
-        return new ArrayNodeTranslatorBuilder(array, capacity);
+    public static ArrayNodeTranslatorBuilder of(long nodeCapacity) {
+        HugeLongArray array = HugeLongArray.newArray(nodeCapacity);
+        return new ArrayNodeTranslatorBuilder(array, nodeCapacity, Optional.empty());
     }
 
-    private ArrayNodeTranslatorBuilder(HugeLongArray array, final long capacity) {
+    public static ArrayNodeTranslatorBuilder of(long nodeCapacity, long maxOriginalId) {
+        HugeLongArray array = HugeLongArray.newArray(nodeCapacity);
+        return new ArrayNodeTranslatorBuilder(array, nodeCapacity, Optional.of(maxOriginalId));
+    }
+
+    private ArrayNodeTranslatorBuilder(HugeLongArray array, final long nodeCapacity, Optional<Long> maxOriginalId) {
         this.array = array;
-        this.capacity = capacity;
+        this.nodeCapacity = nodeCapacity;
+        this.maxOriginalId = maxOriginalId;
         this.allocationIndex = new AtomicLong();
         this.adders = CloseableThreadLocal.withInitial(this::newBulkAdder);
     }
@@ -56,24 +64,21 @@ public final class ArrayNodeTranslatorBuilder implements NodeTranslatorBuilder {
         return adder;
     }
 
+    @Override
+    public NodeTranslator build(Concurrency concurrency) {
+        adders.close();
+        long nodeCount = this.size();
+        HugeLongArray internalToOriginalIds = this.array();
+        return ArrayNodeTranslatorBuilderOps
+            .build(internalToOriginalIds, nodeCount, this.maxOriginalId, concurrency);
+    }
+
     private BulkAdder newBulkAdder() {
         return new BulkAdder(array, array.newCursor());
     }
 
     private long upperAllocation(long lower, long nodes) {
-        return Math.min(capacity, lower + nodes);
-    }
-
-    @Override
-    public NodeTranslator build(
-        long highestNodeId,
-        Concurrency concurrency
-    ) {
-        adders.close();
-        long nodeCount = this.size();
-        HugeLongArray internalToOriginalIds = this.array();
-        return ArrayNodeTranslatorBuilderOps
-            .build(internalToOriginalIds, nodeCount, highestNodeId, concurrency);
+        return Math.min(nodeCapacity, lower + nodes);
     }
 
     public HugeLongArray array() {

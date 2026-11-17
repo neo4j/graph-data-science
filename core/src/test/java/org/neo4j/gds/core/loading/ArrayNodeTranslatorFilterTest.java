@@ -46,12 +46,12 @@ class ArrayNodeTranslatorFilterTest {
 
     @BeforeEach
     void setUp() {
-        var builder = ArrayNodeTranslatorBuilder.of(10);
+        var builder = ArrayNodeTranslatorBuilder.of(10, 109);
         builder.allocate(10).insert(new long[]{100, 101, 102, 103, 104, 105, 106, 107, 108, 109});
         var lib = LabelInformationBuilders.multiLabelWithCapacity(10);
         for (long original = 100; original <= 109; original++)
             lib.addNodeIdToLabel(original % 2 == 0 ? A : B, original);
-        var rootTranslator = builder.build(109, CONCURRENCY);
+        var rootTranslator = builder.build(CONCURRENCY);
         this.rootNodeStore = NodeStore.of(rootTranslator, lib.build(rootTranslator));
         this.filtered = NodeFiltering
             .filterByLabels(rootNodeStore, List.of(A), CONCURRENCY)
@@ -90,7 +90,7 @@ class ArrayNodeTranslatorFilterTest {
     @Test
     void shouldIterateLabelsInFilteredIdSpace() {
         // root mapped ids 0..5 (original == mapped here)
-        var builder = ArrayNodeTranslatorBuilder.of(6);
+        var builder = ArrayNodeTranslatorBuilder.of(6, 5);
         builder.allocate(6).insert(new long[]{0, 1, 2, 3, 4, 5});
         var lib = LabelInformationBuilders.multiLabelWithCapacity(6);
         lib.addNodeIdToLabel(A, 0);
@@ -99,7 +99,7 @@ class ArrayNodeTranslatorFilterTest {
         lib.addNodeIdToLabel(B, 1);
         lib.addNodeIdToLabel(B, 5);
         lib.addNodeIdToLabel(C, 3);
-        var localNodeTranslator = builder.build(5, CONCURRENCY);
+        var localNodeTranslator = builder.build(CONCURRENCY);
         var localLabelInformation = lib.build(localNodeTranslator);
 
 
@@ -129,9 +129,9 @@ class ArrayNodeTranslatorFilterTest {
 
     @Test
     void shouldReturnEmptyForEmptyLabelInformation() {
-        var b = ArrayNodeTranslatorBuilder.of(2);
+        var b = ArrayNodeTranslatorBuilder.of(2, 1);
         b.allocate(2).insert(new long[]{0, 1});
-        var nodeTranslator = b.build(1, CONCURRENCY);
+        var nodeTranslator = b.build(CONCURRENCY);
         var labelInformation = LabelInformationBuilders.allNodes().build(nodeTranslator);
         assertThat(
             NodeFiltering.filterByLabels(
