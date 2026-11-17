@@ -127,6 +127,7 @@ public final class NodesFilter {
         var builder = NodePropertyStore.builder();
         var filteredNodeCount = filteredNodeTranslator.nodeCount();
         var inputNodeTranslator = inputGraphStore.nodeTranslator();
+        var highestOriginalId = inputGraphStore.originalIdSpace().highestOriginalId();
 
         propertyKeys.forEach(propertyKey -> {
             var nodeProperty = inputGraphStore.nodeProperty(propertyKey);
@@ -154,7 +155,11 @@ public final class NodesFilter {
                 NodeProperty.of(
                     propertyKey,
                     nodeProperty.propertyState(),
-                    nodePropertiesBuilder.build(filteredNodeCount, filteredNodeTranslator)
+                    nodePropertiesBuilder.build(
+                        filteredNodeCount,
+                        filteredNodeTranslator,
+                        highestOriginalId
+                    )
                 )
             );
         });
@@ -364,8 +369,8 @@ public final class NodesFilter {
 
         public abstract void accept(long inputNode, long filteredNode);
 
-        public NodePropertyValues build(long size, NodeTranslator nodeTranslator) {
-            return propertyBuilder.build(size, nodeTranslator::toMappedNodeId, nodeTranslator.highestOriginalId());
+        public NodePropertyValues build(long size, NodeTranslator nodeTranslator, long highestOriginalId) {
+            return propertyBuilder.build(size, nodeTranslator::toMappedNodeId, highestOriginalId);
         }
     }
 }
