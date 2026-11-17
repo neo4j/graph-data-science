@@ -443,12 +443,15 @@ class GraphSageModelTrainerTest {
             .epochs(10)
             .build();
         var parameters = TrainConfigTransformer.toParameters(config);
-        var featureDimension = FeatureExtraction.featureCount(unweightedGraph, parameters.featureProperties());
+        var featureDimension = FeatureExtraction.featureCount(
+            unweightedGraph,
+            graphStore.nodeTranslator(unweightedGraph.rootNodeMapping()),
+            parameters.featureProperties()
+        );
         var trainer = new GraphSageModelTrainer(
             Log.noOpLog(),
             parameters,
             featureDimension,
-            DefaultPool.INSTANCE,
             ProgressTracker.NULL_TRACKER,
             TerminationFlag.RUNNING_TRUE
         );

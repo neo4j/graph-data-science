@@ -203,7 +203,7 @@ class GraphSageIntegrationTest extends BaseProcTest {
                     ),
                     "creationTime", isA(ZonedDateTime.class),
                     "trainConfig", allOf(
-                        aMapWithSize(21),
+                        aMapWithSize(22),
                         hasEntry("modelName", modelName),
                         hasEntry("aggregator", "MEAN"),
                         hasEntry("activationFunction", "SIGMOID")
