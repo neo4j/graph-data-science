@@ -46,21 +46,19 @@ class ArrayNodeTranslatorTest {
         GraphDimensions dimensions = ImmutableGraphDimensions
             .builder()
             .nodeCount(0)
-            .highestPossibleNodeCount(0)
             .nodeIdCapacityEstimate(0L)
             .build();
         var concurrency = new Concurrency(1);
         MemoryTree memRec = ArrayNodeTranslator.memoryEstimation().estimate(dimensions, concurrency);
         assertEquals(MemoryRange.of(48L + 40L + 40L), memRec.memoryUsage());
 
-        dimensions = ImmutableGraphDimensions.builder().nodeCount(100L).highestPossibleNodeCount(100L).build();
+        dimensions = ImmutableGraphDimensions.builder().nodeCount(100L).nodeIdCapacityEstimate(100L).build();
         memRec = ArrayNodeTranslator.memoryEstimation().estimate(dimensions, concurrency);
         assertEquals(MemoryRange.of(48L + 840L + 32832L), memRec.memoryUsage());
 
         dimensions = ImmutableGraphDimensions
             .builder()
             .nodeCount(1L)
-            .highestPossibleNodeCount(100_000_000_000L)
             .nodeIdCapacityEstimate(100_000_000_000L)
             .build();
         memRec = ArrayNodeTranslator.memoryEstimation().estimate(dimensions, concurrency);
@@ -69,7 +67,6 @@ class ArrayNodeTranslatorTest {
         dimensions = ImmutableGraphDimensions
             .builder()
             .nodeCount(10_000_000L)
-            .highestPossibleNodeCount(100_000_000_000L)
             .nodeIdCapacityEstimate(100_000_000_000L)
             .build();
         memRec = ArrayNodeTranslator.memoryEstimation().estimate(dimensions, concurrency);
@@ -81,7 +78,6 @@ class ArrayNodeTranslatorTest {
         dimensions = ImmutableGraphDimensions
             .builder()
             .nodeCount(100_000_000L)
-            .highestPossibleNodeCount(100_000_000_000L)
             .nodeIdCapacityEstimate(100_000_000_000L)
             .build();
         memRec = ArrayNodeTranslator.memoryEstimation().estimate(dimensions, concurrency);
@@ -96,7 +92,6 @@ class ArrayNodeTranslatorTest {
 
         dimensions = ImmutableGraphDimensions.builder()
             .nodeCount(100L)
-            .highestPossibleNodeCount(100L)
             .nodeIdCapacityEstimate(100L)
             .tokenNodeLabelMapping(labelTokenNodeLabelMappings)
             .build();
@@ -106,7 +101,6 @@ class ArrayNodeTranslatorTest {
         labelTokenNodeLabelMappings.put(2, Arrays.asList(NodeLabel.of("A"), NodeLabel.of("B")));
         dimensions = ImmutableGraphDimensions.builder()
             .nodeCount(100L)
-            .highestPossibleNodeCount(100L)
             .nodeIdCapacityEstimate(100L)
             .tokenNodeLabelMapping(labelTokenNodeLabelMappings)
             .build();

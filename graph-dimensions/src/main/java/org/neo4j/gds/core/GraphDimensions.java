@@ -61,11 +61,6 @@ public interface GraphDimensions {
     }
 
     @Value.Default
-    default long highestPossibleNodeCount() {
-        return nodeCount();
-    }
-
-    @Value.Default
     default long relCountUpperBound() {
         return 0L;
     }
