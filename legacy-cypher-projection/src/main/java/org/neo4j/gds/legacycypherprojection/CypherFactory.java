@@ -143,7 +143,7 @@ public final class CypherFactory extends CSRGraphStoreFactory<GraphProjectFromCy
             .build();
 
         long estimatedNodeCount = Math.max(nodeCount, nodeEstimation.estimatedRows());
-        long estimatedRelationshipCount = Math.max(relCountUpperBound, nodeEstimation.estimatedRows());;
+        long estimatedRelationshipCount = Math.max(relCountUpperBound, relationEstimation.estimatedRows());
         var progressTracker = initProgressTracker(
             graphProjectConfig,
             estimatedNodeCount,
