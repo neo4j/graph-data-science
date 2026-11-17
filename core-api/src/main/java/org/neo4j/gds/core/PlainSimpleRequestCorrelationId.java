@@ -26,11 +26,7 @@ import java.util.UUID;
  * then this is a perfectly good correlation id to use.
  * It will look something like "gid-74b4d", which is descriptive, and unique enough for the lifetime of a GDS instance.
  */
-@SuppressWarnings("ClassCanBeRecord")
-public final class PlainSimpleRequestCorrelationId implements RequestCorrelationId {
-    private final String id;
-
-    private PlainSimpleRequestCorrelationId(String id) {this.id = id;}
+public record PlainSimpleRequestCorrelationId(String id) implements RequestCorrelationId {
 
     /**
      * For internal use, a neatly laid out unique id with a recognisable qualifier.
