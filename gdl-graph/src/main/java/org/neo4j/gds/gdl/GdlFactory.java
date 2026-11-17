@@ -208,7 +208,7 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
 
     private org.neo4j.gds.core.loading.Nodes loadNodes() {
         var nodesBuilder = GraphFactory.initNodesBuilder()
-            .maxOriginalId(dimensions.highestPossibleNodeCount() - 1)
+            .maxOriginalId(dimensions.highestNodeId().orElseThrow())
             .nodeCount(gdlHandler.getVertices().size())
             .hasLabelInformation(true)
             .deduplicateIds(false)
@@ -477,7 +477,7 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
 
             return ImmutableGraphDimensions.builder()
                 .nodeCount(nodeCount)
-                .highestPossibleNodeCount(highestId + 1)
+                .highestNodeId(highestId)
                 .relCountUpperBound(relCount)
                 .nodePropertyDimensions(new DimensionsMap(nodePropertyDimensions))
                 .build();
