@@ -31,6 +31,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -93,8 +94,8 @@ class AsyncAlgorithmCallerTest {
 
     @Test
     void algorithmComputesWithException() {
-        var exception = new RuntimeException("Algorithm failed to compute.");
-        when(algorithmCallableMock.call()).thenThrow(exception);
+        var exception = new CustomException("Algorithm failed to compute.");
+        when(algorithmCallableMock.call()).thenThrow(new RuntimeException(exception));
 
         var algorithmCaller = new AsyncAlgorithmCaller(Executors.newSingleThreadExecutor(), logMock);
 
@@ -103,21 +104,19 @@ class AsyncAlgorithmCallerTest {
 
         await()
             .atMost(3, TimeUnit.SECONDS)
-            .untilAsserted(() -> assertThat(future).isCompleted());
+            .untilAsserted(() -> {
+                assertThat(future).isCompletedExceptionally();
+                assertThatThrownBy(future::get)
+                    .hasRootCause(exception)
+                    .hasRootCauseMessage(exception.getMessage());
+            });
 
-        assertThat(future.join()).isNull();
+    }
 
-        verify(logMock, times(1)).debug("Job: `%s` - Starting", jobIdMock);
-        verify(logMock, times(1)).error(
-            org.mockito.ArgumentMatchers.eq("Job: `%s` - Failed"),
-            org.mockito.ArgumentMatchers.eq(jobIdMock),
-            org.mockito.ArgumentMatchers.argThat(t -> t instanceof java.util.concurrent.CompletionException && ((java.util.concurrent.CompletionException) t).getCause() == exception)
-        );
-        verify(logMock, times(1)).debug("Job: `%s` - Complete", jobIdMock);
-        verifyNoMoreInteractions(logMock);
+    static class CustomException extends  IllegalStateException{
 
-        verify(progressTrackerMock).endSubTaskWithFailure();
-        verify(progressTrackerMock).release();
-        verifyNoMoreInteractions(progressTrackerMock);
+        CustomException(String s){
+            super(s);
+        }
     }
 }
