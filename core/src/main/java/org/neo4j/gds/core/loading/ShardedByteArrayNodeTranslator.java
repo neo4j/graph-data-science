@@ -41,6 +41,11 @@ public final class ShardedByteArrayNodeTranslator implements FilterableNodeTrans
         this.shardedMap = shardedMap;
     }
 
+    @Override
+    public boolean usesStringIds() {
+        return true;
+    }
+
     private static UnsupportedOperationException longIdsNotSupported() {
         return new UnsupportedOperationException(
             "String node ids have no long original id. Use the byte array variant of this method."

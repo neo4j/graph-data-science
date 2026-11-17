@@ -170,4 +170,23 @@ class GdlSupportStringIdsTest {
                 .build()
         ).isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void filteredTranslatorOfAStringGraphUsesStringIds() {
+        var gdl = "(a:A)-->(b:A), (b)-->(c:B)";
+        var graphStore = GdlFactory.builder().gdlGraph(gdl).idMapBuilderType(ShardedByteArrayNodeTranslator.ID).build().build();
+        var filtered = graphStore.getGraph(NodeLabel.of("A"), RelationshipType.ALL_RELATIONSHIPS, Optional.empty());
+
+        assertThat(graphStore.nodeTranslator().usesStringIds()).isTrue();
+        assertThat(graphStore.nodeTranslator(filtered.rootNodeMapping()).usesStringIds()).isTrue();
+    }
+
+    @Test
+    void filteredTranslatorOfALongGraphDoesNotUseStringIds() {
+        var graphStore = GdlFactory.of("(a:A)-->(b:A), (b)-->(c:B)").build();
+        var filtered = graphStore.getGraph(NodeLabel.of("A"), RelationshipType.ALL_RELATIONSHIPS, Optional.empty());
+
+        assertThat(graphStore.nodeTranslator().usesStringIds()).isFalse();
+        assertThat(graphStore.nodeTranslator(filtered.rootNodeMapping()).usesStringIds()).isFalse();
+    }
 }

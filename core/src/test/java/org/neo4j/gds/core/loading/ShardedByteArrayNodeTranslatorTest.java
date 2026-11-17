@@ -89,4 +89,9 @@ class ShardedByteArrayNodeTranslatorTest {
             .isEqualTo(ShardedByteArrayNodeTranslator.ID)
             .isNotEqualTo(ShardedNodeTranslatorBuilder.ID);
     }
+
+    @Test
+    void usesStringIds() {
+        assertThat(translatorOf("a").usesStringIds()).isTrue();
+    }
 }

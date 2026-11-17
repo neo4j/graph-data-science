@@ -88,6 +88,11 @@ final class RootMappedNodeTranslator implements NodeTranslator {
     }
 
     @Override
+    public boolean usesStringIds() {
+        return rootNodeTranslator.usesStringIds();
+    }
+
+    @Override
     public String typeId() {
         return this.rootNodeTranslator.typeId();
     }

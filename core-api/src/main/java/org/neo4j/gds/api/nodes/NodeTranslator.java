@@ -75,6 +75,10 @@ public interface NodeTranslator extends PartialNodeTranslator, OriginalIdSpace {
      */
     boolean containsOriginalId(long originalNodeId);
 
+    default boolean usesStringIds() {
+        return false;
+    }
+
     /**
      * A unique identifier for this type of node translator.
      */
