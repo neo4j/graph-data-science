@@ -61,7 +61,11 @@ public final class AsyncAlgorithmCaller {
             ).exceptionally(throwable -> {
                 log.error("Job: `%s` - Failed", jobId, throwable);
                 progressTracker.endSubTaskWithFailure();
-                return null;
+                try {
+                    throw throwable;
+                } catch (Throwable e) {
+                    throw new RuntimeException(e);
+                }
             })
             .whenComplete((r, e) -> {
                 log.debug("Job: `%s` - Complete", jobId);
