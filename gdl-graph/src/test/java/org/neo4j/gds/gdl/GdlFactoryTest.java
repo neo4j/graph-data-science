@@ -382,7 +382,7 @@ class GdlFactoryTest {
         var importResult = factory.build();
 
         assertThat(factory.dimensions().highestNodeId().orElseThrow()).isEqualTo(44L);
-        assertThat(importResult.nodeTranslator().highestOriginalId()).isEqualTo(44L);
+        assertThat(importResult.originalIdSpace().highestOriginalId()).isEqualTo(44L);
     }
 
     @Test

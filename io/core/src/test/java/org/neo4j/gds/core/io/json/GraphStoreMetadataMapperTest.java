@@ -223,7 +223,7 @@ class GraphStoreMetadataMapperTest {
             .databaseInfo(graphStore.databaseInfo())
             .idMapBuilderType(graphStore.nodeTranslator().typeId())
             .nodeCount(graphStore.nodeCount())
-            .maxOriginalId(graphStore.nodeTranslator().highestOriginalId())
+            .maxOriginalId(graphStore.originalIdSpace().highestOriginalId())
             .relationshipTypeCounts(
                 graphStore
                     .relationshipTypes()
