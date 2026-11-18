@@ -26,7 +26,9 @@ import org.neo4j.gds.TestSupportGdlRecords.NodeLabelsAndProperties;
 import org.neo4j.gds.TestSupportGdlRecords.RelationshipTypeProperties;
 import org.neo4j.gds.api.DatabaseId;
 import org.neo4j.gds.api.GraphStore;
+import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.api.properties.nodes.NodeProperty;
+import org.neo4j.gds.core.loading.ShardedByteArrayNodeTranslator;
 import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.MappedIdFunction;
 import org.neo4j.gds.gdl.GdlFactory;
@@ -59,8 +61,7 @@ public final class GdlSupport {
             Optional.empty(),
             Optional.empty(),
             Optional.empty(),
-            Optional.empty(),
-            true
+            Optional.of(ShardedByteArrayNodeTranslator.ID)
         );
         var graphStore = gdlFactory.build();
         var graph = graphStore.getUnion();
@@ -185,7 +186,9 @@ public final class GdlSupport {
         var graph = graphStore.getUnion();
         var nodeTranslator = graphStore.nodeTranslator(graph.rootNodeMapping());
 
-        return new TestGraph(graph, gdlFactory::nodeId, nodeTranslator, graphName);
+        return usesStringIds(idMapBuilderType)
+            ? new StringIdTestGraph(graph, nodeTranslator, graphName)
+            : new TestGraph(graph, gdlFactory::nodeId, nodeTranslator, graphName);
     }
 
     @Builder.Factory
@@ -225,30 +228,6 @@ public final class GdlSupport {
         Optional<Boolean> indexInverse,
         Optional<String> idMapBuilderType
     ) {
-        return gdlFactory(
-            gdl,
-            graphName,
-            orientation,
-            aggregation,
-            idSupplier,
-            databaseId,
-            indexInverse,
-            idMapBuilderType,
-            false
-        );
-    }
-
-    private static @NonNull GdlFactory gdlFactory(
-        String gdl,
-        String graphName,
-        Optional<Orientation> orientation,
-        Optional<Aggregation> aggregation,
-        Optional<LongSupplier> idSupplier,
-        Optional<DatabaseId> databaseId,
-        Optional<Boolean> indexInverse,
-        Optional<String> idMapBuilderType,
-        boolean usesStringIds
-    ) {
         Objects.requireNonNull(gdl);
 
         var config = GraphProjectFromGdlConfigImpl.builder()
@@ -259,14 +238,21 @@ public final class GdlSupport {
             .indexInverse(indexInverse.orElse(false))
             .build();
 
+        Optional<LongSupplier> nodeIdFunction = usesStringIds(idMapBuilderType)
+            ? idSupplier
+            : Optional.of(idSupplier.orElse(new OffsetIdSupplier(0L)));
+
         return GdlFactory
             .builder()
-            .nodeIdFunction(idSupplier.orElse(new OffsetIdSupplier(0L)))
+            .nodeIdFunction(nodeIdFunction)
             .graphProjectConfig(config)
             .databaseId(databaseId.orElse(DATABASE_ID))
             .idMapBuilderType(idMapBuilderType)
-            .usesStringIds(usesStringIds)
             .build();
+    }
+
+    private static boolean usesStringIds(Optional<String> idMapBuilderType) {
+        return GdlFactory.usesStringIds(idMapBuilderType.orElse(NodeTranslator.NO_TYPE));
     }
 
 }

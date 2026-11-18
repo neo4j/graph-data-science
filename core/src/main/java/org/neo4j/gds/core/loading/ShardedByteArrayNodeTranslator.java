@@ -33,6 +33,8 @@ import org.neo4j.gds.core.utils.paged.ShardedByteArrayLongMap;
  */
 public final class ShardedByteArrayNodeTranslator implements FilterableNodeTranslator {
 
+    public static final String ID = "sharded-byte-array";
+
     private final ShardedByteArrayLongMap shardedMap;
 
     ShardedByteArrayNodeTranslator(ShardedByteArrayLongMap shardedMap) {
@@ -47,7 +49,7 @@ public final class ShardedByteArrayNodeTranslator implements FilterableNodeTrans
 
     @Override
     public String typeId() {
-        return ShardedNodeTranslatorBuilder.ID;
+        return ID;
     }
 
     @Override

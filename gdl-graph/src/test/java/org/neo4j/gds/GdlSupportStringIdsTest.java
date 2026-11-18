@@ -21,6 +21,7 @@ package org.neo4j.gds;
 
 import org.junit.jupiter.api.Test;
 import org.neo4j.gds.api.nodes.NodeTranslator;
+import org.neo4j.gds.core.loading.ShardedByteArrayNodeTranslator;
 import org.neo4j.gds.gdl.GdlFactory;
 
 import java.nio.charset.StandardCharsets;
@@ -101,7 +102,7 @@ class GdlSupportStringIdsTest {
     @Test
     void filtersNodesAndRelationshipsByNodeLabel() {
         var gdl = "(a:A)-->(b:A), (b)-->(c:B)";
-        var graphStore = GdlFactory.builder().gdlGraph(gdl).usesStringIds(true).build().build();
+        var graphStore = GdlFactory.builder().gdlGraph(gdl).idMapBuilderType(ShardedByteArrayNodeTranslator.ID).build().build();
 
         var filtered = graphStore.getGraph(NodeLabel.of("A"), RelationshipType.ALL_RELATIONSHIPS, Optional.empty());
 
@@ -113,7 +114,7 @@ class GdlSupportStringIdsTest {
     @Test
     void filtersNodesOnlyByNodeLabel() {
         var gdl = "(a:A)-->(b:A), (b)-->(c:B)";
-        var graphStore = GdlFactory.builder().gdlGraph(gdl).usesStringIds(true).build().build();
+        var graphStore = GdlFactory.builder().gdlGraph(gdl).idMapBuilderType(ShardedByteArrayNodeTranslator.ID).build().build();
 
         var filtered = graphStore.getGraph(NodeLabel.of("A"));
 
@@ -124,7 +125,7 @@ class GdlSupportStringIdsTest {
     @Test
     void readsOriginalIdsThroughTheTranslatorOfAFilteredGraph() {
         var gdl = "(a:A)-->(b:A), (b)-->(c:B)";
-        var graphStore = GdlFactory.builder().gdlGraph(gdl).usesStringIds(true).build().build();
+        var graphStore = GdlFactory.builder().gdlGraph(gdl).idMapBuilderType(ShardedByteArrayNodeTranslator.ID).build().build();
         var filtered = graphStore.getGraph(NodeLabel.of("A"), RelationshipType.ALL_RELATIONSHIPS, Optional.empty());
 
         var translator = graphStore.nodeTranslator(filtered.rootNodeMapping());
@@ -136,5 +137,37 @@ class GdlSupportStringIdsTest {
             assertThat(translator.toOriginalNodeIdAsBytes(mapped)).isEqualTo(bytes);
         }
         assertThat(translator.toMappedNodeId("c".getBytes(StandardCharsets.UTF_8))).isEqualTo(NodeTranslator.NOT_FOUND);
+    }
+
+    @Test
+    void byteArrayTypeThroughTheGdlBuilderGivesAStringIdGraph() {
+        var graph = new GdlBuilder().gdl("(a)-->(b)").idMapBuilderType(ShardedByteArrayNodeTranslator.ID).build();
+
+        assertThat(graph).isInstanceOf(StringIdTestGraph.class);
+        assertThat(graph.toMappedNodeId("a")).isNotEqualTo(NodeTranslator.NOT_FOUND);
+        assertThat(graph.toMappedNodeId("b")).isNotEqualTo(NodeTranslator.NOT_FOUND);
+    }
+
+    @Test
+    void rejectsStringIdsTogetherWithANodeIdFunction() {
+        var builder = GdlFactory.builder()
+            .gdlGraph("(a)-->(b)")
+            .idMapBuilderType(ShardedByteArrayNodeTranslator.ID)
+            .nodeIdFunction(() -> 0L);
+
+        assertThatThrownBy(builder::build)
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("node id function cannot be combined with string node ids");
+    }
+
+    @Test
+    void rejectsAnIdSupplierForStringIds() {
+        assertThatThrownBy(
+            () -> new GdlBuilder()
+                .gdl("(a)-->(b)")
+                .idMapBuilderType(ShardedByteArrayNodeTranslator.ID)
+                .idSupplier(() -> 0L)
+                .build()
+        ).isInstanceOf(IllegalArgumentException.class);
     }
 }

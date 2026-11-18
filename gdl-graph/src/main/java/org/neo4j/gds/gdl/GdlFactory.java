@@ -46,6 +46,7 @@ import org.neo4j.gds.core.loading.CSRGraphStore;
 import org.neo4j.gds.core.loading.Capabilities;
 import org.neo4j.gds.core.loading.RelationshipImportResult;
 import org.neo4j.gds.core.loading.RelationshipImportResultBuilder;
+import org.neo4j.gds.core.loading.ShardedByteArrayNodeTranslator;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.core.loading.LazyByteArrayNodeTranslatorBuilder;
 import org.neo4j.gds.core.loading.construction.NodeLabelToken;
@@ -87,7 +88,6 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
     private final GDLHandler gdlHandler;
     private final DatabaseInfo databaseInfo;
     private final String idMapBuilderType;
-    private final boolean usesStringIds;
     private final Map<Long, String> vertexVariables;
 
     public static GdlFactory of(String gdlGraph) {
@@ -111,9 +111,15 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
         Optional<GraphProjectFromGdlConfig> graphProjectConfig,
         Optional<LongSupplier> nodeIdFunction,
         Optional<Capabilities> graphCapabilities,
-        Optional<String> idMapBuilderType,
-        Optional<Boolean> usesStringIds
+        Optional<String> idMapBuilderType
     ) {
+        var idMapType = idMapBuilderType.orElse(NodeTranslator.NO_TYPE);
+        if (nodeIdFunction.isPresent() && usesStringIds(idMapType)) {
+            throw new IllegalArgumentException(
+                "A node id function cannot be combined with string node ids. String ids are the variable names of the GDL graph."
+            );
+        }
+
         var config = graphProjectConfig.orElseGet(
             () -> GraphProjectFromGdlConfigImpl.builder()
                 .username(userName.orElse(Username.EMPTY_USERNAME.username()))
@@ -151,8 +157,7 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
             graphDimensions,
             databaseInfo,
             capabilities,
-            idMapBuilderType.orElse(NodeTranslator.NO_TYPE),
-            usesStringIds.orElse(false)
+            idMapType
         );
     }
 
@@ -164,8 +169,7 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
         GraphDimensions graphDimensions,
         DatabaseInfo databaseInfo,
         Capabilities capabilities,
-        String idMapBuilderType,
-        boolean usesStringIds
+        String idMapBuilderType
     ) {
         super(
             graphProjectConfig,
@@ -180,12 +184,15 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
         this.databaseInfo = databaseInfo;
 
         this.idMapBuilderType = idMapBuilderType;
-        this.usesStringIds = usesStringIds;
         this.vertexVariables = new HashMap<>();
-        if (usesStringIds) {
+        if (usesStringIds(idMapBuilderType)) {
             gdlHandler.getVertexCache(true, true)
                 .forEach((variable, vertex) -> this.vertexVariables.put(vertex.getId(), variable));
         }
+    }
+
+    public static boolean usesStringIds(String idMapBuilderType) {
+        return ShardedByteArrayNodeTranslator.ID.equals(idMapBuilderType);
     }
 
     public long nodeId(String variable) {
@@ -222,7 +229,7 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
     }
 
     private org.neo4j.gds.core.loading.Nodes loadNodes() {
-        if (usesStringIds) {
+        if (usesStringIds(idMapBuilderType)) {
             return loadNodesWithStringIds();
         } else {
             return loadNodesWithLongIds();
@@ -372,7 +379,7 @@ public final class GdlFactory extends CSRGraphStoreFactory<GraphProjectFromGdlCo
         var propertyKeysByRelType = propertyKeysByRelType();
         var relationshipBuilders = createRelationshipBuilders(nodeStore, propertyKeysByRelType);
 
-        if (usesStringIds) {
+        if (usesStringIds(idMapBuilderType)) {
             importRelationshipsWithStringIds(propertyKeysByRelType, relationshipBuilders, nodeStore);
         } else {
             importRelationshipsWithLongIds(propertyKeysByRelType, relationshipBuilders);

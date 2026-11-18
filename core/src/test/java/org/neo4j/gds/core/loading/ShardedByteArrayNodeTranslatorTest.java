@@ -82,4 +82,11 @@ class ShardedByteArrayNodeTranslatorTest {
             .isInstanceOf(UnsupportedOperationException.class)
             .hasMessageContaining("String node ids have no long original id");
     }
+
+    @Test
+    void hasItsOwnTypeId() {
+        assertThat(translatorOf("a").typeId())
+            .isEqualTo(ShardedByteArrayNodeTranslator.ID)
+            .isNotEqualTo(ShardedNodeTranslatorBuilder.ID);
+    }
 }
