@@ -41,6 +41,6 @@ public class LicenseStateProc {
     @UserFunction("gds.isLicensed")
     @Description("RETURN gds.isLicensed - Return if GDS is licensed. For more details use the procedure gds.license.state.")
     public boolean isLicensed() {
-        return facade.operations().licenceStateResult().isLicensed;
+        return facade.operations().isGdsLicensed();
     }
 }
