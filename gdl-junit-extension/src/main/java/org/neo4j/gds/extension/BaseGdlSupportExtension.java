@@ -34,6 +34,7 @@ import org.neo4j.gds.api.PropertyState;
 import org.neo4j.gds.api.ResultStore;
 import org.neo4j.gds.api.nodes.NodeSeeder;
 import org.neo4j.gds.api.nodes.NodeTranslator;
+import org.neo4j.gds.api.nodes.OriginalIdSpace;
 import org.neo4j.gds.core.GraphDimensions;
 import org.neo4j.gds.core.loading.CSRGraphStore;
 import org.neo4j.gds.core.loading.CatalogRequest;
@@ -200,6 +201,13 @@ public abstract class BaseGdlSupportExtension {
                 dimensions,
                 GraphDimensions.class,
                 "GraphDimensions"
+            );
+            ExtensionUtil.injectInstance(
+                testInstance,
+                graphNamePrefix,
+                graphStore.originalIdSpace(),
+                OriginalIdSpace.class,
+                "OriginalIdSpace"
             );
         });
     }
