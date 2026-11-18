@@ -30,8 +30,6 @@ import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.core.utils.paged.dss.DisjointSetStruct;
 import org.neo4j.gds.hdbscan.HDBScanBaseConfig;
 import org.neo4j.gds.hdbscan.Labels;
-import org.neo4j.gds.k1coloring.K1ColoringBaseConfig;
-import org.neo4j.gds.k1coloring.K1ColoringResult;
 import org.neo4j.gds.kcore.KCoreDecompositionBaseConfig;
 import org.neo4j.gds.kcore.KCoreDecompositionResult;
 import org.neo4j.gds.kmeans.KmeansBaseConfig;
@@ -87,19 +85,6 @@ public class CommunityAlgorithmsStatsModeBusinessFacade {
         StatsResultBuilder<Labels, RESULT> resultBuilder
     ) {
         return synchroniser.synchronise(() -> instrumentedCommunityAlgorithms.hdbscan(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StatsResultRenderer<>(resultBuilder)
-        ));
-    }
-
-    public <RESULT> RESULT k1Coloring(
-        GraphName graphName,
-        K1ColoringBaseConfig configuration,
-        StatsResultBuilder<K1ColoringResult, RESULT> resultBuilder
-    ) {
-        return synchroniser.synchronise(() -> instrumentedCommunityAlgorithms.k1Coloring(
             graphName,
             configuration,
             Optional.empty(),

@@ -21,10 +21,10 @@ package org.neo4j.gds.procedures.algorithms.community.stubs;
 
 import org.neo4j.gds.api.ProcedureReturnColumns;
 import org.neo4j.gds.applications.algorithms.community.CommunityAlgorithmsEstimationModeBusinessFacade;
-import org.neo4j.gds.applications.algorithms.community.CommunityAlgorithmsMutateModeBusinessFacade;
 import org.neo4j.gds.applications.algorithms.machinery.MemoryEstimateResult;
 import org.neo4j.gds.k1coloring.K1ColoringMutateConfig;
 import org.neo4j.gds.mem.MemoryEstimation;
+import org.neo4j.gds.modes.mutate.CommunityMutateMode;
 import org.neo4j.gds.procedures.algorithms.community.K1ColoringMutateResult;
 import org.neo4j.gds.procedures.algorithms.stubs.GenericStub;
 
@@ -34,18 +34,18 @@ import java.util.stream.Stream;
 public class LocalK1ColoringMutateStub implements K1ColoringMutateStub {
 
     private final GenericStub genericStub;
-    private final CommunityAlgorithmsMutateModeBusinessFacade mutateModeBusinessFacade;
+    private final CommunityMutateMode mutateMode;
     private final CommunityAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade;
     private final ProcedureReturnColumns procedureReturnColumns;
 
     public LocalK1ColoringMutateStub(
         GenericStub genericStub,
-        CommunityAlgorithmsMutateModeBusinessFacade mutateModeBusinessFacade,
+        CommunityMutateMode mutateMode,
         CommunityAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade,
         ProcedureReturnColumns procedureReturnColumns
     ) {
         this.genericStub = genericStub;
-        this.mutateModeBusinessFacade = mutateModeBusinessFacade;
+        this.mutateMode = mutateMode;
         this.estimationModeBusinessFacade = estimationModeBusinessFacade;
         this.procedureReturnColumns = procedureReturnColumns;
     }
@@ -82,10 +82,8 @@ public class LocalK1ColoringMutateStub implements K1ColoringMutateStub {
             graphNameAsString,
             rawConfiguration,
             K1ColoringMutateConfig::of,
-           mutateModeBusinessFacade::k1Coloring,
+            mutateMode::k1Coloring,
             resultBuilder
         );
     }
-
-
 }

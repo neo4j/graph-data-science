@@ -11,6 +11,8 @@ dependencies {
     implementation project(':algorithms-machinery')
     implementation project(':centrality-configs')
     implementation project(':centrality-params')
+    implementation project(':community-configs')
+    implementation project(':community-params')
     implementation project(':config-api')
     implementation project(':core')
     implementation project(':logging')

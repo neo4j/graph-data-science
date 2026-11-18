@@ -30,11 +30,11 @@ import org.neo4j.gds.k1coloring.K1ColoringWriteConfig;
 
 import static org.neo4j.gds.applications.algorithms.machinery.AlgorithmLabel.K1Coloring;
 
-class K1ColoringWriteStep implements WriteStep<K1ColoringResult, Void> {
+public class K1ColoringWriteStep implements WriteStep<K1ColoringResult, Void> {
     private final WriteNodePropertyService writeNodePropertyService;
     private final K1ColoringWriteConfig configuration;
 
-    K1ColoringWriteStep(WriteNodePropertyService writeNodePropertyService, K1ColoringWriteConfig configuration) {
+    public K1ColoringWriteStep(WriteNodePropertyService writeNodePropertyService, K1ColoringWriteConfig configuration) {
         this.writeNodePropertyService = writeNodePropertyService;
         this.configuration = configuration;
     }

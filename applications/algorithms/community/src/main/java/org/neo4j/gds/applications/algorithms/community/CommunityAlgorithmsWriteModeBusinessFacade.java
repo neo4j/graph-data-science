@@ -39,8 +39,6 @@ import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.core.utils.paged.dss.DisjointSetStruct;
 import org.neo4j.gds.hdbscan.HDBScanWriteConfig;
 import org.neo4j.gds.hdbscan.Labels;
-import org.neo4j.gds.k1coloring.K1ColoringResult;
-import org.neo4j.gds.k1coloring.K1ColoringWriteConfig;
 import org.neo4j.gds.kcore.KCoreDecompositionResult;
 import org.neo4j.gds.kcore.KCoreDecompositionWriteConfig;
 import org.neo4j.gds.kmeans.KmeansResult;
@@ -136,21 +134,6 @@ public final class CommunityAlgorithmsWriteModeBusinessFacade {
         var writeStep = new HDBScanWriteStep(writeNodePropertyService, configuration);
 
         return synchroniser.synchronise(() -> instrumentedCommunityAlgorithms.hdbscan(
-            graphName,
-            configuration,
-            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-            new WriteResultRenderer<>(configuration, resultBuilder)
-        ));
-    }
-
-    public <RESULT> RESULT k1Coloring(
-        GraphName graphName,
-        K1ColoringWriteConfig configuration,
-        ResultBuilder<K1ColoringWriteConfig, K1ColoringResult, RESULT, Void> resultBuilder
-    ) {
-        var writeStep = new K1ColoringWriteStep(writeNodePropertyService, configuration);
-
-        return synchroniser.synchronise(() -> instrumentedCommunityAlgorithms.k1Coloring(
             graphName,
             configuration,
             Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),

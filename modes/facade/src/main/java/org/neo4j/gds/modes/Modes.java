@@ -29,15 +29,18 @@ import org.neo4j.gds.modes.shared.ConfigurationProductsFactory;
 
 public class Modes {
     private final CentralityModes centralityModes;
+    private final CommunityModes communityModes;
     private final MiscellaneousModes miscellaneousModes;
     private final PathFindingModes pathFindingModes;
 
     public Modes(
         CentralityModes centralityModes,
+        CommunityModes communityModes,
         MiscellaneousModes miscellaneousModes,
         PathFindingModes pathFindingModes
     ) {
         this.centralityModes = centralityModes;
+        this.communityModes = communityModes;
         this.miscellaneousModes = miscellaneousModes;
         this.pathFindingModes = pathFindingModes;
     }
@@ -59,6 +62,14 @@ public class Modes {
             synchroniser
         );
 
+        var communityModes = CommunityModes.create(
+            mutateNodePropertyService,
+            writeNodePropertyService,
+            configurationProductsFactory,
+            applicationsFacade.community().raw(),
+            synchroniser
+        );
+
         var pathFindingModes = PathFindingModes.create(
             mutateRelationshipService,
             writeRelationshipService,
@@ -74,11 +85,15 @@ public class Modes {
             synchroniser
         );
 
-        return new Modes(centralityModes, miscellaneousModes, pathFindingModes);
+        return new Modes(centralityModes, communityModes, miscellaneousModes, pathFindingModes);
     }
 
     public CentralityModes centrality() {
         return centralityModes;
+    }
+
+    public CommunityModes community() {
+        return communityModes;
     }
 
     public MiscellaneousModes miscellaneous() {

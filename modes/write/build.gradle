@@ -12,6 +12,8 @@ dependencies {
     implementation project(':centrality-algorithms')
     implementation project(':centrality-configs')
     implementation project(':centrality-write-steps')
+    implementation project(':community-algorithms')
+    implementation project(':community-configs')
     implementation project(':concurrency')
     implementation project(':config-api')
     implementation project(':core-api')

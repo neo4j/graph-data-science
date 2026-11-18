@@ -73,6 +73,7 @@ final class AlgorithmsProcedureFacadeFactory {
 
         var communityProcedureFacade = LocalCommunityProcedureFacade.create(
             applicationsFacade,
+            modes.community(),
             genericStub,
             closeableResourceRegistry,
             procedureReturnColumns,

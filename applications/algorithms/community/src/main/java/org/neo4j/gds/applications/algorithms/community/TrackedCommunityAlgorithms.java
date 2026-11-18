@@ -21,6 +21,8 @@ package org.neo4j.gds.applications.algorithms.community;
 
 import org.neo4j.gds.CommunityAlgorithmTasks;
 import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.api.nodes.NodeTranslator;
+import org.neo4j.gds.applications.algorithms.execution.ConfigurationProducts;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerManager;
 import org.neo4j.gds.approxmaxkcut.ApproxMaxKCutResult;
@@ -35,7 +37,7 @@ import org.neo4j.gds.conductance.ConductanceResult;
 import org.neo4j.gds.core.utils.paged.dss.DisjointSetStruct;
 import org.neo4j.gds.hdbscan.HDBScanBaseConfig;
 import org.neo4j.gds.hdbscan.Labels;
-import org.neo4j.gds.k1coloring.K1ColoringBaseConfig;
+import org.neo4j.gds.k1coloring.K1ColoringParameters;
 import org.neo4j.gds.k1coloring.K1ColoringResult;
 import org.neo4j.gds.kcore.KCoreDecompositionBaseConfig;
 import org.neo4j.gds.kcore.KCoreDecompositionResult;
@@ -130,14 +132,14 @@ class TrackedCommunityAlgorithms {
         );
     }
 
-    K1ColoringResult k1Coloring(Graph graph, K1ColoringBaseConfig configuration) {
-        var params = configuration.toParameters();
+    K1ColoringResult k1Coloring(Graph graph, NodeTranslator nodeTranslator, ConfigurationProducts<K1ColoringParameters, Void> configurationProducts) {
+        var parameters = configurationProducts.parameters(nodeTranslator);
 
-        var task = CommunityAlgorithmTasks.k1Coloring(graph, params);
-        var progressTracker = progressTrackerCreator.create(task, configuration);
+        var task = CommunityAlgorithmTasks.k1Coloring(graph, parameters);
+        var progressTracker = progressTrackerCreator.create(task, configurationProducts.requestConfiguration());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
-            () -> algorithms.k1Coloring(graph, params, progressTracker),
+            () -> algorithms.k1Coloring(graph, parameters, progressTracker),
             progressTracker,
             true
         );

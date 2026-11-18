@@ -20,6 +20,7 @@
 package org.neo4j.gds.applications.algorithms.community;
 
 import org.neo4j.gds.api.GraphName;
+import org.neo4j.gds.applications.algorithms.execution.ConfigurationProducts;
 import org.neo4j.gds.applications.algorithms.execution.LaunchConvenience;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmLabel;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
@@ -41,7 +42,7 @@ import org.neo4j.gds.core.loading.validation.UndirectedOnlyRequirement;
 import org.neo4j.gds.core.utils.paged.dss.DisjointSetStruct;
 import org.neo4j.gds.hdbscan.HDBScanBaseConfig;
 import org.neo4j.gds.hdbscan.Labels;
-import org.neo4j.gds.k1coloring.K1ColoringBaseConfig;
+import org.neo4j.gds.k1coloring.K1ColoringParameters;
 import org.neo4j.gds.k1coloring.K1ColoringResult;
 import org.neo4j.gds.kcore.KCoreDecompositionBaseConfig;
 import org.neo4j.gds.kcore.KCoreDecompositionResult;
@@ -194,15 +195,15 @@ public final class InstrumentedCommunityAlgorithms {
 
     public <RESULT, METADATA> CompletableFuture<RESULT> k1Coloring(
         GraphName graphName,
-        K1ColoringBaseConfig configuration,
+        ConfigurationProducts<K1ColoringParameters, Void> configurationProducts,
         Optional<SideEffect<K1ColoringResult, METADATA>> sideEffect,
         ResultRenderer<K1ColoringResult, RESULT, METADATA> resultRenderer
     ) {
         return launchConvenience.launchAlgorithm(
             graphName,
-            configuration,
-            GraphLoadETLBuilder.from(configuration),
-            (graphResources, __) -> algorithms.k1Coloring(graphResources.graph(), configuration),
+            configurationProducts,
+            configurationProducts.graphLoadETLBuilder(),
+            (graphResources, __) -> algorithms.k1Coloring(graphResources.graph(), graphResources.nodeTranslator(), configurationProducts),
             estimationFacade::k1Coloring,
             AlgorithmLabel.K1Coloring,
             sideEffect,

@@ -34,8 +34,6 @@ import org.neo4j.gds.conductance.ConductanceResult;
 import org.neo4j.gds.core.utils.paged.dss.DisjointSetStruct;
 import org.neo4j.gds.hdbscan.HDBScanBaseConfig;
 import org.neo4j.gds.hdbscan.Labels;
-import org.neo4j.gds.k1coloring.K1ColoringBaseConfig;
-import org.neo4j.gds.k1coloring.K1ColoringResult;
 import org.neo4j.gds.kcore.KCoreDecompositionBaseConfig;
 import org.neo4j.gds.kcore.KCoreDecompositionResult;
 import org.neo4j.gds.kmeans.KmeansBaseConfig;
@@ -119,19 +117,6 @@ public class CommunityAlgorithmsStreamModeBusinessFacade {
         StreamResultBuilder<Labels, RESULT> resultBuilder
     ) {
         return synchroniser.synchronise(() -> instrumentedCommunityAlgorithms.hdbscan(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
-    }
-
-    public <RESULT> Stream<RESULT> k1Coloring(
-        GraphName graphName,
-        K1ColoringBaseConfig configuration,
-        StreamResultBuilder<K1ColoringResult, RESULT> resultBuilder
-    ) {
-        return synchroniser.synchronise(() -> instrumentedCommunityAlgorithms.k1Coloring(
             graphName,
             configuration,
             Optional.empty(),

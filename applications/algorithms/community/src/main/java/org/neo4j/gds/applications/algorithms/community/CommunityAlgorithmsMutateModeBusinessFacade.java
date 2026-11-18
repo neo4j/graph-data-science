@@ -37,7 +37,6 @@ import org.neo4j.gds.collections.ha.HugeLongArray;
 import org.neo4j.gds.community.ApproxMaxKCutMutateStep;
 import org.neo4j.gds.community.CliqueCountingMutateStep;
 import org.neo4j.gds.community.HDBScanMutateStep;
-import org.neo4j.gds.community.K1ColoringMutateStep;
 import org.neo4j.gds.community.KCoreMutateStep;
 import org.neo4j.gds.community.KMeansMutateStep;
 import org.neo4j.gds.community.LabelPropagationMutateStep;
@@ -56,8 +55,6 @@ import org.neo4j.gds.config.SeedConfig;
 import org.neo4j.gds.core.utils.paged.dss.DisjointSetStruct;
 import org.neo4j.gds.hdbscan.HDBScanMutateConfig;
 import org.neo4j.gds.hdbscan.Labels;
-import org.neo4j.gds.k1coloring.K1ColoringMutateConfig;
-import org.neo4j.gds.k1coloring.K1ColoringResult;
 import org.neo4j.gds.kcore.KCoreDecompositionMutateConfig;
 import org.neo4j.gds.kcore.KCoreDecompositionResult;
 import org.neo4j.gds.kmeans.KmeansMutateConfig;
@@ -133,21 +130,6 @@ public class CommunityAlgorithmsMutateModeBusinessFacade {
         var mutateStep = new HDBScanMutateStep(mutateNodePropertyService, configuration.nodeLabels(),configuration.mutateProperty());
 
         return synchroniser.synchronise(() -> instrumentedCommunityAlgorithms.hdbscan(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
-    }
-
-    public <RESULT> RESULT k1Coloring(
-        GraphName graphName,
-        K1ColoringMutateConfig configuration,
-        ResultBuilder<K1ColoringMutateConfig, K1ColoringResult, RESULT, Void> resultBuilder
-    ) {
-        var mutateStep = new K1ColoringMutateStep(mutateNodePropertyService, configuration.nodeLabels(),configuration.mutateProperty());
-
-        return synchroniser.synchronise(() -> instrumentedCommunityAlgorithms.k1Coloring(
             graphName,
             configuration,
             Optional.of(new MutateSideEffect<>(mutateStep)),

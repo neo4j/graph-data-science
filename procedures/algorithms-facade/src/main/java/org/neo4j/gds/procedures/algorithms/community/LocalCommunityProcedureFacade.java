@@ -55,6 +55,10 @@ import org.neo4j.gds.leiden.LeidenWriteConfig;
 import org.neo4j.gds.louvain.LouvainStatsConfig;
 import org.neo4j.gds.louvain.LouvainStreamConfig;
 import org.neo4j.gds.louvain.LouvainWriteConfig;
+import org.neo4j.gds.modes.CommunityModes;
+import org.neo4j.gds.modes.stats.CommunityStatsMode;
+import org.neo4j.gds.modes.stream.CommunityStreamMode;
+import org.neo4j.gds.modes.write.CommunityWriteMode;
 import org.neo4j.gds.modularity.ModularityStatsConfig;
 import org.neo4j.gds.modularity.ModularityStreamConfig;
 import org.neo4j.gds.modularityoptimization.ModularityOptimizationStatsConfig;
@@ -105,21 +109,25 @@ public final class LocalCommunityProcedureFacade implements CommunityProcedureFa
 
     private final CommunityAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade;
     private final CommunityAlgorithmsStatsModeBusinessFacade statsModeBusinessFacade;
+    private final CommunityStatsMode statsMode;
     private final CommunityAlgorithmsStreamModeBusinessFacade streamModeBusinessFacade;
+    private final CommunityStreamMode streamMode;
     private final CommunityAlgorithmsWriteModeBusinessFacade writeModeBusinessFacade;
+    private final CommunityWriteMode writeMode;
 
     private final CommunityStubs stubs;
 
     private final UserSpecificConfigurationParser configurationParser;
-
 
     private LocalCommunityProcedureFacade(
         CloseableResourceRegistry closeableResourceRegistry,
         ProcedureReturnColumns procedureReturnColumns,
         CommunityAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade,
         CommunityAlgorithmsStatsModeBusinessFacade statsModeBusinessFacade,
+        CommunityStatsMode statsMode,
         CommunityAlgorithmsStreamModeBusinessFacade streamModeBusinessFacade,
-        CommunityAlgorithmsWriteModeBusinessFacade writeModeBusinessFacade,
+        CommunityStreamMode streamMode,
+        CommunityAlgorithmsWriteModeBusinessFacade writeModeBusinessFacade, CommunityWriteMode writeMode,
         CommunityStubs stubs,
         UserSpecificConfigurationParser configurationParser
     ) {
@@ -127,8 +135,11 @@ public final class LocalCommunityProcedureFacade implements CommunityProcedureFa
         this.procedureReturnColumns = procedureReturnColumns;
         this.estimationModeBusinessFacade = estimationModeBusinessFacade;
         this.statsModeBusinessFacade = statsModeBusinessFacade;
+        this.statsMode = statsMode;
         this.streamModeBusinessFacade = streamModeBusinessFacade;
+        this.streamMode = streamMode;
         this.writeModeBusinessFacade = writeModeBusinessFacade;
+        this.writeMode = writeMode;
         this.stubs = stubs;
 
         this.configurationParser = configurationParser;
@@ -136,6 +147,7 @@ public final class LocalCommunityProcedureFacade implements CommunityProcedureFa
 
     public static CommunityProcedureFacade create(
         ApplicationsFacade applicationsFacade,
+        CommunityModes communityModes,
         GenericStub genericStub,
         CloseableResourceRegistry closeableResourceRegistry,
         ProcedureReturnColumns procedureReturnColumns,
@@ -156,7 +168,7 @@ public final class LocalCommunityProcedureFacade implements CommunityProcedureFa
 
         var k1ColoringMutateStub = new LocalK1ColoringMutateStub(
             genericStub,
-            communityApplications.mutate(),
+            communityModes.mutate(),
             communityApplications.estimate(),
             procedureReturnColumns
         );
@@ -262,8 +274,11 @@ public final class LocalCommunityProcedureFacade implements CommunityProcedureFa
             procedureReturnColumns,
             communityApplications.estimate(),
             communityApplications.stats(),
+            communityModes.stats(),
             communityApplications.stream(),
+            communityModes.stream(),
             communityApplications.write(),
+            communityModes.write(),
             communityStubs,
             configurationParser
         );
@@ -436,7 +451,7 @@ public final class LocalCommunityProcedureFacade implements CommunityProcedureFa
             parsedConfig,
             procedureReturnColumns.contains("colorCount")
         );
-        return statsModeBusinessFacade.k1Coloring(GraphName.parse(graphName), parsedConfig, resultBuilder);
+        return statsMode.k1Coloring(GraphName.parse(graphName), parsedConfig, resultBuilder);
     }
 
     @Override
@@ -457,7 +472,7 @@ public final class LocalCommunityProcedureFacade implements CommunityProcedureFa
         var parsedConfig = configurationParser.parseConfiguration(configuration, K1ColoringStreamConfig::of);
         var resultBuilder = new K1ColoringResultBuilderForStreamMode(parsedConfig);
 
-        return streamModeBusinessFacade.k1Coloring(GraphName.parse(graphName), parsedConfig, resultBuilder);
+        return streamMode.k1Coloring(GraphName.parse(graphName), parsedConfig, resultBuilder);
     }
 
     @Override
@@ -477,7 +492,7 @@ public final class LocalCommunityProcedureFacade implements CommunityProcedureFa
         var resultBuilder = new K1ColoringResultBuilderForWriteMode(procedureReturnColumns.contains("colorCount"));
 
         var parsedConfig = configurationParser.parseConfiguration(configuration, K1ColoringWriteConfig::of);
-        return writeModeBusinessFacade.k1Coloring(GraphName.parse(graphName), parsedConfig, resultBuilder);
+        return writeMode.k1Coloring(GraphName.parse(graphName), parsedConfig, resultBuilder);
     }
 
     @Override
