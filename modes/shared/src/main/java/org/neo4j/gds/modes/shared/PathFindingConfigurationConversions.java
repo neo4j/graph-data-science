@@ -21,6 +21,8 @@ package org.neo4j.gds.modes.shared;
 
 import org.neo4j.gds.applications.algorithms.execution.ConfigurationProducts;
 import org.neo4j.gds.applications.algorithms.pathfinding.SteinerTreeEstimationParameters;
+import org.neo4j.gds.mcmf.MCMFBaseConfig;
+import org.neo4j.gds.mcmf.MCMFParameters;
 import org.neo4j.gds.paths.dijkstra.DijkstraMemoryEstimateParameters;
 import org.neo4j.gds.paths.dijkstra.DijkstraSourceTargetParameters;
 import org.neo4j.gds.paths.dijkstra.config.DijkstraSourceTargetsBaseConfig;
@@ -43,6 +45,10 @@ public class PathFindingConfigurationConversions {
 
     public ConfigurationProducts<TraversalParameters, Void> depthFirstSearch(DfsBaseConfig configuration) {
         return configurationProductsFactory.create(configuration, configuration::toParameters, null);
+    }
+
+    public ConfigurationProducts<MCMFParameters, Void> minCostMaxFlow(MCMFBaseConfig configuration) {
+        return configurationProductsFactory.create(configuration, configuration::toMCMFParameters, null);
     }
 
     public ConfigurationProducts<SteinerTreeParameters, SteinerTreeEstimationParameters> steinerTree(

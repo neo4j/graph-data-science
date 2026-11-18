@@ -162,10 +162,22 @@ public class PathFindingAlgorithmsEstimationModeBusinessFacade {
     }
 
     public MemoryEstimation mcmf(MCMFBaseConfig configuration) {
-        var estimateDefinition = new MinCostMaxFlowMemoryEstimateDefinition(
+        return minCostMaxFlow(
             configuration.sourceNodes().size(),
             configuration.targetNodes().size(),
             configuration.nodeCapacityProperty().isPresent()
+        );
+    }
+
+    public MemoryEstimation minCostMaxFlow(
+        int numberOfSourceNodes,
+        int numberOfTargetNodes,
+        boolean nodeCapacityPropertyIsPresent
+    ) {
+        var estimateDefinition = new MinCostMaxFlowMemoryEstimateDefinition(
+            numberOfSourceNodes,
+            numberOfTargetNodes,
+            nodeCapacityPropertyIsPresent
         );
 
         return estimateDefinition.memoryEstimation();
