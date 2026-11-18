@@ -25,7 +25,6 @@ import org.neo4j.gds.applications.algorithms.machinery.StatsResultBuilder;
 import org.neo4j.gds.applications.algorithms.machinery.StatsResultRenderer;
 import org.neo4j.gds.applications.algorithms.pathfinding.InstrumentedPathFindingAlgorithms;
 import org.neo4j.gds.collections.ha.HugeLongArray;
-import org.neo4j.gds.modes.shared.ConfigurationProductsFactory;
 import org.neo4j.gds.modes.shared.PathFindingConfigurationConversions;
 import org.neo4j.gds.paths.traverse.BfsBaseConfig;
 import org.neo4j.gds.steiner.SteinerTreeBaseConfig;
@@ -38,7 +37,7 @@ public final class PathFindingStatsMode {
     private final Synchroniser synchroniser;
     private final InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms;
 
-    private PathFindingStatsMode(
+    public PathFindingStatsMode(
         PathFindingConfigurationConversions configurationConversions,
         Synchroniser synchroniser,
         InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms
@@ -46,20 +45,6 @@ public final class PathFindingStatsMode {
         this.configurationConversions = configurationConversions;
         this.synchroniser = synchroniser;
         this.instrumentedPathFindingAlgorithms = instrumentedPathFindingAlgorithms;
-    }
-
-    public static PathFindingStatsMode create(
-        ConfigurationProductsFactory configurationProductsFactory,
-        Synchroniser synchroniser,
-        InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms
-    ) {
-        var configurationConversions = new PathFindingConfigurationConversions(configurationProductsFactory);
-
-        return new PathFindingStatsMode(
-            configurationConversions,
-            synchroniser,
-            instrumentedPathFindingAlgorithms
-        );
     }
 
     public <RESULT> RESULT breadthFirstSearch(

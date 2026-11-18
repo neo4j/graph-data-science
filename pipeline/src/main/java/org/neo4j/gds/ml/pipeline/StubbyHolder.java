@@ -51,6 +51,7 @@ import org.neo4j.gds.ml.pipeline.stubs.LabelPropagationStub;
 import org.neo4j.gds.ml.pipeline.stubs.LccStub;
 import org.neo4j.gds.ml.pipeline.stubs.LeidenStub;
 import org.neo4j.gds.ml.pipeline.stubs.LouvainStub;
+import org.neo4j.gds.ml.pipeline.stubs.MCMFStub;
 import org.neo4j.gds.ml.pipeline.stubs.MaxFlowStub;
 import org.neo4j.gds.ml.pipeline.stubs.ModularityOptimizationStub;
 import org.neo4j.gds.ml.pipeline.stubs.Node2VecStub;
@@ -126,7 +127,7 @@ class StubbyHolder {
             case Louvain -> new LouvainStub();
             case LongestPath -> null;
             case MaxFlow -> new MaxFlowStub();
-            case MinCostMaxFlow -> null;
+            case MinCostMaxFlow -> new MCMFStub();
             case Modularity -> null;
             case ModularityOptimization -> new ModularityOptimizationStub();
             case NodeSimilarity -> new NodeSimilarityStub();

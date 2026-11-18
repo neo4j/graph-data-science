@@ -25,6 +25,7 @@ import org.neo4j.gds.applications.algorithms.machinery.WriteRelationshipService;
 import org.neo4j.gds.applications.algorithms.pathfinding.InstrumentedPathFindingAlgorithms;
 import org.neo4j.gds.modes.mutate.PathFindingMutateMode;
 import org.neo4j.gds.modes.shared.ConfigurationProductsFactory;
+import org.neo4j.gds.modes.shared.PathFindingConfigurationConversions;
 import org.neo4j.gds.modes.stats.PathFindingStatsMode;
 import org.neo4j.gds.modes.stream.PathFindingStreamMode;
 import org.neo4j.gds.modes.write.PathFindingWriteMode;
@@ -52,32 +53,26 @@ public final class PathFindingModes {
         WriteRelationshipService writeRelationshipService,
         ConfigurationProductsFactory configurationProductsFactory,
         Synchroniser synchroniser,
-        InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms
+        InstrumentedPathFindingAlgorithms instrumentedAlgorithms
     ) {
-        var mutateMode = PathFindingMutateMode.create(
+        var configurationConversions = new PathFindingConfigurationConversions(configurationProductsFactory);
+
+        var mutateMode = new PathFindingMutateMode(
             mutateRelationshipService,
-            configurationProductsFactory,
+            configurationConversions,
             synchroniser,
-            instrumentedPathFindingAlgorithms
+            instrumentedAlgorithms
         );
 
-        var statsMode = PathFindingStatsMode.create(
-            configurationProductsFactory,
-            synchroniser,
-            instrumentedPathFindingAlgorithms
-        );
+        var statsMode = new PathFindingStatsMode(configurationConversions, synchroniser, instrumentedAlgorithms);
 
-        var streamMode = PathFindingStreamMode.create(
-            configurationProductsFactory,
-            synchroniser,
-            instrumentedPathFindingAlgorithms
-        );
+        var streamMode = new PathFindingStreamMode(configurationConversions, synchroniser, instrumentedAlgorithms);
 
-        var writeMode = PathFindingWriteMode.create(
+        var writeMode = new PathFindingWriteMode(
             writeRelationshipService,
-            configurationProductsFactory,
+            configurationConversions,
             synchroniser,
-            instrumentedPathFindingAlgorithms
+            instrumentedAlgorithms
         );
 
         return new PathFindingModes(mutateMode, statsMode, streamMode, writeMode);

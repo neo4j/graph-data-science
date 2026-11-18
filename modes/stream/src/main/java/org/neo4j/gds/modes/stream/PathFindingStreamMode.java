@@ -25,7 +25,6 @@ import org.neo4j.gds.applications.algorithms.machinery.StreamResultBuilder;
 import org.neo4j.gds.applications.algorithms.machinery.StreamResultRenderer;
 import org.neo4j.gds.applications.algorithms.pathfinding.InstrumentedPathFindingAlgorithms;
 import org.neo4j.gds.collections.ha.HugeLongArray;
-import org.neo4j.gds.modes.shared.ConfigurationProductsFactory;
 import org.neo4j.gds.modes.shared.PathFindingConfigurationConversions;
 import org.neo4j.gds.paths.dijkstra.PathFindingResult;
 import org.neo4j.gds.paths.dijkstra.config.DijkstraSourceTargetsBaseConfig;
@@ -42,7 +41,7 @@ public final class PathFindingStreamMode {
     private final Synchroniser synchroniser;
     private final InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms;
 
-    private PathFindingStreamMode(
+    public PathFindingStreamMode(
         PathFindingConfigurationConversions configurationConversions,
         Synchroniser synchroniser,
         InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms
@@ -50,20 +49,6 @@ public final class PathFindingStreamMode {
         this.configurationConversions = configurationConversions;
         this.synchroniser = synchroniser;
         this.instrumentedPathFindingAlgorithms = instrumentedPathFindingAlgorithms;
-    }
-
-    public static PathFindingStreamMode create(
-        ConfigurationProductsFactory configurationProductsFactory,
-        Synchroniser synchroniser,
-        InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms
-    ) {
-        var configurationConversions = new PathFindingConfigurationConversions(configurationProductsFactory);
-
-        return new PathFindingStreamMode(
-            configurationConversions,
-            synchroniser,
-            instrumentedPathFindingAlgorithms
-        );
     }
 
     public <RESULT> Stream<RESULT> breadthFirstSearch(

@@ -30,7 +30,6 @@ import org.neo4j.gds.applications.algorithms.pathfinding.InstrumentedPathFinding
 import org.neo4j.gds.applications.algorithms.pathfinding.PathUsingInternalNodeIds;
 import org.neo4j.gds.applications.algorithms.pathfinding.StorePathsSideEffect;
 import org.neo4j.gds.collections.ha.HugeLongArray;
-import org.neo4j.gds.modes.shared.ConfigurationProductsFactory;
 import org.neo4j.gds.modes.shared.PathFindingConfigurationConversions;
 import org.neo4j.gds.pathfinding.SearchMutateStep;
 import org.neo4j.gds.pathfinding.ShortestPathMutateStep;
@@ -52,7 +51,7 @@ public final class PathFindingMutateMode {
     private final Synchroniser synchroniser;
     private final InstrumentedPathFindingAlgorithms instrumentedAlgorithms;
 
-    private PathFindingMutateMode(
+    public PathFindingMutateMode(
         MutateRelationshipService mutateRelationshipService,
         PathFindingConfigurationConversions configurationConversions,
         Synchroniser synchroniser,
@@ -62,22 +61,6 @@ public final class PathFindingMutateMode {
         this.configurationConversions = configurationConversions;
         this.synchroniser = synchroniser;
         this.instrumentedAlgorithms = instrumentedAlgorithms;
-    }
-
-    public static PathFindingMutateMode create(
-        MutateRelationshipService mutateRelationshipService,
-        ConfigurationProductsFactory configurationProductsFactory,
-        Synchroniser synchroniser,
-        InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms
-    ) {
-        var configurationConversions = new PathFindingConfigurationConversions(configurationProductsFactory);
-
-        return new PathFindingMutateMode(
-            mutateRelationshipService,
-            configurationConversions,
-            synchroniser,
-            instrumentedPathFindingAlgorithms
-        );
     }
 
     public <RESULT> RESULT breadthFirstSearch(

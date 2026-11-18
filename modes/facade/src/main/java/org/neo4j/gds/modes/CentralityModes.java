@@ -68,7 +68,12 @@ public final class CentralityModes {
 
         var streamMode = new CentralityStreamMode(configurationConversions, synchroniser, instrumentedAlgorithms);
 
-        var writeMode = new CentralityWriteMode(writeNodePropertyService, configurationConversions, synchroniser, instrumentedAlgorithms);
+        var writeMode = new CentralityWriteMode(
+            writeNodePropertyService,
+            configurationConversions,
+            synchroniser,
+            instrumentedAlgorithms
+        );
 
         return new CentralityModes(mutateMode, statsMode, streamMode, writeMode);
     }

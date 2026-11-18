@@ -29,7 +29,6 @@ import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
 import org.neo4j.gds.applications.algorithms.pathfinding.InstrumentedPathFindingAlgorithms;
 import org.neo4j.gds.config.JobIdConfig;
 import org.neo4j.gds.config.WriteRelationshipConfig;
-import org.neo4j.gds.modes.shared.ConfigurationProductsFactory;
 import org.neo4j.gds.modes.shared.PathFindingConfigurationConversions;
 import org.neo4j.gds.pathfinding.ShortestPathWriteStep;
 import org.neo4j.gds.pathfinding.SteinerTreeWriteStep;
@@ -47,7 +46,7 @@ public final class PathFindingWriteMode {
     private final Synchroniser synchroniser;
     private final InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms;
 
-    private PathFindingWriteMode(
+    public PathFindingWriteMode(
         WriteRelationshipService writeRelationshipService, PathFindingConfigurationConversions configurationConversions,
         Synchroniser synchroniser,
         InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms
@@ -56,21 +55,6 @@ public final class PathFindingWriteMode {
         this.configurationConversions = configurationConversions;
         this.synchroniser = synchroniser;
         this.instrumentedPathFindingAlgorithms = instrumentedPathFindingAlgorithms;
-    }
-
-    public static PathFindingWriteMode create(
-        WriteRelationshipService writeRelationshipService, ConfigurationProductsFactory configurationProductsFactory,
-        Synchroniser synchroniser,
-        InstrumentedPathFindingAlgorithms instrumentedPathFindingAlgorithms
-    ) {
-        var configurationConversions = new PathFindingConfigurationConversions(configurationProductsFactory);
-
-        return new PathFindingWriteMode(
-            writeRelationshipService,
-            configurationConversions,
-            synchroniser,
-            instrumentedPathFindingAlgorithms
-        );
     }
 
     public <RESULT> RESULT singlePairShortestPathDijkstra(
