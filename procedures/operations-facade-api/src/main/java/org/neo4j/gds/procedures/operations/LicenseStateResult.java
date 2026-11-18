@@ -19,12 +19,5 @@
  */
 package org.neo4j.gds.procedures.operations;
 
-public final class LicenseStateResult {
-    public final boolean isLicensed;
-    public final String details;
-
-    LicenseStateResult(boolean isLicensed, String details) {
-        this.isLicensed = isLicensed;
-        this.details = details;
-    }
+public record LicenseStateResult(boolean isLicensed, String details) {
 }

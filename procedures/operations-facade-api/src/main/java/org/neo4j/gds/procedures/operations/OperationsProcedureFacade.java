@@ -28,6 +28,10 @@ public interface OperationsProcedureFacade {
 
     LicenseStateResult licenceStateResult();
 
+    default boolean isGdsLicensed() {
+        return licenceStateResult().isLicensed();
+    }
+
     Stream<ProgressResult> listProgress(String jobIdAsString, boolean showCompleted);
 
     Stream<FeatureStringValue> resetAdjacencyPackingStrategy();
