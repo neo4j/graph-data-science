@@ -484,7 +484,7 @@ class GraphStoreToCsvExporterTest extends CsvTest {
                     "",
                     graphStore.nodeTranslator().typeId(),
                     Long.toString(graphStore.nodeCount()),
-                    Long.toString(graphStore.nodeTranslator().highestOriginalId()),
+                    Long.toString(graphStore.originalIdSpace().highestOriginalId()),
                     CsvMapUtil.relationshipCountsToString(
                         Map.of(RelationshipType.of("REL2"), 6L, RelationshipType.of("REL1"), 6L)
                     ),

@@ -48,7 +48,6 @@ public final class NodesBuilder implements NodesBuilderApi {
     static final Integer NO_PROPERTY = -1;
     public static final long UNKNOWN_MAX_ID = -1L;
 
-    private final long maxOriginalId;
     private final Concurrency concurrency;
 
     private final NodeTranslatorBuilder nodeTranslatorBuilder;
@@ -71,7 +70,6 @@ public final class NodesBuilder implements NodesBuilderApi {
         NodesBuilderContext nodesBuilderContext,
         GraphFactory.PropertyInfo propertyInfo
     ) {
-        this.maxOriginalId = maxOriginalId;
         this.concurrency = concurrency;
         this.nodesBuilderContext = nodesBuilderContext;
         this.nodeTranslatorBuilder = nodeTranslatorBuilder;
