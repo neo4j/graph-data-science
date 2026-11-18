@@ -115,7 +115,7 @@ The pipeline configuration shown in the previous section is simplified for conve
 See the xref:machine-learning/linkprediction-pipelines/link-prediction.adoc[] page for a detailed walkthrough.
 ====
 
-[role=query-example]
+[role=query-example, no-result=true]
 --
 [source, cypher, role=noplay]
 ----
@@ -163,7 +163,7 @@ RETURN
 
 You can use the trained model to predict the probability that a link exists between two nodes in a projected graph.
 
-[role=query-example]
+[role=query-example, no-result=true]
 --
 [source, cypher, role=noplay]
 ----

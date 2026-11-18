@@ -264,7 +264,7 @@ We must make sure to specify the `targetRelationshipType` to instruct the model 
 With the graph `myGraph` there are actually no other relationship types projected, but that is not always the case.
 
 [[linkprediction-pipeline-examples-train-query]]
-[role=query-example,group=lp]
+[role=query-example,group=lp, no-result=true]
 --
 .The following will train a model using a pipeline:
 [source, cypher, role=noplay]
@@ -377,7 +377,7 @@ CALL gds.alpha.pipeline.linkPrediction.addMLP('pipe-with-context',
 --
 
 [[linkprediction-pipeline-examples-filtered-train-query]]
-[role=query-example,group=lp]
+[role=query-example,group=lp, no-result=true]
 --
 .The following will train another model using the pipeline with additional context information used in node property step:
 [source, cypher, role=noplay]

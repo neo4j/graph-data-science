@@ -205,7 +205,7 @@ YIELD requiredMemory
 :result: probability of a link
 include::partial$/algorithms/shared/examples-stream-intro.adoc[]
 
-[role=query-example, group=lp]
+[role=query-example, group=lp, no-result=true]
 --
 [source, cypher]
 ----
@@ -283,7 +283,7 @@ It may therefore be a more viable option to use a search strategy that only look
 
 To avoid possibly having to run for a very long time considering all possible new links, we can use the xref:machine-learning/linkprediction-pipelines/predict.adoc#algorithms-link-prediction-pipelines-predict-approximate-search[approximate search strategy].
 
-[role=query-example, group=lp]
+[role=query-example, group=lp, no-result=true]
 --
 [source, cypher]
 ----
@@ -330,7 +330,7 @@ We can leverage this model in prediction, optionally overriding node label or re
 In this case we do not, and instead inherit the filtering configuration from the train configuration of the `lp-pipeline-model-filtering` model.
 In other words, we predict Person-KNOWS-Person relationships, additionally using `City` nodes and `LIVES` and `BORN` relationships for the node property steps.
 
-[role=query-example, group=lp]
+[role=query-example, group=lp, no-result=true]
 --
 [source, cypher]
 ----
