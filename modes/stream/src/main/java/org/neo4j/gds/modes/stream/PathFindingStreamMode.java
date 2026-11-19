@@ -96,7 +96,6 @@ public final class PathFindingStreamMode {
                 configurationConversions.maxFlow(configuration),
                 configuration.sourceNodes(),
                 configuration.targetNodes(),
-                configuration.useGapRelabelling(),
                 configuration.nodeCapacityProperty(),
                 Optional.empty(),
                 new StreamResultRenderer<>(resultBuilder)

@@ -209,7 +209,7 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    FlowResult maxFlow(Graph graph, NodeTranslator nodeTranslator, ConfigurationProducts<MaxFlowParameters, Void> configurationProducts) {
+    FlowResult maxFlow(Graph graph, NodeTranslator nodeTranslator, ConfigurationProducts<MaxFlowParameters, MaxFlowEstimationParameters> configurationProducts) {
         var task = PathFindingAlgorithmTasks.maxFlow(configurationProducts.requestConfiguration().concurrency());
         var progressTracker = progressTrackerCreator.create(task, configurationProducts.requestConfiguration());
 

@@ -20,6 +20,7 @@
 package org.neo4j.gds.modes.shared;
 
 import org.neo4j.gds.applications.algorithms.execution.ConfigurationProducts;
+import org.neo4j.gds.applications.algorithms.pathfinding.MaxFlowEstimationParameters;
 import org.neo4j.gds.applications.algorithms.pathfinding.SteinerTreeEstimationParameters;
 import org.neo4j.gds.maxflow.MaxFlowBaseConfig;
 import org.neo4j.gds.maxflow.MaxFlowParameters;
@@ -49,8 +50,15 @@ public class PathFindingConfigurationConversions {
         return configurationProductsFactory.create(configuration, configuration::toParameters, null);
     }
 
-    public ConfigurationProducts<MaxFlowParameters, Void> maxFlow(MaxFlowBaseConfig configuration) {
-        return configurationProductsFactory.create(configuration, configuration::toMaxFlowParameters, null);
+    public ConfigurationProducts<MaxFlowParameters, MaxFlowEstimationParameters> maxFlow(MaxFlowBaseConfig configuration) {
+        var estimationParameters = new MaxFlowEstimationParameters(
+            configuration.sourceNodes().size(),
+            configuration.targetNodes().size(),
+            configuration.useGapRelabelling(),
+            configuration.nodeCapacityProperty().isPresent()
+        );
+
+        return configurationProductsFactory.create(configuration, configuration::toMaxFlowParameters, estimationParameters);
     }
 
     public ConfigurationProducts<MCMFParameters, Void> minCostMaxFlow(MCMFBaseConfig configuration) {

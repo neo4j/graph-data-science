@@ -82,7 +82,6 @@ public final class PathFindingWriteMode {
                 configurationConversions.maxFlow(configuration),
                 configuration.sourceNodes(),
                 configuration.targetNodes(),
-                configuration.useGapRelabelling(),
                 configuration.nodeCapacityProperty(),
                 Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
                 new WriteResultRenderer<>(configuration, resultBuilder)

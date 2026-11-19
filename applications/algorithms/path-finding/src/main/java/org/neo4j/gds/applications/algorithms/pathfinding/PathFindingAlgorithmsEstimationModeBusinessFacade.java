@@ -27,7 +27,6 @@ import org.neo4j.gds.applications.algorithms.machinery.MemoryEstimateResult;
 import org.neo4j.gds.config.AlgoBaseConfig;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.exceptions.MemoryEstimationNotImplementedException;
-import org.neo4j.gds.maxflow.MaxFlowBaseConfig;
 import org.neo4j.gds.maxflow.MaxFlowMemoryEstimateDefinition;
 import org.neo4j.gds.mcmf.MCMFBaseConfig;
 import org.neo4j.gds.mcmf.MinCostMaxFlowMemoryEstimateDefinition;
@@ -142,38 +141,31 @@ public class PathFindingAlgorithmsEstimationModeBusinessFacade {
         throw new MemoryEstimationNotImplementedException();
     }
 
-    public MemoryEstimation maxFlow(MaxFlowBaseConfig configuration) {
-        return maxFlow(
-            configuration.sourceNodes().size(),
-            configuration.targetNodes().size(),
-            configuration.useGapRelabelling(),
-            configuration.nodeCapacityProperty().isPresent()
-        );
-    }
-
-    public MemoryEstimation maxFlow(
-        int numberOfSourceNodes,
-        int numberOfTargetNodes,
-        boolean useGapRelabelling,
-        boolean nodeCapacityPropertyIsPresent
-    ) {
+    public MemoryEstimation maxFlow(MaxFlowEstimationParameters parameters) {
         var estimateDefinition = new MaxFlowMemoryEstimateDefinition(
-            numberOfSourceNodes,
-            numberOfTargetNodes,
-            useGapRelabelling,
-            nodeCapacityPropertyIsPresent
+            parameters.sourceNodesSize(),
+            parameters.targetNodesSize(),
+            parameters.useGapRelabelling(),
+            parameters.nodeCapacityPropertyIsPresent()
         );
 
         return estimateDefinition.memoryEstimation();
     }
 
     public MemoryEstimateResult maxFlow(
-        MaxFlowBaseConfig configuration,
-        Object graphNameOrConfiguration
+        Object graphNameOrConfiguration,
+        Concurrency concurrency,
+        GraphParameters graphParameters,
+        MaxFlowEstimationParameters parameters
     ) {
-        var memoryEstimation = maxFlow(configuration);
+        var memoryEstimation = maxFlow(parameters);
 
-        return runEstimation(configuration, graphNameOrConfiguration, memoryEstimation);
+        return runEstimation(
+            graphParameters,
+            graphNameOrConfiguration,
+            memoryEstimation,
+            concurrency
+        );
     }
 
     public MemoryEstimation mcmf(MCMFBaseConfig configuration) {
