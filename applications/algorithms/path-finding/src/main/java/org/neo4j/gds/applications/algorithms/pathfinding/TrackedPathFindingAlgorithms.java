@@ -37,9 +37,8 @@ import org.neo4j.gds.dag.topologicalsort.TopologicalSortBaseConfig;
 import org.neo4j.gds.dag.topologicalsort.TopologicalSortResult;
 import org.neo4j.gds.kspanningtree.KSpanningTreeBaseConfig;
 import org.neo4j.gds.maxflow.FlowResult;
-import org.neo4j.gds.maxflow.MaxFlowBaseConfig;
+import org.neo4j.gds.maxflow.MaxFlowParameters;
 import org.neo4j.gds.mcmf.CostFlowResult;
-import org.neo4j.gds.mcmf.MCMFBaseConfig;
 import org.neo4j.gds.mcmf.MCMFParameters;
 import org.neo4j.gds.paths.astar.config.ShortestPathAStarBaseConfig;
 import org.neo4j.gds.paths.bellmanford.AllShortestPathsBellmanFordBaseConfig;
@@ -210,36 +209,14 @@ class TrackedPathFindingAlgorithms {
         );
     }
 
-    FlowResult maxFlow(Graph graph, NodeTranslator nodeTranslator, MaxFlowBaseConfig configuration) {
-        var task = PathFindingAlgorithmTasks.maxFlow(configuration.concurrency());
-        var progressTracker = progressTrackerCreator.create(task, configuration);
+    FlowResult maxFlow(Graph graph, NodeTranslator nodeTranslator, ConfigurationProducts<MaxFlowParameters, Void> configurationProducts) {
+        var task = PathFindingAlgorithmTasks.maxFlow(configurationProducts.requestConfiguration().concurrency());
+        var progressTracker = progressTrackerCreator.create(task, configurationProducts.requestConfiguration());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.maxFlow(
                 graph,
-                configuration.toMaxFlowParameters(nodeTranslator),
-                progressTracker,
-                requestScopedDependencies.terminationFlag()
-            ),
-            progressTracker,
-            true
-        );
-    }
-
-    CostFlowResult minCostMaxFlow(
-        Graph graphOfFlows,
-        Graph graphOfCosts,
-        NodeTranslator nodeTranslator,
-        MCMFBaseConfig configuration
-    ) {
-        var task = PathFindingAlgorithmTasks.minCostMaxFlow(configuration.concurrency());
-        var progressTracker = progressTrackerCreator.create(task, configuration);
-
-        return progressTrackerManager.runAlgorithmAndManageProgressTracker(
-            () -> algorithms.minCostMaxFlow(
-                graphOfFlows,
-                graphOfCosts,
-                configuration.toMCMFParameters(nodeTranslator),
+                configurationProducts.parameters(nodeTranslator),
                 progressTracker,
                 requestScopedDependencies.terminationFlag()
             ),

@@ -32,11 +32,8 @@ import org.neo4j.gds.config.JobIdConfig;
 import org.neo4j.gds.config.WriteRelationshipConfig;
 import org.neo4j.gds.kspanningtree.KSpanningTreeWriteConfig;
 import org.neo4j.gds.logging.Log;
-import org.neo4j.gds.maxflow.FlowResult;
-import org.neo4j.gds.maxflow.MaxFlowWriteConfig;
 import org.neo4j.gds.pathfinding.BellmanFordWriteStep;
 import org.neo4j.gds.pathfinding.KSpanningTreeWriteStep;
-import org.neo4j.gds.pathfinding.MaxFlowWriteStep;
 import org.neo4j.gds.pathfinding.PrizeCollectingSteinerTreeWriteStep;
 import org.neo4j.gds.pathfinding.ShortestPathWriteStep;
 import org.neo4j.gds.pathfinding.SpanningTreeWriteStep;
@@ -161,29 +158,6 @@ public final class PathFindingAlgorithmsWriteModeBusinessFacade {
 
         return synchroniser.synchronise(
             () -> instrumentedPathFindingAlgorithms.kSpanningTree(
-                graphName,
-                configuration,
-                Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-                new WriteResultRenderer<>(configuration, resultBuilder)
-            )
-        );
-    }
-
-    public <RESULT> RESULT maxFlow(
-        GraphName graphName,
-        MaxFlowWriteConfig configuration,
-        ResultBuilder<MaxFlowWriteConfig, FlowResult, RESULT, RelationshipsWritten> resultBuilder
-    ) {
-        var writeStep = new MaxFlowWriteStep(
-            writeRelationshipService,
-            configuration.writeRelationshipType(),
-            configuration.writeProperty(),
-            configuration::resolveResultStore,
-            configuration.jobId()
-        );
-
-        return synchroniser.synchronise(
-            () -> instrumentedPathFindingAlgorithms.maxFlow(
                 graphName,
                 configuration,
                 Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),

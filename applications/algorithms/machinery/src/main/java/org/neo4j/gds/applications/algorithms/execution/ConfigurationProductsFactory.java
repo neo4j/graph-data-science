@@ -44,14 +44,14 @@ import java.util.function.Function;
  * stack it off of configurations and in under a new construct, and pass it in as a parameter.
  * Contrast that to a layered approach where we define input validation and stick it in reusable code.
  */
-public final class ConfigurationProductsFactory {
+final class ConfigurationProductsFactory {
     private final TelemetryBundleFactory telemetryBundleFactory;
 
     private ConfigurationProductsFactory(TelemetryBundleFactory telemetryBundleFactory) {
         this.telemetryBundleFactory = telemetryBundleFactory;
     }
 
-    public static ConfigurationProductsFactory create(Log log) {
+    static ConfigurationProductsFactory create(Log log) {
         var telemetryBundleFactory = new TelemetryBundleFactory(log);
 
         return new ConfigurationProductsFactory(telemetryBundleFactory);

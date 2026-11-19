@@ -143,11 +143,25 @@ public class PathFindingAlgorithmsEstimationModeBusinessFacade {
     }
 
     public MemoryEstimation maxFlow(MaxFlowBaseConfig configuration) {
-        var estimateDefinition = new MaxFlowMemoryEstimateDefinition(
+        return maxFlow(
             configuration.sourceNodes().size(),
             configuration.targetNodes().size(),
             configuration.useGapRelabelling(),
             configuration.nodeCapacityProperty().isPresent()
+        );
+    }
+
+    public MemoryEstimation maxFlow(
+        int numberOfSourceNodes,
+        int numberOfTargetNodes,
+        boolean useGapRelabelling,
+        boolean nodeCapacityPropertyIsPresent
+    ) {
+        var estimateDefinition = new MaxFlowMemoryEstimateDefinition(
+            numberOfSourceNodes,
+            numberOfTargetNodes,
+            useGapRelabelling,
+            nodeCapacityPropertyIsPresent
         );
 
         return estimateDefinition.memoryEstimation();
@@ -158,6 +172,7 @@ public class PathFindingAlgorithmsEstimationModeBusinessFacade {
         Object graphNameOrConfiguration
     ) {
         var memoryEstimation = maxFlow(configuration);
+
         return runEstimation(configuration, graphNameOrConfiguration, memoryEstimation);
     }
 

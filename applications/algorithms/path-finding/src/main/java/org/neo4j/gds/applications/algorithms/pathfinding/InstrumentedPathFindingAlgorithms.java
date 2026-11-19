@@ -50,7 +50,7 @@ import org.neo4j.gds.dag.topologicalsort.TopologicalSortBaseConfig;
 import org.neo4j.gds.dag.topologicalsort.TopologicalSortResult;
 import org.neo4j.gds.kspanningtree.KSpanningTreeBaseConfig;
 import org.neo4j.gds.maxflow.FlowResult;
-import org.neo4j.gds.maxflow.MaxFlowBaseConfig;
+import org.neo4j.gds.maxflow.MaxFlowParameters;
 import org.neo4j.gds.mcmf.CostFlowResult;
 import org.neo4j.gds.mcmf.MCMFParameters;
 import org.neo4j.gds.paths.astar.config.ShortestPathAStarBaseConfig;
@@ -290,29 +290,38 @@ public final class InstrumentedPathFindingAlgorithms {
 
     public <RESULT, METADATA> CompletableFuture<RESULT> maxFlow(
         GraphName graphName,
-        MaxFlowBaseConfig configuration,
+        ConfigurationProducts<MaxFlowParameters, Void> configurationProducts,
+        InputNodes sourceNodes,
+        InputNodes targetNodes,
+        boolean useGapRelabelling,
+        Optional<String> nodeCapacityProperty,
         Optional<SideEffect<FlowResult, METADATA>> sideEffect,
         ResultRenderer<FlowResult, RESULT, METADATA> resultRenderer
     ) {
-        var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
+        configurationProducts.graphLoadETLBuilder()
             .withGraphStoreFilteredETL(
                 FlowAlgorithmRequirements.create(
-                    configuration.sourceNodes(),
-                    configuration.targetNodes(),
-                    configuration.nodeCapacityProperty()
+                    sourceNodes,
+                    targetNodes,
+                    nodeCapacityProperty
                 )
             );
 
         return launchConvenience.launchAlgorithm(
             graphName,
-            configuration,
-            graphLoadETLBuilder,
+            configurationProducts,
+            configurationProducts.graphLoadETLBuilder(),
             (graphResources, __) -> algorithms.maxFlow(
                 graphResources.graph(),
                 graphResources.nodeTranslator(),
-                configuration
+                configurationProducts
             ),
-            () -> estimationFacade.maxFlow(configuration),
+            () -> estimationFacade.maxFlow(
+                sourceNodes.size(),
+                targetNodes.size(),
+                useGapRelabelling,
+                nodeCapacityProperty.isPresent()
+            ),
             AlgorithmLabel.MaxFlow,
             sideEffect,
             resultRenderer
