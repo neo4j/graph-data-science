@@ -64,6 +64,7 @@ public final class ConfigurationProductsFactory {
         ESTIMATION_PARAMETERS estimationParameters
     ) {
         var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration);
+        var secondGraphLoadETLBuilder = GraphLoadETLBuilder.from(configuration);
         var graphParameters = configuration.toGraphParameters();
         var relationshipProperty = extractRelationshipProperty(configuration);
         var requestConfiguration = extractRequestConfiguration(configuration);
@@ -72,6 +73,7 @@ public final class ConfigurationProductsFactory {
         return new ConfigurationProducts<>(
             estimationParameters,
             graphLoadETLBuilder,
+            secondGraphLoadETLBuilder,
             graphParameters,
             parametersSupplier,
             relationshipProperty,

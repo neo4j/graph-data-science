@@ -40,6 +40,7 @@ import org.neo4j.gds.maxflow.FlowResult;
 import org.neo4j.gds.maxflow.MaxFlowBaseConfig;
 import org.neo4j.gds.mcmf.CostFlowResult;
 import org.neo4j.gds.mcmf.MCMFBaseConfig;
+import org.neo4j.gds.mcmf.MCMFParameters;
 import org.neo4j.gds.paths.astar.config.ShortestPathAStarBaseConfig;
 import org.neo4j.gds.paths.bellmanford.AllShortestPathsBellmanFordBaseConfig;
 import org.neo4j.gds.paths.bellmanford.BellmanFordResult;
@@ -239,6 +240,28 @@ class TrackedPathFindingAlgorithms {
                 graphOfFlows,
                 graphOfCosts,
                 configuration.toMCMFParameters(nodeTranslator),
+                progressTracker,
+                requestScopedDependencies.terminationFlag()
+            ),
+            progressTracker,
+            true
+        );
+    }
+
+    CostFlowResult minCostMaxFlow(
+        Graph graphOfFlows,
+        Graph graphOfCosts,
+        NodeTranslator nodeTranslator,
+        ConfigurationProducts<MCMFParameters, Void> configurationProducts
+    ) {
+        var task = PathFindingAlgorithmTasks.minCostMaxFlow(configurationProducts.requestConfiguration().concurrency());
+        var progressTracker = progressTrackerCreator.create(task, configurationProducts.requestConfiguration());
+
+        return progressTrackerManager.runAlgorithmAndManageProgressTracker(
+            () -> algorithms.minCostMaxFlow(
+                graphOfFlows,
+                graphOfCosts,
+                configurationProducts.parameters(nodeTranslator),
                 progressTracker,
                 requestScopedDependencies.terminationFlag()
             ),

@@ -30,7 +30,10 @@ import org.neo4j.gds.applications.algorithms.pathfinding.InstrumentedPathFinding
 import org.neo4j.gds.applications.algorithms.pathfinding.PathUsingInternalNodeIds;
 import org.neo4j.gds.applications.algorithms.pathfinding.StorePathsSideEffect;
 import org.neo4j.gds.collections.ha.HugeLongArray;
+import org.neo4j.gds.mcmf.CostFlowResult;
+import org.neo4j.gds.mcmf.MCMFMutateConfig;
 import org.neo4j.gds.modes.shared.PathFindingConfigurationConversions;
+import org.neo4j.gds.pathfinding.MCMFMutateStep;
 import org.neo4j.gds.pathfinding.SearchMutateStep;
 import org.neo4j.gds.pathfinding.ShortestPathMutateStep;
 import org.neo4j.gds.pathfinding.SteinerTreeMutateStep;
@@ -97,6 +100,31 @@ public final class PathFindingMutateMode {
             () -> instrumentedAlgorithms.depthFirstSearch(
                 graphName,
                 configurationConversions.depthFirstSearch(configuration),
+                Optional.of(new MutateSideEffect<>(mutateStep)),
+                new MutateResultRenderer<>(configuration, resultBuilder)
+            )
+        );
+    }
+
+    public <RESULT> RESULT minCostMaxFlow(
+        GraphName graphName,
+        MCMFMutateConfig configuration,
+        ResultBuilder<MCMFMutateConfig, CostFlowResult, RESULT, RelationshipsWritten> resultBuilder
+    ) {
+        var mutateStep = new MCMFMutateStep(
+            configuration.mutateRelationshipType(),
+            configuration.mutateProperty(),
+            mutateRelationshipService
+        );
+
+        return synchroniser.synchronise(
+            () -> instrumentedAlgorithms.minCostMaxFlow(
+                graphName,
+                configurationConversions.minCostMaxFlow(configuration),
+                configuration.sourceNodes(),
+                configuration.targetNodes(),
+                configuration.nodeCapacityProperty(),
+                configuration.costProperty(),
                 Optional.of(new MutateSideEffect<>(mutateStep)),
                 new MutateResultRenderer<>(configuration, resultBuilder)
             )

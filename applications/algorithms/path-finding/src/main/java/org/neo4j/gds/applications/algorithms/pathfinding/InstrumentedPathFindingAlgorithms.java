@@ -20,6 +20,7 @@
 package org.neo4j.gds.applications.algorithms.pathfinding;
 
 import org.apache.commons.lang3.tuple.Pair;
+import org.neo4j.gds.InputNodes;
 import org.neo4j.gds.allshortestpaths.AllShortestPathsConfig;
 import org.neo4j.gds.allshortestpaths.AllShortestPathsStreamResult;
 import org.neo4j.gds.api.GraphName;
@@ -51,7 +52,7 @@ import org.neo4j.gds.kspanningtree.KSpanningTreeBaseConfig;
 import org.neo4j.gds.maxflow.FlowResult;
 import org.neo4j.gds.maxflow.MaxFlowBaseConfig;
 import org.neo4j.gds.mcmf.CostFlowResult;
-import org.neo4j.gds.mcmf.MCMFBaseConfig;
+import org.neo4j.gds.mcmf.MCMFParameters;
 import org.neo4j.gds.paths.astar.config.ShortestPathAStarBaseConfig;
 import org.neo4j.gds.paths.bellmanford.AllShortestPathsBellmanFordBaseConfig;
 import org.neo4j.gds.paths.bellmanford.BellmanFordResult;
@@ -320,38 +321,42 @@ public final class InstrumentedPathFindingAlgorithms {
 
     public <RESULT, METADATA> CompletableFuture<RESULT> minCostMaxFlow(
         GraphName graphName,
-        MCMFBaseConfig configuration,
+        ConfigurationProducts<MCMFParameters, Void> configurationProducts,
+        InputNodes sourceNodes,
+        InputNodes targetNodes,
+        Optional<String> nodeCapacityProperty,
+        Optional<String> costProperty,
         Optional<SideEffect<CostFlowResult, METADATA>> sideEffect,
         ResultRenderer<CostFlowResult, RESULT, METADATA> resultRenderer
     ) {
-        var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
+        configurationProducts.graphLoadETLBuilder()
             .withGraphStoreFilteredETL(
                 FlowAlgorithmRequirements.create(
-                    configuration.sourceNodes(),
-                    configuration.targetNodes(),
-                    configuration.nodeCapacityProperty()
+                    sourceNodes,
+                    targetNodes,
+                    nodeCapacityProperty
                 )
             );
 
-        var secondGraphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
+        configurationProducts.secondGraphLoadETLBuilder()
             .withGraphStoreFilteredETL(
-                new RelationshipPropertyGraphStoreValidation(configuration.costProperty(), "costProperty")
+                new RelationshipPropertyGraphStoreValidation(costProperty, "costProperty")
             );
 
         return launchConvenience.launchAlgorithm(
             graphName,
-            configuration,
-            graphLoadETLBuilder,
+            configurationProducts,
+            configurationProducts.graphLoadETLBuilder(),
             false,
-            configuration.costProperty(),
-            Optional.of(secondGraphLoadETLBuilder),
+            costProperty,
+            Optional.of(configurationProducts.secondGraphLoadETLBuilder()),
             (graphResources, secondGraphResources) -> algorithms.minCostMaxFlow(
                 graphResources.graph(),
                 secondGraphResources.orElseThrow().graph(),
                 graphResources.nodeTranslator(),
-                configuration
+                configurationProducts
             ),
-            () -> estimationFacade.mcmf(configuration),
+            () -> estimationFacade.minCostMaxFlow(sourceNodes.size(), targetNodes.size(), nodeCapacityProperty.isPresent()),
             AlgorithmLabel.MinCostMaxFlow,
             sideEffect,
             resultRenderer
