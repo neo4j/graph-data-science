@@ -126,7 +126,6 @@ public final class PathFindingMutateMode {
                 configurationConversions.maxFlow(configuration),
                 configuration.sourceNodes(),
                 configuration.targetNodes(),
-                configuration.useGapRelabelling(),
                 configuration.nodeCapacityProperty(),
                 Optional.of(new MutateSideEffect<>(mutateStep)),
                 new MutateResultRenderer<>(configuration, resultBuilder)

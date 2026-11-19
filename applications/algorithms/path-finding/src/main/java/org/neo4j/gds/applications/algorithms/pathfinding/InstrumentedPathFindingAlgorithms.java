@@ -290,10 +290,9 @@ public final class InstrumentedPathFindingAlgorithms {
 
     public <RESULT, METADATA> CompletableFuture<RESULT> maxFlow(
         GraphName graphName,
-        ConfigurationProducts<MaxFlowParameters, Void> configurationProducts,
+        ConfigurationProducts<MaxFlowParameters, MaxFlowEstimationParameters> configurationProducts,
         InputNodes sourceNodes,
         InputNodes targetNodes,
-        boolean useGapRelabelling,
         Optional<String> nodeCapacityProperty,
         Optional<SideEffect<FlowResult, METADATA>> sideEffect,
         ResultRenderer<FlowResult, RESULT, METADATA> resultRenderer
@@ -316,12 +315,7 @@ public final class InstrumentedPathFindingAlgorithms {
                 graphResources.nodeTranslator(),
                 configurationProducts
             ),
-            () -> estimationFacade.maxFlow(
-                sourceNodes.size(),
-                targetNodes.size(),
-                useGapRelabelling,
-                nodeCapacityProperty.isPresent()
-            ),
+            () -> estimationFacade.maxFlow(configurationProducts.estimationParameters()),
             AlgorithmLabel.MaxFlow,
             sideEffect,
             resultRenderer

@@ -27,6 +27,7 @@ import org.neo4j.gds.api.NodeLookup;
 import org.neo4j.gds.api.ProcedureReturnColumns;
 import org.neo4j.gds.applications.ApplicationsFacade;
 import org.neo4j.gds.applications.algorithms.machinery.MemoryEstimateResult;
+import org.neo4j.gds.applications.algorithms.pathfinding.MaxFlowEstimationParameters;
 import org.neo4j.gds.applications.algorithms.pathfinding.PathFindingAlgorithmsEstimationModeBusinessFacade;
 import org.neo4j.gds.applications.algorithms.pathfinding.PathFindingAlgorithmsStatsModeBusinessFacade;
 import org.neo4j.gds.applications.algorithms.pathfinding.PathFindingAlgorithmsStreamModeBusinessFacade;
@@ -683,12 +684,23 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
-        return Stream.of(
-            estimationModeBusinessFacade.maxFlow(
-                configurationParser.parseConfiguration(algorithmConfiguration, MaxFlowStatsConfig::of),
-                graphNameOrConfiguration
-            )
+        var configuration = configurationParser.parseConfiguration(algorithmConfiguration, MaxFlowStatsConfig::of);
+
+        var estimationParameters = new MaxFlowEstimationParameters(
+            configuration.sourceNodes().size(),
+            configuration.targetNodes().size(),
+            configuration.useGapRelabelling(),
+            configuration.nodeCapacityProperty().isPresent()
         );
+
+        var memoryEstimateResult = estimationModeBusinessFacade.maxFlow(
+            graphNameOrConfiguration,
+            configuration.concurrency(),
+            configuration.toGraphParameters(),
+            estimationParameters
+        );
+
+        return Stream.of(memoryEstimateResult);
     }
 
     @Override
@@ -706,12 +718,23 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
-        return Stream.of(
-            estimationModeBusinessFacade.maxFlow(
-                configurationParser.parseConfiguration(algorithmConfiguration, MaxFlowStreamConfig::of),
-                graphNameOrConfiguration
-            )
+        var configuration = configurationParser.parseConfiguration(algorithmConfiguration, MaxFlowStreamConfig::of);
+
+        var estimationParameters = new MaxFlowEstimationParameters(
+            configuration.sourceNodes().size(),
+            configuration.targetNodes().size(),
+            configuration.useGapRelabelling(),
+            configuration.nodeCapacityProperty().isPresent()
         );
+
+        var memoryEstimateResult = estimationModeBusinessFacade.maxFlow(
+            graphNameOrConfiguration,
+            configuration.concurrency(),
+            configuration.toGraphParameters(),
+            estimationParameters
+        );
+
+        return Stream.of(memoryEstimateResult);
     }
 
     @Override
@@ -730,18 +753,28 @@ public final class LocalPathFindingProcedureFacade implements PathFindingProcedu
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
-        return Stream.of(
-            estimationModeBusinessFacade.maxFlow(
-                configurationParser.parseConfiguration(algorithmConfiguration, MaxFlowWriteConfig::of),
-                graphNameOrConfiguration
-            )
+        var configuration = configurationParser.parseConfiguration(algorithmConfiguration, MaxFlowWriteConfig::of);
+
+        var estimationParameters = new MaxFlowEstimationParameters(
+            configuration.sourceNodes().size(),
+            configuration.targetNodes().size(),
+            configuration.useGapRelabelling(),
+            configuration.nodeCapacityProperty().isPresent()
         );
+
+        var memoryEstimateResult = estimationModeBusinessFacade.maxFlow(
+            graphNameOrConfiguration,
+            configuration.concurrency(),
+            configuration.toGraphParameters(),
+            estimationParameters
+        );
+
+        return Stream.of(memoryEstimateResult);
     }
 
     @Override
     public Stream<MCMFMutateResult> mcmfMutate(String graphName, Map<String, Object> configuration) {
         return stubs.mcmf().execute(graphName, configuration);
-
     }
 
     @Override

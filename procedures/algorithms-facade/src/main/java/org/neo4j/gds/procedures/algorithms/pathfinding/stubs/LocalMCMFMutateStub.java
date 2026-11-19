@@ -20,8 +20,8 @@
 package org.neo4j.gds.procedures.algorithms.pathfinding.stubs;
 
 import org.neo4j.gds.applications.algorithms.machinery.MemoryEstimateResult;
+import org.neo4j.gds.applications.algorithms.pathfinding.MaxFlowEstimationParameters;
 import org.neo4j.gds.applications.algorithms.pathfinding.PathFindingAlgorithmsEstimationModeBusinessFacade;
-import org.neo4j.gds.maxflow.MaxFlowMutateConfig;
 import org.neo4j.gds.mcmf.MCMFMutateConfig;
 import org.neo4j.gds.mem.MemoryEstimation;
 import org.neo4j.gds.modes.mutate.PathFindingMutateMode;
@@ -51,11 +51,20 @@ public class LocalMCMFMutateStub implements MCMFMutateStub {
     }
 
     @Override
-    public MemoryEstimation getMemoryEstimation(String username, Map<String, Object> configuration) {
+    public MemoryEstimation getMemoryEstimation(String username, Map<String, Object> rawConfiguration) {
         return genericStub.getMemoryEstimation(
-            configuration,
-            MaxFlowMutateConfig::of,
-            estimationModeBusinessFacade::maxFlow
+            rawConfiguration,
+            MCMFMutateConfig::of,
+            configuration -> {
+                var estimationParameters = new MaxFlowEstimationParameters(
+                    configuration.sourceNodes().size(),
+                    configuration.targetNodes().size(),
+                    configuration.useGapRelabelling(),
+                    configuration.nodeCapacityProperty().isPresent()
+                );
+
+                return estimationModeBusinessFacade.maxFlow(estimationParameters);
+            }
         );
     }
 

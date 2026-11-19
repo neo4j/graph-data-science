@@ -74,7 +74,6 @@ public final class PathFindingStatsMode {
             configurationConversions.maxFlow(configuration),
             configuration.sourceNodes(),
             configuration.targetNodes(),
-            configuration.useGapRelabelling(),
             configuration.nodeCapacityProperty(),
             Optional.empty(),
             new StatsResultRenderer<>(resultBuilder)

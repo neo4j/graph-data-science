@@ -20,6 +20,7 @@
 package org.neo4j.gds.procedures.algorithms.pathfinding.stubs;
 
 import org.neo4j.gds.applications.algorithms.machinery.MemoryEstimateResult;
+import org.neo4j.gds.applications.algorithms.pathfinding.MaxFlowEstimationParameters;
 import org.neo4j.gds.applications.algorithms.pathfinding.PathFindingAlgorithmsEstimationModeBusinessFacade;
 import org.neo4j.gds.maxflow.MaxFlowMutateConfig;
 import org.neo4j.gds.mem.MemoryEstimation;
@@ -51,21 +52,39 @@ public class LocalMaxFlowMutateStub implements
     }
 
     @Override
-    public MemoryEstimation getMemoryEstimation(String username, Map<String, Object> configuration) {
+    public MemoryEstimation getMemoryEstimation(String username, Map<String, Object> rawConfiguration) {
         return genericStub.getMemoryEstimation(
-            configuration,
+            rawConfiguration,
             MaxFlowMutateConfig::of,
-            estimationModeBusinessFacade::maxFlow
+            configuration -> {
+                var estimationParameters = new MaxFlowEstimationParameters(
+                    configuration.sourceNodes().size(),
+                    configuration.targetNodes().size(),
+                    configuration.useGapRelabelling(),
+                    configuration.nodeCapacityProperty().isPresent()
+                );
+
+                return estimationModeBusinessFacade.maxFlow(estimationParameters);
+            }
         );
     }
 
     @Override
-    public Stream<MemoryEstimateResult> estimate(Object graphName, Map<String, Object> configuration) {
+    public Stream<MemoryEstimateResult> estimate(Object graphName, Map<String, Object> rawConfiguration) {
         return genericStub.estimate(
             graphName,
-            configuration,
+            rawConfiguration,
             MaxFlowMutateConfig::of,
-            estimationModeBusinessFacade::maxFlow
+            configuration -> {
+                var estimationParameters = new MaxFlowEstimationParameters(
+                    configuration.sourceNodes().size(),
+                    configuration.targetNodes().size(),
+                    configuration.useGapRelabelling(),
+                    configuration.nodeCapacityProperty().isPresent()
+                );
+
+                return estimationModeBusinessFacade.maxFlow(estimationParameters);
+            }
         );
     }
 
