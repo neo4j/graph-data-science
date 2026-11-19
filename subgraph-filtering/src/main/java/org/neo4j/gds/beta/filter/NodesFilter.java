@@ -32,6 +32,7 @@ import org.neo4j.gds.beta.filter.expression.Expression;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.core.concurrency.ParallelUtil;
 import org.neo4j.gds.core.concurrency.RunWithConcurrency;
+import org.neo4j.gds.core.loading.ShardedNodeTranslatorBuilder;
 import org.neo4j.gds.core.loading.construction.GraphFactory;
 import org.neo4j.gds.core.loading.construction.NodeLabelTokens;
 import org.neo4j.gds.core.loading.construction.NodesBuilder;
@@ -71,14 +72,21 @@ public final class NodesFilter {
         var inputNodeTranslator = inputGraphStore.nodeTranslator();
         var originalIdSpace = inputGraphStore.originalIdSpace();
 
-        var nodesBuilder = GraphFactory.initNodesBuilder()
+        var nodesBuilderBuilder = GraphFactory.initNodesBuilder()
             .deduplicateIds(false)
             .nodeCount(inputNodeTranslator.nodeCount())
             .concurrency(concurrency)
             .maxOriginalId(originalIdSpace.highestOriginalId())
-            .hasLabelInformation(!inputGraphStore.nodeLabels().isEmpty())
-            .idMapBuilderType(inputNodeTranslator.typeId())
-            .build();
+            .hasLabelInformation(!inputGraphStore.nodeLabels().isEmpty());
+
+        // Only the sharded id map needs to be carried over: it is the one implementation that
+        // supports arbitrary/sparse original ids. Other types (e.g. "identity") assume a dense
+        // 0..nodeCount-1 original id space, which a filtered subset of nodes does not preserve.
+        if (ShardedNodeTranslatorBuilder.isShardedIdMapType(inputNodeTranslator.typeId())) {
+            nodesBuilderBuilder.idMapBuilderType(inputNodeTranslator.typeId());
+        }
+
+        var nodesBuilder = nodesBuilderBuilder.build();
 
         var partitions = PartitionUtils
             .rangePartition(concurrency, inputGraphStore.nodeCount(), Function.identity(), Optional.empty())
