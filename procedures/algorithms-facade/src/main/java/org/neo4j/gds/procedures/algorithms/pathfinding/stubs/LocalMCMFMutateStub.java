@@ -21,6 +21,7 @@ package org.neo4j.gds.procedures.algorithms.pathfinding.stubs;
 
 import org.neo4j.gds.applications.algorithms.machinery.MemoryEstimateResult;
 import org.neo4j.gds.applications.algorithms.pathfinding.MaxFlowEstimationParameters;
+import org.neo4j.gds.applications.algorithms.pathfinding.MinCostMaxFlowEstimationParameters;
 import org.neo4j.gds.applications.algorithms.pathfinding.PathFindingAlgorithmsEstimationModeBusinessFacade;
 import org.neo4j.gds.mcmf.MCMFMutateConfig;
 import org.neo4j.gds.mem.MemoryEstimation;
@@ -69,12 +70,20 @@ public class LocalMCMFMutateStub implements MCMFMutateStub {
     }
 
     @Override
-    public Stream<MemoryEstimateResult> estimate(Object graphName, Map<String, Object> configuration) {
+    public Stream<MemoryEstimateResult> estimate(Object graphName, Map<String, Object> rawConfiguration) {
         return genericStub.estimate(
             graphName,
-            configuration,
+            rawConfiguration,
             MCMFMutateConfig::of,
-            estimationModeBusinessFacade::mcmf
+            configuration -> {
+                var estimationParameters = new MinCostMaxFlowEstimationParameters(
+                    configuration.sourceNodes().size(),
+                    configuration.targetNodes().size(),
+                    configuration.nodeCapacityProperty().isPresent()
+                );
+
+                return estimationModeBusinessFacade.minCostMaxFlow(estimationParameters);
+            }
         );
     }
 

@@ -28,7 +28,6 @@ import org.neo4j.gds.config.AlgoBaseConfig;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.exceptions.MemoryEstimationNotImplementedException;
 import org.neo4j.gds.maxflow.MaxFlowMemoryEstimateDefinition;
-import org.neo4j.gds.mcmf.MCMFBaseConfig;
 import org.neo4j.gds.mcmf.MinCostMaxFlowMemoryEstimateDefinition;
 import org.neo4j.gds.mem.MemoryEstimation;
 import org.neo4j.gds.paths.astar.AStarMemoryEstimateDefinition;
@@ -168,34 +167,30 @@ public class PathFindingAlgorithmsEstimationModeBusinessFacade {
         );
     }
 
-    public MemoryEstimation mcmf(MCMFBaseConfig configuration) {
-        return minCostMaxFlow(
-            configuration.sourceNodes().size(),
-            configuration.targetNodes().size(),
-            configuration.nodeCapacityProperty().isPresent()
-        );
-    }
-
-    public MemoryEstimation minCostMaxFlow(
-        int numberOfSourceNodes,
-        int numberOfTargetNodes,
-        boolean nodeCapacityPropertyIsPresent
-    ) {
+    public MemoryEstimation minCostMaxFlow(MinCostMaxFlowEstimationParameters estimationParameters) {
         var estimateDefinition = new MinCostMaxFlowMemoryEstimateDefinition(
-            numberOfSourceNodes,
-            numberOfTargetNodes,
-            nodeCapacityPropertyIsPresent
+            estimationParameters.sourceNodesSize(),
+            estimationParameters.targetNodesSize(),
+            estimationParameters.nodeCapacityPropertyIsPresent()
         );
 
         return estimateDefinition.memoryEstimation();
     }
 
-    public MemoryEstimateResult mcmf(
-        MCMFBaseConfig configuration,
-        Object graphNameOrConfiguration
+    public MemoryEstimateResult minCostMaxFlow(
+        MinCostMaxFlowEstimationParameters estimationParameters,
+        GraphParameters graphParameters,
+        Object graphNameOrConfiguration,
+        Concurrency concurrency
     ) {
-        var memoryEstimation = mcmf(configuration);
-        return runEstimation(configuration, graphNameOrConfiguration, memoryEstimation);
+        var memoryEstimation = minCostMaxFlow(estimationParameters);
+
+        return runEstimation(
+            graphParameters,
+            graphNameOrConfiguration,
+            memoryEstimation,
+            concurrency
+        );
     }
 
     public MemoryEstimateResult prizeCollectingSteinerTree(

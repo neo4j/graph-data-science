@@ -359,7 +359,15 @@ public final class InstrumentedPathFindingAlgorithms {
                 graphResources.nodeTranslator(),
                 configurationProducts
             ),
-            () -> estimationFacade.minCostMaxFlow(sourceNodes.size(), targetNodes.size(), nodeCapacityProperty.isPresent()),
+            () -> {
+                var estimationParameters = new MinCostMaxFlowEstimationParameters(
+                    sourceNodes.size(),
+                    targetNodes.size(),
+                    nodeCapacityProperty.isPresent()
+                );
+
+                return estimationFacade.minCostMaxFlow(estimationParameters);
+            },
             AlgorithmLabel.MinCostMaxFlow,
             sideEffect,
             resultRenderer
