@@ -61,7 +61,7 @@ public class FictitiousGraphStoreEstimationService implements GraphStoreEstimati
         }
         return GraphDimensions.builder()
             .nodeCount(NodeCount.fromSingleValue(graphProjectConfig.nodeCount()))
-            .relationshipCount(RelationshipCount.all(graphProjectConfig.relationshipCount()))
+            .relationshipCount(RelationshipCount.all(Math.max(graphProjectConfig.relationshipCount(), 0)))
             .tokenNodeLabelMapping(nodeLabelTokenMapBuilder.build())
             .build();
     }

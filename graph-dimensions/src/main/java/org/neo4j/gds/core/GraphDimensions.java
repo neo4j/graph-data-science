@@ -45,7 +45,8 @@ public record GraphDimensions(
     public static final int IGNORE = -4;
 
     public int estimationNodeLabelCount() {
-        return tokenNodeLabelMapping.tokens().size();
+        var labels = tokenNodeLabelMapping.elements();
+        return labels.stream().allMatch(NodeLabel.ALL_NODES::equals) ? 0 : labels.size();
     }
 
     public long nodeCount() {
@@ -113,7 +114,7 @@ public record GraphDimensions(
     public static final class Builder {
         private NodeCount nodeCount;
         private @Nullable Long highestNodeId;
-        private RelationshipCount relationshipCount;
+        private RelationshipCount relationshipCount =RelationshipCount.fromUpperBound(0);
         private TokenElementIdentifierMap<NodeLabel> tokenNodeLabelMap;
         private TokenElementIdentifierMap<RelationshipType> tokenRelationshipTypeMap;
         private Map<String, Integer> nodePropertyTokens = new LinkedHashMap<>();
