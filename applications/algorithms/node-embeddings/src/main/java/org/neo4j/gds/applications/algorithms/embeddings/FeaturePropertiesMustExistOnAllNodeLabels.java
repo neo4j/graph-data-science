@@ -35,7 +35,7 @@ import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 public class FeaturePropertiesMustExistOnAllNodeLabels implements GraphStoreFilteredETL {
     private final List<String> featureProperties;
 
-    FeaturePropertiesMustExistOnAllNodeLabels(List<String> featureProperties) {
+    public FeaturePropertiesMustExistOnAllNodeLabels(List<String> featureProperties) {
         this.featureProperties = featureProperties;
     }
 
