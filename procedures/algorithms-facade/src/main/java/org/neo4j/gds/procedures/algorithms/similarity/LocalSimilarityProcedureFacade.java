@@ -27,6 +27,10 @@ import org.neo4j.gds.applications.algorithms.similarity.SimilarityAlgorithmsEsti
 import org.neo4j.gds.applications.algorithms.similarity.SimilarityAlgorithmsStatsModeBusinessFacade;
 import org.neo4j.gds.applications.algorithms.similarity.SimilarityAlgorithmsStreamModeBusinessFacade;
 import org.neo4j.gds.applications.algorithms.similarity.SimilarityAlgorithmsWriteModeBusinessFacade;
+import org.neo4j.gds.modes.Modes;
+import org.neo4j.gds.modes.stats.SimilarityStatsMode;
+import org.neo4j.gds.modes.stream.SimilarityStreamMode;
+import org.neo4j.gds.modes.write.SimilarityWriteMode;
 import org.neo4j.gds.procedures.algorithms.configuration.UserSpecificConfigurationParser;
 import org.neo4j.gds.procedures.algorithms.similarity.stubs.LocalFilteredKnnMutateStub;
 import org.neo4j.gds.procedures.algorithms.similarity.stubs.LocalFilteredNodeSimilarityMutateStub;
@@ -56,8 +60,11 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
 
     private final SimilarityAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade;
     private final SimilarityAlgorithmsStatsModeBusinessFacade statsModeBusinessFacade;
+    private final SimilarityStatsMode statsMode;
     private final SimilarityAlgorithmsStreamModeBusinessFacade streamModeBusinessFacade;
+    private final SimilarityStreamMode streamMode;
     private final SimilarityAlgorithmsWriteModeBusinessFacade writeModeBusinessFacade;
+    private final SimilarityWriteMode writeMode;
 
     //stubs
     private final SimilarityStubs stubs;
@@ -70,8 +77,9 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
         ProcedureReturnColumns procedureReturnColumns,
         SimilarityAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade,
         SimilarityAlgorithmsStatsModeBusinessFacade statsModeBusinessFacade,
-        SimilarityAlgorithmsStreamModeBusinessFacade streamModeBusinessFacade,
-        SimilarityAlgorithmsWriteModeBusinessFacade writeModeBusinessFacade,
+        SimilarityStatsMode statsMode,
+        SimilarityAlgorithmsStreamModeBusinessFacade streamModeBusinessFacade, SimilarityStreamMode streamMode,
+        SimilarityAlgorithmsWriteModeBusinessFacade writeModeBusinessFacade, SimilarityWriteMode writeMode,
         SimilarityStubs stubs,
         UserSpecificConfigurationParser configurationParser,
         TerminationFlag terminationFlag
@@ -79,8 +87,11 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
         this.procedureReturnColumns = procedureReturnColumns;
         this.estimationModeBusinessFacade = estimationModeBusinessFacade;
         this.statsModeBusinessFacade = statsModeBusinessFacade;
+        this.statsMode = statsMode;
         this.streamModeBusinessFacade = streamModeBusinessFacade;
+        this.streamMode = streamMode;
         this.writeModeBusinessFacade = writeModeBusinessFacade;
+        this.writeMode = writeMode;
         this.stubs = stubs;
         this.configurationParser = configurationParser;
         this.terminationFlag = terminationFlag;
@@ -88,6 +99,7 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
 
     public static SimilarityProcedureFacade create(
         ApplicationsFacade applicationsFacade,
+        Modes modes,
         GenericStub genericStub,
         ProcedureReturnColumns procedureReturnColumns,
         UserSpecificConfigurationParser configurationParser,
@@ -96,7 +108,7 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
         var filteredKnnMutateStub = new LocalFilteredKnnMutateStub(
             genericStub,
             applicationsFacade.similarity().estimate(),
-            applicationsFacade.similarity().mutate(),
+            modes.similarity().mutate(),
             procedureReturnColumns
         );
 
@@ -132,8 +144,11 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
             procedureReturnColumns,
             applicationsFacade.similarity().estimate(),
             applicationsFacade.similarity().stats(),
+            modes.similarity().stats(),
             applicationsFacade.similarity().stream(),
+            modes.similarity().stream(),
             applicationsFacade.similarity().write(),
+            modes.similarity().write(),
             stubs,
             configurationParser,
             terminationFlag
@@ -160,7 +175,7 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
             shouldComputeSimilarityDistribution
         );
 
-        return statsModeBusinessFacade.filteredKnn(
+        return statsMode.filteredKnn(
             GraphName.parse(graphName),
             configuration,
             resultBuilder
@@ -172,9 +187,13 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
+        var configuration = configurationParser.parseConfiguration(algorithmConfiguration, FilteredKnnStatsConfig::of);
+
         var result = estimationModeBusinessFacade.filteredKnn(
-            configurationParser.parseConfiguration(algorithmConfiguration, FilteredKnnStatsConfig::of),
-            graphNameOrConfiguration
+            configuration.toMemoryEstimationParameters(),
+            configuration.toGraphParameters(),
+            graphNameOrConfiguration,
+            configuration.concurrency()
         );
 
         return Stream.of(result);
@@ -184,7 +203,7 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
     public Stream<SimilarityStreamResult> filteredKnnStream(String graphName, Map<String, Object> configuration) {
         var resultBuilder = new FilteredKnnResultBuilderForStreamMode();
 
-        return streamModeBusinessFacade.filteredKnn(
+        return streamMode.filteredKnn(
             GraphName.parse(graphName),
             configurationParser.parseConfiguration(configuration, FilteredKnnStreamConfig::of),
             resultBuilder
@@ -197,9 +216,13 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
+        var configuration = configurationParser.parseConfiguration(algorithmConfiguration, FilteredKnnStreamConfig::of);
+
         var result = estimationModeBusinessFacade.filteredKnn(
-            configurationParser.parseConfiguration(algorithmConfiguration, FilteredKnnStreamConfig::of),
-            graphNameOrConfiguration
+            configuration.toMemoryEstimationParameters(),
+            configuration.toGraphParameters(),
+            graphNameOrConfiguration,
+            configuration.concurrency()
         );
 
         return Stream.of(result);
@@ -223,7 +246,7 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
         var shouldComputeSimilarityDistribution = procedureReturnColumns.contains("similarityDistribution");
         var resultBuilder = new FilteredKnnResultBuilderForWriteMode();
 
-        return writeModeBusinessFacade.filteredKnn(
+        return writeMode.filteredKnn(
             GraphName.parse(graphNameAsString),
             configurationParser.parseConfiguration(rawConfiguration, FilteredKnnWriteConfig::of),
             resultBuilder,
@@ -236,9 +259,13 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
+        var configuration = configurationParser.parseConfiguration(algorithmConfiguration, FilteredKnnWriteConfig::of);
+
         var result = estimationModeBusinessFacade.filteredKnn(
-            configurationParser.parseConfiguration(algorithmConfiguration, FilteredKnnWriteConfig::of),
-            graphNameOrConfiguration
+            configuration.toMemoryEstimationParameters(),
+            configuration.toGraphParameters(),
+            graphNameOrConfiguration,
+            configuration.concurrency()
         );
 
         return Stream.of(result);

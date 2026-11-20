@@ -32,6 +32,7 @@ import org.neo4j.gds.logging.Log;
 public final class SimilarityApplications {
     private final SimilarityAlgorithmsEstimationModeBusinessFacade estimationModeFacade;
     private final SimilarityAlgorithmsMutateModeBusinessFacade mutateModeFacade;
+    private final InstrumentedSimilarityAlgorithms raw;
     private final SimilarityAlgorithmsStatsModeBusinessFacade statsModeFacade;
     private final SimilarityAlgorithmsStreamModeBusinessFacade streamModeFacade;
     private final SimilarityAlgorithmsWriteModeBusinessFacade writeModeFacade;
@@ -39,12 +40,14 @@ public final class SimilarityApplications {
     private SimilarityApplications(
         SimilarityAlgorithmsEstimationModeBusinessFacade estimationModeFacade,
         SimilarityAlgorithmsMutateModeBusinessFacade mutateModeFacade,
+        InstrumentedSimilarityAlgorithms raw,
         SimilarityAlgorithmsStatsModeBusinessFacade statsModeFacade,
         SimilarityAlgorithmsStreamModeBusinessFacade streamModeFacade,
         SimilarityAlgorithmsWriteModeBusinessFacade writeModeFacade
     ) {
         this.estimationModeFacade = estimationModeFacade;
         this.mutateModeFacade = mutateModeFacade;
+        this.raw = raw;
         this.streamModeFacade = streamModeFacade;
         this.statsModeFacade = statsModeFacade;
         this.writeModeFacade = writeModeFacade;
@@ -98,6 +101,7 @@ public final class SimilarityApplications {
         return new SimilarityApplications(
             estimationModeFacade,
             mutateModeFacade,
+            raw,
             statsModeFacade,
             streamModeFacade,
             writeModeFacade
@@ -110,6 +114,10 @@ public final class SimilarityApplications {
 
     public SimilarityAlgorithmsMutateModeBusinessFacade mutate() {
         return mutateModeFacade;
+    }
+
+    public InstrumentedSimilarityAlgorithms raw() {
+        return raw;
     }
 
     public SimilarityAlgorithmsStatsModeBusinessFacade stats() {

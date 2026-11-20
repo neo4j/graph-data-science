@@ -7,6 +7,8 @@ description = 'Neo4j Graph Data Science :: Mutate Mode'
 group = 'org.neo4j.gds'
 
 dependencies {
+    implementation openGds.commons.lang3
+
     implementation project(':algo')
     implementation project(':algorithms-machinery')
     implementation project(':centrality-algorithms')
@@ -16,6 +18,7 @@ dependencies {
     implementation project(':community-configs')
     implementation project(':community-mutate-steps')
     implementation project(':collections')
+    implementation project(':concurrency')
     implementation project(':config-api')
     implementation project(':core-api')
     implementation project(':miscellaneous-algorithms')
@@ -24,4 +27,8 @@ dependencies {
     implementation project(':path-finding-algorithms')
     implementation project(':path-finding-configs')
     implementation project(':path-finding-mutate-steps')
+    implementation project(':similarity-algorithms')
+    implementation project(':similarity-configs')
+    implementation project(':similarity-mutate-steps')
+    implementation project(':termination')
 }

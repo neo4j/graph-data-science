@@ -19,4 +19,6 @@ dependencies {
     implementation project(':modes-shared')
     implementation project(':path-finding-algorithms')
     implementation project(':path-finding-configs')
+    implementation project(':similarity-algorithms')
+    implementation project(':similarity-configs')
 }

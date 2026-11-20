@@ -22,12 +22,14 @@ package org.neo4j.gds.applications.algorithms.similarity;
 import org.neo4j.gds.SimilarityAlgorithmTasks;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
+import org.neo4j.gds.applications.algorithms.execution.ConfigurationProducts;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerManager;
-import org.neo4j.gds.similarity.filteredknn.FilteredKnnBaseConfig;
+import org.neo4j.gds.similarity.filteredknn.FilteredKnnParameters;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnResult;
 import org.neo4j.gds.similarity.filterednodesim.FilteredNodeSimilarityBaseConfig;
 import org.neo4j.gds.similarity.knn.KnnBaseConfig;
+import org.neo4j.gds.similarity.knn.KnnMemoryEstimationParametersBuilder;
 import org.neo4j.gds.similarity.knn.KnnResult;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityBaseConfig;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityResult;
@@ -46,12 +48,11 @@ class TrackedSimilarityAlgorithms {
         this.progressTrackerCreator = progressTrackerCreator;
     }
 
-    FilteredKnnResult filteredKnn(Graph graph, NodeTranslator nodeTranslator, FilteredKnnBaseConfig configuration) {
-        var parameters = configuration.toFilteredKnnParameters(nodeTranslator, graph.labelInformation())
-            .finalize(graph.nodeCount());
+    FilteredKnnResult filteredKnn(Graph graph, NodeTranslator nodeTranslator, ConfigurationProducts<FilteredKnnParameters, KnnMemoryEstimationParametersBuilder> configurationProducts) {
+        var parameters = configurationProducts.parameters(nodeTranslator, graph);
 
         var task = SimilarityAlgorithmTasks.filteredKnn(graph, parameters);
-        var progressTracker = progressTrackerCreator.create(task, configuration);
+        var progressTracker = progressTrackerCreator.create(task, configurationProducts.requestConfiguration());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> similarityAlgorithms.filteredKnn(graph, nodeTranslator, parameters, progressTracker),

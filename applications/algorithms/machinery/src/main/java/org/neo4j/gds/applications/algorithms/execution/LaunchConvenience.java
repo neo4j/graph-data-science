@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.applications.algorithms.execution;
 
+import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.GraphName;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.execution.machinery.AlgorithmProcessingFacade;
@@ -35,6 +36,7 @@ import org.neo4j.gds.mem.MemoryEstimation;
 
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -75,9 +77,9 @@ public class LaunchConvenience {
         var configurationProducts = ConfigurationProductsFactory.create(log)
             .create(
                 configuration,
-                new Function<NodeTranslator, Object>() {
+                new BiFunction<NodeTranslator, Graph, Object>() {
                     @Override
-                    public Object apply(NodeTranslator nodeTranslator) {
+                    public Object apply(NodeTranslator nodeTranslator, Graph graph) {
                         throw new UnsupportedOperationException("TODO: obviously a bad temporary state of affairs");
                     }
                 },

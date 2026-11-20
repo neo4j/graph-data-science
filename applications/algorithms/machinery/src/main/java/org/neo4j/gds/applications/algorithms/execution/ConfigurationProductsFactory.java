@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.applications.algorithms.execution;
 
+import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.execution.machinery.TelemetryBundleFactory;
 import org.neo4j.gds.applications.algorithms.machinery.RequestConfiguration;
@@ -30,7 +31,7 @@ import org.neo4j.gds.core.loading.validation.GraphLoadETLBuilder;
 import org.neo4j.gds.logging.Log;
 
 import java.util.Optional;
-import java.util.function.Function;
+import java.util.function.BiFunction;
 
 /**
  * This will end up outside the application layer, and is the last bastion.
@@ -57,9 +58,15 @@ final class ConfigurationProductsFactory {
         return new ConfigurationProductsFactory(telemetryBundleFactory);
     }
 
+    /**
+     * To do this better: configurations ought to have been aggregates of sub-bits, so that we could easily use them.
+     * But, we live with this design because inertia.
+     *
+     * @param parametersSupplier the lowest common denominator/ union type function for turning configurations into parameters
+     */
     public <CONFIGURATION extends AlgoBaseConfig, PARAMETERS, ESTIMATION_PARAMETERS> ConfigurationProducts<PARAMETERS, ESTIMATION_PARAMETERS> create(
         CONFIGURATION configuration,
-        Function<NodeTranslator, PARAMETERS> parametersSupplier,
+        BiFunction<NodeTranslator, Graph, PARAMETERS> parametersSupplier,
         ESTIMATION_PARAMETERS estimationParameters
     ) {
         var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration);

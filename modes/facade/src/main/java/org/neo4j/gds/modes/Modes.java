@@ -26,23 +26,27 @@ import org.neo4j.gds.applications.algorithms.machinery.MutateRelationshipService
 import org.neo4j.gds.applications.algorithms.machinery.WriteNodePropertyService;
 import org.neo4j.gds.applications.algorithms.machinery.WriteRelationshipService;
 import org.neo4j.gds.modes.shared.ConfigurationProductsFactory;
+import org.neo4j.gds.termination.TerminationFlag;
 
 public class Modes {
     private final CentralityModes centralityModes;
     private final CommunityModes communityModes;
     private final MiscellaneousModes miscellaneousModes;
     private final PathFindingModes pathFindingModes;
+    private final SimilarityModes similarityModes;
 
     public Modes(
         CentralityModes centralityModes,
         CommunityModes communityModes,
         MiscellaneousModes miscellaneousModes,
-        PathFindingModes pathFindingModes
+        PathFindingModes pathFindingModes,
+        SimilarityModes similarityModes
     ) {
         this.centralityModes = centralityModes;
         this.communityModes = communityModes;
         this.miscellaneousModes = miscellaneousModes;
         this.pathFindingModes = pathFindingModes;
+        this.similarityModes = similarityModes;
     }
 
     public static Modes create(
@@ -52,7 +56,8 @@ public class Modes {
         WriteRelationshipService writeRelationshipService,
         ConfigurationProductsFactory configurationProductsFactory,
         Synchroniser synchroniser,
-        ApplicationsFacade applicationsFacade
+        ApplicationsFacade applicationsFacade,
+        TerminationFlag terminationFlag
     ) {
         var centralityModes = CentralityModes.create(
             mutateNodePropertyService,
@@ -70,6 +75,13 @@ public class Modes {
             synchroniser
         );
 
+        var miscellaneousModes = MiscellaneousModes.create(
+            mutateRelationshipService,
+            configurationProductsFactory,
+            applicationsFacade.miscellaneous().raw(),
+            synchroniser
+        );
+
         var pathFindingModes = PathFindingModes.create(
             mutateRelationshipService,
             writeRelationshipService,
@@ -78,14 +90,15 @@ public class Modes {
             applicationsFacade.pathFinding().raw()
         );
 
-        var miscellaneousModes = MiscellaneousModes.create(
-            mutateRelationshipService,
+        var similarityModes = SimilarityModes.create(mutateRelationshipService,
+            writeRelationshipService,
             configurationProductsFactory,
-            applicationsFacade.miscellaneous().raw(),
-            synchroniser
+            synchroniser,
+            applicationsFacade.similarity().raw(),
+            terminationFlag
         );
 
-        return new Modes(centralityModes, communityModes, miscellaneousModes, pathFindingModes);
+        return new Modes(centralityModes, communityModes, miscellaneousModes, pathFindingModes, similarityModes);
     }
 
     public CentralityModes centrality() {
@@ -102,5 +115,9 @@ public class Modes {
 
     public PathFindingModes pathFinding() {
         return pathFindingModes;
+    }
+
+    public SimilarityModes similarity() {
+        return similarityModes;
     }
 }

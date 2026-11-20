@@ -20,13 +20,14 @@
 package org.neo4j.gds.applications.algorithms.execution;
 
 import org.neo4j.gds.GraphParameters;
+import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.execution.machinery.TelemetryBundle;
 import org.neo4j.gds.applications.algorithms.machinery.RequestConfiguration;
 import org.neo4j.gds.core.loading.validation.GraphLoadETLBuilder;
 
 import java.util.Optional;
-import java.util.function.Function;
+import java.util.function.BiFunction;
 
 /**
  * In order to stack off configurations from config api, we use this nest of products
@@ -36,7 +37,7 @@ public final class ConfigurationProducts<PARAMETERS, ESTIMATION_PARAMETERS> {
     private final GraphLoadETLBuilder graphLoadETLBuilder;
     private final GraphLoadETLBuilder secondGraphLoadETLBuilder;
     private final GraphParameters graphParameters;
-    private final Function<NodeTranslator, PARAMETERS> parametersSupplier;
+    private final BiFunction<NodeTranslator, Graph, PARAMETERS> parametersSupplier;
     private final Optional<String> relationshipProperty;
     private final RequestConfiguration requestConfiguration;
     private final TelemetryBundle telemetryBundle;
@@ -46,7 +47,7 @@ public final class ConfigurationProducts<PARAMETERS, ESTIMATION_PARAMETERS> {
         GraphLoadETLBuilder graphLoadETLBuilder,
         GraphLoadETLBuilder secondGraphLoadETLBuilder,
         GraphParameters graphParameters,
-        Function<NodeTranslator, PARAMETERS> parametersSupplier,
+        BiFunction<NodeTranslator, Graph, PARAMETERS> parametersSupplier,
         Optional<String> relationshipProperty,
         RequestConfiguration requestConfiguration,
         TelemetryBundle telemetryBundle
@@ -83,8 +84,8 @@ public final class ConfigurationProducts<PARAMETERS, ESTIMATION_PARAMETERS> {
      * Also, it will be a post-graph-load thing because certain things are unknown until we have the graph,
      * like node count or ids.
      */
-    public PARAMETERS parameters(NodeTranslator nodeTranslator) {
-        return parametersSupplier.apply(nodeTranslator);
+    public PARAMETERS parameters(NodeTranslator nodeTranslator, Graph graph) {
+        return parametersSupplier.apply(nodeTranslator, graph);
     }
 
     public Optional<String> relationshipProperty() {

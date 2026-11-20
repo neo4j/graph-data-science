@@ -128,7 +128,7 @@ class TrackedPathFindingAlgorithms {
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.breadthFirstSearch(
                 graph,
-                configurationProducts.parameters(nodeTranslator),
+                configurationProducts.parameters(nodeTranslator, graph),
                 progressTracker,
                 requestScopedDependencies.terminationFlag()
             ),
@@ -168,7 +168,7 @@ class TrackedPathFindingAlgorithms {
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.depthFirstSearch(
                 graph,
-                configurationProducts.parameters(nodeTranslator),
+                configurationProducts.parameters(nodeTranslator, graph),
                 progressTracker,
                 requestScopedDependencies.terminationFlag()
             ),
@@ -216,7 +216,7 @@ class TrackedPathFindingAlgorithms {
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> algorithms.maxFlow(
                 graph,
-                configurationProducts.parameters(nodeTranslator),
+                configurationProducts.parameters(nodeTranslator, graph),
                 progressTracker,
                 requestScopedDependencies.terminationFlag()
             ),
@@ -238,7 +238,7 @@ class TrackedPathFindingAlgorithms {
             () -> algorithms.minCostMaxFlow(
                 graphOfFlows,
                 graphOfCosts,
-                configurationProducts.parameters(nodeTranslator),
+                configurationProducts.parameters(nodeTranslator, graphOfFlows),
                 progressTracker,
                 requestScopedDependencies.terminationFlag()
             ),

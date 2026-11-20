@@ -165,8 +165,8 @@ public final class InstrumentedPathFindingAlgorithms {
     ) {
         configurationProducts.graphLoadETLBuilder()
             .withGraphLoadedETL(
-                new SourceNodeTargetNodesValidation(nodeTranslator -> {
-                    var parameters = configurationProducts.parameters(nodeTranslator);
+                new SourceNodeTargetNodesValidation((nodeTranslator, graph) -> {
+                    var parameters = configurationProducts.parameters(nodeTranslator, graph);
 
                     return Pair.of(parameters.sourceNode(), parameters.targetNodes());
                 })
@@ -221,8 +221,8 @@ public final class InstrumentedPathFindingAlgorithms {
     ) {
         configurationProducts.graphLoadETLBuilder()
             .withGraphLoadedETL(
-                new SourceNodeTargetNodesValidation(nodeTranslator -> {
-                    var parameters = configurationProducts.parameters(nodeTranslator);
+                new SourceNodeTargetNodesValidation((nodeTranslator, graph) -> {
+                    var parameters = configurationProducts.parameters(nodeTranslator, graph);
 
                     return Pair.of(parameters.sourceNode(), parameters.targetNodes());
                 })
@@ -493,8 +493,8 @@ public final class InstrumentedPathFindingAlgorithms {
     ) {
         configurationProducts.graphLoadETLBuilder()
             .withGraphLoadedETL(
-                new SourceNodeTargetNodesValidation(nodeTranslator -> {
-                    var parameters = configurationProducts.parameters(nodeTranslator);
+                new SourceNodeTargetNodesValidation((nodeTranslator, graph) -> {
+                    var parameters = configurationProducts.parameters(nodeTranslator, graph);
 
                     return Pair.of(parameters.sourceNode(), parameters.targetsList());
                 })
@@ -516,7 +516,7 @@ public final class InstrumentedPathFindingAlgorithms {
             (graphResources, __) -> algorithms.singlePairShortestPathDijkstra(
                 graphResources.graph(),
                 configurationProducts.requestConfiguration(),
-                configurationProducts.parameters(graphResources.nodeTranslator())
+                configurationProducts.parameters(graphResources.nodeTranslator(), graphResources.graph())
             ),
             () -> estimationFacade.singlePairShortestPathDijkstra(configurationProducts.estimationParameters()),
             AlgorithmLabel.Dijkstra,
@@ -611,8 +611,8 @@ public final class InstrumentedPathFindingAlgorithms {
     ) {
         configurationProducts.graphLoadETLBuilder()
             .withGraphLoadedETL(
-                new SourceNodeTargetNodesValidation(nodeTranslator -> {
-                    var parameters = configurationProducts.parameters(nodeTranslator);
+                new SourceNodeTargetNodesValidation((nodeTranslator, graph) -> {
+                    var parameters = configurationProducts.parameters(nodeTranslator, graph);
 
                     return Pair.of(parameters.sourceNode(), parameters.targetNodes());
                 })
@@ -625,7 +625,7 @@ public final class InstrumentedPathFindingAlgorithms {
             (graphResources, __) -> algorithms.steinerTree(
                 graphResources.graph(),
                 configurationProducts.requestConfiguration(),
-                configurationProducts.parameters(graphResources.nodeTranslator())
+                configurationProducts.parameters(graphResources.nodeTranslator(), graphResources.graph())
             ),
             () -> estimationFacade.steinerTree(configurationProducts.estimationParameters().applyRerouting()),
             AlgorithmLabel.SteinerTree,

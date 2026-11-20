@@ -20,4 +20,6 @@ dependencies {
     implementation project(':path-finding-algorithms')
     implementation project(':path-finding-configs')
     implementation project(':path-finding-params')
+    implementation project(':similarity-configs')
+    implementation project(':similarity-params')
 }

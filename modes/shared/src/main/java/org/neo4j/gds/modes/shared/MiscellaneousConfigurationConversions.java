@@ -34,7 +34,7 @@ public class MiscellaneousConfigurationConversions {
     ) {
         return configurationProductsFactory.create(
             configuration,
-            __ -> configuration.toParameters(),
+            (__, ___) -> configuration.toParameters(),
             new ToUndirectedMemoryEstimateParameters(configuration.internalRelationshipType())
         );
     }

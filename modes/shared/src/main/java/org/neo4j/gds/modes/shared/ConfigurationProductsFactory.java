@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.modes.shared;
 
+import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 import org.neo4j.gds.applications.algorithms.execution.ConfigurationProducts;
 import org.neo4j.gds.applications.algorithms.execution.machinery.TelemetryBundleFactory;
@@ -31,7 +32,7 @@ import org.neo4j.gds.core.loading.validation.GraphLoadETLBuilder;
 import org.neo4j.gds.logging.Log;
 
 import java.util.Optional;
-import java.util.function.Function;
+import java.util.function.BiFunction;
 
 /**
  * This will end up outside the application layer, and is the last bastion.
@@ -60,7 +61,7 @@ public final class ConfigurationProductsFactory {
 
     public <CONFIGURATION extends AlgoBaseConfig, PARAMETERS, ESTIMATION_PARAMETERS> ConfigurationProducts<PARAMETERS, ESTIMATION_PARAMETERS> create(
         CONFIGURATION configuration,
-        Function<NodeTranslator, PARAMETERS> parametersSupplier,
+        BiFunction<NodeTranslator, Graph, PARAMETERS> parametersSupplier,
         ESTIMATION_PARAMETERS estimationParameters
     ) {
         var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration);

@@ -33,7 +33,7 @@ public class CommunityConfigurationConversions {
     public ConfigurationProducts<K1ColoringParameters, Void> k1Coloring(K1ColoringBaseConfig configuration) {
         return configurationProductsFactory.create(
             configuration,
-            __ -> configuration.toParameters(),
+            (__, ___) -> configuration.toParameters(),
             null
         );
     }

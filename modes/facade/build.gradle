@@ -19,4 +19,6 @@ dependencies {
     implementation project(':community-algorithms')
     implementation project(':miscellaneous-algorithms')
     implementation project(':path-finding-algorithms')
+    implementation project(':similarity-algorithms')
+    implementation project(':termination')
 }

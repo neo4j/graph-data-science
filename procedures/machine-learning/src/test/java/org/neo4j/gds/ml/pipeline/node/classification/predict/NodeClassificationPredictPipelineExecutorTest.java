@@ -501,7 +501,8 @@ class NodeClassificationPredictPipelineExecutorTest extends BaseProcTest {
             null,
             ConfigurationProductsFactory.create(loggers.log()),
             synchroniser,
-            applicationsFacade
+            applicationsFacade,
+            requestScopedDependencies.terminationFlag()
         );
         var configurationParser = new UserSpecificConfigurationParser(new  ConfigurationParser(null, null),requestScopedDependencies.user());
         var genericStub = new GenericStub(configurationParser, null);

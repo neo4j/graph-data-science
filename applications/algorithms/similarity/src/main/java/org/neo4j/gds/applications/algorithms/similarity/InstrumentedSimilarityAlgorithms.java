@@ -20,21 +20,25 @@
 package org.neo4j.gds.applications.algorithms.similarity;
 
 import org.neo4j.gds.api.GraphName;
+import org.neo4j.gds.applications.algorithms.execution.ConfigurationProducts;
 import org.neo4j.gds.applications.algorithms.execution.LaunchConvenience;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmLabel;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.applications.algorithms.machinery.ResultRenderer;
 import org.neo4j.gds.applications.algorithms.machinery.SideEffect;
 import org.neo4j.gds.core.loading.validation.GraphLoadETLBuilder;
-import org.neo4j.gds.similarity.filteredknn.FilteredKnnBaseConfig;
+import org.neo4j.gds.similarity.NodeFilterSpec;
+import org.neo4j.gds.similarity.filteredknn.FilteredKnnParameters;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnResult;
 import org.neo4j.gds.similarity.filterednodesim.FilteredNodeSimilarityBaseConfig;
 import org.neo4j.gds.similarity.knn.KnnBaseConfig;
+import org.neo4j.gds.similarity.knn.KnnMemoryEstimationParametersBuilder;
 import org.neo4j.gds.similarity.knn.KnnResult;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityBaseConfig;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityResult;
 import org.neo4j.gds.termination.TerminationFlag;
 
+import java.util.Collection;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
@@ -67,29 +71,30 @@ public final class InstrumentedSimilarityAlgorithms {
 
     public <RESULT, METADATA> CompletableFuture<RESULT> filteredKnn(
         GraphName graphName,
-        FilteredKnnBaseConfig configuration,
+        ConfigurationProducts<FilteredKnnParameters, KnnMemoryEstimationParametersBuilder> configurationProducts,
+        Collection<String> nodePropertiesNames,
+        NodeFilterSpec sourceNodeFilter,
+        NodeFilterSpec targetNodeFilter,
         Optional<SideEffect<FilteredKnnResult, METADATA>> sideEffect,
         ResultRenderer<FilteredKnnResult, RESULT, METADATA> resultRenderer
     ) {
-        var knnParameters = configuration.toParameters();
-
-        var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
-            .withGraphStoreFilteredETL(new KnnETL(knnParameters.nodePropertiesNames()))
+        configurationProducts.graphLoadETLBuilder()
+            .withGraphStoreFilteredETL(new KnnETL(nodePropertiesNames))
             .withGraphStoreFilteredETL(new NodeFilterETL(
-                configuration.sourceNodeFilter(),
-                configuration.targetNodeFilter()
+                sourceNodeFilter,
+                targetNodeFilter
             ));
 
         return launchConvenience.launchAlgorithm(
             graphName,
-            configuration,
-            graphLoadETLBuilder,
+            configurationProducts,
+            configurationProducts.graphLoadETLBuilder(),
             (graphResources, __) -> algorithms.filteredKnn(
                 graphResources.graph(),
                 graphResources.nodeTranslator(),
-                configuration
+                configurationProducts
             ),
-            () -> estimationFacade.filteredKnn(configuration),
+            () -> estimationFacade.filteredKnn(configurationProducts.estimationParameters()),
             AlgorithmLabel.FilteredKNN,
             sideEffect,
             resultRenderer

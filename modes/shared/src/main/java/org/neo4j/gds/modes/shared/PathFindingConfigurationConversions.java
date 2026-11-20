@@ -43,11 +43,19 @@ public class PathFindingConfigurationConversions {
     }
 
     public ConfigurationProducts<TraversalParameters, Void> breadthFirstSearch(BfsBaseConfig configuration) {
-        return configurationProductsFactory.create(configuration, configuration::toParameters, null);
+        return configurationProductsFactory.create(
+            configuration,
+            (nodeTranslator, __) -> configuration.toParameters(nodeTranslator),
+            null
+        );
     }
 
     public ConfigurationProducts<TraversalParameters, Void> depthFirstSearch(DfsBaseConfig configuration) {
-        return configurationProductsFactory.create(configuration, configuration::toParameters, null);
+        return configurationProductsFactory.create(
+            configuration,
+            (nodeTranslator, __) -> configuration.toParameters(nodeTranslator),
+            null
+        );
     }
 
     public ConfigurationProducts<MaxFlowParameters, MaxFlowEstimationParameters> maxFlow(MaxFlowBaseConfig configuration) {
@@ -58,11 +66,19 @@ public class PathFindingConfigurationConversions {
             configuration.nodeCapacityProperty().isPresent()
         );
 
-        return configurationProductsFactory.create(configuration, configuration::toMaxFlowParameters, estimationParameters);
+        return configurationProductsFactory.create(
+            configuration,
+            (nodeTranslator, __) -> configuration.toMaxFlowParameters(nodeTranslator),
+            estimationParameters
+        );
     }
 
     public ConfigurationProducts<MCMFParameters, Void> minCostMaxFlow(MCMFBaseConfig configuration) {
-        return configurationProductsFactory.create(configuration, configuration::toMCMFParameters, null);
+        return configurationProductsFactory.create(
+            configuration,
+            (nodeTranslator, __) -> configuration.toMCMFParameters(nodeTranslator),
+            null
+        );
     }
 
     public ConfigurationProducts<SteinerTreeParameters, SteinerTreeEstimationParameters> steinerTree(
@@ -70,7 +86,7 @@ public class PathFindingConfigurationConversions {
     ) {
         return configurationProductsFactory.create(
             configuration,
-            configuration::toParameters,
+            (nodeTranslator, __) -> configuration.toParameters(nodeTranslator),
             new SteinerTreeEstimationParameters(configuration.applyRerouting())
         );
     }
@@ -80,7 +96,7 @@ public class PathFindingConfigurationConversions {
     ) {
         return configurationProductsFactory.create(
             configuration,
-            configuration::toParameters,
+            (nodeTranslator, __) -> configuration.toParameters(nodeTranslator),
             configuration.toMemoryEstimateParameters()
         );
     }

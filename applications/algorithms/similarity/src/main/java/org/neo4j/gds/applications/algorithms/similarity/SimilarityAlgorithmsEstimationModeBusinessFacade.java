@@ -19,15 +19,17 @@
  */
 package org.neo4j.gds.applications.algorithms.similarity;
 
+import org.neo4j.gds.GraphParameters;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmEstimationTemplate;
 import org.neo4j.gds.applications.algorithms.machinery.MemoryEstimateResult;
+import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.mem.MemoryEstimation;
-import org.neo4j.gds.similarity.filteredknn.FilteredKnnBaseConfig;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnMemoryEstimateDefinition;
 import org.neo4j.gds.similarity.filterednodesim.FilteredNodeSimilarityBaseConfig;
 import org.neo4j.gds.similarity.filterednodesim.FilteredNodeSimilarityMemoryEstimateDefinition;
 import org.neo4j.gds.similarity.knn.KnnBaseConfig;
 import org.neo4j.gds.similarity.knn.KnnMemoryEstimateDefinition;
+import org.neo4j.gds.similarity.knn.KnnMemoryEstimationParametersBuilder;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityBaseConfig;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityMemoryEstimateDefinition;
 
@@ -38,18 +40,23 @@ public class SimilarityAlgorithmsEstimationModeBusinessFacade {
         this.algorithmEstimationTemplate = algorithmEstimationTemplate;
     }
 
-    public MemoryEstimation filteredKnn(KnnBaseConfig configuration) {
-        return new FilteredKnnMemoryEstimateDefinition(configuration.toMemoryEstimationParameters()).memoryEstimation();
+    public MemoryEstimation filteredKnn(KnnMemoryEstimationParametersBuilder estimationParameters) {
+        return new FilteredKnnMemoryEstimateDefinition(estimationParameters).memoryEstimation();
     }
 
-    public MemoryEstimateResult filteredKnn(FilteredKnnBaseConfig configuration, Object graphNameOrConfiguration) {
-        var memoryEstimation = filteredKnn(configuration);
+    public MemoryEstimateResult filteredKnn(
+        KnnMemoryEstimationParametersBuilder estimationParameters,
+        GraphParameters graphParameters,
+        Object graphNameOrConfiguration,
+        Concurrency concurrency
+    ) {
+        var memoryEstimation = filteredKnn(estimationParameters);
 
         return algorithmEstimationTemplate.estimate(
-            configuration.toGraphParameters(),
+            graphParameters,
             graphNameOrConfiguration,
             memoryEstimation,
-            configuration.concurrency()
+            concurrency
         );
     }
 

@@ -249,7 +249,8 @@ public class LocalGraphDataScienceProcedures implements GraphDataScienceProcedur
             writeRelationshipService,
             configurationProductsFactory,
             synchroniser,
-            applicationsFacade
+            applicationsFacade,
+            requestScopedDependencies.terminationFlag()
         );
 
         // merge these two

@@ -23,8 +23,6 @@ import org.neo4j.gds.api.GraphName;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.StatsResultBuilder;
 import org.neo4j.gds.applications.algorithms.machinery.StatsResultRenderer;
-import org.neo4j.gds.similarity.filteredknn.FilteredKnnBaseConfig;
-import org.neo4j.gds.similarity.filteredknn.FilteredKnnResult;
 import org.neo4j.gds.similarity.filterednodesim.FilteredNodeSimilarityBaseConfig;
 import org.neo4j.gds.similarity.knn.KnnBaseConfig;
 import org.neo4j.gds.similarity.knn.KnnResult;
@@ -43,19 +41,6 @@ public class SimilarityAlgorithmsStatsModeBusinessFacade {
     ) {
         this.instrumentedPathFindingAlgorithms = instrumentedPathFindingAlgorithms;
         this.synchroniser = synchroniser;
-    }
-
-    public <RESULT> RESULT filteredKnn(
-        GraphName graphName,
-        FilteredKnnBaseConfig configuration,
-        StatsResultBuilder<FilteredKnnResult, RESULT> resultBuilder
-    ) {
-        return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.filteredKnn(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StatsResultRenderer<>(resultBuilder)
-        ));
     }
 
     public <RESULT> RESULT filteredNodeSimilarity(

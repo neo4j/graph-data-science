@@ -133,7 +133,7 @@ class TrackedCommunityAlgorithms {
     }
 
     K1ColoringResult k1Coloring(Graph graph, NodeTranslator nodeTranslator, ConfigurationProducts<K1ColoringParameters, Void> configurationProducts) {
-        var parameters = configurationProducts.parameters(nodeTranslator);
+        var parameters = configurationProducts.parameters(nodeTranslator, graph);
 
         var task = CommunityAlgorithmTasks.k1Coloring(graph, parameters);
         var progressTracker = progressTrackerCreator.create(task, configurationProducts.requestConfiguration());

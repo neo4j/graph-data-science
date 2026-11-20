@@ -113,6 +113,7 @@ final class AlgorithmsProcedureFacadeFactory {
 
         var similarityProcedureFacade = LocalSimilarityProcedureFacade.create(
             applicationsFacade,
+            modes,
             genericStub,
             procedureReturnColumns,
             configurationParser,

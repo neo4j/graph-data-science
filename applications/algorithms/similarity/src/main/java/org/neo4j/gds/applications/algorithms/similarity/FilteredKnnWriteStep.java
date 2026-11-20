@@ -33,7 +33,7 @@ import java.util.Map;
 
 import static org.neo4j.gds.applications.algorithms.machinery.AlgorithmLabel.FilteredKNN;
 
-final class FilteredKnnWriteStep implements WriteStep<FilteredKnnResult, Pair<RelationshipsWritten, Map<String, Object>>> {
+public final class FilteredKnnWriteStep implements WriteStep<FilteredKnnResult, Pair<RelationshipsWritten, Map<String, Object>>> {
     private final FilteredKnnWriteConfig configuration;
     private final boolean shouldComputeSimilarityDistribution;
     private final SimilarityWrite similarityWrite;
@@ -51,7 +51,7 @@ final class FilteredKnnWriteStep implements WriteStep<FilteredKnnResult, Pair<Re
         this.terminationFlag = terminationFlag;
     }
 
-    static FilteredKnnWriteStep create(
+    public static FilteredKnnWriteStep create(
         FilteredKnnWriteConfig configuration,
         boolean shouldComputeSimilarityDistribution,
         WriteRelationshipService writeRelationshipService,

@@ -37,7 +37,7 @@ public class CentralityConfigurationConversions {
     ) {
         return configurationProductsFactory.create(
             configuration,
-            __ -> ArticulationPointsToParameters.toParameters(configuration, shouldComputeComponents),
+            (__, ___) -> ArticulationPointsToParameters.toParameters(configuration, shouldComputeComponents),
             null
         );
     }

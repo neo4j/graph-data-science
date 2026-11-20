@@ -28,13 +28,13 @@ import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.api.nodes.NodeTranslator;
 
 import java.util.Collection;
-import java.util.function.Function;
+import java.util.function.BiFunction;
 
 public class SourceNodeTargetNodesValidation implements GraphLoadedETL {
-    private final Function<NodeTranslator, Pair<TranslatedInputNode, TranslatedInputNodes>> parameterTranslationAndSelection;
+    private final BiFunction<NodeTranslator, Graph, Pair<TranslatedInputNode, TranslatedInputNodes>> parameterTranslationAndSelection;
 
     public SourceNodeTargetNodesValidation(
-        Function<NodeTranslator, Pair<TranslatedInputNode, TranslatedInputNodes>> parameterTranslationAndSelection
+        BiFunction<NodeTranslator, Graph, Pair<TranslatedInputNode, TranslatedInputNodes>> parameterTranslationAndSelection
     ) {
         this.parameterTranslationAndSelection = parameterTranslationAndSelection;
     }
@@ -46,7 +46,7 @@ public class SourceNodeTargetNodesValidation implements GraphLoadedETL {
         Graph graph,
         NodeTranslator nodeTranslator
     ) {
-        var parameters = parameterTranslationAndSelection.apply(nodeTranslator);
+        var parameters = parameterTranslationAndSelection.apply(nodeTranslator, graph);
 
         SourceNodeRequirement.verifySourceNode(graphStore, selectedLabels, parameters.getLeft());
 

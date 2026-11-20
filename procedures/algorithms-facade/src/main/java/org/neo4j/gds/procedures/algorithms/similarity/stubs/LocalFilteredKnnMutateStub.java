@@ -22,8 +22,8 @@ package org.neo4j.gds.procedures.algorithms.similarity.stubs;
 import org.neo4j.gds.api.ProcedureReturnColumns;
 import org.neo4j.gds.applications.algorithms.machinery.MemoryEstimateResult;
 import org.neo4j.gds.applications.algorithms.similarity.SimilarityAlgorithmsEstimationModeBusinessFacade;
-import org.neo4j.gds.applications.algorithms.similarity.SimilarityAlgorithmsMutateModeBusinessFacade;
 import org.neo4j.gds.mem.MemoryEstimation;
+import org.neo4j.gds.modes.mutate.SimilarityMutateMode;
 import org.neo4j.gds.procedures.algorithms.similarity.FilteredKnnResultBuilderForMutateMode;
 import org.neo4j.gds.procedures.algorithms.similarity.KnnMutateResult;
 import org.neo4j.gds.procedures.algorithms.stubs.GenericStub;
@@ -36,18 +36,18 @@ public class LocalFilteredKnnMutateStub implements FilteredKnnMutateStub {
 
     private final GenericStub genericStub;
     private final SimilarityAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade;
-    private final SimilarityAlgorithmsMutateModeBusinessFacade mutateModeBusinessFacade;
+    private final SimilarityMutateMode mutateMode;
     private final ProcedureReturnColumns procedureReturnColumns;
 
     public LocalFilteredKnnMutateStub(
         GenericStub genericStub,
         SimilarityAlgorithmsEstimationModeBusinessFacade similarityAlgorithmsEstimationModeBusinessFacade,
-        SimilarityAlgorithmsMutateModeBusinessFacade similarityAlgorithmsMutateMode,
+        SimilarityMutateMode mutateMode,
         ProcedureReturnColumns procedureReturnColumns
     ) {
         this.genericStub = genericStub;
         this.estimationModeBusinessFacade = similarityAlgorithmsEstimationModeBusinessFacade;
-        this.mutateModeBusinessFacade = similarityAlgorithmsMutateMode;
+        this.mutateMode = mutateMode;
         this.procedureReturnColumns = procedureReturnColumns;
     }
 
@@ -57,21 +57,21 @@ public class LocalFilteredKnnMutateStub implements FilteredKnnMutateStub {
     }
 
     @Override
-    public MemoryEstimation getMemoryEstimation(String username, Map<String, Object> configuration) {
+    public MemoryEstimation getMemoryEstimation(String username, Map<String, Object> rawConfiguration) {
         return genericStub.getMemoryEstimation(
-            configuration,
+            rawConfiguration,
             FilteredKnnMutateConfig::of,
-            estimationModeBusinessFacade::filteredKnn
+            configuration -> estimationModeBusinessFacade.filteredKnn(configuration.toMemoryEstimationParameters())
         );
     }
 
     @Override
-    public Stream<MemoryEstimateResult> estimate(Object graphName, Map<String, Object> configuration) {
+    public Stream<MemoryEstimateResult> estimate(Object graphName, Map<String, Object> rawConfiguration) {
         return genericStub.estimate(
             graphName,
-            configuration,
+            rawConfiguration,
             FilteredKnnMutateConfig::of,
-            estimationModeBusinessFacade::filteredKnn
+            configuration -> estimationModeBusinessFacade.filteredKnn(configuration.toMemoryEstimationParameters())
         );
     }
 
@@ -83,7 +83,7 @@ public class LocalFilteredKnnMutateStub implements FilteredKnnMutateStub {
             graphNameAsString,
             rawConfiguration,
             FilteredKnnMutateConfig::of,
-            (graphName, configuration, __) -> mutateModeBusinessFacade.filteredKnn(
+            (graphName, configuration, __) -> mutateMode.filteredKnn(
                 graphName,
                 configuration,
                 resultBuilder,
@@ -92,6 +92,4 @@ public class LocalFilteredKnnMutateStub implements FilteredKnnMutateStub {
             resultBuilder
         );
     }
-
-
 }

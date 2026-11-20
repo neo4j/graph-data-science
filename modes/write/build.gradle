@@ -7,6 +7,8 @@ description = 'Neo4j Graph Data Science :: Write Mode'
 group = 'org.neo4j.gds'
 
 dependencies {
+    implementation openGds.commons.lang3
+
     implementation project(':algo')
     implementation project(':algorithms-machinery')
     implementation project(':centrality-algorithms')
@@ -21,4 +23,7 @@ dependencies {
     implementation project(':path-finding-algorithms')
     implementation project(':path-finding-configs')
     implementation project(':path-finding-write-steps')
+    implementation project(':similarity-algorithms')
+    implementation project(':similarity-configs')
+    implementation project(':termination')
 }

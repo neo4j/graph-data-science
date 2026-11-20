@@ -147,7 +147,7 @@ public final class InstrumentedMiscellaneousAlgorithms {
             (graphResources, __) -> trackedAlgorithms.toUndirected(
                 graphResources.graphStore(),
                 configurationProducts.requestConfiguration(),
-                configurationProducts.parameters(graphResources.nodeTranslator())
+                configurationProducts.parameters(graphResources.nodeTranslator(), graphResources.graph())
             ),
             () -> estimations.toUndirected(configurationProducts.estimationParameters()),
             AlgorithmLabel.ToUndirected,

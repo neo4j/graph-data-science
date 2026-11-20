@@ -27,12 +27,9 @@ import org.neo4j.gds.applications.algorithms.machinery.MutateResultRenderer;
 import org.neo4j.gds.applications.algorithms.machinery.MutateSideEffect;
 import org.neo4j.gds.applications.algorithms.machinery.ResultBuilder;
 import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
-import org.neo4j.gds.similarity.FilteredKnnMutateStep;
 import org.neo4j.gds.similarity.FilteredNodeSimilarityMutateStep;
 import org.neo4j.gds.similarity.KnnMutateStep;
 import org.neo4j.gds.similarity.NodeSimilarityMutateStep;
-import org.neo4j.gds.similarity.filteredknn.FilteredKnnMutateConfig;
-import org.neo4j.gds.similarity.filteredknn.FilteredKnnResult;
 import org.neo4j.gds.similarity.filterednodesim.FilteredNodeSimilarityMutateConfig;
 import org.neo4j.gds.similarity.knn.KnnMutateConfig;
 import org.neo4j.gds.similarity.knn.KnnResult;
@@ -59,29 +56,6 @@ public class SimilarityAlgorithmsMutateModeBusinessFacade {
         this.terminationFlag = terminationFlag;
         this.instrumentedSimilarityAlgorithms = instrumentedSimilarityAlgorithms;
         this.synchroniser = synchroniser;
-    }
-
-    public <RESULT> RESULT filteredKnn(
-        GraphName graphName,
-        FilteredKnnMutateConfig configuration,
-        ResultBuilder<FilteredKnnMutateConfig, FilteredKnnResult, RESULT, Pair<RelationshipsWritten, Map<String, Object>>> resultBuilder,
-        boolean shouldComputeSimilarityDistribution
-    ) {
-        var mutateStep = FilteredKnnMutateStep.create(
-            mutateRelationshipService,
-            configuration.mutateRelationshipType(),
-            configuration.mutateProperty(),
-            configuration.concurrency(),
-            shouldComputeSimilarityDistribution,
-            terminationFlag
-        );
-
-        return synchroniser.synchronise(() -> instrumentedSimilarityAlgorithms.filteredKnn(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
     }
 
     public <RESULT> RESULT filteredNodeSimilarity(
