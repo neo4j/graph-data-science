@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.embeddings.fastrp;
 
+// FIXME: this don't belong here.
 public final class FastRPConfigTransformer {
 
     private FastRPConfigTransformer() {}
