@@ -238,13 +238,9 @@ public final class GdlSupport {
             .indexInverse(indexInverse.orElse(false))
             .build();
 
-        Optional<LongSupplier> nodeIdFunction = usesStringIds(idMapBuilderType)
-            ? idSupplier
-            : Optional.of(idSupplier.orElse(new OffsetIdSupplier(0L)));
-
         return GdlFactory
             .builder()
-            .nodeIdFunction(nodeIdFunction)
+            .nodeIdFunction(idSupplier)
             .graphProjectConfig(config)
             .databaseId(databaseId.orElse(DATABASE_ID))
             .idMapBuilderType(idMapBuilderType)
