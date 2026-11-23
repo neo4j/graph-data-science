@@ -56,11 +56,11 @@ public class NodeFilteredAdjacencyCursor implements AdjacencyCursor {
     @Override
     public boolean hasNextVLong() {
         this.currentLongValue = AdjacencyCursor.NOT_FOUND;
-        if (innerCursor.hasNextVLong()) {
+        while (innerCursor.hasNextVLong()) {
             var innerNextLong = innerCursor.peekVLong();
             if (!rootNodeMapping.containsRootNodeId(innerNextLong)) {
                 innerCursor.nextVLong();
-                return hasNextVLong();
+                continue;
             }
             this.currentLongValue = rootNodeMapping.fromRootNodeId(innerNextLong);
             return true;
