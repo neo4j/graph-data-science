@@ -266,6 +266,18 @@ class ShardedBinaryLongMapBuilderTest {
         assertThat(map.getValue(bytes("bar"))).isEqualTo(ShardedBinaryLongMap.VALUE_NOT_FOUND);
     }
 
+    /**
+     * The builder allocates {@code 1 << shardBits} shards, so shard bits beyond 30
+     * overflow the shard count. They must be rejected up front, not fail with
+     * an array allocation error.
+     */
+    @ParameterizedTest
+    @ValueSource(ints = {0, 31, 32})
+    void rejectsIllegalShardBits(int shardBits) {
+        assertThatThrownBy(() -> new ShardedBinaryLongMap.Builder(shardBits))
+            .isInstanceOf(IllegalArgumentException.class);
+    }
+
     @Test
     void buildTwiceThrows() {
         var builder = ShardedBinaryLongMap.builder();

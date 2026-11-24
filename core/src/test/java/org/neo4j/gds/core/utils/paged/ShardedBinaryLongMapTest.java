@@ -244,8 +244,8 @@ class ShardedBinaryLongMapTest {
 
     @ParameterizedTest
     @ValueSource(ints = {1, 4})
-    void manyKeysGetDenseValues() {
-        var builder = builder();
+    void manyKeysGetDenseValues(int shardBits) {
+        var builder = new ShardedBinaryLongMap.Builder(shardBits);
         long[] intermediates = new long[MANY_KEYS];
         for (int i = 0; i < MANY_KEYS; i++) {
             intermediates[i] = builder.add(key(i));

@@ -55,7 +55,7 @@ public final class ShardedBinaryLongMap {
     // hash(key) = [63...50|49.........18|17.....0]
     //             [ shard | fingerprint | unused ]
     private static final int DEFAULT_SHARD_BITS = 14;
-    private static final int MAX_SHARD_BITS = 31;
+    private static final int MAX_SHARD_BITS = 30;
     private static final int FP_BITS = 32;
 
     // A block is a range of BLOCK_SIZE consecutive intermediate values,

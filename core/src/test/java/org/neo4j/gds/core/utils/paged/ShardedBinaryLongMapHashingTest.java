@@ -32,7 +32,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class ShardedBinaryLongMapHashingTest {
 
     @ParameterizedTest
-    @ValueSource(ints = {1, 14, 31})
+    @ValueSource(ints = {1, 14, 30})
     void allOnes(int shardBits) {
         var hashing = new ShardedBinaryLongMap.Hashing(shardBits);
 
@@ -45,7 +45,7 @@ class ShardedBinaryLongMapHashingTest {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {1, 14, 31})
+    @ValueSource(ints = {1, 14, 30})
     void allZeros(int shardBits) {
         var hashing = new ShardedBinaryLongMap.Hashing(shardBits);
 
@@ -58,7 +58,7 @@ class ShardedBinaryLongMapHashingTest {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {1, 14, 31})
+    @ValueSource(ints = {1, 14, 30})
     void onlyShardBitsSet(int shardBits) {
         var hashing = new ShardedBinaryLongMap.Hashing(shardBits);
 
@@ -71,7 +71,7 @@ class ShardedBinaryLongMapHashingTest {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {1, 14, 31})
+    @ValueSource(ints = {1, 14, 30})
     void onlyFingerprintBitsSet(int shardBits) {
         var hashing = new ShardedBinaryLongMap.Hashing(shardBits);
 
@@ -84,7 +84,7 @@ class ShardedBinaryLongMapHashingTest {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {1, 14, 31})
+    @ValueSource(ints = {1, 14, 30})
     void singleBitWalk(int shardBits) {
         var hashing = new ShardedBinaryLongMap.Hashing(shardBits);
 
@@ -114,7 +114,7 @@ class ShardedBinaryLongMapHashingTest {
     void illegalShardBits(int shardBits) {
         assertThatThrownBy(() -> new ShardedBinaryLongMap.Hashing(shardBits))
             .isInstanceOf(IllegalArgumentException.class)
-            .hasMessageContaining("1..31");
+            .hasMessageContaining("1..30");
     }
 
     // We test different key lengths as XX3 hash has different code paths depending on key length.
