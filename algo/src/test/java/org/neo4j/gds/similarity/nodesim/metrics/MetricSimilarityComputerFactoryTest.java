@@ -19,10 +19,12 @@
  */
 package org.neo4j.gds.similarity.nodesim.metrics;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.neo4j.gds.similarity.nodesim.NodeSimilaritySpec;
+import org.neo4j.gds.similarity.nodesim.TverskyIndexSpec;
 
 import java.util.stream.Stream;
 
@@ -35,7 +37,8 @@ class MetricSimilarityComputerFactoryTest {
         return Stream.of(
             arguments( NodeSimilaritySpec.COSINE,  CosineSimilarityComputer.class),
             arguments(NodeSimilaritySpec.JACCARD, JaccardSimilarityComputer.class),
-            arguments(NodeSimilaritySpec.OVERLAP, OverlapSimilarityComputer.class)
+            arguments(NodeSimilaritySpec.OVERLAP, OverlapSimilarityComputer.class),
+            arguments(new TverskyIndexSpec(0.5, 2), TverskySimilarityComputer.class)
         );
     }
 
@@ -50,6 +53,17 @@ class MetricSimilarityComputerFactoryTest {
         );
 
         assertThat(computer).isInstanceOf(expected);
+    }
+
+    @Test
+    void shouldPassTverskyParametersToComputer() {
+        var computer = MetricSimilarityComputerFactory.create(new TverskyIndexSpec(0.25, 2), 0);
+
+        assertThat(computer.computeSimilarity(new long[]{1, 2, 3, 4, 5}, new long[]{1, 2, 3, 6}))
+            .isEqualTo(6.0 / 11.0);
+        var pairBuffer = new double[2];
+        computer.computePairSimilarity(new long[]{1, 2, 3, 4, 5}, new long[]{1, 2, 3, 6}, pairBuffer);
+        assertThat(pairBuffer).containsExactly(6.0 / 11.0, 12.0 / 29.0);
     }
 
 }

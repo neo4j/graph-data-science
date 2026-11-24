@@ -19,14 +19,8 @@
  */
 package org.neo4j.gds.similarity.nodesim;
 
-public class TverskyIndexSpec implements NodeSimilaritySpec{
-    private final double alpha;
-    private final double beta;
+public record TverskyIndexSpec(double alpha, double beta) implements NodeSimilaritySpec{
 
-    public TverskyIndexSpec(double a, double b) {
-        this.alpha = a;
-        this.beta = b;
-    }
 
     @Override
     public NodeSimilarityMetric metric() {

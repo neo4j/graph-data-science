@@ -21,21 +21,25 @@ package org.neo4j.gds.similarity.nodesim.metrics;
 
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityMetric;
 import org.neo4j.gds.similarity.nodesim.NodeSimilaritySpec;
+import org.neo4j.gds.similarity.nodesim.TverskyIndexSpec;
 
 public final class MetricSimilarityComputerFactory {
 
     private MetricSimilarityComputerFactory() {}
 
-    public static MetricSimilarityComputer create(NodeSimilaritySpec spec, double cutoff){
+    public static MetricSimilarityComputer create(NodeSimilaritySpec spec, double cutoff) {
 
-        if (spec.metric() == NodeSimilarityMetric.OVERLAP){
+        if (spec.metric() == NodeSimilarityMetric.OVERLAP) {
             return new OverlapSimilarityComputer(cutoff);
-        }else if (spec.metric()  == NodeSimilarityMetric.JACCARD){
-            return  new JaccardSimilarityComputer(cutoff);
-        }else if (spec.metric()  == NodeSimilarityMetric.COSINE){
+        } else if (spec.metric() == NodeSimilarityMetric.JACCARD) {
+            return new JaccardSimilarityComputer(cutoff);
+        } else if (spec.metric() == NodeSimilarityMetric.COSINE) {
             return new CosineSimilarityComputer(cutoff);
+        } else if (spec.metric() == NodeSimilarityMetric.TVERSKY_INDEX) {
+            var tverskySpec = (TverskyIndexSpec) spec;
+            return new TverskySimilarityComputer(cutoff, tverskySpec.alpha(), tverskySpec.beta());
         }
 
-        throw new RuntimeException("Incorrect metric");
+        throw new IllegalArgumentException("Incorrect metric specification");
     }
 }
