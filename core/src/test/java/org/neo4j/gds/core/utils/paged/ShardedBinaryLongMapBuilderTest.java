@@ -26,7 +26,7 @@ import org.neo4j.gds.core.concurrency.ParallelUtil;
 
 import java.nio.charset.StandardCharsets;
 import java.util.BitSet;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -170,7 +170,7 @@ class ShardedBinaryLongMapBuilderTest {
         // enough keys for several table growths, chunks and blocks, all in one probe cluster
         int keyCount = 1000;
         // a single shard owns the block counter, so its values are its local indices
-        var shard = new ShardedBinaryLongMap.Shard(new AtomicLong());
+        var shard = new ShardedBinaryLongMap.Shard(new AtomicInteger());
 
         for (int i = 0; i < keyCount; i++) {
             byte[] key = key(i);

@@ -25,7 +25,7 @@ import org.neo4j.gds.mem.BitUtil;
 
 import java.util.Arrays;
 import java.util.Objects;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.LongUnaryOperator;
 
 import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
@@ -63,6 +63,8 @@ public final class ShardedBinaryLongMap {
     // Note: Must be a power of 2.
     static final int BLOCK_SIZE = 64;
     // log2(BLOCK_SIZE): localIndex >>> LOG_BLOCK_SIZE is the block index within a shard.
+    //                   intermediate value >>> LOG_BLOCK_SIZE is the global block index.
+    //                   final value >>> LOG_BLOCK_SIZE is the full-block index.
     private static final int LOG_BLOCK_SIZE = Integer.numberOfTrailingZeros(BLOCK_SIZE);
     // A chunk stores the raw bytes of KEYS_PER_CHUNK keys back to back.
     // Note: Must be a power of 2 and a multiple of BLOCK_SIZE,
@@ -83,14 +85,37 @@ public final class ShardedBinaryLongMap {
     private static final float TABLE_GROWTH_THRESHOLD = 0.8f;
 
     static {
-        assert(BitUtil.isPowerOfTwo(BLOCK_SIZE)) : "BLOCK_SIZE must be a power of 2";
-        assert(KEYS_PER_CHUNK % BLOCK_SIZE == 0) : "KEYS_PER_CHUNK must be a multiple of BLOCK_SIZE";
+        assert (BitUtil.isPowerOfTwo(BLOCK_SIZE)) : "BLOCK_SIZE must be a power of 2";
+        assert (KEYS_PER_CHUNK % BLOCK_SIZE == 0) : "KEYS_PER_CHUNK must be a multiple of BLOCK_SIZE";
     }
 
     private final long size;
+    private final Shard[] shards;
+    private final Hashing hashing;
+    private final long[] blockBase;
+    private final long[] fullOwner;
+    private final long tailStart;
+    private final long[] tailBase;
+    private final long[] tailOwner;
 
-    private ShardedBinaryLongMap(long size) {
-        this.size = size;
+    private ShardedBinaryLongMap(
+        long keyCount,
+        Shard[] shards,
+        Hashing hashing,
+        long[] blockBase,
+        long[] fullOwner,
+        long tailStart,
+        long[] tailBase,
+        long[] tailOwner
+    ) {
+        this.size = keyCount;
+        this.shards = shards;
+        this.hashing = hashing;
+        this.blockBase = blockBase;
+        this.fullOwner = fullOwner;
+        this.tailStart = tailStart;
+        this.tailBase = tailBase;
+        this.tailOwner = tailOwner;
     }
 
     /**
@@ -147,11 +172,17 @@ public final class ShardedBinaryLongMap {
     /**
      * A mapper that translates intermediate values returned by
      * {@link Builder#add(byte[], int, int)} into final values.
+     * <p>
+     * The given value must be non-negative.
      *
      * @return function to map intermediate to final values
      */
     public LongUnaryOperator valueMapper() {
-        return i -> i;
+        return v -> {
+            int blockIndex = blockIndex(v);
+            int indexInBlock = indexInBlock(v);
+            return this.blockBase[blockIndex] + indexInBlock;
+        };
     }
 
     /**
@@ -164,6 +195,29 @@ public final class ShardedBinaryLongMap {
     }
 
     /**
+     * Returns the index of the block containing the given id.
+     * For a local index this is the shard block, for an intermediate
+     * value the global block id and for a final value the full-block rank.
+     */
+    private static int blockIndex(long id) {
+        return (int) (id >>> LOG_BLOCK_SIZE);
+    }
+
+    /**
+     * Returns the position of an id within its block.
+     */
+    private static int indexInBlock(long id) {
+        return (int) (id & (BLOCK_SIZE - 1));
+    }
+
+    /**
+     * Returns the first value of a block.
+     */
+    private static long blockStart(int block) {
+        return (long) block << LOG_BLOCK_SIZE;
+    }
+
+    /**
      * Collects keys concurrently and assigns each distinct key an intermediate value.
      * Intermediate values are unique, but not dense; {@link #build()} compacts them
      * into final values {@code 0..n-1}, see {@link ShardedBinaryLongMap#valueMapper()}.
@@ -171,13 +225,14 @@ public final class ShardedBinaryLongMap {
     public static final class Builder {
         private final Shard[] shards;
         private final Hashing hashing;
+        private final AtomicInteger nextBlockId;
 
         Builder(int shardBits) {
             this.hashing = new Hashing(shardBits);
 
             int shardCount = 1 << shardBits;
             this.shards = new Shard[shardCount];
-            var nextBlockId = new AtomicLong(0);
+            this.nextBlockId = new AtomicInteger(0);
             for (int i = 0; i < shardCount; i++) {
                 this.shards[i] = new Shard(nextBlockId);
             }
@@ -231,14 +286,117 @@ public final class ShardedBinaryLongMap {
         }
 
         /**
-         * Builds the map and assigns final values.
+         * Finalizes the build state and creates an immutable map.
          * Must not be called concurrently with {@link #add(byte[], int, int)}.
          * The builder must not be used after this call.
          *
          * @return final map
          */
         public ShardedBinaryLongMap build() {
-            return new ShardedBinaryLongMap(0);
+            int shardCount = this.shards.length;
+            int blockCount = 0;
+            long keyCount = 0L;
+            int[] blocksPerShard = new int[shardCount];
+
+            // 1. Count keys and blocks per shard
+            for (int shardId = 0; shardId < shardCount; shardId++) {
+                var shard = this.shards[shardId];
+                int nextLocalIndex = shard.nextLocalIndex;
+
+                int localBlockCount = Math.ceilDiv(nextLocalIndex, BLOCK_SIZE);
+                blocksPerShard[shardId] = localBlockCount;
+                keyCount += nextLocalIndex;
+                blockCount += localBlockCount;
+            }
+            assert blockCount == this.nextBlockId.get();
+
+            // 2. Find owning shard and store length of each block
+            long[] blockOwner = new long[blockCount];
+            int[] blockLength = new int[blockCount];
+            int fullBlockCount = 0;
+            int tailBlockCount = 0;
+
+            for (int shardId = 0; shardId < shardCount; shardId++) {
+                var shard = this.shards[shardId];
+                int remainder = indexInBlock(shard.nextLocalIndex);
+                int localBlockCount = blocksPerShard[shardId];
+
+                for (int blockIndex = 0; blockIndex < localBlockCount; blockIndex++) {
+                    // assign block owner
+                    int globalBlockId = shard.blocks[blockIndex];
+                    blockOwner[globalBlockId] = owner(shardId, blockIndex);
+                    // store block length
+                    boolean isLast = blockIndex + 1 == localBlockCount;
+                    if (isLast && remainder != 0) {
+                        blockLength[globalBlockId] = remainder;
+                        tailBlockCount++;
+                    } else {
+                        blockLength[globalBlockId] = BLOCK_SIZE;
+                        fullBlockCount++;
+                    }
+                }
+            }
+
+            // 3. Arrange blocks: full blocks first, tail blocks separate
+            // *Base arrays are prefix-sums over the block lengths
+            long[] blockBase = new long[blockCount];
+            long[] fullOwner = new long[fullBlockCount];
+            long[] tailBase = new long[tailBlockCount];
+            long[] tailOwner = new long[tailBlockCount];
+
+            int fullRank = 0;
+            int tailRank = 0;
+            long tailStart = blockStart(fullBlockCount);
+            long tailNext = tailStart;
+            for (int globalBlockId = 0; globalBlockId < blockCount; globalBlockId++) {
+                if (blockLength[globalBlockId] == BLOCK_SIZE) {
+                    blockBase[globalBlockId] = blockStart(fullRank);
+                    fullOwner[fullRank] = blockOwner[globalBlockId];
+                    fullRank++;
+                } else {
+                    blockBase[globalBlockId] = tailNext;
+                    tailBase[tailRank] = tailNext;
+                    tailOwner[tailRank] = blockOwner[globalBlockId];
+                    tailNext += blockLength[globalBlockId];
+                    tailRank++;
+                }
+            }
+            assert fullRank + tailRank == blockCount;
+            assert tailNext == keyCount;
+
+            // 4. trim slack from building
+            for (int shardId = 0; shardId < shardCount; shardId++) {
+                var shard = this.shards[shardId];
+                // Trim the block array
+                int localBlockCount = blocksPerShard[shardId];
+                if (localBlockCount < shard.blocks.length) {
+                    shard.blocks = Arrays.copyOf(shard.blocks, localBlockCount);
+                }
+                // Trim data/offsets of last chunk if not full
+                int localChunkCount = Math.ceilDiv(shard.nextLocalIndex, KEYS_PER_CHUNK);
+                if (localChunkCount > 0) {
+                    var last = shard.chunks[localChunkCount - 1];
+                    int size = Shard.indexInChunk(shard.nextLocalIndex);
+                    if (size > 0) {
+                        last.trim(size);
+                    }
+                }
+            }
+
+            return new ShardedBinaryLongMap(
+                keyCount,
+                shards,
+                hashing,
+                blockBase,
+                fullOwner,
+                tailStart,
+                tailBase,
+                tailOwner
+            );
+        }
+
+        static long owner(int shardId, int blockIndex) {
+            return ((long) shardId << Integer.SIZE) | blockIndex;
         }
     }
 
@@ -254,24 +412,25 @@ public final class ShardedBinaryLongMap {
      */
     static final class Shard {
         // Global block id counter, shared by all shards of a builder.
-        private final AtomicLong nextBlockId;
+        private final AtomicInteger nextBlockId;
         // Open-addressing table, see word(int, int) for the slot layout.
         private long[] slots;
         // Number of occupied slots.
+        // TODO: use nextLocalIndex instead
         private int size;
         // Key bytes, KEYS_PER_CHUNK keys per chunk, indexed by chunkIndex(localIndex).
         private KeyChunk[] chunks;
         // Global block id per shard block, indexed by blockIndex(localIndex).
-        private long[] blocks;
+        private int[] blocks;
         // Local index assigned to the next new key.
         private int nextLocalIndex;
 
-        Shard(AtomicLong nextBlockId) {
+        Shard(AtomicInteger nextBlockId) {
             this.nextBlockId = nextBlockId;
             this.slots = new long[INITIAL_TABLE_SIZE];
             this.size = 0;
             this.chunks = new KeyChunk[1];
-            this.blocks = new long[1];
+            this.blocks = new int[1];
             this.nextLocalIndex = 0;
         }
 
@@ -327,9 +486,10 @@ public final class ShardedBinaryLongMap {
          * @param offset key offset in bytes
          * @param length key length
          * @return local index
+         * @throws java.lang.IllegalStateException if the block id space is exhausted
          */
         int appendKey(byte[] bytes, int offset, int length) {
-            int localIndex = this.nextLocalIndex++;
+            int localIndex = this.nextLocalIndex;
 
             int blockIndex = blockIndex(localIndex);
             int indexInBlock = indexInBlock(localIndex);
@@ -338,7 +498,12 @@ public final class ShardedBinaryLongMap {
             if (indexInBlock == 0) {
                 this.blocks = ensureCapacity(this.blocks, blockIndex + 1);
                 // get a new global block id (happens once per BLOCK_SIZE keys)
-                this.blocks[blockIndex] = this.nextBlockId.getAndIncrement();
+                // if we overflow, throw an exception instead of a later AIOOB
+                int nextBlockId = this.nextBlockId.getAndIncrement();
+                if (nextBlockId < 0) {
+                    throw new IllegalStateException("Too many keys: block id space exhausted");
+                }
+                this.blocks[blockIndex] = nextBlockId;
             }
 
             int chunkIndex = chunkIndex(localIndex);
@@ -350,6 +515,14 @@ public final class ShardedBinaryLongMap {
             }
             // insert into chunk
             this.chunks[chunkIndex].append(indexInChunk, bytes, offset, length);
+
+            // trim chunk if full
+            if (indexInChunk == KEYS_PER_CHUNK - 1) {
+                this.chunks[chunkIndex].trim(KEYS_PER_CHUNK);
+            }
+
+            // only increment if the append operation was successful
+            this.nextLocalIndex++;
 
             return localIndex;
         }
@@ -377,8 +550,8 @@ public final class ShardedBinaryLongMap {
          */
         long intermediateValue(int localIndex) {
             int blockIndex = blockIndex(localIndex);
-            long globalBlockId = this.blocks[blockIndex];
-            long globalBlockOffset = globalBlockId * BLOCK_SIZE;
+            int globalBlockId = this.blocks[blockIndex];
+            long globalBlockOffset = blockStart(globalBlockId);
             return globalBlockOffset + indexInBlock(localIndex);
         }
 
@@ -402,7 +575,7 @@ public final class ShardedBinaryLongMap {
          * Returns the given array if it holds at least length elements,
          * otherwise a copy grown by 1.5x, or to length if that is larger.
          */
-        static long[] ensureCapacity(long[] array, int length) {
+        static int[] ensureCapacity(int[] array, int length) {
             if (array.length < length) {
                 int newLength = Math.max(array.length + (array.length / 2), length);
                 return Arrays.copyOf(array, newLength);
@@ -452,7 +625,7 @@ public final class ShardedBinaryLongMap {
         /**
          * Compares and wraps the given index according to length.
          *
-         * @param index the current index
+         * @param index  the current index
          * @param length the length to wrap at
          * @return new index wrapped around length
          */
@@ -510,21 +683,6 @@ public final class ShardedBinaryLongMap {
         static int indexInChunk(int localIndex) {
             return localIndex & (KEYS_PER_CHUNK - 1);
         }
-
-        /**
-         * Returns the shard block index of the key with the given local index.
-         */
-        static int blockIndex(int localIndex) {
-            return localIndex >>> LOG_BLOCK_SIZE;
-        }
-
-        /**
-         * Returns the index of a key within a block.
-         */
-        static int indexInBlock(int localIndex) {
-            return localIndex & (BLOCK_SIZE - 1);
-        }
-
     }
 
     /**
@@ -581,6 +739,18 @@ public final class ShardedBinaryLongMap {
             }
         }
 
+        /**
+         * Shrinks the data buffer and offsets to the given size.
+         * The size is the number of keys in the chunk.
+         */
+        void trim(int size) {
+            if (this.offsets[size] < this.data.length) {
+                this.data = Arrays.copyOf(this.data, this.offsets[size]);
+            }
+            if (this.offsets.length > size + 1) {
+                this.offsets = Arrays.copyOf(this.offsets, size + 1);
+            }
+        }
     }
 
     /**
