@@ -101,7 +101,7 @@ public final class ShardedBinaryLongMap {
     private final long[] fullOwner;
     // The value after which only tail blocks follow.
     private final long tailStart;
-    // The vase values for each tail block.
+    // The base values for each tail block.
     private final long[] tailBase;
     // The owner of a tail block, encodes as (shardId << 32 | local block id).
     private final long[] tailOwner;
@@ -183,7 +183,36 @@ public final class ShardedBinaryLongMap {
      */
     public byte[] getKey(long value) {
         Objects.checkIndex(value, size);
-        throw new UnsupportedOperationException("not yet implemented");
+
+        long owner;
+        int inBlock;
+
+        if (value < this.tailStart) {
+            // value within full blocks
+            var rank = blockIndex(value);
+            owner = this.fullOwner[rank];
+            inBlock = indexInBlock(value);
+        } else {
+            // value within tail blocks
+            var tailIndex = tailIndex(value);
+            owner = this.tailOwner[tailIndex];
+            long base = this.tailBase[tailIndex];
+            inBlock = (int) (value - base);
+        }
+
+        int shard = ownerShard(owner);
+        int block = ownerBlock(owner);
+        int index = (int) (blockStart(block) + inBlock);
+
+        return this.shards[shard].copyKey(index);
+    }
+
+    /**
+     * Returns the floor, i.e., the last tail block whose base is <= the given value.
+     */
+    private int tailIndex(long value) {
+        int i = Arrays.binarySearch(this.tailBase, value);
+        return i >= 0 ? i : -i - 2;
     }
 
     /**
@@ -237,6 +266,29 @@ public final class ShardedBinaryLongMap {
      */
     private static long blockStart(int block) {
         return (long) block << LOG_BLOCK_SIZE;
+    }
+
+    /**
+     * The owner value is associated with a block and
+     * encodes the shard which owns the block and the
+     * index of the block within the shard.
+     */
+    private static long owner(int shardId, int blockIndex) {
+        return ((long) shardId << Integer.SIZE) | blockIndex;
+    }
+
+    /**
+     * Decodes the shard index from an owner.
+     */
+    private static int ownerShard(long owner) {
+        return (int) (owner >>> Integer.SIZE);
+    }
+
+    /**
+     * Decodes the local block index from an owner.
+     */
+    private static int ownerBlock(long owner) {
+        return (int) owner;
     }
 
     /**
@@ -415,10 +467,6 @@ public final class ShardedBinaryLongMap {
                 tailBase,
                 tailOwner
             );
-        }
-
-        static long owner(int shardId, int blockIndex) {
-            return ((long) shardId << Integer.SIZE) | blockIndex;
         }
     }
 
@@ -740,6 +788,21 @@ public final class ShardedBinaryLongMap {
          */
         static int indexInChunk(int localIndex) {
             return localIndex & (KEYS_PER_CHUNK - 1);
+        }
+
+        /**
+         * Returns a copy of the key associated with the given value.
+         */
+        byte[] copyKey(int localIndex) {
+            var chunkIndex = chunkIndex(localIndex);
+            var indexInChunk = indexInChunk(localIndex);
+            var chunk = this.chunks[chunkIndex];
+
+            return Arrays.copyOfRange(
+                chunk.data,
+                chunk.offsets[indexInChunk],
+                chunk.offsets[indexInChunk + 1]
+            );
         }
     }
 

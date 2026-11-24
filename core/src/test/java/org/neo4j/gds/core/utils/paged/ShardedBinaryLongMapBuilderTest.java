@@ -180,6 +180,10 @@ class ShardedBinaryLongMapBuilderTest {
             byte[] key = key(i);
             assertThat(shard.getOrAdd(key, 0, key.length, fp)).as("re-add of key %d", i).isEqualTo(-i - 1L);
         }
+        for (int i = 0; i < keyCount; i++) {
+            byte[] key = key(i);
+            assertThat(shard.copyKey(i)).as("copy of key for value %d", i).isEqualTo(key);
+        }
     }
 
     @Test
