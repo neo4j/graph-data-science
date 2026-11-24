@@ -38,8 +38,8 @@ import org.neo4j.gds.similarity.FilteringParameters;
 import org.neo4j.gds.similarity.filtering.NodeFilter;
 import org.neo4j.gds.similarity.filtering.NodeIdNodeFilter;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarity;
-import org.neo4j.gds.similarity.nodesim.NodeSimilarityMetric;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityParameters;
+import org.neo4j.gds.similarity.nodesim.NodeSimilaritySpec;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Set;
@@ -299,7 +299,7 @@ class FilteredNodeSimilarityTest {
     ) {
         return new NodeSimilarityParameters(
             new Concurrency(value),
-            NodeSimilarityMetric.JACCARD,
+            NodeSimilaritySpec.JACCARD,
             1,
             Integer.MAX_VALUE,
             normalizedK,

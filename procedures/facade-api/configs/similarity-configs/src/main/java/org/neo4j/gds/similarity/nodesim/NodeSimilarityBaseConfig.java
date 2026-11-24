@@ -55,8 +55,8 @@ public interface NodeSimilarityBaseConfig extends AlgoBaseConfig, RelationshipWe
 
     @Configuration.ConvertWith(method = "org.neo4j.gds.similarity.nodesim.NodeSimilarityMetricParser#parse")
     @Configuration.ToMapValue("org.neo4j.gds.similarity.nodesim.NodeSimilarityMetricParser#toString")
-    default NodeSimilarityMetric similarityMetric() {
-        return NodeSimilarityMetric.JACCARD;
+    default NodeSimilaritySpec similarityMetric() {
+        return NodeSimilaritySpec.JACCARD;
     }
 
     @Configuration.IntegerRange(min = 1)

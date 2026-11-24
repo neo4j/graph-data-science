@@ -27,7 +27,7 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 @Parameters
 public record NodeSimilarityParameters(
     Concurrency concurrency,
-    NodeSimilarityMetric metric,
+    NodeSimilaritySpec metricSpec,
     int degreeCutoff,
     int upperDegreeCutoff,
     int normalizedK,

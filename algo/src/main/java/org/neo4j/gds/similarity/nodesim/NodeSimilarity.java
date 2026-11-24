@@ -89,7 +89,10 @@ public class NodeSimilarity implements Algorithm<NodeSimilarityResult> {
         this.targetNodeFilter = targetNodeFilter;
         this.concurrency = parameters.concurrency();
         this.parameters = parameters;
-        this.similarityComputer = MetricSimilarityComputerFactory.create(parameters.metric(),parameters.similarityCutoff());
+        this.similarityComputer = MetricSimilarityComputerFactory.create(
+            parameters.metricSpec(),
+            parameters.similarityCutoff()
+        );
         this.sourceNodes = new BitSet(graph.nodeCount());
         this.targetNodes = new BitSet(graph.nodeCount());
         this.weighted = this.parameters.hasRelationshipWeightProperty();

@@ -43,7 +43,7 @@ class NodeSimilarityTerminationTest {
             {
                 var parameters = new NodeSimilarityParameters(
                     new Concurrency(1),
-                    NodeSimilarityMetric.JACCARD,
+                    NodeSimilaritySpec.JACCARD,
                     1,
                     Integer.MAX_VALUE,
                     10,

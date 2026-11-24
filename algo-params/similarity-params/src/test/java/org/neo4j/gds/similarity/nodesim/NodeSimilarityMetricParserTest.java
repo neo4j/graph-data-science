@@ -41,16 +41,17 @@ class NodeSimilarityMetricParserTest {
 
     static Stream<Arguments> metrics() {
         return Stream.of(
-            arguments("CosiNe",NodeSimilarityMetric.COSINE),
-            arguments("jaccard",NodeSimilarityMetric.JACCARD),
-            arguments("OVERLAP",NodeSimilarityMetric.OVERLAP)
+            arguments("CosiNe", NodeSimilarityMetric.COSINE, NodeSimilaritySpec.COSINE),
+            arguments("jaccard",NodeSimilarityMetric.JACCARD,NodeSimilaritySpec.JACCARD),
+            arguments("OVERLAP",NodeSimilarityMetric.OVERLAP,NodeSimilaritySpec.OVERLAP)
         );
     }
 
     @ParameterizedTest
     @MethodSource("metrics")
-    void shouldParseCorrectly(String input, NodeSimilarityMetric expected) {
+    void shouldParseCorrectly(String input, NodeSimilarityMetric expected,Class<?> expectedClass) {
         var metric = NodeSimilarityMetricParser.parse(input);
-        assertThat(metric).isEqualTo(expected);
+        assertThat(metric.getClass()).isEqualTo(expectedClass);
+        assertThat(metric.metric()).isEqualTo(expected);
     }
 }

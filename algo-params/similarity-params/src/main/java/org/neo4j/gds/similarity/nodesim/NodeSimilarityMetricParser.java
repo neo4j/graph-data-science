@@ -25,9 +25,9 @@ import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
 public interface NodeSimilarityMetricParser {
 
-    static NodeSimilarityMetric parse(Object userInput) {
-        if (userInput instanceof  NodeSimilarityMetric ){
-            return (NodeSimilarityMetric) userInput;
+    static NodeSimilaritySpec parse(Object userInput) {
+        if (userInput instanceof  NodeSimilaritySpec ){
+            return (NodeSimilaritySpec) userInput;
         }
         else if (userInput instanceof String) {
             return valueOf((String) userInput);
@@ -38,19 +38,19 @@ public interface NodeSimilarityMetricParser {
     }
 
 
-    private static NodeSimilarityMetric valueOf(String userInput) {
+    private static NodeSimilaritySpec valueOf(String userInput) {
         String userInputInCaps = userInput.toUpperCase(Locale.ROOT);
         return switch (userInputInCaps) {
-            case "JACCARD" -> NodeSimilarityMetric.JACCARD;
-            case "OVERLAP" -> NodeSimilarityMetric.OVERLAP;
-            case "COSINE" -> NodeSimilarityMetric.COSINE;
+            case "JACCARD" -> NodeSimilaritySpec.JACCARD;
+            case "OVERLAP" -> NodeSimilaritySpec.OVERLAP;
+            case "COSINE" -> NodeSimilaritySpec.COSINE;
             default ->
                 throw new IllegalArgumentException(userInput + " is not a valid metric. Available metrics include Jaccard and Overlap");
         };
     }
 
-    static String toString(NodeSimilarityMetric metric) {
-        return metric.toString();
+    static String toString(NodeSimilaritySpec spec) {
+        return spec.toString();
     }
 
 }

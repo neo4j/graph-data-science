@@ -30,10 +30,10 @@ import org.neo4j.gds.TestGraph;
 import org.neo4j.gds.TestProgressTrackerHelper;
 import org.neo4j.gds.api.Graph;
 import org.neo4j.gds.core.concurrency.Concurrency;
-import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.similarity.SimilarityGraphBuilder;
 import org.neo4j.gds.similarity.SimilarityResult;
 import org.neo4j.gds.similarity.filtering.NodeFilter;
@@ -262,7 +262,7 @@ final class NodeSimilarityTest {
 
         var parameters = new NodeSimilarityParameters(
             new Concurrency(concurrency),
-            NodeSimilarityMetric.JACCARD,
+            NodeSimilaritySpec.JACCARD,
             1,
             Integer.MAX_VALUE,
             10,
@@ -295,7 +295,7 @@ final class NodeSimilarityTest {
 
         var parameters = new NodeSimilarityParameters(
             new Concurrency(concurrency),
-            NodeSimilarityMetric.JACCARD,
+            NodeSimilaritySpec.JACCARD,
             1,
             Integer.MAX_VALUE,
             10,
@@ -327,7 +327,7 @@ final class NodeSimilarityTest {
 
         var parameters = new NodeSimilarityParameters(
             new Concurrency(concurrency),
-            NodeSimilarityMetric.JACCARD,
+            NodeSimilaritySpec.JACCARD,
             1,
             Integer.MAX_VALUE,
             10,
@@ -360,7 +360,7 @@ final class NodeSimilarityTest {
 
         var parameters = new NodeSimilarityParameters(
             new Concurrency(concurrency),
-            NodeSimilarityMetric.JACCARD,
+            NodeSimilaritySpec.JACCARD,
             1,
             Integer.MAX_VALUE,
             10,
@@ -408,7 +408,7 @@ final class NodeSimilarityTest {
 
         var parameters = new NodeSimilarityParameters(
             new Concurrency(concurrency),
-            NodeSimilarityMetric.JACCARD,
+            NodeSimilaritySpec.JACCARD,
             1,
             Integer.MAX_VALUE,
             1,
@@ -441,7 +441,7 @@ final class NodeSimilarityTest {
 
         var parameters = new NodeSimilarityParameters(
             new Concurrency(concurrency),
-            NodeSimilarityMetric.JACCARD,
+            NodeSimilaritySpec.JACCARD,
             1,
             Integer.MAX_VALUE,
             -1,
@@ -499,7 +499,7 @@ final class NodeSimilarityTest {
 
         var parameters = new NodeSimilarityParameters(
             new Concurrency(concurrency),
-            NodeSimilarityMetric.JACCARD,
+            NodeSimilaritySpec.JACCARD,
             1,
             Integer.MAX_VALUE,
             10,
@@ -535,7 +535,7 @@ final class NodeSimilarityTest {
 
         var parameters = new NodeSimilarityParameters(
             new Concurrency(concurrency),
-            NodeSimilarityMetric.JACCARD,
+            NodeSimilaritySpec.JACCARD,
             2,
             Integer.MAX_VALUE,
             10,
@@ -569,7 +569,7 @@ final class NodeSimilarityTest {
     void shouldComputeForUndirectedGraphs(int concurrency) {
         var parameters = new NodeSimilarityParameters(
             new Concurrency(concurrency),
-            NodeSimilarityMetric.JACCARD,
+            NodeSimilaritySpec.JACCARD,
             1,
             Integer.MAX_VALUE,
             10,
@@ -595,7 +595,7 @@ final class NodeSimilarityTest {
     void shouldComputeForUnionGraphs() {
         var parameters = new NodeSimilarityParameters(
             new Concurrency(1),
-            NodeSimilarityMetric.JACCARD,
+            NodeSimilaritySpec.JACCARD,
             1,
             Integer.MAX_VALUE,
             10,
@@ -632,7 +632,7 @@ final class NodeSimilarityTest {
 
         var parameters = new NodeSimilarityParameters(
             new Concurrency(concurrency),
-            NodeSimilarityMetric.JACCARD,
+            NodeSimilaritySpec.JACCARD,
             1,
             Integer.MAX_VALUE,
             10,
@@ -702,7 +702,7 @@ final class NodeSimilarityTest {
 
         var parameters = new NodeSimilarityParameters(
             new Concurrency(concurrency),
-            NodeSimilarityMetric.JACCARD,
+            NodeSimilaritySpec.JACCARD,
             1,
             Integer.MAX_VALUE,
             100,
@@ -762,7 +762,7 @@ final class NodeSimilarityTest {
 
         var parameters = new NodeSimilarityParameters(
             new Concurrency(concurrency),
-            NodeSimilarityMetric.JACCARD,
+            NodeSimilaritySpec.JACCARD,
             1,
             Integer.MAX_VALUE,
             10,
@@ -802,7 +802,7 @@ final class NodeSimilarityTest {
 
         var parameters = new NodeSimilarityParameters(
             new Concurrency(concurrency),
-            NodeSimilarityMetric.JACCARD,
+            NodeSimilaritySpec.JACCARD,
             1,
             Integer.MAX_VALUE,
             10,
@@ -833,7 +833,7 @@ final class NodeSimilarityTest {
 
         var params = new NodeSimilarityParameters(
             new Concurrency(4),
-            NodeSimilarityMetric.JACCARD,
+            NodeSimilaritySpec.JACCARD,
             1,
             Integer.MAX_VALUE,
             10,
@@ -881,7 +881,7 @@ final class NodeSimilarityTest {
 
         var params = new NodeSimilarityParameters(
             new Concurrency(4),
-            NodeSimilarityMetric.JACCARD,
+            NodeSimilaritySpec.JACCARD,
             1,
             Integer.MAX_VALUE,
             0,
@@ -933,7 +933,7 @@ final class NodeSimilarityTest {
 
         var params = new NodeSimilarityParameters(
             new Concurrency(4),
-            NodeSimilarityMetric.JACCARD,
+            NodeSimilaritySpec.JACCARD,
             1,
             Integer.MAX_VALUE,
             10,
@@ -1009,7 +1009,7 @@ final class NodeSimilarityTest {
 
         var parameters1 = new NodeSimilarityParameters(
             new Concurrency(1),
-            NodeSimilarityMetric.OVERLAP,
+            NodeSimilaritySpec.OVERLAP,
             1,
             Integer.MAX_VALUE,
             10,
@@ -1036,7 +1036,7 @@ final class NodeSimilarityTest {
 
         var parameters2 = new NodeSimilarityParameters(
             new Concurrency(1),
-            NodeSimilarityMetric.OVERLAP,
+            NodeSimilaritySpec.OVERLAP,
             1,
             Integer.MAX_VALUE,
             10,
@@ -1096,7 +1096,7 @@ final class NodeSimilarityTest {
     void shouldWorkForAllDegreeBoundsCombinations(int lowBound, int upperBound, String... expectedOutput) {
         var parameters = new NodeSimilarityParameters(
             new Concurrency(4),
-            NodeSimilarityMetric.JACCARD,
+            NodeSimilaritySpec.JACCARD,
             lowBound,
             upperBound,
             10,

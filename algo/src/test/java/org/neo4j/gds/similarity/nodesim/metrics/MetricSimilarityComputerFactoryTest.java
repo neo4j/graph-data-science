@@ -22,7 +22,7 @@ package org.neo4j.gds.similarity.nodesim.metrics;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.neo4j.gds.similarity.nodesim.NodeSimilarityMetric;
+import org.neo4j.gds.similarity.nodesim.NodeSimilaritySpec;
 
 import java.util.stream.Stream;
 
@@ -33,15 +33,15 @@ class MetricSimilarityComputerFactoryTest {
 
     static Stream<Arguments> metrics() {
         return Stream.of(
-            arguments( NodeSimilarityMetric.COSINE,  CosineSimilarityComputer.class),
-            arguments(NodeSimilarityMetric.JACCARD, JaccardSimilarityComputer.class),
-            arguments(NodeSimilarityMetric.OVERLAP, OverlapSimilarityComputer.class)
+            arguments( NodeSimilaritySpec.COSINE,  CosineSimilarityComputer.class),
+            arguments(NodeSimilaritySpec.JACCARD, JaccardSimilarityComputer.class),
+            arguments(NodeSimilaritySpec.OVERLAP, OverlapSimilarityComputer.class)
         );
     }
 
     @ParameterizedTest
     @MethodSource("metrics")
-    void shouldCreateCorrectly(NodeSimilarityMetric metric,Class<?> expected) {
+    void shouldCreateCorrectly(NodeSimilaritySpec metric,Class<?> expected) {
 
 
         var computer = MetricSimilarityComputerFactory.create(

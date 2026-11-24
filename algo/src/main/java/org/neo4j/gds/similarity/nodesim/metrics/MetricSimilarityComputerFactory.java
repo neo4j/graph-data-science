@@ -20,18 +20,19 @@
 package org.neo4j.gds.similarity.nodesim.metrics;
 
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityMetric;
+import org.neo4j.gds.similarity.nodesim.NodeSimilaritySpec;
 
 public final class MetricSimilarityComputerFactory {
 
     private MetricSimilarityComputerFactory() {}
 
-    public static MetricSimilarityComputer create(NodeSimilarityMetric metric, double cutoff){
+    public static MetricSimilarityComputer create(NodeSimilaritySpec spec, double cutoff){
 
-        if (metric == NodeSimilarityMetric.OVERLAP){
+        if (spec.metric() == NodeSimilarityMetric.OVERLAP){
             return new OverlapSimilarityComputer(cutoff);
-        }else if (metric == NodeSimilarityMetric.JACCARD){
+        }else if (spec.metric()  == NodeSimilarityMetric.JACCARD){
             return  new JaccardSimilarityComputer(cutoff);
-        }else if (metric == NodeSimilarityMetric.COSINE){
+        }else if (spec.metric()  == NodeSimilarityMetric.COSINE){
             return new CosineSimilarityComputer(cutoff);
         }
 
