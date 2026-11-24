@@ -319,6 +319,7 @@ public final class ShardedBinaryLongMap {
          * @param key binary key to add
          * @return intermediate value, or {@code -(intermediate value) - 1} if the key exists
          * @throws IllegalArgumentException if the key is empty or longer than {@link #MAX_KEY_LENGTH}
+         * @throws java.lang.IllegalStateException if called after build()
          */
         public long add(byte[] key) {
             return add(key, 0, key.length);
@@ -342,6 +343,7 @@ public final class ShardedBinaryLongMap {
          * @return intermediate value, or {@code -(intermediate value) - 1} if the key exists
          * @throws IndexOutOfBoundsException if offset and length are out of bounds of bytes
          * @throws IllegalArgumentException  if the key is empty or longer than {@link #MAX_KEY_LENGTH}
+         * @throws java.lang.IllegalStateException if called after build()
          */
         public long add(byte[] bytes, int offset, int length) {
             Objects.checkFromIndexSize(offset, length, bytes.length);
@@ -375,12 +377,19 @@ public final class ShardedBinaryLongMap {
             // 1. Count keys and blocks per shard
             for (int shardId = 0; shardId < shardCount; shardId++) {
                 var shard = this.shards[shardId];
-                int nextLocalIndex = shard.nextLocalIndex;
-
-                int localBlockCount = Math.ceilDiv(nextLocalIndex, BLOCK_SIZE);
-                blocksPerShard[shardId] = localBlockCount;
-                keyCount += nextLocalIndex;
-                blockCount += localBlockCount;
+                // Acquire each shard's monitor once to make all earlier writes visible
+                // and to update the sealed flag to reject new write operations.
+                synchronized (shard) {
+                    if (shard.sealed) {
+                        throw new IllegalStateException("build() called more than once");
+                    }
+                    shard.sealed = true;
+                    int nextLocalIndex = shard.nextLocalIndex;
+                    int localBlockCount = Math.ceilDiv(nextLocalIndex, BLOCK_SIZE);
+                    blocksPerShard[shardId] = localBlockCount;
+                    keyCount += nextLocalIndex;
+                    blockCount += localBlockCount;
+                }
             }
             assert blockCount == this.nextBlockId.get();
 
@@ -494,6 +503,10 @@ public final class ShardedBinaryLongMap {
         private int[] blocks;
         // Local index assigned to the next new key.
         private int nextLocalIndex;
+        // A flag indicating that the build process started and the shard is sealed.
+        // Write operations on a sealed shard are not allowed and lead to an exception.
+        // Guarded by the shard's monitor and is set once in build().
+        private boolean sealed;
 
         Shard(AtomicInteger nextBlockId) {
             this.nextBlockId = nextBlockId;
@@ -519,6 +532,9 @@ public final class ShardedBinaryLongMap {
          * @return intermediate value, or {@code -(intermediate value) - 1} if present
          */
         synchronized long getOrAdd(byte[] bytes, int offset, int length, int fp) {
+            if (sealed) {
+                throw new IllegalStateException("Cannot add keys after build() was called");
+            }
             // make space if needed
             if (size + 1 > TABLE_GROWTH_THRESHOLD * this.slots.length) {
                 this.slots = growSlots(this.slots);

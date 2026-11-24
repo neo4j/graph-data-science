@@ -30,11 +30,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.neo4j.gds.core.utils.paged.ShardedBinaryLongMap.BLOCK_SIZE;
 
 /**
  * Tests the intermediate values returned by {@link ShardedBinaryLongMap.Builder#add(byte[], int, int)},
- * independent of {@link ShardedBinaryLongMap.Builder#build()}.
+ * independent of {@link ShardedBinaryLongMap.Builder#build()}, and the builder's lifecycle around build:
+ * no adds and no second build after it.
  * <p>
  * The k-th key added to a shard gets {@code blocks[k / BLOCK_SIZE] * BLOCK_SIZE + k % BLOCK_SIZE},
  * where {@code blocks} holds the global block ids the shard reserved, in order.
@@ -242,6 +244,35 @@ class ShardedBinaryLongMapBuilderTest {
             intermediates[k] = intermediate;
         }
         assertValidIntermediates(shardBits, intermediates);
+    }
+
+    /**
+     * After build, the builder rejects all adds, new and existing keys alike,
+     * so the built map can never change.
+     */
+    @Test
+    void addAfterBuildThrows() {
+        var builder = ShardedBinaryLongMap.builder();
+        builder.add(bytes("foo"));
+        var map = builder.build();
+
+        assertThatThrownBy(() -> builder.add(bytes("bar"))).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> builder.add(bytes("foo"))).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> builder.add(bytes("xxbaryy"), 2, 3)).isInstanceOf(IllegalStateException.class);
+
+        // the rejected adds left the map unchanged
+        assertThat(map.size()).isEqualTo(1);
+        assertThat(map.getValue(bytes("foo"))).isZero();
+        assertThat(map.getValue(bytes("bar"))).isEqualTo(ShardedBinaryLongMap.VALUE_NOT_FOUND);
+    }
+
+    @Test
+    void buildTwiceThrows() {
+        var builder = ShardedBinaryLongMap.builder();
+        builder.add(bytes("foo"));
+        builder.build();
+
+        assertThatThrownBy(builder::build).isInstanceOf(IllegalStateException.class);
     }
 
     /**
