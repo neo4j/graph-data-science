@@ -89,13 +89,21 @@ public final class ShardedBinaryLongMap {
         assert (KEYS_PER_CHUNK % BLOCK_SIZE == 0) : "KEYS_PER_CHUNK must be a multiple of BLOCK_SIZE";
     }
 
+    // The number of keys in the map.
     private final long size;
+    // Shards storing the keys.
     private final Shard[] shards;
+    // The hashing logic used to select the shard for a key.
     private final Hashing hashing;
+    // The base values for each block.
     private final long[] blockBase;
+    // The owner of block, encoded as (shardId << 32 | local block id).
     private final long[] fullOwner;
+    // The value after which only tail blocks follow.
     private final long tailStart;
+    // The vase values for each tail block.
     private final long[] tailBase;
+    // The owner of a tail block, encodes as (shardId << 32 | local block id).
     private final long[] tailOwner;
 
     private ShardedBinaryLongMap(
@@ -154,7 +162,16 @@ public final class ShardedBinaryLongMap {
         if (length == 0 || length > MAX_KEY_LENGTH) {
             return VALUE_NOT_FOUND;
         }
-        return VALUE_NOT_FOUND;
+
+        long hash = Hashing.hash(bytes, offset, length);
+        int shard = this.hashing.shard(hash);
+        int fp = this.hashing.fingerprint(hash);
+
+        long intermediateValue = this.shards[shard].get(bytes, offset, length, fp);
+
+        return intermediateValue != VALUE_NOT_FOUND
+            ? finalValue(intermediateValue)
+            : VALUE_NOT_FOUND;
     }
 
     /**
@@ -178,11 +195,7 @@ public final class ShardedBinaryLongMap {
      * @return function to map intermediate to final values
      */
     public LongUnaryOperator valueMapper() {
-        return v -> {
-            int blockIndex = blockIndex(v);
-            int indexInBlock = indexInBlock(v);
-            return this.blockBase[blockIndex] + indexInBlock;
-        };
+        return this::finalValue;
     }
 
     /**
@@ -192,6 +205,15 @@ public final class ShardedBinaryLongMap {
      */
     public static Builder builder() {
         return new Builder(DEFAULT_SHARD_BITS);
+    }
+
+    /**
+     * Maps the given intermediate value to its final value.
+     */
+    private long finalValue(long intermediateValue) {
+        int blockIndex = blockIndex(intermediateValue);
+        int indexInBlock = indexInBlock(intermediateValue);
+        return this.blockBase[blockIndex] + indexInBlock;
     }
 
     /**
@@ -453,11 +475,11 @@ public final class ShardedBinaryLongMap {
             if (size + 1 > TABLE_GROWTH_THRESHOLD * this.slots.length) {
                 this.slots = growSlots(this.slots);
             }
+            long[] slots = this.slots;
+            int slot = home(fp, slots.length);
             // linear probing
-            int slot = home(fp, this.slots.length);
             while (true) {
-                long word = this.slots[slot];
-
+                long word = slots[slot];
                 // case 1: empty slot
                 if (word == 0) {
                     int localIndex = appendKey(bytes, offset, length);
@@ -472,8 +494,44 @@ public final class ShardedBinaryLongMap {
                         return -intermediateValue(localIndex) - 1;
                     }
                 }
+                // advance
+                slot = nextIndex(slot, slots.length);
+            }
+        }
 
-                slot = nextIndex(slot, this.slots.length);
+        /**
+         * Looks up the given key within the shard.
+         * If the key is present, its intermediate value is returned.
+         * If the key is absent, {@code VALUE_NOT_FOUND} is returned.
+         * <p>
+         * Must only be called on a built map; safe for concurrent
+         * readers since the shard is no longer modified.
+         *
+         * @param bytes  bytes containing the key
+         * @param offset key offset within bytes
+         * @param length key length
+         * @param fp     fingerprint of the key
+         * @return intermediate value, or {@code VALUE_NOT_FOUND} if absent
+         */
+        long get(byte[] bytes, int offset, int length, int fp) {
+            long[] slots = this.slots;
+            int slot = home(fp, slots.length);
+            // linear probing
+            while (true) {
+                long word = slots[slot];
+                // case 1: empty slot
+                if (word == 0) {
+                    return VALUE_NOT_FOUND;
+                }
+                // case 2: same fingerprint (candidate)
+                if (fp(word) == fp) {
+                    int localIndex = localIndex(word);
+                    if (keyEquals(localIndex, bytes, offset, length)) {
+                        return intermediateValue(localIndex);
+                    }
+                }
+                // advance
+                slot = nextIndex(slot, slots.length);
             }
         }
 
