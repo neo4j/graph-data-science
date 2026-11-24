@@ -185,7 +185,7 @@ class FilteredNodeSimilarityTest {
         //This can occur in practice
         var gdl = GdlFactory.of("(a)-[:R]->(b)<-[:R]-(c)").build().getUnion();
         var params = mock(NodeSimilarityParameters.class);
-        when(params.metric()).thenReturn(NodeSimilarityMetric.JACCARD);
+        when(params.metricSpec()).thenReturn(NodeSimilaritySpec.JACCARD);
         when(params.computeToStream()).thenReturn(true);
         when(params.normalizedN()).thenReturn(1);
         when(params.hasTopN()).thenReturn(true);
@@ -217,7 +217,7 @@ class FilteredNodeSimilarityTest {
         //This situation cannot occur in practice
         var gdl = GdlFactory.of("(a)-[:R]->(b)<-[:R]-(c)").build().getUnion();
         var params = mock(NodeSimilarityParameters.class);
-        when(params.metric()).thenReturn(NodeSimilarityMetric.JACCARD);
+        when(params.metricSpec()).thenReturn(NodeSimilaritySpec.JACCARD);
         when(params.computeToStream()).thenReturn(true);
         when(params.normalizedN()).thenReturn(1);
         when(params.hasTopN()).thenReturn(true);
