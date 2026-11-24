@@ -34,6 +34,22 @@ public final class OverlapSimilarityComputer implements MetricSimilarityComputer
     }
 
     @Override
+    public double[] computePairSimilarity(long[] vector1, long[] vector2, double[] buffer) {
+        var commonSimilarity = computeSimilarity(vector1,vector2);
+        buffer[0] = commonSimilarity;
+        buffer[1] = commonSimilarity;
+        return buffer;
+    }
+
+    @Override
+    public double[] computeWeightedPairSimilarity(long[] vector1, long[] vector2, double[] weights1, double[] weights2, double[] buffer) {
+        var commonSimilarity = computeWeightedSimilarity(vector1, vector2, weights1, weights2);
+        buffer[0] = commonSimilarity;
+        buffer[1] = commonSimilarity;
+        return buffer;
+    }
+
+    @Override
     public double computeWeightedSimilarity(long[] vector1, long[] vector2, double[] weights1, double[] weights2) {
         return OverlapSimilarity.computeWeightedSimilarity(vector1, vector2, weights1, weights2, similarityCutoff);
     }

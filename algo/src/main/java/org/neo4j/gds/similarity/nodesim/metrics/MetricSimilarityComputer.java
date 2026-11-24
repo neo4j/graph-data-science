@@ -22,7 +22,9 @@ package org.neo4j.gds.similarity.nodesim.metrics;
 public interface MetricSimilarityComputer {
 
     double computeSimilarity(long[] vector1, long[] vector2);
+    double[] computePairSimilarity(long[] vector1, long[] vector2,double[] buffer);
 
     double computeWeightedSimilarity(long[] vector1, long[] vector2, double[] weights1, double[] weights2);
+    double[] computeWeightedPairSimilarity(long[] vector1, long[] vector2, double[] weights1, double[] weights2,double[] buffer);
 
 }

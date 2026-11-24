@@ -144,4 +144,36 @@ class CosineSimilarityComputerTest {
         assertThat(similarity).isCloseTo(0.4378842976395471, Offset.offset(1e-15));
     }
 
+    @Test
+    void shouldComputePairDifferences(){
+        var vector1 = new long[]{1, 3, 4};
+        var vector2 = new long[]{1, 5};
+        var computer = new CosineSimilarityComputer(1.0E-42);
+        var buffer = new double[2];
+        var pairSimilarity = computer.computePairSimilarity(vector1,vector2, buffer);
+        assertThat(pairSimilarity[0]).isEqualTo(pairSimilarity[1]);
+        assertThat(pairSimilarity[0]).isCloseTo(0.40824829046386296, Offset.offset(1e-6));
+        var pairSimilarity1 = computer.computePairSimilarity(vector1,vector1, buffer);
+        assertThat(pairSimilarity1[0]).isEqualTo(pairSimilarity1[1]);
+        assertThat(pairSimilarity1[0]).isCloseTo(1.0, Offset.offset(1e-6));
+        assertThat(pairSimilarity).isEqualTo(pairSimilarity1);
+    }
+
+    @Test
+    void shouldComputeWeightedPairSimilarityAndReusePairBuffer() {
+        var vector1 = new long[]{0, 1, 2, 4, 6};
+        var weights1 = new double[]{0.5, 0.2, 0.6, 0.8, 1.0};
+        var vector2 = new long[]{0, 1, 2, 3, 5, 6, 7};
+        var weights2 = new double[]{1.3, 0.9, 0.2, 4.2, 1.0, 2.0, 3.0};
+        var computer = new CosineSimilarityComputer(0.3);
+        var buffer = new double[2];
+        var pairSimilarity = computer.computeWeightedPairSimilarity(vector1, vector2, weights1, weights2, buffer);
+
+        assertThat(pairSimilarity[0]).isCloseTo(0.33344, Offset.offset(1e-5));
+        assertThat(pairSimilarity[1]).isEqualTo(pairSimilarity[0]);
+
+        var unweightedPairSimilarity = computer.computePairSimilarity(vector1, vector2,buffer);
+        assertThat(unweightedPairSimilarity[1]).isEqualTo(unweightedPairSimilarity[0]);
+    }
+
 }
