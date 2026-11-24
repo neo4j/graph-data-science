@@ -186,6 +186,18 @@ class ShardedBinaryLongMapBuilderTest {
             byte[] key = key(i);
             assertThat(shard.copyKey(i)).as("copy of key for value %d", i).isEqualTo(key);
         }
+        for (int i = 0; i < keyCount; i++) {
+            byte[] key = key(i);
+            assertThat(shard.get(key, 0, key.length, fp)).as("get of key %d", i).isEqualTo(i);
+        }
+
+        // Absent keys with the same fingerprint walk the whole cluster and must not
+        // match any stored key: neither a new key of the same shape, nor a prefix
+        // of all stored keys, which differs only in length.
+        byte[] absent = key(keyCount);
+        assertThat(shard.get(absent, 0, absent.length, fp)).isEqualTo(ShardedBinaryLongMap.VALUE_NOT_FOUND);
+        byte[] prefix = bytes("node-");
+        assertThat(shard.get(prefix, 0, prefix.length, fp)).isEqualTo(ShardedBinaryLongMap.VALUE_NOT_FOUND);
     }
 
     @Test
