@@ -281,15 +281,22 @@ public class NodeSimilarity implements Algorithm<NodeSimilarityResult> {
             ? SimilarityResult.DESCENDING
             : SimilarityResult.ASCENDING;
         var topKMap = new TopKMap(neighbors.size(), sourceNodes, Math.abs(parameters.normalizedK()), comparator);
-
+        double[] buffer = new double[2]; //this is used with concurrency 1 so its fine to define once
         loggableAndTerminableSourceNodeStream()
             .forEach(sourceNodeId -> {
                 if (sourceNodeFilter.equals(NodeFilter.ALLOW_EVERYTHING) && targetNodes.equals(NodeFilter.ALLOW_EVERYTHING)) {
                     targetNodesStream.apply(components.applyAsLong(sourceNodeId), sourceNodeId + 1)
-                        .forEach(targetNodeId -> computeSimilarityFor(sourceNodeId, targetNodeId,
+                        .forEach(targetNodeId -> computePairSimilarityFor(
+                            sourceNodeId,
+                            targetNodeId,
+                            buffer,
                             (source, target, similarity) -> {
-                                topKMap.put(source, target, similarity);
-                                topKMap.put(target, source, similarity);
+                                if (!Double.isNaN(similarity[0])) { //put the nan-check inside
+                                    topKMap.put(source, target, similarity[0]);
+                                }
+                                if (!Double.isNaN(similarity[1])) { //put the nan-check inside
+                                    topKMap.put(target, source, similarity[1]);
+                                }
                             }
                         ));
                 } else {
@@ -334,13 +341,29 @@ public class NodeSimilarity implements Algorithm<NodeSimilarityResult> {
 
     private Stream<SimilarityResult> computeTopN() {
         progressTracker.beginSubTask(calculateWorkload());
-
+        /*
+         *  this one:
+         *  case-2: S filtered ==> add to  topN  for each (s,t) pair  where s in S, t in T
+         *    if a,b belong to S,T both: we add both (a,b) and (b,a)
+         *  case-1: S unfiltered ==> add top topN
+         *          for each (s,t) where s in n, t in T and t > s
+         *   if a,b belong both to T, we only add one of (a,b) or (b,a)
+         *
+         */
         var topNList = new TopNList(parameters.normalizedN());
+        var buffer = new double[2]; //this is used with concurrency 1 so its fine to define once
         loggableAndTerminableSourceNodeStream()
             .forEach(sourceNodeId -> {
                 if (sourceNodeFilter.equals(NodeFilter.ALLOW_EVERYTHING) && targetNodes.equals(NodeFilter.ALLOW_EVERYTHING)) {
                     targetNodesStream.apply(components.applyAsLong(sourceNodeId), sourceNodeId + 1)
-                        .forEach(targetNodeId -> computeSimilarityFor(sourceNodeId, targetNodeId, topNList::add));
+                        .forEach(targetNodeId -> {
+                            computePairSimilarityFor(sourceNodeId, targetNodeId, buffer,
+                                (a,b,c)->{
+                                    if (!Double.isNaN(c[0])) { //This case cannot happen in practice according to topN
+                                        topNList.add(a,b,c[0]);
+                                    }
+                                });
+                        });
                 } else {
                     targetNodesStream.apply(components.applyAsLong(sourceNodeId), 0L)
                         .filter(targetNodeId -> sourceNodeId != targetNodeId)
@@ -413,6 +436,31 @@ public class NodeSimilarity implements Algorithm<NodeSimilarityResult> {
         void accept(long sourceNodeId, long targetNodeId, double similarity);
     }
 
+    //This guy is only used for topk update with `conc=1`
+    interface SimilarityPairConsumer {
+        void accept(long sourceNodeId, long targetNodeId, double[] similarity);
+    }
+
+    private void computePairSimilarityFor(long sourceNodeId, long targetNodeId, double[] buffer, SimilarityPairConsumer consumer) {
+        double[] similarity;
+        var sourceNodeNeighbors = neighbors.get(sourceNodeId);
+        var targetNodeNeighbors = neighbors.get(targetNodeId);
+        if (weighted) {
+            similarity = computeWeightedPairSimilarity(
+                sourceNodeNeighbors,
+                targetNodeNeighbors,
+                weights.get(sourceNodeId),
+                weights.get(targetNodeId),
+                buffer
+            );
+        } else {
+            similarity = computeSimilarity(sourceNodeNeighbors, targetNodeNeighbors,buffer);
+        }
+
+        consumer.accept(sourceNodeId, targetNodeId, similarity);
+
+    }
+
     private void computeSimilarityFor(long sourceNodeId, long targetNodeId, SimilarityConsumer consumer) {
         double similarity;
         var sourceNodeNeighbors = neighbors.get(sourceNodeId);
@@ -450,6 +498,31 @@ public class NodeSimilarity implements Algorithm<NodeSimilarityResult> {
         progressTracker.onProgress();
         return similarity;
     }
+
+    private double[] computeWeightedPairSimilarity(
+        long[] sourceNodeNeighbors,
+        long[] targetNodeNeighbors,
+        double[] sourceNodeWeights,
+        double[] targetNodeWeights,
+        double[] buffer
+    ) {
+        var similarity = similarityComputer.computeWeightedPairSimilarity(
+            sourceNodeNeighbors,
+            targetNodeNeighbors,
+            sourceNodeWeights,
+            targetNodeWeights,
+            buffer
+        );
+        progressTracker.onProgress();
+        return similarity;
+    }
+
+    private double[] computeSimilarity(long[] sourceNodeNeighbors, long[] targetNodeNeighbors, double[] buffer) {
+        var similarity = similarityComputer.computePairSimilarity(sourceNodeNeighbors, targetNodeNeighbors,buffer);
+        progressTracker.onProgress();
+        return similarity;
+    }
+
 
     private LongStream checkProgress(LongStream stream) {
         return stream.peek(node -> {
