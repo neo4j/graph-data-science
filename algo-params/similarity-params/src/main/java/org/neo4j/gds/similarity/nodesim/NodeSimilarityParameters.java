@@ -38,11 +38,11 @@ public record NodeSimilarityParameters(
     boolean useComponents,
     @Nullable String componentProperty
 )  implements AlgorithmParameters {
-    boolean hasTopK() {
+    public boolean hasTopK() {
         return normalizedK != 0;
     }
 
-    boolean hasTopN() {
+    public boolean hasTopN() {
         return normalizedN != 0;
     }
 
