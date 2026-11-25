@@ -43,7 +43,7 @@ public interface NodeSimilarityMetricParser {
         if (userInput.size() != 1) {
             throw new IllegalArgumentException("Expected a single key in the `similarityMetric` map");
         }
-        var entry = userInput.entrySet().iterator().next();
+        var entry = userInput.entrySet().iterator().next(); //todo: what?
         if (!(entry.getKey() instanceof String metricName)) {
             throw new IllegalArgumentException("Expected a string as metric name in the `similarityMetric` map");
         }
@@ -106,7 +106,7 @@ public interface NodeSimilarityMetricParser {
             case JACCARD -> NodeSimilaritySpec.JACCARD;
             case OVERLAP -> NodeSimilaritySpec.OVERLAP;
             case COSINE -> NodeSimilaritySpec.COSINE;
-            case TVERSKY_INDEX -> new TverskyIndexSpec(0.5, 0.5);
+            case TVERSKY_INDEX -> throw new IllegalArgumentException("Tversky index requires `alpha` and `beta` to be specified");
         };
     }
 

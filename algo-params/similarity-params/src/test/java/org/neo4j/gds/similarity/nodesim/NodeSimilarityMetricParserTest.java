@@ -49,12 +49,6 @@ class NodeSimilarityMetricParserTest {
     }
 
     @Test
-    void shouldParseDefaultTverskyMetric() {
-        assertThat(NodeSimilarityMetricParser.parse("tversky_index").toString())
-            .isEqualTo("TVERSKY_INDEX{alpha: 0.5, beta: 0.5}");
-    }
-
-    @Test
     void shouldParseTverskyParametersUsingNumberValues() {
         var input = Map.of("tversky_index", Map.of("alpha", 1L, "beta", 0.25F));
 
@@ -164,7 +158,7 @@ class NodeSimilarityMetricParserTest {
         var input = Map.of("tversky_index", Map.of("alpha", "0.2", "beta", 0.3));
         assertThatThrownBy(() -> NodeSimilarityMetricParser.parse(input))
             .isInstanceOf(IllegalArgumentException.class)
-            .hasMessage("Expected `alpha` and `beta` values to be numbers but were: String and Double respectively.");
+            .hasMessage("Expected `alpha` and `beta` values to be non-negative numbers but were: String and Double respectively.");
     }
 
     static Stream<Arguments> metrics() {
