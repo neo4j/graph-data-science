@@ -72,10 +72,10 @@ public interface NodeSimilarityMetricParser {
 
         var aValue = parameterValues.get("alpha");
         var bValue = parameterValues.get("beta");
-        if (!(aValue instanceof Number aNumber) || !(bValue instanceof Number bNumber)) {
+        if (!(aValue instanceof Number aNumber && aNumber.doubleValue() >= 0 && bValue instanceof Number bNumber && bNumber.doubleValue() >= 0)) {
             throw new IllegalArgumentException(
                 formatWithLocale(
-                    "Expected `alpha` and `beta` values to be numbers but were: %s and %s respectively.",
+                    "Expected `alpha` and `beta` values to be non-negative numbers but were: %s and %s respectively.",
                     typeName(aValue),
                     typeName(bValue)
                 )

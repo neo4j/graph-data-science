@@ -67,9 +67,10 @@ public class TverskySimilarityComputer implements MetricSimilarityComputer {
         throw new NotImplementedException("Tversky index does not support weighted relationship properties");
     }
 
-    private double similarity(double intersection, double difference1, double difference2) {
+    private double similarity(long intersection, long difference1, long difference2) {
+        // Only defined for alpha, beta >= 0
         double denominator = intersection + alpha * difference1 + beta * difference2;
-        return denominator == 0 ? 0 : intersection / denominator;
+        return intersection == 0 ? 0 : intersection / denominator;
     }
 
     private double applyCutoff(double similarity) {
