@@ -32,6 +32,7 @@ import org.neo4j.gds.extension.GdlExtension;
 import org.neo4j.gds.extension.GdlGraph;
 import org.neo4j.gds.extension.IdFunction;
 import org.neo4j.gds.extension.Inject;
+import org.neo4j.gds.gdl.GdlFactory;
 import org.neo4j.gds.progress.tracking.ProgressTracker;
 import org.neo4j.gds.similarity.FilteringParameters;
 import org.neo4j.gds.similarity.filtering.NodeFilter;
@@ -46,6 +47,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static org.neo4j.gds.assertj.Extractors.removingThreadId;
 import static org.neo4j.gds.compat.TestLog.INFO;
 
@@ -175,6 +178,69 @@ class FilteredNodeSimilarityTest {
             .count();
         assertThat(noOfResultsWithTargetNodeOutSideOfFilter).isGreaterThan(0);
     }
+
+    @ParameterizedTest
+    @ValueSource(ints = {1, 4})
+    void shouldReturnTargetNodesWithLowerIdOnTopK(int concurrency) {
+        //This can occur in practice
+        var gdl = GdlFactory.of("(a)-[:R]->(b)<-[:R]-(c)").build().getUnion();
+        var params = mock(NodeSimilarityParameters.class);
+        when(params.metric()).thenReturn(NodeSimilarityMetric.JACCARD);
+        when(params.computeToStream()).thenReturn(true);
+        when(params.normalizedN()).thenReturn(1);
+        when(params.hasTopN()).thenReturn(true);
+        when(params.hasTopK()).thenReturn(true);
+        when(params.normalizedK()).thenReturn(1);
+        when(params.concurrency()).thenReturn(new Concurrency(concurrency));
+        when(params.useComponents()).thenReturn(false);
+        when(params.degreeCutoff()).thenReturn(0);
+        when(params.upperDegreeCutoff()).thenReturn(100);
+        var filteredNodeSimilarity = new NodeSimilarity(
+            gdl,
+            params,
+            ProgressTracker.NULL_TRACKER,
+            NodeFilter.ALLOW_EVERYTHING,
+            value -> value==0,
+            TerminationFlag.RUNNING_TRUE
+        );
+
+        var result = filteredNodeSimilarity.compute();
+
+        //a is 0, c = 2
+        assertThat(result.streamResult().toList()).hasSize(1);
+
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {1, 4})
+    void shouldReturnTargetNodesWithLowerIdOnTopN(int concurrency) {
+        //This situation cannot occur in practice
+        var gdl = GdlFactory.of("(a)-[:R]->(b)<-[:R]-(c)").build().getUnion();
+        var params = mock(NodeSimilarityParameters.class);
+        when(params.metric()).thenReturn(NodeSimilarityMetric.JACCARD);
+        when(params.computeToStream()).thenReturn(true);
+        when(params.normalizedN()).thenReturn(1);
+        when(params.hasTopN()).thenReturn(true);
+        when(params.concurrency()).thenReturn(new Concurrency(concurrency));
+        when(params.useComponents()).thenReturn(false);
+        when(params.degreeCutoff()).thenReturn(0);
+        when(params.upperDegreeCutoff()).thenReturn(100);
+        var filteredNodeSimilarity = new NodeSimilarity(
+            gdl,
+            params,
+            ProgressTracker.NULL_TRACKER,
+            NodeFilter.ALLOW_EVERYTHING,
+            value -> value==0,
+            TerminationFlag.RUNNING_TRUE
+        );
+
+        var result = filteredNodeSimilarity.compute();
+        //a is 0, c = 2
+        assertThat(result.streamResult().toList()).hasSize(1);
+
+    }
+
+
 
     @ParameterizedTest
     @ValueSource(ints = {1, 2})

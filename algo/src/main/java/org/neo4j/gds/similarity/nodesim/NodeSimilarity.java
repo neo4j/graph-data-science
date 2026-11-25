@@ -281,7 +281,7 @@ public class NodeSimilarity implements Algorithm<NodeSimilarityResult> {
 
         loggableAndTerminableSourceNodeStream()
             .forEach(sourceNodeId -> {
-                if (sourceNodeFilter.equals(NodeFilter.ALLOW_EVERYTHING)) {
+                if (sourceNodeFilter.equals(NodeFilter.ALLOW_EVERYTHING) && targetNodes.equals(NodeFilter.ALLOW_EVERYTHING)) {
                     targetNodesStream.apply(components.applyAsLong(sourceNodeId), sourceNodeId + 1)
                         .forEach(targetNodeId -> computeSimilarityFor(sourceNodeId, targetNodeId,
                             (source, target, similarity) -> {
@@ -335,7 +335,7 @@ public class NodeSimilarity implements Algorithm<NodeSimilarityResult> {
         var topNList = new TopNList(parameters.normalizedN());
         loggableAndTerminableSourceNodeStream()
             .forEach(sourceNodeId -> {
-                if (sourceNodeFilter.equals(NodeFilter.ALLOW_EVERYTHING)) {
+                if (sourceNodeFilter.equals(NodeFilter.ALLOW_EVERYTHING) && targetNodes.equals(NodeFilter.ALLOW_EVERYTHING)) {
                     targetNodesStream.apply(components.applyAsLong(sourceNodeId), sourceNodeId + 1)
                         .forEach(targetNodeId -> computeSimilarityFor(sourceNodeId, targetNodeId, topNList::add));
                 } else {
