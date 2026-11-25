@@ -22,7 +22,6 @@ package org.neo4j.gds.core.loading.validation;
 import org.neo4j.gds.InputNodes;
 import org.neo4j.gds.NodeLabel;
 import org.neo4j.gds.RelationshipType;
-import org.neo4j.gds.TranslatedInputNodes;
 import org.neo4j.gds.api.GraphStore;
 import org.neo4j.gds.config.ConfigNodesValidations;
 
@@ -50,25 +49,10 @@ public class TargetNodesRequirement implements GraphStoreFilteredETL {
         verifyTargetNodes(graphStore, selectedLabels, targetNodes);
     }
 
-    private static void verifyTargetNodes(
-        GraphStore graphStore,
-        Collection<NodeLabel> selectedLabels,
-        InputNodes targetNodes
-    ) {
-        nodesNotNegative(targetNodes.inputNodes(), TARGET_NODES_KEY);
-
-        ConfigNodesValidations.nodesExistInGraph(
-            graphStore,
-            selectedLabels,
-            targetNodes,
-            TARGET_NODES_KEY
-        );
-    }
-
     static void verifyTargetNodes(
         GraphStore graphStore,
         Collection<NodeLabel> selectedLabels,
-        TranslatedInputNodes targetNodes
+        InputNodes targetNodes
     ) {
         nodesNotNegative(targetNodes.inputNodes(), TARGET_NODES_KEY);
 

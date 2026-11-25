@@ -83,6 +83,8 @@ public final class PathFindingMutateMode {
             () -> instrumentedAlgorithms.breadthFirstSearch(
                 graphName,
                 configurationConversions.breadthFirstSearch(configuration),
+                configuration.sourceNode(),
+                configuration.targetNodes(),
                 Optional.of(new MutateSideEffect<>(mutateStep)),
                 new MutateResultRenderer<>(configuration, resultBuilder)
             )
@@ -103,6 +105,8 @@ public final class PathFindingMutateMode {
             () -> instrumentedAlgorithms.depthFirstSearch(
                 graphName,
                 configurationConversions.depthFirstSearch(configuration),
+                configuration.sourceNode(),
+                configuration.targetNodes(),
                 Optional.of(new MutateSideEffect<>(mutateStep)),
                 new MutateResultRenderer<>(configuration, resultBuilder)
             )
@@ -169,6 +173,8 @@ public final class PathFindingMutateMode {
             () -> instrumentedAlgorithms.singlePairShortestPathDijkstra(
                 graphName,
                 configurationConversions.singlePairShortestPathDijkstra(configuration),
+                configuration.sourceNode(),
+                configuration.targetNodes(),
                 Optional.of(new MutateSideEffect<>(mutateStep)),
                 new MutateResultRenderer<>(configuration, resultBuilder),
                 true
@@ -192,6 +198,8 @@ public final class PathFindingMutateMode {
             () -> instrumentedAlgorithms.singlePairShortestPathDijkstra(
                 graphName,
                 configurationConversions.singlePairShortestPathDijkstra(configuration),
+                configuration.sourceNode(),
+                configuration.targetNodes(),
                 Optional.of(sideEffect),
                 new MutateResultRenderer<>(configuration, resultBuilder),
                 validateWeights
@@ -215,6 +223,8 @@ public final class PathFindingMutateMode {
             () -> instrumentedAlgorithms.steinerTree(
                 graphName,
                 configurationConversions.steinerTree(configuration),
+                configuration.sourceNode(),
+                configuration.targetNodes(),
                 Optional.of(new MutateSideEffect<>(mutateStep)),
                 new MutateResultRenderer<>(configuration, resultBuilder)
             )

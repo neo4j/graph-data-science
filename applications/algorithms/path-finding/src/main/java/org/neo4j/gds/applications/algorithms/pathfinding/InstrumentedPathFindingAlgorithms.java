@@ -19,7 +19,7 @@
  */
 package org.neo4j.gds.applications.algorithms.pathfinding;
 
-import org.apache.commons.lang3.tuple.Pair;
+import org.neo4j.gds.InputNode;
 import org.neo4j.gds.InputNodes;
 import org.neo4j.gds.allshortestpaths.AllShortestPathsConfig;
 import org.neo4j.gds.allshortestpaths.AllShortestPathsStreamResult;
@@ -160,17 +160,13 @@ public final class InstrumentedPathFindingAlgorithms {
     public <RESULT, METADATA> CompletableFuture<RESULT> breadthFirstSearch(
         GraphName graphName,
         ConfigurationProducts<TraversalParameters, Void> configurationProducts,
+        InputNode sourceNode,
+        InputNodes targetNodes,
         Optional<SideEffect<HugeLongArray, METADATA>> sideEffect,
         ResultRenderer<HugeLongArray, RESULT, METADATA> resultRenderer
     ) {
         configurationProducts.graphLoadETLBuilder()
-            .withGraphLoadedETL(
-                new SourceNodeTargetNodesValidation((nodeTranslator, graph) -> {
-                    var parameters = configurationProducts.parameters(nodeTranslator, graph);
-
-                    return Pair.of(parameters.sourceNode(), parameters.targetNodes());
-                })
-            );
+            .withGraphStoreFilteredETL(new SourceNodeTargetNodesValidation(sourceNode, targetNodes));
 
         return launchConvenience.launchAlgorithm(
             graphName,
@@ -216,17 +212,13 @@ public final class InstrumentedPathFindingAlgorithms {
     public <RESULT, METADATA> CompletableFuture<RESULT> depthFirstSearch(
         GraphName graphName,
         ConfigurationProducts<TraversalParameters, Void> configurationProducts,
+        InputNode sourceNode,
+        InputNodes targetNodes,
         Optional<SideEffect<HugeLongArray, METADATA>> sideEffect,
         ResultRenderer<HugeLongArray, RESULT, METADATA> resultRenderer
     ) {
         configurationProducts.graphLoadETLBuilder()
-            .withGraphLoadedETL(
-                new SourceNodeTargetNodesValidation((nodeTranslator, graph) -> {
-                    var parameters = configurationProducts.parameters(nodeTranslator, graph);
-
-                    return Pair.of(parameters.sourceNode(), parameters.targetNodes());
-                })
-            );
+            .withGraphStoreFilteredETL(new SourceNodeTargetNodesValidation(sourceNode, targetNodes));
 
         return launchConvenience.launchAlgorithm(
             graphName,
@@ -487,18 +479,14 @@ public final class InstrumentedPathFindingAlgorithms {
     public <RESULT, METADATA> CompletableFuture<RESULT> singlePairShortestPathDijkstra(
         GraphName graphName,
         ConfigurationProducts<DijkstraSourceTargetParameters, DijkstraMemoryEstimateParameters> configurationProducts,
+        InputNode sourceNode,
+        InputNodes targetNodes,
         Optional<SideEffect<PathFindingResult, METADATA>> sideEffect,
         ResultRenderer<PathFindingResult, RESULT, METADATA> resultRenderer,
         boolean validateWeights
     ) {
         configurationProducts.graphLoadETLBuilder()
-            .withGraphLoadedETL(
-                new SourceNodeTargetNodesValidation((nodeTranslator, graph) -> {
-                    var parameters = configurationProducts.parameters(nodeTranslator, graph);
-
-                    return Pair.of(parameters.sourceNode(), parameters.targetsList());
-                })
-            );
+            .withGraphStoreFilteredETL(new SourceNodeTargetNodesValidation(sourceNode, targetNodes));
 
         if (validateWeights) {
             configurationProducts.graphLoadETLBuilder().withGraphLoadedETL(
@@ -606,17 +594,13 @@ public final class InstrumentedPathFindingAlgorithms {
     public <RESULT, METADATA> CompletableFuture<RESULT> steinerTree(
         GraphName graphName,
         ConfigurationProducts<SteinerTreeParameters, SteinerTreeEstimationParameters> configurationProducts,
+        InputNode sourceNode,
+        InputNodes targetNodes,
         Optional<SideEffect<SteinerTreeResult, METADATA>> sideEffect,
         ResultRenderer<SteinerTreeResult, RESULT, METADATA> resultRenderer
     ) {
         configurationProducts.graphLoadETLBuilder()
-            .withGraphLoadedETL(
-                new SourceNodeTargetNodesValidation((nodeTranslator, graph) -> {
-                    var parameters = configurationProducts.parameters(nodeTranslator, graph);
-
-                    return Pair.of(parameters.sourceNode(), parameters.targetNodes());
-                })
-            );
+            .withGraphStoreFilteredETL(new SourceNodeTargetNodesValidation(sourceNode, targetNodes));
 
         return launchConvenience.launchAlgorithm(
             graphName,

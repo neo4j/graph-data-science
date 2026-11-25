@@ -127,6 +127,8 @@ public final class PathFindingWriteMode {
             () -> instrumentedPathFindingAlgorithms.singlePairShortestPathDijkstra(
                 graphName,
                 configurationConversions.singlePairShortestPathDijkstra(configuration),
+                configuration.sourceNode(),
+                configuration.targetNodes(),
                 Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
                 new WriteResultRenderer<>(configuration, resultBuilder),
                 true
@@ -152,6 +154,8 @@ public final class PathFindingWriteMode {
             () -> instrumentedPathFindingAlgorithms.steinerTree(
                 graphName,
                 configurationConversions.steinerTree(configuration),
+                configuration.sourceNode(),
+                configuration.targetNodes(),
                 Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
                 new WriteResultRenderer<>(configuration, resultBuilder)
             )

@@ -19,37 +19,32 @@
  */
 package org.neo4j.gds.core.loading.validation;
 
-import org.apache.commons.lang3.tuple.Pair;
+import org.neo4j.gds.InputNode;
+import org.neo4j.gds.InputNodes;
 import org.neo4j.gds.NodeLabel;
-import org.neo4j.gds.TranslatedInputNode;
-import org.neo4j.gds.TranslatedInputNodes;
-import org.neo4j.gds.api.Graph;
+import org.neo4j.gds.RelationshipType;
 import org.neo4j.gds.api.GraphStore;
-import org.neo4j.gds.api.nodes.NodeTranslator;
 
 import java.util.Collection;
-import java.util.function.BiFunction;
+import java.util.Optional;
 
-public class SourceNodeTargetNodesValidation implements GraphLoadedETL {
-    private final BiFunction<NodeTranslator, Graph, Pair<TranslatedInputNode, TranslatedInputNodes>> parameterTranslationAndSelection;
+public class SourceNodeTargetNodesValidation implements GraphStoreFilteredETL {
+    private final InputNode sourceNode;
+    private final InputNodes targetNodes;
 
-    public SourceNodeTargetNodesValidation(
-        BiFunction<NodeTranslator, Graph, Pair<TranslatedInputNode, TranslatedInputNodes>> parameterTranslationAndSelection
-    ) {
-        this.parameterTranslationAndSelection = parameterTranslationAndSelection;
+    public SourceNodeTargetNodesValidation(InputNode sourceNode, InputNodes targetNodes) {
+        this.sourceNode = sourceNode;
+        this.targetNodes = targetNodes;
     }
 
     @Override
-    public void onGraphLoaded(
+    public void onGraphStoreFiltered(
         GraphStore graphStore,
         Collection<NodeLabel> selectedLabels,
-        Graph graph,
-        NodeTranslator nodeTranslator
+        Collection<RelationshipType> selectedRelationshipTypes,
+        Optional<String> relationshipProperty
     ) {
-        var parameters = parameterTranslationAndSelection.apply(nodeTranslator, graph);
-
-        SourceNodeRequirement.verifySourceNode(graphStore, selectedLabels, parameters.getLeft());
-
-        TargetNodesRequirement.verifyTargetNodes(graphStore, selectedLabels, parameters.getRight());
+        SourceNodeRequirement.verifySourceNode(graphStore, selectedLabels, sourceNode);
+        TargetNodesRequirement.verifyTargetNodes(graphStore, selectedLabels, targetNodes);
     }
 }

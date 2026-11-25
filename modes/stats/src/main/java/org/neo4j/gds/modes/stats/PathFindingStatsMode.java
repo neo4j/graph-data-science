@@ -59,6 +59,8 @@ public final class PathFindingStatsMode {
         return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.breadthFirstSearch(
             graphName,
             configurationConversions.breadthFirstSearch(configuration),
+            configuration.sourceNode(),
+            configuration.targetNodes(),
             Optional.empty(),
             new StatsResultRenderer<>(resultBuilder)
         ));
@@ -105,6 +107,8 @@ public final class PathFindingStatsMode {
         return synchroniser.synchronise(() -> instrumentedPathFindingAlgorithms.steinerTree(
             graphName,
             configurationConversions.steinerTree(configuration),
+            configuration.sourceNode(),
+            configuration.targetNodes(),
             Optional.empty(),
             new StatsResultRenderer<>(resultBuilder)
         ));
