@@ -18,9 +18,9 @@ This value cannot be negative, a value of 0 means no global limit.
 The N smallest total results are returned.
 This value cannot be negative, a value of 0 means no global limit.
 | xref:common-usage/running-algos.adoc#common-configuration-relationship-weight-property[relationshipWeightProperty] | String | null | yes | Name of the relationship property to use as weights.
-If unspecified, the algorithm runs unweighted.
-| similarityMetric | String | JACCARD | yes | The metric used to compute similarity.
-Can be either `JACCARD`, `OVERLAP` or `COSINE`.
+If unspecified, the algorithm runs unweighted. Tversky index does not support weighted relationship properties.
+| similarityMetric | String or Map | JACCARD | yes | The metric used to compute similarity.
+The non-parametrized metrics can be input as these strings: `JACCARD`, `OVERLAP`, or `COSINE`. For Tversky index, the parameters are given as a map like `{TVERSKY_INDEX={alpha=1,beta=1}}` where `alpha` and `beta` are non-negative scalars.
 |  useComponents | Boolean or String | false | yes | If enabled, Node Similarity will use components to improve the performance of the computation, skipping comparisons of nodes in different components.
 Set to `false` (Default): the algorithm does not use components, but computes similarity across the entire graph.
 Set to `true`: the algorithm uses components, and will compute these components before computing similarity.

@@ -34,6 +34,21 @@ image::nodesim-formulas/jacard_nodesim.svg[role="middle"]
 // This is the raw information for this image:
 // // J(A,B) = ∣A ∩ B∣ / ∣(A ∪ B)∣ // = ∣A ∩ B∣ / ∣A∣ + ∣B∣ - ∣A ∩ B| //
 
+The Tversky index generalizes Jaccard index and is defined as:
+
+image::nodesim-formulas/tversky_nodesim.svg[role["middle"]]
+// This is the raw information for this image:
+// // T(A, B) = ∣A ∩ B∣ / ( ∣A ∩ B| + alpha * |A \ B| + beta * |B \ A|)
+
+where α and β are non-negative scalars. For α = β = 1 this is
+equivalent to the Jaccard index. Setting α = β = 0.5 gives the Sørensen-Dice
+coefficient. For α ≠ β the metric turns non-symmetric, meaning T(A,B) ≠
+T(B,A) in general. An example of this is the containment coefficient with α = 1,
+β = 0.
+
+image::nodesim-formulas/containment_from_tversky_nodesim.svg[role["middle"]]
+// // Containment(A, B) = ∣A ∩ B∣ / ( ∣A ∩ B| + |A \ B|) = ∣A ∩ B∣ / ∣A|
+
 The Overlap coefficient is computed using the following formula:
 
 image::nodesim-formulas/overlap_nodesim.svg[role="middle"]
@@ -672,6 +687,8 @@ It also supports weighted Overlap similarity, according to the formula:
 image::nodesim-formulas/weighted_overlap.svg[role="middle"]
 
 In addition, Cosine similarity can be used in the weighted case as mentioned in xref:algorithms-node-similarity-intro[introduction].
+
+Tversky index does not support weighted relationship types.
 
 [NOTE]
 ====
