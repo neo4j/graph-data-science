@@ -290,33 +290,6 @@ final class NodeSimilarityTest {
 
     @ParameterizedTest(name = "orientation: {0}, concurrency: {1}")
     @MethodSource("supportedLoadAndComputeDirections")
-    void shouldComputeTverskyWeightedForSupportedDirections(Orientation orientation, int concurrency) {
-        Graph graph = orientation == NATURAL ? naturalGraph : reverseGraph;
-        var parameters = new NodeSimilarityParameters(
-            new Concurrency(concurrency),
-            new TverskyIndexSpec(1, 1),
-            1,
-            Integer.MAX_VALUE,
-            10,
-            0,
-            0,
-            true,
-            true,
-            false,
-            null
-        );
-
-        var result = constructNodeSimilarity(graph, parameters)
-            .compute()
-            .streamResult()
-            .map(NodeSimilarityTest::resultString)
-            .collect(Collectors.toSet());
-
-        assertEquals(orientation == REVERSE ? EXPECTED_WEIGHTED_INCOMING : EXPECTED_WEIGHTED_OUTGOING, result);
-    }
-
-    @ParameterizedTest(name = "orientation: {0}, concurrency: {1}")
-    @MethodSource("supportedLoadAndComputeDirections")
     void shouldComputeForSupportedDirections(Orientation orientation, int concurrency) {
         Graph graph = orientation == NATURAL ? naturalGraph : reverseGraph;
 
@@ -400,31 +373,6 @@ final class NodeSimilarityTest {
         assertThat(result).contains(resultString(0, 1, 0.8), resultString(1, 0, 0.5));
     }
 
-    @ParameterizedTest
-    @MethodSource("concurrencies")
-    void shouldComputeDirectionalWeightedTverskyForTopK(int concurrency) {
-        var parameters = new NodeSimilarityParameters(
-            new Concurrency(concurrency),
-            new TverskyIndexSpec(0.5, 2),
-            1,
-            Integer.MAX_VALUE,
-            10,
-            0,
-            0,
-            true,
-            true,
-            false,
-            null
-        );
-
-        var result = constructNodeSimilarity(naturalGraph, parameters)
-            .compute()
-            .streamResult()
-            .map(NodeSimilarityTest::resultString)
-            .collect(Collectors.toSet());
-
-        assertThat(result).contains(resultString(0, 1, 2.0 / 3.0), resultString(1, 0, 1.0 / 3.0));
-    }
 
     @ParameterizedTest
     @MethodSource("concurrencies")
@@ -453,32 +401,6 @@ final class NodeSimilarityTest {
         assertThat(result).doesNotContain(resultString(1, 0, 0.5));
     }
 
-    @ParameterizedTest
-    @MethodSource("concurrencies")
-    void shouldApplyWeightedTverskyCutoffPerDirection(int concurrency) {
-        var parameters = new NodeSimilarityParameters(
-            new Concurrency(concurrency),
-            new TverskyIndexSpec(0.5, 2),
-            1,
-            Integer.MAX_VALUE,
-            10,
-            0,
-            0.5,
-            true,
-            true,
-            false,
-            null
-        );
-
-        var result = constructNodeSimilarity(naturalGraph, parameters)
-            .compute()
-            .streamResult()
-            .map(NodeSimilarityTest::resultString)
-            .collect(Collectors.toSet());
-
-        assertThat(result).contains(resultString(0, 1, 2.0 / 3.0));
-        assertThat(result).doesNotContain(resultString(1, 0, 1.0 / 3.0));
-    }
 
     @ParameterizedTest(name = "orientation: {0}, concurrency: {1}")
     @MethodSource("supportedLoadAndComputeDirections")

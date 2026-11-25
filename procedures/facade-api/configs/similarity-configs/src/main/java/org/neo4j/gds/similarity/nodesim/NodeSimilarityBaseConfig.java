@@ -126,6 +126,11 @@ public interface NodeSimilarityBaseConfig extends AlgoBaseConfig, RelationshipWe
                 "The value of upperDegreeCutoff cannot be smaller than degreeCutoff"
             ));
         }
+        if (similarityMetric().metric() == NodeSimilarityMetric.TVERSKY_INDEX && hasRelationshipWeightProperty()){
+            throw new IllegalArgumentException(formatWithLocale(
+                "Tversky index does not support weighted relationship properties"
+            ));
+        }
     }
 
     @Configuration.GraphStoreValidationCheck
@@ -139,7 +144,6 @@ public interface NodeSimilarityBaseConfig extends AlgoBaseConfig, RelationshipWe
             ConfigNodesValidations.validateNodePropertyExists(graphStore, selectedLabels, "Component property", componentsUsage.componentProperty());
         }
     }
-
 
     @Configuration.Ignore
     default NodeSimilarityParameters toParameters() {

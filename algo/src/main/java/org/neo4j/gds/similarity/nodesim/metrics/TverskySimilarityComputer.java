@@ -19,6 +19,7 @@
  */
 package org.neo4j.gds.similarity.nodesim.metrics;
 
+import org.apache.commons.lang3.NotImplementedException;
 import org.neo4j.gds.core.utils.Intersections;
 
 public class TverskySimilarityComputer implements MetricSimilarityComputer {
@@ -58,65 +59,12 @@ public class TverskySimilarityComputer implements MetricSimilarityComputer {
 
     @Override
     public double[] computeWeightedPairSimilarity(long[] vector1, long[] vector2, double[] weights1, double[] weights2, double[] buffer) {
-        computeWeightedSimilarity(vector1, vector2, weights1, weights2, buffer);
-        return buffer;
+        throw new NotImplementedException("Tversky index does not support weighted relationship properties");
     }
 
     @Override
     public double computeWeightedSimilarity(long[] vector1, long[] vector2, double[] weights1, double[] weights2) {
-        return computeWeightedSimilarity(vector1, vector2, weights1, weights2, null);
-    }
-
-    private double computeWeightedSimilarity(
-        long[] vector1,
-        long[] vector2,
-        double[] weights1,
-        double[] weights2,
-        double[] buffer
-    ) {
-        assert vector1.length == weights1.length;
-        assert vector2.length == weights2.length;
-
-        int offset1 = 0;
-        int offset2 = 0;
-        int length1 = weights1.length;
-        int length2 = weights2.length;
-        double intersection = 0;
-        double difference1 = 0;
-        double difference2 = 0;
-        while (offset1 < length1 && offset2 < length2) {
-            long target1 = vector1[offset1];
-            long target2 = vector2[offset2];
-            if (target1 == target2) {
-                double w1 = weights1[offset1];
-                double w2 = weights2[offset2];
-                intersection += Math.min(w1, w2);
-                difference1 += Math.max(w1 - w2, 0);
-                difference2 += Math.max(w2 - w1, 0);
-                offset1++;
-                offset2++;
-            } else if (target1 < target2) {
-                difference1 += weights1[offset1];
-                offset1++;
-            } else {
-                difference2 += weights2[offset2];
-                offset2++;
-            }
-        }
-        for (; offset1 < length1; offset1++) {
-            difference1 += weights1[offset1];
-        }
-        for (; offset2 < length2; offset2++) {
-            difference2 += weights2[offset2];
-        }
-        double similarity = applyCutoff(similarity(intersection, difference1, difference2));
-        if (buffer == null) {
-            return similarity;
-        }
-
-        buffer[0] = similarity;
-        buffer[1] = applyCutoff(similarity(intersection, difference2, difference1));
-        return similarity;
+        throw new NotImplementedException("Tversky index does not support weighted relationship properties");
     }
 
     private double similarity(double intersection, double difference1, double difference2) {

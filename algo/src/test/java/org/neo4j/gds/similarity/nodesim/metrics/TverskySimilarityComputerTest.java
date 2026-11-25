@@ -55,30 +55,6 @@ class TverskySimilarityComputerTest {
     }
 
     @Test
-    void shouldComputeWeightedSimilarityInBothDirections() {
-        var vector1 = new long[]{1, 2, 4, 7};
-        var weights1 = new double[]{3, 5, 4, 2};
-        var vector2 = new long[]{1, 3, 4, 7};
-        var weights2 = new double[]{1, 2, 2, 1};
-        var computer = new TverskySimilarityComputer(0, 0.25, 2);
-        var similarity1To2 = 8.0 / 21.0;
-        var similarity2To1 = 8.0 / 49.0;
-
-        assertThat(computer.computeWeightedSimilarity(vector1, vector2, weights1, weights2))
-            .isCloseTo(similarity1To2, Offset.offset(1e-12));
-        assertThat(computer.computeWeightedSimilarity(vector2, vector1, weights2, weights1))
-            .isCloseTo(similarity2To1, Offset.offset(1e-12));
-
-        var pairBuffer = new double[2];
-        assertThat(computer.computeWeightedPairSimilarity(vector1, vector2, weights1, weights2, pairBuffer))
-            .isSameAs(pairBuffer);
-        assertThat(pairBuffer).containsExactly(similarity1To2, similarity2To1);
-        assertThat(computer.computeWeightedPairSimilarity(vector2, vector1, weights2, weights1, pairBuffer))
-            .isSameAs(pairBuffer);
-        assertThat(pairBuffer).containsExactly(similarity2To1, similarity1To2);
-    }
-
-    @Test
     void shouldApplyCutoffToEachDirectionIndependently() {
         var vector1 = new long[]{1, 2, 3, 4, 5};
         var vector2 = new long[]{1, 2, 3, 6};
@@ -92,20 +68,6 @@ class TverskySimilarityComputerTest {
         computer.computePairSimilarity(vector2, vector1, pairBuffer);
         assertThat(pairBuffer[0]).isNaN();
         assertThat(pairBuffer[1]).isEqualTo(0.5);
-    }
-
-    @Test
-    void shouldApplyWeightedCutoffToEachDirectionIndependently() {
-        var vector1 = new long[]{1, 2, 4, 7};
-        var weights1 = new double[]{3, 5, 4, 2};
-        var vector2 = new long[]{1, 3, 4, 7};
-        var weights2 = new double[]{1, 2, 2, 1};
-        var computer = new TverskySimilarityComputer(0.3, 0.25, 2);
-        var pairBuffer = new double[2];
-
-        computer.computeWeightedPairSimilarity(vector1, vector2, weights1, weights2, pairBuffer);
-        assertThat(pairBuffer[0]).isCloseTo(8.0 / 21.0, Offset.offset(1e-12));
-        assertThat(pairBuffer[1]).isNaN();
     }
 
 }
