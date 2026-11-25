@@ -128,6 +128,125 @@ class ShardedBinaryLongMapTest {
     }
 
     @Test
+    void getKeyIntoBufferWritesAtOffset() {
+        var builder = builder();
+        builder.add(bytes("foo"));
+        var map = builder.build();
+        long value = map.getValue(bytes("foo"));
+
+        byte[] target = bytes("________");
+        assertThat(map.getKey(value, target, 2)).isEqualTo(3);
+        // the key occupies target[2, 5), the rest is untouched
+        assertThat(target).isEqualTo(bytes("__foo___"));
+    }
+
+    @Test
+    void getKeyIntoBufferFitsExactly() {
+        var builder = builder();
+        builder.add(bytes("foo"));
+        var map = builder.build();
+        long value = map.getValue(bytes("foo"));
+
+        byte[] target = bytes("_____");
+        assertThat(map.getKey(value, target, 2)).isEqualTo(3);
+        assertThat(target).isEqualTo(bytes("__foo"));
+
+        byte[] exact = new byte[3];
+        assertThat(map.getKey(value, exact, 0)).isEqualTo(3);
+        assertThat(exact).isEqualTo(bytes("foo"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {3, 4, 5})
+    void getKeyIntoBufferReturnsNegativeLengthIfTooSmall(int offset) {
+        var builder = builder();
+        builder.add(bytes("foo"));
+        var map = builder.build();
+        long value = map.getValue(bytes("foo"));
+
+        // 2, 1 and 0 bytes left from offset, the key needs 3
+        byte[] target = bytes("_____");
+        assertThat(map.getKey(value, target, offset)).isEqualTo(-3);
+        // nothing is written
+        assertThat(target).isEqualTo(bytes("_____"));
+
+        assertThat(map.getKey(value, new byte[0], 0)).isEqualTo(-3);
+    }
+
+    @Test
+    void getKeyIntoBufferRejectsOutOfRangeValues() {
+        var builder = builder();
+        builder.add(bytes("foo"));
+        var map = builder.build();
+        byte[] target = new byte[MAX_KEY_LENGTH];
+
+        assertThatThrownBy(() -> map.getKey(-1, target, 0)).isInstanceOf(IndexOutOfBoundsException.class);
+        assertThatThrownBy(() -> map.getKey(1, target, 0)).isInstanceOf(IndexOutOfBoundsException.class);
+
+        var empty = builder().build();
+        assertThatThrownBy(() -> empty.getKey(0, target, 0)).isInstanceOf(IndexOutOfBoundsException.class);
+    }
+
+    @Test
+    void getKeyIntoBufferRejectsOutOfRangeOffsets() {
+        var builder = builder();
+        builder.add(bytes("foo"));
+        var map = builder.build();
+        long value = map.getValue(bytes("foo"));
+        byte[] target = new byte[8];
+
+        assertThatThrownBy(() -> map.getKey(value, target, -1)).isInstanceOf(IndexOutOfBoundsException.class);
+        assertThatThrownBy(() -> map.getKey(value, target, 9)).isInstanceOf(IndexOutOfBoundsException.class);
+        // offset == target.length is in range: no space left
+        assertThat(map.getKey(value, target, 8)).isEqualTo(-3);
+    }
+
+    @Test
+    void getKeyIntoBufferOfMaxLength() {
+        byte[] key = new byte[MAX_KEY_LENGTH];
+        Arrays.fill(key, (byte) 'k');
+        var builder = builder();
+        builder.add(key);
+        var map = builder.build();
+        long value = map.getValue(key);
+
+        byte[] target = new byte[MAX_KEY_LENGTH];
+        assertThat(map.getKey(value, target, 0)).isEqualTo(MAX_KEY_LENGTH);
+        assertThat(target).isEqualTo(key);
+        assertThat(map.getKey(value, target, 1)).isEqualTo(-MAX_KEY_LENGTH);
+    }
+
+    @Test
+    void getKeyIntoBufferAppendsAndGrows() {
+        var builder = builder();
+        int keyCount = 100;
+        for (int i = 0; i < keyCount; i++) {
+            builder.add(key(i));
+        }
+        var map = builder.build();
+
+        // an export appends all keys into one buffer, Arrow VarBinary style,
+        // and grows the buffer whenever a key does not fit
+        byte[] data = new byte[4];
+        int[] offsets = new int[keyCount + 1];
+        for (int value = 0; value < keyCount; value++) {
+            int length = map.getKey(value, data, offsets[value]);
+            if (length < 0) {
+                data = Arrays.copyOf(data, Math.max(2 * data.length, offsets[value] - length));
+                length = map.getKey(value, data, offsets[value]);
+            }
+            assertThat(length).as("length of key %d", value).isPositive();
+            offsets[value + 1] = offsets[value] + length;
+        }
+
+        for (int value = 0; value < keyCount; value++) {
+            assertThat(Arrays.copyOfRange(data, offsets[value], offsets[value + 1]))
+                .as("key of value %d", value)
+                .isEqualTo(map.getKey(value));
+        }
+    }
+
+    @Test
     void keysAreComparedOnAllBytes() {
         byte[][] keys = {
             bytes("a"), bytes("ab"), bytes("abc"), bytes("b"), bytes("ba"),
@@ -304,18 +423,24 @@ class ShardedBinaryLongMapTest {
     /**
      * Key {@code i} is {@code key(i)}, its intermediate value is {@code intermediates[i]}.
      * Asserts that the final values are a permutation of {@code 0..n-1}
-     * and that both directions agree.
+     * and that both directions agree, for both {@code getKey} overloads.
      */
     private static void assertDenseAndBidirectional(ShardedBinaryLongMap map, long[] intermediates) {
         var mapper = map.valueMapper();
         var seen = new BitSet(intermediates.length);
+        byte[] target = new byte[MAX_KEY_LENGTH];
         for (int i = 0; i < intermediates.length; i++) {
             long value = mapper.applyAsLong(intermediates[i]);
             assertThat(value).as("final value of key %d", i).isBetween(0L, intermediates.length - 1L);
             assertThat(seen.get((int) value)).as("final value %d assigned twice", value).isFalse();
             seen.set((int) value);
             assertThat(map.getValue(key(i))).as("value of key %d", i).isEqualTo(value);
-            assertThat(map.getKey(value)).as("key of value %d", value).isEqualTo(key(i));
+            byte[] key = key(i);
+            assertThat(map.getKey(value)).as("key of value %d", value).isEqualTo(key);
+            assertThat(map.getKey(value, target, 0)).as("key length of value %d", value).isEqualTo(key.length);
+            assertThat(Arrays.equals(target, 0, key.length, key, 0, key.length))
+                .as("key of value %d in buffer", value)
+                .isTrue();
         }
         assertThat(seen.cardinality()).isEqualTo(intermediates.length);
     }

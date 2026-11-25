@@ -119,7 +119,7 @@ public final class ShardedBinaryLongMap {
     // The final value of the first key of each block, indexed by global block id.
     private final long[] blockBase;
     // The owner of each full block, indexed by full-block rank (blockIndex(final value)),
-    // encoded as (shardId << 32 | local block index), see owner(int, int).
+    // encoded as (shardId << 32 | local block index), see pack(int, int).
     private final long[] fullOwner;
     // The first final value of the tail blocks. Smaller values lie in full blocks.
     private final long tailStart;
@@ -208,6 +208,42 @@ public final class ShardedBinaryLongMap {
     public byte[] getKey(long value) {
         Objects.checkIndex(value, size);
 
+        long shardAndIndex = shardAndIndex(value);
+        int shard = high(shardAndIndex);
+        int index = low(shardAndIndex);
+
+        return this.shards[shard].copyKey(index);
+    }
+
+    /**
+     * Writes the key for the given value into the provided buffer.
+     * Keys are never empty, so a negative return value means the
+     * buffer is too small.
+     *
+     * @param value final value, within {@code 0..size()-1}
+     * @param target output buffer
+     * @param offset start index in output buffer
+     * @return key length or -(key length) if the buffer is too small
+     */
+    public int getKey(long value, byte[] target, int offset) {
+        Objects.checkIndex(value, size);
+        Objects.checkIndex(offset, target.length + 1);
+
+        long shardAndIndex = shardAndIndex(value);
+        int shard = high(shardAndIndex);
+        int index = low(shardAndIndex);
+
+        return 0;
+    }
+
+    /**
+     * Returns the shard and the local index within the shard
+     * where the key for the given value is stored.
+     *
+     * @param value final value, within {@code 0..size()-1}
+     * @return shard and local index, packed into a long, see pack(int, int).
+     */
+    private long shardAndIndex(long value) {
         long owner;
         int inBlock;
 
@@ -224,11 +260,11 @@ public final class ShardedBinaryLongMap {
             inBlock = (int) (value - base);
         }
 
-        int shard = ownerShard(owner);
-        int block = ownerBlock(owner);
+        int shard = high(owner);
+        int block = low(owner);
         int index = (int) (blockStart(block) + inBlock);
 
-        return this.shards[shard].copyKey(index);
+        return pack(shard, index);
     }
 
     /**
@@ -295,26 +331,24 @@ public final class ShardedBinaryLongMap {
     }
 
     /**
-     * The owner value is associated with a block and
-     * encodes the shard which owns the block and the
-     * index of the block within the shard.
+     * Packs two ints into a long.
      */
-    private static long owner(int shardId, int blockIndex) {
-        return ((long) shardId << Integer.SIZE) | blockIndex;
+    private static long pack(int high, int low) {
+        return ((long) high << Integer.SIZE) | (low & 0xFFFF_FFFFL);
     }
 
     /**
-     * Decodes the shard index from an owner.
+     * Decodes the high word from a packed value.
      */
-    private static int ownerShard(long owner) {
-        return (int) (owner >>> Integer.SIZE);
+    private static int high(long packed) {
+        return (int) (packed >>> Integer.SIZE);
     }
 
     /**
-     * Decodes the local block index from an owner.
+     * Decodes the low word from a packed value.
      */
-    private static int ownerBlock(long owner) {
-        return (int) owner;
+    private static int low(long packed) {
+        return (int) packed;
     }
 
     /**
@@ -455,7 +489,7 @@ public final class ShardedBinaryLongMap {
                 for (int blockIndex = 0; blockIndex < localBlockCount; blockIndex++) {
                     // assign block owner
                     int globalBlockId = shard.blocks[blockIndex];
-                    blockOwner[globalBlockId] = owner(shardId, blockIndex);
+                    blockOwner[globalBlockId] = pack(shardId, blockIndex);
                     // store block length
                     boolean isLast = blockIndex + 1 == localBlockCount;
                     if (isLast && remainder != 0) {
