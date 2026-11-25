@@ -59,6 +59,7 @@ dependencies {
     implementation (
         openGds.caffeine,
         openGds.stormpot,
+        openGds.zero.allocation.hashing,
     )
 
     // TEST DEPENDENCIES

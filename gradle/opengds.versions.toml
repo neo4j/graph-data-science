@@ -50,6 +50,7 @@ sb-contrib = "7.6.3"
 # @pin the scala version should be aligned with the one used by Neo4j?
 scala = "2.13.17"
 stormpot = "4.2"
+zero-allocation-hashing = "0.16"
 
 [libraries]
 agrona = { module = "org.agrona:agrona", version.ref = "agrona" }
@@ -110,6 +111,7 @@ recordBuilder = { module = "io.soabase.record-builder:record-builder-processor",
 reflections = { module = "org.reflections:reflections", version.ref = "reflections" }
 scala-library = { module = "org.scala-lang:scala-library", version.ref = "scala" }
 stormpot = { module = "com.github.chrisvest:stormpot", version.ref = "stormpot" }
+zero-allocation-hashing = { module = "net.openhft:zero-allocation-hashing", version.ref = "zero-allocation-hashing" }
 
 [plugins]
 champeau-mrjar = "me.champeau.mrjar:0.1.1"
