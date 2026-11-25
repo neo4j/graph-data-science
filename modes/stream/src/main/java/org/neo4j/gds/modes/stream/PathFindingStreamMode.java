@@ -64,6 +64,8 @@ public final class PathFindingStreamMode {
             () -> instrumentedPathFindingAlgorithms.breadthFirstSearch(
                 graphName,
                 configurationConversions.breadthFirstSearch(configuration),
+                configuration.sourceNode(),
+                configuration.targetNodes(),
                 Optional.empty(),
                 new StreamResultRenderer<>(resultBuilder)
             )
@@ -79,6 +81,8 @@ public final class PathFindingStreamMode {
             () -> instrumentedPathFindingAlgorithms.depthFirstSearch(
                 graphName,
                 configurationConversions.depthFirstSearch(configuration),
+                configuration.sourceNode(),
+                configuration.targetNodes(),
                 Optional.empty(),
                 new StreamResultRenderer<>(resultBuilder)
             )
@@ -131,6 +135,8 @@ public final class PathFindingStreamMode {
             () -> instrumentedPathFindingAlgorithms.singlePairShortestPathDijkstra(
                 graphName,
                 configurationConversions.singlePairShortestPathDijkstra(configuration),
+                configuration.sourceNode(),
+                configuration.targetNodes(),
                 Optional.empty(),
                 new StreamResultRenderer<>(resultBuilder),
                 true
@@ -147,6 +153,8 @@ public final class PathFindingStreamMode {
             () -> instrumentedPathFindingAlgorithms.steinerTree(
                 graphName,
                 configurationConversions.steinerTree(configuration),
+                configuration.sourceNode(),
+                configuration.targetNodes(),
                 Optional.empty(),
                 new StreamResultRenderer<>(resultBuilder)
             )
