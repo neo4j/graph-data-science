@@ -36,8 +36,9 @@ import static org.neo4j.gds.core.utils.paged.ShardedBinaryLongMap.VALUE_NOT_FOUN
 
 class ShardedBinaryLongMapTest {
 
-    // Must exceed shardCount * blockSize, so that shards fill whole blocks
-    // and intermediate values differ from final values.
+    // Used with 2 and 16 shards (see manyKeysGetDenseValues), so that every
+    // shard spans many full blocks and chunks, and intermediate values
+    // differ from final values.
     private static final int MANY_KEYS = 1 << 20;
 
     @Test

@@ -33,13 +33,34 @@ import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 /**
  * A mapping of binary keys to numeric values.
  * For n keys, the values are in the range of 0 to n (exclusive).
- * <p>
- * The mapping is immutable and thread-safe for multiple readers.
  * Key equality is raw-byte equality.
+ * <p>
+ * The map is created in two phases:
+ * <ol>
+ *   <li>Building: threads add keys concurrently with {@link Builder#add(byte[], int, int)},
+ *       which returns an intermediate value for each key right away.</li>
+ *   <li>Building ends with {@link Builder#build()}, which compacts the intermediate values
+ *       into final values and returns the map. The map is immutable and thread-safe for
+ *       multiple readers. {@link #valueMapper()} translates intermediate values into
+ *       final values.</li>
+ * </ol>
+ * Keys are distributed over shards by their hash. Three id spaces are involved:
+ * <ul>
+ *   <li><b>local index</b>: the insertion ordinal of a key within its shard.</li>
+ *   <li><b>intermediate value</b>: unique, but not dense. Each shard reserves blocks of
+ *       consecutive intermediate values from a global counter, one block per 64 new keys.
+ *       A key's intermediate value is the start of its block plus its position in the block.
+ *       Only the unused end of each shard's last block is never assigned.</li>
+ *   <li><b>final value</b>: dense, {@code 0..n-1}. Full blocks keep their size and are
+ *       numbered first, in block id order. The partially filled last blocks of the shards,
+ *       the tail blocks, are packed behind them.</li>
+ * </ul>
  */
 public final class ShardedBinaryLongMap {
 
+    // Indicates that there is no value associated with a given key.
     public static final long VALUE_NOT_FOUND = NodeTranslator.NOT_FOUND;
+    // Maximum supported length of a key in bytes.
     public static final int MAX_KEY_LENGTH = 1024;
 
     // The hash of a key encodes shard id and fingerprint (fp) for the key.
@@ -95,15 +116,18 @@ public final class ShardedBinaryLongMap {
     private final Shard[] shards;
     // The hashing logic used to select the shard for a key.
     private final Hashing hashing;
-    // The base values for each block.
+    // The final value of the first key of each block, indexed by global block id.
     private final long[] blockBase;
-    // The owner of block, encoded as (shardId << 32 | local block id).
+    // The owner of each full block, indexed by full-block rank (blockIndex(final value)),
+    // encoded as (shardId << 32 | local block index), see owner(int, int).
     private final long[] fullOwner;
-    // The value after which only tail blocks follow.
+    // The first final value of the tail blocks. Smaller values lie in full blocks.
     private final long tailStart;
-    // The base values for each tail block.
+    // The final value of the first key of each tail block, indexed by tail rank.
+    // Ascending, tailIndex(long) binary-searches it.
     private final long[] tailBase;
-    // The owner of a tail block, encodes as (shardId << 32 | local block id).
+    // The owner of each tail block, indexed by tail rank,
+    // encoded as (shardId << 32 | local block index), see owner(int, int).
     private final long[] tailOwner;
 
     private ShardedBinaryLongMap(
@@ -194,9 +218,9 @@ public final class ShardedBinaryLongMap {
             inBlock = indexInBlock(value);
         } else {
             // value within tail blocks
-            var tailIndex = tailIndex(value);
-            owner = this.tailOwner[tailIndex];
-            long base = this.tailBase[tailIndex];
+            var rank = tailRank(value);
+            owner = this.tailOwner[rank];
+            long base = this.tailBase[rank];
             inBlock = (int) (value - base);
         }
 
@@ -208,9 +232,9 @@ public final class ShardedBinaryLongMap {
     }
 
     /**
-     * Returns the floor, i.e., the last tail block whose base is <= the given value.
+     * Returns the floor, i.e., the last tail block whose base is {@code <=} the given value.
      */
-    private int tailIndex(long value) {
+    private int tailRank(long value) {
         int i = Arrays.binarySearch(this.tailBase, value);
         return i >= 0 ? i : -i - 2;
     }
@@ -262,7 +286,9 @@ public final class ShardedBinaryLongMap {
     }
 
     /**
-     * Returns the first value of a block.
+     * Returns the first id of the given block, the inverse of {@link #blockIndex(long)}:
+     * the first local index of a shard block, the first intermediate value
+     * of a global block id, or the first final value of a full-block rank.
      */
     private static long blockStart(int block) {
         return (long) block << LOG_BLOCK_SIZE;
@@ -319,7 +345,8 @@ public final class ShardedBinaryLongMap {
          * @param key binary key to add
          * @return intermediate value, or {@code -(intermediate value) - 1} if the key exists
          * @throws IllegalArgumentException if the key is empty or longer than {@link #MAX_KEY_LENGTH}
-         * @throws java.lang.IllegalStateException if called after build()
+         * @throws IllegalStateException if called after build()
+         * @throws IllegalStateException if the id space is exhausted
          */
         public long add(byte[] key) {
             return add(key, 0, key.length);
@@ -343,7 +370,8 @@ public final class ShardedBinaryLongMap {
          * @return intermediate value, or {@code -(intermediate value) - 1} if the key exists
          * @throws IndexOutOfBoundsException if offset and length are out of bounds of bytes
          * @throws IllegalArgumentException  if the key is empty or longer than {@link #MAX_KEY_LENGTH}
-         * @throws java.lang.IllegalStateException if called after build()
+         * @throws IllegalStateException if called after build()
+         * @throws IllegalStateException if the id space is exhausted
          */
         public long add(byte[] bytes, int offset, int length) {
             Objects.checkFromIndexSize(offset, length, bytes.length);
@@ -367,8 +395,28 @@ public final class ShardedBinaryLongMap {
          * The builder must not be used after this call.
          *
          * @return final map
+         * @throws IllegalStateException if called multiple times
          */
         public ShardedBinaryLongMap build() {
+            // Memory model
+            //
+            // While building, every write to a shard happens in getOrAdd,
+            // i.e. while holding the shard's monitor.
+            //
+            // Step 1 acquires each shard's monitor once. The last unlock by an
+            // adding thread happens-before that lock (JLS 17.4.5), so this thread
+            // sees all slots, chunks and blocks written to the shard. Setting the
+            // sealed flag under the same lock makes every later getOrAdd throw
+            // before it touches any state. Once step 1 is done, no other thread
+            // writes to the shards and the global block counter no longer changes,
+            // so steps 2-4 read and trim the shards without locking.
+            //
+            // The map holds the shards and the lookup arrays in final fields.
+            // Everything written before its constructor returns, including the
+            // trims in step 4, is visible to any thread that reaches it through
+            // those fields (JLS 17.5), even if the map itself is published
+            // without synchronization. Nothing writes to the shards after build,
+            // so Shard.get probes the table without locking.
             int shardCount = this.shards.length;
             int blockCount = 0;
             long keyCount = 0L;
@@ -486,8 +534,10 @@ public final class ShardedBinaryLongMap {
      * <p>
      * A key's local index is its insertion ordinal within the shard.
      * <p>
-     * All mutable state is guarded by the shard's monitor ({@code synchronized} on the shard),
-     * see {@link #getOrAdd(byte[], int, int, int)}.
+     * While building, all mutable state is guarded by the shard's monitor
+     * ({@code synchronized} on the shard), see {@link #getOrAdd(byte[], int, int, int)}.
+     * Once {@link Builder#build()} has sealed the shard, it is read-only,
+     * see the memory model notes in {@link Builder#build()}.
      */
     static final class Shard {
         // Global block id counter, shared by all shards of a builder.
@@ -608,7 +658,7 @@ public final class ShardedBinaryLongMap {
          * @param offset key offset in bytes
          * @param length key length
          * @return local index
-         * @throws java.lang.IllegalStateException if the block id space is exhausted
+         * @throws IllegalStateException if the block id space is exhausted
          */
         int appendKey(byte[] bytes, int offset, int length) {
             int localIndex = this.nextLocalIndex;
@@ -619,8 +669,9 @@ public final class ShardedBinaryLongMap {
             // first key of a new block reserves a global block id
             if (indexInBlock == 0) {
                 this.blocks = ensureCapacity(this.blocks, blockIndex + 1);
-                // get a new global block id (happens once per BLOCK_SIZE keys)
-                // if we overflow, throw an exception instead of a later AIOOB
+                // get a new global block id (happens once per BLOCK_SIZE keys).
+                // On overflow, the block id and thus the intermediate value turn
+                // negative, which add() uses to signal an existing key.
                 int nextBlockId = this.nextBlockId.getAndIncrement();
                 if (nextBlockId < 0) {
                     throw new IllegalStateException("Too many keys: block id space exhausted");
@@ -807,7 +858,7 @@ public final class ShardedBinaryLongMap {
         }
 
         /**
-         * Returns a copy of the key associated with the given value.
+         * Returns a copy of the key associated with the local index.
          */
         byte[] copyKey(int localIndex) {
             var chunkIndex = chunkIndex(localIndex);
@@ -831,7 +882,7 @@ public final class ShardedBinaryLongMap {
     static final class KeyChunk {
         // Key bytes, back to back. Grows as keys are appended.
         private byte[] data;
-        // KEYS_PER_CHUNK + 1 offsets into data.
+        // Offsets into data; at most KEYS_PER_CHUNK + 1.
         private int[] offsets;
 
         private KeyChunk(int initialSize) {
