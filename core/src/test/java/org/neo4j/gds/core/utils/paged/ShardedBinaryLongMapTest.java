@@ -46,6 +46,7 @@ class ShardedBinaryLongMapTest {
         var map = builder().build();
 
         assertThat(map.size()).isZero();
+        assertThat(map.highestIntermediateValue()).isEqualTo(-1);
         assertThatThrownBy(() -> map.getKey(0)).isInstanceOf(IndexOutOfBoundsException.class);
         assertThat(map.getValue(new byte[0])).isEqualTo(VALUE_NOT_FOUND);
         assertThat(map.getValue(bytes("foo"))).isEqualTo(VALUE_NOT_FOUND);
@@ -60,9 +61,26 @@ class ShardedBinaryLongMapTest {
         var map = builder.build();
 
         assertThat(map.size()).isEqualTo(1);
+        assertThat(map.highestIntermediateValue()).isEqualTo(intermediateId);
         var internalId = map.valueMapper().applyAsLong(intermediateId);
         assertThat(map.getValue(originalId)).isEqualTo(internalId);
         assertThat(map.getKey(internalId)).isEqualTo(originalId);
+    }
+
+    @Test
+    void highestIntermediateValueIsMaxIntermediateValue() {
+        var builder = builder();
+        long highest = -1;
+        for (int i = 0; i < 1000; i++) {
+            long intermediate = builder.add(key(i));
+            assertThat(intermediate).isNotNegative();
+            highest = Math.max(highest, intermediate);
+        }
+        // adding an existing key does not hand out a new intermediate value
+        assertThat(builder.add(key(0))).isNegative();
+        var map = builder.build();
+
+        assertThat(map.highestIntermediateValue()).isEqualTo(highest);
     }
 
     @Test

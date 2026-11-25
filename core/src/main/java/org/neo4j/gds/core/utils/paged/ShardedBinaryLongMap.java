@@ -129,6 +129,8 @@ public final class ShardedBinaryLongMap {
     // The owner of each tail block, indexed by tail rank,
     // encoded as (shardId << 32 | local block index), see owner(int, int).
     private final long[] tailOwner;
+    // The highest intermediate value handed out by the builder, or -1 if the map is empty.
+    private final long highestIntermediateValue;
 
     private ShardedBinaryLongMap(
         long keyCount,
@@ -138,7 +140,8 @@ public final class ShardedBinaryLongMap {
         long[] fullOwner,
         long tailStart,
         long[] tailBase,
-        long[] tailOwner
+        long[] tailOwner,
+        long highestIntermediateValue
     ) {
         this.size = keyCount;
         this.shards = shards;
@@ -148,6 +151,7 @@ public final class ShardedBinaryLongMap {
         this.tailStart = tailStart;
         this.tailBase = tailBase;
         this.tailOwner = tailOwner;
+        this.highestIntermediateValue = highestIntermediateValue;
     }
 
     /**
@@ -157,6 +161,17 @@ public final class ShardedBinaryLongMap {
      */
     public long size() {
         return this.size;
+    }
+
+    /**
+     * Returns the highest intermediate value handed out by the builder,
+     * or {@code -1} if the map is empty. Every intermediate value is
+     * within {@code 0..}{@link #highestIntermediateValue()}.
+     *
+     * @return highest intermediate value, or -1 if the map is empty
+     */
+    public long highestIntermediateValue() {
+        return this.highestIntermediateValue;
     }
 
     /**
@@ -553,6 +568,12 @@ public final class ShardedBinaryLongMap {
                 }
             }
 
+            // Block ids are assigned in order and every block holds at least one key,
+            // so the last block holds the highest intermediate value.
+            long highestIntermediateValue = blockCount == 0
+                ? -1
+                : blockStart(blockCount - 1) + blockLength[blockCount - 1] - 1;
+
             return new ShardedBinaryLongMap(
                 keyCount,
                 shards,
@@ -561,7 +582,8 @@ public final class ShardedBinaryLongMap {
                 fullOwner,
                 tailStart,
                 tailBase,
-                tailOwner
+                tailOwner,
+                highestIntermediateValue
             );
         }
     }
