@@ -358,11 +358,15 @@ public class NodeSimilarity implements Algorithm<NodeSimilarityResult> {
                     targetNodesStream.apply(components.applyAsLong(sourceNodeId), sourceNodeId + 1)
                         .forEach(targetNodeId -> {
                             computePairSimilarityFor(sourceNodeId, targetNodeId, buffer,
-                                (a,b,c)->{
-                                    if (!Double.isNaN(c[0])) { //This case cannot happen in practice according to topN
-                                        topNList.add(a,b,c[0]);
+                                (source, target, similarity) -> {
+                                    if (!Double.isNaN(similarity[0])) { //put the nan-check inside
+                                        topNList.add(source, target, similarity[0]);
                                     }
-                                });
+                                    if (!Double.isNaN(similarity[1])) { //put the nan-check inside
+                                        topNList.add(target, source, similarity[1]);
+                                    }
+                                }
+                            );
                         });
                 } else {
                     targetNodesStream.apply(components.applyAsLong(sourceNodeId), 0L)
@@ -454,7 +458,7 @@ public class NodeSimilarity implements Algorithm<NodeSimilarityResult> {
                 buffer
             );
         } else {
-            similarity = computeSimilarity(sourceNodeNeighbors, targetNodeNeighbors,buffer);
+            similarity = computePairSimilarity(sourceNodeNeighbors, targetNodeNeighbors,buffer);
         }
 
         consumer.accept(sourceNodeId, targetNodeId, similarity);
@@ -517,7 +521,7 @@ public class NodeSimilarity implements Algorithm<NodeSimilarityResult> {
         return similarity;
     }
 
-    private double[] computeSimilarity(long[] sourceNodeNeighbors, long[] targetNodeNeighbors, double[] buffer) {
+    private double[] computePairSimilarity(long[] sourceNodeNeighbors, long[] targetNodeNeighbors, double[] buffer) {
         var similarity = similarityComputer.computePairSimilarity(sourceNodeNeighbors, targetNodeNeighbors,buffer);
         progressTracker.onProgress();
         return similarity;
