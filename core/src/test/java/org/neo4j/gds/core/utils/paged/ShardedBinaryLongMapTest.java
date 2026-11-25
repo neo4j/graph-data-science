@@ -249,9 +249,17 @@ class ShardedBinaryLongMapTest {
     @Test
     void keysAreComparedOnAllBytes() {
         byte[][] keys = {
-            bytes("a"), bytes("ab"), bytes("abc"), bytes("b"), bytes("ba"),
-            {0}, {0, 0}, {0, 0, 0},
-            {(byte) 0xFF}, {(byte) 0xFF, 0}, {0, (byte) 0xFF},
+            bytes("a"),
+            bytes("ab"),
+            bytes("abc"),
+            bytes("b"),
+            bytes("ba"),
+            {0},
+            {0, 0},
+            {0, 0, 0},
+            {(byte) 0xFF},
+            {(byte) 0xFF, 0},
+            {0, (byte) 0xFF},
         };
         var builder = builder();
         long[] intermediates = new long[keys.length];
