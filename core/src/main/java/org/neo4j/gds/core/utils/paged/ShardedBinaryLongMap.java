@@ -216,14 +216,17 @@ public final class ShardedBinaryLongMap {
     }
 
     /**
-     * Writes the key for the given value into the provided buffer.
-     * Keys are never empty, so a negative return value means the
-     * buffer is too small.
+     * Writes the key for the given value into {@code target}, starting at {@code offset}.
+     * On success, the key occupies {@code target[offset, offset + length)}.
+     * If fewer than {@code length} bytes are left from {@code offset}, nothing is written
+     * and {@code -length} is returned. Keys are never empty, so a negative return value
+     * always means the buffer is too small.
      *
-     * @param value final value, within {@code 0..size()-1}
+     * @param value  final value, within {@code 0..size()-1}
      * @param target output buffer
-     * @param offset start index in output buffer
-     * @return key length or -(key length) if the buffer is too small
+     * @param offset start index in {@code target}, within {@code 0..target.length}
+     * @return the key length, or {@code -length} if the buffer is too small
+     * @throws IndexOutOfBoundsException if the value or the offset is out of range
      */
     public int getKey(long value, byte[] target, int offset) {
         Objects.checkIndex(value, size);
@@ -233,7 +236,7 @@ public final class ShardedBinaryLongMap {
         int shard = high(shardAndIndex);
         int index = low(shardAndIndex);
 
-        return 0;
+        return this.shards[shard].copyKey(index, target, offset);
     }
 
     /**
@@ -904,6 +907,27 @@ public final class ShardedBinaryLongMap {
                 chunk.offsets[indexInChunk],
                 chunk.offsets[indexInChunk + 1]
             );
+        }
+
+        /**
+         * Copies the key into target at offset; returns its length, or -length if it does not fit.
+         */
+        int copyKey(int localIndex, byte[] target, int offset) {
+            var chunkIndex = chunkIndex(localIndex);
+            var indexInChunk = indexInChunk(localIndex);
+            var chunk = this.chunks[chunkIndex];
+
+            int from = chunk.offsets[indexInChunk];
+            int to = chunk.offsets[indexInChunk + 1];
+            int length = to - from;
+
+            if (length > target.length - offset) {
+                return -length;
+            }
+
+            System.arraycopy(chunk.data, from, target, offset, length);
+
+            return length;
         }
     }
 
