@@ -131,7 +131,7 @@ public final class ShardedBinaryLongMap {
     // The owner of each tail block, indexed by tail rank,
     // encoded as (shardId << 32 | local block index), see owner(int, int).
     private final long[] tailOwner;
-    // The highest intermediate value handed out by the builder, or -1 if the map is empty.
+    // The highest intermediate value handed out by the builder, or VALUE_NOT_FOUND if the map is empty.
     private final long highestIntermediateValue;
 
     private ShardedBinaryLongMap(
