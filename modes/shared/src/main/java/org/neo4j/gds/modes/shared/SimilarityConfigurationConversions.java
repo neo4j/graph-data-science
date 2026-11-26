@@ -24,7 +24,9 @@ import org.neo4j.gds.similarity.filteredknn.FilteredKnnBaseConfig;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnParameters;
 import org.neo4j.gds.similarity.filterednodesim.FilteredNodeSimilarityBaseConfig;
 import org.neo4j.gds.similarity.filterednodesim.FilteredNodeSimilarityParameters;
+import org.neo4j.gds.similarity.knn.KnnBaseConfig;
 import org.neo4j.gds.similarity.knn.KnnMemoryEstimationParametersBuilder;
+import org.neo4j.gds.similarity.knn.KnnParameters;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityEstimateParameters;
 
 public class SimilarityConfigurationConversions {
@@ -53,6 +55,14 @@ public class SimilarityConfigurationConversions {
             configuration,
             (nodeTranslator, graph) -> configuration.toFilteredParameters(nodeTranslator, graph.labelInformation()),
             configuration.toMemoryEstimateParameters()
+        );
+    }
+
+    public ConfigurationProducts<KnnParameters, KnnMemoryEstimationParametersBuilder> knn(KnnBaseConfig configuration) {
+        return configurationProductsFactory.create(
+            configuration,
+            (__, graph) -> configuration.toParameters().finalize(graph.nodeCount()),
+            configuration.toMemoryEstimationParameters()
         );
     }
 }

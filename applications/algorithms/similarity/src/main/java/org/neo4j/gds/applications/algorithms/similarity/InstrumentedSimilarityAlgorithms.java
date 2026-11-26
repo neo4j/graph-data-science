@@ -31,8 +31,8 @@ import org.neo4j.gds.similarity.NodeFilterSpec;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnParameters;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnResult;
 import org.neo4j.gds.similarity.filterednodesim.FilteredNodeSimilarityParameters;
-import org.neo4j.gds.similarity.knn.KnnBaseConfig;
 import org.neo4j.gds.similarity.knn.KnnMemoryEstimationParametersBuilder;
+import org.neo4j.gds.similarity.knn.KnnParameters;
 import org.neo4j.gds.similarity.knn.KnnResult;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityBaseConfig;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityEstimateParameters;
@@ -140,23 +140,24 @@ public final class InstrumentedSimilarityAlgorithms {
 
     public <RESULT, METADATA> CompletableFuture<RESULT> knn(
         GraphName graphName,
-        KnnBaseConfig configuration,
+        ConfigurationProducts<KnnParameters, KnnMemoryEstimationParametersBuilder> configurationProducts,
+        Collection<String> nodePropertiesNames,
         Optional<SideEffect<KnnResult, METADATA>> sideEffect,
         ResultRenderer<KnnResult, RESULT, METADATA> resultRenderer
     ) {
-        var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
-            .withGraphStoreFilteredETL(new KnnETL(configuration.toParameters().nodePropertiesNames()));
+        configurationProducts.graphLoadETLBuilder()
+            .withGraphStoreFilteredETL(new KnnETL(nodePropertiesNames));
 
         return launchConvenience.launchAlgorithm(
             graphName,
-            configuration,
-            graphLoadETLBuilder,
+            configurationProducts,
+            configurationProducts.graphLoadETLBuilder(),
             (graphResources, __) -> algorithms.knn(
                 graphResources.graph(),
                 graphResources.nodeTranslator(),
-                configuration
+                configurationProducts
             ),
-            () -> estimationFacade.knn(configuration),
+            () -> estimationFacade.knn(configurationProducts.estimationParameters()),
             AlgorithmLabel.KNN,
             sideEffect,
             resultRenderer
@@ -172,7 +173,10 @@ public final class InstrumentedSimilarityAlgorithms {
         var parameters = configuration.toParameters();
 
         var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
-            .withGraphStoreFilteredETL(new NodeSimilarityETL(parameters.useComponents(), parameters.componentProperty()));
+            .withGraphStoreFilteredETL(new NodeSimilarityETL(
+                parameters.useComponents(),
+                parameters.componentProperty()
+            ));
 
         return launchConvenience.launchAlgorithm(
             graphName,
