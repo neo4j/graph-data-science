@@ -31,30 +31,32 @@ import java.util.function.LongUnaryOperator;
 import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
 /**
+ * <!-- @formatter:off -->
  * A mapping of binary keys to numeric values.
  * For n keys, the values are in the range of 0 to n (exclusive).
  * Key equality is raw-byte equality.
  * <p>
  * The map is created in two phases:
  * <ol>
- * <li>Building: threads add keys concurrently with {@link Builder#add(byte[], int, int)},
- * which returns an intermediate value for each key right away.</li>
- * <li>Building ends with {@link Builder#build()}, which compacts the intermediate values
- * into final values and returns the map. The map is immutable and thread-safe for
- * multiple readers. {@link #valueMapper()} translates intermediate values into
- * final values.</li>
+ *   <li>Building: threads add keys concurrently with {@link Builder#add(byte[], int, int)},
+ *       which returns an intermediate value for each key right away.</li>
+ *   <li>Building ends with {@link Builder#build()}, which compacts the intermediate values
+ *       into final values and returns the map. The map is immutable and thread-safe for
+ *       multiple readers. {@link #valueMapper()} translates intermediate values into
+ *       final values.</li>
  * </ol>
  * Keys are distributed over shards by their hash. Three id spaces are involved:
  * <ul>
- * <li><b>local index</b>: the insertion ordinal of a key within its shard.</li>
- * <li><b>intermediate value</b>: unique, but not dense. Each shard reserves blocks of
- * consecutive intermediate values from a global counter, one block per 64 new keys.
- * A key's intermediate value is the start of its block plus its position in the block.
- * Only the unused end of each shard's last block is never assigned.</li>
- * <li><b>final value</b>: dense, {@code 0..n-1}. Full blocks keep their size and are
- * numbered first, in block id order. The partially filled last blocks of the shards,
- * the tail blocks, are packed behind them.</li>
+ *   <li><b>local index</b>: the insertion ordinal of a key within its shard.</li>
+ *   <li><b>intermediate value</b>: unique, but not dense. Each shard reserves blocks of
+ *       consecutive intermediate values from a global counter, one block per 64 new keys.
+ *       A key's intermediate value is the start of its block plus its position in the block.
+ *       Only the unused end of each shard's last block is never assigned.</li>
+ *   <li><b>final value</b>: dense, {@code 0..n-1}. Full blocks keep their size and are
+ *       numbered first, in block id order. The partially filled last blocks of the shards,
+ *       the tail blocks, are packed behind them.</li>
  * </ul>
+ * <!-- @formatter:on -->
  */
 public final class ShardedBinaryLongMap {
 
@@ -317,7 +319,7 @@ public final class ShardedBinaryLongMap {
     /**
      * Maps the given intermediate value to its final value.
      */
-    public long finalValue(long intermediateValue) {
+    private long finalValue(long intermediateValue) {
         int blockIndex = blockIndex(intermediateValue);
         int indexInBlock = indexInBlock(intermediateValue);
         return this.blockBase[blockIndex] + indexInBlock;
@@ -571,7 +573,7 @@ public final class ShardedBinaryLongMap {
             // Block ids are assigned in order and every block holds at least one key,
             // so the last block holds the highest intermediate value.
             long highestIntermediateValue = blockCount == 0
-                ? -1
+                ? VALUE_NOT_FOUND
                 : blockStart(blockCount - 1) + blockLength[blockCount - 1] - 1;
 
             return new ShardedBinaryLongMap(
