@@ -31,6 +31,7 @@ import org.neo4j.gds.applications.algorithms.similarity.FilteredKnnWriteStep;
 import org.neo4j.gds.applications.algorithms.similarity.FilteredNodeSimilarityWriteStep;
 import org.neo4j.gds.applications.algorithms.similarity.InstrumentedSimilarityAlgorithms;
 import org.neo4j.gds.applications.algorithms.similarity.KnnWriteStep;
+import org.neo4j.gds.applications.algorithms.similarity.NodeSimilarityWriteStep;
 import org.neo4j.gds.modes.shared.SimilarityConfigurationConversions;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnResult;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnWriteConfig;
@@ -38,6 +39,7 @@ import org.neo4j.gds.similarity.filterednodesim.FilteredNodeSimilarityWriteConfi
 import org.neo4j.gds.similarity.knn.KnnResult;
 import org.neo4j.gds.similarity.knn.KnnWriteConfig;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityResult;
+import org.neo4j.gds.similarity.nodesim.NodeSimilarityWriteConfig;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Map;
@@ -130,6 +132,29 @@ public final class SimilarityWriteMode {
             graphName,
             configurationConversions.knn(configuration),
             configuration.toParameters().nodePropertiesNames(),
+            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+            new WriteResultRenderer<>(configuration, resultBuilder)
+        ));
+    }
+
+    public <RESULT> RESULT nodeSimilarity(
+        GraphName graphName,
+        NodeSimilarityWriteConfig configuration,
+        ResultBuilder<NodeSimilarityWriteConfig, NodeSimilarityResult, RESULT, Pair<RelationshipsWritten, Map<String, Object>>> resultBuilder,
+        boolean shouldComputeSimilarityDistribution
+    ) {
+        var writeStep = NodeSimilarityWriteStep.create(
+            writeRelationshipService,
+            configuration,
+            terminationFlag,
+            shouldComputeSimilarityDistribution
+        );
+
+        return synchroniser.synchronise(() -> instrumentedAlgorithms.nodeSimilarity(
+            graphName,
+            configurationConversions.nodeSimilarity(configuration),
+            configuration.useComponents().useComponents(),
+            configuration.useComponents().componentProperty(),
             Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
             new WriteResultRenderer<>(configuration, resultBuilder)
         ));

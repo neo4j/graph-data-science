@@ -220,14 +220,10 @@ public final class ApplicationsFacade {
         );
 
         var similarityApplications = SimilarityApplications.create(
-            loggers.log(),
             requestScopedDependencies,
             algorithmEstimationTemplate,
             progressTrackerCreator,
-            mutateRelationshipService,
-            writeContext,
-            launchConvenience,
-            synchroniser
+            launchConvenience
         );
 
         return new ApplicationsFacadeBuilder()

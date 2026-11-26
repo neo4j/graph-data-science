@@ -94,7 +94,7 @@ public class Modes {
             writeRelationshipService,
             configurationProductsFactory,
             synchroniser,
-            applicationsFacade.similarity().raw(),
+            applicationsFacade.similarity().algorithms(),
             terminationFlag
         );
 

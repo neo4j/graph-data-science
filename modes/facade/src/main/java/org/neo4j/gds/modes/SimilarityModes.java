@@ -60,10 +60,10 @@ public final class SimilarityModes {
 
         var mutateMode = new SimilarityMutateMode(
             mutateRelationshipService,
-            configurationConversions,
+            terminationFlag,
             synchroniser,
             instrumentedAlgorithms,
-            terminationFlag
+            configurationConversions
         );
 
         var statsMode = new SimilarityStatsMode(

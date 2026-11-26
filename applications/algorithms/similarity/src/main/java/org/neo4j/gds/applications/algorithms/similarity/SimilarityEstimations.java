@@ -26,17 +26,15 @@ import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.mem.MemoryEstimation;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnMemoryEstimateDefinition;
 import org.neo4j.gds.similarity.filterednodesim.FilteredNodeSimilarityMemoryEstimateDefinition;
-import org.neo4j.gds.similarity.knn.KnnBaseConfig;
 import org.neo4j.gds.similarity.knn.KnnMemoryEstimateDefinition;
 import org.neo4j.gds.similarity.knn.KnnMemoryEstimationParametersBuilder;
-import org.neo4j.gds.similarity.nodesim.NodeSimilarityBaseConfig;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityEstimateParameters;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityMemoryEstimateDefinition;
 
-public class SimilarityAlgorithmsEstimationModeBusinessFacade {
+public class SimilarityEstimations {
     private final AlgorithmEstimationTemplate algorithmEstimationTemplate;
 
-    public SimilarityAlgorithmsEstimationModeBusinessFacade(AlgorithmEstimationTemplate algorithmEstimationTemplate) {
+    public SimilarityEstimations(AlgorithmEstimationTemplate algorithmEstimationTemplate) {
         this.algorithmEstimationTemplate = algorithmEstimationTemplate;
     }
 
@@ -84,32 +82,39 @@ public class SimilarityAlgorithmsEstimationModeBusinessFacade {
         return new KnnMemoryEstimateDefinition(estimationParameters).memoryEstimation();
     }
 
-    public MemoryEstimateResult knn(KnnBaseConfig configuration, Object graphNameOrConfiguration) {
-        var memoryEstimation = knn(configuration.toMemoryEstimationParameters());
+    public MemoryEstimateResult knn(
+        KnnMemoryEstimationParametersBuilder estimationParameters,
+        GraphParameters graphParameters,
+        Object graphNameOrConfiguration,
+        Concurrency concurrency
+    ) {
+        var memoryEstimation = knn(estimationParameters);
 
         return algorithmEstimationTemplate.estimate(
-            configuration.toGraphParameters(),
+            graphParameters,
             graphNameOrConfiguration,
             memoryEstimation,
-            configuration.concurrency()
+            concurrency
         );
     }
 
-    public MemoryEstimation nodeSimilarity(NodeSimilarityBaseConfig configuration) {
-        return new NodeSimilarityMemoryEstimateDefinition(configuration.toMemoryEstimateParameters()).memoryEstimation();
+    public MemoryEstimation nodeSimilarity(NodeSimilarityEstimateParameters memoryEstimateParameters) {
+        return new NodeSimilarityMemoryEstimateDefinition(memoryEstimateParameters).memoryEstimation();
     }
 
     public MemoryEstimateResult nodeSimilarity(
-        NodeSimilarityBaseConfig configuration,
-        Object graphNameOrConfiguration
+        NodeSimilarityEstimateParameters memoryEstimateParameters,
+        GraphParameters graphParameters,
+        Object graphNameOrConfiguration,
+        Concurrency concurrency
     ) {
-        var memoryEstimation = nodeSimilarity(configuration);
+        var memoryEstimation = nodeSimilarity(memoryEstimateParameters);
 
         return algorithmEstimationTemplate.estimate(
-            configuration.toGraphParameters(),
+            graphParameters,
             graphNameOrConfiguration,
             memoryEstimation,
-            configuration.concurrency()
+            concurrency
         );
     }
 }

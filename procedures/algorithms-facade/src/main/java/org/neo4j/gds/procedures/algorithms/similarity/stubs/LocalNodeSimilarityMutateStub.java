@@ -21,9 +21,9 @@ package org.neo4j.gds.procedures.algorithms.similarity.stubs;
 
 import org.neo4j.gds.api.ProcedureReturnColumns;
 import org.neo4j.gds.applications.algorithms.machinery.MemoryEstimateResult;
-import org.neo4j.gds.applications.algorithms.similarity.SimilarityAlgorithmsEstimationModeBusinessFacade;
-import org.neo4j.gds.applications.algorithms.similarity.SimilarityAlgorithmsMutateModeBusinessFacade;
+import org.neo4j.gds.applications.algorithms.similarity.SimilarityEstimations;
 import org.neo4j.gds.mem.MemoryEstimation;
+import org.neo4j.gds.modes.mutate.SimilarityMutateMode;
 import org.neo4j.gds.procedures.algorithms.similarity.NodeSimilarityResultBuilderForMutateMode;
 import org.neo4j.gds.procedures.algorithms.similarity.SimilarityMutateResult;
 import org.neo4j.gds.procedures.algorithms.stubs.GenericStub;
@@ -34,19 +34,19 @@ import java.util.stream.Stream;
 
 public class LocalNodeSimilarityMutateStub implements NodeSimilarityMutateStub {
     private final GenericStub genericStub;
-    private final SimilarityAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade;
-    private final SimilarityAlgorithmsMutateModeBusinessFacade mutateModeBusinessFacade;
+    private final SimilarityEstimations estimations;
+    private final SimilarityMutateMode mutateMode;
     private final ProcedureReturnColumns procedureReturnColumns;
 
     public LocalNodeSimilarityMutateStub(
         GenericStub genericStub,
-        SimilarityAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade,
-        SimilarityAlgorithmsMutateModeBusinessFacade mutateModeBusinessFacade,
+        SimilarityEstimations estimations,
+        SimilarityMutateMode mutateMode,
         ProcedureReturnColumns procedureReturnColumns
     ) {
         this.genericStub = genericStub;
-        this.estimationModeBusinessFacade = estimationModeBusinessFacade;
-        this.mutateModeBusinessFacade = mutateModeBusinessFacade;
+        this.estimations = estimations;
+        this.mutateMode = mutateMode;
         this.procedureReturnColumns = procedureReturnColumns;
     }
 
@@ -56,21 +56,21 @@ public class LocalNodeSimilarityMutateStub implements NodeSimilarityMutateStub {
     }
 
     @Override
-    public MemoryEstimation getMemoryEstimation(String username, Map<String, Object> configuration) {
+    public MemoryEstimation getMemoryEstimation(String username, Map<String, Object> rawConfiguration) {
         return genericStub.getMemoryEstimation(
-            configuration,
+            rawConfiguration,
             NodeSimilarityMutateConfig::of,
-            estimationModeBusinessFacade::nodeSimilarity
+            configuration -> estimations.nodeSimilarity(configuration.toMemoryEstimateParameters())
         );
     }
 
     @Override
-    public Stream<MemoryEstimateResult> estimate(Object graphName, Map<String, Object> configuration) {
+    public Stream<MemoryEstimateResult> estimate(Object graphName, Map<String, Object> rawConfiguration) {
         return genericStub.estimate(
             graphName,
-            configuration,
+            rawConfiguration,
             NodeSimilarityMutateConfig::of,
-            estimationModeBusinessFacade::nodeSimilarity
+            configuration -> estimations.nodeSimilarity(configuration.toMemoryEstimateParameters())
         );
     }
 
@@ -82,7 +82,7 @@ public class LocalNodeSimilarityMutateStub implements NodeSimilarityMutateStub {
             graphNameAsString,
             rawConfiguration,
             NodeSimilarityMutateConfig::of,
-            (graphName, configuration, __) -> mutateModeBusinessFacade.nodeSimilarity(
+            (graphName, configuration, __) -> mutateMode.nodeSimilarity(
                 graphName,
                 configuration,
                 resultBuilder,

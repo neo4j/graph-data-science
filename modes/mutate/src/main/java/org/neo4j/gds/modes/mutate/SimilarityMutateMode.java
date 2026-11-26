@@ -32,11 +32,13 @@ import org.neo4j.gds.modes.shared.SimilarityConfigurationConversions;
 import org.neo4j.gds.similarity.FilteredKnnMutateStep;
 import org.neo4j.gds.similarity.FilteredNodeSimilarityMutateStep;
 import org.neo4j.gds.similarity.KnnMutateStep;
+import org.neo4j.gds.similarity.NodeSimilarityMutateStep;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnMutateConfig;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnResult;
 import org.neo4j.gds.similarity.filterednodesim.FilteredNodeSimilarityMutateConfig;
 import org.neo4j.gds.similarity.knn.KnnMutateConfig;
 import org.neo4j.gds.similarity.knn.KnnResult;
+import org.neo4j.gds.similarity.nodesim.NodeSimilarityMutateConfig;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityResult;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -45,23 +47,23 @@ import java.util.Optional;
 
 public class SimilarityMutateMode {
     private final MutateRelationshipService mutateRelationshipService;
-    private final SimilarityConfigurationConversions configurationConversions;
+    private final TerminationFlag terminationFlag;
     private final Synchroniser synchroniser;
     private final InstrumentedSimilarityAlgorithms instrumentedAlgorithms;
-    private final TerminationFlag terminationFlag;
+    private final SimilarityConfigurationConversions configurationConversions;
 
     public SimilarityMutateMode(
         MutateRelationshipService mutateRelationshipService,
-        SimilarityConfigurationConversions configurationConversions,
+        TerminationFlag terminationFlag,
         Synchroniser synchroniser,
         InstrumentedSimilarityAlgorithms instrumentedAlgorithms,
-        TerminationFlag terminationFlag
+        SimilarityConfigurationConversions configurationConversions
     ) {
         this.mutateRelationshipService = mutateRelationshipService;
-        this.configurationConversions = configurationConversions;
+        this.terminationFlag = terminationFlag;
         this.synchroniser = synchroniser;
         this.instrumentedAlgorithms = instrumentedAlgorithms;
-        this.terminationFlag = terminationFlag;
+        this.configurationConversions = configurationConversions;
     }
 
     public <RESULT> RESULT filteredKnn(
@@ -135,6 +137,31 @@ public class SimilarityMutateMode {
             graphName,
             configurationConversions.knn(configuration),
             configuration.toParameters().nodePropertiesNames(),
+            Optional.of(new MutateSideEffect<>(mutateStep)),
+            new MutateResultRenderer<>(configuration, resultBuilder)
+        ));
+    }
+
+    public <RESULT> RESULT nodeSimilarity(
+        GraphName graphName,
+        NodeSimilarityMutateConfig configuration,
+        ResultBuilder<NodeSimilarityMutateConfig, NodeSimilarityResult, RESULT, Pair<RelationshipsWritten, Map<String, Object>>> resultBuilder,
+        boolean shouldComputeSimilarityDistribution
+    ) {
+        var mutateStep = NodeSimilarityMutateStep.create(
+            mutateRelationshipService,
+            configuration.mutateRelationshipType(),
+            configuration.mutateProperty(),
+            shouldComputeSimilarityDistribution,
+            configuration.concurrency(),
+            terminationFlag
+        );
+
+        return synchroniser.synchronise(() -> instrumentedAlgorithms.nodeSimilarity(
+            graphName,
+            configurationConversions.nodeSimilarity(configuration),
+            configuration.useComponents().useComponents(),
+            configuration.useComponents().componentProperty(),
             Optional.of(new MutateSideEffect<>(mutateStep)),
             new MutateResultRenderer<>(configuration, resultBuilder)
         ));

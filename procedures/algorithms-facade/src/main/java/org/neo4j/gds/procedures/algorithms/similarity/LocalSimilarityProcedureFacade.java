@@ -23,10 +23,7 @@ import org.neo4j.gds.api.GraphName;
 import org.neo4j.gds.api.ProcedureReturnColumns;
 import org.neo4j.gds.applications.ApplicationsFacade;
 import org.neo4j.gds.applications.algorithms.machinery.MemoryEstimateResult;
-import org.neo4j.gds.applications.algorithms.similarity.SimilarityAlgorithmsEstimationModeBusinessFacade;
-import org.neo4j.gds.applications.algorithms.similarity.SimilarityAlgorithmsStatsModeBusinessFacade;
-import org.neo4j.gds.applications.algorithms.similarity.SimilarityAlgorithmsStreamModeBusinessFacade;
-import org.neo4j.gds.applications.algorithms.similarity.SimilarityAlgorithmsWriteModeBusinessFacade;
+import org.neo4j.gds.applications.algorithms.similarity.SimilarityEstimations;
 import org.neo4j.gds.modes.Modes;
 import org.neo4j.gds.modes.stats.SimilarityStatsMode;
 import org.neo4j.gds.modes.stream.SimilarityStreamMode;
@@ -58,12 +55,9 @@ import java.util.stream.Stream;
 public final class LocalSimilarityProcedureFacade implements SimilarityProcedureFacade {
     private final ProcedureReturnColumns procedureReturnColumns;
 
-    private final SimilarityAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade;
-    private final SimilarityAlgorithmsStatsModeBusinessFacade statsModeBusinessFacade;
+    private final SimilarityEstimations estimationModeBusinessFacade;
     private final SimilarityStatsMode statsMode;
-    private final SimilarityAlgorithmsStreamModeBusinessFacade streamModeBusinessFacade;
     private final SimilarityStreamMode streamMode;
-    private final SimilarityAlgorithmsWriteModeBusinessFacade writeModeBusinessFacade;
     private final SimilarityWriteMode writeMode;
 
     //stubs
@@ -75,22 +69,18 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
 
     private LocalSimilarityProcedureFacade(
         ProcedureReturnColumns procedureReturnColumns,
-        SimilarityAlgorithmsEstimationModeBusinessFacade estimationModeBusinessFacade,
-        SimilarityAlgorithmsStatsModeBusinessFacade statsModeBusinessFacade,
+        SimilarityEstimations estimationModeBusinessFacade,
         SimilarityStatsMode statsMode,
-        SimilarityAlgorithmsStreamModeBusinessFacade streamModeBusinessFacade, SimilarityStreamMode streamMode,
-        SimilarityAlgorithmsWriteModeBusinessFacade writeModeBusinessFacade, SimilarityWriteMode writeMode,
+        SimilarityStreamMode streamMode,
+        SimilarityWriteMode writeMode,
         SimilarityStubs stubs,
         UserSpecificConfigurationParser configurationParser,
         TerminationFlag terminationFlag
     ) {
         this.procedureReturnColumns = procedureReturnColumns;
         this.estimationModeBusinessFacade = estimationModeBusinessFacade;
-        this.statsModeBusinessFacade = statsModeBusinessFacade;
         this.statsMode = statsMode;
-        this.streamModeBusinessFacade = streamModeBusinessFacade;
         this.streamMode = streamMode;
-        this.writeModeBusinessFacade = writeModeBusinessFacade;
         this.writeMode = writeMode;
         this.stubs = stubs;
         this.configurationParser = configurationParser;
@@ -129,7 +119,7 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
         var nodeSimilarityMutateStub = new LocalNodeSimilarityMutateStub(
             genericStub,
             applicationsFacade.similarity().estimate(),
-            applicationsFacade.similarity().mutate(),
+            modes.similarity().mutate(),
             procedureReturnColumns
         );
 
@@ -143,11 +133,8 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
         return new LocalSimilarityProcedureFacade(
             procedureReturnColumns,
             applicationsFacade.similarity().estimate(),
-            applicationsFacade.similarity().stats(),
             modes.similarity().stats(),
-            applicationsFacade.similarity().stream(),
             modes.similarity().stream(),
-            applicationsFacade.similarity().write(),
             modes.similarity().write(),
             stubs,
             configurationParser,
@@ -427,9 +414,16 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
+        var configuration = configurationParser.parseConfiguration(
+            algorithmConfiguration,
+            KnnStatsConfig::of
+        );
+
         var result = estimationModeBusinessFacade.knn(
-            configurationParser.parseConfiguration(algorithmConfiguration, KnnStatsConfig::of),
-            graphNameOrConfiguration
+            configuration.toMemoryEstimationParameters(),
+            configuration.toGraphParameters(),
+            graphNameOrConfiguration,
+            configuration.concurrency()
         );
 
         return Stream.of(result);
@@ -454,9 +448,16 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
+        var configuration = configurationParser.parseConfiguration(
+            algorithmConfiguration,
+            KnnStreamConfig::of
+        );
+
         var result = estimationModeBusinessFacade.knn(
-            configurationParser.parseConfiguration(algorithmConfiguration, KnnStreamConfig::of),
-            graphNameOrConfiguration
+            configuration.toMemoryEstimationParameters(),
+            configuration.toGraphParameters(),
+            graphNameOrConfiguration,
+            configuration.concurrency()
         );
 
         return Stream.of(result);
@@ -497,9 +498,16 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
+        var configuration = configurationParser.parseConfiguration(
+            algorithmConfiguration,
+            KnnWriteConfig::of
+        );
+
         var result = estimationModeBusinessFacade.knn(
-            configurationParser.parseConfiguration(algorithmConfiguration, KnnWriteConfig::of),
-            graphNameOrConfiguration
+            configuration.toMemoryEstimationParameters(),
+            configuration.toGraphParameters(),
+            graphNameOrConfiguration,
+            configuration.concurrency()
         );
 
         return Stream.of(result);
@@ -533,7 +541,7 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
             terminationFlag
         );
 
-        return statsModeBusinessFacade.nodeSimilarity(
+        return statsMode.nodeSimilarity(
             GraphName.parse(graphName),
             configuration,
             resultBuilder
@@ -545,9 +553,16 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
+        var nodeSimilarityStatsConfig = configurationParser.parseConfiguration(
+            algorithmConfiguration,
+            NodeSimilarityStatsConfig::of
+        );
+
         var result = estimationModeBusinessFacade.nodeSimilarity(
-            configurationParser.parseConfiguration(algorithmConfiguration, NodeSimilarityStatsConfig::of),
-            graphNameOrConfiguration
+            nodeSimilarityStatsConfig.toMemoryEstimateParameters(),
+            nodeSimilarityStatsConfig.toGraphParameters(),
+            graphNameOrConfiguration,
+            nodeSimilarityStatsConfig.concurrency()
         );
 
         return Stream.of(result);
@@ -557,7 +572,7 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
     public Stream<SimilarityStreamResult> nodeSimilarityStream(String graphName, Map<String, Object> configuration) {
         var resultBuilder = new NodeSimilarityResultBuilderForStreamMode();
 
-        return streamModeBusinessFacade.nodeSimilarity(
+        return streamMode.nodeSimilarity(
             GraphName.parse(graphName),
             configurationParser.parseConfiguration(configuration, NodeSimilarityStreamConfig::of),
             resultBuilder
@@ -569,9 +584,16 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
+        var configuration = configurationParser.parseConfiguration(
+            algorithmConfiguration,
+            NodeSimilarityStreamConfig::of
+        );
+
         var result = estimationModeBusinessFacade.nodeSimilarity(
-            configurationParser.parseConfiguration(algorithmConfiguration, NodeSimilarityStreamConfig::of),
-            graphNameOrConfiguration
+            configuration.toMemoryEstimateParameters(),
+            configuration.toGraphParameters(),
+            graphNameOrConfiguration,
+            configuration.concurrency()
         );
 
         return Stream.of(result);
@@ -590,7 +612,7 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
             NodeSimilarityWriteConfig::of
         );
 
-        return writeModeBusinessFacade.nodeSimilarity(
+        return writeMode.nodeSimilarity(
             GraphName.parse(graphNameAsString),
             parsedConfiguration,
             resultBuilder,
@@ -610,8 +632,10 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
         );
 
         var memoryEstimateResult = estimationModeBusinessFacade.nodeSimilarity(
-            parsedConfiguration,
-            graphNameOrConfiguration
+            parsedConfiguration.toMemoryEstimateParameters(),
+            parsedConfiguration.toGraphParameters(),
+            graphNameOrConfiguration,
+            parsedConfiguration.concurrency()
         );
 
         return Stream.of(memoryEstimateResult);

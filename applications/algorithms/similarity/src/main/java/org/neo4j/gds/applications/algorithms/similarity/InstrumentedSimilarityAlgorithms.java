@@ -26,7 +26,6 @@ import org.neo4j.gds.applications.algorithms.machinery.AlgorithmLabel;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.applications.algorithms.machinery.ResultRenderer;
 import org.neo4j.gds.applications.algorithms.machinery.SideEffect;
-import org.neo4j.gds.core.loading.validation.GraphLoadETLBuilder;
 import org.neo4j.gds.similarity.NodeFilterSpec;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnParameters;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnResult;
@@ -34,8 +33,8 @@ import org.neo4j.gds.similarity.filterednodesim.FilteredNodeSimilarityParameters
 import org.neo4j.gds.similarity.knn.KnnMemoryEstimationParametersBuilder;
 import org.neo4j.gds.similarity.knn.KnnParameters;
 import org.neo4j.gds.similarity.knn.KnnResult;
-import org.neo4j.gds.similarity.nodesim.NodeSimilarityBaseConfig;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityEstimateParameters;
+import org.neo4j.gds.similarity.nodesim.NodeSimilarityParameters;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityResult;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -45,12 +44,12 @@ import java.util.concurrent.CompletableFuture;
 
 public final class InstrumentedSimilarityAlgorithms {
     private final TrackedSimilarityAlgorithms algorithms;
-    private final SimilarityAlgorithmsEstimationModeBusinessFacade estimationFacade;
+    private final SimilarityEstimations estimationFacade;
     private final LaunchConvenience launchConvenience;
 
     private InstrumentedSimilarityAlgorithms(
         TrackedSimilarityAlgorithms algorithms,
-        SimilarityAlgorithmsEstimationModeBusinessFacade estimationFacade,
+        SimilarityEstimations estimationFacade,
         LaunchConvenience launchConvenience
     ) {
         this.algorithms = algorithms;
@@ -59,7 +58,7 @@ public final class InstrumentedSimilarityAlgorithms {
     }
 
     public static InstrumentedSimilarityAlgorithms create(
-        SimilarityAlgorithmsEstimationModeBusinessFacade estimationFacade,
+        SimilarityEstimations estimationFacade,
         LaunchConvenience launchConvenience,
         ProgressTrackerCreator progressTrackerCreator,
         TerminationFlag terminationFlag
@@ -166,24 +165,25 @@ public final class InstrumentedSimilarityAlgorithms {
 
     public <RESULT, METADATA> CompletableFuture<RESULT> nodeSimilarity(
         GraphName graphName,
-        NodeSimilarityBaseConfig configuration,
+        ConfigurationProducts<NodeSimilarityParameters, NodeSimilarityEstimateParameters> configurationProducts,
+        boolean useComponents,
+        String componentProperty,
         Optional<SideEffect<NodeSimilarityResult, METADATA>> sideEffect,
         ResultRenderer<NodeSimilarityResult, RESULT, METADATA> resultRenderer
     ) {
-        var parameters = configuration.toParameters();
-
-        var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
-            .withGraphStoreFilteredETL(new NodeSimilarityETL(
-                parameters.useComponents(),
-                parameters.componentProperty()
-            ));
+        configurationProducts.graphLoadETLBuilder()
+            .withGraphStoreFilteredETL(new NodeSimilarityETL(useComponents, componentProperty));
 
         return launchConvenience.launchAlgorithm(
             graphName,
-            configuration,
-            graphLoadETLBuilder,
-            (graphResources, __) -> algorithms.nodeSimilarity(graphResources.graph(), configuration),
-            () -> estimationFacade.nodeSimilarity(configuration),
+            configurationProducts,
+            configurationProducts.graphLoadETLBuilder(),
+            (graphResources, __) -> algorithms.nodeSimilarity(
+                graphResources.graph(),
+                graphResources.nodeTranslator(),
+                configurationProducts
+            ),
+            () -> estimationFacade.nodeSimilarity(configurationProducts.estimationParameters()),
             AlgorithmLabel.NodeSimilarity,
             sideEffect,
             resultRenderer

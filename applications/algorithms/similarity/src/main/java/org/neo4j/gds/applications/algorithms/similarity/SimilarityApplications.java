@@ -20,115 +20,45 @@
 package org.neo4j.gds.applications.algorithms.similarity;
 
 import org.neo4j.gds.applications.algorithms.execution.LaunchConvenience;
-import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.AlgorithmEstimationTemplate;
-import org.neo4j.gds.applications.algorithms.machinery.MutateRelationshipService;
 import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerCreator;
 import org.neo4j.gds.applications.algorithms.machinery.RequestScopedDependencies;
-import org.neo4j.gds.applications.algorithms.machinery.WriteContext;
-import org.neo4j.gds.applications.algorithms.machinery.WriteRelationshipService;
-import org.neo4j.gds.logging.Log;
 
 public final class SimilarityApplications {
-    private final SimilarityAlgorithmsEstimationModeBusinessFacade estimationModeFacade;
-    private final SimilarityAlgorithmsMutateModeBusinessFacade mutateModeFacade;
-    private final InstrumentedSimilarityAlgorithms raw;
-    private final SimilarityAlgorithmsStatsModeBusinessFacade statsModeFacade;
-    private final SimilarityAlgorithmsStreamModeBusinessFacade streamModeFacade;
-    private final SimilarityAlgorithmsWriteModeBusinessFacade writeModeFacade;
+    private final SimilarityEstimations estimations;
+    private final InstrumentedSimilarityAlgorithms algorithms;
 
     private SimilarityApplications(
-        SimilarityAlgorithmsEstimationModeBusinessFacade estimationModeFacade,
-        SimilarityAlgorithmsMutateModeBusinessFacade mutateModeFacade,
-        InstrumentedSimilarityAlgorithms raw,
-        SimilarityAlgorithmsStatsModeBusinessFacade statsModeFacade,
-        SimilarityAlgorithmsStreamModeBusinessFacade streamModeFacade,
-        SimilarityAlgorithmsWriteModeBusinessFacade writeModeFacade
+        SimilarityEstimations estimations,
+        InstrumentedSimilarityAlgorithms algorithms
     ) {
-        this.estimationModeFacade = estimationModeFacade;
-        this.mutateModeFacade = mutateModeFacade;
-        this.raw = raw;
-        this.streamModeFacade = streamModeFacade;
-        this.statsModeFacade = statsModeFacade;
-        this.writeModeFacade = writeModeFacade;
+        this.estimations = estimations;
+        this.algorithms = algorithms;
     }
 
     public static SimilarityApplications create(
-        Log log,
         RequestScopedDependencies requestScopedDependencies,
         AlgorithmEstimationTemplate algorithmEstimationTemplate,
         ProgressTrackerCreator progressTrackerCreator,
-        MutateRelationshipService mutateRelationshipService,
-        WriteContext writeContext,
-        LaunchConvenience launchConvenience,
-        Synchroniser synchroniser
+        LaunchConvenience launchConvenience
     ) {
-        var estimationModeFacade = new SimilarityAlgorithmsEstimationModeBusinessFacade(algorithmEstimationTemplate);
+        var estimations = new SimilarityEstimations(algorithmEstimationTemplate);
 
-        var raw = InstrumentedSimilarityAlgorithms.create(
-            estimationModeFacade,
+        var algorithms = InstrumentedSimilarityAlgorithms.create(
+            estimations,
             launchConvenience,
             progressTrackerCreator,
             requestScopedDependencies.terminationFlag()
         );
 
-        var mutateModeFacade = new SimilarityAlgorithmsMutateModeBusinessFacade(
-            mutateRelationshipService,
-            requestScopedDependencies.terminationFlag(),
-            raw,
-            synchroniser
-        );
-
-        var statsModeFacade = new SimilarityAlgorithmsStatsModeBusinessFacade(
-            raw,
-            synchroniser
-        );
-
-        var streamModeFacade = new SimilarityAlgorithmsStreamModeBusinessFacade(
-            raw,
-            synchroniser
-        );
-
-        var writeRelationshipService = new WriteRelationshipService(log, requestScopedDependencies, writeContext);
-
-        var writeModeFacade = new SimilarityAlgorithmsWriteModeBusinessFacade(
-            writeRelationshipService,
-            requestScopedDependencies.terminationFlag(),
-            raw,
-            synchroniser
-        );
-
-        return new SimilarityApplications(
-            estimationModeFacade,
-            mutateModeFacade,
-            raw,
-            statsModeFacade,
-            streamModeFacade,
-            writeModeFacade
-        );
+        return new SimilarityApplications(estimations, algorithms);
     }
 
-    public SimilarityAlgorithmsEstimationModeBusinessFacade estimate() {
-        return estimationModeFacade;
+    public SimilarityEstimations estimate() {
+        return estimations;
     }
 
-    public SimilarityAlgorithmsMutateModeBusinessFacade mutate() {
-        return mutateModeFacade;
-    }
-
-    public InstrumentedSimilarityAlgorithms raw() {
-        return raw;
-    }
-
-    public SimilarityAlgorithmsStatsModeBusinessFacade stats() {
-        return statsModeFacade;
-    }
-
-    public SimilarityAlgorithmsStreamModeBusinessFacade stream() {
-        return streamModeFacade;
-    }
-
-    public SimilarityAlgorithmsWriteModeBusinessFacade write() {
-        return writeModeFacade;
+    public InstrumentedSimilarityAlgorithms algorithms() {
+        return algorithms;
     }
 }
