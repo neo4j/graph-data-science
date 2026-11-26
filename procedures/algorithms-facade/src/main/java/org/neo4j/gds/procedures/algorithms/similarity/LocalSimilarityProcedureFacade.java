@@ -122,7 +122,7 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
         var knnMutateStub = new LocalKnnMutateStub(
             genericStub,
             applicationsFacade.similarity().estimate(),
-            applicationsFacade.similarity().mutate(),
+            modes.similarity().mutate(),
             procedureReturnColumns
         );
 
@@ -415,7 +415,7 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
             shouldComputeSimilarityDistribution
         );
 
-        return statsModeBusinessFacade.knn(
+        return statsMode.knn(
             GraphName.parse(graphName),
             configuration,
             resultBuilder
@@ -442,7 +442,7 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
     ) {
         var resultBuilder = new KnnResultBuilderForStreamMode();
 
-        return streamModeBusinessFacade.knn(
+        return streamMode.knn(
             GraphName.parse(graphName),
             configurationParser.parseConfiguration(configuration, KnnStreamConfig::of),
             resultBuilder
@@ -484,7 +484,7 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
 
         var shouldComputeSimilarityDistribution = procedureReturnColumns.contains("similarityDistribution");
 
-        return writeModeBusinessFacade.knn(
+        return writeMode.knn(
             GraphName.parse(graphNameAsString),
             configurationParser.parseConfiguration(rawConfiguration, KnnWriteConfig::of),
             resultBuilder,

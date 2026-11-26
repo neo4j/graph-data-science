@@ -27,10 +27,7 @@ import org.neo4j.gds.applications.algorithms.machinery.MutateResultRenderer;
 import org.neo4j.gds.applications.algorithms.machinery.MutateSideEffect;
 import org.neo4j.gds.applications.algorithms.machinery.ResultBuilder;
 import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
-import org.neo4j.gds.similarity.KnnMutateStep;
 import org.neo4j.gds.similarity.NodeSimilarityMutateStep;
-import org.neo4j.gds.similarity.knn.KnnMutateConfig;
-import org.neo4j.gds.similarity.knn.KnnResult;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityMutateConfig;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityResult;
 import org.neo4j.gds.termination.TerminationFlag;
@@ -54,28 +51,6 @@ public class SimilarityAlgorithmsMutateModeBusinessFacade {
         this.terminationFlag = terminationFlag;
         this.instrumentedSimilarityAlgorithms = instrumentedSimilarityAlgorithms;
         this.synchroniser = synchroniser;
-    }
-
-    public <RESULT> RESULT knn(
-        GraphName graphName,
-        KnnMutateConfig configuration,
-        ResultBuilder<KnnMutateConfig, KnnResult, RESULT, Pair<RelationshipsWritten, Map<String, Object>>> resultBuilder,
-        boolean shouldComputeSimilarityDistribution
-    ) {
-        var mutateStep = KnnMutateStep.create(mutateRelationshipService,
-            configuration.mutateRelationshipType(),
-            configuration.mutateProperty(),
-            configuration.concurrency(),
-            shouldComputeSimilarityDistribution,
-            terminationFlag
-        );
-
-        return synchroniser.synchronise(() -> instrumentedSimilarityAlgorithms.knn(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
     }
 
     public <RESULT> RESULT nodeSimilarity(

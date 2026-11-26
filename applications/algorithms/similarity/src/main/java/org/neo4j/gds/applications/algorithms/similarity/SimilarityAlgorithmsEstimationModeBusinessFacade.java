@@ -80,12 +80,12 @@ public class SimilarityAlgorithmsEstimationModeBusinessFacade {
         );
     }
 
-    public MemoryEstimation knn(KnnBaseConfig knnMutateConfig) {
-        return new KnnMemoryEstimateDefinition(knnMutateConfig.toMemoryEstimationParameters()).memoryEstimation();
+    public MemoryEstimation knn(KnnMemoryEstimationParametersBuilder estimationParameters) {
+        return new KnnMemoryEstimateDefinition(estimationParameters).memoryEstimation();
     }
 
     public MemoryEstimateResult knn(KnnBaseConfig configuration, Object graphNameOrConfiguration) {
-        var memoryEstimation = knn(configuration);
+        var memoryEstimation = knn(configuration.toMemoryEstimationParameters());
 
         return algorithmEstimationTemplate.estimate(
             configuration.toGraphParameters(),

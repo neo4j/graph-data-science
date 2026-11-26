@@ -27,8 +27,6 @@ import org.neo4j.gds.applications.algorithms.machinery.WriteRelationshipService;
 import org.neo4j.gds.applications.algorithms.machinery.WriteResultRenderer;
 import org.neo4j.gds.applications.algorithms.machinery.WriteSideEffect;
 import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
-import org.neo4j.gds.similarity.knn.KnnResult;
-import org.neo4j.gds.similarity.knn.KnnWriteConfig;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityResult;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityWriteConfig;
 import org.neo4j.gds.termination.TerminationFlag;
@@ -52,27 +50,6 @@ public class SimilarityAlgorithmsWriteModeBusinessFacade {
         this.terminationFlag = terminationFlag;
         this.instrumentedSimilarityAlgorithms = instrumentedSimilarityAlgorithms;
         this.synchroniser = synchroniser;
-    }
-
-    public <RESULT> RESULT knn(
-        GraphName graphName,
-        KnnWriteConfig configuration,
-        ResultBuilder<KnnWriteConfig, KnnResult, RESULT, Pair<RelationshipsWritten, Map<String, Object>>> resultBuilder,
-        boolean shouldComputeSimilarityDistribution
-    ) {
-        var writeStep = KnnWriteStep.create(
-            configuration,
-            shouldComputeSimilarityDistribution,
-            writeRelationshipService,
-            terminationFlag
-        );
-
-        return synchroniser.synchronise(() -> instrumentedSimilarityAlgorithms.knn(
-            graphName,
-            configuration,
-            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
-            new WriteResultRenderer<>(configuration, resultBuilder)
-        ));
     }
 
     public <RESULT> RESULT nodeSimilarity(

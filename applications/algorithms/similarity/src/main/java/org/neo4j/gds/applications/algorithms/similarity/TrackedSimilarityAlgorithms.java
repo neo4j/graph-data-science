@@ -28,8 +28,8 @@ import org.neo4j.gds.applications.algorithms.machinery.ProgressTrackerManager;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnParameters;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnResult;
 import org.neo4j.gds.similarity.filterednodesim.FilteredNodeSimilarityParameters;
-import org.neo4j.gds.similarity.knn.KnnBaseConfig;
 import org.neo4j.gds.similarity.knn.KnnMemoryEstimationParametersBuilder;
+import org.neo4j.gds.similarity.knn.KnnParameters;
 import org.neo4j.gds.similarity.knn.KnnResult;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityBaseConfig;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityEstimateParameters;
@@ -79,11 +79,11 @@ class TrackedSimilarityAlgorithms {
         );
     }
 
-    KnnResult knn(Graph graph, NodeTranslator nodeTranslator, KnnBaseConfig configuration) {
-        var parameters = configuration.toParameters().finalize(graph.nodeCount());
+    KnnResult knn(Graph graph, NodeTranslator nodeTranslator, ConfigurationProducts<KnnParameters, KnnMemoryEstimationParametersBuilder> configurationProducts) {
+        var parameters = configurationProducts.parameters(nodeTranslator, graph);
 
         var task = SimilarityAlgorithmTasks.knn(graph, parameters);
-        var progressTracker = progressTrackerCreator.create(task, configuration);
+        var progressTracker = progressTrackerCreator.create(task, configurationProducts.requestConfiguration());
 
         return progressTrackerManager.runAlgorithmAndManageProgressTracker(
             () -> similarityAlgorithms.knn(graph, nodeTranslator, parameters, progressTracker),

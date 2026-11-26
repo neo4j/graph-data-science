@@ -30,10 +30,13 @@ import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
 import org.neo4j.gds.applications.algorithms.similarity.FilteredKnnWriteStep;
 import org.neo4j.gds.applications.algorithms.similarity.FilteredNodeSimilarityWriteStep;
 import org.neo4j.gds.applications.algorithms.similarity.InstrumentedSimilarityAlgorithms;
+import org.neo4j.gds.applications.algorithms.similarity.KnnWriteStep;
 import org.neo4j.gds.modes.shared.SimilarityConfigurationConversions;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnResult;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnWriteConfig;
 import org.neo4j.gds.similarity.filterednodesim.FilteredNodeSimilarityWriteConfig;
+import org.neo4j.gds.similarity.knn.KnnResult;
+import org.neo4j.gds.similarity.knn.KnnWriteConfig;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityResult;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -105,6 +108,28 @@ public final class SimilarityWriteMode {
             configuration.targetNodeFilter(),
             configuration.useComponents().useComponents(),
             configuration.useComponents().componentProperty(),
+            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+            new WriteResultRenderer<>(configuration, resultBuilder)
+        ));
+    }
+
+    public <RESULT> RESULT knn(
+        GraphName graphName,
+        KnnWriteConfig configuration,
+        ResultBuilder<KnnWriteConfig, KnnResult, RESULT, Pair<RelationshipsWritten, Map<String, Object>>> resultBuilder,
+        boolean shouldComputeSimilarityDistribution
+    ) {
+        var writeStep = KnnWriteStep.create(
+            configuration,
+            shouldComputeSimilarityDistribution,
+            writeRelationshipService,
+            terminationFlag
+        );
+
+        return synchroniser.synchronise(() -> instrumentedAlgorithms.knn(
+            graphName,
+            configurationConversions.knn(configuration),
+            configuration.toParameters().nodePropertiesNames(),
             Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
             new WriteResultRenderer<>(configuration, resultBuilder)
         ));

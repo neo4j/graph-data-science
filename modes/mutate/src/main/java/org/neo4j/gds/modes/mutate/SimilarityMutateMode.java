@@ -31,9 +31,12 @@ import org.neo4j.gds.applications.algorithms.similarity.InstrumentedSimilarityAl
 import org.neo4j.gds.modes.shared.SimilarityConfigurationConversions;
 import org.neo4j.gds.similarity.FilteredKnnMutateStep;
 import org.neo4j.gds.similarity.FilteredNodeSimilarityMutateStep;
+import org.neo4j.gds.similarity.KnnMutateStep;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnMutateConfig;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnResult;
 import org.neo4j.gds.similarity.filterednodesim.FilteredNodeSimilarityMutateConfig;
+import org.neo4j.gds.similarity.knn.KnnMutateConfig;
+import org.neo4j.gds.similarity.knn.KnnResult;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityResult;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -109,6 +112,29 @@ public class SimilarityMutateMode {
             configuration.targetNodeFilter(),
             configuration.useComponents().useComponents(),
             configuration.useComponents().componentProperty(),
+            Optional.of(new MutateSideEffect<>(mutateStep)),
+            new MutateResultRenderer<>(configuration, resultBuilder)
+        ));
+    }
+
+    public <RESULT> RESULT knn(
+        GraphName graphName,
+        KnnMutateConfig configuration,
+        ResultBuilder<KnnMutateConfig, KnnResult, RESULT, Pair<RelationshipsWritten, Map<String, Object>>> resultBuilder,
+        boolean shouldComputeSimilarityDistribution
+    ) {
+        var mutateStep = KnnMutateStep.create(mutateRelationshipService,
+            configuration.mutateRelationshipType(),
+            configuration.mutateProperty(),
+            configuration.concurrency(),
+            shouldComputeSimilarityDistribution,
+            terminationFlag
+        );
+
+        return synchroniser.synchronise(() -> instrumentedAlgorithms.knn(
+            graphName,
+            configurationConversions.knn(configuration),
+            configuration.toParameters().nodePropertiesNames(),
             Optional.of(new MutateSideEffect<>(mutateStep)),
             new MutateResultRenderer<>(configuration, resultBuilder)
         ));
