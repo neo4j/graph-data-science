@@ -36,6 +36,10 @@ dependencies {
     testImplementation project(':proc-topological-link-prediction')
 }
 
+tasks.cyclonedxDirectBom {
+    enabled = false
+}
+
 tasks.register('unpackDocs', Copy) {
     dependsOn project(':doc').tasks.assembleDocs
     from tarTree(project(':doc').tasks.assembleDocs.archiveFile)
