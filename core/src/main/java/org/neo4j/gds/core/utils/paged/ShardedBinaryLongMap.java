@@ -31,6 +31,7 @@ import java.util.function.LongUnaryOperator;
 import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
 
 /**
+ * <!-- @formatter:off -->
  * A mapping of binary keys to numeric values.
  * For n keys, the values are in the range of 0 to n (exclusive).
  * Key equality is raw-byte equality.
@@ -55,6 +56,7 @@ import static org.neo4j.gds.utils.StringFormatting.formatWithLocale;
  *       numbered first, in block id order. The partially filled last blocks of the shards,
  *       the tail blocks, are packed behind them.</li>
  * </ul>
+ * <!-- @formatter:on -->
  */
 public final class ShardedBinaryLongMap {
 
@@ -129,6 +131,8 @@ public final class ShardedBinaryLongMap {
     // The owner of each tail block, indexed by tail rank,
     // encoded as (shardId << 32 | local block index), see owner(int, int).
     private final long[] tailOwner;
+    // The highest intermediate value handed out by the builder, or VALUE_NOT_FOUND if the map is empty.
+    private final long highestIntermediateValue;
 
     private ShardedBinaryLongMap(
         long keyCount,
@@ -138,7 +142,8 @@ public final class ShardedBinaryLongMap {
         long[] fullOwner,
         long tailStart,
         long[] tailBase,
-        long[] tailOwner
+        long[] tailOwner,
+        long highestIntermediateValue
     ) {
         this.size = keyCount;
         this.shards = shards;
@@ -148,6 +153,7 @@ public final class ShardedBinaryLongMap {
         this.tailStart = tailStart;
         this.tailBase = tailBase;
         this.tailOwner = tailOwner;
+        this.highestIntermediateValue = highestIntermediateValue;
     }
 
     /**
@@ -157,6 +163,17 @@ public final class ShardedBinaryLongMap {
      */
     public long size() {
         return this.size;
+    }
+
+    /**
+     * Returns the highest intermediate value handed out by the builder,
+     * or {@code -1} if the map is empty. Every intermediate value is
+     * within {@code 0..}{@link #highestIntermediateValue()}.
+     *
+     * @return highest intermediate value, or -1 if the map is empty
+     */
+    public long highestIntermediateValue() {
+        return this.highestIntermediateValue;
     }
 
     /**
@@ -382,8 +399,8 @@ public final class ShardedBinaryLongMap {
          * @param key binary key to add
          * @return intermediate value, or {@code -(intermediate value) - 1} if the key exists
          * @throws IllegalArgumentException if the key is empty or longer than {@link #MAX_KEY_LENGTH}
-         * @throws IllegalStateException if called after build()
-         * @throws IllegalStateException if the id space is exhausted
+         * @throws IllegalStateException    if called after build()
+         * @throws IllegalStateException    if the id space is exhausted
          */
         public long add(byte[] key) {
             return add(key, 0, key.length);
@@ -407,17 +424,19 @@ public final class ShardedBinaryLongMap {
          * @return intermediate value, or {@code -(intermediate value) - 1} if the key exists
          * @throws IndexOutOfBoundsException if offset and length are out of bounds of bytes
          * @throws IllegalArgumentException  if the key is empty or longer than {@link #MAX_KEY_LENGTH}
-         * @throws IllegalStateException if called after build()
-         * @throws IllegalStateException if the id space is exhausted
+         * @throws IllegalStateException     if called after build()
+         * @throws IllegalStateException     if the id space is exhausted
          */
         public long add(byte[] bytes, int offset, int length) {
             Objects.checkFromIndexSize(offset, length, bytes.length);
             if (length == 0 || length > MAX_KEY_LENGTH) {
-                throw new IllegalArgumentException(formatWithLocale(
-                    "Invalid key length. Expected length to be in range 1..%d, got length %d",
-                    MAX_KEY_LENGTH,
-                    length
-                ));
+                throw new IllegalArgumentException(
+                    formatWithLocale(
+                        "Invalid key length. Expected length to be in range 1..%d, got length %d",
+                        MAX_KEY_LENGTH,
+                        length
+                    )
+                );
             }
             long hash = Hashing.hash(bytes, offset, length);
             int shard = hashing.shard(hash);
@@ -551,6 +570,12 @@ public final class ShardedBinaryLongMap {
                 }
             }
 
+            // Block ids are assigned in order and every block holds at least one key,
+            // so the last block holds the highest intermediate value.
+            long highestIntermediateValue = blockCount == 0
+                ? VALUE_NOT_FOUND
+                : blockStart(blockCount - 1) + blockLength[blockCount - 1] - 1;
+
             return new ShardedBinaryLongMap(
                 keyCount,
                 shards,
@@ -559,7 +584,8 @@ public final class ShardedBinaryLongMap {
                 fullOwner,
                 tailStart,
                 tailBase,
-                tailOwner
+                tailOwner,
+                highestIntermediateValue
             );
         }
     }
@@ -1011,11 +1037,13 @@ public final class ShardedBinaryLongMap {
 
         Hashing(int shardBits) {
             if (shardBits < 1 || shardBits > MAX_SHARD_BITS) {
-                throw new IllegalArgumentException(formatWithLocale(
-                    "shard bits must be within 1..%d, was %d",
-                    MAX_SHARD_BITS,
-                    shardBits
-                ));
+                throw new IllegalArgumentException(
+                    formatWithLocale(
+                        "shard bits must be within 1..%d, was %d",
+                        MAX_SHARD_BITS,
+                        shardBits
+                    )
+                );
             }
             this.shardShift = Long.SIZE - shardBits;
             this.fpShift = Long.SIZE - shardBits - FP_BITS;
