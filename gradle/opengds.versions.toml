@@ -25,7 +25,7 @@ immutables = "2.12.3"
 ipaddress = "5.6.2"
 # jackson-annotations uses a separate, minor-only version line (no patch releases)
 # @pin - should match the one defined by Neo4j core-db
-jackson = "3.2.3"
+jackson = "3.3.0"
 jackson-annotations = "2.22"
 javapoet = "1.13.0"
 jetbrains-annotations = "26.1.0"
