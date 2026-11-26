@@ -23,7 +23,6 @@ import org.neo4j.gds.api.GraphName;
 import org.neo4j.gds.applications.algorithms.execution.machinery.Synchroniser;
 import org.neo4j.gds.applications.algorithms.machinery.StreamResultBuilder;
 import org.neo4j.gds.applications.algorithms.machinery.StreamResultRenderer;
-import org.neo4j.gds.similarity.filterednodesim.FilteredNodeSimilarityBaseConfig;
 import org.neo4j.gds.similarity.knn.KnnBaseConfig;
 import org.neo4j.gds.similarity.knn.KnnResult;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityBaseConfig;
@@ -42,19 +41,6 @@ public class SimilarityAlgorithmsStreamModeBusinessFacade {
     ) {
         this.instrumentedSimilarityAlgorithms = instrumentedSimilarityAlgorithms;
         this.synchroniser = synchroniser;
-    }
-
-    public <RESULT> Stream<RESULT> filteredNodeSimilarity(
-        GraphName graphName,
-        FilteredNodeSimilarityBaseConfig configuration,
-        StreamResultBuilder<NodeSimilarityResult, RESULT> resultBuilder
-    ) {
-        return synchroniser.synchronise(() -> instrumentedSimilarityAlgorithms.filteredNodeSimilarity(
-            graphName,
-            configuration,
-            Optional.empty(),
-            new StreamResultRenderer<>(resultBuilder)
-        ));
     }
 
     public <RESULT> Stream<RESULT> knn(

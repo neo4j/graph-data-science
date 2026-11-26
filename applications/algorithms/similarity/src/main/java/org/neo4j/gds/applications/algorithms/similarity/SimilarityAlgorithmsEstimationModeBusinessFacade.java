@@ -25,12 +25,12 @@ import org.neo4j.gds.applications.algorithms.machinery.MemoryEstimateResult;
 import org.neo4j.gds.core.concurrency.Concurrency;
 import org.neo4j.gds.mem.MemoryEstimation;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnMemoryEstimateDefinition;
-import org.neo4j.gds.similarity.filterednodesim.FilteredNodeSimilarityBaseConfig;
 import org.neo4j.gds.similarity.filterednodesim.FilteredNodeSimilarityMemoryEstimateDefinition;
 import org.neo4j.gds.similarity.knn.KnnBaseConfig;
 import org.neo4j.gds.similarity.knn.KnnMemoryEstimateDefinition;
 import org.neo4j.gds.similarity.knn.KnnMemoryEstimationParametersBuilder;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityBaseConfig;
+import org.neo4j.gds.similarity.nodesim.NodeSimilarityEstimateParameters;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityMemoryEstimateDefinition;
 
 public class SimilarityAlgorithmsEstimationModeBusinessFacade {
@@ -60,21 +60,23 @@ public class SimilarityAlgorithmsEstimationModeBusinessFacade {
         );
     }
 
-    public MemoryEstimation filteredNodeSimilarity(NodeSimilarityBaseConfig configuration) {
-        return new FilteredNodeSimilarityMemoryEstimateDefinition(configuration.toParameters()).memoryEstimation();
+    public MemoryEstimation filteredNodeSimilarity(NodeSimilarityEstimateParameters estimationParameters) {
+        return new FilteredNodeSimilarityMemoryEstimateDefinition(estimationParameters).memoryEstimation();
     }
 
     public MemoryEstimateResult filteredNodeSimilarity(
-        FilteredNodeSimilarityBaseConfig configuration,
-        Object graphNameOrConfiguration
+        NodeSimilarityEstimateParameters estimationParameters,
+        GraphParameters graphParameters,
+        Object graphNameOrConfiguration,
+        Concurrency concurrency
     ) {
-        var memoryEstimation = filteredNodeSimilarity(configuration);
+        var memoryEstimation = filteredNodeSimilarity(estimationParameters);
 
         return algorithmEstimationTemplate.estimate(
-            configuration.toGraphParameters(),
+            graphParameters,
             graphNameOrConfiguration,
             memoryEstimation,
-            configuration.concurrency()
+            concurrency
         );
     }
 

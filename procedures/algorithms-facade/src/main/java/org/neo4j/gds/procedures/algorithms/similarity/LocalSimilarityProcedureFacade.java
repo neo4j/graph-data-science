@@ -115,7 +115,7 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
         var filteredNodeSimilarityMutateStub = new LocalFilteredNodeSimilarityMutateStub(
             genericStub,
             applicationsFacade.similarity().estimate(),
-            applicationsFacade.similarity().mutate(),
+            modes.similarity().mutate(),
             procedureReturnColumns
         );
 
@@ -288,7 +288,7 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
             shouldComputeSimilarityDistribution
         );
 
-        return statsModeBusinessFacade.filteredNodeSimilarity(
+        return statsMode.filteredNodeSimilarity(
             GraphName.parse(graphName),
             configuration,
             resultBuilder
@@ -300,9 +300,16 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
+        var configuration = configurationParser.parseConfiguration(
+            algorithmConfiguration,
+            FilteredNodeSimilarityStatsConfig::of
+        );
+
         var result = estimationModeBusinessFacade.filteredNodeSimilarity(
-            configurationParser.parseConfiguration(algorithmConfiguration, FilteredNodeSimilarityStatsConfig::of),
-            graphNameOrConfiguration
+            configuration.toParameters().memoryParameters(),
+            configuration.toGraphParameters(),
+            graphNameOrConfiguration,
+            configuration.concurrency()
         );
 
         return Stream.of(result);
@@ -315,7 +322,7 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
     ) {
         var resultBuilder = new FilteredNodeSimilarityResultBuilderForStreamMode();
 
-        return streamModeBusinessFacade.filteredNodeSimilarity(
+        return streamMode.filteredNodeSimilarity(
             GraphName.parse(graphName),
             configurationParser.parseConfiguration(configuration, FilteredNodeSimilarityStreamConfig::of),
             resultBuilder
@@ -327,9 +334,16 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
+        var configuration = configurationParser.parseConfiguration(
+            algorithmConfiguration,
+            FilteredNodeSimilarityStreamConfig::of
+        );
+
         var result = estimationModeBusinessFacade.filteredNodeSimilarity(
-            configurationParser.parseConfiguration(algorithmConfiguration, FilteredNodeSimilarityStreamConfig::of),
-            graphNameOrConfiguration
+            configuration.toParameters().memoryParameters(),
+            configuration.toGraphParameters(),
+            graphNameOrConfiguration,
+            configuration.concurrency()
         );
 
         return Stream.of(result);
@@ -360,7 +374,7 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
 
         var shouldComputeSimilarityDistribution = procedureReturnColumns.contains("similarityDistribution");
 
-        return writeModeBusinessFacade.filteredNodeSimilarity(
+        return writeMode.filteredNodeSimilarity(
             GraphName.parse(graphNameAsString),
             configurationParser.parseConfiguration(rawConfiguration, FilteredNodeSimilarityWriteConfig::of),
             resultBuilder,
@@ -373,9 +387,16 @@ public final class LocalSimilarityProcedureFacade implements SimilarityProcedure
         Object graphNameOrConfiguration,
         Map<String, Object> algorithmConfiguration
     ) {
+        var configuration = configurationParser.parseConfiguration(
+            algorithmConfiguration,
+            FilteredNodeSimilarityWriteConfig::of
+        );
+
         var result = estimationModeBusinessFacade.filteredNodeSimilarity(
-            configurationParser.parseConfiguration(algorithmConfiguration, FilteredNodeSimilarityWriteConfig::of),
-            graphNameOrConfiguration
+            configuration.toParameters().memoryParameters(),
+            configuration.toGraphParameters(),
+            graphNameOrConfiguration,
+            configuration.concurrency()
         );
 
         return Stream.of(result);

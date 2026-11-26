@@ -30,11 +30,12 @@ import org.neo4j.gds.core.loading.validation.GraphLoadETLBuilder;
 import org.neo4j.gds.similarity.NodeFilterSpec;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnParameters;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnResult;
-import org.neo4j.gds.similarity.filterednodesim.FilteredNodeSimilarityBaseConfig;
+import org.neo4j.gds.similarity.filterednodesim.FilteredNodeSimilarityParameters;
 import org.neo4j.gds.similarity.knn.KnnBaseConfig;
 import org.neo4j.gds.similarity.knn.KnnMemoryEstimationParametersBuilder;
 import org.neo4j.gds.similarity.knn.KnnResult;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityBaseConfig;
+import org.neo4j.gds.similarity.nodesim.NodeSimilarityEstimateParameters;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityResult;
 import org.neo4j.gds.termination.TerminationFlag;
 
@@ -103,30 +104,34 @@ public final class InstrumentedSimilarityAlgorithms {
 
     public <RESULT, METADATA> CompletableFuture<RESULT> filteredNodeSimilarity(
         GraphName graphName,
-        FilteredNodeSimilarityBaseConfig configuration,
+        ConfigurationProducts<FilteredNodeSimilarityParameters, NodeSimilarityEstimateParameters> configurationProducts,
+        NodeFilterSpec sourceNodeFilter,
+        NodeFilterSpec targetNodeFilter,
+        boolean useComponents,
+        String componentProperty,
         Optional<SideEffect<NodeSimilarityResult, METADATA>> sideEffect,
         ResultRenderer<NodeSimilarityResult, RESULT, METADATA> resultRenderer
     ) {
-        var graphLoadETLBuilder = GraphLoadETLBuilder.from(configuration)
+        configurationProducts.graphLoadETLBuilder()
             .withGraphStoreFilteredETL(new NodeFilterETL(
-                configuration.sourceNodeFilter(),
-                configuration.targetNodeFilter()
+                sourceNodeFilter,
+                targetNodeFilter
             ))
             .withGraphStoreFilteredETL(new NodeSimilarityETL(
-                configuration.useComponents().useComponents(),
-                configuration.useComponents().componentProperty()
+                useComponents,
+                componentProperty
             ));
 
         return launchConvenience.launchAlgorithm(
             graphName,
-            configuration,
-            graphLoadETLBuilder,
+            configurationProducts,
+            configurationProducts.graphLoadETLBuilder(),
             (graphResources, __) -> algorithms.filteredNodeSimilarity(
                 graphResources.graph(),
                 graphResources.nodeTranslator(),
-                configuration
+                configurationProducts
             ),
-            () -> estimationFacade.filteredNodeSimilarity(configuration),
+            () -> estimationFacade.filteredNodeSimilarity(configurationProducts.estimationParameters()),
             AlgorithmLabel.FilteredNodeSimilarity,
             sideEffect,
             resultRenderer

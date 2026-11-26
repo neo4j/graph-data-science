@@ -21,20 +21,18 @@ package org.neo4j.gds.similarity.filterednodesim;
 
 import org.neo4j.gds.mem.MemoryEstimateDefinition;
 import org.neo4j.gds.mem.MemoryEstimation;
+import org.neo4j.gds.similarity.nodesim.NodeSimilarityEstimateParameters;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityMemoryEstimateDefinition;
-import org.neo4j.gds.similarity.nodesim.NodeSimilarityParameters;
 
 public class FilteredNodeSimilarityMemoryEstimateDefinition implements MemoryEstimateDefinition {
-    private final NodeSimilarityParameters nodeSimilarityParameters;
+    private final NodeSimilarityEstimateParameters estimationParameters;
 
-    public FilteredNodeSimilarityMemoryEstimateDefinition(
-        NodeSimilarityParameters nodeSimilarityParameters
-    ) {
-        this.nodeSimilarityParameters = nodeSimilarityParameters;
+    public FilteredNodeSimilarityMemoryEstimateDefinition(NodeSimilarityEstimateParameters estimationParameters) {
+        this.estimationParameters = estimationParameters;
     }
 
     @Override
     public MemoryEstimation memoryEstimation() {
-        return new NodeSimilarityMemoryEstimateDefinition(nodeSimilarityParameters.memoryParameters()).memoryEstimation();
+        return new NodeSimilarityMemoryEstimateDefinition(estimationParameters).memoryEstimation();
     }
 }

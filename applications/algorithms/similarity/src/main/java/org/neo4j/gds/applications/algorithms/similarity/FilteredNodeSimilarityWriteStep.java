@@ -34,7 +34,7 @@ import java.util.Map;
 
 import static org.neo4j.gds.applications.algorithms.machinery.AlgorithmLabel.FilteredNodeSimilarity;
 
-final class FilteredNodeSimilarityWriteStep implements WriteStep<NodeSimilarityResult, Pair<RelationshipsWritten, Map<String, Object>>> {
+public final class FilteredNodeSimilarityWriteStep implements WriteStep<NodeSimilarityResult, Pair<RelationshipsWritten, Map<String, Object>>> {
     private final SimilarityWrite similarityWrite;
     private final FilteredNodeSimilarityWriteConfig configuration;
     private final TerminationFlag terminationFlag;
@@ -52,7 +52,7 @@ final class FilteredNodeSimilarityWriteStep implements WriteStep<NodeSimilarityR
         this.shouldComputeSimilarityDistribution = shouldComputeSimilarityDistribution;
     }
 
-    static FilteredNodeSimilarityWriteStep create(
+    public static FilteredNodeSimilarityWriteStep create(
         WriteRelationshipService writeRelationshipService,
         FilteredNodeSimilarityWriteConfig configuration,
         TerminationFlag terminationFlag,

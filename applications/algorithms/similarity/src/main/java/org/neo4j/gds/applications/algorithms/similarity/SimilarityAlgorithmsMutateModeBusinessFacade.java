@@ -27,10 +27,8 @@ import org.neo4j.gds.applications.algorithms.machinery.MutateResultRenderer;
 import org.neo4j.gds.applications.algorithms.machinery.MutateSideEffect;
 import org.neo4j.gds.applications.algorithms.machinery.ResultBuilder;
 import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
-import org.neo4j.gds.similarity.FilteredNodeSimilarityMutateStep;
 import org.neo4j.gds.similarity.KnnMutateStep;
 import org.neo4j.gds.similarity.NodeSimilarityMutateStep;
-import org.neo4j.gds.similarity.filterednodesim.FilteredNodeSimilarityMutateConfig;
 import org.neo4j.gds.similarity.knn.KnnMutateConfig;
 import org.neo4j.gds.similarity.knn.KnnResult;
 import org.neo4j.gds.similarity.nodesim.NodeSimilarityMutateConfig;
@@ -56,29 +54,6 @@ public class SimilarityAlgorithmsMutateModeBusinessFacade {
         this.terminationFlag = terminationFlag;
         this.instrumentedSimilarityAlgorithms = instrumentedSimilarityAlgorithms;
         this.synchroniser = synchroniser;
-    }
-
-    public <RESULT> RESULT filteredNodeSimilarity(
-        GraphName graphName,
-        FilteredNodeSimilarityMutateConfig configuration,
-        ResultBuilder<FilteredNodeSimilarityMutateConfig, NodeSimilarityResult, RESULT, Pair<RelationshipsWritten, Map<String, Object>>> resultBuilder,
-        boolean shouldComputeSimilarityDistribution
-    ) {
-        var mutateStep = FilteredNodeSimilarityMutateStep.create(
-            mutateRelationshipService,
-            configuration.mutateRelationshipType(),
-            configuration.mutateProperty(),
-            shouldComputeSimilarityDistribution,
-            configuration.concurrency(),
-            terminationFlag
-        );
-
-        return synchroniser.synchronise(() -> instrumentedSimilarityAlgorithms.filteredNodeSimilarity(
-            graphName,
-            configuration,
-            Optional.of(new MutateSideEffect<>(mutateStep)),
-            new MutateResultRenderer<>(configuration, resultBuilder)
-        ));
     }
 
     public <RESULT> RESULT knn(

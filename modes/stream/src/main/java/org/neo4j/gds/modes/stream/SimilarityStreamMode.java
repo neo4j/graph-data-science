@@ -27,6 +27,8 @@ import org.neo4j.gds.applications.algorithms.similarity.InstrumentedSimilarityAl
 import org.neo4j.gds.modes.shared.SimilarityConfigurationConversions;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnBaseConfig;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnResult;
+import org.neo4j.gds.similarity.filterednodesim.FilteredNodeSimilarityBaseConfig;
+import org.neo4j.gds.similarity.nodesim.NodeSimilarityResult;
 
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -57,6 +59,23 @@ public class SimilarityStreamMode {
             configuration.toParameters().nodePropertiesNames(),
             configuration.sourceNodeFilter(),
             configuration.targetNodeFilter(),
+            Optional.empty(),
+            new StreamResultRenderer<>(resultBuilder)
+        ));
+    }
+
+    public <RESULT> Stream<RESULT> filteredNodeSimilarity(
+        GraphName graphName,
+        FilteredNodeSimilarityBaseConfig configuration,
+        StreamResultBuilder<NodeSimilarityResult, RESULT> resultBuilder
+    ) {
+        return synchroniser.synchronise(() -> instrumentedAlgorithms.filteredNodeSimilarity(
+            graphName,
+            configurationConversions.filteredNodeSimilarity(configuration),
+            configuration.sourceNodeFilter(),
+            configuration.targetNodeFilter(),
+            configuration.useComponents().useComponents(),
+            configuration.useComponents().componentProperty(),
             Optional.empty(),
             new StreamResultRenderer<>(resultBuilder)
         ));

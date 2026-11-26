@@ -28,10 +28,13 @@ import org.neo4j.gds.applications.algorithms.machinery.WriteResultRenderer;
 import org.neo4j.gds.applications.algorithms.machinery.WriteSideEffect;
 import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
 import org.neo4j.gds.applications.algorithms.similarity.FilteredKnnWriteStep;
+import org.neo4j.gds.applications.algorithms.similarity.FilteredNodeSimilarityWriteStep;
 import org.neo4j.gds.applications.algorithms.similarity.InstrumentedSimilarityAlgorithms;
 import org.neo4j.gds.modes.shared.SimilarityConfigurationConversions;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnResult;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnWriteConfig;
+import org.neo4j.gds.similarity.filterednodesim.FilteredNodeSimilarityWriteConfig;
+import org.neo4j.gds.similarity.nodesim.NodeSimilarityResult;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Map;
@@ -77,6 +80,31 @@ public final class SimilarityWriteMode {
             configuration.toParameters().nodePropertiesNames(),
             configuration.sourceNodeFilter(),
             configuration.targetNodeFilter(),
+            Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
+            new WriteResultRenderer<>(configuration, resultBuilder)
+        ));
+    }
+
+    public <RESULT> RESULT filteredNodeSimilarity(
+        GraphName graphName,
+        FilteredNodeSimilarityWriteConfig configuration,
+        ResultBuilder<FilteredNodeSimilarityWriteConfig, NodeSimilarityResult, RESULT, Pair<RelationshipsWritten, Map<String, Object>>> resultBuilder,
+        boolean shouldComputeSimilarityDistribution
+    ) {
+        var writeStep = FilteredNodeSimilarityWriteStep.create(
+            writeRelationshipService,
+            configuration,
+            terminationFlag,
+            shouldComputeSimilarityDistribution
+        );
+
+        return synchroniser.synchronise(() -> instrumentedAlgorithms.filteredNodeSimilarity(
+            graphName,
+            configurationConversions.filteredNodeSimilarity(configuration),
+            configuration.sourceNodeFilter(),
+            configuration.targetNodeFilter(),
+            configuration.useComponents().useComponents(),
+            configuration.useComponents().componentProperty(),
             Optional.of(new WriteSideEffect<>(configuration.jobId(), writeStep)),
             new WriteResultRenderer<>(configuration, resultBuilder)
         ));

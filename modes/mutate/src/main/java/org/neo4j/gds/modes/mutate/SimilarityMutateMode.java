@@ -30,8 +30,11 @@ import org.neo4j.gds.applications.algorithms.metadata.RelationshipsWritten;
 import org.neo4j.gds.applications.algorithms.similarity.InstrumentedSimilarityAlgorithms;
 import org.neo4j.gds.modes.shared.SimilarityConfigurationConversions;
 import org.neo4j.gds.similarity.FilteredKnnMutateStep;
+import org.neo4j.gds.similarity.FilteredNodeSimilarityMutateStep;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnMutateConfig;
 import org.neo4j.gds.similarity.filteredknn.FilteredKnnResult;
+import org.neo4j.gds.similarity.filterednodesim.FilteredNodeSimilarityMutateConfig;
+import org.neo4j.gds.similarity.nodesim.NodeSimilarityResult;
 import org.neo4j.gds.termination.TerminationFlag;
 
 import java.util.Map;
@@ -79,6 +82,33 @@ public class SimilarityMutateMode {
             configuration.toParameters().nodePropertiesNames(),
             configuration.sourceNodeFilter(),
             configuration.targetNodeFilter(),
+            Optional.of(new MutateSideEffect<>(mutateStep)),
+            new MutateResultRenderer<>(configuration, resultBuilder)
+        ));
+    }
+
+    public <RESULT> RESULT filteredNodeSimilarity(
+        GraphName graphName,
+        FilteredNodeSimilarityMutateConfig configuration,
+        ResultBuilder<FilteredNodeSimilarityMutateConfig, NodeSimilarityResult, RESULT, Pair<RelationshipsWritten, Map<String, Object>>> resultBuilder,
+        boolean shouldComputeSimilarityDistribution
+    ) {
+        var mutateStep = FilteredNodeSimilarityMutateStep.create(
+            mutateRelationshipService,
+            configuration.mutateRelationshipType(),
+            configuration.mutateProperty(),
+            shouldComputeSimilarityDistribution,
+            configuration.concurrency(),
+            terminationFlag
+        );
+
+        return synchroniser.synchronise(() -> instrumentedAlgorithms.filteredNodeSimilarity(
+            graphName,
+            configurationConversions.filteredNodeSimilarity(configuration),
+            configuration.sourceNodeFilter(),
+            configuration.targetNodeFilter(),
+            configuration.useComponents().useComponents(),
+            configuration.useComponents().componentProperty(),
             Optional.of(new MutateSideEffect<>(mutateStep)),
             new MutateResultRenderer<>(configuration, resultBuilder)
         ));
