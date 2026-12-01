@@ -309,22 +309,22 @@ include('model-catalog-procedure-facade')
 project(':model-catalog-procedure-facade').projectDir = file('procedures/model-catalog-facade')
 
 include('modes-facade')
-project('modes-facade').projectDir = file('modes/facade')
+project(':modes-facade').projectDir = file('modes/facade')
 
 include('modes-mutate')
-project('modes-mutate').projectDir = file('modes/mutate')
+project(':modes-mutate').projectDir = file('modes/mutate')
 
 include('modes-shared')
-project('modes-shared').projectDir = file('modes/shared')
+project(':modes-shared').projectDir = file('modes/shared')
 
 include('modes-stats')
-project('modes-stats').projectDir = file('modes/stats')
+project(':modes-stats').projectDir = file('modes/stats')
 
 include('modes-stream')
-project('modes-stream').projectDir = file('modes/stream')
+project(':modes-stream').projectDir = file('modes/stream')
 
 include('modes-write')
-project('modes-write').projectDir = file('modes/write')
+project(':modes-write').projectDir = file('modes/write')
 
 include('native-projection')
 project(':native-projection').projectDir = file('native-projection')

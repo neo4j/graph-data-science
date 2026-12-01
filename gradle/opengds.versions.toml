@@ -115,6 +115,7 @@ zero-allocation-hashing = { module = "net.openhft:zero-allocation-hashing", vers
 
 [plugins]
 champeau-mrjar = "me.champeau.mrjar:0.1.1"
+cyclonedx = "org.cyclonedx.bom:3.5.1"
 forbiddenapis = "de.thetaphi.forbiddenapis:3.11"
 google-protobuf = "com.google.protobuf:0.10.0"
 nebula-basic = "com.netflix.nebula.info-basic:16.1.0"
