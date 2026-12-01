@@ -102,6 +102,7 @@ stormpot = { module = "com.github.chrisvest:stormpot", version.ref = "stormpot" 
 
 [plugins]
 champeau-mrjar = "me.champeau.mrjar:0.1.1"
+cyclonedx = "org.cyclonedx.bom:3.5.1"
 forbiddenapis = "de.thetaphi.forbiddenapis:3.7"
 google-protobuf = "com.google.protobuf:0.9.4"
 nebula-dependencies = "nebula.info-dependencies:11.4.1"
